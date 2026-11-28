@@ -69,7 +69,6 @@ public class LibraryController(
         ValidateMetadataProvider(dto.Type, dto.MetadataProvider);
 
         var library = new LibraryBuilder(dto.Name, dto.Type)
-            .WithFolders(dto.Folders.Select(x => new FolderPath {Path = x}).Distinct().ToList())
             .WithFolderWatchMode(dto.FolderWatchMode ?? FolderWatchMode.Automatic)
             .WithIncludeInDashboard(dto.IncludeInDashboard)
             .WithManageCollections(dto.ManageCollections)
@@ -79,6 +78,7 @@ public class LibraryController(
             .WithEnableMetadata(dto.EnableMetadata)
             .WithMetadataProvider(dto.MetadataProvider)
             .Build();
+        library.SyncFolders(dto.Folders);
 
         library.LibraryFileTypes = dto.FileGroupTypes
             .Select(t => new LibraryFileTypeGroup() {FileTypeGroup = t, LibraryId = library.Id})

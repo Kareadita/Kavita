@@ -29,4 +29,26 @@ public class LibraryTests
         Assert.False(library.SyncFolders(["/manga/", "/manga"]));
         Assert.Single(library.Folders);
     }
+
+    [Fact]
+    public void SyncFolders_NewLibrary_KeepsOneOfEachSpelling()
+    {
+        var library = new LibraryBuilder("Manga").Build();
+
+        library.SyncFolders(["/manga//x", "/manga/x"]);
+
+        Assert.Equal("/manga/x", Assert.Single(library.Folders).Path);
+    }
+
+    [Fact]
+    public void SyncFolders_Windows_BackslashAndSlashAreOneFolder()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+
+        var library = new LibraryBuilder("Manga").Build();
+
+        library.SyncFolders([@"G:\Manga", "G:/Manga"]);
+
+        Assert.Equal("G:/Manga", Assert.Single(library.Folders).Path);
+    }
 }

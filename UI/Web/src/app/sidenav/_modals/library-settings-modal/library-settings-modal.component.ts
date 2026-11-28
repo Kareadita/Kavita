@@ -390,7 +390,6 @@ export class LibrarySettingsModalComponent implements OnInit {
     }
 
     const model = this.formModel();
-    model.folders = model.folders.map((item: string) => item.startsWith('\\') ? item.substring(1, item.length) : item);
 
     if (this.library() !== undefined) {
       if (model.type !== this.library()?.type) {
@@ -438,7 +437,8 @@ export class LibrarySettingsModalComponent implements OnInit {
     const modalRef = this.modalService.open(DirectoryPickerModalComponent);
     modalRef.closed.subscribe((closeResult: DirectoryPickerResult) => {
       if (closeResult.success) {
-        if (!this.formGroup.folders().value().includes(closeResult.folderPath)) {
+        const pickedKey = LibrarySettingsModalComponent.toFolderKey(closeResult.folderPath);
+        if (!this.formGroup.folders().value().some(f => LibrarySettingsModalComponent.toFolderKey(f) === pickedKey)) {
           this.formGroup.folders().value.update(x => [...x, closeResult.folderPath]);
           this.checkForFilesAtRoot(true);
         }
@@ -462,6 +462,11 @@ export class LibrarySettingsModalComponent implements OnInit {
   removeFolder(folder: string) {
     this.formGroup.folders().value.update(x => [...x.filter(item => item !== folder)]);
     this.checkForFilesAtRoot();
+  }
+
+  // Same key as Library.FolderKey on the server: the picker returns G:\Manga, saved roots come back as G:/Manga
+  private static toFolderKey(folder: string) {
+    return folder.replace(/\\/g, '/').replace(/\/{2,}/g, '/').replace(/\/+$/, '');
   }
 
   handleFileTypeGroupChange($event: Event, group: FileTypeGroup) {
