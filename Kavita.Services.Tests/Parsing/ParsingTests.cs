@@ -319,8 +319,32 @@ public class ParsingTests
     [InlineData("/manga/1/1//1", "/manga/1/1/1")]
     [InlineData("/manga/1\\1\\1", "/manga/1/1/1")]
     [InlineData("C:/manga/1\\1\\1.jpg", "C:/manga/1/1/1.jpg")]
+    [InlineData("/manga///1", "/manga/1")]
+    [InlineData("C:\\manga\\\\\\1.jpg", "C:/manga/1.jpg")]
     public void NormalizePathTest(string inputPath, string expected)
     {
+        Assert.Equal(expected, NormalizePath(inputPath));
+    }
+
+    [Theory]
+    [InlineData(@"\\Server\Share\Manga\a.cbz", "//Server/Share/Manga/a.cbz")]
+    [InlineData("//Server/Share", "//Server/Share")]
+    [InlineData(@"\\\Server\Share", "//Server/Share")]
+    [InlineData("////Server//Share", "//Server/Share")]
+    public void NormalizePath_Windows_KeepsUncPrefix(string inputPath, string expected)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+
+        Assert.Equal(expected, NormalizePath(inputPath));
+    }
+
+    [Theory]
+    [InlineData("//manga/x", "/manga/x")]
+    [InlineData("///manga/x", "/manga/x")]
+    public void NormalizePath_NotWindows_CollapsesLeadingSlashes(string inputPath, string expected)
+    {
+        if (OperatingSystem.IsWindows()) return;
+
         Assert.Equal(expected, NormalizePath(inputPath));
     }
 

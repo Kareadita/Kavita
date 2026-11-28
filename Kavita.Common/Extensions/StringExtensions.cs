@@ -19,6 +19,9 @@ public static partial class StringExtensions
         RegexOptions.ExplicitCapture | RegexOptions.Compiled,
         TimeSpan.FromMilliseconds(500));
 
+    private static readonly Regex RepeatedSlashRegex = new("/{2,}",
+        RegexOptions.Compiled, TimeSpan.FromMilliseconds(500));
+
     /// <summary>
     /// Normalize everything within Kavita. Some characters don't fall under Unicode, like full-width characters and need to be
     /// added on a case-by-case basis.
@@ -64,14 +67,21 @@ public static partial class StringExtensions
         }
 
         /// <summary>
-        /// Normalizes the slashes in a path to be <see cref="Path.AltDirectorySeparatorChar"/>
+        /// Normalizes the slashes in a path to be <see cref="Path.AltDirectorySeparatorChar"/>, collapsing repeats. On Windows a
+        /// leading run of slashes becomes <c>//</c>, so a UNC path keeps its prefix
         /// </summary>
-        /// <example>/manga/1\1 -> /manga/1/1</example>
-        /// <returns></returns>
+        /// <example>/manga/1\1 -> /manga/1/1, \\Server\Share -> //Server/Share (Windows)</example>
         public string NormalizePath()
         {
-            return string.IsNullOrEmpty(value) ? string.Empty : value.Replace('\\', Path.AltDirectorySeparatorChar)
-                .Replace(@"//", Path.AltDirectorySeparatorChar + string.Empty);
+            if (string.IsNullOrEmpty(value)) return string.Empty;
+
+            var path = value.Replace('\\', Path.AltDirectorySeparatorChar);
+            if (!path.Contains("//", StringComparison.Ordinal)) return path;
+
+            // Linux and macOS read a leading // as /, only Windows has UNC paths
+            var isUnc = OperatingSystem.IsWindows() && path.StartsWith("//", StringComparison.Ordinal);
+            var collapsed = RepeatedSlashRegex.Replace(path, "/");
+            return isUnc ? "/" + collapsed : collapsed;
         }
 
         public float AsFloat(float defaultValue = 0.0f)

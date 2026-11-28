@@ -389,7 +389,7 @@ public class ProcessSeries(
             // Don't save FolderPath if it's a library Folder
             if (libraryFolders.Any(seriesDirs.Keys.First().IsInsideFolder))
             {
-                series.FolderPath = Parser.NormalizePath(seriesDirs.Keys.First());
+                series.FolderPath = seriesDirs.Keys.First();
                 logger.LogDebug("Updating {Series} FolderPath to {FolderPath}", series.Name, series.FolderPath);
             }
         }
@@ -1161,7 +1161,6 @@ public class ProcessSeries(
             existingFile.Pages = readingItemService.GetNumberOfPages(info.FullFilePath, info.Format);
             existingFile.Extension = extension;
             existingFile.FileName = Parser.RemoveExtensionIfSupported(existingFile.FilePath);
-            existingFile.FilePath = Parser.NormalizePath(existingFile.FilePath);
             existingFile.Bytes = stamp.Bytes;
             existingFile.FileLastWriteTimeUtc = stamp.LastWriteTimeUtc;
             existingFile.KoreaderHash = KoreaderHelper.HashContents(existingFile.FilePath);
