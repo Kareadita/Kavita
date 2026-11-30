@@ -6,6 +6,7 @@ using Kavita.Common.Extensions;
 using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.Person;
 using Kavita.Models.Entities.Enums;
+using Kavita.Models.Entities.Kobo;
 using Kavita.Models.Images;
 using Kavita.Models.Kobo;
 using Kavita.Services.Helpers;

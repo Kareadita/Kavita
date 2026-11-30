@@ -214,15 +214,19 @@ public class EpubBuilderService(IUnitOfWork unitOfWork, IDirectoryService direct
         AddPersonAttribution(publication, chapterDto.Translators, PersonRole.Translator, "trl", isCreator: false);
 
         var publisher = chapterDto.Publishers.FirstOrDefault()?.Name;
+        var summary = chapterDto.Summary;
         var publisherInfo = new EpubPublicationDetails()
         {
-            Description = HtmlHelper.ToPlainText(chapterDto.Summary),
             PublicationDate = chapterDto.ReleaseDate == DateTime.MinValue ? null : chapterDto.ReleaseDate,
-            Publisher = publisher,
         };
         if (publisher != null)
         {
             publisherInfo.Publisher = publisher;
+        }
+
+        if (!string.IsNullOrWhiteSpace(summary))
+        {
+            publisherInfo.Description = HtmlHelper.ToPlainText(chapterDto.Summary);
         }
 
         publication.SetPublicationDetails(publisherInfo);

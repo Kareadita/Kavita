@@ -14,6 +14,7 @@ using Kavita.API.Services.Reading;
 using Kavita.Common;
 using Kavita.Models.DTOs;
 using Kavita.Models.Entities.Enums;
+using Kavita.Models.Entities.Kobo;
 using Kavita.Models.Images;
 using Kavita.Models.Kobo;
 using Kavita.Services.Images.ImageSteps;
