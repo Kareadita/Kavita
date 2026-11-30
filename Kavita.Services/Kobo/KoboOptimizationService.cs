@@ -82,13 +82,17 @@ public class KoboOptimizationService(ICacheService cacheService,
         var (volumeId, seriesId, libraryId) = ids.Value;
         var libraryType = await unitOfWork.ChapterRepository.GetLibraryTypeAsync(chapter.Id, ct);
         var volumeDto = await unitOfWork.VolumeRepository.GetVolumeDtoAsync(volumeId, userId, ct);
-        var readingProfile = await readingProfileService.GetReadingProfileDtoForSeries(userId, libraryId, seriesId, null, ct: ct); // active device id lookup
 
         var namingCtx = await LocalizedNamingContext.CreateAsync(namingService, localizationService, userId, libraryType!.Value);
         var title = namingCtx.BuildChapterTitle(volumeDto!, chapter);
 
-        var renderSettings = await GetRenderer(userId, koboDeviceId);
-        var cacheKey = BuildCacheKey(chapter, title, readingProfile.ReadingDirection, namingCtx, renderSettings);
+        var profile = await unitOfWork.KoboDeviceProfileRepository.GetDeviceProfile(userId, koboDeviceId, ct);
+        var readingDirection = await GetReadingDirectionFromProfileAsync(profile, libraryId, seriesId, ct);
+
+
+
+        var renderSettings = GetRenderer(profile);
+        var cacheKey = BuildCacheKey(chapter, title, readingDirection, namingCtx, renderSettings);
         var basePath = Path.Join(directoryService.TempDirectory, $"kavita_kobo_u{userId}_c{chapter.Id}_{cacheKey}");
         var kepubPath = $"{basePath}.kepub.epub";
 
@@ -102,7 +106,7 @@ public class KoboOptimizationService(ICacheService cacheService,
         // Built under a temp name and moved, so a failed build never leaves a half-written file that the Exists check would serve
         var buildPath = $"{basePath}.{Guid.NewGuid():N}.tmp.epub";
         var options = new BuildEpubOptions(title, cacheService.GetCachedPages(chapter.Id).ToList(), renderSettings,
-            readingProfile.ReadingDirection, chapter, buildPath);
+            readingDirection, chapter, buildPath);
 
         try
         {
@@ -118,24 +122,27 @@ public class KoboOptimizationService(ICacheService cacheService,
         return kepubPath;
     }
 
-    private Task<ImageRender> GetRenderer(int userId, string? koboDeviceId)
+    private async Task<ReadingDirection> GetReadingDirectionFromProfileAsync(KoboDeviceProfile profile, int libraryId, int seriesId, CancellationToken ct = default)
     {
-        // TODO: Given the koboDeviceId, get the Kobo Capabilities
-        var deviceProfile = new KoboDeviceProfile
-        {
-            Name = "Libra 2",
-            Width = 1264,
-            Height = 1680,
-            IsGreyscale = true
-        };
+        if (profile.ReadingDirectionOverride is { } direction) return direction;
 
-        List<IImageStep> steps = [new FitToStep(deviceProfile.Width, deviceProfile.Height)];
-        if (deviceProfile.IsGreyscale)
+        return (await readingProfileService.GetReadingProfileDtoForSeries(profile.AppUserId, libraryId, seriesId, null, ct: ct)).ReadingDirection;
+    }
+
+    private static ImageRender GetRenderer(KoboDeviceProfile profile)
+    {
+        List<IImageStep> steps =
+        [
+            profile.ImageSteps.AllowUpscale
+                ? new FitToStep(profile.Width, profile.Height)
+                : new FitWithinStep(profile.Width, profile.Height)
+        ];
+        if (profile.IsGreyscale)
         {
             steps.Add(new GreyscaleStep());
         }
 
-        return Task.FromResult(new ImageRender(EncodeFormat.JPEG, steps, 90));
+        return new ImageRender(EncodeFormat.JPEG, steps, 90);
     }
 
     /// <summary>

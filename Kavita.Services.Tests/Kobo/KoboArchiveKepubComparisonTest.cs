@@ -26,7 +26,7 @@ namespace Kavita.Services.Tests.Kobo;
 /// and run it. Each archive gets a <c>_raw_output.kepub.epub</c> (built epub, only renamed) and a
 /// <c>_kepubify_output.kepub.epub</c> (built epub run through the shipped kepubify) to sideload
 /// </summary>
-public class KoboArchiveKepubComparison(ITestOutputHelper output)
+public class KoboArchiveKepubComparisonTest(ITestOutputHelper output)
 {
     private const ReadingDirection Direction = ReadingDirection.RightToLeft;
     private const string OutputSuffix = "_output";

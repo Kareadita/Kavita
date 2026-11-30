@@ -1,8 +1,6 @@
-﻿using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.User;
-using Kavita.Models.Images;
 using Kavita.Models.Kobo;
 
 namespace Kavita.Models.Entities.Kobo;
@@ -16,10 +14,11 @@ public class KoboDeviceProfile
     public int Id { get; set; }
 
     public string Name { get; set; }
+    public KoboDevicePreset Preset { get; set; }
     /// <summary>
     /// Null - From Reading Profile
     /// </summary>
-    public ReadingDirection? ReadingDirection { get; set; }
+    public ReadingDirection? ReadingDirectionOverride { get; set; }
     public int Width { get; set; }
     public int Height { get; set; }
     public bool IsGreyscale { get; set; }
@@ -29,28 +28,35 @@ public class KoboDeviceProfile
     public string KoboModelId { get; set; }
 
     public string KoboDeviceId { get; set; }
-    /// <summary>
-    /// Stored as nameof(ImageStep)
-    /// </summary>
-    public ICollection<string> ImageSteps { get; set; }
+    public KoboImageStep ImageSteps { get; set; } = new();
 
     public int AppUserId { get; set; }
     public AppUser AppUser { get; set; }
 
     public static KoboDeviceProfile Create(KoboRequestHeaders headers, int userId)
     {
+        var preset = KoboPresets.FromModel(headers.DeviceModel);
+        var profile = FromPreset(preset, userId);
+
+        profile.KoboDeviceId = headers.DeviceId;
+        profile.KoboModelId = headers.DeviceModel ?? "unknown";
+        profile.Name = headers.DeviceModel ?? "Kobo";
+
+        return profile;
+    }
+
+    public static KoboDeviceProfile FromPreset(KoboPreset preset, int userId)
+    {
         return new KoboDeviceProfile()
         {
-            KoboDeviceId = headers.DeviceId,
-            KoboModelId = headers.DeviceModel ?? "unknown",
+            KoboDeviceId = string.Empty,
+            KoboModelId =  "unknown",
+            Name =  "Kobo",
+            Preset = preset.Preset,
+            Width = preset.Width,
+            Height = preset.Height,
+            IsGreyscale = preset.IsGreyscale,
             AppUserId = userId,
         };
     }
-}
-
-public enum ReadingDirectionOverride
-{
-    FromReadingProfile = 0,
-    LeftToRight = 1,
-    RightToLeft = 2
 }
