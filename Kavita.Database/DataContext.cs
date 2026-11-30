@@ -711,6 +711,8 @@ public sealed class DataContext : IdentityDbContext<AppUser, AppRole, int,
 
         builder.Entity<KoboDeviceProfile>(entity =>
         {
+            entity.Property(e => e.ReadingDirection).HasDefaultValue(null);
+
             entity.HasIndex(e => new { e.AppUserId, e.KoboDeviceId })
                 .IsUnique()
                 .HasDatabaseName("IX_KoboDeviceProfile_AppUserId_KoboDeviceId");

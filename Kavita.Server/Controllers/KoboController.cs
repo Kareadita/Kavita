@@ -116,11 +116,11 @@ public class KoboController(
         // Ensure a KoboDeviceProfile exists for this device and UserId
         if (!string.IsNullOrEmpty(deviceId))
         {
-            var profile = await unitOfWork.KoboDeviceProfileRepository.GetByDeviceId(deviceId, UserId, ct) ??
-                          KoboDeviceProfile.Create(deviceId, UserId);
+            var profile = await unitOfWork.KoboDeviceProfileRepository.GetByDeviceId(UserId, deviceId, ct);
 
-            if (profile.Id == 0)
+            if (profile == null)
             {
+                profile = KoboDeviceProfile.Create(KoboRequest!, UserId);
                 unitOfWork.KoboDeviceProfileRepository.Attach(profile);
                 await unitOfWork.CommitAsync(ct);
             }

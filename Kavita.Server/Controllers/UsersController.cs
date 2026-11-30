@@ -241,14 +241,14 @@ public class UsersController(
     }
 
     /// <summary>
-    /// Delete a kobo sync point. By id
+    /// Delete a kobo sync point by id
     /// </summary>
     /// <param name="syncPointId"></param>
     /// <returns></returns>
     [HttpDelete("kobo-sync-point")]
     public async Task<ActionResult> DeleteKoboSyncPoint(int syncPointId)
     {
-        await unitOfWork.KoboSyncPointRepository.DeleteSyncPoint(UserId, syncPointId, HttpContext.RequestAborted);
+        await unitOfWork.KoboSyncPointRepository.DeleteSyncPointAsync(UserId, syncPointId, HttpContext.RequestAborted);
         return Ok();
     }
 

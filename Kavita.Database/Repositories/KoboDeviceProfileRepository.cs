@@ -14,7 +14,7 @@ public class KoboDeviceProfileRepository(DataContext context) : IKoboDeviceProfi
         context.Attach(profile);
     }
 
-    public Task<KoboDeviceProfile?> GetByDeviceId(string deviceId, int userId, CancellationToken ct = default)
+    public Task<KoboDeviceProfile?> GetByDeviceId(int userId, string deviceId, CancellationToken ct = default)
     {
         return context.KoboDeviceProfile
             .Where(p => p.KoboDeviceId == deviceId && p.AppUserId == userId)
