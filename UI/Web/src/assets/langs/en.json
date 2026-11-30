@@ -3322,6 +3322,7 @@
         "scan-series-no-files-description": "Files were expected but none were found. Check the file names, or put the series in its own folder.",
         "scan-series-folder-missing-label": "{{seriesName}} folder is missing",
         "scan-series-folder-missing-description": "Delete the series or scan the library.",
+        "scan-series-failed-label": "Scan of “{{seriesName}}” in {{libraryName}} failed",
         "scan-no-work-label": "{{seriesName}} has nothing to scan",
         "scan-no-work-description": "No folders changed since the last scan.",
         "db-write-failed-label": "Couldn’t save {{seriesName}}",
