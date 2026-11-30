@@ -143,8 +143,6 @@ public class ProcessSeries(
             stepWatch.Restart();
             var fileInfos = parsedInfos.Where(info => !info.IsPlaceholder).ToList();
             var kept = KeptFiles.From(parsedInfos);
-            // Kept files were not read, so they may carry the LocalizedSeries or SeriesSort
-            var hasReadAllFiles = kept.IsEmpty;
 
             chapterChanges = await ProcessParserInfos(new ProcessParserInfosArgs
             {
@@ -157,6 +155,15 @@ public class ProcessSeries(
                 ForceUpdate = args.ForceUpdate,
             });
             var chaptersMs = stepWatch.ElapsedMilliseconds;
+
+            var missingRootFiles = series.Volumes
+                .SelectMany(v => v.Chapters)
+                .SelectMany(c => c.Files)
+                .Where(f => args.MissingRoots.Any(f.FilePath.IsInsideFolder))
+                .Select(f => f.FilePath)
+                .ToList();
+            // Kept files and files under a missing root were not read, so they may carry the LocalizedSeries or SeriesSort
+            var hasReadAllFiles = kept.IsEmpty && missingRootFiles.Count == 0;
 
             stepWatch.Restart();
             series.Pages = series.Volumes.Sum(v => v.Pages);
@@ -208,7 +215,7 @@ public class ProcessSeries(
 
             stepWatch.Restart();
             await UpdateSeriesFolderPath(
-                [.. fileInfos.Select(info => info.FullFilePath), .. GetKeptFiles(series, kept).Select(f => f.FilePath)],
+                [.. fileInfos.Select(info => info.FullFilePath), .. GetKeptFiles(series, kept).Select(f => f.FilePath), .. missingRootFiles],
                 library, series);
             var folderPathMs = stepWatch.ElapsedMilliseconds;
 
