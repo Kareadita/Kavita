@@ -680,6 +680,7 @@ public class ScannerService(
         // We need to remove any keys where there is no actual parser info
         logger.LogDebug("[ScannerService] Library {LibraryName} Step 2: Process and Update Database", library.Name);
         var tally = await ProcessParsedSeries(forceUpdate, parsedSeries, library, missingRoots, scanElapsedTime, scanStarted);
+        tally.MissingRoots = missingRoots;
 
         library.UpdateLastScanned(DateTime.Now);
         scanRun = scanRun with { AtUtc = DateTime.UtcNow, DurationMs = sw.ElapsedMilliseconds };
@@ -1157,6 +1158,7 @@ public class ScannerService(
         public int ChaptersUpdated { get; private set; }
         public int ChaptersRemoved { get; private set; }
         public bool HasChanges => SeriesAdded + SeriesRemoved + ChaptersAdded + ChaptersUpdated + ChaptersRemoved > 0;
+        public IReadOnlyList<string> MissingRoots { get; set; } = [];
 
         public void Add(ProcessSeriesResult result)
         {
@@ -1175,7 +1177,7 @@ public class ScannerService(
 
         public LibraryScanEndedEventBodyDto ToEventBody(Library library, ScanIssueSummaryDto issues, bool endsJob) =>
             new(library.Id, library.Name, SeriesAdded, SeriesRemoved, SeriesFailed, ChaptersAdded, ChaptersUpdated, ChaptersRemoved,
-                issues.Count, issues.NewCount, issues.Issues, endsJob);
+                issues.Count, issues.NewCount, issues.Issues, endsJob, MissingRoots);
     }
 
     /// <param name="ScanRun">Counts and step times; its time and duration are set when the library scan saves</param>

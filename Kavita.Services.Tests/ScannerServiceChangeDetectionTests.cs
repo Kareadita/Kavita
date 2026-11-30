@@ -780,9 +780,17 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
         ]);
 
         Directory.Delete(Path.Join(testDirectory, "Root A"), true);
-        await scannerHelper.CreateServices().ScanLibrary(library.Id);
+        var eventHub = Substitute.For<IEventHub>();
+        await scannerHelper.CreateServices(eventHub: eventHub).ScanLibrary(library.Id);
 
         Assert.Equal(["Accel World", "Spice and Wolf"], await SeriesNames(context, library.Id));
+        var summary = eventHub.ReceivedCalls()
+            .Select(c => c.GetArguments()[1])
+            .OfType<SignalRMessageDto>()
+            .Select(m => m.Body)
+            .OfType<LibraryScanEndedEventBodyDto>()
+            .Single();
+        Assert.Equal([Parser.NormalizePath(Path.Join(testDirectory, "Root A"))], summary.MissingRoots);
     }
 
     [Fact]

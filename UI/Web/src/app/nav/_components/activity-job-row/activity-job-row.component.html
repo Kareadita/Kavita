@@ -112,6 +112,18 @@
           </div>
         }
 
+        @for (summary of missingRootSummaries(); track summary.libraryId) {
+          <div class="description missing-roots d-flex gap-1">
+            <i class="fa-solid fa-triangle-exclamation flex-shrink-0" aria-hidden="true"></i>
+            <span>
+              @if (isMultiLibrary()) {
+                <button type="button" class="btn btn-link link library-link p-0 fw-semibold align-baseline" (click)="openLibrary(summary.libraryId)">{{summary.libraryName}}</button><span class="mx-1 dot-separator"></span>
+              }
+              {{t('missing-roots-label', {folders: summary.missingRoots.join(', ')})}}
+            </span>
+          </div>
+        }
+
         @let problems = problemSummaries();
         @if (canOpen() || problems.length > 0) {
           <div class="d-flex flex-wrap gap-3 mt-1">

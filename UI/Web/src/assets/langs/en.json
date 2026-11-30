@@ -3275,7 +3275,8 @@
         "show-label": "Show",
         "hide-label": "Hide",
         "show-problem-files-label": "Show problem files",
-        "hide-problem-files-label": "Hide problem files"
+        "hide-problem-files-label": "Hide problem files",
+        "missing-roots-label": "Root folders not found, series only there were kept. Fix or remove them in library settings: {{folders}}"
     },
 
     "event-title-pipe": {
