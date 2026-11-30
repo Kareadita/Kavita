@@ -202,12 +202,11 @@ public class ScannerService(
         if (library == null) return;
 
         var libraryPaths = library.Folders.Select(f => f.Path).ToList();
-        var mounts = await ShouldScanSeries(seriesId, library, libraryPaths);
-        if (!mounts.CanScan) return;
+        if (!await ShouldScanSeries(series, library, libraryPaths)) return;
 
         try
         {
-            await ScanSeriesFolders(series, library, libraryPaths, mounts.MissingRoots, bypassFolderOptimizationChecks, sw);
+            await ScanSeriesFolders(series, library, libraryPaths, bypassFolderOptimizationChecks, sw);
         }
         catch (Exception ex)
         {
@@ -220,8 +219,8 @@ public class ScannerService(
         }
     }
 
-    private async Task ScanSeriesFolders(Series series, Library library, List<string> libraryPaths, IReadOnlyList<string> missingRoots,
-        bool bypassFolderOptimizationChecks, Stopwatch sw)
+    private async Task ScanSeriesFolders(Series series, Library library, List<string> libraryPaths, bool bypassFolderOptimizationChecks,
+        Stopwatch sw)
     {
         var seriesId = series.Id;
         var settings = await unitOfWork.SettingsRepository.GetMetadataSettingDto();
@@ -356,7 +355,6 @@ public class ScannerService(
                 ForceUpdate = bypassFolderOptimizationChecks,
                 ScanStarted = scanStarted,
                 SeriesScan = seriesScan,
-                MissingRoots = missingRoots,
             });
             tally.Add(result);
 
@@ -449,9 +447,10 @@ public class ScannerService(
         return ids.Count == 1 ? ids[0] : null;
     }
 
-    private async Task<MountCheck> ShouldScanSeries(int seriesId, Library library, IList<string> libraryPaths)
+    private async Task<bool> ShouldScanSeries(Series series, Library library, IList<string> libraryPaths)
     {
-        var seriesFolderPaths = (await unitOfWork.SeriesRepository.GetFilesForSeriesAsync(seriesId))
+        var seriesFiles = await unitOfWork.SeriesRepository.GetFilesForSeriesAsync(series.Id);
+        var seriesFolderPaths = seriesFiles
             .Select(f => directoryService.FileSystem.FileInfo.New(f.FilePath).Directory?.FullName ?? string.Empty)
             .Where(f => !string.IsNullOrEmpty(f))
             .Distinct()
@@ -460,18 +459,29 @@ public class ScannerService(
         // CheckMounts would treat an emptied or unreadable series folder as a lost mount and abort the scan
         if (!await CheckDrivesMounted(library.Id, library.Name, seriesFolderPaths))
         {
-            logger.LogWarning("[ScannerService] Scan of series {SeriesId} aborted, one of its folders failed the mount check", seriesId);
-            return MountCheck.Abort;
+            logger.LogWarning("[ScannerService] Scan of series {SeriesId} aborted, one of its folders failed the mount check", series.Id);
+            return false;
         }
 
         var mounts = await CheckMounts(library.Id, library.Name, libraryPaths);
         if (!mounts.CanScan)
         {
             logger.LogWarning("[ScannerService] Scan of series {SeriesId} aborted, a root folder of {LibraryName} failed the mount check",
-                seriesId, library.Name);
+                series.Id, library.Name);
+            return false;
         }
 
-        return mounts;
+        // Without this the walk finds no files and the series is deleted as gone
+        if (seriesFiles.Any(f => mounts.MissingRoots.Any(f.FilePath.IsInsideFolder)))
+        {
+            logger.LogWarning("[ScannerService] Scan of series {SeriesName} aborted, its root folder in {LibraryName} was not found",
+                series.Name, library.Name);
+            await eventHub.SendMessageAsync(MessageFactory.Info,
+                MessageFactory.ScanSeriesFolderMissingEvent(library.Id, series.Id, series.Name));
+            return false;
+        }
+
+        return true;
     }
 
     private void RemoveParsedInfosNotForSeries(Dictionary<ParsedSeries, IList<ParserInfo>> parsedSeries, Series series)

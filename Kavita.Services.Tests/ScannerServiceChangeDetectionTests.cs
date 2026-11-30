@@ -794,6 +794,26 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     }
 
     [Fact]
+    public async Task ScanSeries_SeriesUnderMissingRoot_IsKept()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var (scannerHelper, library, testDirectory) = await ScanTwoRoots(unitOfWork, "Series Scan Missing Root - Manga",
+        [
+            "Root A/Spice and Wolf/Spice and Wolf Vol. 1.cbz",
+            "Root B/Accel World/Accel World Vol. 1.cbz",
+        ]);
+        var seriesId = await SeriesId(context, library.Id, "Spice and Wolf");
+
+        Directory.Delete(Path.Join(testDirectory, "Root A"), true);
+        var eventHub = Substitute.For<IEventHub>();
+        await scannerHelper.CreateServices(eventHub: eventHub).ScanSeries(seriesId);
+
+        Assert.Equal(["Accel World", "Spice and Wolf"], await SeriesNames(context, library.Id));
+        Assert.Contains(eventHub.ReceivedCalls().Select(c => c.GetArguments()[1]).OfType<SignalRMessageDto>(),
+            m => m.Code == MessageEventCode.ScanSeriesFolderMissing);
+    }
+
+    [Fact]
     public async Task ScanLibrary_MissingRoot_KeepsChaptersOfASeriesSpanningRoots()
     {
         var (unitOfWork, context, _) = await CreateDatabase();
