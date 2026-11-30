@@ -53,6 +53,7 @@ public class UnitOfWork : IUnitOfWork
         KavitaPlusAuditRepository = new KavitaPlusAuditRepository(_context);
         KoboSyncPointRepository = new KoboSyncPointRepository(_context, mapper);
         ImageFileRepository = new ImageFileRepository(_context);
+        KoboDeviceProfileRepository = new KoboDeviceProfileRepository(_context);
     }
 
     /// <summary>
@@ -90,6 +91,7 @@ public class UnitOfWork : IUnitOfWork
     public IReadingListRemapRuleRepository RemapRuleRepository { get; }
     public IKavitaPlusAuditRepository KavitaPlusAuditRepository { get; }
     public IKoboSyncPointRepository KoboSyncPointRepository { get; }
+    public IKoboDeviceProfileRepository KoboDeviceProfileRepository { get; }
     public IImageFileRepository ImageFileRepository { get; }
 
     /// <summary>

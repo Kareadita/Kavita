@@ -35,7 +35,6 @@ public class OpdsService(
     IUnitOfWork unitOfWork,
     ILocalizationService localizationService,
     ISeriesService seriesService,
-    IDownloadService downloadService,
     IDirectoryService directoryService,
     IReaderService readerService,
     IEntityNamingService namingService,

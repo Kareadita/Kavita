@@ -77,10 +77,16 @@ public class KoboSyncPointRepository(DataContext context, IMapper mapper): IKobo
             .ExecuteDeleteAsync(cancellationToken);
     }
 
-    public Task DeleteSyncPoint(int userId, int syncPointId, CancellationToken cancellationToken)
+    public async Task DeleteSyncPoint(int userId, int syncPointId, CancellationToken cancellationToken)
     {
-        return context.KoboSyncPoints
+        await context.KoboSyncPoints
             .Where(sp => sp.UserId == userId && sp.Id == syncPointId)
             .ExecuteDeleteAsync(cancellationToken);
+
+        // Delete the corresponding KoboDeviceCapabilities for the user
+        // await context.KoboDeviceProfile
+        //     .Where(d => d.AppUserId == userId && )
+
+
     }
 }

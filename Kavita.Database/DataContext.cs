@@ -100,6 +100,7 @@ public sealed class DataContext : IdentityDbContext<AppUser, AppRole, int,
     public DbSet<ClientDeviceHistory> ClientDeviceHistory { get; set; } = null!;
     public DbSet<AppUserAuthKey> AppUserAuthKey { get; set; } = null!;
     public DbSet<KoboSyncPoint> KoboSyncPoints { get; set; } = null!;
+    public DbSet<KoboDeviceProfile> KoboDeviceProfile { get; set; } = null!;
 
     public DbSet<ReadingListTag> ReadingListTag { get; set; } = null!;
     public DbSet<ReadingListRemapRule> ReadingListRemapRule { get; set; } = null!;
@@ -706,6 +707,18 @@ public sealed class DataContext : IdentityDbContext<AppUser, AppRole, int,
                 .WithMany()
                 .HasForeignKey(e => e.ScrobbleErrorId)
                 .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<KoboDeviceProfile>(entity =>
+        {
+            entity.HasIndex(e => new { e.AppUserId, e.KoboDeviceId })
+                .IsUnique()
+                .HasDatabaseName("IX_KoboDeviceProfile_AppUserId_KoboDeviceId");
+
+            entity.HasOne(e => e.AppUser)
+                .WithMany(u => u.KoboDeviceProfiles)
+                .HasForeignKey(e => e.AppUserId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         builder.Entity<ScrobbleRuleHistory>(entity =>

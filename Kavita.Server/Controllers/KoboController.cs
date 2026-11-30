@@ -108,10 +108,23 @@ public class KoboController(
         var syncPoint = await unitOfWork.KoboSyncPointRepository.GetSyncPoint(UserId,
             decodedToken.Token.SyncPointId, decodedToken.KoboStoreSyncToken, ct);
 
-        // Delete all other KoboSyncPoints for this device id as they'll not be used any more
+        // Delete all other KoboSyncPoints for this device id as they'll not be used anymore
         await unitOfWork.KoboSyncPointRepository.DeleteOthersForDeviceId(syncPoint.Id, deviceId, ct);
         syncPoint.KoboDeviceId = deviceId;
         syncPoint.ClientDeviceId = clientInfoAccessor.CurrentDeviceId;
+
+        // Ensure a KoboDeviceProfile exists for this device and UserId
+        if (!string.IsNullOrEmpty(deviceId))
+        {
+            var profile = await unitOfWork.KoboDeviceProfileRepository.GetByDeviceId(deviceId, UserId, ct) ??
+                          KoboDeviceProfile.Create(deviceId, UserId);
+
+            if (profile.Id == 0)
+            {
+                unitOfWork.KoboDeviceProfileRepository.Attach(profile);
+                await unitOfWork.CommitAsync(ct);
+            }
+        }
 
         var (kavitaChanges, completedSync) = await koboSyncService.GetChangesSinceAsync(UserId, syncSettings, syncPoint, ct);
 
@@ -712,7 +725,7 @@ public class KoboController(
         return koboSyncService.ProxyRequestIfEnabled();
     }
 
-    private string KoboDeviceId => Request.Headers[KoboHeaders.KoboDeviceId].FirstOrDefault() ?? string.Empty;
+    private string KoboDeviceId => KoboRequest?.DeviceId ?? string.Empty;
 
     private Task<AppUserKoboSyncPreferences> KoboSyncSettings => unitOfWork.UserRepository.GetKoboSyncPreferences(UserId, HttpContext.RequestAborted);
 

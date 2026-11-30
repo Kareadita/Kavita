@@ -20,6 +20,15 @@ public class KoboDeviceProfile
     public string KoboDeviceId { get; set; } // unique, indexed
     public int AppUserId { get; set; }
     public AppUser AppUser { get; set; }
+
+    public static KoboDeviceProfile Create(string deviceId, int userId)
+    {
+        return new KoboDeviceProfile()
+        {
+            KoboDeviceId = deviceId,
+            AppUserId = userId,
+        };
+    }
 }
 
 public enum ReadingDirectionOverride
