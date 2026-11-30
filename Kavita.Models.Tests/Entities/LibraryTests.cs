@@ -41,14 +41,13 @@ public class LibraryTests
     }
 
     [Fact]
-    public void SyncFolders_Windows_BackslashAndSlashAreOneFolder()
+    public void SyncFolders_BackslashAndSlash_OneFolderOnlyOnWindows()
     {
-        if (!OperatingSystem.IsWindows()) return;
-
         var library = new LibraryBuilder("Manga").Build();
 
         library.SyncFolders([@"G:\Manga", "G:/Manga"]);
 
-        Assert.Equal("G:/Manga", Assert.Single(library.Folders).Path);
+        string[] expected = OperatingSystem.IsWindows() ? ["G:/Manga"] : [@"G:\Manga", "G:/Manga"];
+        Assert.Equal(expected, library.Folders.Select(f => f.Path));
     }
 }

@@ -35,12 +35,12 @@ public class PathColumnsTests
 
     [Theory]
     [MemberData(nameof(PathColumns))]
-    public void Setter_Windows_NormalizesBackslashesAndKeepsUnc(string column, Func<string, string?> assign)
+    public void Setter_BackslashesAndUnc_NormalizedOnlyOnWindows(string column, Func<string, string?> assign)
     {
-        if (!OperatingSystem.IsWindows()) return;
+        var onWindows = OperatingSystem.IsWindows();
 
-        Assert.True(assign(@"G:\Kavita Library\a.cbz") == "G:/Kavita Library/a.cbz", column);
-        Assert.True(assign(@"\\Server\Share\a.cbz") == "//Server/Share/a.cbz", column);
+        Assert.True(assign(@"G:\Kavita Library\a.cbz") == (onWindows ? "G:/Kavita Library/a.cbz" : @"G:\Kavita Library\a.cbz"), column);
+        Assert.True(assign(@"\\Server\Share\a.cbz") == (onWindows ? "//Server/Share/a.cbz" : @"\\Server\Share\a.cbz"), column);
     }
 
     [Fact]

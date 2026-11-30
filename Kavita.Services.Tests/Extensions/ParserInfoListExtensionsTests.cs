@@ -28,9 +28,9 @@ public class ParserInfoListExtensions : AbstractFsTest
     }
 
     [Theory]
-    [InlineData(new[] {@"Cynthia The Mission - c000-006 (v06) [Desudesu&Brolen].zip"}, new[] {@"Manga\Cynthia the Mission\Cynthia The Mission - c000-006 (v06) [Desudesu&Brolen].zip"}, true)]
-    [InlineData(new[] {@"Cynthia The Mission - c000-006 (v06-07) [Desudesu&Brolen].zip"}, new[] {@"Manga\Cynthia the Mission\Cynthia The Mission - c000-006 (v06) [Desudesu&Brolen].zip"}, false)]
-    [InlineData(new[] {@"Cynthia The Mission v20 c12-20 [Desudesu&Brolen].zip"}, new[] {@"Manga\Cynthia the Mission\Cynthia The Mission - c000-006 (v06) [Desudesu&Brolen].zip"}, false)]
+    [InlineData(new[] {@"Cynthia The Mission - c000-006 (v06) [Desudesu&Brolen].zip"}, new[] {@"Manga/Cynthia the Mission/Cynthia The Mission - c000-006 (v06) [Desudesu&Brolen].zip"}, true)]
+    [InlineData(new[] {@"Cynthia The Mission - c000-006 (v06-07) [Desudesu&Brolen].zip"}, new[] {@"Manga/Cynthia the Mission/Cynthia The Mission - c000-006 (v06) [Desudesu&Brolen].zip"}, false)]
+    [InlineData(new[] {@"Cynthia The Mission v20 c12-20 [Desudesu&Brolen].zip"}, new[] {@"Manga/Cynthia the Mission/Cynthia The Mission - c000-006 (v06) [Desudesu&Brolen].zip"}, false)]
     public void HasInfoTest(string[] inputInfos, string[] inputChapters, bool expectedHasInfo)
     {
         var infos = new List<ParserInfo>();
@@ -59,7 +59,7 @@ public class ParserInfoListExtensions : AbstractFsTest
                 Root + "Manga/", Root + "Manga/", LibraryType.Manga).Info!
         };
 
-    var files = new[] {Root + @"Manga\Cynthia the Mission\Cynthia The Mission The Special SP01 [Desudesu&Brolen].zip"}
+    var files = new[] {Root + @"Manga/Cynthia the Mission/Cynthia The Mission The Special SP01 [Desudesu&Brolen].zip"}
             .Select(s => new MangaFileBuilder(s, MangaFormat.Archive, 199).Build())
             .ToList();
         var chapter = new ChapterBuilder("Cynthia The Mission The Special SP01 [Desudesu&Brolen].zip")

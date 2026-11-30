@@ -68,14 +68,15 @@ public static partial class StringExtensions
 
         /// <summary>
         /// Normalizes the slashes in a path to be <see cref="Path.AltDirectorySeparatorChar"/>, collapsing repeats. On Windows a
-        /// leading run of slashes becomes <c>//</c>, so a UNC path keeps its prefix
+        /// leading run of slashes becomes <c>//</c>, so a UNC path keeps its prefix. A <c>\</c> is a separator only on Windows
         /// </summary>
-        /// <example>/manga/1\1 -> /manga/1/1, \\Server\Share -> //Server/Share (Windows)</example>
+        /// <example>/manga/1\1 -> /manga/1/1 (Windows) or /manga/1\1 (Linux, macOS), \\Server\Share -> //Server/Share (Windows)</example>
         public string NormalizePath()
         {
             if (string.IsNullOrEmpty(value)) return string.Empty;
 
-            var path = value.Replace('\\', Path.AltDirectorySeparatorChar);
+            // Linux and macOS allow \ in a file or folder name
+            var path = OperatingSystem.IsWindows() ? value.Replace('\\', Path.AltDirectorySeparatorChar) : value;
             if (!path.Contains("//", StringComparison.Ordinal)) return path;
 
             // Linux and macOS read a leading // as /, only Windows has UNC paths

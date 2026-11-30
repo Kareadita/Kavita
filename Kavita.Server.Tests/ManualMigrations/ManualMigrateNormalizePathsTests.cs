@@ -73,17 +73,16 @@ public class ManualMigrateNormalizePathsTests(ITestOutputHelper testOutputHelper
     }
 
     [Fact]
-    public async Task NormalizesRawWindowsRoots()
+    public async Task BackslashRoots_NormalizedOnlyOnWindows()
     {
-        if (!OperatingSystem.IsWindows()) return;
-
+        var onWindows = OperatingSystem.IsWindows();
         var (context, library) = await SeedOne("Books", @"F:\/Books/Light Novels\",
             new SeriesPaths(@"F:\Books\Light Novels\A", "F:/Books/Light Novels/A", "F:/Books/Light Novels/A/a.epub"));
 
         await Migrate(context);
 
-        Assert.Equal("F:/Books/Light Novels/", await RootOf(context, library));
-        Assert.Equal("F:/Books/Light Novels/A", (await PathsOf(context, library)).Folder);
+        Assert.Equal(onWindows ? "F:/Books/Light Novels/" : @"F:\/Books/Light Novels\", await RootOf(context, library));
+        Assert.Equal(onWindows ? "F:/Books/Light Novels/A" : @"F:\Books\Light Novels\A", (await PathsOf(context, library)).Folder);
     }
 
     [Fact]
@@ -111,12 +110,11 @@ public class ManualMigrateNormalizePathsTests(ITestOutputHelper testOutputHelper
     }
 
     [Fact]
-    public async Task RepairsPathsUnderUncRoot()
+    public async Task PathsUnderUncRoot_RepairedOnlyOnWindows()
     {
-        if (!OperatingSystem.IsWindows()) return;
-
-        var (context, library) = await SeedOne("Nas", @"\\NAS\My_Manga",
-            new SeriesPaths("/NAS/My_Manga/One Piece", "/NAS/My_Manga/One Piece", "/NAS/My_Manga/One Piece/v01.cbz"));
+        var onWindows = OperatingSystem.IsWindows();
+        var seeded = new SeriesPaths("/NAS/My_Manga/One Piece", "/NAS/My_Manga/One Piece", "/NAS/My_Manga/One Piece/v01.cbz");
+        var (context, library) = await SeedOne("Nas", @"\\NAS\My_Manga", seeded);
         context.MediaError.Add(new MediaErrorBuilder("placeholder.cbz").WithDetails("Could not open").Build());
         await context.SaveChangesAsync();
         await context.Database.ExecuteSqlRawAsync("UPDATE MediaError SET FilePath = '/NAS/My_Manga/bad.cbz', LibraryId = NULL");
@@ -130,10 +128,11 @@ public class ManualMigrateNormalizePathsTests(ITestOutputHelper testOutputHelper
 
         await Migrate(context);
 
-        Assert.Equal("//NAS/My_Manga", await RootOf(context, library));
-        Assert.Equal(new SeriesPaths("//NAS/My_Manga/One Piece", "//NAS/My_Manga/One Piece", "//NAS/My_Manga/One Piece/v01.cbz"),
+        Assert.Equal(onWindows ? "//NAS/My_Manga" : @"\\NAS\My_Manga", await RootOf(context, library));
+        Assert.Equal(onWindows ? new SeriesPaths("//NAS/My_Manga/One Piece", "//NAS/My_Manga/One Piece", "//NAS/My_Manga/One Piece/v01.cbz") : seeded,
             await PathsOf(context, library));
-        Assert.Equal("//NAS/My_Manga/bad.cbz", await context.MediaError.AsNoTracking().Select(e => e.FilePath).SingleAsync());
+        Assert.Equal(onWindows ? "//NAS/My_Manga/bad.cbz" : "/NAS/My_Manga/bad.cbz",
+            await context.MediaError.AsNoTracking().Select(e => e.FilePath).SingleAsync());
         Assert.Equal(otherPaths, await PathsOf(context, other));
     }
 
@@ -157,43 +156,37 @@ public class ManualMigrateNormalizePathsTests(ITestOutputHelper testOutputHelper
     }
 
     [Fact]
-    public async Task StrippedRoot_ShareExists_BecomesUnc()
+    public async Task StrippedRoot_ShareExists_BecomesUncOnlyOnWindows()
     {
-        if (!OperatingSystem.IsWindows()) return;
-
         var (context, library) = await SeedOne("Nas", @"\NAS\Manga", Placeholder);
         _directoryService.Exists("//NAS/Manga").Returns(true);
         _directoryService.Exists(Path.GetFullPath("/NAS/Manga")).Returns(false);
 
         await Migrate(context);
 
-        Assert.Equal("//NAS/Manga", await RootOf(context, library));
+        Assert.Equal(OperatingSystem.IsWindows() ? "//NAS/Manga" : @"\NAS\Manga", await RootOf(context, library));
     }
 
     [Fact]
     public async Task StrippedRoot_ShareMissing_IsKept()
     {
-        if (!OperatingSystem.IsWindows()) return;
-
         var (context, library) = await SeedOne("Nas", @"\NAS\Manga", Placeholder);
         _directoryService.Exists(Arg.Any<string>()).Returns(false);
 
         await Migrate(context);
 
-        Assert.Equal("/NAS/Manga", await RootOf(context, library));
+        Assert.Equal(OperatingSystem.IsWindows() ? "/NAS/Manga" : @"\NAS\Manga", await RootOf(context, library));
     }
 
     [Fact]
     public async Task StrippedRoot_DriveFolderExists_IsKept()
     {
-        if (!OperatingSystem.IsWindows()) return;
-
         var (context, library) = await SeedOne("Books", @"\Books\Manga", Placeholder);
         _directoryService.Exists(Arg.Any<string>()).Returns(true);
 
         await Migrate(context);
 
-        Assert.Equal("/Books/Manga", await RootOf(context, library));
+        Assert.Equal(OperatingSystem.IsWindows() ? "/Books/Manga" : @"\Books\Manga", await RootOf(context, library));
     }
 
     private sealed record Seeded(DataContext Context, Library Library);
