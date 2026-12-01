@@ -101,7 +101,7 @@ public class LibraryController(
 
         unitOfWork.LibraryRepository.Add(library);
 
-        var admins = (await unitOfWork.UserRepository.GetAdminUsersAsync(ct)).ToList();
+        var admins = (await unitOfWork.UserRepository.GetAdminUsersAsync(AppUserIncludes.SideNavStreams, ct)).ToList();
         foreach (var admin in admins)
         {
             admin.Libraries ??= [];
@@ -112,26 +112,12 @@ public class LibraryController(
 
         logger.LogInformation("Created a new library: {LibraryName}", library.Name.Sanitize());
 
-        // Assign all the necessary users with this library side nav
-        var userIds = admins.Select(u => u.Id).ToList();
-        var userNeedingNewLibrary = (await unitOfWork.UserRepository.GetAllUsersAsync(AppUserIncludes.SideNavStreams, ct: ct))
-            .Where(u => userIds.Contains(u.Id))
-            .ToList();
-
-        foreach (var user in userNeedingNewLibrary)
+        foreach (var admin in admins)
         {
-            user.CreateSideNavFromLibrary(library);
-            unitOfWork.UserRepository.Update(user);
+            admin.CreateSideNavFromLibrary(library);
         }
 
         if (!await unitOfWork.CommitAsync(ct)) return BadRequest(await localizationService.TranslateAsync(UserId, "generic-library"));
-
-        // I added this twice as some users were having issues where their new library wasn't added to the side nav.
-        // I wasn't able to reproduce but could validate it didn't happen with this extra commit. (https://github.com/Kareadita/Kavita/issues/4248)
-        if (unitOfWork.HasChanges())
-        {
-            await unitOfWork.CommitAsync(ct);
-        }
 
         if (library.FolderWatchMode != FolderWatchMode.Off)
         {
