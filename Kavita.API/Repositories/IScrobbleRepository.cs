@@ -25,7 +25,7 @@ public interface IScrobbleRepository
     Task<IList<ScrobbleError>> GetAllScrobbleErrorsForSeries(int seriesId, CancellationToken ct = default);
     Task<ScrobbleError?> GetScrobbleError(int id, CancellationToken ct = default);
     Task ClearScrobbleErrors(CancellationToken ct = default);
-    Task<bool> HasErrorForSeries(int seriesId, CancellationToken ct = default);
+    Task<bool> HasErrorForSeries(int seriesId, ScrobbleProvider scrobbleProvider, CancellationToken ct = default);
 
     /// <summary>
     /// Get all events for a specific user and type

@@ -2285,6 +2285,9 @@ namespace Kavita.Database.Migrations
                     b.Property<int>("LibraryId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("Provider")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("ScrobbleEventId")
                         .HasColumnType("INTEGER");
 

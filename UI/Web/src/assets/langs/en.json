@@ -2510,6 +2510,7 @@
         "description": "This table contains issues found during scrobbling. You can clear it at any time and wait for the next scrobble upload to see. If there is an unknown series, use the match to correct and enqueue events again.",
         "filter-label": "{{common.filter}}",
         "clear-errors": "Clear Errors",
+        "provider-header": "Provider",
         "series-header": "Series",
         "created-header": "Created",
         "comment-header": "Comment",

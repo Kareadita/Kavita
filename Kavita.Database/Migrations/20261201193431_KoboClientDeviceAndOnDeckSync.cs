@@ -10,6 +10,13 @@ namespace Kavita.Database.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.AddColumn<int>(
+                name: "Provider",
+                table: "ScrobbleError",
+                type: "INTEGER",
+                nullable: false,
+                defaultValue: 0);
+
             migrationBuilder.AlterColumn<string>(
                 name: "RemovedChapterIds",
                 table: "KoboSyncPoints",
@@ -115,6 +122,10 @@ namespace Kavita.Database.Migrations
             migrationBuilder.DropIndex(
                 name: "IX_KoboSyncPoints_ClientDeviceId",
                 table: "KoboSyncPoints");
+
+            migrationBuilder.DropColumn(
+                name: "Provider",
+                table: "ScrobbleError");
 
             migrationBuilder.DropColumn(
                 name: "ChapterPositions",

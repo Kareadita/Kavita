@@ -14,7 +14,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Kavita.Database.Migrations
 {
     [DbContext(typeof(DataContext))]
-    [Migration("20261201193030_KoboClientDeviceAndOnDeckSync")]
+    [Migration("20261201193431_KoboClientDeviceAndOnDeckSync")]
     partial class KoboClientDeviceAndOnDeckSync
     {
         /// <inheritdoc />
@@ -2286,6 +2286,9 @@ namespace Kavita.Database.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<int>("LibraryId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Provider")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("ScrobbleEventId")

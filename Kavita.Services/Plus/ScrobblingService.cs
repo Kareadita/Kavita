@@ -869,27 +869,29 @@ public class ScrobblingService : IScrobblingService
     /// </summary>
     private async Task<ScrobbleSyncContext> PrepareScrobbleContext(CancellationToken ct)
     {
-        var errorKeys = (await _unitOfWork.ScrobbleRepository.GetScrobbleErrors(ct))
-            .Select(e => (e.SeriesId, e.ChapterId))
-            .ToList();
+        var errorKeys = (await _unitOfWork.DataContext.ScrobbleError
+            .Select(e => new { e.SeriesId, e.ChapterId, e.Provider })
+            .ToListAsync(ct))
+            .Select(t => (t.SeriesId, t.ChapterId, t.Provider))
+            .ToHashSet();
 
         var readEvents = (await _unitOfWork.ScrobbleRepository.GetByEvent(ScrobbleEventType.ChapterRead, ct: ct))
-            .Where(e => !errorKeys.Contains((e.SeriesId, e.ChapterId)))
+            .Where(e => !errorKeys.Contains((e.SeriesId, e.ChapterId, e.ScrobbleProvider)))
             .ToList();
         var addToWantToRead = (await _unitOfWork.ScrobbleRepository.GetByEvent(ScrobbleEventType.AddWantToRead, ct: ct))
-            .Where(e => !errorKeys.Contains((e.SeriesId, e.ChapterId)))
+            .Where(e => !errorKeys.Contains((e.SeriesId, e.ChapterId, e.ScrobbleProvider)))
             .ToList();
         var removeWantToRead = (await _unitOfWork.ScrobbleRepository.GetByEvent(ScrobbleEventType.RemoveWantToRead, ct: ct))
-            .Where(e => !errorKeys.Contains((e.SeriesId, e.ChapterId)))
+            .Where(e => !errorKeys.Contains((e.SeriesId, e.ChapterId, e.ScrobbleProvider)))
             .ToList();
         var ratingEvents = (await _unitOfWork.ScrobbleRepository.GetByEvent(ScrobbleEventType.ScoreUpdated, ct: ct))
-            .Where(e => !errorKeys.Contains((e.SeriesId, e.ChapterId)))
+            .Where(e => !errorKeys.Contains((e.SeriesId, e.ChapterId, e.ScrobbleProvider)))
             .ToList();
         var reviewEvents = (await _unitOfWork.ScrobbleRepository.GetByEvent(ScrobbleEventType.Review, ct: ct))
-            .Where(e => !errorKeys.Contains((e.SeriesId, e.ChapterId)))
+            .Where(e => !errorKeys.Contains((e.SeriesId, e.ChapterId, e.ScrobbleProvider)))
             .ToList();
         var readStatusEvents = (await _unitOfWork.ScrobbleRepository.GetByEvent(ScrobbleEventType.ReadStatusUpdate, ct: ct))
-            .Where(e => !errorKeys.Contains((e.SeriesId, e.ChapterId)))
+            .Where(e => !errorKeys.Contains((e.SeriesId, e.ChapterId, e.ScrobbleProvider)))
             .ToList();
 
         return new ScrobbleSyncContext
@@ -1292,6 +1294,7 @@ public class ScrobblingService : IScrobblingService
                 Comment =
                     $"{evt.ScrobbleProvider} token has expired and needs rotating. Scrobbling wont work until then",
                 Details = $"User: {evt.AppUser.UserName}, Expired: {userProvider.ValidUntilUtc}",
+                Provider = evt.ScrobbleProvider,
                 LibraryId = evt.LibraryId,
                 SeriesId = evt.SeriesId,
                 ChapterId = evt.ChapterId,
@@ -1329,6 +1332,7 @@ public class ScrobblingService : IScrobblingService
         {
             Comment = UnknownSeriesErrorMessage,
             Details = $"User: {evt.AppUser.UserName} Series: {evt.Series.Name}",
+            Provider = evt.ScrobbleProvider,
             LibraryId = evt.LibraryId,
             SeriesId = evt.SeriesId,
             ChapterId = evt.ChapterId,
@@ -1511,7 +1515,7 @@ public class ScrobblingService : IScrobblingService
     /// <param name="evt"></param>
     private async Task MarkSeriesAsUnknown(ScrobbleV3Dto data, ScrobbleEvent evt)
     {
-        if (await _unitOfWork.ScrobbleRepository.HasErrorForSeries(evt.SeriesId)) return;
+        if (await _unitOfWork.ScrobbleRepository.HasErrorForSeries(evt.SeriesId, evt.ScrobbleProvider)) return;
 
         // Create a new ExternalMetadata entry to indicate that this is not matchable
         var series = await _unitOfWork.SeriesRepository.GetSeriesByIdAsync(evt.SeriesId, SeriesIncludes.ExternalMetadata);
@@ -1525,6 +1529,7 @@ public class ScrobblingService : IScrobblingService
         {
             Comment = UnknownSeriesErrorMessage,
             Details = data.SeriesName,
+            Provider = evt.ScrobbleProvider,
             LibraryId = evt.LibraryId,
             SeriesId = evt.SeriesId,
             ChapterId = evt.ChapterId,
@@ -1600,6 +1605,7 @@ public class ScrobblingService : IScrobblingService
                 {
                     Comment = AccessTokenErrorMessage,
                     Details = $"{evt.AppUser.UserName} has an invalid access token (K+ Error)",
+                    Provider = evt.ScrobbleProvider,
                     LibraryId = evt.LibraryId,
                     SeriesId = evt.SeriesId,
                     ChapterId = evt.ChapterId,
@@ -1625,12 +1631,13 @@ public class ScrobblingService : IScrobblingService
                 var errorMessage = response.ErrorMessage.StartsWith("Review") ? ReviewFailedErrorMessage : response.ErrorMessage;
 
                 ScrobbleError? scrobbleError = null;
-                if (!await _unitOfWork.ScrobbleRepository.HasErrorForSeries(evt.SeriesId))
+                if (!await _unitOfWork.ScrobbleRepository.HasErrorForSeries(evt.SeriesId, evt.ScrobbleProvider))
                 {
                     scrobbleError = new ScrobbleError
                     {
                         Comment = errorMessage,
                         Details = data.SeriesName,
+                        Provider = evt.ScrobbleProvider,
                         LibraryId = evt.LibraryId,
                         SeriesId = evt.SeriesId,
                         ChapterId = evt.ChapterId,
