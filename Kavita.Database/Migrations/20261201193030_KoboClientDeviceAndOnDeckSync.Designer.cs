@@ -11,11 +11,11 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace Kavita.Database.Data.Migrations.MangaBakaCache
+namespace Kavita.Database.Migrations
 {
     [DbContext(typeof(DataContext))]
-    [Migration("20261121140550_LinkClientDeviceToKoboSyncPoint")]
-    partial class LinkClientDeviceToKoboSyncPoint
+    [Migration("20261201193030_KoboClientDeviceAndOnDeckSync")]
+    partial class KoboClientDeviceAndOnDeckSync
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -802,6 +802,12 @@ namespace Kavita.Database.Data.Migrations.MangaBakaCache
                     b.Property<int>("ChapterIndex")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("ChapterPositions")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("{}");
+
                     b.Property<DateTime>("ChapterSyncTime")
                         .HasColumnType("TEXT");
 
@@ -823,6 +829,10 @@ namespace Kavita.Database.Data.Migrations.MangaBakaCache
                         .HasColumnType("TEXT");
 
                     b.Property<string>("KoboStoreSyncToken")
+                        .HasColumnType("TEXT");
+
+                    b.PrimitiveCollection<string>("OnDeckIds")
+                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("ProgressSyncTime")
@@ -3389,7 +3399,7 @@ namespace Kavita.Database.Data.Migrations.MangaBakaCache
                     b.Property<string>("KoboSyncPreferences")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT")
-                        .HasDefaultValue("{\"SyncItemLimit\":100,\"ForwardToKoboStore\":true,\"LibrarySyncEnabled\":false,\"SyncLibraries\":[],\"ReadingListSyncEnabled\":false,\"SyncReadingLists\":[],\"CollectionSyncEnabled\":false,\"SyncCollections\":[],\"ManagedCollection\":0,\"HasManagedCollection\":false}");
+                        .HasDefaultValue("{\"SyncItemLimit\":100,\"ForwardToKoboStore\":true,\"CreateOnDeckCollection\":true,\"LibrarySyncEnabled\":false,\"SyncLibraries\":[],\"ReadingListSyncEnabled\":false,\"SyncReadingLists\":[],\"CollectionSyncEnabled\":false,\"SyncCollections\":[],\"ManagedCollection\":0,\"HasManagedCollection\":false}");
 
                     b.Property<int>("LayoutMode")
                         .HasColumnType("INTEGER");

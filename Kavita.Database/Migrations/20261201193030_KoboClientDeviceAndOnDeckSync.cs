@@ -2,10 +2,10 @@
 
 #nullable disable
 
-namespace Kavita.Database.Data.Migrations.MangaBakaCache
+namespace Kavita.Database.Migrations
 {
     /// <inheritdoc />
-    public partial class LinkClientDeviceToKoboSyncPoint : Migration
+    public partial class KoboClientDeviceAndOnDeckSync : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -61,11 +61,36 @@ namespace Kavita.Database.Data.Migrations.MangaBakaCache
                 oldType: "TEXT",
                 oldNullable: true);
 
+            migrationBuilder.AddColumn<string>(
+                name: "ChapterPositions",
+                table: "KoboSyncPoints",
+                type: "TEXT",
+                nullable: false,
+                defaultValue: "{}");
+
             migrationBuilder.AddColumn<int>(
                 name: "ClientDeviceId",
                 table: "KoboSyncPoints",
                 type: "INTEGER",
                 nullable: true);
+
+            migrationBuilder.AddColumn<string>(
+                name: "OnDeckIds",
+                table: "KoboSyncPoints",
+                type: "TEXT",
+                nullable: false,
+                defaultValue: "[]");
+
+            migrationBuilder.AlterColumn<string>(
+                name: "KoboSyncPreferences",
+                table: "AppUserPreferences",
+                type: "TEXT",
+                nullable: true,
+                defaultValue: "{\"SyncItemLimit\":100,\"ForwardToKoboStore\":true,\"CreateOnDeckCollection\":true,\"LibrarySyncEnabled\":false,\"SyncLibraries\":[],\"ReadingListSyncEnabled\":false,\"SyncReadingLists\":[],\"CollectionSyncEnabled\":false,\"SyncCollections\":[],\"ManagedCollection\":0,\"HasManagedCollection\":false}",
+                oldClrType: typeof(string),
+                oldType: "TEXT",
+                oldNullable: true,
+                oldDefaultValue: "{\"SyncItemLimit\":100,\"ForwardToKoboStore\":true,\"LibrarySyncEnabled\":false,\"SyncLibraries\":[],\"ReadingListSyncEnabled\":false,\"SyncReadingLists\":[],\"CollectionSyncEnabled\":false,\"SyncCollections\":[],\"ManagedCollection\":0,\"HasManagedCollection\":false}");
 
             migrationBuilder.CreateIndex(
                 name: "IX_KoboSyncPoints_ClientDeviceId",
@@ -92,7 +117,15 @@ namespace Kavita.Database.Data.Migrations.MangaBakaCache
                 table: "KoboSyncPoints");
 
             migrationBuilder.DropColumn(
+                name: "ChapterPositions",
+                table: "KoboSyncPoints");
+
+            migrationBuilder.DropColumn(
                 name: "ClientDeviceId",
+                table: "KoboSyncPoints");
+
+            migrationBuilder.DropColumn(
+                name: "OnDeckIds",
                 table: "KoboSyncPoints");
 
             migrationBuilder.AlterColumn<string>(
@@ -136,6 +169,17 @@ namespace Kavita.Database.Data.Migrations.MangaBakaCache
                 nullable: true,
                 oldClrType: typeof(string),
                 oldType: "TEXT");
+
+            migrationBuilder.AlterColumn<string>(
+                name: "KoboSyncPreferences",
+                table: "AppUserPreferences",
+                type: "TEXT",
+                nullable: true,
+                defaultValue: "{\"SyncItemLimit\":100,\"ForwardToKoboStore\":true,\"LibrarySyncEnabled\":false,\"SyncLibraries\":[],\"ReadingListSyncEnabled\":false,\"SyncReadingLists\":[],\"CollectionSyncEnabled\":false,\"SyncCollections\":[],\"ManagedCollection\":0,\"HasManagedCollection\":false}",
+                oldClrType: typeof(string),
+                oldType: "TEXT",
+                oldNullable: true,
+                oldDefaultValue: "{\"SyncItemLimit\":100,\"ForwardToKoboStore\":true,\"CreateOnDeckCollection\":true,\"LibrarySyncEnabled\":false,\"SyncLibraries\":[],\"ReadingListSyncEnabled\":false,\"SyncReadingLists\":[],\"CollectionSyncEnabled\":false,\"SyncCollections\":[],\"ManagedCollection\":0,\"HasManagedCollection\":false}");
         }
     }
 }
