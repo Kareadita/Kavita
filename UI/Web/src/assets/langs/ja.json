@@ -680,8 +680,6 @@
         "manage-reading-list-tooltip": "ComicInfo.xml/opf ファイル内の StoryArc/StoryArcNumber タグと AlternativeSeries/AlternativeCount タグから読書リストを作成します",
         "allow-scrobbling-label": "Scrobbling を許可",
         "allow-scrobbling-tooltip": "Kavita は、Kavita+ サブスクリプションがアクティブな場合に、読書イベント、「後で読む」の状態、評価、およびレビューを設定されたプロバイダーに送信します。",
-        "folder-watching-label": "フォルダー監視",
-        "folder-watching-tooltip": "このライブラリのフォルダー監視設定を変更します。オフにすると、このライブラリが含まれるフォルダーでは監視が実行されません。ライブラリ間でフォルダーを共有している場合、それらのフォルダーに対しては引き続き監視が実行される可能性があります。スキャンをトリガーする前に常に 10 分待機します。",
         "include-in-dashboard-label": "ダッシュボードに含める",
         "include-in-dashboard-tooltip": "ライブラリのシリーズをダッシュボードに表示しますか？これにより、最近読んでいる本、最近更新されたシリーズ、最近追加されたシリーズなどのすべての表示が影響を受けます。",
         "include-in-search-label": "検索に含める",
@@ -909,13 +907,7 @@
     },
     "manage-media-issues": {
         "filter-label": "{{common.filter}}",
-        "no-data": "{{common.no-data}}",
-        "description-part-1": "この表には、メディアのスキャンまたは読み取り中に発見された問題が表示されます。この表はいつでも削除でき、ライブラリの強制スキャンを使用して分析を実行できます。よくあるエラーとその意味の一覧は ",
-        "description-part-2": "Wiki をご覧ください。",
-        "clear-alerts": "アラートを削除",
-        "file-header": "ファイル",
-        "comment-header": "コメント",
-        "created-header": "作成"
+        "no-data": "{{common.no-data}}"
     },
     "manage-email-settings": {
         "description": "Kavita の「デバイスに送信」などの一部の機能を使用するには、メールプロバイダーの設定が必要です。パスワードを忘れた場合の機能など、その他の機能については、メール設定なしでは管理者の介入が必要になります。",
@@ -986,7 +978,6 @@
         "encode-as-description-part-1": "WebP/AVIF はファイルに必要な容量を大幅に削減できます。ただし、WebP/AVIF はすべてのブラウザーやバージョンでサポートされているわけではありません。これらの設定がお使いの環境に適しているかどうかを確認するには、以下をご覧ください。 ",
         "encode-as-description-part-2": "WebP を使用できますか?",
         "encode-as-description-part-3": "AVIF を使用できますか?",
-        "encode-as-warning": "WebP/AVIF 形式に変換した後は、PNG 形式に戻すことはできません。すべての表紙を再生成するには、ライブラリの表紙を更新する必要があります。ブックマークとファビコンは変換できません。",
         "media-warning": "保存後、[タスク] タブでメディア変換タスクをトリガーする必要があります。",
         "encode-as-label": "メディアを保存",
         "encode-as-tooltip": "Kavita が管理するすべてのメディア (表紙、ブックマーク、ファビコン) は、このタイプとしてエンコードされます。",
@@ -1030,7 +1021,7 @@
         "restart-required": "ポート、ベース URL、キャッシュサイズ、または IP アドレスを変更するには、変更を反映させるために Kavita を手動で再起動する必要があります。",
         "base-url-label": "ベース URL",
         "base-url-tooltip": "Kavita をベース URL (例: yourdomain.com/kavita) でホストする場合は、こちらを使用してください。非ルートユーザーを使用した Docker ではサポートされていません。",
-        "ip-address-label": "IPアドレス",
+        "ip-address-label": "IP アドレス",
         "ip-address-tooltip": "サーバーがリッスンする IP アドレスをカンマ区切りで指定します。Docker 上で実行している場合、これは固定されます。変更を反映するには再起動が必要です。",
         "port-label": "ポート",
         "port-tooltip": "サーバーがリッスンする IP アドレスを指定します。Docker 上で実行している場合、これは固定されます。変更を反映するには再起動が必要です。",
@@ -1042,10 +1033,6 @@
         "logging-level-tooltip": "問題を特定するためには Debug を使用してください。Debug はディスク容量を大量に消費する可能性があります。",
         "cache-size-label": "キャッシュサイズ",
         "cache-size-tooltip": "負荷の高い API をキャッシュするメモリ量。 デフォルトは 75 MBです。",
-        "on-deck-last-progress-label": "「最近読んでいる本」最後の進捗からの日数",
-        "on-deck-last-progress-tooltip": "「最近読んでいる本」に含める、最後の進捗からの日数です。",
-        "on-deck-last-chapter-add-label": "最近追加された章の表示日数",
-        "on-deck-last-chapter-add-tooltip": "「最近読んでいる本」に最近追加された章を表示する日数。",
         "allow-stats-label": "匿名利用コレクションを許可",
         "allow-stats-tooltip-part-1": "Kavita のサーバーに匿名の使用状況データを送信します。これには、使用された特定の機能、ファイル数、OS バージョン、Kavita のインストールバージョン、CPU、およびメモリに関する情報が含まれます。この情報は、機能の優先順位付け、バグ修正、およびパフォーマンスの調整に使用されます。有効にするには再起動が必要です。収集するものについては ",
         "allow-stats-tooltip-part-2": "を確認してください。",
@@ -1115,9 +1102,6 @@
         "bust-cache-task": "キャッシュを破棄",
         "bust-cache-task-desc": "Kavita+ キャッシュを破棄します - 不正な一致をデバッグする場合にのみ使用してください。",
         "bust-cache-task-success": "Kavita+ キャッシュが破棄されました",
-        "bust-locale-task": "ロケールキャッシュを破棄",
-        "bust-locale-task-desc": "ロケールキャッシュを破棄します。これにより、アップデート後に文字列が正しく表示されない問題が解決されます。ブラウザーでページを再読み込みする必要があります。",
-        "bust-locale-task-success": "ロケールキャッシュが破棄されました",
         "clear-reading-cache-task": "読書キャッシュのクリア",
         "clear-reading-cache-task-desc": "キャッシュされたファイルをクリアして読み込み可能にします。過去 24 時間以内に読み込んでいたファイルを更新した場合に便利です。",
         "clear-reading-cache-task-success": "キャッシュがクリアされました",
@@ -1173,7 +1157,6 @@
         "title": "{{collectionName}} のコレクションを編集",
         "save": "{{common.save}}",
         "close": "{{common.close}}",
-        "cancel": "{{common.cancel}}",
         "name-label": "名前",
         "name-validation": "名前は一意である必要があります",
         "promote-label": "昇格",
@@ -1317,19 +1300,7 @@
     },
     "events-widget": {
         "title-alt": "活動内容",
-        "dismiss-all": "すべて閉じる",
-        "update-available": "最新情報",
-        "downloading-item": "{{item}} をダウンロードしています",
-        "more-info": "詳しくはこちら",
-        "close": "{{common.close}}",
-        "users-online-count": "{{num}} 人のユーザーがオンラインです",
-        "active-events-title": "アクティブイベント:",
-        "no-data": "詳しくはこちら",
-        "left-to-process": "未処理: {{leftToProcess}} / {{totalToProcess}}",
-        "download-in-queue": "キュー内のダウンロード数 {{num}} 件",
-        "reading-now": "現在 {{num}} 人が読書中です",
-        "downloads-active": "{{count}} 件のダウンロードが進行中です",
-        "not-connected": "接続されていません。ページを更新してみてください"
+        "reading-now": "現在 {{num}} 人が読書中です"
     },
     "shortcuts-modal": {
         "title": "キーボードショートカット",
@@ -1348,26 +1319,8 @@
         "first-page": "{{keybind-setting-description-pipe.key-bind-title-first-page}}",
         "last-page": "{{keybind-setting-description-pipe.key-bind-title-last-page}}"
     },
-    "grouped-typeahead": {
-        "files": "ファイル",
-        "chapters": "章",
-        "people": "人",
-        "tags": "タグ",
-        "genres": "{{metadata-fields.genres-title}}",
-        "bookmarks": "{{side-nav.bookmarks}}",
-        "libraries": "{{common.libraries}}",
-        "reading-lists": "読書リスト",
-        "collections": "コレクション",
-        "close": "{{common.close}}",
-        "loading": "{{common.loading}}",
-        "annotations": "{{tabs.annotations-tab}}",
-        "include-extras": "章とファイルを含める"
-    },
     "nav-header": {
         "skip-alt": "メインコンテンツまでスキップ",
-        "search-series-alt": "シリーズを検索",
-        "search-alt": "検索…",
-        "no-data": "結果が見つかりません",
         "scroll-to-top-alt": "トップへ戻る",
         "server-settings": "サーバー設定",
         "settings": "設定",
@@ -1377,7 +1330,6 @@
         "all-filters": "スマートフィルター",
         "close": "{{common.close}}",
         "my-profile": "マイプロフィール",
-        "person-aka-status": "エイリアスに一致",
         "browse-genres": "ジャンルを表示",
         "browse-tags": "タグを表示",
         "all-annotations": "注釈を表示",
@@ -1485,9 +1437,7 @@
     },
     "infinite-scroller": {
         "continuous-reading-prev-chapter-alt": "上にスクロールして前の章へ移動",
-        "continuous-reading-prev-chapter": "前の章",
-        "continuous-reading-next-chapter-alt": "上にスクロールして次の章へ移動",
-        "continuous-reading-next-chapter": "次の章"
+        "continuous-reading-prev-chapter": "前の章"
     },
     "manga-reader": {
         "back": "戻る",
@@ -1533,7 +1483,8 @@
         "reading-profile-updated": "読書プロファイルを更新しました",
         "reading-profile-promoted": "読書プロファイルが昇格されました",
         "width-override-label": "幅の上書き",
-        "offset-only-double": "ページオフセットは、見開き表示でのみ使用できます"
+        "offset-only-double": "ページオフセットは、見開き表示でのみ使用できます",
+        "layout-mode-label": "{{manage-reading-profiles.layout-mode-label}}"
     },
     "metadata-filter": {
         "filter-title": "{{common.filter}}",
@@ -1644,7 +1595,6 @@
         "web-link-label": "{{tabs.weblink-tab}}",
         "cover-image-description": "新しい表紙画像をアップロードして選択します。「保存」を押すと、アップロードされて表紙が上書きされます。",
         "save": "{{common.save}}",
-        "field-locked-alt": "フィールドはロックされています",
         "info-title": "インフォメーション",
         "library-title": "ライブラリー",
         "format-title": "フォーマット",
@@ -1706,7 +1656,6 @@
         "age-rating-label": "{{edit-series-modal.age-rating-label}}",
         "web-link-description": "{{edit-series-modal.web-link-description}}",
         "web-link-label": "{{edit-series-modal.web-link-label}}",
-        "field-locked-alt": "{{edit-series-modal.field-locked-alt}}",
         "cover-image-description": "{{edit-series-modal.cover-image-description}}",
         "size-label": "{{edit-series-modal.size-title}}",
         "links-label": "{{metadata-fields.links-title}}",
@@ -1881,7 +1830,8 @@
         "import-fields": {
             "non-unique-fields": "フィールドマッピングに一意の ID がありません。インポートファイルを修正してください",
             "non-unique-age-ratings": "年齢制限のマッピングキーが一意ではありません。インポートファイルを修正してください"
-        }
+        },
+        "required-if-other-invalid": "{{other}} は無効です"
     },
     "metadata-builder": {
         "or": "以下のいずれかに一致",
@@ -1946,7 +1896,6 @@
         "edit": "{{common.edit}}",
         "cancel": "{{common.cancel}}",
         "delete": "{{common.delete}}",
-        "pattern": "ホストは有効な http(s):// URL である必要があります",
         "api-key-tooltip": "ホストが OIDC を使用している場合、自動ログインは不要です"
     },
     "stream-pipe": {
@@ -2288,12 +2237,18 @@
     },
     "validation": {
         "required-field": "この項目は必須です",
-        "valid-email": "これは有効な電子メールでなければなりません",
+        "valid-email": "これは有効なメールアドレスである必要があります",
         "password-validation": "パスワードの長さは 6 文字以上 256 文字以下です",
         "year-validation": "これは 1000 を超える 4 桁の有効な年である必要があります",
         "invalid-uri": "指定された URI は無効です",
         "other-field-required": "{{other}} が設定されている場合は {{name}} が必要です",
-        "other-field-invalid": "有効性を確認できません。{{other}} は無効です"
+        "other-field-invalid": "有効性を確認できません。{{other}} は無効です",
+        "email-invalid": "これは有効なメールアドレスである必要があります",
+        "min-length": "{{requiredLength}} 文字以上である必要があります",
+        "min": "{{min}} より大きい値でなければなりません",
+        "max": "{{max}} 未満の値でなければなりません",
+        "invalid-amazon-code": "ASIN は B0 または BT で始まる必要があります",
+        "invalid-asin": "これは有効な ASIN ではありません"
     },
     "entity-type": {
         "volume": "巻",
@@ -3062,7 +3017,8 @@
         "never": "無し",
         "name-label": "名前",
         "key-length-label": "キーの長さ",
-        "expiration-label": "有効期限"
+        "expiration-label": "有効期限",
+        "duplicate-name-validation": "認証キー名は一意である必要があります"
     },
     "review-list-item": {
         "by-label": "による",
@@ -3205,7 +3161,8 @@
     "favorite-authors": {
         "sub-title": "{{name}} の最も読まれている著者は {{author}} で、合計 {{count}} 回読まれています",
         "no-data": "{{common.no-data}}",
-        "title": "最も読まれている著者"
+        "title": "最も読まれている著者",
+        "chapter-count": "{{common.chapter-count}}"
     },
     "page-spread": {
         "sub-title": "{{username}} さんは、1 章あたり {{highestBucket}} ページ程度の本をよく読んでいます",
@@ -3245,7 +3202,7 @@
         "sub-title": "{{name}} が一番多く読んだジャンルは {{mostUsed}} です"
     },
     "reads-by-month": {
-        "sub-title": "{{username}} さんは、{{year}} 年 {{month}} 月に最も多く読み、{{reads}} 章を読みました",
+        "sub-title": "{{username}} さんは、{{year}} 年 {{month}} に最も多く読み、{{reads}} 章を読みました",
         "no-data": "{{common.no-data}}",
         "title": "月別総読書数"
     },
@@ -4424,5 +4381,24 @@
         "recurrent": "Recurrent",
         "incidental": "Incidental",
         "unweighted": "Unweighted"
+    },
+    "search-typeahead": {
+        "close": "{{common.close}}",
+        "loading": "{{common.loading}}",
+        "volume-count": "{{count}} 巻",
+        "volume-count-one": "{{count}} 巻",
+        "chapter-count": "{{count}} 章",
+        "chapter-count-one": "{{count}} 章",
+        "results-available-alt": "{{typeahead.results-available-alt}}",
+        "no-results-alt": "{{typeahead.no-results-alt}}",
+        "search-series-alt": "シリーズ検索"
+    },
+    "locked-field": {
+        "field-locked-alt": "フィールドはロックされています"
+    },
+    "rate-and-review-series-modal": {
+        "save": "{{common.save}}",
+        "close": "{{common.close}}",
+        "review-label": "{{review-modal.review-label}}"
     }
 }

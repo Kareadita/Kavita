@@ -1,4 +1,6 @@
-﻿using System.IO.Abstractions;
+﻿using AutoMapper;
+using Kavita.Models.AutoMapper;
+using System.IO.Abstractions;
 using System.IO.Compression;
 using System.Text;
 using System.Text.Json;
@@ -6,7 +8,6 @@ using System.Xml;
 using System.Xml.Serialization;
 using Kavita.API.Database;
 using Kavita.API.Services;
-using Kavita.API.Services.Helpers;
 using Kavita.API.Services.Metadata;
 using Kavita.API.Services.Plus;
 using Kavita.API.Services.ReadingLists;
@@ -28,28 +29,57 @@ namespace Kavita.Services.Tests.Helpers;
 
 public class ScannerHelper
 {
+    private static readonly string ScanTestsDirectory = Path.Join(Directory.GetCurrentDirectory(), "../../../Test Data/ScannerService/ScanTests");
+    private static readonly Lazy<bool> ScanTestsCleared = new(ClearScanTestsDirectory);
+
     private readonly IUnitOfWork _unitOfWork;
     private readonly ITestOutputHelper _testOutputHelper;
-    private readonly string _testDirectory = Path.Join(Directory.GetCurrentDirectory(), "../../../Test Data/ScannerService/ScanTests");
+    // Test classes run in parallel and some share a test case, so each helper gets its own folder
+    private readonly string _testDirectory = Path.Join(ScanTestsDirectory, Guid.NewGuid().ToString("N")[..8]);
     private readonly string _testcasesDirectory = Path.Join(Directory.GetCurrentDirectory(), "../../../Test Data/ScannerService/TestCases");
     private readonly string _imagePath = Path.Join(Directory.GetCurrentDirectory(), "../../../Test Data/ScannerService/1x1.png");
     private static readonly string[] ComicInfoExtensions = [".cbz", ".cbr", ".zip", ".rar"];
     private static readonly string[] EpubExtensions = [".epub"];
+    // Must stay under the 2 minutes that the ScanAllAfterAdd tests rewind LastFolderScanned by
+    private static readonly TimeSpan GeneratedDataAge = TimeSpan.FromSeconds(10);
 
     public ScannerHelper(IUnitOfWork unitOfWork, ITestOutputHelper testOutputHelper)
     {
         _unitOfWork = unitOfWork;
         _testOutputHelper = testOutputHelper;
+        _ = ScanTestsCleared.Value;
+    }
+
+    private static bool ClearScanTestsDirectory()
+    {
+        if (Directory.Exists(ScanTestsDirectory))
+        {
+            Directory.Delete(ScanTestsDirectory, true);
+        }
+
+        return true;
     }
 
     public async Task<Library> GenerateScannerData(string testcase, Dictionary<string, ComicInfo>? comicInfos = null)
     {
         var testDirectoryPath = await GenerateTestDirectory(Path.Join(_testcasesDirectory, testcase), comicInfos);
+        Backdate(testDirectoryPath, GeneratedDataAge);
+        return await GenerateScannerData(Path.GetFileNameWithoutExtension(testcase), testDirectoryPath);
+    }
 
-        var (publisher, type) = SplitPublisherAndLibraryType(Path.GetFileNameWithoutExtension(testcase));
+    public async Task<Library> GenerateScannerData(string testcase, List<string> filePaths, Dictionary<string, ComicInfo>? comicInfos = null)
+    {
+        var testDirectoryPath = await GenerateTestDirectory(Path.Join(_testcasesDirectory, testcase), filePaths, comicInfos);
+        Backdate(testDirectoryPath, GeneratedDataAge);
+        return await GenerateScannerData(testcase, testDirectoryPath);
+    }
+
+    private async Task<Library> GenerateScannerData(string testCase, string testPath)
+    {
+        var (publisher, type) = SplitPublisherAndLibraryType(testCase);
 
         var library = new LibraryBuilder(publisher, type)
-            .WithFolders([new FolderPath() {Path = testDirectoryPath}])
+            .WithFolders([new FolderPath() {Path = testPath}])
             .Build();
 
         var admin = new AppUserBuilder("admin", "admin@kavita.com", Defaults.DefaultThemes[0])
@@ -63,22 +93,54 @@ public class ScannerHelper
         return library;
     }
 
-    public ScannerService CreateServices(DirectoryService? ds = null, IFileSystem? fs = null)
+    /// <summary>
+    /// Sets every file and folder under root to <c>now() - age</c>
+    /// </summary>
+    public static void Backdate(string root, TimeSpan age)
+    {
+        var past = DateTime.Now - age;
+        foreach (var file in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories))
+        {
+            File.SetLastWriteTime(file, past);
+        }
+
+        foreach (var directory in Directory.EnumerateDirectories(root, "*", SearchOption.AllDirectories))
+        {
+            Directory.SetLastWriteTime(directory, past);
+        }
+
+        Directory.SetLastWriteTime(root, past);
+    }
+
+    public Task UpdateTestData(string testcase, Dictionary<string, ComicInfo>? comicInfos = null)
+    {
+        return GenerateTestDirectory(Path.Join(_testcasesDirectory, testcase), comicInfos);
+    }
+
+    public Task UpdateTestData(string testcase, List<string> filePaths, Dictionary<string, ComicInfo>? comicInfos = null)
+    {
+        return GenerateTestDirectory(Path.Join(_testcasesDirectory, testcase), filePaths, comicInfos);
+    }
+
+    /// <param name="wrapScanReader">Replaces the reader used while walking and parsing, ProcessSeries keeps the real one</param>
+    public ScannerService CreateServices(DirectoryService? ds = null, IFileSystem? fs = null,
+        Func<IReadingItemService, IReadingItemService>? wrapScanReader = null, IEventHub? eventHub = null)
     {
         fs ??= new FileSystem();
         ds ??= new DirectoryService(Substitute.For<ILogger<DirectoryService>>(), fs);
 
+        eventHub ??= Substitute.For<IEventHub>();
+
         var archiveService = new ArchiveService(Substitute.For<ILogger<ArchiveService>>(), ds,
-            Substitute.For<IImageService>(), Substitute.For<IMediaErrorService>());
-        var readingItemService = new ReadingItemService(archiveService, Substitute.For<IBookService>(),
-            Substitute.For<IImageService>(), ds, Substitute.For<ILogger<ReadingItemService>>(),
             Substitute.For<IMediaErrorService>());
+        var readingItemService = new ReadingItemService(archiveService, Substitute.For<IBookService>(),
+            ds, Substitute.For<ILogger<ReadingItemService>>());
 
 
 
         var processSeries = new ProcessSeries(_unitOfWork, Substitute.For<ILogger<ProcessSeries>>(),
-            Substitute.For<IEventHub>(),
-            ds, Substitute.For<ICacheHelper>(), readingItemService, new FileService(fs),
+            eventHub,
+            ds, readingItemService, new FileService(fs),
             Substitute.For<IReadingListService>(),
             Substitute.For<IExternalMetadataService>());
 
@@ -97,9 +159,8 @@ public class ScannerHelper
 
         var scanner = new ScannerService(_unitOfWork, Substitute.For<ILogger<ScannerService>>(),
             Substitute.For<IMetadataService>(),
-            Substitute.For<ICacheService>(), Substitute.For<IEventHub>(), ds,
-            readingItemService, scopeFactory, Substitute.For<IWordCountAnalyzerService>(),
-            Substitute.For<IMediaErrorService>());
+            Substitute.For<ICacheService>(), eventHub, ds,
+            wrapScanReader?.Invoke(readingItemService) ?? readingItemService, scopeFactory, CreateMapper());
         return scanner;
     }
 
@@ -125,18 +186,22 @@ public class ScannerHelper
         return (publisher, libraryType);
     }
 
-
-
     private async Task<string> GenerateTestDirectory(string mapPath, Dictionary<string, ComicInfo>? comicInfos = null)
     {
         // Read the map file
         var mapContent = await File.ReadAllTextAsync(mapPath);
 
         // Deserialize the JSON content into a list of strings using System.Text.Json
-        var filePaths = JsonSerializer.Deserialize<List<string>>(mapContent);
+        var filePaths = JsonSerializer.Deserialize<List<string>>(mapContent) ?? [];
+        var testCase = Path.GetFileNameWithoutExtension(mapPath);
 
+        return await GenerateTestDirectory(testCase, filePaths, comicInfos);
+    }
+
+    private async Task<string> GenerateTestDirectory(string testCase, List<string> filePaths, Dictionary<string, ComicInfo>? comicInfos = null)
+    {
         // Create a test directory
-        var testDirectory = Path.Combine(_testDirectory, Path.GetFileNameWithoutExtension(mapPath));
+        var testDirectory = Path.Combine(_testDirectory, Path.GetFileNameWithoutExtension(testCase));
         if (Directory.Exists(testDirectory))
         {
             Directory.Delete(testDirectory, true);
@@ -384,4 +449,8 @@ public class ScannerHelper
             .Replace("'", "&apos;");
     }
 
+    private static IMapper CreateMapper()
+    {
+        return new MapperConfiguration(cfg => cfg.AddMaps(typeof(AutoMapperProfiles).Assembly)).CreateMapper();
+    }
 }

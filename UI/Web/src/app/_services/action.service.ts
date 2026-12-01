@@ -64,6 +64,7 @@ import {addToModal, editModal} from "../_models/modal/modal-options";
 import {ModalService, TypedModalRef} from "./modal.service";
 import {DashboardService} from "./dashboard.service";
 import {FilterService} from "./filter.service";
+import {AccountService} from "./account.service";
 
 
 export type LibraryActionCallback = (library: Partial<Library>) => void;
@@ -103,6 +104,7 @@ export class ActionService {
   private readonly sideNavService = inject(NavService);
   private readonly filterService = inject(FilterService);
   private readonly dashboardService = inject(DashboardService);
+  private readonly accountService = inject(AccountService);
 
   private readingListModalRef: TypedModalRef<BulkSetReadingProfileModalComponent> |  TypedModalRef<ListSelectModalComponent<ReadingList>> | null = null;
   private collectionModalRef: TypedModalRef<ListSelectModalComponent<UserCollection>> | null = null;
@@ -149,7 +151,7 @@ export class ActionService {
 
       case Action.Edit: {
         const modalRef = this.modalService.open(LibrarySettingsModalComponent, editModal());
-        modalRef.componentInstance.library = library;
+        modalRef.setInput('library', library);
         return this.handleEditModal(modalRef, action, library);
       }
 
@@ -224,7 +226,7 @@ export class ActionService {
 
       case Action.Edit: {
         const modalRef = this.modalService.open(EditSeriesModalComponent, editModal());
-        modalRef.componentInstance.series = series;
+        modalRef.setInput('series', series);
         return this.handleEditModal(modalRef, action, series);
       }
 
@@ -423,10 +425,10 @@ export class ActionService {
 
       case Action.Edit: {
         const ref = this.modalService.open(EditVolumeModalComponent, editModal());
-        ref.componentInstance.volume = volume;
-        ref.componentInstance.libraryType = libraryType;
-        ref.componentInstance.seriesId = seriesId;
-        ref.componentInstance.libraryId = libraryId;
+        ref.setInput('volume', volume);
+        ref.setInput('libraryType', libraryType);
+        ref.setInput('seriesId', seriesId);
+        ref.setInput('libraryId', libraryId);
         return this.handleEditModal(ref, action, volume);
       }
 
@@ -549,10 +551,10 @@ export class ActionService {
 
       case Action.Edit:
         const ref = this.modalService.open(EditChapterModalComponent, editModal());
-        ref.componentInstance.chapter = chapter;
-        ref.componentInstance.libraryType = libraryType;
-        ref.componentInstance.seriesId = seriesId;
-        ref.componentInstance.libraryId = libraryId;
+        ref.setInput('chapter', chapter);
+        ref.setInput('libraryType', libraryType);
+        ref.setInput('seriesId', seriesId);
+        ref.setInput('libraryId', libraryId);
 
         return this.handleEditModal(ref, action, chapter);
 
@@ -665,10 +667,11 @@ export class ActionService {
         this.downloadService.download(DownloadEntityType.ReadingList, readingList, 0, 0);
         return of(this.fromAction(action, readingList, 'none'));
 
-      case Action.Edit:
+      case Action.Edit: {
         const ref = this.modalService.open(EditReadingListModalComponent, editModal());
-        ref.componentInstance.readingList = readingList;
+        ref.setInput('readingList', readingList);
         return this.handleEditModal(ref, action, readingList);
+      }
       case Action.RefreshMetadata:
         return this.readingListService.refreshCover(readingList.id).pipe(
           map(() => this.fromAction(action, {...readingList}, 'none'))
@@ -705,13 +708,21 @@ export class ActionService {
    */
   handleCollectionAction(action: ActionItem<UserCollection>, collection: UserCollection) {
     switch (action.action) {
-      case Action.Delete:
-        return from(this.confirmService.confirm(translate('toasts.confirm-delete-collection'))).pipe(
+      case Action.Delete: {
+        const koboPreferences = this.accountService.currentUser()?.preferences.koboSyncPreferences;
+        const isKoboSyncCollection = koboPreferences != null && (koboPreferences.managedCollection === collection.id
+          || (koboPreferences.syncCollections ?? []).includes(collection.id));
+        const content = isKoboSyncCollection
+          ? translate('toasts.confirm-delete-kobo-collection')
+          : translate('toasts.confirm-delete-collection');
+
+        return from(this.confirmService.confirm(content)).pipe(
           filter(confirmed => confirmed),
           switchMap(() => this.collectionService.deleteTag(collection.id)),
           tap(() => this.toastr.success(translate('toasts.collection-tag-deleted'))),
           map(() => this.fromAction(action, collection, 'remove'))
         );
+      }
 
       case Action.Edit:
         const ref = this.modalService.open(EditCollectionTagsModalComponent, editModal());
@@ -802,7 +813,7 @@ export class ActionService {
     switch (action.action) {
       case Action.Edit:
         const ref = this.modalService.open(EditPersonModalComponent, editModal());
-        ref.componentInstance.person = person;
+        ref.setInput('person', person);
 
         return this.handleEditModal(ref, action, person);
 
@@ -1247,13 +1258,23 @@ export class ActionService {
           map(() => this.fromAction(action, collections.map(c => ({...c, promoted: false})), 'update'))
         );
 
-      case Action.Delete:
-        return from(this.confirmService.confirm(translate('toasts.confirm-delete-collections'))).pipe(
+      case Action.Delete: {
+        const koboPreferences = this.accountService.currentUser()?.preferences.koboSyncPreferences;
+        const isKoboSyncCollection = collections.some(collection => {
+          return koboPreferences != null && (koboPreferences.managedCollection === collection.id
+            || (koboPreferences.syncCollections ?? []).includes(collection.id));
+        });
+        const content = isKoboSyncCollection
+          ? translate('toasts.confirm-delete-collections-kobo')
+          : translate('toasts.confirm-delete-collections')
+
+        return from(this.confirmService.confirm(content)).pipe(
           filter(confirmed => confirmed),
           switchMap(() => this.collectionTagService.deleteMultipleCollections(collections.map(c => c.id))),
           tap(() => this.toastr.success(translate('toasts.collections-deleted'))),
           map(() => this.fromAction(action, collections, 'remove'))
         );
+      }
 
       case Action.Download:
         for (let c of collections) this.downloadService.download(DownloadEntityType.Collection, c, 0, 0);
@@ -1454,7 +1475,8 @@ export class ActionService {
 
   editReadingList(readingList: ReadingList, callback?: ReadingListActionCallback) {
     const readingListModalRef = this.modalService.open(EditReadingListModalComponent, editModal());
-    readingListModalRef.componentInstance.readingList = readingList;
+    readingListModalRef.setInput('readingList', readingList);
+
     readingListModalRef.closed.pipe(take(1)).subscribe((list) => {
       if (callback && list !== undefined) {
         callback(readingList);

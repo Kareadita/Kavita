@@ -2,12 +2,12 @@
   "openapi": "3.0.4",
   "info": {
     "title": "Kavita",
-    "description": "Kavita provides a set of APIs authenticated via an Auth Key passed in the `x-api-key` header. Generate an Auth Key under User Settings → Manage Auth Keys, paste it into the Authorize panel, and all Try It requests will include it. Assume all fields of a payload are required unless marked optional. Built against v0.9.1.4",
+    "description": "Kavita provides a set of APIs authenticated via an Auth Key passed in the `x-api-key` header. Generate an Auth Key under User Settings → Manage Auth Keys, paste it into the Authorize panel, and all Try It requests will include it. Assume all fields of a payload are required unless marked optional. Built against v0.9.1.24",
     "license": {
       "name": "GPL-3.0",
       "url": "https://github.com/Kareadita/Kavita/blob/develop/LICENSE"
     },
-    "version": "0.9.1.4"
+    "version": "0.9.1.24"
   },
   "servers": [
     {
@@ -602,17 +602,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "type": "string"
+                  "$ref": "#/components/schemas/InviteUserResponse"
                 }
               },
               "application/json": {
                 "schema": {
-                  "type": "string"
+                  "$ref": "#/components/schemas/InviteUserResponse"
                 }
               },
               "text/json": {
                 "schema": {
-                  "type": "string"
+                  "$ref": "#/components/schemas/InviteUserResponse"
                 }
               }
             }
@@ -2663,6 +2663,56 @@
         }
       }
     },
+    "/api/Chapter/restore-info": {
+      "get": {
+        "tags": [
+          "Chapter"
+        ],
+        "summary": "Returns information to restore chapters in the Kobo Sync UI",
+        "parameters": [
+          {
+            "name": "syncPointId",
+            "in": "query",
+            "description": "",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ChapterRestoreInfoDto"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ChapterRestoreInfoDto"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ChapterRestoreInfoDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Chapter/delete-multiple": {
       "post": {
         "tags": [
@@ -2752,7 +2802,24 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChapterDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChapterDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChapterDto"
+                }
+              }
+            }
           }
         }
       }
@@ -3281,9 +3348,8 @@
         "summary": "Returns the color scape for a series",
         "parameters": [
           {
-            "name": "id",
+            "name": "seriesId",
             "in": "query",
-            "description": "",
             "schema": {
               "type": "integer",
               "format": "int32"
@@ -3322,9 +3388,8 @@
         "summary": "Returns the color scape for a volume",
         "parameters": [
           {
-            "name": "id",
+            "name": "volumeId",
             "in": "query",
-            "description": "",
             "schema": {
               "type": "integer",
               "format": "int32"
@@ -3363,9 +3428,128 @@
         "summary": "Returns the color scape for a chapter",
         "parameters": [
           {
-            "name": "id",
+            "name": "chapterId",
             "in": "query",
-            "description": "",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ColorScapeDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ColorScapeDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ColorScapeDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ColorScape/person": {
+      "get": {
+        "tags": [
+          "ColorScape"
+        ],
+        "summary": "Returns the color scape for a person",
+        "parameters": [
+          {
+            "name": "personId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ColorScapeDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ColorScapeDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ColorScapeDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ColorScape/reading-list": {
+      "get": {
+        "tags": [
+          "ColorScape"
+        ],
+        "summary": "Returns the color scape for a reading list",
+        "parameters": [
+          {
+            "name": "readingListId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ColorScapeDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ColorScapeDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ColorScapeDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ColorScape/collection": {
+      "get": {
+        "tags": [
+          "ColorScape"
+        ],
+        "summary": "Returns the color scape for a collection",
+        "parameters": [
+          {
+            "name": "collectionId",
+            "in": "query",
             "schema": {
               "type": "integer",
               "format": "int32"
@@ -4927,7 +5111,7 @@
         "tags": [
           "Font"
         ],
-        "summary": "Removes a font family from the system. The family is validated for in-use server side and only removed when\nit is not selected by a user, or when an admin forces the deletion.",
+        "summary": "Removes a font family from the system. The family is validated for in-use server side and only removed when\nit is not selected by a user, or when force is true.",
         "parameters": [
           {
             "name": "fontId",
@@ -4941,7 +5125,7 @@
           {
             "name": "force",
             "in": "query",
-            "description": "If the family is in use and an admin wants it deleted, they must confirm to force delete it. This is prompted in the UI.",
+            "description": "True to force deletion if the font is in use. This is prompted in the UI.",
             "schema": {
               "type": "boolean",
               "default": false
@@ -5851,6 +6035,771 @@
         }
       }
     },
+    "/Kobo/{apiKey}/v1/initialization": {
+      "get": {
+        "tags": [
+          "Kobo"
+        ],
+        "summary": "First request when starting the sync flow. Returns all config for the Kobo to make request. We inject some\nredirect to the Kavita instance\n            \nNot intended for use beyond Kobo devices",
+        "parameters": [
+          {
+            "name": "apiKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/Kobo/{apiKey}/v1/library/sync": {
+      "get": {
+        "tags": [
+          "Kobo"
+        ],
+        "summary": "Returns changes since last sync\n            \nNot intended for use beyond Kobo devices",
+        "parameters": [
+          {
+            "name": "apiKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/Kobo/{apiKey}/v1/library/{bookId}/metadata": {
+      "get": {
+        "tags": [
+          "Kobo"
+        ],
+        "summary": "Metadata for the given book. Called when opening information, and sometimes during sync but not always\n            \nNot intended for use beyond Kobo devices",
+        "parameters": [
+          {
+            "name": "bookId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "apiKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/Kobo/{apiKey}/v1/library/{bookId}/state": {
+      "get": {
+        "tags": [
+          "Kobo"
+        ],
+        "summary": "Gets progress. Called on book open to sync\n            \nNot intended for use beyond Kobo devices",
+        "parameters": [
+          {
+            "name": "bookId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "apiKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Kobo"
+        ],
+        "summary": "Updates progress. Call on book close and when switching chapters via ToC while connected to the internet.\nOtherwise, during sync\n            \nNot intended for use beyond Kobo devices",
+        "parameters": [
+          {
+            "name": "bookId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "apiKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/Kobo/{apiKey}/v1/library/{bookId}/file/epub": {
+      "get": {
+        "tags": [
+          "Kobo"
+        ],
+        "summary": "Gets the (k)epub file\n            \nNot intended for use beyond Kobo devices",
+        "parameters": [
+          {
+            "name": "bookId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "convert",
+            "in": "query",
+            "description": "",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          {
+            "name": "apiKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/Kobo/{apiKey}/v1/books/{thumbnailId}/thumbnail/{width}/{height}/{isGreyScale}/image.jpg": {
+      "get": {
+        "tags": [
+          "Kobo"
+        ],
+        "summary": "Gets the cover. Called during sync, and on extra info when missing\n            \nNot intended for use beyond Kobo devices",
+        "parameters": [
+          {
+            "name": "thumbnailId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "width",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "height",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "isGreyScale",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "apiKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/Kobo/{apiKey}/v1/books/{thumbnailId}/thumbnail/{width}/{height}/{quality}/{isGreyScale}/image.jpg": {
+      "get": {
+        "tags": [
+          "Kobo"
+        ],
+        "summary": "Gets the cover. Called during sync, and on extra info when missing\n            \nNot intended for use beyond Kobo devices",
+        "parameters": [
+          {
+            "name": "thumbnailId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "width",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "height",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "quality",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "isGreyScale",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "apiKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/Kobo/{apiKey}/v1/library/{bookId}": {
+      "delete": {
+        "tags": [
+          "Kobo"
+        ],
+        "summary": "Called when a book is deleted from the Kobo. Will no longer be synced to the Kobo. Can be restored in the UI\n            \nNot intended for use beyond Kobo devices",
+        "parameters": [
+          {
+            "name": "bookId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "apiKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Kobo"
+        ],
+        "summary": "Called when clicking on a recommendation. Adds the series to the Kobo sync collection if enabled\nOtherwise No-Op\n            \nNot intended for use beyond Kobo devices",
+        "parameters": [
+          {
+            "name": "bookId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "apiKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/Kobo/{apiKey}/v1/products/{bookId}/reviews": {
+      "get": {
+        "tags": [
+          "Kobo"
+        ],
+        "summary": "Returns reviews for the book. Implemented to reduce upstream bad requests.\n            \nNot intended for use beyond Kobo devices",
+        "parameters": [
+          {
+            "name": "bookId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "apiKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Kobo"
+        ],
+        "summary": "Updates review for a book. Doesn't work 100%. Reviews are a bit weird on Kobo, needs more work\n            \nNot intended for use beyond Kobo devices",
+        "parameters": [
+          {
+            "name": "bookId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "apiKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/Kobo/{apiKey}/v1/products/{bookId}/recommendations": {
+      "get": {
+        "tags": [
+          "Kobo"
+        ],
+        "summary": "Returns the first books in a series that's recommended to the series the book belongs to\nRequires Kavita+ and Collection Sync\n            \nNot intended for use beyond Kobo devices",
+        "parameters": [
+          {
+            "name": "bookId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "apiKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/Kobo/{apiKey}/v1/products/books/{bookId}": {
+      "get": {
+        "tags": [
+          "Kobo"
+        ],
+        "summary": "Book metadata when viewing recommendations\n            \nNot intended for use beyond Kobo devices",
+        "parameters": [
+          {
+            "name": "bookId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "apiKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/Kobo/{apiKey}/v1/products/{bookId}/nextread": {
+      "get": {
+        "tags": [
+          "Kobo"
+        ],
+        "summary": "Implemented to reduce upstream bad requests. Called during sync, and sometimes otherwise\n            \nNot intended for use beyond Kobo devices",
+        "parameters": [
+          {
+            "name": "bookId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "apiKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/Kobo/{apiKey}/v1/products/books/series/{bookId}": {
+      "get": {
+        "tags": [
+          "Kobo"
+        ],
+        "summary": "Implemented to reduce upstream bad requests. Called during sync, and sometimes otherwise\n            \nNot intended for use beyond Kobo devices",
+        "parameters": [
+          {
+            "name": "bookId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "apiKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/Kobo/{apiKey}/v1/products/{bookIds}/prices": {
+      "get": {
+        "tags": [
+          "Kobo"
+        ],
+        "summary": "Implemented to reduce upstream bad requests. Always returns FREE\n            \nNot intended for use beyond Kobo devices",
+        "parameters": [
+          {
+            "name": "bookIds",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "apiKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/Kobo/{apiKey}/v1/user/reviews": {
+      "get": {
+        "tags": [
+          "Kobo"
+        ],
+        "summary": "Returns a list of reviews\n            \nNot intended for use beyond Kobo devices",
+        "parameters": [
+          {
+            "name": "ProductIds",
+            "in": "query",
+            "description": "",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "apiKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/Kobo/{apiKey}/v1/user/wishlist": {
+      "get": {
+        "tags": [
+          "Kobo"
+        ],
+        "summary": "Dummy implementation to reduce failure when forward is off. Returns an empty pagination response\n            \nNot intended for use beyond Kobo devices",
+        "parameters": [
+          {
+            "name": "apiKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/Kobo/{apiKey}/v1/analytics/gettests": {
+      "get": {
+        "tags": [
+          "Kobo"
+        ],
+        "summary": "Dummy implementation\n            \nNot intended for use beyond Kobo devices",
+        "parameters": [
+          {
+            "name": "apiKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Kobo"
+        ],
+        "summary": "Dummy implementation\n            \nNot intended for use beyond Kobo devices",
+        "parameters": [
+          {
+            "name": "apiKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v3/content/{bookId}/annotations": {
+      "get": {
+        "tags": [
+          "KoboAnnotation"
+        ],
+        "summary": "Returns annotations for the given book\n            \nNot intended for use beyond Kobo devices",
+        "parameters": [
+          {
+            "name": "bookId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "KoboAnnotation"
+        ],
+        "summary": "Update an annotation\n            \nNot intended for use beyond Kobo devices",
+        "parameters": [
+          {
+            "name": "bookId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v3/content/checkforchanges": {
+      "post": {
+        "tags": [
+          "KoboAnnotation"
+        ],
+        "summary": "Check if the given books have had any changes since their last ETag\n            \nNot intended for use beyond Kobo devices",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/Koreader/{apiKey}/users/auth": {
       "get": {
         "tags": [
@@ -6387,6 +7336,86 @@
         }
       }
     },
+    "/api/Library/folder-watch/retry": {
+      "post": {
+        "tags": [
+          "Library"
+        ],
+        "summary": "Watches the library again after its watcher missed a change or kept failing",
+        "parameters": [
+          {
+            "name": "libraryId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/FolderWatchStatusDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FolderWatchStatusDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FolderWatchStatusDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Library/watch-status": {
+      "get": {
+        "tags": [
+          "Library"
+        ],
+        "summary": "How the library notices changes now and why",
+        "parameters": [
+          {
+            "name": "libraryId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/FolderWatchStatusDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FolderWatchStatusDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FolderWatchStatusDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Library/scan-multiple": {
       "post": {
         "tags": [
@@ -6671,24 +7700,7 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "boolean"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "boolean"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "type": "boolean"
-                }
-              }
-            }
+            "description": "OK"
           }
         }
       }
@@ -9553,12 +10565,12 @@
         }
       }
     },
-    "/api/Person/fetch-cover": {
-      "post": {
+    "/api/Person/coversdb-image": {
+      "get": {
         "tags": [
           "Person"
         ],
-        "summary": "Attempts to download the cover from CoversDB (Note: Not yet release in Kavita)",
+        "summary": "Returns the CoversDB image url for a Person, if one can be matched. Does not apply the cover.",
         "parameters": [
           {
             "name": "personId",
@@ -13239,7 +14251,7 @@
         "tags": [
           "ReadingProfile"
         ],
-        "summary": "Returns all the Reading rofiles bound to the library",
+        "summary": "Returns all the Reading profiles bound to the library",
         "parameters": [
           {
             "name": "libraryId",
@@ -13987,6 +14999,45 @@
                   "items": {
                     "$ref": "#/components/schemas/UserReviewExtendedDto"
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Review/my-series": {
+      "get": {
+        "tags": [
+          "Review"
+        ],
+        "parameters": [
+          {
+            "name": "seriesId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRatingAndReviewDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRatingAndReviewDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRatingAndReviewDto"
                 }
               }
             }
@@ -16547,7 +17598,8 @@
           "200": {
             "description": "OK"
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/Server/server-info-slim": {
@@ -16586,7 +17638,7 @@
         "tags": [
           "Server"
         ],
-        "summary": "Triggers the scheduling of the convert media job. This will convert all media to the target encoding (except for PNG). Only one job will run at a time.",
+        "summary": "Triggers the scheduling of the convert media job. This will convert all media to the target encoding. Only one job will run at a time.",
         "responses": {
           "200": {
             "description": "OK"
@@ -16600,6 +17652,43 @@
           "Server"
         ],
         "summary": "Downloads all the log files via a zip",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Server/debug-export": {
+      "post": {
+        "tags": [
+          "Server"
+        ],
+        "summary": "Starts building a scrubbed debug export. Admins get `DebugExportReady` with the export id when it is done",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Server/debug-export/{exportId}": {
+      "get": {
+        "tags": [
+          "Server"
+        ],
+        "summary": "Downloads a finished debug export",
+        "parameters": [
+          {
+            "name": "exportId",
+            "in": "path",
+            "description": "From the `DebugExportReady` event",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK"
@@ -16627,6 +17716,17 @@
           "Server"
         ],
         "summary": "Checks for updates, if no updates that are > current version installed, returns null",
+        "parameters": [
+          {
+            "name": "forceRefresh",
+            "in": "query",
+            "description": "Ask GitHub even when the cached release list is fresh",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -16785,12 +17885,182 @@
         }
       }
     },
+    "/api/Server/activity": {
+      "get": {
+        "tags": [
+          "Server"
+        ],
+        "summary": "What is running, delayed and coming up, so a client can rebuild its activity list after a refresh or a server restart",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivitySnapshotDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivitySnapshotDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivitySnapshotDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Server/media-errors": {
       "get": {
         "tags": [
           "Server"
         ],
         "summary": "Returns a list of issues found during scanning or reading in which files may have corruption or bad metadata (structural metadata)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MediaErrorDto"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MediaErrorDto"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MediaErrorDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Server/media-errors/dismiss": {
+      "post": {
+        "tags": [
+          "Server"
+        ],
+        "summary": "Dismiss one or more media error",
+        "requestBody": {
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Server/media-errors/undismiss": {
+      "post": {
+        "tags": [
+          "Server"
+        ],
+        "summary": "Undismiss one or more media error",
+        "requestBody": {
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Server/media-errors-for-series": {
+      "get": {
+        "tags": [
+          "Server"
+        ],
+        "summary": "Get the media errors for a given series",
+        "parameters": [
+          {
+            "name": "seriesId",
+            "in": "query",
+            "description": "",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -17286,6 +18556,113 @@
               "text/json": {
                 "schema": {
                   "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Settings/kobo-enabled": {
+      "get": {
+        "tags": [
+          "Settings"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Settings/kepubify-supported": {
+      "get": {
+        "tags": [
+          "Settings"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/KepubifyStatusDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KepubifyStatusDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KepubifyStatusDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Settings/kepubify": {
+      "post": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Saves EnableKepubify and queues the check. Returns Checking, the result comes as a kepubify-checked event",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateKepubifyDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateKepubifyDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateKepubifyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/KepubifyStatusDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KepubifyStatusDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KepubifyStatusDto"
                 }
               }
             }
@@ -20240,6 +21617,7 @@
         "tags": [
           "Theme"
         ],
+        "summary": "Returns all Themes",
         "responses": {
           "200": {
             "description": "OK",
@@ -21024,10 +22402,11 @@
         ],
         "parameters": [
           {
-            "name": "username",
+            "name": "userId",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int32"
             }
           }
         ],
@@ -21328,6 +22707,102 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/Users/kobo-sync-points": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Returns all sync points for the currently active user",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/KoboSyncPointDto"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/KoboSyncPointDto"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/KoboSyncPointDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Users/kobo-sync-point": {
+      "delete": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Delete a kobo sync point. By id",
+        "parameters": [
+          {
+            "name": "syncPointId",
+            "in": "query",
+            "description": "",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Users/kobo-sync-point/undo-remove-books": {
+      "post": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Undo removal of books for the given sync point",
+        "requestBody": {
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UndoKoboRemoveBookDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UndoKoboRemoveBookDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UndoKoboRemoveBookDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
           }
         }
       }
@@ -21819,6 +23294,66 @@
         },
         "additionalProperties": false
       },
+      "ActivitySnapshotDto": {
+        "type": "object",
+        "properties": {
+          "bootId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startedUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "running": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SignalRMessageDto"
+            },
+            "nullable": true
+          },
+          "scheduled": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduledScanDto"
+            },
+            "nullable": true
+          },
+          "scheduledTotal": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "scheduledFolderScans": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduledFolderScanDto"
+            },
+            "nullable": true
+          },
+          "upcoming": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UpcomingTaskDto"
+            },
+            "nullable": true
+          },
+          "recentJobs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecentJobDto"
+            },
+            "nullable": true
+          },
+          "recentEntries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SignalRMessageDto"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "AgeRating": {
         "enum": [
           0,
@@ -22194,21 +23729,6 @@
           "ageRating": {
             "$ref": "#/components/schemas/AgeRating"
           },
-          "coverImage": {
-            "type": "string",
-            "nullable": true
-          },
-          "primaryColor": {
-            "type": "string",
-            "nullable": true
-          },
-          "secondaryColor": {
-            "type": "string",
-            "nullable": true
-          },
-          "coverImageLocked": {
-            "type": "boolean"
-          },
           "itemCount": {
             "type": "integer",
             "format": "int32"
@@ -22235,6 +23755,68 @@
           "missingSeriesFromSource": {
             "type": "string",
             "nullable": true
+          },
+          "hasCoverImage": {
+            "type": "boolean"
+          },
+          "coverImageLocked": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AppUserKoboSyncPreferences": {
+        "type": "object",
+        "properties": {
+          "syncItemLimit": {
+            "maximum": 100,
+            "minimum": 25,
+            "type": "integer",
+            "format": "int32"
+          },
+          "forwardToKoboStore": {
+            "type": "boolean"
+          },
+          "librarySyncEnabled": {
+            "type": "boolean"
+          },
+          "syncLibraries": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          },
+          "readingListSyncEnabled": {
+            "type": "boolean"
+          },
+          "syncReadingLists": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          },
+          "collectionSyncEnabled": {
+            "type": "boolean"
+          },
+          "syncCollections": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          },
+          "managedCollection": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hasManagedCollection": {
+            "type": "boolean",
+            "readOnly": true
           }
         },
         "additionalProperties": false
@@ -22437,22 +24019,25 @@
           0,
           1,
           2,
-          3
+          3,
+          4
         ],
         "type": "integer",
-        "description": "Members:\n- `0` — Unknown\n- `1` — JWT\n- `2` — AuthKey\n- `3` — OIDC",
+        "description": "Members:\n- `0` — Unknown\n- `1` — JWT\n- `2` — AuthKey\n- `3` — OIDC\n- `4` — KoboDevice",
         "format": "int32",
         "x-enum-varnames": [
           "Unknown",
           "JWT",
           "AuthKey",
-          "OIDC"
+          "OIDC",
+          "KoboDevice"
         ],
         "x-enum-descriptions": [
           "Unknown",
           "JWT",
           "AuthKey",
-          "OIDC"
+          "OIDC",
+          "KoboDevice"
         ]
       },
       "AuthorChapterDto": {
@@ -22582,6 +24167,9 @@
           "chapterTitle": {
             "type": "string",
             "nullable": true
+          },
+          "seriesPublicationStatus": {
+            "$ref": "#/components/schemas/PublicationStatus"
           }
         },
         "additionalProperties": false
@@ -22788,20 +24376,11 @@
             "type": "string",
             "nullable": true
           },
-          "coverImageLocked": {
+          "hasCoverImage": {
             "type": "boolean"
           },
-          "primaryColor": {
-            "type": "string",
-            "nullable": true
-          },
-          "secondaryColor": {
-            "type": "string",
-            "nullable": true
-          },
-          "coverImage": {
-            "type": "string",
-            "nullable": true
+          "coverImageLocked": {
+            "type": "boolean"
           },
           "aliases": {
             "type": "array",
@@ -23336,7 +24915,7 @@
             },
             "nullable": true
           },
-          "rateLimitDto": {
+          "rateLimit": {
             "$ref": "#/components/schemas/GithubRateLimitDto"
           },
           "fromCache": {
@@ -23798,17 +25377,8 @@
           "sortOrderLocked": {
             "type": "boolean"
           },
-          "coverImage": {
-            "type": "string",
-            "nullable": true
-          },
-          "primaryColor": {
-            "type": "string",
-            "nullable": true
-          },
-          "secondaryColor": {
-            "type": "string",
-            "nullable": true
+          "hasCoverImage": {
+            "type": "boolean"
           },
           "format": {
             "$ref": "#/components/schemas/MangaFormat"
@@ -23908,6 +25478,9 @@
             "type": "integer",
             "format": "int32"
           },
+          "seriesPublicationStatus": {
+            "$ref": "#/components/schemas/PublicationStatus"
+          },
           "pageDimensions": {
             "type": "array",
             "items": {
@@ -23922,6 +25495,32 @@
               "format": "int32"
             },
             "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ChapterRestoreInfoDto": {
+        "type": "object",
+        "properties": {
+          "chapterId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "seriesId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "seriesTitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "removedAtUtc": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "additionalProperties": false
@@ -24033,10 +25632,11 @@
           3,
           4,
           5,
-          6
+          6,
+          7
         ],
         "type": "integer",
-        "description": "Members:\n- `0` — Unknown\n- `1` — Web Browser (WebBrowser)\n- `2` — Web App (WebApp)\n- `3` — KOReader (KoReader)\n- `4` — Panels\n- `5` — Librera\n- `6` — OPDS Client (OpdsClient)",
+        "description": "Members:\n- `0` — Unknown\n- `1` — Web Browser (WebBrowser)\n- `2` — Web App (WebApp)\n- `3` — KOReader (KoReader)\n- `4` — Panels\n- `5` — Librera\n- `6` — OPDS Client (OpdsClient)\n- `7` — Kobo",
         "format": "int32",
         "x-enum-varnames": [
           "Unknown",
@@ -24045,7 +25645,8 @@
           "KoReader",
           "Panels",
           "Librera",
-          "OpdsClient"
+          "OpdsClient",
+          "Kobo"
         ],
         "x-enum-descriptions": [
           "Unknown",
@@ -24054,7 +25655,8 @@
           "KOReader",
           "Panels",
           "Librera",
-          "OPDS Client"
+          "OPDS Client",
+          "Kobo"
         ]
       },
       "ClientDeviceTypeStatCount": {
@@ -24840,20 +26442,23 @@
         "enum": [
           0,
           1,
-          2
+          2,
+          3
         ],
         "type": "integer",
-        "description": "Members:\n- `0` — PNG\n- `1` — WebP (WEBP)\n- `2` — AVIF",
+        "description": "Members:\n- `0` — PNG\n- `1` — WebP (WEBP)\n- `2` — AVIF\n- `3` — JPEG",
         "format": "int32",
         "x-enum-varnames": [
           "PNG",
           "WEBP",
-          "AVIF"
+          "AVIF",
+          "JPEG"
         ],
         "x-enum-descriptions": [
           "PNG",
           "WebP",
-          "AVIF"
+          "AVIF",
+          "JPEG"
         ]
       },
       "EpubFontDto": {
@@ -25633,6 +27238,105 @@
           "Person",
           "Annotation"
         ]
+      },
+      "FolderWatchFallbackReason": {
+        "enum": [
+          0,
+          1
+        ],
+        "type": "integer",
+        "description": "Members:\n- `0` — Errors\n- `1` — MissedChange",
+        "format": "int32",
+        "x-enum-varnames": [
+          "Errors",
+          "MissedChange"
+        ],
+        "x-enum-descriptions": [
+          "Errors",
+          "MissedChange"
+        ]
+      },
+      "FolderWatchMethod": {
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "type": "integer",
+        "description": "Members:\n- `0` — Off\n- `1` — File Watcher (FileWatcher)\n- `2` — Polling\n- `3` — Trial\n- `4` — Failed",
+        "format": "int32",
+        "x-enum-varnames": [
+          "Off",
+          "FileWatcher",
+          "Polling",
+          "Trial",
+          "Failed"
+        ],
+        "x-enum-descriptions": [
+          "Off",
+          "File Watcher",
+          "Polling",
+          "Trial",
+          "Failed"
+        ]
+      },
+      "FolderWatchMode": {
+        "enum": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "type": "integer",
+        "description": "Members:\n- `0` — Off\n- `1` — Automatic\n- `2` — File Watcher (FileWatcher)\n- `3` — Polling",
+        "format": "int32",
+        "x-enum-varnames": [
+          "Off",
+          "Automatic",
+          "FileWatcher",
+          "Polling"
+        ],
+        "x-enum-descriptions": [
+          "Off",
+          "Automatic",
+          "File Watcher",
+          "Polling"
+        ]
+      },
+      "FolderWatchStatusDto": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "$ref": "#/components/schemas/FolderWatchMode"
+          },
+          "method": {
+            "$ref": "#/components/schemas/FolderWatchMethod"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/FolderWatchFallbackReason"
+          },
+          "folder": {
+            "type": "string",
+            "nullable": true
+          },
+          "successes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "successesNeeded": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "needsLibraryScan": {
+            "type": "boolean"
+          },
+          "enableFolderWatching": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
       },
       "FontDeleteResultDto": {
         "type": "object",
@@ -26863,6 +28567,85 @@
         },
         "additionalProperties": false
       },
+      "KepubifyCheckStatus": {
+        "enum": [
+          0,
+          1,
+          2
+        ],
+        "type": "integer",
+        "description": "Members:\n- `0` — Checking\n- `1` — Supported\n- `2` — NotSupported",
+        "format": "int32",
+        "x-enum-varnames": [
+          "Checking",
+          "Supported",
+          "NotSupported"
+        ],
+        "x-enum-descriptions": [
+          "Checking",
+          "Supported",
+          "NotSupported"
+        ]
+      },
+      "KepubifyOffReason": {
+        "enum": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "type": "integer",
+        "description": "Members:\n- `0` — Disabled\n- `1` — FileMissing\n- `2` — HashMismatch\n- `3` — VersionCheckFailed",
+        "format": "int32",
+        "x-enum-varnames": [
+          "Disabled",
+          "FileMissing",
+          "HashMismatch",
+          "VersionCheckFailed"
+        ],
+        "x-enum-descriptions": [
+          "Disabled",
+          "FileMissing",
+          "HashMismatch",
+          "VersionCheckFailed"
+        ]
+      },
+      "KepubifySource": {
+        "enum": [
+          0,
+          1
+        ],
+        "type": "integer",
+        "description": "Members:\n- `0` — Shipped\n- `1` — Custom",
+        "format": "int32",
+        "x-enum-varnames": [
+          "Shipped",
+          "Custom"
+        ],
+        "x-enum-descriptions": [
+          "Shipped",
+          "Custom"
+        ]
+      },
+      "KepubifyStatusDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/KepubifyCheckStatus"
+          },
+          "source": {
+            "$ref": "#/components/schemas/KepubifySource"
+          },
+          "path": {
+            "type": "string",
+            "nullable": true
+          },
+          "reason": {
+            "$ref": "#/components/schemas/KepubifyOffReason"
+          }
+        },
+        "additionalProperties": false
+      },
       "KeyBind": {
         "required": [
           "key"
@@ -26891,6 +28674,28 @@
               "type": "string"
             },
             "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "KoboSyncPointDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "deviceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "removedChapterCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lastSync": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "additionalProperties": false
@@ -26995,12 +28800,8 @@
             "type": "string",
             "format": "date-time"
           },
-          "coverImage": {
-            "type": "string",
-            "nullable": true
-          },
-          "folderWatching": {
-            "type": "boolean"
+          "folderWatchMode": {
+            "$ref": "#/components/schemas/FolderWatchMode"
           },
           "includeInDashboard": {
             "type": "boolean"
@@ -27062,6 +28863,9 @@
           },
           "metadataProvider": {
             "$ref": "#/components/schemas/MetadataProvider"
+          },
+          "hasCoverImage": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -27075,6 +28879,62 @@
           "count": {
             "type": "integer",
             "format": "int64"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LibraryScanEndedEventBodyDto": {
+        "type": "object",
+        "properties": {
+          "libraryId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "libraryName": {
+            "type": "string",
+            "nullable": true
+          },
+          "seriesAdded": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "seriesRemoved": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "seriesFailed": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "chaptersAdded": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "chaptersUpdated": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "chaptersRemoved": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "problemFiles": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "newProblemFiles": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "recentProblemFiles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScanIssueSummaryItemDto"
+            },
+            "nullable": true
+          },
+          "endsJob": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -27609,6 +29469,10 @@
         ],
         "type": "object",
         "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
           "extension": {
             "type": "string",
             "nullable": true
@@ -27617,13 +29481,40 @@
             "type": "string",
             "nullable": true
           },
-          "comment": {
-            "type": "string",
-            "nullable": true
-          },
           "details": {
             "type": "string",
             "nullable": true
+          },
+          "producer": {
+            "$ref": "#/components/schemas/MediaErrorProducer"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/MediaErrorReason"
+          },
+          "seriesId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "seriesName": {
+            "type": "string",
+            "nullable": true
+          },
+          "libraryId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "libraryName": {
+            "type": "string",
+            "nullable": true
+          },
+          "isDismissed": {
+            "type": "boolean"
+          },
+          "lastSeenUtc": {
+            "type": "string",
+            "format": "date-time"
           },
           "createdUtc": {
             "type": "string",
@@ -27631,6 +29522,79 @@
           }
         },
         "additionalProperties": false
+      },
+      "MediaErrorProducer": {
+        "enum": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "type": "integer",
+        "description": "Members:\n- `0` — BookService\n- `1` — ArchiveService\n- `2` — Scanner\n- `3` — Kepubify",
+        "format": "int32",
+        "x-enum-varnames": [
+          "BookService",
+          "ArchiveService",
+          "Scanner",
+          "Kepubify"
+        ],
+        "x-enum-descriptions": [
+          "BookService",
+          "ArchiveService",
+          "Scanner",
+          "Kepubify"
+        ]
+      },
+      "MediaErrorReason": {
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "type": "integer",
+        "description": "Members:\n- `0` — Unknown\n- `1` — Parse Failed (ParseFailed)\n- `2` — No Series Name (NoSeriesName)\n- `3` — Unreadable Archive (UnreadableArchive)\n- `5` — Corrupt Epub (CorruptEpub)\n- `6` — No Pages (NoPages)\n- `7` — Cover Failed (CoverFailed)\n- `8` — Word Count Failed (WordCountFailed)\n- `9` — I/O Error (IoError)\n- `10` — Metadata Unreadable (MetadataUnreadable)\n- `11` — Epub Not Strict (EpubNotStrict)\n- `12` — Ambiguous Series (AmbiguousSeries)\n- `13` — Kepub Conversion Failed (KepubConversionFailed)",
+        "format": "int32",
+        "x-enum-varnames": [
+          "Unknown",
+          "ParseFailed",
+          "NoSeriesName",
+          "UnreadableArchive",
+          "CorruptEpub",
+          "NoPages",
+          "CoverFailed",
+          "WordCountFailed",
+          "IoError",
+          "MetadataUnreadable",
+          "EpubNotStrict",
+          "AmbiguousSeries",
+          "KepubConversionFailed"
+        ],
+        "x-enum-descriptions": [
+          "Unknown",
+          "Parse Failed",
+          "No Series Name",
+          "Unreadable Archive",
+          "Corrupt Epub",
+          "No Pages",
+          "Cover Failed",
+          "Word Count Failed",
+          "I/O Error",
+          "Metadata Unreadable",
+          "Epub Not Strict",
+          "Ambiguous Series",
+          "Kepub Conversion Failed"
+        ]
       },
       "MemberDto": {
         "type": "object",
@@ -27707,13 +29671,35 @@
           "createdUtc": {
             "type": "string",
             "format": "date-time"
-          },
-          "coverImage": {
-            "type": "string",
-            "nullable": true
           }
         },
         "additionalProperties": false
+      },
+      "MessageEventPriority": {
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "type": "integer",
+        "description": "Members:\n- `0` — Silent\n- `1` — Activity\n- `2` — Info\n- `3` — Action\n- `4` — Error",
+        "format": "int32",
+        "x-enum-varnames": [
+          "Silent",
+          "Activity",
+          "Info",
+          "Action",
+          "Error"
+        ],
+        "x-enum-descriptions": [
+          "Silent",
+          "Activity",
+          "Info",
+          "Action",
+          "Error"
+        ]
       },
       "MetadataFetchTrigger": {
         "enum": [
@@ -27747,12 +29733,8 @@
           "field": {
             "$ref": "#/components/schemas/MetadataFieldChangeKind"
           },
-          "from": {
-            "nullable": true
-          },
-          "to": {
-            "nullable": true
-          },
+          "from": { },
+          "to": { },
           "note": {
             "type": "string",
             "nullable": true
@@ -28505,20 +30487,11 @@
             "type": "string",
             "nullable": true
           },
-          "coverImageLocked": {
+          "hasCoverImage": {
             "type": "boolean"
           },
-          "primaryColor": {
-            "type": "string",
-            "nullable": true
-          },
-          "secondaryColor": {
-            "type": "string",
-            "nullable": true
-          },
-          "coverImage": {
-            "type": "string",
-            "nullable": true
+          "coverImageLocked": {
+            "type": "boolean"
           },
           "aliases": {
             "type": "array",
@@ -28887,6 +30860,10 @@
             "type": "string",
             "nullable": true
           },
+          "koboSpan": {
+            "type": "string",
+            "nullable": true
+          },
           "lastModifiedUtc": {
             "type": "string",
             "format": "date-time"
@@ -29010,11 +30987,6 @@
           "averageScore": {
             "type": "integer",
             "format": "int32"
-          },
-          "favoriteCount": {
-            "type": "integer",
-            "format": "int32",
-            "deprecated": true
           },
           "provider": {
             "$ref": "#/components/schemas/ScrobbleProvider"
@@ -29350,18 +31322,6 @@
           "coverImageLocked": {
             "type": "boolean"
           },
-          "coverImage": {
-            "type": "string",
-            "nullable": true
-          },
-          "primaryColor": {
-            "type": "string",
-            "nullable": true
-          },
-          "secondaryColor": {
-            "type": "string",
-            "nullable": true
-          },
           "itemCount": {
             "type": "integer",
             "format": "int32"
@@ -29426,6 +31386,9 @@
             "nullable": true
           },
           "canSync": {
+            "type": "boolean"
+          },
+          "hasCoverImage": {
             "type": "boolean"
           }
         },
@@ -29904,6 +31867,44 @@
           },
           "username": {
             "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "RecentJobDto": {
+        "required": [
+          "correlationId"
+        ],
+        "type": "object",
+        "properties": {
+          "correlationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "startedUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endedUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SignalRMessageDto"
+            },
+            "nullable": true
+          },
+          "completed": {
+            "type": "boolean"
+          },
+          "scanSummaries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LibraryScanEndedEventBodyDto"
+            },
             "nullable": true
           }
         },
@@ -30493,6 +32494,88 @@
           },
           "abortOnNoSeriesMatch": {
             "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ScanIssueSummaryItemDto": {
+        "type": "object",
+        "properties": {
+          "filePath": {
+            "type": "string",
+            "nullable": true
+          },
+          "reason": {
+            "$ref": "#/components/schemas/MediaErrorReason"
+          },
+          "seriesId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "seriesName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ScheduledFolderScanDto": {
+        "required": [
+          "folders"
+        ],
+        "type": "object",
+        "properties": {
+          "libraryId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "fromFolderWatcher": {
+            "type": "boolean"
+          },
+          "runAtUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "folders": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "folderCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ScheduledScanDto": {
+        "required": [
+          "jobId"
+        ],
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "nullable": true
+          },
+          "libraryId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "seriesId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "runAtUtc": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "additionalProperties": false
@@ -31223,6 +33306,9 @@
             "type": "string",
             "format": "date-time"
           },
+          "hasCoverImage": {
+            "type": "boolean"
+          },
           "dontMatch": {
             "type": "boolean"
           },
@@ -31234,18 +33320,6 @@
           },
           "metadataProviderOverride": {
             "$ref": "#/components/schemas/MetadataProvider"
-          },
-          "coverImage": {
-            "type": "string",
-            "nullable": true
-          },
-          "primaryColor": {
-            "type": "string",
-            "nullable": true
-          },
-          "secondaryColor": {
-            "type": "string",
-            "nullable": true
           },
           "aniListId": {
             "type": "integer",
@@ -31874,6 +33948,10 @@
             "type": "string",
             "nullable": true
           },
+          "taskCompositeCovers": {
+            "type": "string",
+            "nullable": true
+          },
           "loggingLevel": {
             "type": "string",
             "nullable": true
@@ -31949,6 +34027,12 @@
           },
           "oidcConfig": {
             "$ref": "#/components/schemas/OidcConfigDto"
+          },
+          "enableKobo": {
+            "type": "boolean"
+          },
+          "enableKepubify": {
+            "type": "boolean"
           },
           "firstInstallDate": {
             "type": "string",
@@ -32102,6 +34186,51 @@
           "WantToRead",
           "BrowsePeople"
         ]
+      },
+      "SignalRMessageDto": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "body": { },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "subTitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "eventType": {
+            "type": "string",
+            "nullable": true
+          },
+          "progress": {
+            "type": "string",
+            "nullable": true
+          },
+          "eventTimeUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/MessageEventPriority"
+          },
+          "code": {
+            "type": "string",
+            "nullable": true
+          },
+          "correlationId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
       },
       "SiteThemeDto": {
         "required": [
@@ -32549,17 +34678,8 @@
           "sortOrderLocked": {
             "type": "boolean"
           },
-          "coverImage": {
-            "type": "string",
-            "nullable": true
-          },
-          "primaryColor": {
-            "type": "string",
-            "nullable": true
-          },
-          "secondaryColor": {
-            "type": "string",
-            "nullable": true
+          "hasCoverImage": {
+            "type": "boolean"
           },
           "format": {
             "$ref": "#/components/schemas/MangaFormat"
@@ -32977,17 +35097,8 @@
           "sortOrderLocked": {
             "type": "boolean"
           },
-          "coverImage": {
-            "type": "string",
-            "nullable": true
-          },
-          "primaryColor": {
-            "type": "string",
-            "nullable": true
-          },
-          "secondaryColor": {
-            "type": "string",
-            "nullable": true
+          "hasCoverImage": {
+            "type": "boolean"
           },
           "format": {
             "$ref": "#/components/schemas/MangaFormat"
@@ -33149,6 +35260,46 @@
           "mangaTime": {
             "type": "number",
             "format": "float"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UndoKoboRemoveBookDto": {
+        "type": "object",
+        "properties": {
+          "syncPointId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "undoBookIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpcomingTaskDto": {
+        "required": [
+          "cron",
+          "taskId"
+        ],
+        "type": "object",
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "nullable": true
+          },
+          "cron": {
+            "type": "string",
+            "nullable": true
+          },
+          "nextRunUtc": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "additionalProperties": false
@@ -33480,6 +35631,15 @@
         },
         "additionalProperties": false
       },
+      "UpdateKepubifyDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
       "UpdateLibraryDto": {
         "required": [
           "allowMetadataMatching",
@@ -33488,7 +35648,6 @@
           "excludePatterns",
           "fileGroupTypes",
           "folders",
-          "folderWatching",
           "id",
           "includeInDashboard",
           "includeInSearch",
@@ -33518,8 +35677,8 @@
               "type": "string"
             }
           },
-          "folderWatching": {
-            "type": "boolean"
+          "folderWatchMode": {
+            "$ref": "#/components/schemas/FolderWatchMode"
           },
           "includeInDashboard": {
             "type": "boolean"
@@ -34511,17 +36670,8 @@
             },
             "nullable": true
           },
-          "coverImage": {
-            "type": "string",
-            "nullable": true
-          },
-          "primaryColor": {
-            "type": "string",
-            "nullable": true
-          },
-          "secondaryColor": {
-            "type": "string",
-            "nullable": true
+          "hasCoverImage": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -34548,8 +36698,11 @@
           "colorScapeEnabled",
           "customKeyBinds",
           "dataSaver",
+          "koboSyncPreferences",
           "locale",
           "noTransitions",
+          "onDeckProgressDays",
+          "onDeckUpdateDays",
           "opdsPreferences",
           "promptForDownloadSize",
           "promptForRereadsAfter",
@@ -34587,6 +36740,14 @@
             "type": "boolean"
           },
           "promptForRereadsAfter": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "onDeckProgressDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "onDeckUpdateDays": {
             "type": "integer",
             "format": "int32"
           },
@@ -34706,6 +36867,12 @@
                 "items": {
                   "$ref": "#/components/schemas/KeyBind"
                 }
+              },
+              "OpenEventWidget": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/KeyBind"
+                }
               }
             },
             "additionalProperties": false
@@ -34727,6 +36894,26 @@
           },
           "opdsPreferences": {
             "$ref": "#/components/schemas/AppUserOpdsPreferences"
+          },
+          "koboSyncPreferences": {
+            "$ref": "#/components/schemas/AppUserKoboSyncPreferences"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UserRatingAndReviewDto": {
+        "type": "object",
+        "properties": {
+          "rating": {
+            "type": "number",
+            "format": "float"
+          },
+          "review": {
+            "type": "string",
+            "nullable": true
+          },
+          "hasBeenRated": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -35135,17 +37322,11 @@
             "type": "integer",
             "format": "int64"
           },
-          "coverImage": {
-            "type": "string",
-            "nullable": true
+          "coverImageLocked": {
+            "type": "boolean"
           },
-          "primaryColor": {
-            "type": "string",
-            "nullable": true
-          },
-          "secondaryColor": {
-            "type": "string",
-            "nullable": true
+          "hasCoverImage": {
+            "type": "boolean"
           },
           "aniListId": {
             "type": "integer",
@@ -35294,6 +37475,13 @@
     },
     {
       "name": "KavitaPlusAudit"
+    },
+    {
+      "name": "Kobo",
+      "description": "Kobo sync implementation. Not intended for use beyond Kobo devices"
+    },
+    {
+      "name": "KoboAnnotation"
     },
     {
       "name": "Koreader",

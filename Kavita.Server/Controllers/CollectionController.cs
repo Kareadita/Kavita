@@ -17,6 +17,7 @@ using Kavita.Models.DTOs.CollectionTags;
 using Kavita.Models.DTOs.SignalR;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.User;
+using Kavita.Models.Images;
 using Kavita.Server.Attributes;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
@@ -30,7 +31,7 @@ namespace Kavita.Server.Controllers;
 public class CollectionController(IUnitOfWork unitOfWork, ICollectionTagService collectionService,
     ILocalizationService localizationService, IExternalMetadataService externalMetadataService,
     ISmartCollectionSyncService collectionSyncService, ILogger<CollectionController> logger,
-    IEventHub eventHub) : BaseApiController
+    IEventHub eventHub, ICompositeCoverService compositeCoverService) : BaseApiController
 {
 
     /// <summary>
@@ -52,6 +53,7 @@ public class CollectionController(IUnitOfWork unitOfWork, ICollectionTagService 
     /// <param name="collectionId"></param>
     /// <returns></returns>
     [HttpGet("single")]
+    [CollectionTagAccess]
     public async Task<ActionResult<AppUserCollectionDto>> GetTag(int collectionId)
     {
         var ct = HttpContext.RequestAborted;
@@ -68,6 +70,7 @@ public class CollectionController(IUnitOfWork unitOfWork, ICollectionTagService 
     /// <param name="ownedOnly"></param>
     /// <returns></returns>
     [HttpGet("all-series")]
+    [SeriesAccess]
     public async Task<ActionResult<IEnumerable<AppUserCollectionDto>>> GetCollectionsBySeries(int seriesId, bool ownedOnly = false)
     {
         var ct = HttpContext.RequestAborted;
@@ -159,12 +162,17 @@ public class CollectionController(IUnitOfWork unitOfWork, ICollectionTagService 
     {
         var ct = HttpContext.RequestAborted;
         // This needs to take into account owner as I can select other users cards
-        var user = await unitOfWork.UserRepository.GetUserByIdAsync(UserId, AppUserIncludes.Collections, ct);
+        var user = await unitOfWork.UserRepository.GetUserByIdAsync(UserId, AppUserIncludes.Collections | AppUserIncludes.UserPreferences, ct);
         if (user == null) return Unauthorized();
 
         user.Collections = user.Collections.Where(uc => !dto.CollectionIds.Contains(uc.Id)).ToList();
         unitOfWork.UserRepository.Update(user);
 
+        if (dto.CollectionIds.Contains(user.UserPreferences.KoboSyncPreferences.ManagedCollection))
+        {
+            user.UserPreferences.KoboSyncPreferences.ManagedCollection = 0;
+            logger.LogWarning("User {UserId} is deleting their Kobo Sync collection. Updating preferences", user.Id);
+        }
 
         if (!unitOfWork.HasChanges()) return Ok();
         await unitOfWork.CommitAsync(ct);
@@ -203,16 +211,34 @@ public class CollectionController(IUnitOfWork unitOfWork, ICollectionTagService 
             return BadRequest(await localizationService.TranslateAsync(UserId, "collection-doesnt-exists"));
         }
 
-        var series = await unitOfWork.SeriesRepository.GetSeriesByIdsAsync(dto.SeriesIds.ToList(), false);
+        if (!await unitOfWork.UserRepository.HasAccessToSeries(UserId, dto.SeriesIds, ct))
+            return BadRequest(await localizationService.TranslateAsync(UserId, "series-doesnt-exist"));
+
+        var series = await unitOfWork.SeriesRepository.GetSeriesByIdsAsync(dto.SeriesIds.ToList(), false, ct);
+
+        var changed = false;
         foreach (var s in series)
         {
             if (tag.Items.Contains(s)) continue;
-            tag.Items.Add(s);
-        }
-        unitOfWork.UserRepository.Update(user);
-        if (await unitOfWork.CommitAsync(ct)) return Ok();
 
-        return BadRequest(await localizationService.TranslateAsync(UserId, "generic-error"));
+            tag.Items.Add(s);
+            changed = true;
+        }
+
+        if (changed && tag.Id != 0)
+        {
+            unitOfWork.CollectionTagRepository.Update(tag);
+        }
+
+        unitOfWork.UserRepository.Update(user);
+        if (!await unitOfWork.CommitAsync(ct))
+        {
+            return BadRequest(await localizationService.TranslateAsync(UserId, "generic-error"));
+        }
+
+        await compositeCoverService.CreateIfMissingAsync(ImageKind.CollectionCover, tag.Id, ct);
+
+        return Ok();
     }
 
     /// <summary>
@@ -253,16 +279,23 @@ public class CollectionController(IUnitOfWork unitOfWork, ICollectionTagService 
     /// <returns></returns>
     [HttpDelete]
     [DisallowRole(PolicyConstants.ReadOnlyRole)]
+    [CollectionTagAccess(collectionIdKey: "tagId")]
     public async Task<ActionResult> DeleteTag(int tagId)
     {
         var ct = HttpContext.RequestAborted;
         try
         {
-            var user = await unitOfWork.UserRepository.GetUserByIdAsync(UserId, AppUserIncludes.Collections, ct);
+            var user = await unitOfWork.UserRepository.GetUserByIdAsync(UserId, AppUserIncludes.Collections | AppUserIncludes.UserPreferences, ct);
             if (user == null) return Unauthorized();
 
             if (user.Collections.All(c => c.Id != tagId))
                 return BadRequest(await localizationService.TranslateAsync(user.Id, "access-denied"));
+
+            if (user.UserPreferences.KoboSyncPreferences.ManagedCollection == tagId)
+            {
+                user.UserPreferences.KoboSyncPreferences.ManagedCollection = 0;
+                logger.LogWarning("User {UserId} is deleting their Kobo Sync collection. Updating preferences", user.Id);
+            }
 
             if (await collectionService.DeleteTag(tagId, user, ct))
             {

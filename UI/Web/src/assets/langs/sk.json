@@ -40,7 +40,8 @@
         "score-updated": "Aktualizácia hodnotenia",
         "want-to-read-add": "Chcem čítať: Pridať",
         "want-to-read-remove": "Chcem čítať: Odstrániť",
-        "review": "Zhodnotiť aktualizáciu"
+        "review": "Zhodnotiť aktualizáciu",
+        "read-status-update": "Prečítať aktualizáciu stavu"
     },
     "spoiler": {
         "click-to-show": "Spojler, kliknite na zobrazenie"
@@ -135,7 +136,8 @@
         "no-data": "{{typeahead.no-data}}",
         "delete-label": "{{common.remove}}",
         "series-name-header": "{{manage-matched-metadata.series-name-header}}",
-        "created-header": "{{manage-media-issues.created-header}}"
+        "created-header": "{{manage-media-issues.created-header}}",
+        "no-data-description": "Nemáte žiadne pozastavené seriály. Seriály, ktoré pozastavíte, sa zobrazia tu."
     },
     "theme-manager": {
         "set-default": "Nastaviť predvolené",
@@ -188,7 +190,8 @@
         "name-label": "Meno",
         "warning": "Pozor",
         "client-devices-header": "Klientske zariadenia",
-        "sendto-device-header": "Zariadenia založené na e-maile"
+        "sendto-device-header": "Zariadenia založené na e-maile",
+        "no-data-description": "Zatiaľ nemáte nastavené žiadne zariadenia využívajúce e-mail."
     },
     "edit-device-modal": {
         "device-name-label": "{{manage-devices.name-label}}",
@@ -373,7 +376,8 @@
         "spin-off": "Spin Off",
         "prequel": "Prequel",
         "parent": "Nadradený",
-        "annual": "Ročný"
+        "annual": "Ročný",
+        "cameo": "Cameo"
     },
     "publication-status-pipe": {
         "ongoing": "Prebieha",
@@ -673,8 +677,6 @@
         "manage-reading-list-tooltip": "Mala by Kavita vytvoriť zoznamy na čítanie zo značiek StoryArc/StoryArcNumber a AlternativeSeries/AlternativeCount nájdených v súboroch ComicInfo.xml/opf",
         "allow-scrobbling-label": "Povoliť Scrobbling",
         "allow-scrobbling-tooltip": "Mala by Kavita scrobblovať čítanie udalostí, čítať stav, hodnotenia a recenzie na konfigurovaných poskytovateľov. K tomu dôjde len vtedy, ak má server aktívne predplatné Kavita+.",
-        "folder-watching-label": "Sledovanie Priečinka",
-        "folder-watching-tooltip": "Prepísať sledovanie priečinka servera pre túto knižnicu. Ak je vypnutá, sledovanie priečinkov sa nespustí v priečinkoch, ktoré táto knižnica obsahuje. Ak knižnice zdieľajú priečinky, priečinky môžu byť stále spustené. Pred spustením skenovania vždy počká 10 minút.",
         "include-in-dashboard-label": "Zahrnúť v Dashboarde",
         "include-in-dashboard-tooltip": "Mali by byť v Dashboarde zahrnuté série z knižnice. Ovplyvní to všetky streamy, ako sú Pokračovať v čítaní, Naposledy aktualizované, Nedávno pridané alebo akékoľvek vlastné doplnky.",
         "include-in-search-label": "Zahrnúť do vyhľadávania",
@@ -857,13 +859,7 @@
     },
     "manage-media-issues": {
         "filter-label": "{{common.filter}}",
-        "description-part-2": "wiki.",
-        "clear-alerts": "Vymazať upozornenia",
-        "comment-header": "Komentár",
-        "created-header": "Vytvorené",
-        "no-data": "{{common.no-data}}",
-        "file-header": "Súbor",
-        "description-part-1": "Táto tabuľka obsahuje problémy zistené počas skenovania alebo čítania vašich médií. Môžete ju kedykoľvek vymazať a na vykonanie analýzy použiť Library (Force) Scan (vynútené skenovanie). Zoznam niektorých bežných chýb a ich význam nájdete na stránke "
+        "no-data": "{{common.no-data}}"
     },
     "manage-email-settings": {
         "description": "Aby ste mohli používať niektoré funkcie Kavity, ako je Zabudnuté heslo a Odoslať do zariadenia, musí byť nastavený poskytovateľ e-mailu. Ostatné funkcie, ako zabudnuté heslo, vyžadujú zásah správcu bez nastavenia e-mailu.",
@@ -934,7 +930,6 @@
         "encode-as-description-part-1": "WebP/AVIF môže drasticky znížiť požiadavky na priestor pre súbory. WebP/AVIF nie je podporovaný vo všetkých prehliadačoch alebo verziách. Ak chcete zistiť, či sú tieto nastavenia vhodné pre vaše nastavenie, navštívte stránku ",
         "encode-as-description-part-2": "Môžem použiť WebP?",
         "encode-as-description-part-3": "Môžem použiť AVIF?",
-        "encode-as-warning": "Po prechode na WebP/AVIF nemôžete konvertovať späť na PNG. Na obnovenie všetkých obalov budete musieť obnoviť obaly vo svojich knižniciach. Záložky a obľúbené ikony nie je možné konvertovať.",
         "media-warning": "Po uložení musíte spustiť úlohu konverzie médií na karte Úlohy.",
         "encode-as-label": "Uložiť médiá ako",
         "encode-as-tooltip": "Všetky médiá, ktoré Kavita spravuje (obálky, záložky, favicony), budú kódované ako tento typ.",
@@ -980,10 +975,6 @@
         "logging-level-tooltip": "Na identifikáciu problémov použite Debug/ladenie. Debug/ladenie môže zabrať veľa miesta na disku.",
         "cache-size-label": "Veľkosť vyrovnávacej pamäte (Cache)",
         "cache-size-tooltip": "Množstvo pamäte povolené pre ukladanie ťažkých rozhraní API do vyrovnávacej pamäte. Predvolená veľkosť je 75 MB.",
-        "on-deck-last-progress-label": "Posledný pokrok v pokračovaní čítania (dni)",
-        "on-deck-last-progress-tooltip": "Počet dní od posledného postupu pred spustením niečoho v Dashboarde.",
-        "on-deck-last-chapter-add-label": "Pridanie poslednej kapitoly do Dashboardu (dni)",
-        "on-deck-last-chapter-add-tooltip": "Počet dní od posledného pridania kapitoly, aby obsahovala niečo v Dashboarde.",
         "allow-stats-label": "Povoliť zhromažďovanie anonymného používania",
         "allow-stats-tooltip-part-1": "Posielajte anonymné údaje o používaní na servery Kavity. To zahŕňa informácie o určitých použitých funkciách, počte súborov, verzii operačného systému, verzii inštalácie Kavita, CPU a pamäti. Tieto informácie použijeme na stanovenie priorít funkcií, opráv chýb a ladenia výkonu. Pre prejavenie zmien sa vyžaduje reštart. ",
         "allow-stats-tooltip-part-2": "pre čo sa zbiera.",
@@ -1051,9 +1042,6 @@
         "convert-media-task-desc": "Spustí dlhotrvajúcu úlohu, ktorá skonvertuje všetky médiá spravované kavitou na cieľové kódovanie. Je to pomalé (najmä na zariadeniach ARM).",
         "bust-cache-task-desc": "Preruší medzipamäť Kavity+, - malo by sa používať iba pri ladení zlých zápasov.",
         "bust-cache-task-success": "Vyrovnávacia pamäť Kavita+ bola prerušená",
-        "bust-locale-task": "Preruší lokálnu vyrovnávaciu pamäť",
-        "bust-locale-task-desc": "Preruší lokálnu vyrovnávaciu pamäť. To môže vyriešiť problémy s reťazcami, ktoré sa po aktualizácii nezobrazujú správne. Vyžaduje sa obnovenie prehliadača.",
-        "bust-locale-task-success": "Lokálna vyrovnávacia pamäť bola prerušená",
         "clear-reading-cache-task": "Vymazať vyrovnávaciu pamäť čítania",
         "clear-reading-cache-task-desc": "Vymaže súbory vo vyrovnávacej pamäti na čítanie. Užitočné, keď ste práve aktualizovali súbor, ktorý ste predtým čítali za posledných 24 hodín.",
         "clear-reading-cache-task-success": "Vyrovnávacia pamäť bola vymazaná",
@@ -1108,7 +1096,6 @@
         "title": "Upraviť zbierku {{collectionName}}",
         "save": "{{common.save}}",
         "close": "{{common.close}}",
-        "cancel": "{{common.cancel}}",
         "name-label": "Meno",
         "name-validation": "Názov musí byť jedinečný",
         "promote-label": "Povýšiť",
@@ -1236,17 +1223,7 @@
         "date-range-title": "Rozsah dátumov"
     },
     "events-widget": {
-        "title-alt": "Aktivita",
-        "dismiss-all": "Odmietnuť všetko",
-        "update-available": "Aktualizácia je dostupná",
-        "downloading-item": "Sťahuje sa {{item}}",
-        "more-info": "Kliknite pre viac informácií",
-        "close": "{{common.close}}",
-        "users-online-count": "{{num}} Používateľov online",
-        "active-events-title": "Aktívne udalosti:",
-        "no-data": "Moc sa tu toho nedeje",
-        "left-to-process": "Zostáva spracovať: {{leftToProcess}}",
-        "download-in-queue": "Počet stiahnutí v poradí: {{num}}"
+        "title-alt": "Aktivita"
     },
     "shortcuts-modal": {
         "title": "Klávesové skratky",
@@ -1259,26 +1236,8 @@
         "close-reader": "Zavrieť čítačku",
         "toggle-menu": "Prepnúť ponuku"
     },
-    "grouped-typeahead": {
-        "files": "Súbory",
-        "chapters": "Kapitoly",
-        "people": "Ľudia",
-        "tags": "Tagy",
-        "genres": "{{metadata-fields.genres-title}}",
-        "bookmarks": "{{side-nav.bookmarks}}",
-        "libraries": "{{common.libraries}}",
-        "reading-lists": "Čítacie zoznamy",
-        "collections": "Zbierky",
-        "close": "{{common.close}}",
-        "loading": "{{common.loading}}",
-        "include-extras": "Zahrnúť kapitoly a súbory",
-        "annotations": "{{tabs.annotations-tab}}"
-    },
     "nav-header": {
         "skip-alt": "Preskočiť na hlavný obsah",
-        "search-series-alt": "Vyhľadať série",
-        "search-alt": "Vyhľadávanie…",
-        "no-data": "Neboli nájdené žiadne výsledky",
         "scroll-to-top-alt": "Skroluj hore",
         "server-settings": "Nastavenia Servera",
         "settings": "Nastavenia",
@@ -1288,7 +1247,6 @@
         "all-filters": "Smart Filtre",
         "close": "{{common.close}}",
         "nav-link-header": "Možnosti navigácie",
-        "person-aka-status": "Zhoduje sa s aliasom",
         "browse-tags": "Prehľadávať značky",
         "browse-genres": "Prehľadávať žánre",
         "all-annotations": "Prehľadávať anotácie"
@@ -1343,9 +1301,7 @@
     },
     "infinite-scroller": {
         "continuous-reading-prev-chapter-alt": "Skrolovaním nahor sa presuniete na predchádzajúcu kapitolu",
-        "continuous-reading-prev-chapter": "Predchádzajúca kapitola",
-        "continuous-reading-next-chapter-alt": "Skrolovaním nahor sa presuniete na ďalšiu kapitolu",
-        "continuous-reading-next-chapter": "Ďalšia kapitola"
+        "continuous-reading-prev-chapter": "Predchádzajúca kapitola"
     },
     "manga-reader": {
         "back": "Naspäť",
@@ -1494,7 +1450,6 @@
         "web-link-label": "{{tabs.weblink-tab}}",
         "cover-image-description": "Nahrajte a vyberte nový titulný obrázok. Stlačením Uložiť nahrajte a prepíšte obal.",
         "save": "{{common.save}}",
-        "field-locked-alt": "Pole je zamknuté",
         "info-title": "Informácie",
         "library-title": "Knižnica",
         "format-title": "Formát",
@@ -1549,7 +1504,6 @@
         "age-rating-label": "{{edit-series-modal.age-rating-label}}",
         "web-link-description": "{{edit-series-modal.web-link-description}}",
         "web-link-label": "{{edit-series-modal.web-link-label}}",
-        "field-locked-alt": "{{edit-series-modal.field-locked-alt}}",
         "cover-image-description": "{{edit-series-modal.cover-image-description}}",
         "size-label": "{{edit-series-modal.size-title}}",
         "links-label": "{{metadata-fields.links-title}}",
@@ -1765,8 +1719,7 @@
         "save": "{{common.save}}",
         "edit": "{{common.edit}}",
         "cancel": "{{common.cancel}}",
-        "delete": "{{common.delete}}",
-        "pattern": "Host musí mať platnú adresu URL http(s)://"
+        "delete": "{{common.delete}}"
     },
     "stream-pipe": {
         "on-deck": "{{dashboard.on-deck-title}}",
@@ -2647,7 +2600,33 @@
         "delete": "{{common.delete}}",
         "no-preview": "Toto písmo nie je možné zobraziť v ukážke. Predvolený štýl sa použije z knihy.",
         "brown-fox": "Rýchla hnedá líška preskakuje lenivého psa",
-        "filter-system-fonts-label": "Filtrovať systémové písma"
+        "filter-system-fonts-label": "Filtrovať systémové písma",
+        "wiki": "Wiki",
+        "google-fonts": "Fonty Google",
+        "add-font": "Pridať písmo",
+        "families": "Rodiny písiem",
+        "custom-only": "Len na zákazku",
+        "var": "VAR",
+        "variable": "Premenná",
+        "style": "štýl",
+        "styles": "štýly",
+        "file": "súbor",
+        "files": "súbory",
+        "in-this-family": "v tejto rodine písiem",
+        "styles-summary": "· {{styles}}",
+        "roman": "Rímske",
+        "italic": "Kurzíva",
+        "regular": "Regular",
+        "wght": "Sila",
+        "alphabet": "ABCDEFGHIJKLM abcdefghijklm 0123456789",
+        "weight-axis": "Hrúbka čiary",
+        "weight-axis-hint": "Potiahnutím zobrazíte ukážku celého rozsahu",
+        "weight-thin": "Tenké",
+        "weight-black": "čierna",
+        "reading-sample": "Ukážka",
+        "reading-sample-text": "Pomaly otáčala stránku, svetlo lampy zachytávalo každé písmeno. Z chrbtice sa vznášali šepkané príbehy o atramente a papieri, päť boxerských čarodejníkov rýchlo vyskočilo a noc čítala ďalej.",
+        "provider-note-system": "Zabudované, vždy k dispozícii",
+        "provider-note-custom": "Nahrané vami"
     },
     "library-type-subtitle-pipe": {
         "book": "Knižnica s univerzálnymi knihami.",
@@ -2767,7 +2746,9 @@
         "add-auth-key": "Nový",
         "description": "Autorizačný kľúč je ako heslo. Jeho zmena zneplatní všetkých existujúcich klientov.",
         "copy-key": "{{common.copy}}",
-        "clients-opds-error": "Nepodarilo sa načítať URL adresu OPDS pre kľúč: {{key}}"
+        "clients-opds-error": "Nepodarilo sa načítať URL adresu OPDS pre kľúč: {{key}}",
+        "no-data": "{{common.no-data}}",
+        "no-data-description": "Zatiaľ nemáte žiadne autorizačné kľúče."
     },
     "create-auth-key": {
         "create-title": "Vytvor autorizačný kľúč",
@@ -2929,5 +2910,83 @@
         "filter-match": "Zhoda",
         "filter-metadata": "Metadáta",
         "filter-scrobble": "Scrobblovanie"
+    },
+    "search-input": {
+        "clear": "Vymazať vyhľadávanie"
+    },
+    "time-difference-pipe": {
+        "never": "Nikdy",
+        "just-now": "práve teraz",
+        "min": {
+            "ago": "pred minútou",
+            "in": "o chvíľu"
+        },
+        "mins": {
+            "ago": "Pred {{value}} minútami",
+            "in": "o {{value}} minút"
+        },
+        "hour": {
+            "ago": "pred hodinou",
+            "in": "o hodinu"
+        },
+        "hours": {
+            "ago": "Pred {{value}} hodinami",
+            "in": "o {{value}} hodín"
+        },
+        "day": {
+            "ago": "pred jedným dňom",
+            "in": "za deň"
+        },
+        "days": {
+            "ago": "Pred {{value}} dňami",
+            "in": "o {{value}} dní"
+        },
+        "month": {
+            "ago": "pred mesiacom",
+            "in": "o mesiac"
+        },
+        "months": {
+            "ago": "Pred {{value}} mesiacmi",
+            "in": "o {{value}} mesiacov"
+        },
+        "year": {
+            "ago": "pred rokom",
+            "in": "o rok"
+        },
+        "years": {
+            "ago": "Pred {{value}} rokmi",
+            "in": "o {{value}} rokov"
+        }
+    },
+    "edit-license-key": {
+        "activate-license-label": "Licenčný kľúč",
+        "activate-email-label": "{{common.email}}",
+        "activate-discordId-label": "ID používateľa Discordu",
+        "activate-discordId-tooltip": "Prepojte svoj účet na Discorde so službou Kavita+. Získate tak prístup k skrytým kanálom, kde môžete pomôcť formovať podobu služby Kavita.",
+        "discord-validation": "Toto nie je platné ID používateľa služby Discord. Vaše ID používateľa nie je vaše používateľské meno na Discorde.",
+        "email-help": "Toto je e-mail registrovaný v službe Stripe.",
+        "license-help": "Z bezpečnostných dôvodov je uložený kľúč na disku zašifrovaný; pre jeho aktualizáciu ho zadajte znova.",
+        "help-label": "{{common.help}}",
+        "license-length-validation": "Licenčný kľúč by mal mať dĺžku 19 znakov",
+        "license-format-validation": "Očakáva sa, že licencia bude mať formát: XXXX-XXXX-XXXX-XXXX",
+        "discord-format-validation": "Očakáva sa, že Discord ID bude 19-miestne ID používateľa",
+        "email-format-validation": "Musí to byť platná e-mailová adresa"
+    },
+    "manage-license-key-modal": {
+        "title": "Licencia Kavita+",
+        "last-validated": "naposledy overené pred {{timeAgo}}",
+        "activate-license": "Aktivovať licenciu",
+        "close": "{{common.close}}",
+        "delete-license": "Odstrániť licenciu",
+        "reset-license": "Obnoviť licenciu",
+        "save": "{{common.save}}"
+    },
+    "manage-license-modal": {
+        "hub-title": "Spravovať predplatné",
+        "hub-subtitle": "Vyberte si, čo chcete urobiť s plánom Kavita+ pre tento server.",
+        "renew-title": "Obnoviť predplatné",
+        "renew-desc": "Znova aktivujte Kavita+ pre všetkých na tomto serveri.",
+        "cancel-title": "Zrušiť predplatné",
+        "cancel-desc": "Ukončite svoj plán. Služba Kavita+ zostane aktívna až do dátumu fakturácie – ďalšie poplatky vám už nebudú účtované."
     }
 }

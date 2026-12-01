@@ -127,7 +127,8 @@
         "cancel": "{{common.cancel}}",
         "close": "{{common.close}}",
         "save": "{{common.save}}",
-        "never": "Never"
+        "never": "Never",
+        "duplicate-name-validation": "Auth Key Name must be unique"
     },
 
     "identity-provider-pipe": {
@@ -256,6 +257,10 @@
         "data-saver-tooltip": "Minimizes data usage by preventing automatic prefetching (e.g., PDF reader)",
         "prompt-for-rereads-after-label": "Prompt for Re-Reads",
         "prompt-for-rereads-after-tooltip": "Show the Re-Read Prompt if no progress since X days ago. 0 disables the prompt entirely.",
+        "ondeck-progress-days-label": "On Deck Last Progress (days)",
+        "ondeck-progress-days-tooltip": "The number of days since last progress before kicking something off On Deck.",
+        "ondeck-update-days-label": "On Deck Last Chapter Add (days)",
+        "ondeck-update-days-tooltip": "The number of days since last chapter was added to include something On Deck.",
 
         "kavitaplus-settings-title": "Kavita+",
         "anilist-scrobbling-label": "AniList Scrobbling",
@@ -543,7 +548,14 @@
         "loading": "{{common.loading}}",
         "add-item": "Add {{item}}…",
         "no-data": "{{common.no-data}}",
-        "add-custom-item": ", type to add a custom item"
+        "add-custom-item": ", type to add a custom item",
+        "toggle-lock-alt": "Lock field",
+        "remove-alt": "Remove {{title}}",
+        "remove-item-alt": "Remove item",
+        "clear-selections-alt": "Clear all selections",
+        "selected-items-alt": "Selected items",
+        "results-available-alt": "{{count}} results available",
+        "no-results-alt": "No results available"
     },
 
     "generic-list-modal": {
@@ -813,6 +825,44 @@
         "comicVine": "Strict comic implementation based on Comic Vine metadata with integration for specialized tooling.",
         "image": "Loose image files with limited support. Must largely follow wiki documentation.",
         "lightNovel": "Book library with special handling optimized for light novels"
+    },
+
+    "folder-watch-mode-pipe": {
+        "off": "Off",
+        "automatic": "Automatic",
+        "automatic-recommended": "Automatic (Recommended)",
+        "file-watcher": "File Watcher",
+        "polling": "Polling"
+    },
+
+    "folder-watch-mode-description-pipe": {
+        "off": "Changes are picked up by the scheduled scan or a manual scan.",
+        "automatic": "Kavita picks the best way to detect changes for each folder.",
+        "file-watcher": "Uses native OS change events, but limited supported configurations. Docker on a network share, Docker Desktop host folders, or FUSE pools do not support.",
+        "polling": "Periodically checks the folders. Slower than File Watcher, but works everywhere."
+    },
+
+    "folder-watch-status-pipe": {
+        "server-off": "Off",
+        "off": "Not watched",
+        "trial": "Testing",
+        "watching": "Watching",
+        "polling": "Polling"
+    },
+
+    "folder-watch-status-detail-pipe": {
+        "server-off": "Folder watching is off for the server.",
+        "trial": "Watching, and checking the watcher against each scan. {{successes}} of {{needed}} changes caught so far. New files move this forward.",
+        "trial-waiting-scan": "{{successes}} of {{needed}} changes caught. Waiting for a full library scan.",
+        "missed-change": "The watcher missed a change in {{folder}}.",
+        "errors": "Too many errors watching {{folder}}.",
+        "polling": "Checks the folders on a schedule.",
+        "polling-network": "A folder is on a network share, so Kavita checks the folders on a schedule."
+    },
+
+    "folder-watch-fallback-reason-pipe": {
+        "errors": "Watcher failed",
+        "missed-change": "Missed a change"
     },
 
     "age-rating-pipe": {
@@ -1466,7 +1516,10 @@
 
         "force-selected-one-column": "Layout mode switched to One Column due to insufficient space to render Two Columns",
         "forced-vertical-switch": "Layout mode switched as Two Column layout doesn't work with Vertical Writing Style",
-        "shortcuts-menu-alt": "{{manga-reader.shortcuts-menu-alt}}"
+        "shortcuts-menu-alt": "{{manga-reader.shortcuts-menu-alt}}",
+        "bookmarks-alt": "{{view-bookmark-drawer.title}}",
+        "annotations-alt": "{{view-annotations-drawer.title}}",
+        "toc-alt": "{{view-toc-drawer.title}}"
     },
 
     "personal-table-of-contents": {
@@ -1551,7 +1604,9 @@
         "off": "{{reader-settings.off}}",
         "loading": "{{common.loading}}",
         "read-count-tooltip": "Total Reads",
-        "kavitaplus-audit-alt": "Kavita+ Activity"
+        "kavitaplus-audit-alt": "Kavita+ Activity",
+        "media-error-tooltip": "This series has files with problems",
+        "media-errors-title": "One or more files were not parsed or have errors:"
     },
 
     "kavitaplus-tooltip": {
@@ -2003,8 +2058,11 @@
         "allow-scrobbling-tooltip": "Should Kavita scrobble reading events, want to read status, ratings, and reviews to configured providers. This will only occur if the server has an active Kavita+ Subscription.",
         "allow-metadata-matching-label": "Allow Metadata Matching",
         "allow-metadata-matching-tooltip": "Should Kavita download metadata for Series within this Library. This will only occur if the server has an active Kavita+ Subscription.",
-        "folder-watching-label": "Folder Watching",
-        "folder-watching-tooltip": "Override Server folder watching for this library. If off, folder watching won't run on the folders this library contains. If libraries share folders, then folders may still be ran against. Will always wait 10 minutes before triggering scan.",
+        "folder-watch-mode-label": "Folder Watching",
+        "watch-status-label": "Status",
+        "watch-status-retry": "Retry",
+        "watch-status-retried": "{{name}} is watching for changes again",
+        "watch-status-replace-caveat": "Files replaced in place show up at the next scheduled scan.",
         "include-in-dashboard-label": "Include in Dashboard",
         "include-in-dashboard-tooltip": "Should series from the library be included on the Dashboard. This affects all streams, like On Deck, Recently Updated, Recently Added, or any custom additions.",
         "include-in-search-label": "Include in Search",
@@ -2276,14 +2334,45 @@
 
 
     "manage-media-issues": {
-        "description-part-1": "This table contains issues found during scan or reading of your media. You can clear it at any time and use Library (Force) Scan to perform analysis. A list of some common errors and what they mean can be found on the ",
-        "description-part-2": "wiki.",
+        "description": "Files Kavita had trouble with while scanning or reading. An issue clears itself once the file is replaced or removed and its folder is scanned again. Common problems and fixes are on the {{wikiLink}}.",
+        "wiki": "wiki",
         "filter-label": "{{common.filter}}",
-        "clear-alerts": "Clear Alerts",
+        "clear-all": "Clear all",
+        "library-label": "Library",
+        "all-libraries": "All libraries",
+        "series-label": "Series",
+        "all-series": "All series",
+        "reason-label": "Reason",
+        "all-reasons": "All reasons",
+        "dismissed-header": "Dismissed ({{count}})",
+        "dismissed-description": "Dismissed issues are left out of scan results. One comes back if its file changes and still has a problem.",
+        "no-data": "{{common.no-data}}",
+        "no-data-description": "No files have open issues.",
+        "no-matches-description": "No open issues match the filters.",
+        "dismiss-success": "Issues dismissed: {{count}}",
+        "restore-success": "Issues restored: {{count}}",
+        "clear-success": "All media issues cleared",
+        "results-alt": "Media issues"
+    },
+
+    "media-issues-table": {
+        "select-all-label": "{{common.select-all}}",
+        "select-alt": "Select {{file}}",
         "file-header": "File",
-        "comment-header": "Comment",
-        "created-header": "Created",
-        "no-data": "{{common.no-data}}"
+        "series-header": "Series",
+        "reason-header": "Reason",
+        "last-seen-header": "Last seen",
+        "actions-header": "Actions",
+        "no-series": "No series",
+        "show-details": "Show details",
+        "hide-details": "Hide details",
+        "first-seen-label": "First seen: {{date}}",
+        "dismiss": "Dismiss",
+        "restore": "Restore",
+        "dismiss-alt": "Dismiss {{file}}",
+        "restore-alt": "Restore {{file}}",
+        "dismiss-selected": "Dismiss selected ({{count}})",
+        "restore-selected": "Restore selected ({{count}})"
     },
 
     "manage-email-settings": {
@@ -2334,7 +2423,7 @@
         "delete-library": "Delete Library",
         "delete-library-by-name": "Delete {{name}}",
         "edit-library": "Edit",
-        "edit-library-by-name": "Delete {{name}}",
+        "edit-library-by-name": "Edit {{name}}",
         "folder-count": "{{num}} folders",
         "actions-header": "{{manage-users.actions-header}}",
         "name-header": "{{manage-users.name-header}}",
@@ -2361,7 +2450,6 @@
         "encode-as-description-part-1": "WebP/AVIF can drastically reduce space requirements for files. WebP/AVIF is not supported on all browsers or versions. To learn if these settings are appropriate for your setup, visit ",
         "encode-as-description-part-2": "Can I Use WebP?",
         "encode-as-description-part-3": "Can I Use AVIF?",
-        "encode-as-warning": "You cannot convert back to PNG once you've gone to WebP/AVIF. You would need to refresh covers on your libraries to regenerate all covers. Bookmarks and favicons cannot be converted.",
         "media-warning": "You must trigger the media conversion task in Tasks Tab after Saving.",
         "encode-as-label": "Save Media As",
         "encode-as-tooltip": "All media Kavita manages (covers, bookmarks, favicons) will be encoded as this type.",
@@ -2378,6 +2466,24 @@
         "pdf-render-resolution-tooltip": "Resolution at which PDFs will be rendered. Higher resolutions will take longer to render and consume more memory. If you experience issues with PDF rendering, try lowering this.",
         "cover-image-size-label": "Cover Image Size",
         "cover-image-size-tooltip": "How large should cover images generate as. Note: Anything larger than the default will incur longer page load times."
+    },
+
+    "kepubify-source-pipe": {
+        "shipped": "Shipped kepubify",
+        "custom": "Custom kepubify from appsettings.json"
+    },
+
+    "kepubify-check-status-pipe": {
+        "checking": "Checking kepubify…",
+        "supported": "Kepub conversion is working",
+        "not-supported": "Kepub conversion is off"
+    },
+
+    "kepubify-off-reason-pipe": {
+        "disabled": "Turned off in settings",
+        "file-missing": "The kepubify file does not exist",
+        "hash-mismatch": "The shipped kepubify does not match any known release, so it was turned off. Replace the file or set KepubifyPath in appsettings.json, then turn it back on",
+        "version-check-failed": "The file did not report a kepubify version"
     },
 
     "pdf-render-resolution": {
@@ -2431,10 +2537,6 @@
         "logging-level-tooltip": "Use debug to help identify issues. Debug can eat up a lot of disk space.",
         "cache-size-label": "Cache Size",
         "cache-size-tooltip": "The amount of memory allowed for caching heavy APIs. Default is 75MB.",
-        "on-deck-last-progress-label": "On Deck Last Progress (days)",
-        "on-deck-last-progress-tooltip": "The number of days since last progress before kicking something off On Deck.",
-        "on-deck-last-chapter-add-label": "On Deck Last Chapter Add (days)",
-        "on-deck-last-chapter-add-tooltip": "The number of days since last chapter was added to include something On Deck.",
         "allow-stats-label": "Allow Anonymous Usage Collection",
         "allow-stats-tooltip-part-1": "Send anonymous usage data to Kavita's servers. This includes information on certain features used, number of files, OS version, Kavita install version, CPU, and memory. We will use this information to prioritize features, bug fixes, and performance tuning. Requires restart to take effect. See the ",
         "allow-stats-tooltip-part-2": "for what is collected.",
@@ -2442,8 +2544,16 @@
         "opds-label": "OPDS",
         "opds-tooltip": "OPDS support will allow all users to use OPDS to read and download content from the server.",
         "enable-opds": "Enable OPDS",
+        "kobo-label": "Enable Kobo Sync",
+        "kobo-tooltip": "Enable Kobo Sync support for all users on the server. Covers and downloads may fail if your hostname is not set",
+        "kepubify-restart-required": "A custom kepubify can be set as KepubifyPath in appsettings.json. Changing it requires a manual restart of Kavita to take effect.",
+        "enable-kepubify-label": "Convert Epubs to Kepub for Kobo",
+        "enable-kepubify-tooltip": "Kobo devices get kepub files, which let reading progress sync to the exact position. When off, books sync to Kobo as plain epub, and reading progress only syncs to the chapter.",
+        "kepubify-off-alert": "Kepub conversion is off. Books sync to Kobo as plain epub, and reading progress only syncs to the chapter.",
+        "kepubify-status-label": "{{source}}: {{path}}",
+        "kobo-no-hostname-warning": "You have no hostname set, this may cause issues while using Kobo Sync",
         "folder-watching-label": "Folder Watching",
-        "folder-watching-tooltip": "Allows Kavita to monitor Library Folders to detect changes and invoke scanning on those changes. This allows content to be updated without manually invoking scans or waiting for nightly scans. Will always wait 10 minutes before triggering scan.",
+        "folder-watching-tooltip": "Allows Kavita to monitor Library Folders to detect changes and invoke scanning on those changes. This allows content to be updated without manually invoking scans or waiting for nightly scans. A folder is scanned 30 seconds after its last change. Each library chooses how it watches on its Folder tab.",
         "enable-folder-watching": "Enable Folder Watching",
         "host-name-label": "{{manage-email-settings.host-name-label}}",
         "host-name-tooltip": "{{manage-email-settings.host-name-tooltip}}",
@@ -2492,6 +2602,8 @@
         "cleanup-tooltip": "How often Kavita will run cleanup tasks. This can be heavy and should be performed at midnight in most cases.",
         "cbl-sync-label": "Reading List Sync",
         "cbl-sync-tooltip": "How often Kavita will check for new updates to CBL Reading Lists. Defaults to daily at 4am.",
+        "composite-covers-label": "Reading List & Collection Covers",
+        "composite-covers-tooltip": "How often Kavita will rebuild the reading list and collection covers it makes from their items, picking up items added or removed since the last run. Recommended to run after the Reading List Sync. Defaults to daily at 5 am.",
         "adhoc-tasks-title": "Ad-hoc Tasks",
         "job-title-header": "Job Title",
         "description-header": "Description",
@@ -2512,10 +2624,6 @@
         "bust-cache-task-desc": "Busts the Kavita+ Cache - should only be used when debugging bad matches.",
         "bust-cache-task-success": "Kavita+ Cache busted",
 
-        "bust-locale-task": "Bust Locale Cache",
-        "bust-locale-task-desc": "Busts the Locale Cache. This can fix issues with strings not showing correctly after an update. A browser refresh is needed.",
-        "bust-locale-task-success": "Locale Cache busted",
-
         "clear-reading-cache-task": "Clear Reading Cache",
         "clear-reading-cache-task-desc": "Clears cached files for reading. Useful when you've just updated a file that you were previously reading within the last 24 hours.",
         "clear-reading-cache-task-success": "Cache has been cleared",
@@ -2534,6 +2642,11 @@
 
         "download-logs-task": "Download Logs",
         "download-logs-task-desc": "Compiles all log files into a zip and downloads it.",
+
+        "debug-export-task": "Create Debug Export",
+        "debug-export-task-desc": "A scrubbed copy of your database, logs and system info to send with a bug report.",
+        "debug-export-task-confirm": "This builds a zip of your database, the last 5 days of logs and some system information (OS, disk speed, Kavita+ status) for the Kavita team to debug with. Passwords, API keys, emails, usernames and IP addresses are replaced before anything is written. File paths, library and series names are kept as they are, since bugs often depend on them.",
+        "debug-export-task-success": "Debug export started. You’ll get a notification to download it when it’s ready.",
 
         "sync-themes-task": "Sync Themes",
         "sync-themes-task-desc": "Synchronize downloaded themes with upstream changes if version matches.",
@@ -2587,7 +2700,6 @@
         "title": "Edit {{collectionName}} Collection",
         "save": "{{common.save}}",
         "close": "{{common.close}}",
-        "cancel": "{{common.cancel}}",
         "name-label": "Name",
         "name-validation": "Name must be unique",
         "promote-label": "Promote",
@@ -2661,7 +2773,8 @@
         "mal-stack-import": "MAL Stack",
         "admin-public-metadata": "Metadata Controls",
         "admin-manage-kavitaplus-activity": "Kavita+ Activity",
-        "scrobble-settings": "Connections"
+        "scrobble-settings": "Connections",
+        "kobo": "Kobo Sync"
     },
 
     "scrobble-provider-settings-manager": {
@@ -2771,6 +2884,8 @@
     "keybind-setting-description-pipe": {
         "key-bind-title-navigate-to-settings": "Open settings",
         "key-bind-tooltip-navigate-to-settings": "Open settings while not in a reader",
+        "key-bind-title-open-event-widget": "Open Event Widget",
+        "key-bind-tooltip-open-event-widget": "Opens event widget popover",
         "key-bind-title-open-search": "Open search",
         "key-bind-tooltip-open-search": "Open the top search bar",
         "key-bind-title-navigate-to-scrobbling": "Open My Activity",
@@ -2808,6 +2923,62 @@
         "key-bind-tooltip-first-page": "Move to the first page",
         "key-bind-title-last-page": "Last Page",
         "key-bind-tooltip-last-page": "Move to the last page"
+    },
+
+    "manage-kobo": {
+        "kobo-sync-settings-title": "Sync Settings",
+        "kobo-sync-disabled-alert": "Kobo Sync has been disabled by your administrator.",
+        "kobo-sync-no-download-role": "Kobo Sync requires the Download role. Ask your administrator for help.",
+        "sync-item-limit-label": "Sync Item Limit",
+        "sync-item-limit-tooltip": "Maximum number of items sent to the device per sync request. Between 25 and 100.",
+        "forward-to-kobo-store-label": "Forward to Kobo Store",
+        "forward-to-kobo-store-tooltip": "Forward requests for books outside your Kavita library to the official Kobo store. Disable to stop the device from talking to Kobo's servers.",
+        "sync-sources-title": "Sync Sources",
+        "sync-libraries-label": "Libraries",
+        "sync-libraries-tooltip": "Enable to sync chapters in your libraries. If none are selected, all are synced",
+        "sync-libraries-selection-label": "Libraries to sync",
+        "sync-reading-lists-label": "Reading Lists",
+        "sync-reading-lists-tooltip": "Enable to sync reading lists to your kobo as tags. If none are selected, all are synced",
+        "sync-reading-lists-selection-label": "Reading lists to sync",
+        "sync-collections-label": "Collections",
+        "sync-collections-tooltip": "Enable to sync collections to your kobo as tags. If none are selected, all are synced",
+        "sync-collections-selection-label": "Collections to sync",
+        "sync-smart-filters-label": "Sync Smart Filters",
+        "sync-smart-filters-tooltip": "Coming soon. Smart Filters cannot be used as a Kobo sync source yet",
+        "managed-collection-label": "Managed Collection",
+        "managed-collection-tooltip": "Collection used to add recommendation to when \"purchasing\" them on your Kobo. Required for the feature to work",
+        "kobo-devices-title": "Kobo Devices",
+        "kobo-devices-description": "Each device has a sync point associated with it. Managed deleted chapters, or delete the sync point to reset",
+        "device-id-label": "Device ID",
+        "removed-chapters-label": "Chapters Removed",
+        "view-removed-chapters-tooltip": "View the chapters removed on this device",
+        "view-removed-chapters-alt": "View removed chapters, {{count}}",
+        "last-sync-label": "Last Sync",
+        "delete-sync-point-alt": "Delete the sync point for device {{device}}",
+        "no-devices-title": "No Kobo devices",
+        "no-devices-description": "A device appears here after it syncs with your account for the first time.",
+        "load-error-title": "Could not load Kobo settings",
+        "load-error-description": "Refresh the page to try again."
+    },
+
+    "restore-chapters-modal": {
+        "title": "Removed Chapters",
+        "description": "These chapters were removed on your Kobo and are skipped during sync. Select the chapters you want to sync again, then restore",
+        "no-data": "{{common.no-data}}",
+        "no-data-description": "There are no chapters available to restore for this device.",
+        "selected-count": "{{selected}} of {{total}} selected",
+        "select-all": "{{common.select-all}}",
+        "clear-selection": "Clear",
+        "load-error-title": "Could not load chapter details",
+        "load-error-description": "Close the dialog and try again.",
+        "cancel": "{{common.cancel}}",
+        "close": "{{common.close}}",
+        "restore-selected": "Restore Selected ({{count}})",
+        "series-label": "Series name",
+        "chapter-title-label": "Chapter title",
+        "removed-at-label": "Removed",
+        "select-chapter-alt": "Select {{title}}",
+        "unselect-chapter-alt": "Unselect {{title}}"
     },
 
     "cbl-manager": {
@@ -3044,19 +3215,182 @@
 
     "events-widget": {
         "title-alt": "Activity",
-        "dismiss-all": "Dismiss All",
-        "update-available": "Update available",
-        "downloading-item": "Downloading {{item}}",
-        "more-info": "Click for more information",
-        "close": "{{common.close}}",
-        "users-online-count": "{{num}} Users online",
-        "active-events-title": "Active Events:",
-        "no-data": "Not much going on here",
-        "left-to-process": "Left to Process: {{leftToProcess}} / {{totalToProcess}}",
-        "download-in-queue": "{{num}} downloads in Queue",
         "reading-now": "{{num}} reading now",
-        "downloads-active": "{{count}} download(s) in progress",
-        "not-connected": "Not connected, try refreshing"
+        "filter-all-label": "All",
+        "filter-attention-label": "Needs attention",
+        "filter-jobs-label": "Jobs",
+        "clear-finished-label": "Clear finished",
+        "dismiss-alt": "Dismiss",
+        "now-label": "now",
+        "no-data-description": "Nothing is running and nothing needs you.",
+        "filter-empty-label": "Nothing here right now.",
+        "server-unreachable-label": "Can’t reach the server. Retrying...",
+        "view-activity-label": "View activity",
+        "restoring-alt": "Restoring activity from before the refresh",
+        "scan-series-added-label": "Series added: {{count}}",
+        "scan-series-removed-label": "Series removed: {{count}}",
+        "scan-series-failed-label": "Series failed: {{count}}",
+        "scan-chapters-added-label": "Chapters added: {{count}}",
+        "scan-chapters-updated-label": "Chapters updated: {{count}}",
+        "scan-chapters-removed-label": "Chapters removed: {{count}}",
+        "scan-no-changes-label": "No changes",
+        "scan-problem-files-label": "Problem files: {{count}}",
+        "scan-problem-files-new-label": "Problem files: {{count}} ({{new}} new)",
+        "new-problem-files-alt": "Scan of {{library}} found new problem files: {{count}}",
+        "finished-while-away-label": "Finished while you were away",
+        "finishing-up-label": "Finishing up",
+        "refreshing-covers-label": "Refreshing covers",
+        "counting-words-label": "Counting words",
+        "interrupted-label": "Stopped by a server restart",
+        "failed-label": "Stopped before finishing",
+        "schedule-lost-label": "Was set for {{time}}, lost in a server restart",
+        "progress-counter-label": "{{current}} / {{total}}",
+        "up-next-label": "Up next",
+        "show-more-label": "Show {{count}} more",
+        "show-less-label": "Show less",
+        "scanning-libraries-label": "Scanning libraries",
+        "libraries-progress-label": "{{current}} of {{total}}",
+        "scans-waiting-label": "Library scans waiting: {{count}}",
+        "and-more-label": "and {{count}} more",
+        "problems-in-libraries-label": "Libraries with problems: {{count}}",
+        "status-offline-alt": "Server unreachable",
+        "status-attention-alt": "Needs attention: {{count}}",
+        "status-attention-error-alt": "Needs attention: {{count}}, including errors",
+        "status-running-alt": "Jobs running: {{count}}",
+        "title-label": "Activity",
+        "filter-group-alt": "Filter activity",
+        "scanned-libraries-label": "Scanned libraries: {{count}}",
+        "rate-limit-description": "Not matched: {{count}}. Try again in a few minutes.",
+        "scan-scheduled": "Scan {{libraryName}}",
+        "scan-libraries-scheduled": "Scan all libraries",
+        "scan-series-scheduled": "Scan {{seriesName}}",
+        "scan-series-in-library-scheduled": "Scan a series in {{libraryName}}",
+        "scan-waiting-description": "Waiting for the scans before it",
+        "scan-queued-label": "Queued",
+        "scan-folder-scheduled": "Check {{folder}}",
+        "scan-folders-in-library-scheduled": "Check {{count}} folders in {{libraryName}}",
+        "scan-folders-scheduled": "Check {{count}} folders",
+        "scan-folder-watcher-description": "Folder watching saw a change",
+        "scan-folder-api-description": "Requested from the API",
+        "show-label": "Show",
+        "hide-label": "Hide",
+        "show-problem-files-label": "Show problem files",
+        "hide-problem-files-label": "Hide problem files"
+    },
+
+    "event-title-pipe": {
+        "scan-progress": "Scanning {{libraryName}}",
+        "scan-done": "Scanned {{libraryName}}",
+        "scan-series-progress": "Scanning {{seriesName}}",
+        "scan-series-done": "Scanned {{seriesName}}",
+        "backup-database-progress": "Backing up database",
+        "debug-export-progress": "Building debug export",
+        "cleanup-progress": "Cleaning up",
+        "cover-update-progress": "Refreshing covers: {{libraryName}}",
+        "word-count-analyzer-progress": "Counting words: {{libraryName}}",
+        "convert-media-progress": "Converting media",
+        "smart-collection-sync": "Syncing {{collectionName}}",
+        "rerun-metadata-mappings-progress": "Reapplying metadata mappings",
+        "sending-to-device": "Sending files to device",
+        "download-progress": "Preparing {{downloadName}}",
+        "site-theme-progress": "Processing theme {{themeName}}",
+        "book-theme-progress": "Processing book theme {{themeName}}",
+        "update-available": "Kavita {{version}} is available",
+        "scrobbling-key-expired": "{{provider}} connection expired",
+        "external-match-rate-limit": "Kavita+ rate limit reached"
+    },
+
+    "event-message-pipe": {
+        "root-folders-inaccessible-label": "Library folders can’t be reached",
+        "root-folders-inaccessible-description": "Check that these drives are connected, then rescan: {{folders}}",
+        "root-folders-empty-label": "{{libraryName}} scan aborted",
+        "root-folders-empty-description": "Some root folders are empty. Check that your mount is connected or change the root folder, then rescan.",
+        "root-folders-unreadable-label": "{{libraryName}} scan aborted",
+        "root-folders-unreadable-description": "Some root folders can’t be read. Check the folder permissions, then rescan: {{folders}}",
+        "unreadable-folders-label": "Some folders in {{libraryName}} can’t be read",
+        "unreadable-folders-description": "Their series were kept as they are. Check the folder permissions, then rescan: {{folders}}",
+        "unreadable-folders-more-description": "Their series were kept as they are. Check the folder permissions, then rescan: {{folders}} and {{count}} more",
+        "series-collision-label": "Series collision on “{{seriesName}}” in {{libraryName}}",
+        "series-collision-description": "Two folders parse to the same series. Open details to see the files.",
+        "files-outside-folder-label": "{{seriesName}} has files outside its folder",
+        "files-outside-folder-description": "This slows down scans. Keep every file for a series under one folder.",
+        "scan-series-no-root-label": "{{seriesName}} scan aborted",
+        "scan-series-no-root-description": "No single folder holds every file for this series. Check the folder layout, then rescan.",
+        "scan-series-not-nested-label": "{{seriesName}} scan aborted",
+        "scan-series-not-nested-description": "The series files are not in a folder under the library path. Move them into one, then rescan.",
+        "scan-series-no-files-label": "No files found for {{seriesName}}",
+        "scan-series-no-files-description": "Files were expected but none were found. Check the file names, or put the series in its own folder.",
+        "scan-series-folder-missing-label": "{{seriesName}} folder is missing",
+        "scan-series-folder-missing-description": "Delete the series or scan the library.",
+        "scan-no-work-label": "{{seriesName}} has nothing to scan",
+        "scan-no-work-description": "No folders changed since the last scan.",
+        "db-write-failed-label": "Couldn’t save {{seriesName}}",
+        "library-scan-failed-label": "{{libraryName}} scan failed",
+        "series-update-failed-label": "Couldn’t update {{seriesName}}",
+        "series-update-failed-description": "An unexpected error stopped this series from updating. Check the logs for details.",
+        "series-removal-failed-label": "Couldn’t remove deleted series from {{libraryName}}",
+        "series-removal-failed-description": "Series whose files are gone are still in the library. The next scan tries again.",
+        "scan-libraries-delayed-label": "Scan all libraries queued",
+        "scan-library-delayed-label": "Scan {{libraryName}} queued",
+        "scan-series-delayed-label": "Scan {{seriesName}} queued",
+        "scan-delayed-description": "Another scan is running. Scans run one at a time, in the order they were asked for.",
+        "backup-folder-unwritable-label": "Backup failed",
+        "backup-folder-unwritable-description": "Can’t write to {{folder}}.",
+        "backup-exists-label": "{{event-message-pipe.backup-folder-unwritable-label}}",
+        "backup-exists-description": "{{path}} already exists.",
+        "cleanup-on-hold-label": "Cleanup postponed",
+        "cleanup-on-hold-description": "A media conversion is running. Cleanup runs after it.",
+        "word-count-failed-label": "Couldn’t count words in {{seriesName}}",
+        "word-count-failed-description": "Can’t read {{filePath}}.",
+        "debug-export-ready-label": "Debug export ready",
+        "debug-export-ready-description": "{{size}}, kept until {{time}}",
+        "debug-export-failed-label": "Debug export failed",
+        "image-migration-summary-label": "Image migration finished",
+        "media-conversion-summary-label": "Media conversion finished",
+        "image-cleanup-summary-description": "Cleaned up {{corrected}} images, deleted {{deleted}} and saved {{size}}.",
+        "image-cleanup-summary-skipped-description": "Cleaned up {{corrected}} images, deleted {{deleted}} and saved {{size}}. {{missing}} were missing and {{unreadable}} could not be read. The log lists each one.",
+        "bookmark-directory-moved-label": "Bookmarks moved",
+        "bookmark-directory-moved-description": "Moved {{moved}} bookmark images to {{path}}.",
+        "bookmark-directory-moved-skipped-description": "Moved {{moved}} bookmark images to {{path}}. {{skipped}} stayed in the old folder because {{path}} already had a file with the same name. The log lists each one.",
+        "folder-watch-fallback-label": "Library is now using Polling",
+        "folder-watch-fallback-errors-description": "Too many errors occurred watching {{folder}}, so {{libraryName}} was switched to Polling. Use Retry on the library’s Folder tab to watch again.",
+        "folder-watch-fallback-missed-change-description": "The watcher missed a change in {{folder}}, so {{libraryName}} was switched to Polling. Use Retry on the library’s Folder tab to watch again.",
+        "kepubify-checked-failed-label": "Kepubify is off",
+        "kepubify-checked-failed-description": "{{path}}: {{reason}}. Books sync to Kobo as plain epub."
+    },
+
+    "event-action-pipe": {
+        "reconnect": "Reconnect",
+        "whats-new": "What’s new",
+        "remind-later": "Remind me tomorrow",
+        "open-library": "Open library",
+        "open-series": "Open series",
+        "open-matching": "Open matching",
+        "rescan": "Rescan",
+        "scan-now": "Scan now",
+        "details": "Details",
+        "open-media-issues": "Open Media Issues",
+        "download": "Download"
+    },
+
+    "activity-age-pipe": {
+        "now": "now",
+        "minutes": "{{value}}m",
+        "hours": "{{value}}h"
+    },
+
+    "activity-duration-pipe": {
+        "seconds": "{{seconds}}s",
+        "minutes": "{{minutes}}m {{seconds}}s",
+        "hours": "{{hours}}h {{minutes}}m"
+    },
+
+    "upcoming-task-name-pipe": {
+        "scan-libraries": "Scan all libraries",
+        "cleanup": "Cleanup",
+        "backup": "Backup",
+        "sync-cbl": "Sync reading lists",
+        "refresh-composite-covers": "Refresh reading list and collection covers"
     },
 
     "download-queue-drawer": {
@@ -3134,7 +3468,7 @@
         "last-page": "{{keybind-setting-description-pipe.key-bind-title-last-page}}"
     },
 
-    "grouped-typeahead": {
+    "search-typeahead": {
         "files": "Files",
         "chapters": "Chapters",
         "people": "People",
@@ -3145,16 +3479,28 @@
         "libraries": "{{common.libraries}}",
         "reading-lists": "Reading Lists",
         "collections": "Collections",
+        "series": "Series",
         "close": "{{common.close}}",
         "loading": "{{common.loading}}",
-        "include-extras": "Include Chapters & Files"
+        "include-extras": "Include Chapters & Files",
+        "search-alt": "Search…",
+        "person-aka-status": "Matches an alias",
+        "no-data": "No results found",
+        "search-for": "Search for {{term}}",
+        "in-library": "in {{name}}",
+        "volume-count": "{{count}} vols",
+        "volume-count-one": "{{count}} vol",
+        "chapter-count": "{{count}} chapters",
+        "chapter-count-one": "{{count}} chapter",
+        "search-config-alt": "Search options",
+        "search-config-title": "Search Options",
+        "results-available-alt": "{{typeahead.results-available-alt}}",
+        "no-results-alt": "{{typeahead.no-results-alt}}",
+        "search-series-alt": "Search series"
     },
 
     "nav-header": {
         "skip-alt": "Skip to main content",
-        "search-series-alt": "Search series",
-        "search-alt": "Search…",
-        "no-data": "No results found",
         "scroll-to-top-alt": "Scroll to Top",
         "server-settings": "Server Settings",
         "settings": "Settings",
@@ -3164,7 +3510,6 @@
         "all-filters": "Smart Filters",
         "nav-link-header": "Navigation Options",
         "close": "{{common.close}}",
-        "person-aka-status": "Matches an alias",
         "browse-genres": "Browse Genres",
         "browse-tags": "Browse Tags",
         "all-annotations": "Browse Annotations",
@@ -3175,7 +3520,8 @@
         "unknown": "Unknown",
         "oidc": "OIDC",
         "jwt": "JWT",
-        "auth-key": "Auth Key"
+        "auth-key": "Auth Key",
+        "kobo": "Kobo"
     },
 
     "client-device-platform-pipe": {
@@ -3189,7 +3535,8 @@
         "koreader": "KOReader",
         "panels": "Panels",
         "librera": "Librera",
-        "opds-client": "OPDS Client"
+        "opds-client": "OPDS Client",
+        "kobo": "Kobo"
     },
 
 
@@ -3311,7 +3658,22 @@
         "dark-theme-alt": "Dark Theme",
         "close-reader-alt": "Close Reader",
         "toggle-incognito": "Turn off Incognito Mode",
-        "shortcuts-menu-alt": "{{manga-reader.shortcuts-menu-alt}}"
+        "shortcuts-menu-alt": "{{manga-reader.shortcuts-menu-alt}}",
+        "prev-chapter-alt": "Previous Chapter",
+        "next-chapter-alt": "Next Chapter",
+        "first-page-alt": "{{manga-reader.first-page-tooltip}}",
+        "prev-page-alt": "{{manga-reader.prev-page-tooltip}}",
+        "next-page-alt": "{{manga-reader.next-page-tooltip}}",
+        "last-page-alt": "{{manga-reader.last-page-tooltip}}"
+    },
+
+    "chapter-cap": {
+        "next-scroll-hint": "Scroll or click to read",
+        "prev-scroll-hint": "Scroll up or click to read",
+        "click-hint": "Click to read",
+        "finish-hint": "Click to finish",
+        "end-of-series": "End of series",
+        "end-of-reading-list": "End of reading list"
     },
 
     "pdf-layout-mode-pipe": {
@@ -3336,9 +3698,7 @@
 
     "infinite-scroller": {
         "continuous-reading-prev-chapter-alt": "Scroll up to move to previous chapter",
-        "continuous-reading-prev-chapter": "Previous Chapter",
-        "continuous-reading-next-chapter-alt": "Scroll up to move to next chapter",
-        "continuous-reading-next-chapter": "Next Chapter"
+        "continuous-reading-prev-chapter": "Previous Chapter"
     },
 
     "manga-reader": {
@@ -3386,7 +3746,8 @@
         "emulate-comic-book-label": "{{manage-reading-profiles.emulate-comic-book-label}}",
         "series-progress": "Series Progress: {{percentage}}",
         "page-offset-label": "Page Offset",
-        "offset-only-double": "Page Offset can only be used with Double Layout"
+        "offset-only-double": "Page Offset can only be used with Double Layout",
+        "layout-mode-label": "{{manage-reading-profiles.layout-mode-label}}"
     },
 
     "metadata-filter": {
@@ -3507,7 +3868,6 @@
         "web-link-label": "{{tabs.weblink-tab}}",
         "cover-image-description": "Upload and choose a new cover image. Press Save to upload and override the cover.",
         "save": "{{common.save}}",
-        "field-locked-alt": "Field is locked",
         "info-title": "Information",
         "library-title": "Library",
         "format-title": "Format",
@@ -3573,7 +3933,6 @@
         "web-link-description": "{{edit-series-modal.web-link-description}}",
         "web-link-label": "{{edit-series-modal.web-link-label}}",
         "external-ids-tab": "{{tabs.external-ids-tab}}",
-        "field-locked-alt": "{{edit-series-modal.field-locked-alt}}",
         "cover-image-description": "{{edit-series-modal.cover-image-description}}",
 
         "pages-label": "Pages",
@@ -3646,6 +4005,11 @@
         "alias-title": "New aliases",
         "known-for-title": "Known for"
     },
+
+    "locked-field": {
+        "field-locked-alt": "Field is locked"
+    },
+
 
     "day-breakdown": {
         "title": "Reading by Day",
@@ -3846,7 +4210,8 @@
     "favorite-authors": {
         "title": "Most Read Authors",
         "sub-title": "{{name}}'s most read author is {{author}}, with {{count}} total reads",
-        "no-data": "{{common.no-data}}"
+        "no-data": "{{common.no-data}}",
+        "chapter-count": "{{common.chapter-count}}"
     },
 
     "page-spread": {
@@ -4020,6 +4385,7 @@
         "font-already-in-use": "Font already exists by that name",
         "upload-too-large": "The file is too large for upload, select a smaller image and try again.",
         "invalid-form": "The form you're trying to submit contains errors",
+        "required-if-other-invalid": "{{other}} is invalid",
         "import-fields": {
             "non-unique-age-ratings": "Age rating mapping keys aren't unique, please correct your import file",
             "non-unique-fields": "Field mappings do not have a unique id, please correct your import file"
@@ -4109,7 +4475,7 @@
         "edit": "{{common.edit}}",
         "cancel": "{{common.cancel}}",
         "delete": "{{common.delete}}",
-        "pattern": "Host must be a valid http(s):// url"
+        "confirm-delete": "Are you sure you want to delete {{name}} as external source?"
     },
 
     "stream-pipe": {
@@ -4273,12 +4639,15 @@
 
 
     "toasts": {
+        "confirm-clear-media-issues": "Remove every media issue, including dismissed ones? Files that still have problems are reported again on the next scan.",
         "save-remap-rule": "Save \"{{from}} → {{to}}\" as a remap rule for future imports?",
         "import-complete": "Import complete",
         "failed-to-validate": "Failed to validate file",
         "failed-to-import": "Failed to import {{name}}",
         "no-pages": "There are no pages. Kavita was not able to read this archive.",
         "scan-queued": "Scan queued for {{name}}",
+        "debug-export-downloading": "Downloading debug export",
+        "scan-all-queued": "Scan queued for all libraries",
         "server-settings-updated": "Server settings updated",
         "reset-ip-address": "IP Addresses Reset",
         "reset-base-url": "Base Url Reset",
@@ -4325,10 +4694,13 @@
         "k+-reset-key-success": "Your license has been un-registered. Use Edit button to re-register your instance and re-activate Kavita+",
         "library-deleted": "Library {{name}} has been removed",
         "copied-to-clipboard": "Copied to clipboard",
-        "no-next-chapter": "Could not find next {{entity}}",
-        "no-prev-chapter": "Could not find previous {{entity}}",
+        "no-next-chapter": "No next {{entity}}",
+        "no-prev-chapter": "No previous {{entity}}",
         "load-next-chapter": "Next {{entity}} loaded",
         "load-prev-chapter": "Previous {{entity}} loaded",
+        "reading-profile-switched": "Using reading profile {{name}}",
+        "reading-profile-switched-series": "Using your settings for {{seriesName}}",
+        "reading-profile-switch-failed": "The reading profile for {{seriesName}} failed to load, settings will not save",
         "account-registration-complete": "Account registration complete",
         "account-migration-complete": "Account migration complete",
         "password-reset": "Password reset",
@@ -4343,6 +4715,12 @@
         "device-updated": "Device updated",
         "device-created": "Device created",
         "delete-device": "Are you sure you want to delete this device?",
+        "kobo-sync-point": {
+            "confirm-delete": "Are you sure you want to delete this sync point? The device will start a fresh sync the next time it connects.",
+            "deleted": "Sync point deleted",
+            "restored": "Chapters restored",
+            "copied": "Copied device id to your clipboard"
+        },
         "confirm-regen-covers": "Refresh covers will force all cover images to be recalculated. This is a heavy operation. Are you sure you don't want to perform a Scan instead?",
         "confirm-delete-multiple-series": "Are you sure you want to delete {{count}} series? It will not modify files on disk.",
         "confirm-delete-multiple-chapters": "Are you sure you want to delete {{count}} chapter/volumes? It will not modify files on disk.",
@@ -4372,7 +4750,9 @@
         "reading-list-promoted": "Reading List promoted",
         "reading-list-unpromoted": "Reading List un-promoted",
         "confirm-delete-collection": "Are you sure you want to delete the collection? This cannot be undone.",
+        "confirm-delete-kobo-collection": "Are you sure you want to delete the collection? It is being used to sync media to your Kobo.",
         "confirm-delete-collections": "Are you sure you want to delete multiple collections?",
+        "confirm-delete-collections-kobo": "Are you sure you want to delete multiple collections? One of these is used to sync your media to your Kobo.",
         "collections-deleted": "Collections deleted",
         "confirm-delete-annotations": "Are you sure you want to delete the annotations? This cannot be undone.",
         "annotations-deleted": "Annotation deleted",
@@ -4581,6 +4961,14 @@
         "desktop": "Desktop"
     },
 
+    "rate-and-review-series-modal": {
+        "title": "Rate & Review: {{seriesName}}",
+        "description": "Leave a rating and review about the series.",
+        "save": "{{common.save}}",
+        "close": "{{common.close}}",
+        "review-label": "{{review-modal.review-label}}"
+    },
+
     "account-settings": {
         "oidc": "{{login.oidc}}",
         "unlink-oidc": "Remove OIDC link",
@@ -4700,6 +5088,29 @@
         "excluded-libraries-tooltip": "Libraries to skip",
         "queued-title": "Queued re run",
         "queued-description": "Processing will kick of shortly, please be patient."
+    },
+
+    "media-error-producer-pipe": {
+        "book-service": "Book processing",
+        "archive-service": "Archive processing",
+        "scanner": "Scanner",
+        "kepubify": "Kepub conversion"
+    },
+
+    "media-error-reason-pipe": {
+        "unknown": "Unknown error",
+        "parse-failed": "Nothing could be parsed from the file name",
+        "no-series-name": "No series name could be found",
+        "unreadable-archive": "Archive could not be opened",
+        "corrupt-epub": "Epub is damaged or has invalid content",
+        "no-pages": "Page count could not be read",
+        "cover-failed": "Cover image could not be generated",
+        "word-count-failed": "Words could not be counted",
+        "io-error": "File could not be accessed (disk, network or permissions)",
+        "metadata-unreadable": "Embedded metadata could not be read, imported without it",
+        "epub-not-strict": "Epub has structural errors, imported in lenient mode",
+        "ambiguous-series": "Matches more than one series, edit its LocalizedSeries tag",
+        "kepub-conversion-failed": "Could not be converted to kepub, Kobo devices get the plain epub instead"
     },
 
     "validation": {

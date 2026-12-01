@@ -47,7 +47,8 @@ public class SeriesController(
     IEasyCachingProviderFactory cachingProviderFactory,
     ILocalizationService localizationService,
     IExternalMetadataService externalMetadataService,
-    IHostEnvironment environment)
+    IHostEnvironment environment,
+    IImageFileService imageFileService)
     : BaseApiController
 {
     private readonly IEasyCachingProvider _externalSeriesCacheProvider = cachingProviderFactory.GetCachingProvider(EasyCacheProfiles.KavitaPlusExternalSeries);
@@ -178,7 +179,7 @@ public class SeriesController(
     {
         var ct = HttpContext.RequestAborted;
         var series = await unitOfWork.SeriesRepository.GetSeriesByIdAsync(updateSeries.Id,
-            SeriesIncludes.Metadata | SeriesIncludes.Library, ct);
+            SeriesIncludes.Metadata | SeriesIncludes.Library | SeriesIncludes.CoverImageFile, ct);
         if (series == null)
             return BadRequest(await localizationService.TranslateAsync(UserId, "series-doesnt-exist"));
 
@@ -212,7 +213,7 @@ public class SeriesController(
         {
             // An unlocked sort name is derived from Name - reseed it (mirrors the scanner logic)
             series.SortName = series.Library is {RemovePrefixForSortName: true}
-                ? BookSortTitlePrefixHelper.GetSortTitle(series.Name)
+                ? BookSortTitlePrefixHelper.GetSortTitle(series.Name, series.Metadata.Language)
                 : series.Name;
             series.Metadata.KPlusOverrides.Remove(MetadataSettingField.SortName);
         }
@@ -257,19 +258,8 @@ public class SeriesController(
 
         ExternalMetadataIdHelper.SetExternalMetadataIds(series, updateSeries);
 
-        var needsRefreshMetadata = false;
         // This is when you hit Reset
-        if (series.CoverImageLocked && !updateSeries.CoverImageLocked)
-        {
-            // Trigger a refresh when we are moving from a locked image to a non-locked
-            needsRefreshMetadata = true;
-            series.CoverImage = null;
-            series.CoverImageLocked = false;
-            series.Metadata.KPlusOverrides.Remove(MetadataSettingField.Covers);
-            logger.LogDebug("[SeriesCoverImageBug] Setting Series Cover Image to null: {SeriesId}", series.Id);
-            series.ResetColorScape();
-
-        }
+        var resetCover = series.CoverImageLocked && !updateSeries.CoverImageLocked;
 
         unitOfWork.SeriesRepository.Update(series);
 
@@ -278,10 +268,15 @@ public class SeriesController(
             return BadRequest(await localizationService.TranslateAsync(UserId, "generic-series-update"));
         }
 
+        if (resetCover)
+        {
+            await imageFileService.ClearCoverAsync(series, ct: ct);
+        }
+
         // Pulls a fresh Series, must be after commit
         await externalMetadataService.UpdateSeriesMetadataProviderOverride(series.Id, updateSeries.MetadataProviderOverride, ct);
 
-        if (needsRefreshMetadata)
+        if (resetCover)
         {
             await taskScheduler.RefreshSeriesMetadata(series.LibraryId, series.Id);
         }
@@ -420,9 +415,9 @@ public class SeriesController(
     /// <returns></returns>
     [HttpPost("scan")]
     [Authorize(Policy = PolicyGroups.AdminPolicy)]
-    public ActionResult ScanSeries(RefreshSeriesDto refreshSeriesDto)
+    public async Task<ActionResult> ScanSeries(RefreshSeriesDto refreshSeriesDto)
     {
-        taskScheduler.ScanSeries(refreshSeriesDto.LibraryId, refreshSeriesDto.SeriesId, true);
+        await taskScheduler.EnqueueScanSeries(refreshSeriesDto.LibraryId, refreshSeriesDto.SeriesId, true);
         return Ok();
     }
 
@@ -599,10 +594,14 @@ public class SeriesController(
     /// /// <param name="recommendedSeriesId"></param>
     /// <returns></returns>
     [KPlus]
+    [SeriesAccess]
     [HttpGet("external-series-detail")]
     public async Task<ActionResult<ExternalSeriesDetailDto>> GetExternalSeriesInfo(int seriesId, int? aniListId, long? malId, int? mangaBakaId, int? hardcoverId, int? recommendedSeriesId)
     {
         var ct = HttpContext.RequestAborted;
+        if (recommendedSeriesId is > 0 && !await unitOfWork.UserRepository.HasAccessToSeries(UserId, recommendedSeriesId.Value, ct))
+            return NotFound();
+
         var cacheKey = $"{CacheKey}-{aniListId ?? 0}-{malId ?? 0}-{mangaBakaId ?? 0}-{recommendedSeriesId ?? 0}-{hardcoverId ?? 0}";
 
         ExternalSeriesDetailDto? ret;
@@ -742,7 +741,8 @@ public class SeriesController(
     [Authorize(Policy = PolicyGroups.AdminPolicy)]
     public async Task<ActionResult<MatchSeriesInfoDto>> GetExistingMatchInfo(int seriesId)
     {
-        var series = await unitOfWork.SeriesRepository.GetSeriesByIdAsync(seriesId, SeriesIncludes.ExternalMetadata | SeriesIncludes.Library);
+        var ct = HttpContext.RequestAborted;
+        var series = await unitOfWork.SeriesRepository.GetSeriesByIdAsync(seriesId, SeriesIncludes.ExternalMetadata | SeriesIncludes.Library, ct);
         if (series == null) return NotFound();
 
         var plusFormat = series.Library.Type.ConvertToPlusMediaFormat(series.Format);

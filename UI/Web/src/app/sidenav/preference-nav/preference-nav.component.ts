@@ -74,6 +74,7 @@ export enum SettingsTabId {
   Customize = 'customize',
   CBLImport = 'cbl-import',
   RemapRules = 'remap-rules',
+  Kobo = 'kobo',
 }
 
 export enum SettingSectionId {
@@ -216,7 +217,7 @@ export class PreferenceNavComponent implements AfterViewInit {
         if (!isAdmin) return of(-1);
         return this.serverService.getMediaErrors().pipe(
           takeUntilDestroyed(this.destroyRef),
-          map(d => d.length),
+          map(d => d.filter(d2 => !d2.isDismissed).length),
           shareReplay({ bufferSize: 1, refCount: true })
         );
       })
@@ -252,6 +253,7 @@ export class PreferenceNavComponent implements AfterViewInit {
           new SideNavItem(SettingsTabId.ReadingProfiles),
           new SideNavItem(SettingsTabId.Customize, [], undefined, [Role.ReadOnly]),
           new SideNavItem(SettingsTabId.Clients),
+          new SideNavItem(SettingsTabId.Kobo),
           new SideNavItem(SettingsTabId.Theme),
           new SideNavItem(SettingsTabId.Font),
           new SideNavItem(SettingsTabId.Devices),

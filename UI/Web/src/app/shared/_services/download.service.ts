@@ -5,7 +5,7 @@ import {asyncScheduler, filter, firstValueFrom, forkJoin, of, tap} from 'rxjs';
 import {download, parseContentDisposition} from '../_models/download';
 import {map, switchMap, throttleTime} from 'rxjs/operators';
 import {translate, TranslocoService} from "@jsverse/transloco";
-import {takeUntilDestroyed, toObservable} from "@angular/core/rxjs-interop";
+import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {SAVER} from "../../_providers/saver.provider";
 import {UtilityService} from "./utility.service";
 import {DateTime} from 'luxon';
@@ -142,8 +142,6 @@ export class DownloadService {
   private _olderItems = signal<DownloadQueueItem[]>([]);
   readonly olderCompletedItems = this._olderItems.asReadonly();
   private _olderLoaded = false;
-
-  private readonly activeQueue$ = toObservable(this.activeQueue);
 
   /**
    * Sliding window of recent byte snapshots for smoothed speed calculation.
@@ -1117,7 +1115,17 @@ export class DownloadService {
     setTimeout(() => this.processQueue(), 1500);
   }
 
-  // --- Blob-based downloads (bookmarks, logs) ---
+  downloadDebugExport(exportId: string) {
+    this.httpClient.get(this.baseUrl + 'server/debug-export/' + encodeURIComponent(exportId),
+      { observe: 'events', responseType: 'blob', reportProgress: true }
+    ).pipe(
+      throttleTime(DEBOUNCE_TIME, asyncScheduler, { leading: true, trailing: true }),
+      download((blob, filename) => {
+        this.save(blob, decodeURIComponent(filename));
+      }),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe();
+  }
 
   private downloadBookmarksBlob(bookmarks: PageBookmark[]) {
     this.httpClient.post(this.baseUrl + 'download/bookmarks', { bookmarks },

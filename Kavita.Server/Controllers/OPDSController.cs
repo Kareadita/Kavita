@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -24,6 +24,7 @@ using MimeTypes;
 namespace Kavita.Server.Controllers;
 
 [Authorize]
+[ServerSettingEnabled(ServerSettingKey.EnableOpds, "opds-disabled")]
 public class OpdsController(
     IUnitOfWork unitOfWork,
     IDownloadService downloadService,
@@ -555,6 +556,7 @@ public class OpdsController(
     /// <param name="seriesId"></param>
     /// <param name="volumeId"></param>
     /// <returns></returns>
+    [SeriesAccess]
     [VolumeAccess]
     [Produces("application/xml")]
     [HttpGet("{apiKey}/series/{seriesId}/volume/{volumeId}")]
@@ -591,6 +593,8 @@ public class OpdsController(
     /// <param name="volumeId"></param>
     /// <param name="chapterId"></param>
     /// <returns></returns>
+    [SeriesAccess]
+    [VolumeAccess]
     [ChapterAccess]
     [Produces("application/xml")]
     [HttpGet("{apiKey}/series/{seriesId}/volume/{volumeId}/chapter/{chapterId}")]
@@ -629,41 +633,24 @@ public class OpdsController(
     /// <param name="chapterId"></param>
     /// <param name="filename">Not used. Only for Chunky to allow download links</param>
     /// <returns></returns>
+    [SeriesAccess]
+    [VolumeAccess]
     [ChapterAccess]
     [Authorize(PolicyGroups.DownloadPolicy)]
     [HttpGet("{apiKey}/series/{seriesId}/volume/{volumeId}/chapter/{chapterId}/download/{filename}")]
     public async Task<ActionResult> DownloadFile(string apiKey, int seriesId, int volumeId, int chapterId, string filename)
     {
-        var files = (await unitOfWork.ChapterRepository.GetFilesForChapterAsync(chapterId)).ToList();
+        var ct = HttpContext.RequestAborted;
 
-        if (files.Count <= 1)
+        var chapter = await unitOfWork.ChapterRepository.GetChapterAsync(chapterId, ct: ct);
+        if (chapter is null)
         {
-            var (zipFile, contentType, fileDownloadName) = downloadService.GetFirstFileDownload(files);
-            return PhysicalFile(zipFile, contentType, fileDownloadName, true);
+            return NotFound();
         }
 
-        // Multi-file chapter: produce a single flat .cbz by reusing the
-        // page-streaming cache, which already extracts and orders pages
-        // across all the chapter's files. Otherwise, OPDS clients only
-        // receive the first file of the chapter.
-        var chapter = await cacheService.Ensure(chapterId);
-        if (chapter == null)
-        {
-            return BadRequest(await localizationService.TranslateAsync(UserId, "cache-file-find"));
-        }
-
-        var series = await unitOfWork.SeriesRepository.GetSeriesByIdAsync(seriesId);
-        var downloadName = $"{series!.Name} - Chapter {chapter.GetNumberTitle()}.cbz";
-        var dateStr = DateTime.UtcNow.ToShortDateString().Replace("/", "_");
-        var outputPath = Path.Join(directoryService.TempDirectory, $"kavita_opds_merged_c{chapterId}_{dateStr}.cbz");
-
-        if (!System.IO.File.Exists(outputPath))
-        {
-            var cacheDir = cacheService.GetCachePath(chapterId);
-            await ZipFile.CreateFromDirectoryAsync(cacheDir, outputPath);
-        }
-
-        return PhysicalFile(outputPath, "application/x-cbz", downloadName, true);
+        var path = await downloadService.DownloadChapter(UserId, chapter, DownloadFormat.Default, ct);
+        var contentType = downloadService.GetContentTypeFromFile(path);
+        return PhysicalFile(path, contentType, Path.GetFileName(path), true);
     }
 
     private static ContentResult CreateXmlResult(string xml)
@@ -731,7 +718,7 @@ public class OpdsController(
                     SeriesId = seriesId,
                     VolumeId = volumeId,
                     LibraryId =libraryId
-                }, userId);
+                }, userId, ct: HttpContext.RequestAborted);
             }
 
             return CachedContent(content, MimeTypeMap.GetMimeType(format));

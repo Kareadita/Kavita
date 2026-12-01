@@ -12,6 +12,7 @@ import {ReadingList} from "../_models/reading-list/reading-list";
 import {Person} from "../_models/metadata/person";
 import {LicenseService} from "./license.service";
 import {ReadingListService} from "./reading-list.service";
+import {PersonService} from "./person.service";
 
 export interface CoverImageOption {
   /** Image URL used to render the preview (remote URL, cover-upload URL, or data URL). */
@@ -48,6 +49,7 @@ export class CoverChooserConfigFactoryService {
   private readonly entityTitleService = inject(EntityTitleService);
   private readonly licenseService = inject(LicenseService);
   private readonly readinglistService = inject(ReadingListService);
+  private readonly personService = inject(PersonService);
 
 
   public forSeries(series: Series, volumes: Volume[], libraryType: LibraryType) {
@@ -117,15 +119,16 @@ export class CoverChooserConfigFactoryService {
 
   public forReadingList(list: ReadingList): CoverImageChooserConfig {
     return {
-      isLocked: list.coverImageLocked || list.coverImage != null,
+      isLocked: list.coverImageLocked || list.hasCoverImage,
       resetFunc: () => this.uploadService.updateReadingListCoverImage(list.id, '', false),
       selected: { url: this.imageService.getReadingListCoverImage(list.id), title: list.title },
       chapterFunc: this.readinglistService.getListItems(list.id).pipe(map(items => {
         return items.map(i => {
           return {
             url: this.imageService.getChapterCoverImage(i.chapterId),
-            title: i.title
-          }
+            title: i.title,
+            chapterId: i.chapterId,
+          } as CoverImageOption
         })
       }))
     };
@@ -136,14 +139,17 @@ export class CoverChooserConfigFactoryService {
       isLocked: person.coverImageLocked,
       resetFunc: () => this.uploadService.updatePersonCoverImage(person.id, '', false),
       selected: { url: this.imageService.getPersonImage(person.id), title: person.name },
+      otherFunc: this.personService.getCoversDbImageUrl(person.id).pipe(
+        map(url => url ? [{ url, title: 'CoversDB' } as CoverImageOption] : [])
+      ),
     };
   }
 
   public forLibrary(library: Library | undefined): CoverImageChooserConfig {
     return {
-      isLocked: library?.coverImage != null,
+      isLocked: library?.hasCoverImage,
       resetFunc: library ? () => this.uploadService.updateLibraryCoverImage(library.id, '', false) : undefined,
-      selected: (library?.coverImage != null && library?.coverImage !== '')
+      selected: library?.hasCoverImage
         ? { url: this.imageService.getLibraryCoverImage(library!.id), title: library!.name }
         : undefined,
     };

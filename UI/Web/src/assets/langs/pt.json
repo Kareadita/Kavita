@@ -684,8 +684,6 @@
         "manage-reading-list-tooltip": "O Kavita deve criar Listas de Leitura a partir das tags StoryArc/StoryArcNumber e AlternativeSeries/AlternativeCount encontradas nos ficheiros ComicInfo.xml/opf",
         "allow-scrobbling-label": "Permitir Scrobbling",
         "allow-scrobbling-tooltip": "Se o Kavita deve fazer scrobble de eventos de leitura, estado de leituras futuras, classificações, e críticas para os fornecedores configurados. Isto apenas ocorrerá se o servidor tiver uma Subscrição Kavita+ ativa.",
-        "folder-watching-label": "Monitorizar Pastas",
-        "folder-watching-tooltip": "Sobrepor a configuração de monitorização de pastas para esta biblioteca. Se desligada, a monitorização de pastas não correrá nas pastas desta biblioteca. Se houver pastas partilhadas entre bibliotecas, a monitorização poderá correr na mesma. Existirá sempre um tempo de espera de 10 minutos antes de iniciar a análise.",
         "include-in-dashboard-label": "Incluir no Painel Principal",
         "include-in-dashboard-tooltip": "Se as séries da biblioteca devem ser incluídas no Painel Principal. Isto afeta todas as listas, como Leituras em Curso, Atualizadas Recentemente, Adicionadas Recentemente, ou outras.",
         "include-in-search-label": "Incluir na Pesquisa",
@@ -912,13 +910,7 @@
         "open-external": "Abrir Externo"
     },
     "manage-media-issues": {
-        "description-part-1": "Esta tabela contém problemas encontrados durante o processo de análise ou leitura dos seus ficheiros. Pode limpá-la a qualquer momento e usar a funcionalidade Analisar Biblioteca para fazer uma nova análise. Uma lista dos erros mais comuns, e o seu significado, pode ser encontrado na ",
-        "description-part-2": "wiki.",
         "filter-label": "{{common.filter}}",
-        "clear-alerts": "Limpar Alertas",
-        "file-header": "Ficheiro",
-        "comment-header": "Comentário",
-        "created-header": "Criado",
         "no-data": "{{common.no-data}}"
     },
     "manage-email-settings": {
@@ -990,7 +982,6 @@
         "encode-as-description-part-1": "Os formatos WebP/AVIF podem reduzir drasticamente os requisitos de espaço para os ficheiros. Estes formatos não são suportados por todos os browsers. Para saber se estas definições são apropriadas para a sua configuração, visite ",
         "encode-as-description-part-2": "Posso usar WebP?",
         "encode-as-description-part-3": "Posso usar AViF?",
-        "encode-as-warning": "Não é possível converter de volta para PNG depois da conversão para WebP/AVIF. Seria necessário refrescar as capas nas suas bibliotecas para regenerar as capas. Os marcadores e favicons não podem ser convertidos.",
         "media-warning": "Tem de despoletar a tarefa de conversão de ficheiros na Aba Tarefas depois de gravar.",
         "encode-as-label": "Guardar Media Como",
         "encode-as-tooltip": "Todos os ficheiros geridos pelo Kavita (capas, marcadores, favicons) serão codificados para este tipo.",
@@ -1049,10 +1040,6 @@
         "logging-level-tooltip": "Use debug para ajudar a identificar problemas. O debug pode usar muito espaço em disco.",
         "cache-size-label": "Tamanho de Cache",
         "cache-size-tooltip": "A quantidade de memória permitida para fazer cache de APIs pesadas. Por defeito 75MB.",
-        "on-deck-last-progress-label": "Último Progresso para Leituras em Curso (dias)",
-        "on-deck-last-progress-tooltip": "O número de dias desde o último progresso antes de remover uma série das Leituras em Curso.",
-        "on-deck-last-chapter-add-label": "Último Capítulo Adicionado para Leituras em Curso (dias)",
-        "on-deck-last-chapter-add-tooltip": "O número de dias desde que o último capítulo foi adicionado para incluir uma série nas Leituras em Curso.",
         "allow-stats-label": "Permitir a obtenção de dados de uso anónimos",
         "allow-stats-tooltip-part-1": "Enviar dados de utilização anónimos para os servidores do Kavita. Isto inclui informação sobre as funcionalidades usadas, número de ficheiros, versão de SO, versão de instalação do Kavita, CPU e memória. Iremos usar esta informação para dar prioridade a novas funcionalidades, correção de bugs, e melhorias de desempenho. Requer uma reinicialização para ter efeito. Veja o ",
         "allow-stats-tooltip-part-2": "para ver que dados são recolhidos.",
@@ -1120,9 +1107,6 @@
         "bust-cache-task": "Eliminar Cache",
         "bust-cache-task-desc": "Limpa a cache do Kavita+ - deve ser usado apenas para tentar detetar correspondências erradas.",
         "bust-cache-task-success": "Cache de Kavita+ eliminada",
-        "bust-locale-task": "Limpar Cache de Traduções",
-        "bust-locale-task-desc": "Limpa a cache de traduções. Isto pode resolver problemas de textos que não estão correctos a seguir a uma atualização. É necessário refrescar o browser.",
-        "bust-locale-task-success": "Cache de Traduções limpa",
         "clear-reading-cache-task": "Limpar Cache de Leitura",
         "clear-reading-cache-task-desc": "Limpa a cache de ficheiros para leitura. É útil quando atualiza um ficheiro que tenha sido lido nas últimas 24 horas.",
         "clear-reading-cache-task-success": "A cache foi limpa",
@@ -1177,7 +1161,6 @@
         "title": "Editar Coleção {{collectionName}}",
         "save": "{{common.save}}",
         "close": "{{common.close}}",
-        "cancel": "{{common.cancel}}",
         "name-label": "Nome",
         "name-validation": "O nome tem de ser único",
         "promote-label": "Promover",
@@ -1321,19 +1304,7 @@
     },
     "events-widget": {
         "title-alt": "Atividade",
-        "dismiss-all": "Descartar Todos",
-        "update-available": "Atualização disponível",
-        "downloading-item": "A descarregar {{item}}",
-        "more-info": "Clique para ver mais informação",
-        "close": "{{common.close}}",
-        "users-online-count": "{{num}} Utilizadores ligados",
-        "active-events-title": "Eventos Ativos:",
-        "no-data": "Nada para ver aqui",
-        "left-to-process": "Por Processar: {{leftToProcess}} / {{totalToProcess}}",
-        "download-in-queue": "{{num}} downloads em espera",
-        "reading-now": "{{num}} a ler agora",
-        "downloads-active": "{{count}} descarga(s) em andamento",
-        "not-connected": "Sem ligação, tente atualizar"
+        "reading-now": "{{num}} a ler agora"
     },
     "shortcuts-modal": {
         "title": "Atalhos de Teclado",
@@ -1352,26 +1323,8 @@
         "first-page": "{{keybind-setting-description-pipe.key-bind-title-first-page}}",
         "last-page": "{{keybind-setting-description-pipe.key-bind-title-last-page}}"
     },
-    "grouped-typeahead": {
-        "files": "Ficheiros",
-        "chapters": "Capítulos",
-        "people": "Pessoas",
-        "tags": "Etiquetas",
-        "genres": "{{metadata-fields.genres-title}}",
-        "bookmarks": "{{side-nav.bookmarks}}",
-        "libraries": "{{common.libraries}}",
-        "reading-lists": "Listas de Leitura",
-        "collections": "Coleções",
-        "close": "{{common.close}}",
-        "loading": "{{common.loading}}",
-        "include-extras": "Incluir Capítulos & Ficheiros",
-        "annotations": "{{tabs.annotations-tab}}"
-    },
     "nav-header": {
         "skip-alt": "Saltar para o conteúdo principal",
-        "search-series-alt": "Procurar séries",
-        "search-alt": "Pesquisar…",
-        "no-data": "Sem resultados",
         "scroll-to-top-alt": "Ir para o Topo",
         "server-settings": "Definições do Servidor",
         "settings": "Definições",
@@ -1381,7 +1334,6 @@
         "all-filters": "Filtros Inteligentes",
         "nav-link-header": "Opções de Navegação",
         "close": "{{common.close}}",
-        "person-aka-status": "Corresponde um pseudónimo",
         "browse-genres": "Explorar Géneros",
         "browse-tags": "Explorar Etiquetas",
         "all-annotations": "Explorar Anotações",
@@ -1505,9 +1457,7 @@
     },
     "infinite-scroller": {
         "continuous-reading-prev-chapter-alt": "Faça scroll para cima para ir para o capítulo anterior",
-        "continuous-reading-prev-chapter": "Capítulo Anterior",
-        "continuous-reading-next-chapter-alt": "Faça scroll para cima para ir para o capítulo seguinte",
-        "continuous-reading-next-chapter": "Capítulo Seguinte"
+        "continuous-reading-prev-chapter": "Capítulo Anterior"
     },
     "manga-reader": {
         "back": "Voltar",
@@ -1664,7 +1614,6 @@
         "web-link-label": "{{tabs.weblink-tab}}",
         "cover-image-description": "Carregue uma nova imagem de capa à sua escolha. Pressione em Guardar para carregar e substituir a capa.",
         "save": "{{common.save}}",
-        "field-locked-alt": "Campo bloqueado",
         "info-title": "Informação",
         "library-title": "Biblioteca",
         "format-title": "Formato",
@@ -1731,7 +1680,6 @@
         "age-rating-label": "{{edit-series-modal.age-rating-label}}",
         "web-link-description": "{{edit-series-modal.web-link-description}}",
         "web-link-label": "{{edit-series-modal.web-link-label}}",
-        "field-locked-alt": "{{edit-series-modal.field-locked-alt}}",
         "cover-image-description": "{{edit-series-modal.cover-image-description}}",
         "pages-label": "Páginas",
         "words-label": "Tamanho",
@@ -1966,7 +1914,6 @@
         "edit": "{{common.edit}}",
         "cancel": "{{common.cancel}}",
         "delete": "{{common.delete}}",
-        "pattern": "O Host tem de ter um url http(s):// válido",
         "api-key-tooltip": "Não é obrigatório fazer login automático quando o host usa OIDC"
     },
     "stream-pipe": {

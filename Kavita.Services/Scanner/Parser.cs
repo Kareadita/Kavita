@@ -101,7 +101,7 @@ public static partial class Parser
     [GeneratedRegex(@"[^a-zA-Z0-9]")]
     public static partial Regex NonAlphanumericRegex();
 
-    private static readonly Regex ImageRegex = new(ImageFileExtensions,
+    private static readonly Regex ImageRegex = new($"^{ImageFileExtensions}$",
         MatchOptions, RegexTimeout);
     private static readonly Regex ArchiveFileRegex = new(ArchiveFileExtensions,
         MatchOptions, RegexTimeout);
@@ -524,7 +524,7 @@ public static partial class Parser
             MatchOptions, RegexTimeout),
         // Batgirl Vol.2000 #57 (December, 2004)
         new Regex(
-            @"^(?<Series>.+?)(?:\s|_)(v|vol|tome|t)\.?(\s|_)?(?<Volume>\d+)",
+            @"^(?<Series>.+?)(?:\s|_)(v|vol|volume|tome|t)\.?(\s|_)?(?<Volume>\d+)",
             MatchOptions, RegexTimeout),
         // Chinese Volume: 第n卷 -> Volume n, 第n册 -> Volume n, 幽游白书完全版 第03卷 天下 or 阿衰online 第1册
         new Regex(
@@ -655,7 +655,7 @@ public static partial class Parser
             MatchOptions, RegexTimeout),
         // Korean Chapter: 제n화 -> Chapter n, 가디언즈 오브 갤럭시 죽음의 보석.E0008.7화#44
         new Regex(
-            @"제?(?<Chapter>\d+\.?\d+)(회|화|장)",
+            @"제?(?<Chapter>\d+(?:\.\d+)?)(?:-\d+)?(회|화|장)",
             MatchOptions, RegexTimeout),
         // Korean Chapter: 第10話 -> Chapter n, [ハレム]ナナとカオル ～高校生のSMごっこ～　第1話
         new Regex(
@@ -1139,18 +1139,54 @@ public static partial class Parser
     }
 
     /// <summary>
-    /// Validates that a Path doesn't start with certain blacklisted folders, like __MACOSX, @Recently-Snapshot, etc. and that if a full path, the filename
-    /// doesn't start with ._, which is a metadata file on MACOSX.
+    /// Cover images are skipped by the parsers and never become a file of the series, except in Image libraries
     /// </summary>
-    /// <param name="path"></param>
-    /// <returns></returns>
+    /// <param name="filename">Filename with extension</param>
+    /// <param name="type">Library type</param>
+    public static bool IsSkippedCoverImage(string filename, LibraryType type)
+    {
+        return type != LibraryType.Image && IsCoverImage(filename);
+    }
+
+    // Synology reports @eaDir in several casings (@eadir, @eaDIR)
+    private static readonly HashSet<string> ExcludedFolderNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        // Synology
+        "@eaDir", "#recycle", "#snapshot",
+        // QNAP
+        "@Recycle", "@Recently-Snapshot", ".@__thumb", ".qpkg",
+        // Samba vfs_recycle default repository (TrueNAS, OpenMediaVault)
+        ".recycle",
+        // ZFS and snapper snapshots hold a full copy of the library each
+        ".zfs", ".snapshots",
+        // Windows
+        "$RECYCLE.BIN", "System Volume Information",
+        // macOS
+        "__MACOSX", ".Trashes", ".Spotlight-V100", ".fseventsd", ".TemporaryItems", ".DocumentRevisions-V100", ".AppleDouble",
+        // Linux
+        "lost+found", ".Trash",
+        // Syncthing
+        ".stversions", ".stfolder",
+        // WD My Cloud
+        ".wdmc",
+        // Readers
+        ".caltrash", ".yacreaderlibrary",
+    };
+
+    /// <summary>
+    /// A NAS, OS, sync or reader folder that never holds library files
+    /// </summary>
+    public static bool IsExcludedFolderName(string name)
+    {
+        return ExcludedFolderNames.Contains(name)
+               || name.StartsWith(MacOsMetadataFileStartsWith, StringComparison.Ordinal)
+               || name.StartsWith(".Trash-", StringComparison.OrdinalIgnoreCase);
+    }
+
+
     public static bool HasBlacklistedFolderInPath(string path)
     {
-        return path.Contains("__MACOSX") || path.StartsWith("@Recently-Snapshot") || path.StartsWith("@recycle")
-               || path.StartsWith("._") || Path.GetFileName(path).StartsWith("._") || path.Contains(".qpkg")
-               || path.StartsWith("#recycle")
-               || path.Contains(".yacreaderlibrary")
-               || path.Contains(".caltrash");
+        return path.Split(['/', '\\'], StringSplitOptions.RemoveEmptyEntries).Any(IsExcludedFolderName);
     }
 
 
@@ -1220,21 +1256,6 @@ public static partial class Parser
     private static string ReplaceUnderscores(string name)
     {
         return string.IsNullOrEmpty(name) ? string.Empty : name.Replace('_', ' ');
-    }
-
-    public static string? ExtractFilename(string fileUrl)
-    {
-        var matches = CssImageUrlRegex.Matches(fileUrl);
-        foreach (Match match in matches)
-        {
-            if (!match.Success) continue;
-
-            // NOTE: This is failing for //localhost:5000/api/book/29919/book-resources?file=OPS/images/tick1.jpg
-            var importFile = match.Groups["Filename"].Value;
-            if (!importFile.Contains('?')) return importFile;
-        }
-
-        return null;
     }
 
     /// <summary>
