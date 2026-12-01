@@ -232,6 +232,20 @@ public class BookServiceTests
     }
 
     [Fact]
+    public void ShouldStripInvalidXmlCharsFromPdfInfoDict()
+    {
+        // Info dict strings are UTF-16BE with a trailing U+0000 terminator, the author also has a leading form feed
+        var testDirectory = Path.Join(Directory.GetCurrentDirectory(), "../../../Test Data/BookService");
+        var document = Path.Join(testDirectory, "invalid_xml_chars.pdf");
+        var comicInfo = _bookService.GetComicInfo(document, out _);
+        Assert.NotNull(comicInfo);
+        Assert.Equal("\u6d4b\u8bd5\u6807\u9898", comicInfo.Title);
+        Assert.Equal("\u6d4b\u8bd5\u6807\u9898", comicInfo.Series);
+        Assert.Equal("\u4f5c\u8005", comicInfo.Writer);
+        Assert.Equal("\u5206\u7c7b", comicInfo.Genre);
+    }
+
+    [Fact]
     public void EncryptedPdf_ThrowsForTheScannerToRecord()
     {
         var testDirectory = Path.Join(Directory.GetCurrentDirectory(), "../../../Test Data/BookService");

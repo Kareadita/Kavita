@@ -5,6 +5,7 @@ using System.IO.Compression;
 using System.Text;
 using System.Xml;
 using Kavita.API.Services;
+using Kavita.Common.Extensions;
 using Microsoft.Extensions.Logging;
 
 namespace Kavita.Services.Helpers;
@@ -1307,7 +1308,7 @@ internal class PdfMetadataExtractor : IPdfMetadataExtractor
                     }
                     else
                     {
-                        _metadata[key] = (string)value.Value;
+                        SetMetadata(key, (string)value.Value);
                     }
 
                     return true;
@@ -1334,7 +1335,7 @@ internal class PdfMetadataExtractor : IPdfMetadataExtractor
                 throw new PdfMetadataExtractorException("Expected string");
             }
 
-            _metadata[key] = (string) token.Value;
+            SetMetadata(key, (string) token.Value);
         }
     }
 
@@ -1415,7 +1416,9 @@ internal class PdfMetadataExtractor : IPdfMetadataExtractor
     {
         if (value == null) return;
 
-        _metadata[key] = value;
+        // Many PDF producers write C-style terminated UTF-16 strings (FE FF ... 00 00) or garbage control chars.
+        // These are invalid in XML and would otherwise end up in Series/Person/Genre names.
+        _metadata[key] = value.RemoveInvalidXmlChars();
     }
 
     private void ReadMetadataFromXml(long meta)

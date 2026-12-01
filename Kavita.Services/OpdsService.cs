@@ -3,10 +3,8 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Xml;
 using System.Xml.Serialization;
 using Kavita.API.Database;
 using Kavita.API.Errors;
@@ -880,7 +878,7 @@ public class OpdsService(
                 var value = (string?)property.GetValue(obj);
                 if (!string.IsNullOrEmpty(value))
                 {
-                    property.SetValue(obj, RemoveInvalidXmlChars(value));
+                    property.SetValue(obj, value.RemoveInvalidXmlChars());
                 }
             }
             else if (property.PropertyType.IsClass) // Handle nested objects
@@ -900,34 +898,6 @@ public class OpdsService(
             }
         }
     }
-
-    private static string RemoveInvalidXmlChars(string input)
-    {
-        if (string.IsNullOrEmpty(input)) return input;
-
-        var sb = new StringBuilder(input.Length);
-
-        for (var i = 0; i < input.Length; i++)
-        {
-            var c = input[i];
-            if (XmlConvert.IsXmlChar(c))
-            {
-                sb.Append(c);
-            }
-            else if (char.IsHighSurrogate(c) && i + 1 < input.Length)
-            {
-                var low = input[i + 1];
-                if (XmlConvert.IsXmlSurrogatePair(low, c))
-                {
-                    sb.Append(c).Append(low);
-                    i++;
-                }
-            }
-        }
-
-        return sb.ToString();
-    }
-
 
     private static void SetFeedId(Feed feed, string id)
     {

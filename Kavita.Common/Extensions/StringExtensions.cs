@@ -4,7 +4,9 @@ using System.Collections.Immutable;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.RegularExpressions;
+using System.Xml;
 
 namespace Kavita.Common.Extensions;
 #nullable enable
@@ -128,6 +130,52 @@ public static partial class StringExtensions
         public bool IsUnknownSeriesError()
         {
             return !string.IsNullOrEmpty(value) && value.Contains("Unknown Series", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// Removes every char that is not allowed in an XML 1.0 document (e.g. NUL and most C0 control chars),
+        /// while keeping valid surrogate pairs (emoji, CJK extension planes) intact.
+        /// </summary>
+        /// <returns>The cleaned string, or <see cref="string.Empty"/> for null</returns>
+        public string RemoveInvalidXmlChars()
+        {
+            if (string.IsNullOrEmpty(value)) return string.Empty;
+
+            // Fast path: nearly all strings are already clean
+            var firstInvalid = -1;
+            for (var i = 0; i < value.Length; i++)
+            {
+                if (XmlConvert.IsXmlChar(value[i])) continue;
+                if (char.IsHighSurrogate(value[i]) && i + 1 < value.Length && XmlConvert.IsXmlSurrogatePair(value[i + 1], value[i]))
+                {
+                    i++;
+                    continue;
+                }
+
+                firstInvalid = i;
+                break;
+            }
+
+            if (firstInvalid == -1) return value;
+
+            var sb = new StringBuilder(value.Length);
+            sb.Append(value, 0, firstInvalid);
+
+            for (var i = firstInvalid; i < value.Length; i++)
+            {
+                var c = value[i];
+                if (XmlConvert.IsXmlChar(c))
+                {
+                    sb.Append(c);
+                }
+                else if (char.IsHighSurrogate(c) && i + 1 < value.Length && XmlConvert.IsXmlSurrogatePair(value[i + 1], c))
+                {
+                    sb.Append(c).Append(value[i + 1]);
+                    i++;
+                }
+            }
+
+            return sb.ToString();
         }
     }
 
