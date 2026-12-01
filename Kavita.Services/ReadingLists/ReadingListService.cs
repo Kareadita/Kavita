@@ -13,6 +13,7 @@ using Kavita.Common;
 using Kavita.Common.Extensions;
 using Kavita.Common.Helpers;
 using Kavita.Models.Builders;
+using Kavita.Models.Constants;
 using Kavita.Models.DTOs.ReadingLists;
 using Kavita.Models.DTOs.ReadingLists.Request;
 using Kavita.Models.DTOs.SignalR;
@@ -70,10 +71,11 @@ public class ReadingListService(
     /// <summary>
     ///
     /// </summary>
+    /// <param name="userId"></param>
     /// <param name="readingList"></param>
     /// <param name="dto"></param>
     /// <exception cref="KavitaException"></exception>
-    public async Task UpdateReadingList(ReadingList readingList, UpdateReadingListDto dto)
+    public async Task UpdateReadingList(int userId, ReadingList readingList, UpdateReadingListDto dto)
     {
         dto.Title = dto.Title.Trim();
         if (string.IsNullOrEmpty(dto.Title)) throw new KavitaException("reading-list-title-required");
@@ -81,9 +83,15 @@ public class ReadingListService(
         if (!dto.Title.Equals(readingList.Title) && await unitOfWork.ReadingListRepository.ReadingListExists(dto.Title, readingList.Id))
             throw new KavitaException("reading-list-name-exists");
 
+        var roles = await unitOfWork.UserRepository.GetRoles(userId);
+
         readingList.Summary = dto.Summary;
         readingList.Title = dto.Title.Trim();
         readingList.NormalizedTitle = Parser.Normalize(readingList.Title);
+
+        if (dto.Promoted && !(roles.Contains(PolicyConstants.AdminRole) || roles.Contains(PolicyConstants.PromoteRole)))
+            throw new KavitaException("permission-denied");
+
         readingList.Promoted = dto.Promoted;
 
         var resetCover = readingList.CoverImageLocked && !dto.CoverImageLocked;

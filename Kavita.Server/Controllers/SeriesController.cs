@@ -470,6 +470,7 @@ public class SeriesController(
     /// <param name="collectionId">Collection Id to pull series from</param>
     /// <param name="userParams">Pagination information</param>
     /// <returns></returns>
+    [CollectionTagAccess]
     [HttpGet("series-by-collection")]
     public async Task<ActionResult<IEnumerable<SeriesDto>>> GetSeriesByCollectionTag(int collectionId, [FromQuery] UserParams userParams)
     {

@@ -837,8 +837,13 @@ public class UserRepository(DataContext context, UserManager<AppUser> userManage
     /// <returns></returns>
     public async Task<IEnumerable<BookmarkDto>> GetAllBookmarkDtos(int userId, SeriesFilterV2Dto seriesFilter, CancellationToken ct = default)
     {
+        var libraryIds = context.Library.GetUserLibraries(userId);
+        var ageRestriction = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
+
         var query = context.AppUserBookmark
             .Where(x => x.AppUserId == userId)
+            .Where(x => libraryIds.Contains(x.Series.LibraryId))
+            .RestrictAgainstAgeRestriction(ageRestriction)
             .OrderBy(x => x.Created)
             .AsNoTracking();
 

@@ -998,6 +998,15 @@ public class AccountController(UserManager<AppUser> userManager,
             return BadRequest(await localizationService.TranslateAsync(user.Id, "invalid-email-confirmation"));
         }
 
+        // Check if email is used by another user
+        var existingUserEmail = await unitOfWork.UserRepository.GetUserByEmailAsync(dto.Email, ct: ct);
+        if (existingUserEmail != null && existingUserEmail.Id != user.Id)
+        {
+            logger.LogWarning("User {UserName} tried to confirm an email update to {Email}, but it is already in use by another account",
+                user.UserName!.Sanitize(), dto.Email.Sanitize());
+            return BadRequest(await localizationService.TranslateAsync(user.Id, "share-multiple-emails"));
+        }
+
         logger.LogInformation("User is updating email from {OldEmail} to {NewEmail}", user.Email, dto.Email.Sanitize());
         var result = await userManager.SetEmailAsync(user, dto.Email);
         if (!result.Succeeded)

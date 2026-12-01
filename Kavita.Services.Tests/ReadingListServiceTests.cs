@@ -10,6 +10,7 @@ using Kavita.API.Services.SignalR;
 using Kavita.Database;
 using Kavita.Database.Tests;
 using Kavita.Models.Builders;
+using Kavita.Models.Constants;
 using Kavita.Models.DTOs.ReadingLists;
 using Kavita.Models.DTOs.ReadingLists.CBL;
 using Kavita.Models.DTOs.ReadingLists.CBL.V1;
@@ -806,6 +807,7 @@ public class ReadingListServiceTests(ITestOutputHelper outputHelper): AbstractDb
             .Build()
         );
         context.AppUser.Add(new AppUserBuilder("admin", string.Empty)
+            .WithRole(PolicyConstants.AdminRole)
             .WithLibrary(library)
             .Build()
         );
@@ -869,7 +871,7 @@ public class ReadingListServiceTests(ITestOutputHelper outputHelper): AbstractDb
         Assert.NotNull(user);
 
         var list = await readingListService.CreateReadingListForUser(user, "Test List");
-        await readingListService.UpdateReadingList(list,
+        await readingListService.UpdateReadingList(user.Id, list,
             new UpdateReadingListDto()
             {
                 ReadingListId = list.Id, Promoted = true, Title = list.Title, Summary = list.Summary,

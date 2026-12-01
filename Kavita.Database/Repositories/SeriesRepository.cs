@@ -764,8 +764,6 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
         var allLibraryCount = await context.Library.CountAsync(ct);
         var userRating = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
 
-
-
         query ??= context.Series
             .AsNoTracking();
 
@@ -1012,11 +1010,14 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
         UserParams userParams, CancellationToken ct = default)
     {
         var userLibraries = context.Library.GetUserLibraries(userId);
+        var ageRestriction = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
 
         var query =  context.AppUserCollection
             .Where(s => s.Id == collectionId)
             .Include(c => c.Items)
-            .SelectMany(c => c.Items.Where(s => userLibraries.Contains(s.LibraryId)))
+            .SelectMany(c => c.Items)
+            .Where(s => userLibraries.Contains(s.LibraryId))
+            .RestrictAgainstAgeRestriction(ageRestriction)
             .OrderBy(s => s.LibraryId)
             .ThenBy(s => s.SortName.ToLower())
             .ProjectToWithProgress<Series, SeriesDto>(mapper, userId)
