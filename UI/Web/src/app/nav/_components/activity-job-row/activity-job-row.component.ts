@@ -97,6 +97,9 @@ export class ActivityJobRowComponent {
   protected readonly problemSummaries = computed(() => this.showSummary()
     ? this.job().scanSummaries.filter(s => s.recentProblemFiles.length > 0)
     : []);
+  protected readonly missingRootSummaries = computed(() => this.showSummary()
+    ? this.job().scanSummaries.filter(s => s.missingRoots.length > 0)
+    : []);
   protected problemFilesOpen = signal(false);
   protected readonly canRescan = computed(() => this.isScan() && (this.isMultiLibrary() || this.job().libraryId !== null));
 
@@ -104,9 +107,14 @@ export class ActivityJobRowComponent {
     const seriesScan = this.seriesScan();
     if (seriesScan) {
       this.router.navigate(['library', this.job().libraryId, 'series', seriesScan.seriesId]);
+      this.navigated.emit();
     } else {
-      this.router.navigate(['library', this.job().libraryId]);
+      this.openLibrary(this.job().libraryId!);
     }
+  }
+
+  protected openLibrary(libraryId: number) {
+    this.router.navigate(['library', libraryId]);
     this.navigated.emit();
   }
 
@@ -143,7 +151,7 @@ export class ActivityJobRowComponent {
 }
 
 function summaryPartsOf(summaries: LibraryScanSummary[]): SummaryPart[] {
-  const sum = (field: keyof Omit<LibraryScanSummary, 'libraryId' | 'libraryName' | 'recentProblemFiles' | 'endsJob'>) => summaries.reduce((total, s) => total + s[field], 0);
+  const sum = (field: keyof Omit<LibraryScanSummary, 'libraryId' | 'libraryName' | 'recentProblemFiles' | 'endsJob' | 'missingRoots'>) => summaries.reduce((total, s) => total + s[field], 0);
 
   const changes: SummaryPart[] = [
     {key: 'scan-series-added-label', params: {count: sum('seriesAdded')}},

@@ -15,6 +15,7 @@ import {WordCountFailedBody} from './word-count-failed-body';
 import {FolderWatchFallbackBody} from './folder-watch-fallback-body';
 import {SeriesUpdateFailedBody} from './series-update-failed-body';
 import {KepubifyCheckedBody} from './kepubify-checked-body';
+import {ScanSeriesFailedBody} from './scan-series-failed-body';
 
 /**
  * Body of a coded Info or Error, by code. Scan loop codes are left out, they ride on progress messages with their own bodies
@@ -30,6 +31,7 @@ export interface CodedEventBodyMap {
   [MessageEventCode.ScanSeriesNotNested]: SeriesEventBody;
   [MessageEventCode.ScanSeriesNoFiles]: SeriesEventBody;
   [MessageEventCode.ScanSeriesFolderMissing]: SeriesEventBody;
+  [MessageEventCode.ScanSeriesFailed]: ScanSeriesFailedBody;
   [MessageEventCode.ScanNoWork]: SeriesEventBody;
   [MessageEventCode.DbWriteFailed]: SeriesEventBody;
   [MessageEventCode.LibraryScanFailed]: LibraryEventBody;

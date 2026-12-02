@@ -102,9 +102,9 @@ public class FolderChangeCheckTests : AbstractFsTest
     }
 
     [Fact]
-    public void WindowsSeparatorsOnDisk_AreNormalized()
+    public void WindowsSeparatorsOnDisk_AreNormalizedOnlyOnWindows()
     {
-        Assert.True(IsUnchanged(
+        Assert.Equal(OperatingSystem.IsWindows(), IsUnchanged(
         [
             new FileStamp(V01.Replace('/', '\\'), 1000, Written),
             new FileStamp(V02.Replace('/', '\\'), 1000, Written),

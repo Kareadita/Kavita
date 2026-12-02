@@ -713,16 +713,9 @@ public partial class ParseScannedFiles
 
         foreach (var folder in folders)
         {
-            try
-            {
-                var scanResults = await ScanAndParseFolder(folder, library, isLibraryScan, known,
-                    processedScannedSeries, placeholderOwners, failedFiles);
-                unchangedFolders.AddRange(scanResults.Where(r => !r.HasChanged));
-            }
-            catch (ArgumentException ex)
-            {
-                _logger.LogError(ex, "[ScannerService] The directory '{FolderPath}' does not exist", folder);
-            }
+            var scanResults = await ScanAndParseFolder(folder, library, isLibraryScan, known,
+                processedScannedSeries, placeholderOwners, failedFiles);
+            unchangedFolders.AddRange(scanResults.Where(r => !r.HasChanged));
         }
 
         FlagSeriesWithMissingFiles(processedScannedSeries, folders, known, unchangedFolders, placeholderOwners);

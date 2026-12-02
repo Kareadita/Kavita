@@ -315,14 +315,38 @@ public class ParsingTests
     [Theory]
     [InlineData("/manga/1/1/1", "/manga/1/1/1")]
     [InlineData("/manga/1/1/1.jpg", "/manga/1/1/1.jpg")]
-    [InlineData(@"/manga/1/1\1.jpg", @"/manga/1/1/1.jpg")]
     [InlineData("/manga/1/1//1", "/manga/1/1/1")]
-    [InlineData("/manga/1\\1\\1", "/manga/1/1/1")]
-    [InlineData("C:/manga/1\\1\\1.jpg", "C:/manga/1/1/1.jpg")]
+    [InlineData("/manga///1", "/manga/1")]
     public void NormalizePathTest(string inputPath, string expected)
     {
         Assert.Equal(expected, NormalizePath(inputPath));
     }
+
+    [Theory]
+    [InlineData(@"/manga/1/1\1.jpg", "/manga/1/1/1.jpg", @"/manga/1/1\1.jpg")]
+    [InlineData(@"/manga/1\1\1", "/manga/1/1/1", @"/manga/1\1\1")]
+    [InlineData(@"C:/manga/1\1\1.jpg", "C:/manga/1/1/1.jpg", @"C:/manga/1\1\1.jpg")]
+    [InlineData(@"C:\manga\\\1.jpg", "C:/manga/1.jpg", @"C:\manga\\\1.jpg")]
+    [InlineData(@"/manga/DC Comics/\Superman-Birthright (2003)", "/manga/DC Comics/Superman-Birthright (2003)", @"/manga/DC Comics/\Superman-Birthright (2003)")]
+    [InlineData(@"/manga/Fate\Zero/Vol 1.cbz", "/manga/Fate/Zero/Vol 1.cbz", @"/manga/Fate\Zero/Vol 1.cbz")]
+    [InlineData(@"/manga//Fate\Zero", "/manga/Fate/Zero", @"/manga/Fate\Zero")]
+    public void NormalizePath_Backslash_IsASeparatorOnlyOnWindows(string inputPath, string onWindows, string onLinuxAndMac)
+    {
+        Assert.Equal(OperatingSystem.IsWindows() ? onWindows : onLinuxAndMac, NormalizePath(inputPath));
+    }
+
+    [Theory]
+    [InlineData(@"\\Server\Share\Manga\a.cbz", "//Server/Share/Manga/a.cbz", @"\\Server\Share\Manga\a.cbz")]
+    [InlineData("//Server/Share", "//Server/Share", "/Server/Share")]
+    [InlineData(@"\\\Server\Share", "//Server/Share", @"\\\Server\Share")]
+    [InlineData("////Server//Share", "//Server/Share", "/Server/Share")]
+    [InlineData("//manga/x", "//manga/x", "/manga/x")]
+    [InlineData("///manga/x", "//manga/x", "/manga/x")]
+    public void NormalizePath_LeadingDoubleSlash_IsUncOnlyOnWindows(string inputPath, string onWindows, string onLinuxAndMac)
+    {
+        Assert.Equal(OperatingSystem.IsWindows() ? onWindows : onLinuxAndMac, NormalizePath(inputPath));
+    }
+
 
     [Theory]
     [InlineData("The quick brown fox jumps over the lazy dog")]

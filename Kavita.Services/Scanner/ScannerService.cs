@@ -33,26 +33,6 @@ using Microsoft.Extensions.Logging;
 
 namespace Kavita.Services.Scanner;
 
-public enum ScanCancelReason
-{
-    /// <summary>
-    /// Don't cancel, everything is good
-    /// </summary>
-    NoCancel = 0,
-    /// <summary>
-    /// A folder is completely empty or missing
-    /// </summary>
-    FolderMount = 1,
-    /// <summary>
-    /// There has been no change to the filesystem since last scan
-    /// </summary>
-    NoChange = 2,
-    /// <summary>
-    /// The underlying folder is missing
-    /// </summary>
-    FolderMissing = 3
-}
-
 /**
  * Responsible for Scanning the disk and importing/updating/deleting files -> DB entities.
  */
@@ -203,7 +183,8 @@ public class ScannerService(
     }
 
     /// <summary>
-    /// Scans just an existing Series for changes. If the series doesn't exist, will delete it.
+    /// Scans just an existing Series for changes. Never deletes the series: when none of its files are found it aborts,
+    /// and a library scan or Delete series removes it
     /// </summary>
     /// <param name="seriesId"></param>
     /// <param name="bypassFolderOptimizationChecks">Forces the walk to read every file, ProcessSeries and word count. Covers always use their stamps.
@@ -213,21 +194,37 @@ public class ScannerService(
     [AutomaticRetry(Attempts = RetryAttempts, OnAttemptsExceeded = AttemptsExceededAction.Delete)]
     public async Task ScanSeries(int seriesId, bool bypassFolderOptimizationChecks = true)
     {
-        var sw = Stopwatch.StartNew();
-
         var series = await unitOfWork.SeriesRepository.GetFullSeriesForSeriesIdAsync(seriesId);
         if (series == null) return; // This can occur when UI deletes a series but doesn't update and user re-requests update
-
-        var settings = await unitOfWork.SettingsRepository.GetMetadataSettingDto();
-        var serverSettings = await unitOfWork.SettingsRepository.GetSettingsDtoAsync();
-
-        var existingChapterIdsToClean = await unitOfWork.SeriesRepository.GetChapterIdsForSeriesAsync(new[] {seriesId});
 
         var library = await unitOfWork.LibraryRepository.GetLibraryForIdAsync(series.LibraryId, LibraryIncludes.Folders | LibraryIncludes.FileTypes | LibraryIncludes.ExcludePatterns);
         if (library == null) return;
 
         var libraryPaths = library.Folders.Select(f => f.Path).ToList();
-        if (await ShouldScanSeries(seriesId, library, libraryPaths) != ScanCancelReason.NoCancel) return;
+        if (!await ShouldScanSeries(series, library, libraryPaths)) return;
+
+        try
+        {
+            await ScanSeriesFolders(series, library, libraryPaths, bypassFolderOptimizationChecks);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "[ScannerService] Scan of series {SeriesName} in library {LibraryName} failed", series.Name, library.Name);
+            await eventHub.SendMessageAsync(MessageFactory.Error,
+                MessageFactory.ScanSeriesFailedEvent(library.Id, library.Name, series.Id, series.Name, ex.Message));
+            await eventHub.SendMessageAsync(MessageFactory.NotificationProgress,
+                MessageFactory.LibraryScanEndedEvent(new ScanTally().ToEventBody(library, new ScanIssueSummaryDto(0, 0, []), true), series.Name));
+            throw;
+        }
+    }
+
+    private async Task ScanSeriesFolders(Series series, Library library, List<string> libraryPaths, bool bypassFolderOptimizationChecks)
+    {
+        var seriesId = series.Id;
+        var settings = await unitOfWork.SettingsRepository.GetMetadataSettingDto();
+        var serverSettings = await unitOfWork.SettingsRepository.GetSettingsDtoAsync();
+
+        var existingChapterIdsToClean = await unitOfWork.SeriesRepository.GetChapterIdsForSeriesAsync(new[] {seriesId});
 
         List<string> folderPaths = [];
         if (!string.IsNullOrEmpty(series.LowestFolderPath) && directoryService.Exists(series.LowestFolderPath))
@@ -291,40 +288,28 @@ public class ScannerService(
 
         var tally = new ScanTally();
 
-        // If nothing was found, first validate any of the files still exist. If they don't then we have a deletion and can skip the rest of the logic flow
         if (parsedSeries.Count == 0)
         {
-             var seriesFiles = (await unitOfWork.SeriesRepository.GetFilesForSeriesAsync(series.Id));
-             if (!string.IsNullOrEmpty(series.FolderPath) &&
-                 !seriesFiles.Where(f => f.FilePath.IsInsideFolder(series.FolderPath)).Any(m => File.Exists(m.FilePath)))
-             {
-                 try
-                 {
-                     unitOfWork.SeriesRepository.Remove(series);
-                     await CommitAndSend(1, sw, scanElapsedTime, series);
-                     await eventHub.SendMessageAsync(MessageFactory.SeriesRemoved,
-                         MessageFactory.SeriesRemovedEvent(seriesId, series.LibraryId), false);
-                     tally.SeriesRemoved++;
-                 }
-                 catch (Exception ex)
-                 {
-                     logger.LogCritical(ex, "There was an error during ScanSeries to delete the series as no files could be found. Aborting scan");
-                     await unitOfWork.RollbackAsync();
-                     await eventHub.SendMessageAsync(MessageFactory.Error,
-                         MessageFactory.DbWriteFailedEvent(series.LibraryId, series.Id, series.Name, ex.Message));
-                     return;
-                 }
-             }
-             else
-             {
-                 // I think we should just fail and tell user to fix their setup. This is extremely expensive for an edge case
-                 logger.LogCritical("We weren't able to find any files in the series scan, but there should be. Please correct your naming convention or put Series in a dedicated folder. Aborting scan");
-                 await eventHub.SendMessageAsync(MessageFactory.Error,
-                     MessageFactory.ScanSeriesNoFilesEvent(series.LibraryId, series.Id, series.Name));
-                 await unitOfWork.RollbackAsync();
-                 await AssignScanIssuesAsync(library, savedIssues, series.Id);
-                 return;
-             }
+            var seriesFiles = await unitOfWork.SeriesRepository.GetFilesForSeriesAsync(series.Id);
+            if (!seriesFiles.Any(f => directoryService.FileSystem.File.Exists(f.FilePath)))
+            {
+                logger.LogWarning("[ScannerService] Scan of series {SeriesName} aborted, none of its files were found. Delete the series or scan the library to remove it",
+                    series.Name);
+                await eventHub.SendMessageAsync(MessageFactory.Info,
+                    MessageFactory.ScanSeriesFolderMissingEvent(series.LibraryId, series.Id, series.Name));
+            }
+            else
+            {
+                logger.LogCritical("We weren't able to find any files in the series scan, but there should be. Please correct your naming convention or put Series in a dedicated folder. Aborting scan");
+                await eventHub.SendMessageAsync(MessageFactory.Error,
+                    MessageFactory.ScanSeriesNoFilesEvent(series.LibraryId, series.Id, series.Name));
+                await unitOfWork.RollbackAsync();
+                await AssignScanIssuesAsync(library, savedIssues, series.Id);
+            }
+
+            await eventHub.SendMessageAsync(MessageFactory.NotificationProgress,
+                MessageFactory.LibraryScanEndedEvent(tally.ToEventBody(library, new ScanIssueSummaryDto(0, 0, []), true), series.Name));
+            return;
         }
 
         // At this point, parsedSeries will have at least one key then we can perform the update. If it still doesn't, just return and don't do anything
@@ -448,9 +433,10 @@ public class ScannerService(
         return ids.Count == 1 ? ids[0] : null;
     }
 
-    private async Task<ScanCancelReason> ShouldScanSeries(int seriesId, Library library, IList<string> libraryPaths)
+    private async Task<bool> ShouldScanSeries(Series series, Library library, IList<string> libraryPaths)
     {
-        var seriesFolderPaths = (await unitOfWork.SeriesRepository.GetFilesForSeriesAsync(seriesId))
+        var seriesFiles = await unitOfWork.SeriesRepository.GetFilesForSeriesAsync(series.Id);
+        var seriesFolderPaths = seriesFiles
             .Select(f => directoryService.FileSystem.FileInfo.New(f.FilePath).Directory?.FullName ?? string.Empty)
             .Where(f => !string.IsNullOrEmpty(f))
             .Distinct()
@@ -459,18 +445,29 @@ public class ScannerService(
         // CheckMounts would treat an emptied or unreadable series folder as a lost mount and abort the scan
         if (!await CheckDrivesMounted(library.Id, library.Name, seriesFolderPaths))
         {
-            logger.LogWarning("[ScannerService] Scan of series {SeriesId} aborted, one of its folders failed the mount check", seriesId);
-            return ScanCancelReason.FolderMount;
+            logger.LogWarning("[ScannerService] Scan of series {SeriesId} aborted, one of its folders failed the mount check", series.Id);
+            return false;
         }
 
-        if (!await CheckMounts(library.Id, library.Name, libraryPaths))
+        var mounts = await CheckMounts(library.Id, library.Name, libraryPaths);
+        if (!mounts.CanScan)
         {
             logger.LogWarning("[ScannerService] Scan of series {SeriesId} aborted, a root folder of {LibraryName} failed the mount check",
-                seriesId, library.Name);
-            return ScanCancelReason.FolderMount;
+                series.Id, library.Name);
+            return false;
         }
 
-        return ScanCancelReason.NoCancel;
+        // Without this the walk finds no files and the series is deleted as gone
+        if (seriesFiles.Any(f => mounts.MissingRoots.Any(f.FilePath.IsInsideFolder)))
+        {
+            logger.LogWarning("[ScannerService] Scan of series {SeriesName} aborted, its root folder in {LibraryName} was not found",
+                series.Name, library.Name);
+            await eventHub.SendMessageAsync(MessageFactory.Info,
+                MessageFactory.ScanSeriesFolderMissingEvent(library.Id, series.Id, series.Name));
+            return false;
+        }
+
+        return true;
     }
 
     private void RemoveParsedInfosNotForSeries(Dictionary<ParsedSeries, IList<ParserInfo>> parsedSeries, Series series)
@@ -486,17 +483,6 @@ public class ScannerService(
                 fileNames, series.Name, key);
 
             parsedSeries.Remove(key);
-        }
-    }
-
-    private async Task CommitAndSend(int seriesCount, Stopwatch sw, long scanElapsedTime, Series series)
-    {
-        if (unitOfWork.HasChanges())
-        {
-            await unitOfWork.CommitAsync();
-            logger.LogInformation(
-                "Processed files and {SeriesCount} series in {ElapsedScanTime} milliseconds for {SeriesName}",
-                seriesCount, sw.ElapsedMilliseconds + scanElapsedTime, series.Name);
         }
     }
 
@@ -516,20 +502,24 @@ public class ScannerService(
     }
 
     /// <summary>
-    /// Ensure that all library folders are mounted. In the case that any are empty or non-existent, emit an event to the UI via EventHub and return false
+    /// Aborts, with an event to the UI, when a root's drive is gone or a root is empty or unreadable.
+    /// A root that no longer exists on a present drive does not abort, it is returned in <see cref="MountCheck.MissingRoots"/>
     /// </summary>
-    /// <param name="libraryId"></param>
-    /// <param name="libraryName"></param>
-    /// <param name="folders"></param>
-    /// <returns></returns>
-    private async Task<bool> CheckMounts(int libraryId, string libraryName, IList<string> folders)
+    private async Task<MountCheck> CheckMounts(int libraryId, string libraryName, IList<string> folders)
     {
-        if (!await CheckDrivesMounted(libraryId, libraryName, folders)) return false;
+        if (!await CheckDrivesMounted(libraryId, libraryName, folders)) return MountCheck.Abort;
 
         var unreadableFolders = new List<string>();
+        var missingRoots = new List<string>();
         var anyEmpty = false;
         foreach (var folder in folders)
         {
+            if (!directoryService.Exists(folder))
+            {
+                missingRoots.Add(folder);
+                continue;
+            }
+
             try
             {
                 anyEmpty |= directoryService.IsDirectoryEmpty(folder);
@@ -547,7 +537,7 @@ public class ScannerService(
             await eventHub.SendMessageAsync(MessageFactory.Error,
                 MessageFactory.RootFoldersUnreadableEvent(libraryId, libraryName, unreadableFolders));
 
-            return false;
+            return MountCheck.Abort;
         }
 
         // For Docker instances check if any of the folder roots are not available (ie disconnected volumes, etc) and fail if any of them are
@@ -561,10 +551,26 @@ public class ScannerService(
 
             await eventHub.SendMessageAsync(MessageFactory.Error, MessageFactory.RootFoldersEmptyEvent(libraryId, libraryName));
 
-            return false;
+            return MountCheck.Abort;
         }
 
-        return true;
+        if (missingRoots.Count == folders.Count && folders.Count > 0)
+        {
+            logger.LogError("[ScannerService] None of the root folders of {LibraryName} were found. Scan has been aborted: {Folders}",
+                libraryName, string.Join(", ", missingRoots));
+            await eventHub.SendMessageAsync(MessageFactory.Error,
+                MessageFactory.RootFoldersInaccessibleEvent(libraryId, libraryName, [.. missingRoots]));
+
+            return MountCheck.Abort;
+        }
+
+        if (missingRoots.Count > 0)
+        {
+            logger.LogWarning("[ScannerService] Root folders of {LibraryName} were not found, no series will be removed this scan: {Folders}",
+                libraryName, string.Join(", ", missingRoots));
+        }
+
+        return new MountCheck(true, missingRoots);
     }
 
     [Queue(TaskScheduler.ScanQueue)]
@@ -621,11 +627,13 @@ public class ScannerService(
         }
 
         var libraryFolderPaths = library.Folders.Select(fp => fp.Path).ToList();
-        if (!await CheckMounts(library.Id, library.Name, libraryFolderPaths)) return;
+        var mounts = await CheckMounts(library.Id, library.Name, libraryFolderPaths);
+        if (!mounts.CanScan) return;
 
         try
         {
-            await ScanLibraryFolders(library, libraryFolderPaths, forceUpdate, endsJob, sw);
+            var presentRoots = libraryFolderPaths.Except(mounts.MissingRoots).ToList();
+            await ScanLibraryFolders(library, presentRoots, mounts.MissingRoots, forceUpdate, endsJob, sw);
         }
         catch (Exception ex)
         {
@@ -640,7 +648,8 @@ public class ScannerService(
         BackgroundJob.Enqueue(() => cacheService.CleanupCacheExceptActiveChaptersAsync());
     }
 
-    private async Task ScanLibraryFolders(Library library, List<string> libraryFolderPaths, bool forceUpdate, bool endsJob, Stopwatch sw)
+    private async Task ScanLibraryFolders(Library library, List<string> libraryFolderPaths, IReadOnlyList<string> missingRoots,
+        bool forceUpdate, bool endsJob, Stopwatch sw)
     {
         logger.LogInformation("[ScannerService] Beginning file scan on {LibraryName}", library.Name);
 
@@ -665,7 +674,8 @@ public class ScannerService(
 
         // We need to remove any keys where there is no actual parser info
         logger.LogDebug("[ScannerService] Library {LibraryName} Step 2: Process and Update Database", library.Name);
-        var tally = await ProcessParsedSeries(forceUpdate, parsedSeries, library, scanElapsedTime, scanStarted);
+        var tally = await ProcessParsedSeries(forceUpdate, parsedSeries, library, missingRoots, scanElapsedTime, scanStarted);
+        tally.MissingRoots = missingRoots;
 
         library.UpdateLastScanned(DateTime.Now);
         scanRun = scanRun with { AtUtc = DateTime.UtcNow, DurationMs = sw.ElapsedMilliseconds };
@@ -677,8 +687,11 @@ public class ScannerService(
         logger.LogDebug("[ScannerService] Library {LibraryName} Step 3: Save Library", library.Name);
         if (await unitOfWork.CommitAsync())
         {
-            logger.LogDebug("[ScannerService] Library {LibraryName} Step 5: Remove Deleted Series", library.Name);
-            tally.SeriesRemoved += await RemoveSeriesNotFound(parsedSeries, library);
+            if (missingRoots.Count == 0)
+            {
+                logger.LogDebug("[ScannerService] Library {LibraryName} Step 5: Remove Deleted Series", library.Name);
+                tally.SeriesRemoved += await RemoveSeriesNotFound(parsedSeries, library);
+            }
 
             if (!tally.HasChanges && tally.SeriesFailed == 0)
             {
@@ -776,7 +789,7 @@ public class ScannerService(
     }
 
     private async Task<ScanTally> ProcessParsedSeries(bool forceUpdate, Dictionary<ParsedSeries, IList<ParserInfo>> parsedSeries, Library library,
-        long scanElapsedTime, DateTime scanStarted)
+        IReadOnlyList<string> missingRoots, long scanElapsedTime, DateTime scanStarted)
     {
         // Iterate over the dictionary and remove only the ParserInfos that don't need processing
         var toProcess = new Dictionary<ParsedSeries, IList<ParserInfo>>();
@@ -827,7 +840,7 @@ public class ScannerService(
 
         logger.LogInformation("[ScannerService] Found {SeriesCount} Series that need processing in {Time} ms", toProcess.Count, scanSw.ElapsedMilliseconds + scanElapsedTime);
 
-        var tally = await ProcessParserInfo(settings, toProcess.Values.ToList(), library, forceUpdate, scanStarted);
+        var tally = await ProcessParserInfo(settings, toProcess.Values.ToList(), library, missingRoots, forceUpdate, scanStarted);
 
         logger.LogInformation("[ScannerService] Finished scan in {ScanAndUpdateTime} milliseconds.", scanSw.ElapsedMilliseconds + scanElapsedTime);
 
@@ -843,13 +856,13 @@ public class ScannerService(
     /// <param name="forceUpdate"></param>
     /// <param name="scanStarted"></param>
     private async Task<ScanTally> ProcessParserInfo(MetadataSettingsDto settings, IList<IList<ParserInfo>> toProcess, Library library,
-        bool forceUpdate, DateTime scanStarted)
+        IReadOnlyList<string> missingRoots, bool forceUpdate, DateTime scanStarted)
     {
         var channel = Channel.CreateUnbounded<int>();
 
         var serverSettings = await unitOfWork.SettingsRepository.GetSettingsDtoAsync();
 
-        var dbTask = Task.Run(async () => await DbMetadataTask(channel, settings, toProcess, library.Id, library.Name, forceUpdate, scanStarted));
+        var dbTask = Task.Run(async () => await DbMetadataTask(channel, settings, toProcess, library.Id, library.Name, missingRoots, forceUpdate, scanStarted));
 
         var amountOfProcessors = Environment.ProcessorCount;
         var usingCount = Math.Max(1, amountOfProcessors / 2);
@@ -908,7 +921,8 @@ public class ScannerService(
     /// <param name="forceUpdate"></param>
     /// <param name="scanStarted"></param>
     private async Task<ScanTally> DbMetadataTask(Channel<int> channel, MetadataSettingsDto settings,
-        IList<IList<ParserInfo>> toProcess, int libraryId, string libraryName, bool forceUpdate, DateTime scanStarted)
+        IList<IList<ParserInfo>> toProcess, int libraryId, string libraryName, IReadOnlyList<string> missingRoots, bool forceUpdate,
+        DateTime scanStarted)
     {
         var tally = new ScanTally();
         var seriesLeftToProcess = toProcess.Count;
@@ -937,6 +951,7 @@ public class ScannerService(
                     TotalToProcess = totalSeriesToProcess,
                     ForceUpdate = forceUpdate,
                     ScanStarted = scanStarted,
+                    MissingRoots = missingRoots,
                 });
                 tally.Add(result);
 
@@ -1138,6 +1153,7 @@ public class ScannerService(
         public int ChaptersUpdated { get; private set; }
         public int ChaptersRemoved { get; private set; }
         public bool HasChanges => SeriesAdded + SeriesRemoved + ChaptersAdded + ChaptersUpdated + ChaptersRemoved > 0;
+        public IReadOnlyList<string> MissingRoots { get; set; } = [];
 
         public void Add(ProcessSeriesResult result)
         {
@@ -1156,7 +1172,7 @@ public class ScannerService(
 
         public LibraryScanEndedEventBodyDto ToEventBody(Library library, ScanIssueSummaryDto issues, bool endsJob) =>
             new(library.Id, library.Name, SeriesAdded, SeriesRemoved, SeriesFailed, ChaptersAdded, ChaptersUpdated, ChaptersRemoved,
-                issues.Count, issues.NewCount, issues.Issues, endsJob);
+                issues.Count, issues.NewCount, issues.Issues, endsJob, MissingRoots);
     }
 
     /// <param name="ScanRun">Counts and step times; its time and duration are set when the library scan saves</param>
@@ -1264,5 +1280,11 @@ public class ScannerService(
         {
             logger.LogError(ex, "[ScannerService] There was an unknown issue when pre-saving all Tags");
         }
+    }
+
+    /// <param name="MissingRoots">Roots on a present drive whose folder no longer exists, as stored</param>
+    private sealed record MountCheck(bool CanScan, IReadOnlyList<string> MissingRoots)
+    {
+        public static readonly MountCheck Abort = new(false, []);
     }
 }
