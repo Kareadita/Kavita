@@ -575,7 +575,7 @@ public class KoboController(
     /// </summary>
     /// <param name="bookId"></param>
     /// <returns></returns>
-    [HttpPut("v1/products/{bookId}/reviews")]
+    [HttpPost("v1/products/{bookId}/reviews")]
     [DisallowRole(PolicyConstants.ReadOnlyRole)]
     [ChapterAccess(failOnMissing: false, chapterIdKey: "bookId")]
     public async Task<ActionResult> UpdateReview(string bookId)
