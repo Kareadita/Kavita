@@ -1,10 +1,8 @@
-using System.IO.Compression;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Extensions;
 using Kavita.Models.Images;
 using Kavita.Services.Images;
 using Kavita.Services.Images.ImageSteps;
-using Kavita.Services.Scanner;
 using Microsoft.Extensions.Logging;
 using NetVips;
 using NSubstitute;
@@ -22,9 +20,6 @@ public class AutoContrastStepTests(ITestOutputHelper output) : AbstractImageTest
     private const int Speck = 10;
     private const int Paper = 235;
     private const int Brightest = 250;
-
-    private static readonly string ArchiveDirectory =
-        Path.GetFullPath(Path.Join(Directory.GetCurrentDirectory(), "../../../Test Data/KoboOptimizationService"));
 
     private readonly ImagePipeline _pipeline = new(Substitute.For<ILogger<ImagePipeline>>());
 
@@ -88,28 +83,6 @@ public class AutoContrastStepTests(ITestOutputHelper output) : AbstractImageTest
         }
 
         output.WriteLine(WriteGallery("auto-contrast.html", "AutoContrast and Black level", rows));
-    }
-
-    private List<string> ExtractSamplePages()
-    {
-        var pages = new List<string>();
-        foreach (var archivePath in Directory.EnumerateFiles(ArchiveDirectory, "*.cbz").Where(f => !f.Contains("_output")).Order())
-        {
-            using var archive = ZipFile.OpenRead(archivePath);
-            var entries = archive.Entries.Where(e => Parser.IsImage(e.FullName)).OrderBy(e => e.FullName).ToList();
-            int[] picks = [0, 4, entries.Count / 2, entries.Count - 3];
-
-            foreach (var index in picks.Distinct())
-            {
-                var entry = entries[index];
-                var stem = Path.GetFileNameWithoutExtension(archivePath).Replace(' ', '-');
-                var path = Path.Join(OutputDirectory, $"{stem}-p{index:000}-page_output{Path.GetExtension(entry.FullName)}");
-                entry.ExtractToFile(path, overwrite: true);
-                pages.Add(path);
-            }
-        }
-
-        return pages;
     }
 
     // The test chapters are clean digital releases already spanning 0 to 255; this stands in for a faded scan

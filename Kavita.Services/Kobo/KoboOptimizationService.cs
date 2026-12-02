@@ -119,6 +119,13 @@ public class KoboOptimizationService(ILocalizationService localizationService,
                 ? new FitToStep(profile.Width, profile.Height)
                 : new FitWithinStep(profile.Width, profile.Height)
         ];
+        // NOTE: KCC skips margin cropping for webtoons; a series read with ReaderMode.Webtoon could skip CropMarginsStep
+        // here. Left on until users report a problem
+        if (profile.ImageSteps.CropMargins != KoboCropMode.Off)
+        {
+            steps.Add(new CropMarginsStep());
+        }
+
         if (profile.ImageSteps.Gamma is { } gamma && gamma.IsNot(1f))
         {
             steps.Add(new GammaStep(gamma));

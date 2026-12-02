@@ -192,6 +192,19 @@ public class ImagePipelineTests : IDisposable
         Assert.Equal(0, rendered.Min());
     }
 
+    [Fact]
+    public void Render_CropStep_StillFillsTheBox()
+    {
+        using var page = Image.Black(1800, 2700).Cast(Enums.BandFormat.Uchar)
+            .Embed(100, 150, 2000, 3000, extend: Enums.Extend.Background, background: [255]);
+        var source = new ImageSource.FromBytes(page.PngsaveBuffer());
+
+        var result = _pipeline.Render(source, new ImageRender(EncodeFormat.PNG, [new FitWithinStep(1264, 1680), new CropMarginsStep()]));
+
+        Assert.Equal(1680, result.Height);
+        Assert.True(result.Width <= 1264);
+    }
+
     private static byte[] TransparentPng()
     {
         using var image = Image.Black(8, 8, bands: 4);

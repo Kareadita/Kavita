@@ -31,9 +31,6 @@ public class KoboQualityComparison(ITestOutputHelper output) : AbstractImageTest
     private const string ColorPrefix = "color-";
     private static readonly int[] Qualities = [60, 70, 75, 80, 85, 90];
 
-    private static readonly string ArchiveDirectory =
-        Path.GetFullPath(Path.Join(Directory.GetCurrentDirectory(), "../../../Test Data/KoboOptimizationService"));
-
     private readonly ImagePipeline _pipeline = new(Substitute.For<ILogger<ImagePipeline>>());
     private readonly DirectoryService _directoryService = new(Substitute.For<ILogger<DirectoryService>>(), new FileSystem());
     private bool _color;

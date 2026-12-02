@@ -164,10 +164,16 @@ public class ImagePipeline(ILogger<ImagePipeline> logger) : IImagePipeline
             var header = OpenHeader(source);
             images.Add(header);
 
-            ThumbnailTarget? target = steps.Count > 0 && steps[0] is IResizeStep resize
-                ? resize.TargetFor(header.Width, header.Height)
-                : null;
+            var resize = steps.Count > 0 ? steps[0] as IResizeStep : null;
+            ThumbnailTarget? target = resize?.TargetFor(header.Width, header.Height);
             var remaining = target == null ? steps : steps.Skip(1).ToList();
+
+            if (resize != null && target is { } box && remaining.Any(s => s is ICropStep))
+            {
+                // KCC never crops more than 10% a side, so 1.25x leaves the kept content at least as large as the box
+                target = box with { Width = box.Width * 5 / 4, Height = box.Height * 5 / 4 };
+                remaining = RefitAfterLastCrop(remaining, resize);
+            }
 
             var loaded = target is { } t ? LoadWithTarget(source, header, t) : header;
             if (!ReferenceEquals(loaded, header))
@@ -201,6 +207,14 @@ public class ImagePipeline(ILogger<ImagePipeline> logger) : IImagePipeline
                 image.Dispose();
             }
         }
+    }
+
+    private static List<IImageStep> RefitAfterLastCrop(IReadOnlyList<IImageStep> steps, IResizeStep resize)
+    {
+        var refitted = steps.ToList();
+        var lastCrop = refitted.FindLastIndex(s => s is ICropStep);
+        refitted.Insert(lastCrop + 1, resize);
+        return refitted;
     }
 
     private static Image ApplySteps(Image image, IReadOnlyList<IImageStep> steps, List<Image> images)

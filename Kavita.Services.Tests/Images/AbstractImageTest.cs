@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Text.Json;
 using Kavita.Services.Scanner;
 using NetVips;
@@ -15,6 +16,12 @@ public abstract class AbstractImageTest
     protected static readonly string CoversDirectory = Path.Join(ImageServiceDirectory, "Covers");
     protected static readonly string TransparencyDirectory = Path.Join(ImageServiceDirectory, "Transparency");
 
+    /// <summary>
+    /// Chapters for the Kobo suites. The .cbz files are gitignored, so each machine supplies its own
+    /// </summary>
+    protected static readonly string ArchiveDirectory =
+        Path.GetFullPath(Path.Join(Directory.GetCurrentDirectory(), "../../../Test Data/KoboOptimizationService"));
+
     private const string OutputSuffix = "_output";
 
     /// <summary>
@@ -31,6 +38,32 @@ public abstract class AbstractImageTest
             .Where(f => !Path.GetFileName(f).Contains(OutputSuffix))
             .Where(Parser.IsImage)
             .Order();
+    }
+
+    /// <summary>
+    /// The first, fourth, middle and third-from-last page of every .cbz in <see cref="ArchiveDirectory"/>, extracted
+    /// into <see cref="OutputDirectory"/> as _output files
+    /// </summary>
+    protected List<string> ExtractSamplePages()
+    {
+        var pages = new List<string>();
+        foreach (var archivePath in Directory.EnumerateFiles(ArchiveDirectory, "*.cbz").Where(f => !f.Contains(OutputSuffix)).Order())
+        {
+            using var archive = ZipFile.OpenRead(archivePath);
+            var entries = archive.Entries.Where(e => Parser.IsImage(e.FullName)).OrderBy(e => e.FullName).ToList();
+            int[] picks = [0, 3, entries.Count / 2, entries.Count - 3];
+
+            foreach (var index in picks.Where(i => i >= 0 && i < entries.Count).Distinct())
+            {
+                var entry = entries[index];
+                var stem = Path.GetFileNameWithoutExtension(archivePath).Replace(' ', '-');
+                var path = Path.Join(OutputDirectory, $"{stem}-p{index:000}-page{OutputSuffix}{Path.GetExtension(entry.FullName)}");
+                entry.ExtractToFile(path, overwrite: true);
+                pages.Add(path);
+            }
+        }
+
+        return pages;
     }
 
     protected void ClearOutputs()
