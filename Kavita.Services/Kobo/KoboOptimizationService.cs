@@ -123,7 +123,7 @@ public class KoboOptimizationService(ILocalizationService localizationService,
             steps.Add(new GreyscaleStep());
         }
 
-        return new ImageRender(EncodeFormat.JPEG, steps, 90);
+        return new ImageRender(EncodeFormat.JPEG, steps, profile.ImageSteps.Quality);
     }
 
     /// <summary>

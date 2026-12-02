@@ -62,6 +62,19 @@ public class KoboOptimizationServiceTests
         Assert.NotEqual(libraTwo.KepubPath, claraColour.KepubPath);
     }
 
+    [Fact]
+    public async Task GetKoboDownloadPathAsync_QualityChange_ChangesKepubPath()
+    {
+        var atDefault = await BuildArchive(Profile(KoboDevicePreset.LibraTwo));
+
+        var profile = Profile(KoboDevicePreset.LibraTwo);
+        profile.ImageSteps.Quality = 90;
+        var at90 = await BuildArchive(profile);
+
+        Assert.Equal(90, at90.Render.Quality);
+        Assert.NotEqual(atDefault.KepubPath, at90.KepubPath);
+    }
+
     private static KoboDeviceProfile Profile(KoboDevicePreset preset)
     {
         var profile = KoboDeviceProfile.FromPreset(KoboPresets.Get(preset)!, 1);
