@@ -24,7 +24,9 @@ public class CropMarginsStepTests(ITestOutputHelper output) : AbstractImageTest
     [
         ("fit", "Libra 2 fit", new ImageRender(EncodeFormat.JPEG, [new FitWithinStep(1264, 1680)], 80)),
         ("crop", "Libra 2 crop margins, then fit",
-            new ImageRender(EncodeFormat.JPEG, [new FitWithinStep(1264, 1680), new CropMarginsStep()], 80)),
+            new ImageRender(EncodeFormat.JPEG, [new FitWithinStep(1264, 1680), new CropMarginsStep(false)], 80)),
+        ("numbers", "Libra 2 crop margins and page numbers, then fit",
+            new ImageRender(EncodeFormat.JPEG, [new FitWithinStep(1264, 1680), new CropMarginsStep(true)], 80)),
     ];
 
     [Theory]
@@ -36,9 +38,24 @@ public class CropMarginsStepTests(ITestOutputHelper output) : AbstractImageTest
         using var page = (Image.Black(20, 20) + ink).Cast(Enums.BandFormat.Uchar)
             .Embed(90, 90, 200, 200, extend: Enums.Extend.Background, background: [paper]);
 
-        using var result = new CropMarginsStep().Apply(page.CopyMemory());
+        using var result = new CropMarginsStep(false).Apply(page.CopyMemory());
 
         Assert.Equal((160, 160), (result.Width, result.Height));
+    }
+
+    [Theory]
+    [InlineData(false, 1317)]
+    [InlineData(true, 1251)]
+    public void Apply_PageNumberBelowArt_CroppedOnlyWhenAsked(bool pageNumbers, int expectedHeight)
+    {
+        using var art = Image.Black(800, 1200).Cast(Enums.BandFormat.Uchar)
+            .Embed(100, 100, 1000, 1500, extend: Enums.Extend.Background, background: [255]);
+        using var number = Image.Black(20, 15).Cast(Enums.BandFormat.Uchar);
+        using var page = art.Insert(number, 490, 1400);
+
+        using var result = new CropMarginsStep(pageNumbers).Apply(page.CopyMemory());
+
+        Assert.Equal(expectedHeight, result.Height);
     }
 
     // [Fact]

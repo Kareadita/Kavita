@@ -199,7 +199,7 @@ public class ImagePipelineTests : IDisposable
             .Embed(100, 150, 2000, 3000, extend: Enums.Extend.Background, background: [255]);
         var source = new ImageSource.FromBytes(page.PngsaveBuffer());
 
-        var result = _pipeline.Render(source, new ImageRender(EncodeFormat.PNG, [new FitWithinStep(1264, 1680), new CropMarginsStep()]));
+        var result = _pipeline.Render(source, new ImageRender(EncodeFormat.PNG, [new FitWithinStep(1264, 1680), new CropMarginsStep(false)]));
 
         Assert.Equal(1680, result.Height);
         Assert.True(result.Width <= 1264);

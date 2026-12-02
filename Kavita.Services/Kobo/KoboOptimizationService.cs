@@ -123,7 +123,7 @@ public class KoboOptimizationService(ILocalizationService localizationService,
         // here. Left on until users report a problem
         if (profile.ImageSteps.CropMargins != KoboCropMode.Off)
         {
-            steps.Add(new CropMarginsStep());
+            steps.Add(new CropMarginsStep(profile.ImageSteps.CropMargins == KoboCropMode.MarginsAndPageNumbers));
         }
 
         if (profile.ImageSteps.Gamma is { } gamma && gamma.IsNot(1f))

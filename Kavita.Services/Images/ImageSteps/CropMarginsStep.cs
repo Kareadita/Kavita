@@ -1,6 +1,7 @@
-// Ported from KCC (Kindle Comic Converter): kindlecomicconverter/image.py fillCheck and cropMargin, and
-// kindlecomicconverter/page_number_crop_alg.py get_bbox_crop_margin and ignore_pixels_near_edge, at KCC's defaults
-// (cropping power 1.0, no preserved margin, no minimum). KCC is under the ISC license:
+// Ported from KCC (Kindle Comic Converter): kindlecomicconverter/image.py fillCheck, cropMargin and cropPageNumber,
+// kindlecomicconverter/page_number_crop_alg.py get_bbox_crop_margin, get_bbox_crop_margin_page_number,
+// ignore_pixels_near_edge and merge_boxes, and kindlecomicconverter/common_crop.py group_close_values, at KCC's
+// defaults (cropping power 1.0, no preserved margin, no minimum). KCC is under the ISC license:
 //
 // Copyright (c) 2012-2025 Ciro Mattia Gonano <ciromattia@gmail.com>
 // Copyright (c) 2013-2019 Paweł Jastrzębski <pawelj@iosphe.re>
@@ -19,6 +20,8 @@
 // This file was ported with AI
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Kavita.Models.Images;
 using NetVips;
 
@@ -28,12 +31,23 @@ namespace Kavita.Services.Images.ImageSteps;
 /// Crops the empty margin around the page's content, never more than 10% from a side. Works on pages with a white
 /// or a black background; a blank page is left as is.
 /// </summary>
-public sealed record CropMarginsStep : ICropStep
+/// <param name="PageNumbers">Also crops a page number sitting alone below the art</param>
+public sealed record CropMarginsStep(bool PageNumbers) : ICropStep
 {
     // KCC's threshold_from_power(1.0): 240 - 1.0 * 64
     private const int ContentThreshold = 176;
     private const double MaxCropPerSide = 0.1;
     private const byte Content = 255;
+
+    // KCC's page number size limits, as a share of the page's width and height. The expressions are KCC's own so the
+    // doubles round the same way
+    private const double NumberMaxWidth = 0.015 * 3;
+    private const double NumberMaxHeight = 0.02;
+    private const double NumberMinWidth = 0.003;
+    private const double NumberMinHeight = 0.006;
+    private const double NumberWindowHeight = NumberMaxHeight * 1.25;
+    private const double NumberMaxGapX = 0.01;
+    private const double NumberMaxGapY = 0.002;
 
     public Image Apply(Image image)
     {
@@ -57,10 +71,23 @@ public sealed record CropMarginsStep : ICropStep
         }
 
         StretchWithCutoff(pixels);
-        var mask = MarkContent(BoxBlur(pixels, width, height));
+        var blurred = BoxBlur(pixels, width, height);
+        var mask = MarkContent(blurred);
         IgnorePixelsNearEdge(mask, width, height);
 
-        if (ContentBox(mask, width, height) is not { } box) return image;
+        var box = ContentBox(mask, width, height);
+        if (PageNumbers && box is { } content)
+        {
+            box = ContentAbovePageNumber(blurred, mask, width, height, content);
+        }
+
+        if (box is not { } found) return image;
+
+        return CropWithinLimit(image, found, width, height);
+    }
+
+    private static Image CropWithinLimit(Image image, Box box, int width, int height)
+    {
 
         var left = (int) Math.Round(Math.Min(MaxCropPerSide * width, box.Left));
         var top = (int) Math.Round(Math.Min(MaxCropPerSide * height, box.Top));
@@ -287,6 +314,122 @@ public sealed record CropMarginsStep : ICropStep
         }
     }
 
+    /// <summary>
+    /// KCC's get_bbox_crop_margin_page_number: looks for shapes in a band 2.5% of the page tall at the bottom of the
+    /// content. When the lowest of them is the only one at its height and is number-sized, the content box is
+    /// measured again above it. Null means nothing is left to keep, so the page is not cropped
+    /// </summary>
+    private static Box? ContentAbovePageNumber(byte[] blurred, byte[] mask, int width, int height, Box content)
+    {
+        var windowHeight = (int) (height * NumberWindowHeight);
+        var windowTop = content.Bottom - windowHeight;
+        var maxGapX = width * NumberMaxGapX;
+        var maxGapY = height * NumberMaxGapY;
+
+        var shapes = new List<Shape>();
+        var columns = new List<int>();
+        for (var row = 0; row < windowHeight; row++)
+        {
+            var y = windowTop + row;
+            columns.Clear();
+            for (var x = content.Left; x < content.Right; x++)
+            {
+                // Pillow's crop fills rows above the page with 0, which reads as content
+                var shade = y < 0 ? 0 : blurred[y * width + x];
+                if (shade <= ContentThreshold)
+                {
+                    columns.Add(x - content.Left);
+                }
+            }
+
+            AddRowShapes(columns, row, maxGapX, shapes);
+        }
+
+        var candidates = MergeCloseShapes(shapes, maxGapX, maxGapY)
+            .Where(s => s.Right - s.Left >= width * NumberMinWidth && s.Bottom - s.Top >= height * NumberMinHeight)
+            .ToList();
+
+        var lowest = candidates.Where(s => s.Bottom == windowHeight - 1).ToList();
+        var lowestTop = lowest.Count > 0 ? lowest.Min(s => s.Top) : 0;
+        var sameHeight = candidates.Where(s => s.Bottom >= lowestTop).ToList();
+
+        if (sameHeight is not [var number]) return content;
+        if (number.Right - number.Left > width * NumberMaxWidth) return content;
+        if (number.Bottom - number.Top > Math.Max(height * NumberMaxHeight, 3)) return content;
+
+        // KCC also drops the row just above the number
+        var keepRows = content.Bottom - (windowHeight - number.Top + 1);
+        if (keepRows <= 0) return content;
+
+        return BoundingBox(mask, width, keepRows, p => p == Content);
+    }
+
+    /// <summary>
+    /// KCC's group_close_values: joins the content columns of one row into runs no more than maxGap apart
+    /// </summary>
+    private static void AddRowShapes(List<int> columns, int row, double maxGap, List<Shape> shapes)
+    {
+        int start = -1, end = 0;
+        foreach (var x in columns)
+        {
+            if (start == -1)
+            {
+                start = x;
+                end = x;
+            }
+            else if (x - end <= maxGap)
+            {
+                end = x;
+            }
+            else
+            {
+                // KCC drops the column that opens a gap, the next run starts from the column after it
+                shapes.Add(new Shape(start, end, row, row));
+                start = -1;
+                end = -1;
+            }
+        }
+
+        if (start != -1)
+        {
+            shapes.Add(new Shape(start, end, row, row));
+        }
+    }
+
+    /// <summary>
+    /// KCC's merge_boxes: merges shapes within the gap of each other until none are, in KCC's order, as the result
+    /// depends on it
+    /// </summary>
+    private static List<Shape> MergeCloseShapes(List<Shape> shapes, double maxGapX, double maxGapY)
+    {
+        var j = 0;
+        while (j < shapes.Count - 1)
+        {
+            var first = shapes[j];
+            var close = new List<Shape> { first };
+            var others = new List<Shape>();
+            for (var i = j + 1; i < shapes.Count; i++)
+            {
+                var other = shapes[i];
+                var isClose = !(other.Left - maxGapX > first.Right || other.Right + maxGapX < first.Left ||
+                                other.Top - maxGapY > first.Bottom || other.Bottom + maxGapY < first.Top);
+                (isClose ? close : others).Add(other);
+            }
+
+            if (close.Count == 1)
+            {
+                j++;
+                continue;
+            }
+
+            var merged = new Shape(close.Min(s => s.Left), close.Max(s => s.Right), close.Min(s => s.Top), close.Max(s => s.Bottom));
+            shapes = [..shapes.Take(j), ..others, merged];
+            j = 0;
+        }
+
+        return shapes;
+    }
+
     private static Box? ContentBox(byte[] mask, int width, int height) =>
         BoundingBox(mask, width, height, p => p == Content);
 
@@ -315,4 +458,7 @@ public sealed record CropMarginsStep : ICropStep
     {
         public long Area => (long) (Right - Left) * (Bottom - Top);
     }
+
+    // All four edges inclusive, as KCC's boxes are
+    private readonly record struct Shape(int Left, int Right, int Top, int Bottom);
 }
