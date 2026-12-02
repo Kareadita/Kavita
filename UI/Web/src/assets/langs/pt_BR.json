@@ -1417,7 +1417,8 @@
         "scan-folder-api-description": "Solicitado pela API",
         "show-problem-files-label": "Mostrar arquivos problemáticos",
         "hide-problem-files-label": "Ocultar arquivos problemáticos",
-        "scan-series-failed-label": "Séries que falharam: {{count}}"
+        "scan-series-failed-label": "Séries que falharam: {{count}}",
+        "missing-roots-label": "Pastas raiz não encontradas; as séries que existiam somente nelas foram mantidas. Corrija ou remova essas pastas nas configurações da biblioteca: {{folders}}"
     },
     "shortcuts-modal": {
         "title": "Atalhos de Teclado",
@@ -4637,7 +4638,8 @@
         "image-cleanup-summary-skipped-description": "Limpei {{corrected}} imagens, excluí {{deleted}} e salvei {{size}}. {{missing}} estavam ausentes e {{unreadable}} não puderam ser lidas. O log lista cada uma.",
         "bookmark-directory-moved-label": "Marcadores movidos",
         "bookmark-directory-moved-description": "Moveu {{moved}} imagens de marcadores para {{path}}.",
-        "bookmark-directory-moved-skipped-description": "Movidas {{moved}} imagens de marcadores para {{path}}. {{skipped}} permaneceram na pasta antiga porque {{path}} já tinha um arquivo com o mesmo nome. O registro lista cada uma delas."
+        "bookmark-directory-moved-skipped-description": "Movidas {{moved}} imagens de marcadores para {{path}}. {{skipped}} permaneceram na pasta antiga porque {{path}} já tinha um arquivo com o mesmo nome. O registro lista cada uma delas.",
+        "scan-series-failed-label": "A verificação de \"{{seriesName}}\" em {{libraryName}} falhou"
     },
     "event-action-pipe": {
         "reconnect": "Reconectar",
