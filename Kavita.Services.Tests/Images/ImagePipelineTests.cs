@@ -171,6 +171,27 @@ public class ImagePipelineTests : IDisposable
         return encoded;
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Render_MeasureThenChange_OnSequentialFileSource(bool resizeFirst)
+    {
+        var path = Path.Join(_directory, "ramp.png");
+        using (var ramp = (Image.Grey(400, 600) * 200 + 40).Cast(Enums.BandFormat.Uchar))
+        {
+            ramp.WriteToFile(path);
+        }
+
+        IReadOnlyList<IImageStep> steps = resizeFirst
+            ? [new FitWithinStep(200, 300), new ShiftDarkestToZeroStep()]
+            : [new ShiftDarkestToZeroStep()];
+
+        var result = _pipeline.Render(new ImageSource.FromFile(path), new ImageRender(EncodeFormat.PNG, steps));
+
+        using var rendered = Image.NewFromBuffer(result.Data);
+        Assert.Equal(0, rendered.Min());
+    }
+
     private static byte[] TransparentPng()
     {
         using var image = Image.Black(8, 8, bands: 4);
@@ -180,5 +201,14 @@ public class ImagePipelineTests : IDisposable
     public void Dispose()
     {
         try { Directory.Delete(_directory, recursive: true); } catch (IOException) { }
+    }
+
+    private sealed record ShiftDarkestToZeroStep : IMeasuringStep
+    {
+        public Image Apply(Image image)
+        {
+            var darkest = image.Min();
+            return (image - darkest).Cast(Enums.BandFormat.Uchar);
+        }
     }
 }
