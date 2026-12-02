@@ -3,14 +3,15 @@ using System.IO.Abstractions;
 using Kavita.API.Database;
 using Kavita.API.Repositories;
 using Kavita.API.Services;
-using Kavita.API.Services.Reading;
 using Kavita.API.Services.ReadingLists;
 using Kavita.API.Services.SignalR;
 using Kavita.API.Store;
 using Kavita.Common.Extensions;
+using Kavita.Database;
 using Kavita.Database.Tests;
 using Kavita.Models.Builders;
 using Kavita.Models.DTOs;
+using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Metadata;
 using Kavita.Models.DTOs.Person;
 using Kavita.Models.DTOs.SeriesDetail;
@@ -21,6 +22,7 @@ using Kavita.Models.Entities.Person;
 using Kavita.Models.Entities.User;
 using Kavita.Services.Builders;
 using Kavita.Services.Scanner;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
@@ -1950,6 +1952,195 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
         var expected = now.AddMonths(4);
         Assert.Equal(expected.Month, nextChapter.ExpectedDate.Value.Month);
         Assert.True(nextChapter.ExpectedDate.Value.Day >= expected.Day - 1 || nextChapter.ExpectedDate.Value.Day <= expected.Day + 1);
+    }
+
+    #endregion
+
+    #region GetProfilePrivacyStatements
+
+    private static async Task<(AppUser userA, AppUser userB, int[] libIds)> SeedProfileSharing(
+        DataContext context, int[] aLibs, int[] bLibs)
+    {
+        var userA = new AppUserBuilder("usera", string.Empty).Build();
+        var userB = new AppUserBuilder("userb", string.Empty).Build();
+
+        var names = new[] { "LibX", "LibY", "LibZ" };
+        var libs = names.Select(n => new LibraryBuilder(n)
+            .WithSeries(new SeriesBuilder($"Series {n}").Build())
+            .Build()).ToList();
+
+        for (var i = 0; i < libs.Count; i++)
+        {
+            if (aLibs.Contains(i)) libs[i].AppUsers.Add(userA);
+            if (bLibs.Contains(i)) libs[i].AppUsers.Add(userB);
+            context.Library.Add(libs[i]);
+        }
+
+        await context.SaveChangesAsync();
+        return (userA, userB, libs.Select(l => l.Id).ToArray());
+    }
+
+    private static async Task SetSocialPreferences(DataContext context, AppUser user,
+        IList<int>? socialLibraries = null,
+        AgeRating maxAgeRating = AgeRating.NotApplicable,
+        bool includeUnknowns = true)
+    {
+        var prefs = user.UserPreferences.SocialPreferences;
+        prefs.ShareProfile = true;
+        prefs.SocialLibraries = socialLibraries ?? new List<int>();
+        prefs.SocialMaxAgeRating = maxAgeRating;
+        prefs.SocialIncludeUnknowns = includeUnknowns;
+
+        // Unit tests nonsense to get it saving
+        context.AppUser.Update(user);
+        var entry = context.Entry(user.UserPreferences);
+        entry.Property(p => p.SocialPreferences).IsModified = true;
+        await context.SaveChangesAsync();
+
+        await context.SaveChangesAsync();
+    }
+
+    private static HashSet<int> HiddenLibraries(IEnumerable<SeriesFilterStatementDto> statements)
+    {
+        return statements
+            .Where(s => s.Field == SeriesFilterField.Libraries && s.Comparison == FilterComparison.NotContains)
+            .SelectMany(s => s.Value.Split(',', StringSplitOptions.RemoveEmptyEntries))
+            .Select(int.Parse)
+            .ToHashSet();
+    }
+
+    [Fact]
+    public async Task GetProfilePrivacyStatements_SameUser_ReturnsNoStatements()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var seriesService = Setup(unitOfWork);
+        var (a, _, _) = await SeedProfileSharing(context, aLibs: [0, 1], bLibs: [0]);
+        await SetSocialPreferences(context, a);
+
+        var statements = await seriesService.GetProfilePrivacyStatements(a.Id, a.Id);
+
+        Assert.Empty(statements);
+    }
+
+    [Fact]
+    public async Task GetProfilePrivacyStatements_HidesLibrariesRequestingUserCannotAccess()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var seriesService = Setup(unitOfWork);
+        // A: X,Y,Z   B: X
+        var (a, b, libs) = await SeedProfileSharing(context, aLibs: [0, 1, 2], bLibs: [0]);
+        await SetSocialPreferences(context, a);
+
+        var statements = await seriesService.GetProfilePrivacyStatements(a.Id, b.Id);
+
+        var libStatement = Assert.Single(statements, s => s.Field == SeriesFilterField.Libraries);
+        Assert.Equal(FilterComparison.NotContains, libStatement.Comparison);
+        Assert.Equal([libs[1], libs[2]], HiddenLibraries(statements));
+    }
+
+    [Fact]
+    public async Task GetProfilePrivacyStatements_SocialLibrariesSubset_HidesEverythingOutsideSubset()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var seriesService = Setup(unitOfWork);
+        // A: X,Y,Z   B: X,Z   A shares only X
+        var (a, b, libs) = await SeedProfileSharing(context, aLibs: [0, 1, 2], bLibs: [0, 2]);
+        await SetSocialPreferences(context, a, socialLibraries: [libs[0]]);
+
+        var statements = await seriesService.GetProfilePrivacyStatements(a.Id, b.Id);
+
+        // Y (B has no access) and Z (A did not share it) must both be hidden
+        Assert.Equal([libs[1], libs[2]], HiddenLibraries(statements));
+    }
+
+    [Fact]
+    public async Task GetProfilePrivacyStatements_SocialLibrariesOutsideRequestingUserAccess_AreHidden()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var seriesService = Setup(unitOfWork);
+        // A: X,Y   B: X   A shares Y only
+        var (a, b, libs) = await SeedProfileSharing(context, aLibs: [0, 1], bLibs: [0]);
+        await SetSocialPreferences(context, a, socialLibraries: [libs[1]]);
+
+        var statements = await seriesService.GetProfilePrivacyStatements(a.Id, b.Id);
+
+        // Nothing is visible: X not shared, Y not accessible to B
+        Assert.Equal([libs[0], libs[1]], HiddenLibraries(statements));
+    }
+
+    [Fact]
+    public async Task GetProfilePrivacyStatements_IdenticalAccess_EmitsNoLibraryStatement()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var seriesService = Setup(unitOfWork);
+        var (a, b, _) = await SeedProfileSharing(context, aLibs: [0, 1], bLibs: [0, 1]);
+        await SetSocialPreferences(context, a);
+
+        var statements = await seriesService.GetProfilePrivacyStatements(a.Id, b.Id);
+
+        Assert.DoesNotContain(statements, s => s.Field == SeriesFilterField.Libraries);
+        Assert.DoesNotContain(statements, s => string.IsNullOrWhiteSpace(s.Value));
+    }
+
+    [Fact]
+    public async Task GetProfilePrivacyStatements_NoSharedLibraries_HidesAllOfSharersLibraries()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var seriesService = Setup(unitOfWork);
+        var (a, b, libs) = await SeedProfileSharing(context, aLibs: [0, 1], bLibs: [2]);
+        await SetSocialPreferences(context, a);
+
+        var statements = await seriesService.GetProfilePrivacyStatements(a.Id, b.Id);
+
+        Assert.Equal([libs[0], libs[1]], HiddenLibraries(statements));
+    }
+
+    [Fact]
+    public async Task GetProfilePrivacyStatements_ExcludesUnknownRating_WhenEitherUserDisallowsIt()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var seriesService = Setup(unitOfWork);
+        var (a, b, _) = await SeedProfileSharing(context, aLibs: [0], bLibs: [0]);
+        await SetSocialPreferences(context, a, includeUnknowns: true);
+        b.AgeRestrictionIncludeUnknowns = false;
+        await context.SaveChangesAsync();
+
+        var statements = await seriesService.GetProfilePrivacyStatements(a.Id, b.Id);
+
+        Assert.Contains(statements, s =>
+            s is { Field: SeriesFilterField.AgeRating, Comparison: FilterComparison.NotEqual, Value: nameof(AgeRating.Unknown) });
+    }
+
+    [Fact]
+    public async Task GetProfilePrivacyStatements_UsesLowerOfSharerAndViewerAgeRating()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var seriesService = Setup(unitOfWork);
+        var (a, b, _) = await SeedProfileSharing(context, aLibs: [0], bLibs: [0]);
+        await SetSocialPreferences(context, a, maxAgeRating: AgeRating.Mature17Plus);
+        b.AgeRestriction = AgeRating.Teen;
+        await context.SaveChangesAsync();
+
+        var statements = await seriesService.GetProfilePrivacyStatements(a.Id, b.Id);
+
+        var age = Assert.Single(statements, s => s.Comparison == FilterComparison.LessThanEqual);
+        Assert.Equal(nameof(AgeRating.Teen), age.Value);
+    }
+
+    [Fact]
+    public async Task GetProfilePrivacyStatements_SharerHasNoAgeCap_ViewerRestrictionStillApplies()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var seriesService = Setup(unitOfWork);
+        var (a, b, _) = await SeedProfileSharing(context, aLibs: [0], bLibs: [0]);
+        await SetSocialPreferences(context, a, maxAgeRating: AgeRating.NotApplicable);
+        b.AgeRestriction = AgeRating.Teen;
+        await context.SaveChangesAsync();
+
+        var statements = await seriesService.GetProfilePrivacyStatements(a.Id, b.Id);
+
+        var age = Assert.Single(statements, s => s.Comparison == FilterComparison.LessThanEqual);
+        Assert.Equal(nameof(AgeRating.Teen), age.Value);
     }
 
     #endregion
