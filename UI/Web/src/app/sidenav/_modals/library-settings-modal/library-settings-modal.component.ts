@@ -21,8 +21,9 @@ import {
   NgbTooltip
 } from '@ng-bootstrap/ng-bootstrap';
 import {ToastrService} from '@openng/ngx-toastr';
-import {finalize, skip, tap} from 'rxjs';
-import {takeUntilDestroyed, toObservable} from "@angular/core/rxjs-interop";
+import {finalize, map, skip, tap} from 'rxjs';
+import {takeUntilDestroyed, toObservable, toSignal} from "@angular/core/rxjs-interop";
+import {ServerService} from "../../../_services/server.service";
 import {NgTemplateOutlet} from "@angular/common";
 import {SentenceCasePipe} from "../../../_pipes/sentence-case.pipe";
 import {CoverImageChooserComponent} from "../../../cards/cover-image-chooser/cover-image-chooser.component";
@@ -135,6 +136,9 @@ export class LibrarySettingsModalComponent implements OnInit {
   protected readonly breakpointService = inject(BreakpointService);
   private readonly coverChooserConfigFactory = inject(CoverChooserConfigFactoryService);
   private readonly typeaheadSettingFactoryService = inject(TypeaheadConfigFactoryService);
+  private readonly serverService = inject(ServerService);
+
+  private readonly isWindowsServer = toSignal(this.serverService.getServerInfo().pipe(map(info => info.isWindows)), {initialValue: false});
 
   protected readonly LibraryType = LibraryType;
   protected readonly Tabs = Tabs;
@@ -390,7 +394,6 @@ export class LibrarySettingsModalComponent implements OnInit {
     }
 
     const model = this.formModel();
-    model.folders = model.folders.map((item: string) => item.startsWith('\\') ? item.substring(1, item.length) : item);
 
     if (this.library() !== undefined) {
       if (model.type !== this.library()?.type) {
@@ -438,7 +441,8 @@ export class LibrarySettingsModalComponent implements OnInit {
     const modalRef = this.modalService.open(DirectoryPickerModalComponent);
     modalRef.closed.subscribe((closeResult: DirectoryPickerResult) => {
       if (closeResult.success) {
-        if (!this.formGroup.folders().value().includes(closeResult.folderPath)) {
+        const pickedKey = this.toFolderKey(closeResult.folderPath);
+        if (!this.formGroup.folders().value().some(f => this.toFolderKey(f) === pickedKey)) {
           this.formGroup.folders().value.update(x => [...x, closeResult.folderPath]);
           this.checkForFilesAtRoot(true);
         }
@@ -462,6 +466,15 @@ export class LibrarySettingsModalComponent implements OnInit {
   removeFolder(folder: string) {
     this.formGroup.folders().value.update(x => [...x.filter(item => item !== folder)]);
     this.checkForFilesAtRoot();
+  }
+
+  // Same key as Library.FolderKey on the server, which follows the server's OS: the picker returns G:\Manga, saved roots come back as G:/Manga
+  private toFolderKey(folder: string) {
+    const isWindows = this.isWindowsServer();
+    const path = isWindows ? folder.replace(/\\/g, '/') : folder;
+    const collapsed = path.replace(/\/{2,}/g, '/');
+    const key = isWindows && path.startsWith('//') ? '/' + collapsed : collapsed;
+    return key.replace(/\/+$/, '');
   }
 
   handleFileTypeGroupChange($event: Event, group: FileTypeGroup) {

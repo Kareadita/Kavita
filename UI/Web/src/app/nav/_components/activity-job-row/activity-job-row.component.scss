@@ -104,6 +104,20 @@
   word-wrap: break-word;
 }
 
+.missing-roots {
+  overflow-wrap: anywhere;
+
+  .fa-triangle-exclamation {
+    padding-top: 0.125rem;
+    color: var(--event-widget-action-icon-color);
+  }
+
+  .library-link {
+    font-size: inherit;
+    line-height: inherit;
+  }
+}
+
 .problem-files {
   margin-top: 0.375rem;
   padding: 0.5rem 0.625rem;

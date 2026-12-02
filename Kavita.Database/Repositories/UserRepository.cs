@@ -692,9 +692,13 @@ public class UserRepository(DataContext context, UserManager<AppUser> userManage
     }
 
 
-    public async Task<IEnumerable<AppUser>> GetAdminUsersAsync(CancellationToken ct = default)
+    public async Task<IEnumerable<AppUser>> GetAdminUsersAsync(AppUserIncludes includes = AppUserIncludes.None, CancellationToken ct = default)
     {
-        return (await userManager.GetUsersInRoleAsync(PolicyConstants.AdminRole)).OrderBy(u => u.CreatedUtc);
+        return await context.AppUser
+            .Includes(includes)
+            .Where(u => u.UserRoles.Any(r => r.Role.Name == PolicyConstants.AdminRole))
+            .OrderBy(u => u.CreatedUtc)
+            .ToListAsync(ct);
     }
 
     public async Task<bool> IsUserAdminAsync(AppUser? user, CancellationToken ct = default)

@@ -66,7 +66,8 @@ public class MediaErrorServiceTests(ITestOutputHelper outputHelper) : AbstractDb
         await context.SaveChangesAsync();
 
         var service = new MediaErrorService(unitOfWork, DirectoryServiceFor(FileSystemWith(path)));
-        await service.ReportMediaIssueAsync(path.Replace('/', '\\'), MediaErrorProducer.BookService, MediaErrorReason.CoverFailed,
+        var reportedPath = OperatingSystem.IsWindows() ? path.Replace('/', '\\') : path;
+        await service.ReportMediaIssueAsync(reportedPath, MediaErrorProducer.BookService, MediaErrorReason.CoverFailed,
             new InvalidOperationException("No cover", new Exception("Bad image")));
 
         var row = Assert.Single(await context.MediaError.AsNoTracking().ToListAsync());

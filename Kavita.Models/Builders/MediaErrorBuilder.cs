@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using Kavita.Common.Extensions;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 
@@ -10,7 +9,7 @@ public class MediaErrorBuilder(string filePath): IEntityBuilder<MediaError>
 {
     private readonly MediaError _mediaError = new()
     {
-        FilePath = filePath.NormalizePath(),
+        FilePath = filePath,
         Extension = Path.GetExtension(filePath).Replace(".", string.Empty).ToUpperInvariant(),
         LastSeenUtc = DateTime.UtcNow,
     };

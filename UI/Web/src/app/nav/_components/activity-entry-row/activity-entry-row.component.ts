@@ -124,6 +124,8 @@ export class ActivityEntryRowComponent {
       case MessageEventCode.LibraryScanFailed:
       case MessageEventCode.SeriesRemovalFailed:
         return entry.libraryId !== null ? [EventAction.Rescan] : [];
+      case MessageEventCode.ScanSeriesFailed:
+        return entry.libraryId !== null && entry.seriesId !== null ? [EventAction.Rescan, EventAction.OpenSeries] : [];
       case MessageEventCode.SeriesCollision:
         return [EventAction.Details];
       case MessageEventCode.DebugExportReady:
@@ -175,8 +177,15 @@ export class ActivityEntryRowComponent {
 
   private rescan(entry: ActivityEntry) {
     const libraryId = entry.libraryId!;
-    this.libraryService.scan(libraryId).subscribe(() => {
-      const name = this.libraryNames()?.[libraryId] ?? '';
+    const seriesId = entry.seriesId;
+    const request: Observable<unknown> = seriesId !== null
+      ? this.seriesService.scan(libraryId, seriesId)
+      : this.libraryService.scan(libraryId);
+    const name = seriesId !== null
+      ? (entry.body as Partial<{seriesName: string}> | null)?.seriesName ?? ''
+      : this.libraryNames()?.[libraryId] ?? '';
+
+    request.subscribe(() => {
       this.toastr.info(translate('toasts.scan-queued', {name}));
       this.dismissed.emit(entry.id);
     });

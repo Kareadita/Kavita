@@ -26,7 +26,7 @@ public class ManualMigrationClearRootLowestFolderPathTests(ITestOutputHelper tes
         var (unitOfWork, context, _) = await CreateDatabase();
 
         var library = new LibraryBuilder("Manga")
-            .WithFolderPath(new FolderPathBuilder(@"M:\").Build())
+            .WithFolderPath(new FolderPathBuilder("M:/").Build())
             .WithSeries(SeriesWithLowestFolder("Drive", "M:"))
             .WithSeries(SeriesWithLowestFolder("Drive Slash", "M:/"))
             .WithSeries(SeriesWithLowestFolder("Other Drive", "N:/Higurashi"))

@@ -64,7 +64,7 @@ public interface IUserRepository
 
     #region User Retrieval
     Task<IEnumerable<MemberDto>> GetEmailConfirmedMemberDtosAsync(bool emailConfirmed = true, CancellationToken ct = default);
-    Task<IEnumerable<AppUser>> GetAdminUsersAsync(CancellationToken ct = default);
+    Task<IEnumerable<AppUser>> GetAdminUsersAsync(AppUserIncludes includes = AppUserIncludes.None, CancellationToken ct = default);
     Task<bool> IsUserAdminAsync(AppUser? user, CancellationToken ct = default);
     Task<IList<string>> GetRoles(int userId, CancellationToken ct = default);
     Task<UserDto?> GetUserDtoByAuthKeyAsync(string authKey, CancellationToken ct = default);

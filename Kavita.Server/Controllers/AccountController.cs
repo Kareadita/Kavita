@@ -443,7 +443,7 @@ public class AccountController(UserManager<AppUser> userManager,
         try
         {
             // Email the old address of the update change
-            var invitingUser = (await unitOfWork.UserRepository.GetAdminUsersAsync(ct)).First().UserName!;
+            var invitingUser = (await unitOfWork.UserRepository.GetAdminUsersAsync(ct: ct)).First().UserName!;
             BackgroundJob.Enqueue(() => emailService.SendUsernameChangeEmail(new UsernameChangeEmailDto()
             {
                 EmailAddress = user.Email,
@@ -549,7 +549,7 @@ public class AccountController(UserManager<AppUser> userManager,
 
             try
             {
-                var invitingUser = (await unitOfWork.UserRepository.GetAdminUsersAsync(ct)).First().UserName!;
+                var invitingUser = (await unitOfWork.UserRepository.GetAdminUsersAsync(ct: ct)).First().UserName!;
                 // Email the old address of the update change
                 BackgroundJob.Enqueue(() => emailService.SendEmailChangeEmail(new ConfirmationEmailDto()
                 {

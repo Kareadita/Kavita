@@ -1,4 +1,5 @@
 ﻿using System;
+using Kavita.Common.Extensions;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Interfaces;
 
@@ -18,7 +19,7 @@ public class MediaError : IEntityDate
     /// <summary>
     /// Full Filepath to the file that has some issue
     /// </summary>
-    public required string FilePath { get; set; }
+    public required string FilePath { get; set => field = value.NormalizePath(); }
     /// <summary>
     /// Exception message
     /// </summary>

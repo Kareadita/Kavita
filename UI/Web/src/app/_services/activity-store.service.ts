@@ -671,7 +671,7 @@ function restoreRow(row: ActivityRow): ActivityRow {
   const job: ActivityJob = {
     ...row,
     libraryIds: row.libraryIds ?? (row.libraryId === null ? [] : [row.libraryId]),
-    scanSummaries: (row.scanSummaries ?? []).map(s => ({...s, recentProblemFiles: s.recentProblemFiles ?? []})),
+    scanSummaries: (row.scanSummaries ?? []).map(s => ({...s, recentProblemFiles: s.recentProblemFiles ?? [], missingRoots: s.missingRoots ?? []})),
     endReason: row.endReason ?? null,
     seenFromStart: row.endedUtc !== null && (row.seenFromStart ?? false),
   };

@@ -363,7 +363,7 @@ public class SeriesRepositoryTests(ITestOutputHelper testOutputHelper) : Abstrac
             SeriesInFolder("Higurashi", Root + "Higurashi", Root + "Higurashi"),
             SeriesInFolder("Higurashi Arc 1", Root + "Higurashi", Root + "Higurashi/Arc 1"));
 
-        var series = await unitOfWork.SeriesRepository.GetSeriesThatContainsLowestFolderPathAsync(library.Id, Root + @"Higurashi\Arc 1\Vol. 1");
+        var series = await unitOfWork.SeriesRepository.GetSeriesThatContainsLowestFolderPathAsync(library.Id, Root + "Higurashi/Arc 1/Vol. 1");
 
         Assert.Equal(["Higurashi Arc 1"], series.Select(s => s.Name));
     }
@@ -402,7 +402,7 @@ public class SeriesRepositoryTests(ITestOutputHelper testOutputHelper) : Abstrac
             SeriesInFolder("Higurashi Arc 1", Root + "Higurashi", Root + "Higurashi/Arc 1"));
 
         Assert.Single(await unitOfWork.SeriesRepository.GetSeriesByFolderPathAsync(library.Id, Root + "Higurashi"));
-        Assert.Single(await unitOfWork.SeriesRepository.GetSeriesByFolderPathAsync(library.Id, Root + @"Higurashi\Arc 1"));
+        Assert.Single(await unitOfWork.SeriesRepository.GetSeriesByFolderPathAsync(library.Id, Root + "Higurashi/Arc 1"));
         Assert.Empty(await unitOfWork.SeriesRepository.GetSeriesByFolderPathAsync(library.Id, Root + "Higurashi/Arc 2"));
     }
 

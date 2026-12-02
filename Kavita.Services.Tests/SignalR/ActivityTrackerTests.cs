@@ -136,7 +136,7 @@ public class ActivityTrackerTests : AbstractFsTest
     {
         var message = MessageFactory.LibraryScanEndedEvent(
             new LibraryScanEndedEventBodyDto(libraryId, "Manga", 2, 0, 0, chaptersAdded, 3, 1, 4, 1,
-                [new ScanIssueSummaryItemDto(Root + "A/A Vol 2.cbz", MediaErrorReason.UnreadableArchive, 7, "A")], true));
+                [new ScanIssueSummaryItemDto(Root + "A/A Vol 2.cbz", MediaErrorReason.UnreadableArchive, 7, "A")], true, []));
         message.CorrelationId = CorrelationId;
         return message;
     }

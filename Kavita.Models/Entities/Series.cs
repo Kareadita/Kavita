@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using Kavita.Common.Extensions;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Interfaces;
 using Kavita.Models.Entities.Metadata;
@@ -72,13 +73,11 @@ public class Series : IEntityDate, IHasReadTimeEstimate, IHasMetadataIds, IHasLo
     /// <summary>
     /// Highest path (that is under library root) that contains the series.
     /// </summary>
-    /// <remarks><see cref="Services.Tasks.Scanner.Parser.Parser.NormalizePath"/> must be used before setting</remarks>
-    public string? FolderPath { get; set; }
+    public string? FolderPath { get; set => field = value?.NormalizePath(); }
     /// <summary>
     /// Lowest path (that is under library root) that contains all files for the series.
     /// </summary>
-    /// <remarks><see cref="Services.Tasks.Scanner.Parser.Parser.NormalizePath"/> must be used before setting</remarks>
-    public string? LowestFolderPath { get; set; }
+    public string? LowestFolderPath { get; set => field = value?.NormalizePath(); }
     /// <summary>
     /// Last time the folder was scanned
     /// </summary>

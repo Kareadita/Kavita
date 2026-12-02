@@ -8,6 +8,9 @@ using Kavita.Models.Metadata;
 using Kavita.Services.Builders;
 using Kavita.Services.Scanner;
 using Kavita.Services.Tests.Helpers;
+using System.IO.Abstractions;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 using Xunit.Abstractions;
 
@@ -272,6 +275,36 @@ public class ScannerServiceScanSummaryTests(ITestOutputHelper testOutputHelper) 
             .OfType<SignalRMessageDto>()
             .Single(m => m.Code == MessageEventCode.LibraryScanFailed);
         Assert.Equal("Boom", failed.SubTitle);
+    }
+
+    [Fact]
+    public async Task ScanSeries_RootFailsDuringWalk_SendsScanSeriesFailed()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
+        var library = await scannerHelper.GenerateScannerData($"{nameof(ScanSeries_RootFailsDuringWalk_SendsScanSeriesFailed)} - Manga",
+            Files, new Dictionary<string, ComicInfo>());
+        await scannerHelper.CreateServices(eventHub: _eventHub).ScanLibrary(library.Id);
+        var scanned = LastScannedSeries();
+        _eventHub.ClearReceivedCalls();
+
+        var root = library.Folders.First().Path;
+        var fs = UnreadableFolders.FailListings(new FileSystem(), path => new ArgumentException($"Listing {path} failed"),
+            Path.Join(root, "Spice and Wolf"), Path.Join(root, Volume1));
+        var scanner = scannerHelper.CreateServices(new DirectoryService(NullLogger<DirectoryService>.Instance, fs), fs, eventHub: _eventHub);
+
+        await Assert.ThrowsAsync<ArgumentException>(() => scanner.ScanSeries(scanned.SeriesId));
+
+        var codes = _eventHub.ReceivedCalls()
+            .Where(c => c.GetMethodInfo().Name == nameof(IEventHub.SendMessageAsync))
+            .Select(c => c.GetArguments()[1])
+            .OfType<SignalRMessageDto>()
+            .Where(m => m.Code != null)
+            .ToList();
+        Assert.DoesNotContain(codes, m => m.Code == MessageEventCode.LibraryScanFailed);
+        var failed = Assert.Single(codes, m => m.Code == MessageEventCode.ScanSeriesFailed);
+        Assert.Equal(library.Name, failed.Body!.GetType().GetProperty("LibraryName")!.GetValue(failed.Body));
+        Assert.True(await context.Series.AnyAsync(s => s.Id == scanned.SeriesId));
     }
 
     [Fact]

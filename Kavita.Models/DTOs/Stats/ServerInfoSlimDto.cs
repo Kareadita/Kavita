@@ -17,6 +17,10 @@ public sealed record ServerInfoSlimDto
     /// </summary>
     public bool IsDocker { get; set; }
     /// <summary>
+    /// If the Kavita install is using Windows
+    /// </summary>
+    public bool IsWindows { get; set; }
+    /// <summary>
     /// Version of Kavita
     /// </summary>
     public required string KavitaVersion { get; set; }

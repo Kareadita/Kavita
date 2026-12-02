@@ -155,7 +155,12 @@ public partial class MountDetectorService : IMountDetectorService
             var root = Path.GetPathRoot(Path.GetFullPath(folder));
             if (string.IsNullOrEmpty(root)) return null;
 
+            // DriveInfo rejects a UNC root, and a mapped share reports the server's file system (NTFS) as its format
+            if (root.StartsWith(@"\\", StringComparison.Ordinal)) return new MountInfo(root, root, MountInfo.WindowsShareType);
+
             var drive = new DriveInfo(root);
+            if (drive.DriveType == DriveType.Network) return new MountInfo(drive.Name, drive.Name, MountInfo.WindowsShareType);
+
             return new MountInfo(drive.Name, drive.Name, drive.IsReady ? drive.DriveFormat : drive.DriveType.ToString());
         }
         catch (ArgumentException)

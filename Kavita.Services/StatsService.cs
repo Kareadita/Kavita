@@ -143,6 +143,7 @@ public class StatsService : IStatsService
             InstallId = serverSettings.InstallId,
             KavitaVersion = serverSettings.InstallVersion,
             IsDocker = OsInfo.IsDocker,
+            IsWindows = OperatingSystem.IsWindows(),
             FirstInstallDate = serverSettings.FirstInstallDate,
             FirstInstallVersion = serverSettings.FirstInstallVersion
         };
