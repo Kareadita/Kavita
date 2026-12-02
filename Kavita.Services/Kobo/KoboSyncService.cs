@@ -16,6 +16,7 @@ using HtmlAgilityPack;
 using Kavita.API.Database;
 using Kavita.API.Repositories;
 using Kavita.API.Services;
+using Kavita.API.Services.Kobo;
 using Kavita.API.Services.Reading;
 using Kavita.API.Store;
 using Kavita.Common;

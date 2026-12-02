@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using Hangfire;
 using Kavita.API.Database;
 using Kavita.API.Services;
+using Kavita.API.Services.Kobo;
 using Kavita.API.Services.SignalR;
 using Kavita.Common;
 using Kavita.Common.Extensions;

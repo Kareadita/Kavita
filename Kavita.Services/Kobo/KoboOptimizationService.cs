@@ -25,14 +25,13 @@ namespace Kavita.Services.Kobo;
 /// <summary>
 /// Handles all things Kobo Optimization (Archive -> Epub Optimization)
 /// </summary>
-public class KoboOptimizationService(ICacheService cacheService,
-    ILocalizationService localizationService,
+public class KoboOptimizationService(ILocalizationService localizationService,
     IDirectoryService directoryService,
     IKepubifyConverterService kepubifyConverterService,
     IFileSystem fileSystem,
     IEntityNamingService namingService,
     IUnitOfWork unitOfWork,
-    IEpubBuilderService epubBuilderService,
+    IKoboBuildService koboBuildService,
     IReadingProfileService readingProfileService,
     ILogger<KoboOptimizationService> logger) : IKoboOptimizationService
 {
@@ -98,26 +97,8 @@ public class KoboOptimizationService(ICacheService cacheService,
 
         if (fileSystem.File.Exists(kepubPath)) return kepubPath;
 
-        if (await cacheService.Ensure(chapter.Id, true, ct) is null)
-        {
-            throw new KavitaException(await localizationService.TranslateAsync("cache-file-find"));
-        }
-
-        // Built under a temp name and moved, so a failed build never leaves a half-written file that the Exists check would serve
-        var buildPath = $"{basePath}.{Guid.NewGuid():N}.tmp.epub";
-        var options = new BuildEpubOptions(title, cacheService.GetCachedPages(chapter.Id).ToList(), renderSettings,
-            readingDirection, chapter, buildPath);
-
-        try
-        {
-            await epubBuilderService.BuildEpubAsync(options, userId, namingCtx, ct);
-            fileSystem.File.Move(buildPath, kepubPath, true);
-        }
-        catch
-        {
-            directoryService.DeleteFileQuietly(buildPath);
-            throw;
-        }
+        var request = new KoboBuildRequest(kepubPath, basePath, title, renderSettings, readingDirection, chapter);
+        await koboBuildService.BuildAsync(request, userId, namingCtx, ct);
 
         return kepubPath;
     }

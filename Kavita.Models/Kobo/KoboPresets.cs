@@ -9,7 +9,7 @@ namespace Kavita.Models.Kobo;
 public static class KoboPresets
 {
     // Names match Kobo's model list (see KoboDevicePreset), sizes are from KCC's Kobo profiles since Kobo does not publish them.
-    // Only "Kobo Clara Colour" is confirmed as the x-kobo-devicemodel value from a real sync
+    // Only "Kobo Clara Colour" is confirmed as the x-kobo-devicemodel value from a real sync (TODO: Gather the rest from Stats)
     public static readonly IReadOnlyList<KoboPreset> All =
     [
         new(KoboDevicePreset.LibraColour, 1264, 1680, false, ["Kobo Libra Colour"]),
