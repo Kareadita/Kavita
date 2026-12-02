@@ -1,5 +1,6 @@
 using System.Collections;
 using Kavita.Common;
+using Kavita.Database;
 using Kavita.Database.Tests;
 using Kavita.Models.Builders;
 using Kavita.Models.Entities.Enums;
@@ -7,6 +8,7 @@ using Kavita.Models.Entities.Progress;
 using Kavita.Models.Entities.User;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Kavita.Services.Tests.Cache;
 using NSubstitute;
 using Xunit.Abstractions;
 
@@ -729,7 +731,95 @@ public class ClientDeviceServiceTests : AbstractDbTest
 
     #endregion
 
+    #region Kobo
+
+    [Fact]
+    public async Task TwoKobos_SameUser_TwoDevices()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var service = new ClientDeviceService(context, unitOfWork, _logger);
+        var tracking = new DeviceTrackingService(new FakeHybridCache(), context,
+            Substitute.For<ILogger<DeviceTrackingService>>(), service);
+        var user = await AddUser(context);
+
+        var deviceA = await tracking.TrackDeviceAsync(user.Id, CreateKoboClientInfo(), "kobo-a", CancellationToken.None);
+        var deviceB = await tracking.TrackDeviceAsync(user.Id, CreateKoboClientInfo(), "kobo-b", CancellationToken.None);
+
+        Assert.NotEqual(deviceA, deviceB);
+    }
+
+    [Fact]
+    public async Task SharedOldKoboRow_SecondKoboGetsNewRow()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var service = new ClientDeviceService(context, unitOfWork, _logger);
+        var user = await AddUser(context);
+
+        var oldRow = await service.IdentifyOrRegisterDeviceAsync(user.Id, CreateKoboClientInfo(), null);
+
+        var deviceA = await service.IdentifyOrRegisterDeviceAsync(user.Id, CreateKoboClientInfo(), "kobo-a");
+        var deviceB = await service.IdentifyOrRegisterDeviceAsync(user.Id, CreateKoboClientInfo(), "kobo-b");
+
+        Assert.Equal(oldRow.Id, deviceA.Id);
+        Assert.Equal("kobo-a", deviceA.UiFingerprint);
+        Assert.NotEqual(oldRow.Id, deviceB.Id);
+        Assert.Equal("kobo-b", deviceB.UiFingerprint);
+    }
+
+    [Fact]
+    public async Task NameKoboAfterModel_RepeatedModel_GetsNumberedName()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var service = new ClientDeviceService(context, unitOfWork, _logger);
+        var user = await AddUser(context);
+
+        var deviceA = await service.IdentifyOrRegisterDeviceAsync(user.Id, CreateKoboClientInfo(), "kobo-a");
+        var deviceB = await service.IdentifyOrRegisterDeviceAsync(user.Id, CreateKoboClientInfo(), "kobo-b");
+        Assert.Equal("Kobo on Linux", deviceA.FriendlyName);
+
+        await service.NameKoboAfterModelAsync(user.Id, deviceA.Id, "Kobo Clara Colour");
+        await service.NameKoboAfterModelAsync(user.Id, deviceB.Id, "Kobo Clara Colour");
+        await service.NameKoboAfterModelAsync(user.Id, deviceA.Id, "Kobo Clara Colour");
+
+        Assert.Equal("Kobo Clara Colour", deviceA.FriendlyName);
+        Assert.Equal("Kobo Clara Colour (2)", deviceB.FriendlyName);
+    }
+
+    [Fact]
+    public async Task NameKoboAfterModel_UserSetName_Kept()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var service = new ClientDeviceService(context, unitOfWork, _logger);
+        var user = await AddUser(context);
+
+        var device = await service.IdentifyOrRegisterDeviceAsync(user.Id, CreateKoboClientInfo(), "kobo-a");
+        device.FriendlyName = "Bedroom Clara";
+        await context.SaveChangesAsync();
+
+        await service.NameKoboAfterModelAsync(user.Id, device.Id, "Kobo Clara Colour");
+
+        Assert.Equal("Bedroom Clara", device.FriendlyName);
+    }
+
+    #endregion
+
     #region Helper Methods
+
+    private static async Task<AppUser> AddUser(DataContext context)
+    {
+        var user = new AppUserBuilder("testuser", "test@localhost").Build();
+        context.AppUser.Add(user);
+        await context.SaveChangesAsync();
+        return user;
+    }
+
+    private static ClientInfoData CreateKoboClientInfo()
+    {
+        var info = CreateClientInfo(ClientDeviceType.Kobo, ClientDevicePlatform.Linux, string.Empty, null, null);
+        info.UserAgent = "Mozilla/5.0 (Linux; U; Android 2.0; en-us;) AppleWebKit/538.1 (KHTML, like Gecko) Version/4.0 Mobile Safari/538.1 (Kobo Touch 0393/4.46.23852)";
+        info.AuthType = AuthenticationType.KoboDevice;
+        return info;
+    }
 
     private static ClientInfoData CreateClientInfo(
         ClientDeviceType clientType,

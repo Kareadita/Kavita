@@ -41,6 +41,7 @@ public class KoboController(
     IUnitOfWork unitOfWork,
     IKoboSyncService koboSyncService,
     IClientInfoAccessor clientInfoAccessor,
+    IClientDeviceService clientDeviceService,
     IKoboOptimizationService koboOptimizationService): BaseApiController
 {
 
@@ -112,6 +113,11 @@ public class KoboController(
         await unitOfWork.KoboSyncPointRepository.DeleteOthersForDeviceId(syncPoint.Id, deviceId, ct);
         syncPoint.KoboDeviceId = deviceId;
         syncPoint.ClientDeviceId = clientInfoAccessor.CurrentDeviceId;
+
+        if (syncPoint.ClientDeviceId is { } clientDeviceId)
+        {
+            await clientDeviceService.NameKoboAfterModelAsync(UserId, clientDeviceId, KoboRequest?.DeviceModel, ct);
+        }
 
         // Ensure a KoboDeviceProfile exists for this device and UserId
         if (!string.IsNullOrEmpty(deviceId))

@@ -534,7 +534,7 @@ public class KoboSyncService(
             .ToListAsync(cancellationToken);
 
         var deviceId = request.Headers[KoboHeaders.KoboDeviceId].FirstOrDefault();
-        var deviceQuery = string.IsNullOrEmpty(deviceId) ? string.Empty : $"&koboDeviceId={Uri.EscapeDataString(deviceId)}";
+        var deviceQuery = string.IsNullOrEmpty(deviceId) ? string.Empty : $"&{KoboHeaders.KoboDeviceIdQuery}={Uri.EscapeDataString(deviceId)}";
 
         return metadata.ToDictionary(m => m.Id, m =>
         {

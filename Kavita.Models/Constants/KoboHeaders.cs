@@ -14,5 +14,9 @@ public static class KoboHeaders
     public const string KoboDeviceOs = "x-kobo-deviceos";
     public const string KoboDeviceOsVersion = "x-kobo-deviceosversion";
     public const string KoboAffiliateName = "x-kobo-affiliatename";
+    /// <summary>
+    /// Query parameter Kavita adds to a book's download URL so the download knows which Kobo asked
+    /// </summary>
+    public const string KoboDeviceIdQuery = "koboDeviceId";
 
 }

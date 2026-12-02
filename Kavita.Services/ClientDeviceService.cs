@@ -46,13 +46,18 @@ public class ClientDeviceService(IDataContext context, IUnitOfWork unitOfWork ,I
 
         // STEP 2: Try fingerprint matching
         var fingerprint = GenerateDeviceFingerprint(clientInfo);
+        var isKobo = clientInfo.ClientType == ClientDeviceType.Kobo;
+
+        // Every Kobo hashes the same, so a Kobo with an id may only adopt a row no other Kobo has claimed
+        var onlyUnclaimedRows = isKobo && !string.IsNullOrEmpty(uiFingerprint);
 
         var deviceByFingerprint = await context.ClientDevice
             .Include(d => d.History.OrderByDescending(h => h.CapturedAtUtc).Take(1)) // Do I really need to include here?
             .FirstOrDefaultAsync(d =>
                 d.AppUserId == userId &&
                 d.DeviceFingerprint == fingerprint &&
-                d.IsActive, cancellationToken: cancellationToken);
+                d.IsActive &&
+                (!onlyUnclaimedRows || string.IsNullOrEmpty(d.UiFingerprint)), cancellationToken: cancellationToken);
 
         if (deviceByFingerprint != null)
         {
@@ -67,8 +72,8 @@ public class ClientDeviceService(IDataContext context, IUnitOfWork unitOfWork ,I
             return deviceByFingerprint;
         }
 
-        // STEP 3: Fuzzy matching (optional, for edge cases)
-        var fuzzyMatch = await TryFuzzyMatchAsync(userId, clientInfo, fingerprint);
+        // STEP 3: Fuzzy matching (optional, for edge cases). Any two Kobos score 100% here
+        var fuzzyMatch = isKobo ? null : await TryFuzzyMatchAsync(userId, clientInfo, fingerprint);
         if (fuzzyMatch != null)
         {
             logger.LogDebug("Fuzzy matched device {DeviceId} for user {UserId}", fuzzyMatch.Id, userId);
@@ -134,6 +139,33 @@ public class ClientDeviceService(IDataContext context, IUnitOfWork unitOfWork ,I
         }
     }
 
+
+    public async Task NameKoboAfterModelAsync(int userId, int deviceId, string? model, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(model)) return;
+
+        var device = await unitOfWork.ClientDeviceRepository.GetClientDeviceById(deviceId, userId, ct);
+        if (device == null || device.FriendlyName != GenerateFriendlyName(device.CurrentClientInfo)) return;
+
+        var takenNames = (await context.ClientDevice
+                .Where(d => d.AppUserId == userId && d.IsActive && d.Id != deviceId)
+                .Select(d => d.FriendlyName)
+                .ToListAsync(ct))
+            .Select(n => n.Trim())
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var baseName = model.Trim();
+        var name = baseName;
+        var copy = 1;
+        while (takenNames.Contains(name))
+        {
+            copy++;
+            name = $"{baseName} ({copy})";
+        }
+
+        device.FriendlyName = name;
+        await unitOfWork.CommitAsync(ct);
+    }
 
     /// <summary>
     /// Generates a stable fingerprint hash from key ClientInfo attributes.
