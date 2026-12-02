@@ -17,9 +17,10 @@ namespace Kavita.Services.Tests.Images;
 
 /// <summary>
 /// Manual check for the Kobo page encoding: JPEG quality, enlarging small pages or not, and passing pages through.
-/// Uses the first archive in Test Data/KoboOptimizationService. Uncomment the [Fact] on <see cref="GenerateGallery"/>,
-/// run it, then open the kobo-quality.html it prints. PSNR is measured against a lossless render at the same size,
-/// so it only scores the JPEG loss, not the resize
+/// <see cref="GenerateGallery"/> uses the first grayscale archive in Test Data/KoboOptimizationService and writes
+/// kobo-quality.html; <see cref="GenerateColorGallery"/> uses every archive named color-*.cbz there, skips the
+/// grayscale step, and writes kobo-quality-color.html. Uncomment the [Fact], run it, then open the page it prints.
+/// The error is measured against a lossless render at the same size, so it only scores the JPEG loss, not the resize
 /// </summary>
 public class KoboQualityComparison(ITestOutputHelper output) : AbstractImageTest
 {
@@ -27,6 +28,7 @@ public class KoboQualityComparison(ITestOutputHelper output) : AbstractImageTest
     private const int DeviceHeight = 1680;
     private const int FallbackQuality = 80;
     private const int DiffAmplification = 8;
+    private const string ColorPrefix = "color-";
     private static readonly int[] Qualities = [60, 70, 75, 80, 85, 90];
 
     private static readonly string ArchiveDirectory =
@@ -34,84 +36,125 @@ public class KoboQualityComparison(ITestOutputHelper output) : AbstractImageTest
 
     private readonly ImagePipeline _pipeline = new(Substitute.For<ILogger<ImagePipeline>>());
     private readonly DirectoryService _directoryService = new(Substitute.For<ILogger<DirectoryService>>(), new FileSystem());
+    private bool _color;
 
-    protected override string OutputDirectory { get; } = Path.Join(ImageServiceDirectory, "KoboQuality");
+    protected override string OutputDirectory =>
+        Path.Join(ImageServiceDirectory, _color ? "KoboQualityColor" : "KoboQuality");
 
     private string PagesDirectory => Path.Join(OutputDirectory, "pages_output");
 
     // [Fact]
     public void GenerateGallery()
     {
-        var archive = Directory.EnumerateFiles(ArchiveDirectory)
-            .Where(f => !Path.GetFileName(f).Contains("_output"))
-            .Where(Parser.IsArchive)
-            .Order()
-            .FirstOrDefault();
+        var archive = Archives().FirstOrDefault(a => !Path.GetFileName(a).StartsWith(ColorPrefix));
         Assert.NotNull(archive);
 
+        Generate([archive], "kobo-quality.html", "Kobo page quality");
+    }
+
+    // [Fact]
+    public void GenerateColorGallery()
+    {
+        var archives = Archives().Where(a => Path.GetFileName(a).StartsWith(ColorPrefix)).ToList();
+        Assert.NotEmpty(archives);
+
+        _color = true;
+        Generate(archives, "kobo-quality-color.html", "Kobo page quality, color");
+    }
+
+    private static IEnumerable<string> Archives()
+    {
+        return Directory.EnumerateFiles(ArchiveDirectory)
+            .Where(f => !Path.GetFileName(f).Contains("_output"))
+            .Where(Parser.IsArchive)
+            .Order();
+    }
+
+    private void Generate(List<string> archives, string htmlName, string title)
+    {
         ClearOutputs();
         _directoryService.ClearAndDeleteDirectory(PagesDirectory);
-        new ArchiveService(Substitute.For<ILogger<ArchiveService>>(), _directoryService, Substitute.For<IMediaErrorService>())
-            .ExtractArchive(archive, PagesDirectory);
 
         try
         {
-            var pages = _directoryService.GetFilesWithExtension(PagesDirectory, Parser.ImageFileExtensions)
-                .OrderByNatural(Path.GetFileNameWithoutExtension)
-                .ToList();
-            Assert.NotEmpty(pages);
-
-            var galleryPages = PickGalleryPages(pages);
+            var archiveService = new ArchiveService(Substitute.For<ILogger<ArchiveService>>(), _directoryService,
+                Substitute.For<IMediaErrorService>());
             var variants = BuildVariants();
             var totals = variants.ToDictionary(v => v.Key, _ => new VariantTotal());
             var rows = new List<GalleryRow>();
+            long sourceBytes = 0;
+            var pageCount = 0;
 
-            foreach (var page in pages)
+            foreach (var archive in archives)
             {
-                var inGallery = galleryPages.Contains(page);
-                var cells = new List<GalleryCell>();
-                if (inGallery)
-                {
-                    var sourceCopy = OutputPath(page, "source", Path.GetExtension(page));
-                    File.Copy(page, sourceCopy, overwrite: true);
-                    cells.Add(Cell("Source", sourceCopy, "as stored in the archive"));
-                }
+                var stem = Path.GetFileNameWithoutExtension(archive);
+                var archivePages = Path.Join(PagesDirectory, stem);
+                archiveService.ExtractArchive(archive, archivePages);
 
-                foreach (var variant in variants)
-                {
-                    var result = Encode(page, variant);
-                    totals[variant.Key].Add(result);
-                    if (!inGallery) continue;
+                var pages = _directoryService.GetFilesWithExtension(archivePages, Parser.ImageFileExtensions)
+                    .OrderByNatural(Path.GetFileNameWithoutExtension)
+                    .ToList();
+                Assert.NotEmpty(pages);
+                sourceBytes += pages.Sum(p => new FileInfo(p).Length);
+                pageCount += pages.Count;
 
-                    var file = OutputPath(page, variant.Key, ".jpg");
-                    File.WriteAllBytes(file, result.Data);
-                    File.WriteAllBytes(OutputPath(page, variant.Key + "-diff", ".png"), result.Diff);
-                    cells.Add(Cell(variant.Label, file, $"PSNR {FormatPsnr(result.Psnr)}{(result.PassedThrough ? ", passed through" : "")}"));
-                }
-
-                if (inGallery)
+                var galleryPages = PickGalleryPages(pages);
+                foreach (var page in pages)
                 {
-                    rows.Add(new GalleryRow(Path.GetFileName(page), cells));
+                    var inGallery = galleryPages.Contains(page);
+                    var named = Path.Join(archivePages, $"{stem}-{Path.GetFileName(page)}");
+                    var cells = new List<GalleryCell>();
+                    if (inGallery)
+                    {
+                        var sourceCopy = OutputPath(named, "source", Path.GetExtension(page));
+                        File.Copy(page, sourceCopy, overwrite: true);
+                        cells.Add(Cell("Source", sourceCopy, $"as stored in the archive, {DescribeSize(page)}"));
+                    }
+
+                    foreach (var variant in variants)
+                    {
+                        var result = Encode(page, variant);
+                        totals[variant.Key].Add(result);
+                        if (!inGallery) continue;
+
+                        var file = OutputPath(named, variant.Key, ".jpg");
+                        File.WriteAllBytes(file, result.Data);
+                        File.WriteAllBytes(OutputPath(named, variant.Key + "-diff", ".png"), result.Diff);
+                        cells.Add(Cell(variant.Label, file,
+                            $"off by {FormatError(result.Psnr)}, {result.Data.Length / 1024.0:0} KB{(result.PassedThrough ? ", passed through" : "")}"));
+                    }
+
+                    if (inGallery)
+                    {
+                        rows.Add(new GalleryRow($"{stem} / {Path.GetFileName(page)}", cells));
+                    }
                 }
             }
 
-            var sourceBytes = pages.Sum(p => new FileInfo(p).Length);
             var summary = variants.Select(v => totals[v.Key].ToSummary(v.Label, sourceBytes)).ToList();
             foreach (var line in summary)
             {
-                output.WriteLine($"{line.Label}: {line.TotalKb:0} KB ({line.VsSource:0.00}x source), mean PSNR {line.MeanPsnr}, worst {line.WorstPsnr}");
+                output.WriteLine($"{line.Label}: {line.TotalKb:0} KB ({line.VsSource:0.00}x source), typical page off by {line.TypicalError}, worst page off by {line.WorstError} (PSNR median {line.MedianPsnr}, worst {line.WorstPsnr})");
             }
 
+            var sources = string.Join(", ", archives.Select(Path.GetFileName));
             var script = ZoomerScript
                 .Replace("{{SUMMARY}}", JsonSerializer.Serialize(summary))
-                .Replace("{{SOURCE}}", JsonSerializer.Serialize($"{Path.GetFileName(archive)}: {pages.Count} pages, {sourceBytes / 1024.0:0} KB of images, cbz {new FileInfo(archive).Length / 1024.0:0} KB"))
+                .Replace("{{SOURCE}}", JsonSerializer.Serialize($"{sources}: {pageCount} pages, {sourceBytes / 1024.0:0} KB of images"))
                 .Replace("{{AMP}}", DiffAmplification.ToString());
-            output.WriteLine(WriteGallery("kobo-quality.html", "Kobo page quality", rows, script));
+            output.WriteLine(WriteGallery(htmlName, title, rows, script));
         }
         finally
         {
             _directoryService.ClearAndDeleteDirectory(PagesDirectory);
         }
+    }
+
+    private static string DescribeSize(string page)
+    {
+        var info = Measure(page);
+        var fits = info.Width <= DeviceWidth && info.Height <= DeviceHeight;
+        return $"{info.Width}x{info.Height}, {(fits ? "fits the screen, so shrink-only leaves it as is" : "larger than the screen, so both variants shrink it")}";
     }
 
     /// <summary>
@@ -143,7 +186,12 @@ public class KoboQualityComparison(ITestOutputHelper output) : AbstractImageTest
 
     private EncodeResult Encode(string page, Variant variant)
     {
-        var steps = new List<IImageStep> { variant.Resize, new GreyscaleStep() };
+        var steps = new List<IImageStep> { variant.Resize };
+        if (!_color)
+        {
+            steps.Add(new GreyscaleStep());
+        }
+
         var reference = _pipeline.Render(new ImageSource.FromFile(page), new ImageRender(EncodeFormat.PNG, steps)).Data;
 
         if (variant.PassThrough && CanPassThrough(page))
@@ -167,8 +215,8 @@ public class KoboQualityComparison(ITestOutputHelper output) : AbstractImageTest
 
     private static EncodeResult Compare(byte[] encoded, byte[] reference, bool passedThrough)
     {
-        using var a = Image.NewFromBuffer(encoded).ExtractBand(0).Cast(Enums.BandFormat.Float);
-        using var b = Image.NewFromBuffer(reference).ExtractBand(0).Cast(Enums.BandFormat.Float);
+        using var a = Image.NewFromBuffer(encoded).Cast(Enums.BandFormat.Float);
+        using var b = Image.NewFromBuffer(reference).Cast(Enums.BandFormat.Float);
         using var difference = a - b;
         using var squared = difference * difference;
         var mse = squared.Avg();
@@ -182,11 +230,16 @@ public class KoboQualityComparison(ITestOutputHelper output) : AbstractImageTest
 
     private static string FormatPsnr(double psnr) => double.IsPositiveInfinity(psnr) ? "lossless" : $"{psnr:0.0} dB";
 
+    // PSNR back to the root-mean-square error: how many shades (of 255) a pixel is off by, on average
+    private static string FormatError(double psnr) =>
+        double.IsPositiveInfinity(psnr) ? "0 shades" : $"{255 / Math.Pow(10, psnr / 20):0.0} shades";
+
     private sealed record Variant(string Key, string Label, IResizeStep Resize, int Quality, bool PassThrough);
 
     private sealed record EncodeResult(byte[] Data, byte[] Diff, double Psnr, bool PassedThrough);
 
-    private sealed record SummaryLine(string Label, double TotalKb, double VsSource, string MeanPsnr, string WorstPsnr, int PassedThrough);
+    private sealed record SummaryLine(string Label, double TotalKb, double VsSource, string TypicalError, string WorstError,
+        string MedianPsnr, string WorstPsnr, int PassedThrough);
 
     private sealed class VariantTotal
     {
@@ -203,10 +256,12 @@ public class KoboQualityComparison(ITestOutputHelper output) : AbstractImageTest
 
         public SummaryLine ToSummary(string label, long sourceBytes)
         {
-            var finite = _psnr.Where(double.IsFinite).ToList();
-            var mean = finite.Count == 0 ? double.PositiveInfinity : finite.Average();
-            var worst = finite.Count == 0 ? double.PositiveInfinity : finite.Min();
-            return new SummaryLine(label, _bytes / 1024.0, (double) _bytes / sourceBytes, FormatPsnr(mean), FormatPsnr(worst), _passedThrough);
+            // Median, not mean: a near-blank page scores a very high PSNR and drags a mean up
+            var sorted = _psnr.Order().ToList();
+            var median = sorted.Count == 0 ? double.PositiveInfinity : sorted[sorted.Count / 2];
+            var worst = sorted.Count == 0 ? double.PositiveInfinity : sorted[0];
+            return new SummaryLine(label, _bytes / 1024.0, (double) _bytes / sourceBytes, FormatError(median),
+                FormatError(worst), FormatPsnr(median), FormatPsnr(worst), _passedThrough);
         }
     }
 
@@ -233,9 +288,11 @@ public class KoboQualityComparison(ITestOutputHelper output) : AbstractImageTest
         source.textContent = {{SOURCE}};
         const table = document.createElement('table');
         table.className = 'summary';
-        table.innerHTML = '<tr><th>Variant</th><th>Total KB</th><th>vs source</th><th>Mean PSNR</th><th>Worst PSNR</th><th>Passed through</th></tr>' +
-          summary.map(s => `<tr><td>${s.Label}</td><td>${s.TotalKb.toFixed(0)}</td><td>${s.VsSource.toFixed(2)}x</td><td>${s.MeanPsnr}</td><td>${s.WorstPsnr}</td><td>${s.PassedThrough}</td></tr>`).join('');
-        rowsEl.before(source, table);
+        table.innerHTML = '<tr><th>Variant</th><th>Total KB</th><th>vs source</th><th>Typical page off by</th><th>Worst page off by</th><th>Median PSNR</th><th>Worst PSNR</th><th>Passed through</th></tr>' +
+          summary.map(s => `<tr><td>${s.Label}</td><td>${s.TotalKb.toFixed(0)}</td><td>${s.VsSource.toFixed(2)}x</td><td>${s.TypicalError}</td><td>${s.WorstError}</td><td>${s.MedianPsnr}</td><td>${s.WorstPsnr}</td><td>${s.PassedThrough}</td></tr>`).join('');
+        const help = document.createElement('p');
+        help.textContent = '"Off by" is the average difference per pixel from a lossless render of the same page, in shades out of 255 (root-mean-square): 3 shades means a pixel of 200 comes back as about 197 or 203. Lower is better. PSNR is the same number on a log scale: every +6 dB halves it.';
+        rowsEl.before(source, help, table);
 
         const controls = document.querySelector('.controls');
         controls.insertAdjacentHTML('beforeend', `

@@ -12,6 +12,7 @@ using Kavita.API.Services;
 using Kavita.API.Services.Kobo;
 using Kavita.API.Services.Reading;
 using Kavita.Common;
+using Kavita.Common.Extensions;
 using Kavita.Models.DTOs;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Kobo;
@@ -118,6 +119,16 @@ public class KoboOptimizationService(ILocalizationService localizationService,
                 ? new FitToStep(profile.Width, profile.Height)
                 : new FitWithinStep(profile.Width, profile.Height)
         ];
+        if (profile.ImageSteps.Gamma is { } gamma && gamma.IsNot(1f))
+        {
+            steps.Add(new GammaStep(gamma));
+        }
+
+        if (profile.ImageSteps.AutoContrast)
+        {
+            steps.Add(new AutoContrastStep(profile.ImageSteps.BlackLevel));
+        }
+
         if (profile.IsGreyscale)
         {
             steps.Add(new GreyscaleStep());
