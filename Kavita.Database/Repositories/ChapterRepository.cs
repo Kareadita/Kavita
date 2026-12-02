@@ -471,6 +471,14 @@ public class ChapterRepository(DataContext context, IMapper mapper) : IChapterRe
         };
     }
 
+    public Task<List<KoboReviewDto>> GetKoboExternalReviewsAsync(int chapterId, CancellationToken ct = default)
+    {
+        return context.ExternalReview
+            .Where(r => r.ChapterId == chapterId)
+            .ProjectTo<KoboReviewDto>(mapper.ConfigurationProvider)
+            .ToListAsync(ct);
+    }
+
     public async Task<IList<Chapter>> GetChaptersByExternalIdsAsync(IList<int> kavitaIds, IList<string> comicVineIds,
         IList<long> metronIds, IList<int> libraryIds, CancellationToken ct = default)
     {

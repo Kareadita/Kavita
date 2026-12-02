@@ -16,6 +16,7 @@ public sealed record KoboReviewsResponseDto
 
 public sealed record KoboReviewDto
 {
+    public string Id { get; set; }
     public string AuthorDisplayName { get; set; }
     public string Body { get; set; }
     public DateTime CreationDate { get; set; }

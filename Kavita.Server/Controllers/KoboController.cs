@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Kavita.API.Database;
 using Kavita.API.Repositories;
 using Kavita.API.Services;
+using Kavita.API.Services.Plus;
 using Kavita.Common.Extensions;
 using Kavita.Models.Builders;
 using Kavita.Models.Constants;
@@ -39,7 +40,7 @@ public class KoboController(
     ILogger<KoboController> logger,
     IUnitOfWork unitOfWork,
     IKoboSyncService koboSyncService,
-    IDirectoryService directoryService,
+    ILicenseService licenseService,
     IDownloadService downloadService,
     IClientInfoAccessor clientInfoAccessor): BaseApiController
 {
@@ -429,18 +430,33 @@ public class KoboController(
     [ChapterAccess(failOnMissing: false, chapterIdKey: "bookId")]
     public async Task<ActionResult> GetReviews(string bookId)
     {
-        if (!int.TryParse(bookId, out _))
+        var ct = HttpContext.RequestAborted;
+
+        if (!int.TryParse(bookId, out var kavitaId))
         {
             return await koboSyncService.ProxyRequestIfEnabled();
         }
 
+        var reviews = await unitOfWork.UserRepository.GetKoboReviewsForChapterAsync(UserId, [kavitaId], false, ct);
+        if (await licenseService.HasActiveLicense(ct: ct))
+        {
+            reviews.AddRange(await unitOfWork.ChapterRepository.GetKoboExternalReviewsAsync(kavitaId, ct));
+        }
+
         return Ok(new KoboReviewsResponseDto
         {
-            CurrentPageIndex = 0,
-            Items = [],
-            TotalPageCount = 0,
+            CurrentPageIndex = 1,
             Cursor = string.Empty,
-            ReviewSummary = []
+            Items = reviews,
+            ReviewSummary = reviews.GroupBy(r => r.CrossRevisionId).ToDictionary(g => g.Key,
+                g => new KoboReviewSummaryDto
+                {
+                    AvgRating = g.Average(r => r.Rating),
+                    NumberOfReviews = g.Count(),
+                    OpinionCount = 0,
+                    RatingHistogram = []
+                }),
+            TotalPageCount = 1
         });
     }
 
@@ -646,7 +662,7 @@ public class KoboController(
             return NotFound();
         }
 
-        var reviews = await unitOfWork.UserRepository.GetKoboReviewsForChapterAsync(UserId, kavitaIds, ct);
+        var reviews = await unitOfWork.UserRepository.GetKoboReviewsForChapterAsync(UserId, kavitaIds, true, ct);
 
         return Ok(new KoboReviewsResponseDto
         {

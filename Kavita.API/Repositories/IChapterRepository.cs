@@ -74,6 +74,7 @@ public interface IChapterRepository
     /// <param name="ct"></param>
     /// <returns></returns>
     Task<KoboRecommendationResponseDto> GetKoboRecommendationAsync(int userId, int chapterId, CancellationToken ct = default);
+    Task<List<KoboReviewDto>> GetKoboExternalReviewsAsync(int chapterId, CancellationToken ct = default);
 
     /// <summary>
     /// Fetches chapters matching by ComicVineId or MetronId, with Volume and Series included.

@@ -1,8 +1,10 @@
+using System;
 using System.Linq;
 using AutoMapper;
 using Kavita.Models.DTOs.Kobo;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
+using Kavita.Models.Entities.Metadata;
 using Kavita.Models.Entities.Person;
 using Kavita.Models.Entities.User;
 using Kavita.Models.Extensions;
@@ -108,6 +110,7 @@ public class AutoMapperKoboProfile: Profile
             ;
 
         CreateMap<AppUserChapterRating, KoboReviewDto>()
+            .ForMemberSimple(d => d.Id, r => r.Id.ToString())
             .ForMemberSimple(d => d.AuthorDisplayName, r => r.AppUser.UserName)
             .ForMemberSimple(d => d.Body, r => r.Review)
             .ForMemberSimple(d => d.CreationDate, r => r.Created)
@@ -118,6 +121,19 @@ public class AutoMapperKoboProfile: Profile
             .ForMember(d => d.Rating, opt => opt.MapFrom(c => (int) c.Rating))
             .ForMemberSimple(d => d.RevisionId, r => r.ChapterId.ToString())
             .ForMemberSimple(d => d.Title, r => r.AppUser.UserName + "'s review")
+            ;
+        CreateMap<ExternalReview, KoboReviewDto>()
+            .ForMemberSimple(d => d.Id, r => r.Id.ToString())
+            .ForMemberSimple(d => d.AuthorDisplayName, r => r.Username)
+            .ForMemberSimple(d => d.Body, r => r.BodyJustText)
+            .ForMemberSimple(d => d.CreationDate, r => DateTime.UtcNow)
+            .ForMemberSimple(d => d.CrossRevisionId, r => r.ChapterId.ToString())
+            .ForMemberSimple(d => d.KoboId, r => r.Id.ToString())
+            .ForMemberSimple(d => d.ProductId, r => r.ChapterId.ToString())
+            .ForMemberSimple(d => d.PublicationId, r => r.ChapterId.ToString())
+            .ForMember(d => d.Rating, opt => opt.MapFrom(c => (int) c.Rating))
+            .ForMemberSimple(d => d.RevisionId, r => r.ChapterId.ToString())
+            .ForMemberSimple(d => d.Title, r => r.Username + "'s review")
             ;
     }
 
