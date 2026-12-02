@@ -143,7 +143,7 @@ export class EditChapterModalComponent implements OnInit {
   libraryId = input.required<number>();
   seriesId = input.required<number>();
 
-  protected readonly activeId = signal(Tabs.General);
+  protected activeId = signal(Tabs.General);
   private selectedCover = '';
   private coverImageReset = false;
   private coverImageDirty = false;

@@ -56,7 +56,7 @@ export class EditPersonModalComponent implements OnInit {
 
   person = model.required<Person>();
 
-  protected readonly activeId = signal(Tabs.General);
+  protected activeId = signal(Tabs.General);
   private selectedCover = '';
   private coverImageReset = false;
   private coverImageDirty = false;

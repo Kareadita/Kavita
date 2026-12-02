@@ -838,16 +838,10 @@ namespace Kavita.Database.Migrations
                             b1.Property<int>("CropMargins")
                                 .HasColumnType("INTEGER");
 
-                            b1.Property<bool>("EraseRainbow")
-                                .HasColumnType("INTEGER");
-
                             b1.Property<float?>("Gamma")
                                 .HasColumnType("REAL");
 
                             b1.Property<int>("Quality")
-                                .HasColumnType("INTEGER");
-
-                            b1.Property<bool>("Quantize")
                                 .HasColumnType("INTEGER");
 
                             b1.Property<int>("Spreads")

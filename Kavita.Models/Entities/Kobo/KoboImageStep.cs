@@ -25,6 +25,4 @@ public class KoboImageStep
     public float? Gamma { get; set; }
     public KoboCropMode CropMargins { get; set; } = KoboCropMode.Off;
     public KoboSpreadMode Spreads { get; set; } = KoboSpreadMode.Leave;
-    public bool EraseRainbow { get; set; }
-    public bool Quantize { get; set; }
 }
