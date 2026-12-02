@@ -440,7 +440,19 @@ public class KoboController(
         var reviews = await unitOfWork.UserRepository.GetKoboReviewsForChapterAsync(UserId, [kavitaId], false, ct);
         if (await licenseService.HasActiveLicense(ct: ct))
         {
-            reviews.AddRange(await unitOfWork.ChapterRepository.GetKoboExternalReviewsAsync(kavitaId, ct));
+            var metadataProvider = await unitOfWork.ChapterRepository.GetEffectiveMetadataProviderAsync(kavitaId, ct);
+            if (metadataProvider is Models.Entities.Enums.MetadataProvider.Mangabaka) // Does not have chapter reviews
+            {
+                var ids = await unitOfWork.ChapterRepository.GetParentIdsForChapter(kavitaId, ct);
+                if (ids.HasValue)
+                {
+                    reviews.AddRange(await unitOfWork.SeriesRepository.GetKoboExternalReviewsAsync(ids.Value.SeriesId, ct));
+                }
+            }
+            else
+            {
+                reviews.AddRange(await unitOfWork.ChapterRepository.GetKoboExternalReviewsAsync(kavitaId, ct));
+            }
         }
 
         return Ok(new KoboReviewsResponseDto

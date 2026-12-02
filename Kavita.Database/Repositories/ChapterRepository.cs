@@ -418,6 +418,15 @@ public class ChapterRepository(DataContext context, IMapper mapper) : IChapterRe
             .ToListAsync(ct);
     }
 
+    public Task<MetadataProvider?> GetEffectiveMetadataProviderAsync(int chapterId, CancellationToken ct = default)
+    {
+        return context.Chapter
+            .Where(c => c.Id == chapterId)
+            .Select(c => c.Volume.Series)
+            .Select(s => (MetadataProvider?)(s.MetadataProviderOverride ?? s.Library.MetadataProvider))
+            .FirstOrDefaultAsync(ct);
+    }
+
     public async Task<KoboRecommendationResponseDto> GetKoboRecommendationAsync(int userId, int chapterId, CancellationToken ct = default)
     {
         const int maxRecommendationCount = 25;

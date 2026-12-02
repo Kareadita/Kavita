@@ -11,6 +11,7 @@ using Kavita.Models.DTOs.Filtering.v2.Requests;
 using Kavita.Models.DTOs.KavitaPlus.ExternalMetadata;
 using Kavita.Models.DTOs.KavitaPlus.Metadata;
 using Kavita.Models.DTOs.KavitaPlus.Scrobble;
+using Kavita.Models.DTOs.Kobo;
 using Kavita.Models.DTOs.Scrobbling;
 using Kavita.Models.DTOs.Search;
 using Kavita.Models.DTOs.SeriesDetail;
@@ -149,4 +150,5 @@ public interface ISeriesRepository
     Task<int?> GetChapterCountIfAllSpecials(int seriesId, CancellationToken ct = default);
     Task<int> GetNonSpecialChapterCountAsync(int seriesId, CancellationToken ct = default);
     Task<ColorScapeDto?> GetColorScapeAsync(int seriesId, CancellationToken ct = default);
+    Task<List<KoboReviewDto>> GetKoboExternalReviewsAsync(int seriesId, CancellationToken ct = default);
 }
