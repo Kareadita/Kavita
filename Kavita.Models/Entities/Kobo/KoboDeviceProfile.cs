@@ -32,6 +32,12 @@ public class KoboDeviceProfile
     public int AppUserId { get; set; }
     public AppUser AppUser { get; set; }
 
+    public static KoboDeviceProfile Default()
+    {
+        // TODO: Set the defaults here, update the DataContext to point to this
+        return new KoboDeviceProfile();
+    }
+
     public static KoboDeviceProfile Create(KoboRequestHeaders headers, int userId)
     {
         var preset = KoboPresets.FromModel(headers.DeviceModel);

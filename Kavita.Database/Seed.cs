@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using Kavita.API.Database;
 using Kavita.API.Repositories;
 using Kavita.API.Services;
+using Kavita.API.Services.Kobo;
 using Kavita.Common;
 using Kavita.Common.EnvironmentInfo;
 using Kavita.Models;
@@ -18,6 +19,7 @@ using Kavita.Models.DTOs.KavitaPlus.Scrobble;
 using Kavita.Models.DTOs.Settings;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
+using Kavita.Models.Entities.Kobo;
 using Kavita.Models.Entities.MetadataMatching;
 using Kavita.Models.Entities.User;
 using Microsoft.AspNetCore.Identity;
@@ -215,6 +217,7 @@ public static class Seed
                 new() {Key = ServerSettingKey.StatsApiHits, Value = "0"},
                 new() {Key = ServerSettingKey.EnableKobo, Value = "true"},
                 new() {Key = ServerSettingKey.EnableKepubify, Value = "true"},
+                //new() {Key = ServerSettingKey.DefaultKoboOptimizations, Value = KoboDeviceProfile.Default},
             }.ToArray()
         ];
         Defaults.DefaultSettings = defaultSettings;

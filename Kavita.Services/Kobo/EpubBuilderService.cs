@@ -83,7 +83,7 @@ public class EpubBuilderService(IUnitOfWork unitOfWork, IDirectoryService direct
 
         var saveOptions = new EpubSaveOptions
         {
-            CompressEntries = false, // JPEGs barely deflate, and it cost 5.2 secs on my 213-page volume
+            CompressEntries = false, // JPEGs barely deflate
             MaxOutputBytes = limit,
             MaxExpandedBytes = limit,
         };
