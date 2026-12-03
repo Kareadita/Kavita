@@ -71,7 +71,7 @@ public class KoboBuildService(IServiceScopeFactory scopeFactory, IHostApplicatio
         // Built under a temp name and moved, so a failed build never leaves a half-written file that the Exists check would serve
         var buildPath = $"{request.BasePath}.{Guid.NewGuid():N}.tmp.epub";
         var options = new BuildEpubOptions(request.Title, cacheService.GetCachedPages(chapter.Id).ToList(), request.Render,
-            request.ReadingDirection, chapter, buildPath);
+            request.ReadingDirection, chapter, buildPath, request.Spreads);
 
         try
         {

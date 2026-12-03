@@ -43,8 +43,10 @@ public sealed record KoboImageStepDto
     [EnumDataType(typeof(KoboCropMode))]
     public KoboCropMode CropMargins { get; set; }
     /// <summary>
-    /// How two-page spreads are handled. Not applied yet, ignored on update
+    /// What happens to a page whose shape is the opposite of the screen's: cut into halves, turned a quarter turn, or both.
+    /// Halves follow the reading direction
     /// </summary>
+    [Required]
     [EnumDataType(typeof(KoboSpreadMode))]
     public KoboSpreadMode Spreads { get; set; }
 }

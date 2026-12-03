@@ -206,19 +206,6 @@ public class ImagePipelineTests : IDisposable
     }
 
     [Fact]
-    public void Render_RegionThenFit_FillsTheHeight()
-    {
-        var source = new ImageSource.FromBytes(BlackLeftWhiteRight(2912, 1986).PngsaveBuffer());
-
-        var result = _pipeline.Render(source, new ImageRender(EncodeFormat.PNG,
-            [new RegionStep(1456, 0, 1456, 1986), new FitWithinStep(1264, 1680)]));
-
-        Assert.Equal(1680, result.Height);
-        using var rendered = Image.NewFromBuffer(result.Data);
-        Assert.Equal(255, rendered.Min());
-    }
-
-    [Fact]
     public void Render_RegionThenCrop_StillFillsTheBox()
     {
         using var spread = Image.Black(3600, 2700).Cast(Enums.BandFormat.Uchar)

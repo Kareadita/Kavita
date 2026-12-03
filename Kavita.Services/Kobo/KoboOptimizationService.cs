@@ -92,13 +92,14 @@ public class KoboOptimizationService(ILocalizationService localizationService,
 
 
         var renderSettings = GetRenderer(profile);
-        var cacheKey = BuildCacheKey(chapter, title, readingDirection, namingCtx, renderSettings);
+        var spreads = new KoboSpreadSettings(profile.ImageSteps.Spreads, profile.Width, profile.Height);
+        var cacheKey = BuildCacheKey(chapter, title, readingDirection, namingCtx, renderSettings, spreads);
         var basePath = Path.Join(directoryService.TempDirectory, $"kavita_kobo_u{userId}_c{chapter.Id}_{cacheKey}");
         var kepubPath = $"{basePath}.kepub.epub";
 
         if (fileSystem.File.Exists(kepubPath)) return kepubPath;
 
-        var request = new KoboBuildRequest(kepubPath, basePath, title, renderSettings, readingDirection, chapter);
+        var request = new KoboBuildRequest(kepubPath, basePath, title, renderSettings, readingDirection, chapter, spreads);
         await koboBuildService.BuildAsync(request, userId, namingCtx, ct);
 
         return kepubPath;
@@ -148,7 +149,7 @@ public class KoboOptimizationService(ILocalizationService localizationService,
     /// Builds a cache key based on everything that may change the underlying compiled file.
     /// </summary>
     private string BuildCacheKey(ChapterDto chapter, string title, ReadingDirection readingDirection,
-        LocalizedNamingContext naming, ImageRender render)
+        LocalizedNamingContext naming, ImageRender render, KoboSpreadSettings spreads)
     {
         IEnumerable<string> parts =
         [
@@ -162,6 +163,7 @@ public class KoboOptimizationService(ILocalizationService localizationService,
             naming.BookLabel,
             render.Format.ToString(),
             render.Quality?.ToString() ?? "default",
+            spreads.Mode.ToString(),
             ..render.Steps.Select(s => s.ToString() ?? string.Empty)
         ];
         var key = string.Join('|', parts);

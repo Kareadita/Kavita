@@ -41,17 +41,19 @@ public abstract class AbstractImageTest
     }
 
     /// <summary>
-    /// The first, fourth, middle and third-from-last page of every .cbz in <see cref="ArchiveDirectory"/>, extracted
-    /// into <see cref="OutputDirectory"/> as _output files
+    /// The first, fourth, middle and third-from-last page of every .cbz in <see cref="ArchiveDirectory"/>, or every page
+    /// <paramref name="include"/> accepts, extracted into <see cref="OutputDirectory"/> as _output files
     /// </summary>
-    protected List<string> ExtractSamplePages()
+    protected List<string> ExtractSamplePages(Func<ZipArchiveEntry, bool>? include = null)
     {
         var pages = new List<string>();
         foreach (var archivePath in Directory.EnumerateFiles(ArchiveDirectory, "*.cbz").Where(f => !f.Contains(OutputSuffix)).Order())
         {
             using var archive = ZipFile.OpenRead(archivePath);
             var entries = archive.Entries.Where(e => Parser.IsImage(e.FullName)).OrderBy(e => e.FullName).ToList();
-            int[] picks = [0, 3, entries.Count / 2, entries.Count - 3];
+            var picks = include == null
+                ? [0, 3, entries.Count / 2, entries.Count - 3]
+                : Enumerable.Range(0, entries.Count).Where(i => include(entries[i]));
 
             foreach (var index in picks.Where(i => i >= 0 && i < entries.Count).Distinct())
             {

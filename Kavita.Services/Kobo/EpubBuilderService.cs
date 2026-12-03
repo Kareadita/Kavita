@@ -64,11 +64,16 @@ public class EpubBuilderService(IUnitOfWork unitOfWork, IDirectoryService direct
         // Pre-render images in parallel to validate the time savings
         var sw = Stopwatch.StartNew();
         var rendered = RenderPages(options, ct);
-        logger.LogDebug("Took {Time}ms to render {Count} pages", sw.ElapsedMilliseconds, rendered.Length);
+        logger.LogDebug("Took {Time}ms to render {Count} pages", sw.ElapsedMilliseconds, options.Pages.Count);
 
-        for (var i = 0; i < rendered.Length; i++)
+        foreach (var part in rendered)
         {
-            pageList.Add(AddPage(rendered[i], i + 1, extension, imageMediaType, language, publication));
+            var entry = AddPage(part, extension, imageMediaType, language, publication);
+            if (part.IsFirstPart)
+            {
+                pageList.Add(entry);
+            }
+
             ct.ThrowIfCancellationRequested();
         }
         logger.LogDebug("Took {Time}ms to add pages", sw.ElapsedMilliseconds);
@@ -78,7 +83,7 @@ public class EpubBuilderService(IUnitOfWork unitOfWork, IDirectoryService direct
 
         sw.Restart();
 
-        var contentBytes = rendered.Sum(r => (long) r.Data.Length);
+        var contentBytes = rendered.Sum(r => (long) r.Image.Data.Length);
         var limit = contentBytes * 2 + 10 * 1024 * 1024;   // xhtml, nav, cover and zip overhead are small next to the images
 
         var saveOptions = new EpubSaveOptions
@@ -116,21 +121,54 @@ public class EpubBuilderService(IUnitOfWork unitOfWork, IDirectoryService direct
         return entries;
     }
 
-    private ImageRenderResult[] RenderPages(BuildEpubOptions options, CancellationToken ct)
+    /// <summary>
+    /// Every epub page in reading order. A spread that was split or rotated gives more than one part for its page
+    /// </summary>
+    private List<RenderedPart> RenderPages(BuildEpubOptions options, CancellationToken ct)
     {
-        var rendered = new ImageRenderResult[options.Pages.Count];
+        var perPage = new RenderedPart[options.Pages.Count][];
         var parallelOptions = new ParallelOptions
         {
             MaxDegreeOfParallelism = Math.Min(Environment.ProcessorCount, MaxParallelRenders),
             CancellationToken = ct,
         };
 
-        Parallel.For(0, options.Pages.Count, parallelOptions, i =>
+        Parallel.For(0, options.Pages.Count, parallelOptions, page =>
         {
-            rendered[i] = imagePipeline.Render(new ImageSource.FromFile(options.Pages[i]), options.Render);
+            perPage[page] = RenderPage(options, page);
         });
 
-        return rendered;
+        return perPage.SelectMany(parts => parts).ToList();
+    }
+
+    private RenderedPart[] RenderPage(BuildEpubOptions options, int page)
+    {
+        var source = new ImageSource.FromFile(options.Pages[page]);
+        var leadingSteps = PlanParts(options, source);
+
+        // One epub page per planned step: null renders the page as is, a half or a rotation runs before the profile's steps
+        var parts = new RenderedPart[leadingSteps.Count];
+        for (var i = 0; i < leadingSteps.Count; i++)
+        {
+            var render = leadingSteps[i] is { } step
+                ? options.Render with { Steps = [step, ..options.Render.Steps] }
+                : options.Render;
+
+            parts[i] = new RenderedPart(page, i + 1, imagePipeline.Render(source, render));
+        }
+
+        return parts;
+    }
+
+    private IReadOnlyList<IImageStep?> PlanParts(BuildEpubOptions options, ImageSource source)
+    {
+        if (options.Spreads is not { Mode: not KoboSpreadMode.Leave } spreads) return [null];
+
+        var header = imagePipeline.Inspect(source);
+        if (header == null) return [null];
+
+        return KoboSpreadPlanner.Plan(header.Width, header.Height, spreads.ScreenWidth, spreads.ScreenHeight,
+            spreads.Mode, options.ReadingDirection);
     }
 
 
@@ -167,13 +205,16 @@ public class EpubBuilderService(IUnitOfWork unitOfWork, IDirectoryService direct
     /// <remarks>
     /// Pages are written as whole XHTML and added as plain resources
     /// </remarks>
-    private static EpubNavigationEntry AddPage(ImageRenderResult image, int index, string extension,
-        string imageMediaType, string language, EpubPublication publication)
+    private static EpubNavigationEntry AddPage(RenderedPart part, string extension, string imageMediaType, string language,
+        EpubPublication publication)
     {
-        var pageId = $"page_{index:D4}";
-        var imageId = $"image-{index:D4}";
+        var image = part.Image;
+        var index = part.Page + 1;
+        var suffix = part.IsFirstPart ? string.Empty : $"-{part.Part}";
+        var pageId = $"page_{index:D4}{suffix}";
+        var imageId = $"image-{index:D4}{suffix}";
         var imageFile = $"{imageId}{extension}";
-        var sectionPath = KoboEpubHelper.GetPath(index - 1);
+        var sectionPath = KoboEpubHelper.GetPath(part.Page, part.Part);
         var title = $"Page {index}";
 
         // We can't use SetFixedLayoutMode due to OfficeIMO validating whole package every page, taking minutes (https://github.com/EvotecIT/OfficeIMO/issues/3711)
@@ -286,5 +327,12 @@ public class EpubBuilderService(IUnitOfWork unitOfWork, IDirectoryService direct
 
             index++;
         }
+    }
+
+    /// <param name="Page">0-based Kavita page</param>
+    /// <param name="Part">1 for the page itself or a spread's first part, 2 and up for the rest of the spread</param>
+    private readonly record struct RenderedPart(int Page, int Part, ImageRenderResult Image)
+    {
+        public bool IsFirstPart => Part == 1;
     }
 }

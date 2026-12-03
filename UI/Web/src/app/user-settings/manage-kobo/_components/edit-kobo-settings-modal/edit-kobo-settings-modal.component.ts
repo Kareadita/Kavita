@@ -15,6 +15,7 @@ import {BannerComponent} from '../../../../shared/_components/banner/banner.comp
 import {ReadingDirection} from '../../../../_models/preferences/reading-direction';
 import {allKoboDevicePresets, KoboDevicePreset} from '../../../../_models/kobo/kobo-device-preset';
 import {allKoboCropModes, KoboCropMode} from '../../../../_models/kobo/kobo-crop-mode';
+import {allKoboSpreadModes, KoboSpreadMode} from '../../../../_models/kobo/kobo-spread-mode';
 import {KoboDeviceProfile} from '../../../../_models/kobo/kobo-device-profile';
 import {KoboMaxGamma, KoboMaxQuality, KoboMinGamma, KoboMinQuality} from '../../../../_models/kobo/kobo-image-steps';
 import {ClientDevice} from '../../../../_models/client-device';
@@ -24,6 +25,7 @@ import {DeviceService} from '../../../../_services/device.service';
 import {AccountService} from '../../../../_services/account.service';
 import {KoboDevicePresetPipe} from '../../../../_pipes/kobo-device-preset.pipe';
 import {KoboCropModePipe} from '../../../../_pipes/kobo-crop-mode.pipe';
+import {KoboSpreadModePipe} from '../../../../_pipes/kobo-spread-mode.pipe';
 import {ReadingDirectionOverridePipe} from '../../../../_pipes/reading-direction-override.pipe';
 import {BiTruncatePipe} from '../../../../_pipes/bi-truncate.pipe';
 
@@ -36,6 +38,7 @@ interface FormModel {
   readingDirectionOverride: ReadingDirection | null;
   quality: number;
   cropMargins: KoboCropMode;
+  spreads: KoboSpreadMode;
   allowUpscale: boolean;
   autoContrast: boolean;
   blackLevel: boolean;
@@ -60,6 +63,7 @@ export interface EditKoboSettingsResult {
     BannerComponent,
     KoboDevicePresetPipe,
     KoboCropModePipe,
+    KoboSpreadModePipe,
     ReadingDirectionOverridePipe,
     BiTruncatePipe
   ],
@@ -97,6 +101,7 @@ export class EditKoboSettingsModalComponent {
       readingDirectionOverride: profile.readingDirectionOverride,
       quality: steps.quality,
       cropMargins: steps.cropMargins,
+      spreads: steps.spreads,
       allowUpscale: steps.allowUpscale,
       autoContrast: steps.autoContrast,
       blackLevel: steps.blackLevel,
@@ -133,6 +138,7 @@ export class EditKoboSettingsModalComponent {
 
   protected readonly allKoboDevicePresets = allKoboDevicePresets;
   protected readonly allKoboCropModes = allKoboCropModes;
+  protected readonly allKoboSpreadModes = allKoboSpreadModes;
   protected readonly readingDirections = [ReadingDirection.LeftToRight, ReadingDirection.RightToLeft];
 
   close() {
@@ -159,6 +165,7 @@ export class EditKoboSettingsModalComponent {
           ...current.imageSteps,
           quality: model.quality,
           cropMargins: model.cropMargins,
+          spreads: model.spreads,
           allowUpscale: model.allowUpscale,
           autoContrast: model.autoContrast,
           blackLevel: model.autoContrast && model.blackLevel,

@@ -2510,6 +2510,13 @@
         "margins-and-page-numbers": "Margins and Page Numbers"
     },
 
+    "kobo-spread-mode-pipe": {
+        "leave": "Leave as Is",
+        "split": "Split",
+        "rotate": "Rotate",
+        "split-and-rotate": "Split and Rotate"
+    },
+
     "reading-direction-override-pipe": {
         "use-reading-profile": "Use Reading Profile",
         "left-to-right": "{{preferences.left-to-right}}",
@@ -3077,6 +3084,8 @@
         "quality-tooltip": "JPEG quality of each page. Higher looks better but makes larger files.",
         "crop-margins-label": "Crop Margins",
         "crop-margins-tooltip": "Trims the empty border around each page so the art fills more of the screen, never more than 10% from a side.",
+        "spreads-label": "Two-Page Spreads",
+        "spreads-tooltip": "Split cuts a spread into two pages in reading order. Rotate turns it sideways to fill the screen. Very wide pages are rotated instead of split.",
         "allow-upscale-label": "Enlarge Small Pages",
         "allow-upscale-tooltip": "Enlarge pages smaller than the screen. When off, they keep their own size and the Kobo scales them.",
         "auto-contrast-label": "Auto Contrast",

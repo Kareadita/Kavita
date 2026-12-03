@@ -319,6 +319,7 @@ public class UsersController(
         profile.ImageSteps.BlackLevel = steps.AutoContrast && steps.BlackLevel;
         profile.ImageSteps.Gamma = steps.Gamma;
         profile.ImageSteps.CropMargins = steps.CropMargins;
+        profile.ImageSteps.Spreads = steps.Spreads;
 
         await unitOfWork.CommitAsync(ct);
 

@@ -133,6 +133,20 @@
     </div>
 
     <div class="row g-0 mb-3">
+      <app-setting-item [title]="t('spreads-label')" [subtitle]="t('spreads-tooltip')" [canEdit]="true"
+                        [isEditMode]="true" [showEdit]="false" [toggleOnViewClick]="false"
+                        [control]="formGroup.spreads" labelId="kobo-spreads">
+        <ng-template #edit>
+          <app-setting-select inputId="kobo-spreads" [formField]="formGroup.spreads" [options]="allKoboSpreadModes">
+            <ng-template #template let-mode>
+              {{ mode | koboSpreadMode }}
+            </ng-template>
+          </app-setting-select>
+        </ng-template>
+      </app-setting-item>
+    </div>
+
+    <div class="row g-0 mb-3">
       <app-setting-switch [title]="t('allow-upscale-label')" [subtitle]="t('allow-upscale-tooltip')" [control]="formGroup.allowUpscale">
         <ng-template>
           <div class="form-check form-switch float-end">
