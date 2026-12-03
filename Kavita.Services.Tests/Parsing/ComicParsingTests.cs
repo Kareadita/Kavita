@@ -185,6 +185,7 @@ public class ComicParsingTests
     // A bare year before an explicit Chapter marker should not stop the actual chapter number from being parsed
     [InlineData("Blade Runner 2019 - Ch. 1.pdf", "1")]
     [InlineData("Blade Runner 2019 - Chapter 1.pdf", "1")]
+    [InlineData("The Incredible Hulk #-1 (1997)", "-1")]
     public void ParseComicChapterTest(string filename, string expected)
     {
         Assert.Equal(expected, Parser.ParseChapter(filename, LibraryType.Comic));
