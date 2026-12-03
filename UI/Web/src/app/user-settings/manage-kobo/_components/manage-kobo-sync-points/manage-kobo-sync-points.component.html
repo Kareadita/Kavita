@@ -27,16 +27,23 @@
           [footerHeight]="50"
           [limit]="15"
         >
-          <ngx-datatable-column prop="deviceId" [sortable]="true" [draggable]="false" [resizeable]="false"
+          <ngx-datatable-column prop="clientDevice.friendlyName" [sortable]="true" [draggable]="false" [resizeable]="false"
                                 [flexGrow]="3">
             <ng-template let-column="column" ngx-datatable-header-template>
-              {{t('device-id-label')}}
+              {{t('device-label')}}
             </ng-template>
             <ng-template let-item="row" ngx-datatable-cell-template>
-              <span class="text-break">{{item.deviceId | biTruncate:4}}</span>
-              <button class="btn btn-sm" (click)="copyDeviceId(item)">
-                <i class="fa fa-copy"></i>
-              </button>
+              <ng-container [ngTemplateOutlet]="device" [ngTemplateOutletContext]="{$implicit: item}" />
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column prop="profile" [sortable]="false" [draggable]="false" [resizeable]="false"
+                                [flexGrow]="3">
+            <ng-template let-column="column" ngx-datatable-header-template>
+              {{t('display-label')}}
+            </ng-template>
+            <ng-template let-item="row" ngx-datatable-cell-template>
+              <ng-container [ngTemplateOutlet]="conversion" [ngTemplateOutletContext]="{$implicit: item}" />
             </ng-template>
           </ngx-datatable-column>
 
@@ -46,16 +53,7 @@
               {{t('removed-chapters-label')}}
             </ng-template>
             <ng-template let-item="row" ngx-datatable-cell-template>
-              @if (item.removedChapterCount > 0) {
-                <button type="button" class="btn btn-link p-0" container="body"
-                        [ngbTooltip]="t('view-removed-chapters-tooltip')"
-                        [attr.aria-label]="t('view-removed-chapters-alt', {count: item.removedChapterCount})"
-                        (click)="openRemovedChapters(item)">
-                  {{item.removedChapterCount}}
-                </button>
-              } @else {
-                <span class="text-muted">0</span>
-              }
+              <ng-container [ngTemplateOutlet]="removedChapters" [ngTemplateOutletContext]="{$implicit: item}" />
             </ng-template>
           </ngx-datatable-column>
 
@@ -74,19 +72,8 @@
                                 [flexGrow]="1">
             <ng-template let-column="column" ngx-datatable-header-template />
             <ng-template let-item="row" ngx-datatable-cell-template>
-              <div class="float-end">
-                <!-- DEBUG: temporary gear, replaced by the table step -->
-                @if (item.profile && item.clientDevice) {
-                  <button type="button" class="btn btn-secondary btn-sm me-1" aria-label="Settings"
-                          (click)="openSettings(item)">
-                    <i class="fa fa-gear" aria-hidden="true"></i>
-                  </button>
-                }
-                <button type="button" class="btn btn-danger btn-sm" [disabled]="isReadOnly()"
-                        [attr.aria-label]="t('delete-sync-point-alt', {device: item.deviceId})"
-                        (click)="deleteSyncPoint(item)">
-                  <i class="fa fa-trash" aria-hidden="true"></i>
-                </button>
+              <div class="d-flex justify-content-end gap-1">
+                <ng-container [ngTemplateOutlet]="actions" [ngTemplateOutletContext]="{$implicit: item}" />
               </div>
             </ng-template>
           </ngx-datatable-column>
@@ -96,33 +83,25 @@
       <ng-template #cardTemplate let-item>
         <div class="card mb-3">
           <div class="card-body">
-            <div class="d-flex justify-content-between align-items-start mb-3">
-              <h5 class="card-title mb-0 text-break">
-                {{item.deviceId | biTruncate:4}}
-                <button class="btn btn-sm" (click)="copyDeviceId(item)">
-                  <i class="fa fa-copy"></i>
-                </button>
-              </h5>
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+              <div class="device">
+                <ng-container [ngTemplateOutlet]="device" [ngTemplateOutletContext]="{$implicit: item}" />
+              </div>
 
-              <button type="button" class="btn btn-danger btn-sm" [disabled]="isReadOnly()"
-                      [attr.aria-label]="t('delete-sync-point-alt', {device: item.deviceId})"
-                      (click)="deleteSyncPoint(item)">
-                <i class="fa fa-trash" aria-hidden="true"></i>
-              </button>
+              <div class="d-flex flex-shrink-0 gap-1">
+                <ng-container [ngTemplateOutlet]="actions" [ngTemplateOutletContext]="{$implicit: item}" />
+              </div>
             </div>
 
             <div class="row g-2">
               <div class="col-12">
+                <div class="text-muted small">{{t('display-label')}}</div>
+                <ng-container [ngTemplateOutlet]="conversion" [ngTemplateOutletContext]="{$implicit: item}" />
+              </div>
+
+              <div class="col-12">
                 <div class="text-muted small">{{t('removed-chapters-label')}}</div>
-                @if (item.removedChapterCount > 0) {
-                  <button type="button" class="btn btn-link p-0"
-                          [attr.aria-label]="t('view-removed-chapters-alt', {count: item.removedChapterCount})"
-                          (click)="openRemovedChapters(item)">
-                    {{item.removedChapterCount}}
-                  </button>
-                } @else {
-                  <span class="text-muted">0</span>
-                }
+                <ng-container [ngTemplateOutlet]="removedChapters" [ngTemplateOutletContext]="{$implicit: item}" />
               </div>
 
               <div class="col-12">
@@ -136,5 +115,72 @@
       </ng-template>
     </app-responsive-table>
   }
+
+  <ng-template #device let-item>
+    @let name = item.clientDevice?.friendlyName ?? item.profile?.koboModelId;
+    @if (name) {
+      <div class="fw-semibold text-break">{{name}}</div>
+    }
+    <div class="d-flex align-items-center flex-wrap" [class.text-muted]="name" [class.small]="name">
+      @if (item.profile?.koboModelId && item.clientDevice) {
+        <span>{{item.profile.koboModelId}}</span>
+        <span class="mx-1 dot-separator"></span>
+      }
+      <span class="text-break">{{item.deviceId | biTruncate:4}}</span>
+      <button type="button" class="btn btn-sm py-0" [attr.aria-label]="t('copy-device-id-alt')"
+              (click)="copyDeviceId(item)">
+        <i class="fa fa-copy" aria-hidden="true"></i>
+      </button>
+    </div>
+  </ng-template>
+
+  <ng-template #conversion let-item>
+    @if (item.profile; as profile) {
+      <div class="d-flex align-items-center flex-wrap">
+        <span>{{profile.preset | koboDevicePreset}}</span>
+        <span class="mx-1 dot-separator"></span>
+        <span>{{t('size-value', {width: profile.width, height: profile.height})}}</span>
+        <span class="mx-1 dot-separator"></span>
+        <span>{{profile.isGreyscale ? t('grayscale-label') : t('color-label')}}</span>
+        @if (profile.readingDirectionOverride !== null) {
+          <span class="mx-1 dot-separator"></span>
+          <span>{{profile.readingDirectionOverride | readingDirectionOverride}}</span>
+        }
+      </div>
+    } @else {
+      <span class="text-muted" [ngbTooltip]="t('no-profile-tooltip')" container="body" tabindex="0">
+        {{t('no-profile-label')}}
+      </span>
+    }
+  </ng-template>
+
+  <ng-template #removedChapters let-item>
+    @if (item.removedChapterCount > 0) {
+      <button type="button" class="btn btn-link p-0" container="body"
+              [ngbTooltip]="t('view-removed-chapters-tooltip')"
+              [attr.aria-label]="t('view-removed-chapters-alt', {count: item.removedChapterCount})"
+              (click)="openRemovedChapters(item)">
+        {{item.removedChapterCount}}
+      </button>
+    } @else {
+      <span class="text-muted">0</span>
+    }
+  </ng-template>
+
+  <ng-template #actions let-item>
+    @let name = item.clientDevice?.friendlyName ?? item.profile?.koboModelId ?? item.deviceId;
+    @if (item.profile && item.clientDevice) {
+      <button type="button" class="btn btn-secondary btn-sm" container="body"
+              [ngbTooltip]="t('configure-tooltip')" [attr.aria-label]="t('configure-alt', {device: name})"
+              (click)="openSettings(item)">
+        <i class="fa fa-gear" aria-hidden="true"></i>
+      </button>
+    }
+    <button type="button" class="btn btn-danger btn-sm" container="body" [disabled]="isReadOnly()"
+            [ngbTooltip]="t('forget-device-tooltip')" [attr.aria-label]="t('forget-device-alt', {device: name})"
+            (click)="deleteSyncPoint(item)">
+      <i class="fa fa-trash" aria-hidden="true"></i>
+    </button>
+  </ng-template>
 
 </ng-container>

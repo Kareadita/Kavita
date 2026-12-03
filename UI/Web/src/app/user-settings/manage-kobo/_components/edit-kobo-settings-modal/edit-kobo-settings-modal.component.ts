@@ -6,6 +6,7 @@ import {ToastrService} from '@openng/ngx-toastr';
 import {disabled, form, FormField, max, min, required, submit, validate} from '@angular/forms/signals';
 import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
 import {firstValueFrom} from 'rxjs';
+import {HttpErrorResponse} from '@angular/common/http';
 import {SettingItemComponent} from '../../../../settings/_components/setting-item/setting-item.component';
 import {SettingSwitchComponent} from '../../../../settings/_components/setting-switch/setting-switch.component';
 import {SettingSelectComponent} from '../../../../settings/_components/setting-enum-select/setting-select.component';
@@ -173,8 +174,12 @@ export class EditKoboSettingsModalComponent {
       if (renamed) {
         try {
           await firstValueFrom(this.deviceService.updateClientDeviceName(device.id, name));
-        } catch {
-          return [{fieldTree: this.formGroup.name, kind: 'duplicateName'}];
+        } catch (error) {
+          // update-name only returns a bare 400 for a name another device already has
+          if (error instanceof HttpErrorResponse && error.status === 400) {
+            return [{fieldTree: this.formGroup.name, kind: 'duplicateName'}];
+          }
+          return undefined;
         }
       }
 

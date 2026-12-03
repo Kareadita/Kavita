@@ -1,5 +1,6 @@
 import {ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {NgTemplateOutlet} from '@angular/common';
 import {NgbTooltip} from '@ng-bootstrap/ng-bootstrap';
 import {NgxDatatableModule} from '@siemens/ngx-datatable';
 import {TranslocoDirective, translate} from '@jsverse/transloco';
@@ -21,12 +22,17 @@ import {patchEntitySignal} from '../../../../../libs/patch';
 import {RestoreChaptersModalComponent} from '../restore-chapters-modal/restore-chapters-modal.component';
 import {BiTruncatePipe} from "../../../../_pipes/bi-truncate.pipe";
 import {Clipboard} from "@angular/cdk/clipboard";
-import {EditKoboSettingsModalComponent} from '../edit-kobo-settings-modal/edit-kobo-settings-modal.component';
-
+import {
+  EditKoboSettingsModalComponent,
+  EditKoboSettingsResult
+} from '../edit-kobo-settings-modal/edit-kobo-settings-modal.component';
+import {KoboDevicePresetPipe} from '../../../../_pipes/kobo-device-preset.pipe';
+import {ReadingDirectionOverridePipe} from '../../../../_pipes/reading-direction-override.pipe';
 @Component({
   selector: 'app-manage-kobo-sync-points',
   imports: [
     TranslocoDirective,
+    NgTemplateOutlet,
     NgbTooltip,
     NgxDatatableModule,
     ResponsiveTableComponent,
@@ -35,7 +41,9 @@ import {EditKoboSettingsModalComponent} from '../edit-kobo-settings-modal/edit-k
     TimeDifferencePipe,
     UtcToLocalDatePipe,
     UtcToLocalTimePipe,
-    BiTruncatePipe
+    BiTruncatePipe,
+    KoboDevicePresetPipe,
+    ReadingDirectionOverridePipe
   ],
   templateUrl: './manage-kobo-sync-points.component.html',
   styleUrl: './manage-kobo-sync-points.component.scss',
@@ -81,13 +89,25 @@ export class ManageKoboSyncPointsComponent implements OnInit {
     });
   }
 
-  // DEBUG: temporary gear to test the settings modal, replaced by the table step
   protected openSettings(point: KoboSyncPoint) {
     if (!point.profile || !point.clientDevice) return;
 
     const ref = this.modalService.open(EditKoboSettingsModalComponent, {size: 'lg'});
     ref.setInput('profile', point.profile);
     ref.setInput('clientDevice', point.clientDevice);
+
+    ref.closed.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((result: ModalResult<EditKoboSettingsResult>) => {
+      if (!result.success || !result.data) return;
+
+      const {profile, friendlyName} = result.data;
+      patchEntitySignal(this.syncPoints, {
+        ...point,
+        profile,
+        clientDevice: friendlyName && point.clientDevice
+          ? {...point.clientDevice, friendlyName}
+          : point.clientDevice
+      });
+    });
   }
 
   protected async deleteSyncPoint(point: KoboSyncPoint) {

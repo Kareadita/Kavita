@@ -183,8 +183,6 @@
 
   <div class="modal-footer">
     <button type="button" class="btn btn-secondary" (click)="close()">{{ t('cancel') }}</button>
-    @if (!isReadOnly()) {
-      <button type="button" class="btn btn-primary" [disabled]="formGroup().invalid()" (click)="save()">{{ t('save') }}</button>
-    }
+    <button type="button" class="btn btn-primary" [disabled]="isReadOnly() || formGroup().invalid()" (click)="save()">{{ t('save') }}</button>
   </div>
 </ng-container>
