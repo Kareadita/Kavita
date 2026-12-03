@@ -2473,6 +2473,28 @@
         "custom": "Custom kepubify from appsettings.json"
     },
 
+    "kobo-device-preset-pipe": {
+        "custom": "Custom",
+        "libra-colour": "Libra Colour",
+        "clara-colour": "Clara Colour",
+        "libra-two": "Libra 2 / Libra H2O",
+        "clara-bw": "Clara BW / Clara 2E / Clara HD",
+        "sage": "Sage / Forma",
+        "elipsa": "Elipsa / Aura ONE"
+    },
+
+    "kobo-crop-mode-pipe": {
+        "off": "Off",
+        "margins": "Margins",
+        "margins-and-page-numbers": "Margins and Page Numbers"
+    },
+
+    "reading-direction-override-pipe": {
+        "use-reading-profile": "Use Reading Profile",
+        "left-to-right": "{{preferences.left-to-right}}",
+        "right-to-left": "{{preferences.right-to-left}}"
+    },
+
     "kepubify-check-status-pipe": {
         "checking": "Checking kepubify…",
         "supported": "Kepub conversion is working",
@@ -2985,6 +3007,44 @@
         "removed-at-label": "Removed",
         "select-chapter-alt": "Select {{title}}",
         "unselect-chapter-alt": "Unselect {{title}}"
+    },
+
+    "edit-kobo-settings-modal": {
+        "title": "Configure {{name}}",
+        "close": "{{common.close}}",
+        "cancel": "{{common.cancel}}",
+        "save": "{{common.save}}",
+        "changes-apply-title": "Changes apply to new downloads",
+        "changes-apply-body": "A book already on your Kobo keeps its old settings. Remove it from the Kobo and download it again to pick up changes.",
+        "name-label": "Name",
+        "name-tooltip": "Shown here and on the Devices page.",
+        "duplicate-name-validation": "Another of your devices already uses this name",
+        "model-label": "Model",
+        "device-id-label": "Device Id",
+        "copy-device-id-alt": "Copy device id",
+        "preset-label": "Preset",
+        "preset-tooltip": "Sets the screen size and color for a Kobo model. Pick Custom to set them yourself.",
+        "width-label": "Width",
+        "height-label": "Height",
+        "size-tooltip": "Screen size in pixels. Pages are fit within it.",
+        "greyscale-label": "Grayscale",
+        "greyscale-tooltip": "Turn pages gray. Use this for a black and white screen, it also makes files smaller.",
+        "reading-direction-label": "Reading Direction",
+        "reading-direction-tooltip": "Page order for comics and manga on this Kobo. By default, each series uses its reading profile.",
+        "image-processing-title": "Image Processing",
+        "quality-label": "Image Quality",
+        "quality-tooltip": "JPEG quality of each page. Higher looks better but makes larger files.",
+        "crop-margins-label": "Crop Margins",
+        "crop-margins-tooltip": "Trims the empty border around each page so the art fills more of the screen, never more than 10% from a side.",
+        "allow-upscale-label": "Enlarge Small Pages",
+        "allow-upscale-tooltip": "Enlarge pages smaller than the screen. When off, they keep their own size and the Kobo scales them.",
+        "auto-contrast-label": "Auto Contrast",
+        "auto-contrast-tooltip": "Stretches each page so its darkest gray becomes black and its lightest becomes white.",
+        "black-level-label": "Black Level",
+        "black-level-tooltip": "Ignores stray dark specks when finding the black point. Needs Auto Contrast.",
+        "gamma-label": "Adjust Gamma",
+        "gamma-tooltip": "Below 1 lightens the mid-grays, above 1 darkens them.",
+        "gamma-value-alt": "Gamma"
     },
 
     "cbl-manager": {

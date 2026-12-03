@@ -22,6 +22,13 @@ public class KoboDeviceProfileRepository(DataContext context) : IKoboDeviceProfi
             .FirstOrDefaultAsync(cancellationToken: ct);
     }
 
+    public Task<KoboDeviceProfile?> GetById(int userId, int profileId, CancellationToken ct = default)
+    {
+        return context.KoboDeviceProfile
+            .Where(p => p.Id == profileId && p.AppUserId == userId)
+            .FirstOrDefaultAsync(cancellationToken: ct);
+    }
+
     public async Task<KoboDeviceProfile> GetDeviceProfile(int userId, string? koboDeviceId, CancellationToken ct = default)
     {
         if (string.IsNullOrEmpty(koboDeviceId))

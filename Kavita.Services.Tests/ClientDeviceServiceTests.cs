@@ -2,6 +2,7 @@ using System.Collections;
 using Kavita.Common;
 using Kavita.Database;
 using Kavita.Database.Tests;
+using Kavita.Models.DTOs.Device.ClientDevice;
 using Kavita.Models.Builders;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Progress;
@@ -799,6 +800,25 @@ public class ClientDeviceServiceTests : AbstractDbTest
         await service.NameKoboAfterModelAsync(user.Id, device.Id, "Kobo Clara Colour");
 
         Assert.Equal("Bedroom Clara", device.FriendlyName);
+    }
+
+    [Theory]
+    [InlineData("Bedroom Clara")]
+    [InlineData(" bedroom clara ")]
+    public async Task Rename_ToOtherDevicesName_Rejected(string newName)
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var service = new ClientDeviceService(context, unitOfWork, _logger);
+        var user = await AddUser(context);
+
+        var clara = await service.IdentifyOrRegisterDeviceAsync(user.Id, CreateKoboClientInfo(), "kobo-a");
+        var libra = await service.IdentifyOrRegisterDeviceAsync(user.Id, CreateKoboClientInfo(), "kobo-b");
+        await service.UpdateFriendlyNameAsync(user.Id, new UpdateClientDeviceNameDto {DeviceId = clara.Id, Name = "Bedroom Clara"});
+
+        var ex = await Assert.ThrowsAsync<KavitaException>(() =>
+            service.UpdateFriendlyNameAsync(user.Id, new UpdateClientDeviceNameDto {DeviceId = libra.Id, Name = newName}));
+
+        Assert.Equal("client-device-name-exists", ex.Message);
     }
 
     #endregion

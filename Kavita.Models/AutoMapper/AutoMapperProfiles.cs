@@ -456,7 +456,11 @@ public class AutoMapperProfiles : Profile
             .ForMember(dest => dest.ClientDevice,
                 opt => opt.MapFrom(src => src.ClientDevice))
             .ForMemberSimple(dest => dest.RemovedChapterCount, src => src.RemovedChapterIds.Count)
-            .ForMemberSimple(dest => dest.LastSync, src => new[] { src.ProgressSyncTime, src.ChapterSyncTime }.Max());
+            .ForMemberSimple(dest => dest.LastSync, src => new[] { src.ProgressSyncTime, src.ChapterSyncTime }.Max())
+            .ForMember(dest => dest.Profile, opt => opt.Ignore());
+
+        CreateMap<KoboImageStep, KoboImageStepDto>();
+        CreateMap<KoboDeviceProfile, KoboDeviceProfileDto>();
 
 
     }

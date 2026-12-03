@@ -712,7 +712,12 @@ public sealed class DataContext : IdentityDbContext<AppUser, AppRole, int,
         builder.Entity<KoboDeviceProfile>(entity =>
         {
             entity.Property(e => e.ReadingDirectionOverride).HasDefaultValue(null);
-            entity.ComplexProperty(e => e.ImageSteps);
+            entity.ComplexProperty(e => e.ImageSteps, steps =>
+            {
+                steps.Property(s => s.AutoContrast).HasDefaultValue(true);
+                steps.Property(s => s.BlackLevel).HasDefaultValue(true);
+                steps.Property(s => s.CropMargins).HasDefaultValue(KoboCropMode.MarginsAndPageNumbers);
+            });
 
             entity.HasIndex(e => new { e.AppUserId, e.KoboDeviceId })
                 .IsUnique()

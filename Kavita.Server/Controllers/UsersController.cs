@@ -15,6 +15,7 @@ using Kavita.Models.DTOs.Account;
 using Kavita.Models.DTOs.KavitaPlus.Account;
 using Kavita.Models.DTOs.Kobo;
 using Kavita.Models.DTOs.SignalR;
+using Kavita.Models.Kobo;
 using Kavita.Server.Attributes;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -275,6 +276,53 @@ public class UsersController(
         await unitOfWork.CommitAsync(ct);
 
         return Ok();
+    }
+
+    /// <summary>
+    /// Update the conversion profile of one of the user's Kobos
+    /// </summary>
+    /// <param name="dto"></param>
+    /// <returns>The saved profile; a named preset replaces the sent size and color</returns>
+    [HttpPost("kobo-sync-point/profile")]
+    [DisallowRole(PolicyConstants.ReadOnlyRole)]
+    public async Task<ActionResult<KoboDeviceProfileDto>> UpdateKoboDeviceProfile(KoboDeviceProfileDto dto)
+    {
+        var ct = HttpContext.RequestAborted;
+
+        var profile = await unitOfWork.KoboDeviceProfileRepository.GetById(UserId, dto.Id, ct);
+        if (profile == null)
+        {
+            return BadRequest(await localizationService.TranslateAsync(UserId, "kobo-device-profile-doesnt-exist"));
+        }
+
+        if (KoboPresets.Get(dto.Preset) is { } preset)
+        {
+            profile.Width = preset.Width;
+            profile.Height = preset.Height;
+            profile.IsGreyscale = preset.IsGreyscale;
+        }
+        else
+        {
+            profile.Width = dto.Width;
+            profile.Height = dto.Height;
+            profile.IsGreyscale = dto.IsGreyscale;
+        }
+
+        var steps = dto.ImageSteps;
+
+        profile.Preset = dto.Preset;
+        profile.ReadingDirectionOverride = dto.ReadingDirectionOverride;
+
+        profile.ImageSteps.Quality = steps.Quality;
+        profile.ImageSteps.AllowUpscale = steps.AllowUpscale;
+        profile.ImageSteps.AutoContrast = steps.AutoContrast;
+        profile.ImageSteps.BlackLevel = steps.AutoContrast && steps.BlackLevel;
+        profile.ImageSteps.Gamma = steps.Gamma;
+        profile.ImageSteps.CropMargins = steps.CropMargins;
+
+        await unitOfWork.CommitAsync(ct);
+
+        return Ok(mapper.Map<KoboDeviceProfileDto>(profile));
     }
 
     /// <summary>

@@ -21,6 +21,7 @@ import {patchEntitySignal} from '../../../../../libs/patch';
 import {RestoreChaptersModalComponent} from '../restore-chapters-modal/restore-chapters-modal.component';
 import {BiTruncatePipe} from "../../../../_pipes/bi-truncate.pipe";
 import {Clipboard} from "@angular/cdk/clipboard";
+import {EditKoboSettingsModalComponent} from '../edit-kobo-settings-modal/edit-kobo-settings-modal.component';
 
 @Component({
   selector: 'app-manage-kobo-sync-points',
@@ -78,6 +79,15 @@ export class ManageKoboSyncPointsComponent implements OnInit {
         removedChapterCount: result.data ?? 0
       });
     });
+  }
+
+  // DEBUG: temporary gear to test the settings modal, replaced by the table step
+  protected openSettings(point: KoboSyncPoint) {
+    if (!point.profile || !point.clientDevice) return;
+
+    const ref = this.modalService.open(EditKoboSettingsModalComponent, {size: 'lg'});
+    ref.setInput('profile', point.profile);
+    ref.setInput('clientDevice', point.clientDevice);
   }
 
   protected async deleteSyncPoint(point: KoboSyncPoint) {

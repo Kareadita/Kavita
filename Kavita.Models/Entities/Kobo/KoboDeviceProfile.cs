@@ -13,7 +13,6 @@ public class KoboDeviceProfile
 {
     public int Id { get; set; }
 
-    public string Name { get; set; }
     public KoboDevicePreset Preset { get; set; }
     /// <summary>
     /// Null - From Reading Profile
@@ -40,7 +39,6 @@ public class KoboDeviceProfile
 
         profile.KoboDeviceId = headers.DeviceId;
         profile.KoboModelId = headers.DeviceModel ?? "unknown";
-        profile.Name = headers.DeviceModel ?? "Kobo";
 
         return profile;
     }
@@ -51,7 +49,6 @@ public class KoboDeviceProfile
         {
             KoboDeviceId = string.Empty,
             KoboModelId =  "unknown",
-            Name =  "Kobo",
             Preset = preset.Preset,
             Width = preset.Width,
             Height = preset.Height,

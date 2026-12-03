@@ -132,7 +132,7 @@ public class KoboArchiveKepubComparisonTest(ITestOutputHelper output)
     /// </summary>
     private static ImageRender LibraRender()
     {
-        var device = new KoboDeviceProfile { Name = "Libra 2", Width = 1264, Height = 1680, IsGreyscale = true };
+        var device = new KoboDeviceProfile { Width = 1264, Height = 1680, IsGreyscale = true };
         return new ImageRender(EncodeFormat.JPEG, [new FitToStep(device.Width, device.Height), new GreyscaleStep()], 90);
     }
 

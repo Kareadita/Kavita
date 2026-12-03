@@ -3,6 +3,7 @@ import {inject, Injectable} from '@angular/core';
 import {environment} from '../../environments/environment';
 import {KoboSyncPoint} from '../_models/preferences/kobo-sync-point';
 import {ChapterRestoreInfo} from '../_models/chapter-restore-info';
+import {KoboDeviceProfile} from '../_models/kobo/kobo-device-profile';
 
 @Injectable({
   providedIn: 'root'
@@ -23,6 +24,10 @@ export class KoboService {
 
   undoRemoveBooks(syncPointId: number, undoBookIds: number[]) {
     return this.httpClient.post(this.baseUrl + 'users/kobo-sync-point/undo-remove-books', {syncPointId, undoBookIds});
+  }
+
+  updateProfile(profile: KoboDeviceProfile) {
+    return this.httpClient.post<KoboDeviceProfile>(this.baseUrl + 'users/kobo-sync-point/profile', profile);
   }
 
   getChapterRestoreInfo(syncPointId: number) {

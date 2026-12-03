@@ -809,10 +809,6 @@ namespace Kavita.Database.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
                     b.Property<int>("Preset")
                         .HasColumnType("INTEGER");
 
@@ -830,13 +826,19 @@ namespace Kavita.Database.Migrations
                                 .HasColumnType("INTEGER");
 
                             b1.Property<bool>("AutoContrast")
-                                .HasColumnType("INTEGER");
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("INTEGER")
+                                .HasDefaultValue(true);
 
                             b1.Property<bool>("BlackLevel")
-                                .HasColumnType("INTEGER");
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("INTEGER")
+                                .HasDefaultValue(true);
 
                             b1.Property<int>("CropMargins")
-                                .HasColumnType("INTEGER");
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("INTEGER")
+                                .HasDefaultValue(2);
 
                             b1.Property<float?>("Gamma")
                                 .HasColumnType("REAL");

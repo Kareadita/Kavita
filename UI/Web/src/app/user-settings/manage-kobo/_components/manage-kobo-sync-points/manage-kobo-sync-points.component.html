@@ -75,6 +75,13 @@
             <ng-template let-column="column" ngx-datatable-header-template />
             <ng-template let-item="row" ngx-datatable-cell-template>
               <div class="float-end">
+                <!-- DEBUG: temporary gear, replaced by the table step -->
+                @if (item.profile && item.clientDevice) {
+                  <button type="button" class="btn btn-secondary btn-sm me-1" aria-label="Settings"
+                          (click)="openSettings(item)">
+                    <i class="fa fa-gear" aria-hidden="true"></i>
+                  </button>
+                }
                 <button type="button" class="btn btn-danger btn-sm" [disabled]="isReadOnly()"
                         [attr.aria-label]="t('delete-sync-point-alt', {device: item.deviceId})"
                         (click)="deleteSyncPoint(item)">

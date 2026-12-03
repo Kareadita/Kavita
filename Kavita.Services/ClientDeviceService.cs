@@ -132,11 +132,16 @@ public class ClientDeviceService(IDataContext context, IUnitOfWork unitOfWork ,I
         var device = await unitOfWork.ClientDeviceRepository.GetClientDeviceById(dto.DeviceId, userId, ct)
                      ?? throw new KavitaException("client-device-doesnt-exist");
 
-        if (!string.IsNullOrWhiteSpace(dto.Name))
+        if (string.IsNullOrWhiteSpace(dto.Name)) return;
+
+        var name = dto.Name.Trim();
+        if (!await unitOfWork.ClientDeviceRepository.IsNameUniqueAsync(userId, name, device.Id, ct))
         {
-            device.FriendlyName = dto.Name;
-            await unitOfWork.CommitAsync(ct);
+            throw new KavitaException("client-device-name-exists");
         }
+
+        device.FriendlyName = name;
+        await unitOfWork.CommitAsync(ct);
     }
 
 
@@ -147,17 +152,10 @@ public class ClientDeviceService(IDataContext context, IUnitOfWork unitOfWork ,I
         var device = await unitOfWork.ClientDeviceRepository.GetClientDeviceById(deviceId, userId, ct);
         if (device == null || device.FriendlyName != GenerateFriendlyName(device.CurrentClientInfo)) return;
 
-        var takenNames = (await context.ClientDevice
-                .Where(d => d.AppUserId == userId && d.IsActive && d.Id != deviceId)
-                .Select(d => d.FriendlyName)
-                .ToListAsync(ct))
-            .Select(n => n.Trim())
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
         var baseName = model.Trim();
         var name = baseName;
         var copy = 1;
-        while (takenNames.Contains(name))
+        while (!await unitOfWork.ClientDeviceRepository.IsNameUniqueAsync(userId, name, deviceId, ct))
         {
             copy++;
             name = $"{baseName} ({copy})";
