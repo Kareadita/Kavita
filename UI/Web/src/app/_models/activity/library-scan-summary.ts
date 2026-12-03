@@ -28,4 +28,8 @@ export interface LibraryScanSummary {
    * No more scan events follow in this job. False for every library but the last in a scan of all libraries
    */
   endsJob: boolean;
+  /**
+   * Library roots that no longer exist. The scan ran without them and removed no series
+   */
+  missingRoots: string[];
 }

@@ -91,6 +91,8 @@ export class EventMessagePipe implements PipeTransform {
         return this.translate(`${PREFIX}.scan-series-no-files-label`, {seriesName}, fallback);
       case MessageEventCode.ScanSeriesFolderMissing:
         return this.translate(`${PREFIX}.scan-series-folder-missing-label`, {seriesName}, fallback);
+      case MessageEventCode.ScanSeriesFailed:
+        return this.translate(`${PREFIX}.scan-series-failed-label`, {seriesName, libraryName}, fallback);
       case MessageEventCode.ScanNoWork:
         return this.translate(`${PREFIX}.scan-no-work-label`, {seriesName}, fallback);
       case MessageEventCode.DbWriteFailed:
@@ -164,6 +166,7 @@ export class EventMessagePipe implements PipeTransform {
         return this.translate(`${PREFIX}.scan-no-work-description`, {}, fallback);
       case MessageEventCode.DbWriteFailed:
       case MessageEventCode.LibraryScanFailed:
+      case MessageEventCode.ScanSeriesFailed:
       case MessageEventCode.DebugExportFailed:
         // SubTitle is the raw exception message
         return source.subTitle;

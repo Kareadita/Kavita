@@ -14,10 +14,13 @@ import {ActionService} from "../../../_services/action.service";
 import {ScrobbleError} from "../../../_models/scrobbling/scrobble-error";
 import {FilterFieldComponent} from "../../../shared/_components/filter-field/filter-field.component";
 import {filteredBy} from "../../../_helpers/filtered";
+import {
+  ScrobbleProviderImageComponent
+} from "../../../shared/_components/scrobble-provider-image/scrobble-provider-image.component";
 
 @Component({
   selector: 'app-manage-scrobble-errors',
-  imports: [TranslocoModule, DefaultValuePipe, TranslocoLocaleModule, UtcToLocalTimePipe, NgxDatatableModule, ResponsiveTableComponent, FilterFieldComponent],
+  imports: [TranslocoModule, DefaultValuePipe, TranslocoLocaleModule, UtcToLocalTimePipe, NgxDatatableModule, ResponsiveTableComponent, FilterFieldComponent, ScrobbleProviderImageComponent],
   templateUrl: './manage-scrobble-errors.component.html',
   styleUrls: ['./manage-scrobble-errors.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush

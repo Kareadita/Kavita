@@ -638,6 +638,22 @@ public static class MessageFactory
         });
     }
 
+    public static SignalRMessageDto ScanSeriesFailedEvent(int libraryId, string libraryName, int seriesId, string seriesName, string error)
+    {
+        var title = $"Scan of {seriesName} in {libraryName} failed";
+
+        return CodedEvent(Error, MessageEventCode.ScanSeriesFailed, title, error, new
+        {
+            Name = Error,
+            Title = title,
+            SubTitle = error,
+            LibraryId = libraryId,
+            LibraryName = libraryName,
+            SeriesId = seriesId,
+            SeriesName = seriesName,
+        });
+    }
+
     public static SignalRMessageDto ScanNoWorkEvent(int libraryId, int seriesId, string seriesName, DateTime lastFolderScanned)
     {
         var title = $"{seriesName} scan has no work to do";

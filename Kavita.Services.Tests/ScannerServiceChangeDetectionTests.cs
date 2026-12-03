@@ -732,6 +732,275 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     }
 
     [Fact]
+    public async Task ScanLibrary_RootMovedToNewRoot_KeepsSeriesAndUpdatesPaths()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        string[] files = ["Spice and Wolf/Spice and Wolf Vol. 1.cbz", "Spice and Wolf/Spice and Wolf Vol. 2.cbz"];
+        var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
+        var library = await scannerHelper.GenerateScannerData("Root Moved To New Root - Manga",
+            [.. files.Select(f => $"Old/{f}")], new Dictionary<string, ComicInfo>());
+        var testDirectory = library.Folders.First().Path;
+        var oldRoot = Path.Join(testDirectory, "Old");
+        var newRoot = Path.Join(testDirectory, "New");
+        library.Folders = [new FolderPath { Path = oldRoot }];
+        unitOfWork.LibraryRepository.Update(library);
+        await unitOfWork.CommitAsync();
+
+        var scanner = scannerHelper.CreateServices();
+        await scanner.ScanLibrary(library.Id);
+        var seriesId = await SeriesId(context, library.Id, "Spice and Wolf");
+        var chapterIds = await ChapterIds(context, seriesId);
+
+        await scannerHelper.Scaffold(newRoot, [.. files]);
+        context.FolderPath.Add(new FolderPath { Path = newRoot, LibraryId = library.Id });
+        await context.SaveChangesAsync();
+        Directory.Delete(oldRoot, true);
+
+        await scanner.ScanLibrary(library.Id);
+
+        Assert.Equal(seriesId, await SeriesId(context, library.Id, "Spice and Wolf"));
+        Assert.Equal(chapterIds, await ChapterIds(context, seriesId));
+        Assert.All(await SeriesFilePaths(context, seriesId), p => Assert.StartsWith(Parser.NormalizePath(newRoot) + "/", p));
+
+        await context.FolderPath.Where(f => f.LibraryId == library.Id && f.Path == Parser.NormalizePath(oldRoot)).ExecuteDeleteAsync();
+        await scanner.ScanLibrary(library.Id);
+
+        Assert.Equal(chapterIds, await ChapterIds(context, seriesId));
+        Assert.Equal(2, (await SeriesFilePaths(context, seriesId)).Count);
+    }
+
+    [Fact]
+    public async Task ScanLibrary_MissingRoot_KeepsItsSeriesAndWarns()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var (scannerHelper, library, testDirectory) = await ScanTwoRoots(unitOfWork, "Missing Root - Manga",
+        [
+            "Root A/Spice and Wolf/Spice and Wolf Vol. 1.cbz",
+            "Root B/Accel World/Accel World Vol. 1.cbz",
+        ]);
+
+        Directory.Delete(Path.Join(testDirectory, "Root A"), true);
+        var eventHub = Substitute.For<IEventHub>();
+        await scannerHelper.CreateServices(eventHub: eventHub).ScanLibrary(library.Id);
+
+        Assert.Equal(["Accel World", "Spice and Wolf"], await SeriesNames(context, library.Id));
+        var summary = eventHub.ReceivedCalls()
+            .Select(c => c.GetArguments()[1])
+            .OfType<SignalRMessageDto>()
+            .Select(m => m.Body)
+            .OfType<LibraryScanEndedEventBodyDto>()
+            .Single();
+        Assert.Equal([Parser.NormalizePath(Path.Join(testDirectory, "Root A"))], summary.MissingRoots);
+    }
+
+    [Fact]
+    public async Task ScanSeries_SeriesUnderMissingRoot_IsKept()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var (scannerHelper, library, testDirectory) = await ScanTwoRoots(unitOfWork, "Series Scan Missing Root - Manga",
+        [
+            "Root A/Spice and Wolf/Spice and Wolf Vol. 1.cbz",
+            "Root B/Accel World/Accel World Vol. 1.cbz",
+        ]);
+        var seriesId = await SeriesId(context, library.Id, "Spice and Wolf");
+
+        Directory.Delete(Path.Join(testDirectory, "Root A"), true);
+        var eventHub = Substitute.For<IEventHub>();
+        await scannerHelper.CreateServices(eventHub: eventHub).ScanSeries(seriesId);
+
+        Assert.Equal(["Accel World", "Spice and Wolf"], await SeriesNames(context, library.Id));
+        Assert.Contains(eventHub.ReceivedCalls().Select(c => c.GetArguments()[1]).OfType<SignalRMessageDto>(),
+            m => m.Code == MessageEventCode.ScanSeriesFolderMissing);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ScanSeries_SeriesFolderGoneOrEmptied_IsKept(bool deleteFolder)
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var (scannerHelper, library, testDirectory) = await ScanTwoRoots(unitOfWork, $"Series Folder Gone {deleteFolder} - Manga",
+        [
+            "Root A/Spice and Wolf/Spice and Wolf Vol. 1.cbz",
+            "Root A/Accel World/Accel World Vol. 1.cbz",
+            "Root B/Toradora/Toradora Vol. 1.cbz",
+        ]);
+        var seriesId = await SeriesId(context, library.Id, "Spice and Wolf");
+
+        var seriesFolder = Path.Join(testDirectory, "Root A", "Spice and Wolf");
+        if (deleteFolder)
+        {
+            Directory.Delete(seriesFolder, true);
+        }
+        else
+        {
+            File.Delete(Path.Join(seriesFolder, "Spice and Wolf Vol. 1.cbz"));
+        }
+        var eventHub = Substitute.For<IEventHub>();
+        await scannerHelper.CreateServices(eventHub: eventHub).ScanSeries(seriesId);
+
+        Assert.Equal(["Accel World", "Spice and Wolf", "Toradora"], await SeriesNames(context, library.Id));
+        Assert.Contains(eventHub.ReceivedCalls().Select(c => c.GetArguments()[1]).OfType<SignalRMessageDto>(),
+            m => m.Code == MessageEventCode.ScanSeriesFolderMissing);
+    }
+
+    [Fact]
+    public async Task ScanLibrary_AllRootsMissing_Aborts()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var (scannerHelper, library, testDirectory) = await ScanTwoRoots(unitOfWork, "All Roots Missing - Manga",
+        [
+            "Root A/Spice and Wolf/Spice and Wolf Vol. 1.cbz",
+            "Root B/Accel World/Accel World Vol. 1.cbz",
+        ]);
+
+        Directory.Delete(Path.Join(testDirectory, "Root A"), true);
+        Directory.Delete(Path.Join(testDirectory, "Root B"), true);
+        var eventHub = Substitute.For<IEventHub>();
+        await scannerHelper.CreateServices(eventHub: eventHub).ScanLibrary(library.Id);
+
+        Assert.Equal(["Accel World", "Spice and Wolf"], await SeriesNames(context, library.Id));
+        var messages = eventHub.ReceivedCalls().Select(c => c.GetArguments()[1]).OfType<SignalRMessageDto>().ToList();
+        Assert.Contains(messages, m => m.Code == MessageEventCode.RootFoldersInaccessible);
+        Assert.DoesNotContain(messages, m => m.Body is LibraryScanEndedEventBodyDto);
+    }
+
+    [Fact]
+    public async Task ScanLibrary_MissingRoot_LowestFolderPathCoversBothRoots()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var (scannerHelper, library, testDirectory) = await ScanTwoRoots(unitOfWork, "Missing Root Lowest Folder - Manga",
+        [
+            "Root A/Spice and Wolf/Spice and Wolf Vol. 1.cbz",
+            "Root B/Spice and Wolf/Spice and Wolf Vol. 2.cbz",
+        ]);
+        var seriesId = await SeriesId(context, library.Id, "Spice and Wolf");
+        var before = await context.Series.Where(s => s.Id == seriesId).Select(s => s.LowestFolderPath).SingleAsync();
+
+        Directory.Delete(Path.Join(testDirectory, "Root A"), true);
+        await scannerHelper.CreateServices().ScanLibrary(library.Id, true);
+
+        var after = await context.Series.AsNoTracking().Where(s => s.Id == seriesId).Select(s => s.LowestFolderPath).SingleAsync();
+        Assert.Equal(before, after);
+    }
+
+    [Fact]
+    public async Task ScanLibrary_MissingRoot_KeepsLocalizedName()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var (scannerHelper, library, testDirectory) = await ScanTwoRoots(unitOfWork, "Missing Root Localized Name - Manga",
+        [
+            "Root A/Spice and Wolf/Spice and Wolf Vol. 1.cbz",
+            "Root B/Spice and Wolf/Spice and Wolf Vol. 2.cbz",
+        ], new Dictionary<string, ComicInfo>
+        {
+            ["Spice and Wolf Vol. 1.cbz"] = new() { Series = "Spice and Wolf", LocalizedSeries = "Ookami to Koushinryou" },
+        });
+        var seriesId = await SeriesId(context, library.Id, "Spice and Wolf");
+        Assert.Equal("Ookami to Koushinryou",
+            await context.Series.Where(s => s.Id == seriesId).Select(s => s.LocalizedName).SingleAsync());
+
+        Directory.Delete(Path.Join(testDirectory, "Root A"), true);
+        await scannerHelper.CreateServices().ScanLibrary(library.Id, true);
+
+        Assert.Equal("Ookami to Koushinryou",
+            await context.Series.AsNoTracking().Where(s => s.Id == seriesId).Select(s => s.LocalizedName).SingleAsync());
+    }
+
+    [Fact]
+    public async Task ScanLibrary_MissingRoot_KeepsChaptersOfASeriesSpanningRoots()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var (scannerHelper, library, testDirectory) = await ScanTwoRoots(unitOfWork, "Missing Root Spanning Series - Manga",
+        [
+            "Root A/Spice and Wolf/Spice and Wolf Vol. 1.cbz",
+            "Root B/Spice and Wolf/Spice and Wolf Vol. 2.cbz",
+        ]);
+        var seriesFolder = Path.Join(testDirectory, "Root B", "Spice and Wolf");
+        await scannerHelper.Scaffold(Path.Join(testDirectory, "Root B"), ["Spice and Wolf/Spice and Wolf Vol. 3.cbz"]);
+        Directory.SetLastWriteTime(seriesFolder, DateTime.Now.AddSeconds(2));
+
+        Directory.Delete(Path.Join(testDirectory, "Root A"), true);
+        await scannerHelper.CreateServices().ScanLibrary(library.Id);
+
+        Assert.Equal(["Spice and Wolf Vol. 1.cbz", "Spice and Wolf Vol. 2.cbz", "Spice and Wolf Vol. 3.cbz"],
+            await SeriesFileNames(context, await SeriesId(context, library.Id, "Spice and Wolf")));
+    }
+
+    [Fact]
+    public async Task ScanLibrary_RootFailsDuringWalk_RemovesNoSeries()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var (scannerHelper, library, testDirectory) = await ScanTwoRoots(unitOfWork, "Root Fails During Walk - Manga",
+        [
+            "Root A/Spice and Wolf/Spice and Wolf Vol. 1.cbz",
+            "Root B/Accel World/Accel World Vol. 1.cbz",
+        ]);
+
+        var fs = UnreadableFolders.FailListings(new FileSystem(), path => new ArgumentException($"Listing {path} failed"),
+            Path.Join(testDirectory, "Root B"));
+        var scanner = scannerHelper.CreateServices(new DirectoryService(NullLogger<DirectoryService>.Instance, fs), fs);
+
+        await Assert.ThrowsAsync<ArgumentException>(() => scanner.ScanLibrary(library.Id));
+        Assert.Equal(["Accel World", "Spice and Wolf"], await SeriesNames(context, library.Id));
+    }
+
+    [Fact]
+    public async Task ScanLibrary_BackslashFolderName_ScansBoth()
+    {
+        // NTFS cannot hold a \ in a name, only Linux and macOS can
+        if (OperatingSystem.IsWindows()) return;
+
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var (_, libraryId) = await ScanOnce(unitOfWork, "Backslash Folder Name - Manga",
+        [
+            "DC Comics/Superman-Birthright (2003)/Superman-Birthright Vol. 1.cbz",
+            @"DC Comics/\Superman-Birthright (2003)/Superman-Birthright Vol. 2.cbz",
+        ]);
+
+        var paths = await context.MangaFile
+            .Where(f => f.Chapter.Volume.Series.LibraryId == libraryId)
+            .Select(f => f.FilePath)
+            .ToListAsync();
+
+        Assert.Equal(2, paths.Count);
+        Assert.Contains(paths, p => p.Contains(@"/\Superman-Birthright (2003)/"));
+    }
+
+    private async Task<(ScannerHelper Helper, Library Library, string TestDirectory)> ScanTwoRoots(IUnitOfWork unitOfWork,
+        string testcase, string[] files, Dictionary<string, ComicInfo>? comicInfos = null)
+    {
+        var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
+        var library = await scannerHelper.GenerateScannerData(testcase, [.. files], comicInfos ?? new Dictionary<string, ComicInfo>());
+        var testDirectory = library.Folders.First().Path;
+        library.Folders =
+        [
+            new FolderPath { Path = Path.Join(testDirectory, "Root A") },
+            new FolderPath { Path = Path.Join(testDirectory, "Root B") },
+        ];
+        unitOfWork.LibraryRepository.Update(library);
+        await unitOfWork.CommitAsync();
+
+        await scannerHelper.CreateServices().ScanLibrary(library.Id);
+        return (scannerHelper, library, testDirectory);
+    }
+
+    private static Task<List<string>> SeriesNames(DataContext context, int libraryId)
+    {
+        return context.Series.Where(s => s.LibraryId == libraryId).Select(s => s.Name).OrderBy(n => n).ToListAsync();
+    }
+
+    private static Task<List<int>> ChapterIds(DataContext context, int seriesId)
+    {
+        return context.Chapter.Where(c => c.Volume.SeriesId == seriesId).Select(c => c.Id).OrderBy(id => id).ToListAsync();
+    }
+
+    private static Task<List<string>> SeriesFilePaths(DataContext context, int seriesId)
+    {
+        return context.MangaFile.Where(f => f.Chapter.Volume.SeriesId == seriesId).Select(f => f.FilePath).ToListAsync();
+    }
+
+    [Fact]
     public async Task Scan_LowestFolderPathNoLongerValid_IsCleared()
     {
         var (unitOfWork, context, _) = await CreateDatabase();

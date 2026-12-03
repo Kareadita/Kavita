@@ -753,7 +753,7 @@ public class DirectoryServiceTests: AbstractFsTest
         { ["C:/Manga/Dir 1/", "c://Manga/Dir 2/"], ["C:/Manga/Dir 1/Love Hina/Vol. 01.cbz"], "C:/Manga/Dir 1/Love Hina" },
         { ["C:/Manga/Dir 1/", "c://Manga/"], ["D:/Manga/Love Hina/Vol. 01.cbz", "D:/Manga/Vol. 01.cbz"], "" },
         { [Root + "Manga/"], [Root + "Manga//Love Hina/Vol. 01.cbz"], Root + "Manga/Love Hina" },
-        { [@"C:\mount\drive\Library\Test Library\Comics\"], [@"C:\mount\drive\Library\Test Library\Comics\Bruce Lee (1994)\Bruce Lee #001 (1994).cbz"], "C:/mount/drive/Library/Test Library/Comics/Bruce Lee (1994)" },
+        { ["C:/mount/drive/Library/Test Library/Comics/"], ["C:/mount/drive/Library/Test Library/Comics/Bruce Lee (1994)/Bruce Lee #001 (1994).cbz"], "C:/mount/drive/Library/Test Library/Comics/Bruce Lee (1994)" },
     };
 
     [Theory]
@@ -799,12 +799,12 @@ public class DirectoryServiceTests: AbstractFsTest
         { [Root + "Manga/"], [Root + "Manga/Romance/Love Hina/Vol. 01.cbz"], Root + "Manga/Romance/Love Hina" },
         { ["C:/Manga/Dir 1/", "c://Manga/Dir 2/"], ["C:/Manga/Dir 1/Love Hina/Vol. 01.cbz"], "C:/Manga/Dir 1/Love Hina" },
         { ["C:/Manga/Dir 1/", "c://Manga/"], ["D:/Manga/Love Hina/Vol. 01.cbz", "D:/Manga/Vol. 01.cbz"], null },
-        { [@"C:\mount\drive\Library\Test Library\Comics\"], [@"C:\mount\drive\Library\Test Library\Comics\Bruce Lee (1994)\Bruce Lee #001 (1994).cbz"], "C:/mount/drive/Library/Test Library/Comics/Bruce Lee (1994)" },
+        { ["C:/mount/drive/Library/Test Library/Comics/"], ["C:/mount/drive/Library/Test Library/Comics/Bruce Lee (1994)/Bruce Lee #001 (1994).cbz"], "C:/mount/drive/Library/Test Library/Comics/Bruce Lee (1994)" },
         { [Root + "Manga/"], [Root + "Manga/Love Hina/Vol. 01.cbz", Root + "Manga/Love Hina/Specials/Sp01.cbz"], Root + "Manga/Love Hina" },
         { ["/manga"], ["/manga/Love Hina/Vol. 01.cbz", "/manga/Love Hina/Specials/Sp01.cbz"], "/manga/Love Hina" },
         { ["/manga"], ["/manga/Love Hina/Hina/Vol. 01.cbz", "/manga/Love Hina/Specials/Sp01.cbz"], "/manga/Love Hina" },
         { ["/manga"], ["/manga/Dress Up Darling/Dress Up Darling Ch 01.cbz", "/manga/Dress Up Darling/Dress Up Darling/Dress Up Darling Vol 01.cbz"], "/manga/Dress Up Darling" },
-        { [@"M:\"], ["M:/Higurashi When They Cry/Vol 01.cbz"], "M:/Higurashi When They Cry" },
+        { ["M:/"], ["M:/Higurashi When They Cry/Vol 01.cbz"], "M:/Higurashi When They Cry" },
     };
 
     [Theory]
@@ -828,7 +828,6 @@ public class DirectoryServiceTests: AbstractFsTest
 
     public static TheoryData<string[], string[]> RootOrOutsideLibraryCases => new()
     {
-        { [@"M:\"], ["M:/Higurashi When They Cry/Vol 01.cbz", "M:/Higurashi Yen Press/Vol 02.cbz"] },
         { ["M:/"], ["M:/Higurashi When They Cry/Vol 01.cbz", "M:/Higurashi Yen Press/Vol 02.cbz"] },
         { ["/"], ["/Higurashi When They Cry/Vol 01.cbz", "/Higurashi Yen Press/Vol 02.cbz"] },
         { [Root + "Fiction"], [Root + "Fiction2/Author/Book.epub"] },

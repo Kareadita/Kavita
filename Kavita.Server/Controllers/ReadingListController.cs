@@ -287,7 +287,7 @@ public class ReadingListController(
 
         try
         {
-            await readingListService.UpdateReadingList(readingList, dto);
+            await readingListService.UpdateReadingList(UserId, readingList, dto);
             await eventHub.SendMessageAsync(MessageFactory.ReadingListUpdated,
                 MessageFactory.ReadingListUpdatedEvent(readingList.Id), false, ct);
         }

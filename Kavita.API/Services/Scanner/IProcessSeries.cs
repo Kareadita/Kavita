@@ -22,6 +22,11 @@ public sealed record ProcessSeriesArgs
     /// Null on a library scan
     /// </summary>
     public SeriesScanTargetDto? SeriesScan { get; init; }
+    /// <summary>
+    /// Library roots that no longer exist. A chapter whose files are all under one is kept
+    /// </summary>
+    /// <remarks>This is so we can easily change roots</remarks>
+    public IReadOnlyList<string> MissingRoots { get; init; } = [];
 }
 
 /// <param name="SeriesId">Null when nothing was saved</param>

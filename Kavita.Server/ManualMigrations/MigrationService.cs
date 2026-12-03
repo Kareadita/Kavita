@@ -239,6 +239,9 @@ public class MigrationService(IUnitOfWork unitOfWork, DataContext context, IVers
             await new ManualMigrateCompositeCovers(backgroundJobClient).RunAsync(context, logger);
             await ManualMigrateImageFileBackfillPart2.Migrate(context, backgroundJobClient, logger);
             await new ManualMigrationNullOutIHasCoverFields().RunAsync(context, logger);
+            await new ManualMigrateNormalizePaths(directoryService).RunAsync(context, logger);
+            await new ManualMigrationEnsureKoboSyncKey().RunAsync(context, logger);
+            await new ManualMigrationClearScrobbleErrors().RunAsync(context, logger);
             await new ManualMigrateClientDeviceTypes().RunAsync(context, logger);
 
             #endregion

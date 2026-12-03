@@ -22,14 +22,11 @@ public class PathExtensionsTests
     // The drive root in every spelling is the folder itself, never inside it
     [InlineData("M:", "M:/", false, true)]
     [InlineData("M:/", "M:/", false, true)]
-    [InlineData(@"M:\", "M:/", false, true)]
-    [InlineData("M:", @"M:\", false, true)]
     [InlineData("/", "/", false, true)]
     [InlineData("/manga", "/manga/", false, true)]
     // Real children
     [InlineData("M:/Accel World", "M:/", true, true)]
     [InlineData("M:/Accel World", "M:", true, true)]
-    [InlineData(@"M:\Accel World\v01.cbz", @"M:\", true, true)]
     [InlineData("/manga/Accel World", "/", true, true)]
     [InlineData("/manga/Accel World/", "/manga", true, true)]
     [InlineData("B:/Fiction/Author/Book.epub", "B:/Fiction", true, true)]
@@ -51,6 +48,19 @@ public class PathExtensionsTests
     {
         Assert.Equal(inside, path.IsInsideFolder(folder));
         Assert.Equal(sameOrInside, path.IsSameOrInsideFolder(folder));
+    }
+
+    [Theory]
+    [InlineData(@"M:\", "M:/", false, true)]
+    [InlineData("M:", @"M:\", false, true)]
+    [InlineData(@"M:\Accel World\v01.cbz", @"M:\", true, true)]
+    public void IsInsideFolder_BackslashSpellings_MatchOnlyOnWindows(string path, string folder, bool insideOnWindows,
+        bool sameOrInsideOnWindows)
+    {
+        var isWindows = OperatingSystem.IsWindows();
+
+        Assert.Equal(isWindows && insideOnWindows, path.IsInsideFolder(folder));
+        Assert.Equal(isWindows && sameOrInsideOnWindows, path.IsSameOrInsideFolder(folder));
     }
 
     #endregion

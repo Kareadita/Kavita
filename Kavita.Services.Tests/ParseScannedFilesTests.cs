@@ -1085,7 +1085,8 @@ public class ParseScannedFilesTests: AbstractDbTest
         await psf.ScanLibrariesForSeries(BooksLibrary(), [FictionFolder], true, Known(new Dictionary<string, IList<SeriesModified>>()));
 
         var expected = failing
-            .Select(f => new ScanIssue(f.Path.Replace('\\', '/'), f.Bytes, f.LastWriteTimeUtc, CorruptEpub.Reason, CorruptEpub.Details))
+            .Select(f => new ScanIssue(OperatingSystem.IsWindows() ? f.Path.Replace('\\', '/') : f.Path, f.Bytes, f.LastWriteTimeUtc,
+                CorruptEpub.Reason, CorruptEpub.Details))
             .ToList();
         Assert.Equal(expected, psf.Issues);
     }

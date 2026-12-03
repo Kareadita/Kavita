@@ -64,7 +64,7 @@ public interface IUserRepository
 
     #region User Retrieval
     Task<IEnumerable<MemberDto>> GetEmailConfirmedMemberDtosAsync(bool emailConfirmed = true, CancellationToken ct = default);
-    Task<IEnumerable<AppUser>> GetAdminUsersAsync(CancellationToken ct = default);
+    Task<IEnumerable<AppUser>> GetAdminUsersAsync(AppUserIncludes includes = AppUserIncludes.None, CancellationToken ct = default);
     Task<bool> IsUserAdminAsync(AppUser? user, CancellationToken ct = default);
     Task<IList<string>> GetRoles(int userId, CancellationToken ct = default);
     Task<UserDto?> GetUserDtoByAuthKeyAsync(string authKey, CancellationToken ct = default);
@@ -86,7 +86,7 @@ public interface IUserRepository
     Task<AppUserChapterRating?> GetUserChapterRatingAsync(int userId, int chapterId, CancellationToken ct = default);
     Task<IList<UserReviewDto>> GetUserRatingDtosForSeriesAsync(int seriesId, int userId, CancellationToken ct = default);
     Task<IList<UserReviewDto>> GetUserRatingDtosForChapterAsync(int chapterId, int userId, CancellationToken ct = default);
-    Task<List<KoboReviewDto>> GetKoboReviewsForChapterAsync(int userId, IEnumerable<int> chapterIds, CancellationToken ct = default);
+    Task<List<KoboReviewDto>> GetKoboReviewsForChapterAsync(int userId, IEnumerable<int> chapterIds, bool onlyOwn, CancellationToken ct = default);
     Task<IEnumerable<AppUserRating>> GetSeriesWithRatings(int userId, CancellationToken ct = default);
     Task<List<AppUserChapterRating>> GetChaptersWithRatings(int userId, CancellationToken ct = default);
     Task<IEnumerable<AppUserRating>> GetSeriesWithReviews(int userId, CancellationToken ct = default);

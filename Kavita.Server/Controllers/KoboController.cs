@@ -9,6 +9,7 @@ using Kavita.API.Database;
 using Kavita.API.Repositories;
 using Kavita.API.Services;
 using Kavita.API.Services.Kobo;
+using Kavita.API.Services.Plus;
 using Kavita.Common;
 using Kavita.Common.Extensions;
 using Kavita.Models.Builders;
@@ -40,6 +41,7 @@ public class KoboController(
     ILogger<KoboController> logger,
     IUnitOfWork unitOfWork,
     IKoboSyncService koboSyncService,
+    ILicenseService licenseService,
     IClientInfoAccessor clientInfoAccessor,
     IClientDeviceService clientDeviceService,
     IKoboOptimizationService koboOptimizationService): BaseApiController
@@ -446,18 +448,33 @@ public class KoboController(
     [ChapterAccess(failOnMissing: false, chapterIdKey: "bookId")]
     public async Task<ActionResult> GetReviews(string bookId)
     {
-        if (!int.TryParse(bookId, out _))
+        var ct = HttpContext.RequestAborted;
+
+        if (!int.TryParse(bookId, out var kavitaId))
         {
             return await koboSyncService.ProxyRequestIfEnabled();
         }
 
+        var reviews = await unitOfWork.UserRepository.GetKoboReviewsForChapterAsync(UserId, [kavitaId], false, ct);
+        if (await licenseService.HasActiveLicense(ct: ct))
+        {
+            reviews.AddRange(await unitOfWork.ChapterRepository.GetKoboExternalReviewsAsync(kavitaId, ct));
+        }
+
         return Ok(new KoboReviewsResponseDto
         {
-            CurrentPageIndex = 0,
-            Items = [],
-            TotalPageCount = 0,
+            CurrentPageIndex = 1,
             Cursor = string.Empty,
-            ReviewSummary = []
+            Items = reviews,
+            ReviewSummary = reviews.GroupBy(r => r.CrossRevisionId).ToDictionary(g => g.Key,
+                g => new KoboReviewSummaryDto
+                {
+                    AvgRating = g.Average(r => r.Rating),
+                    NumberOfReviews = g.Count(),
+                    OpinionCount = 0,
+                    RatingHistogram = []
+                }),
+            TotalPageCount = 1
         });
     }
 
@@ -503,7 +520,7 @@ public class KoboController(
             return await koboSyncService.ProxyRequestIfEnabled();
         }
 
-        var detail = await unitOfWork.ChapterRepository.GetKoboBookDetailsAsync(kavitaId, ct);
+        var detail = await koboSyncService.GetKoboBookDetailsAsync(kavitaId, ct);
         if (detail is null)
         {
             return NotFound();
@@ -592,7 +609,7 @@ public class KoboController(
     /// </summary>
     /// <param name="bookId"></param>
     /// <returns></returns>
-    [HttpPut("v1/products/{bookId}/reviews")]
+    [HttpPost("v1/products/{bookId}/reviews")]
     [DisallowRole(PolicyConstants.ReadOnlyRole)]
     [ChapterAccess(failOnMissing: false, chapterIdKey: "bookId")]
     public async Task<ActionResult> UpdateReview(string bookId)
@@ -663,7 +680,7 @@ public class KoboController(
             return NotFound();
         }
 
-        var reviews = await unitOfWork.UserRepository.GetKoboReviewsForChapterAsync(UserId, kavitaIds, ct);
+        var reviews = await unitOfWork.UserRepository.GetKoboReviewsForChapterAsync(UserId, kavitaIds, true, ct);
 
         return Ok(new KoboReviewsResponseDto
         {
@@ -690,6 +707,23 @@ public class KoboController(
     /// <returns></returns>
     [HttpGet("v1/user/wishlist")]
     public async Task<ActionResult> GetWishlist()
+    {
+        if ((await KoboSyncSettings).ForwardToKoboStore)
+        {
+            return await koboSyncService.ProxyRequestIfEnabled();
+        }
+
+        return Ok(KoboWishlistResponseDto.Empty);
+    }
+
+    /// <summary>
+    /// Dummy implementation to reduce failure when forward is off. Returns an empty pagination response
+    ///
+    /// Not intended for use beyond Kobo devices
+    /// </summary>
+    /// <returns></returns>
+    [HttpGet("v1/user/recommendations")]
+    public async Task<ActionResult> GetRecommendations()
     {
         if ((await KoboSyncSettings).ForwardToKoboStore)
         {

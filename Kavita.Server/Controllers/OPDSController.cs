@@ -239,6 +239,7 @@ public class OpdsController(
     /// <param name="apiKey"></param>
     /// <param name="pageNumber"></param>
     /// <returns></returns>
+    [CollectionTagAccess]
     [Produces("application/xml")]
     [HttpGet("{apiKey}/collections/{collectionId}")]
     public async Task<IActionResult> GetCollection(int collectionId, string apiKey, [FromQuery] int pageNumber = OpdsService.FirstPageNumber)

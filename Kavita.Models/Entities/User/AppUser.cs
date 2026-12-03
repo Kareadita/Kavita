@@ -174,17 +174,12 @@ public class AppUser : IdentityUser<int>, IHasConcurrencyToken, IHasCoverImageFi
         RowVersion++;
     }
 
-    public void UpdateLastActive()
-    {
-        LastActive = DateTime.Now;
-        LastActiveUtc = DateTime.UtcNow;
-    }
 
     public string GetOpdsAuthKey()
     {
         if (AuthKeys == null || AuthKeys.Count == 0)
         {
-            throw new ArgumentNullException("AuthKeys not loaded");
+            throw new ArgumentNullException("AuthKeys");
         }
 
         return AuthKeys.Where(k => k.Name == AuthKeyHelper.OpdsKeyName).Select(k => k.Key).First();

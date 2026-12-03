@@ -153,4 +153,18 @@ public class MountDetectorServiceTests
         Assert.Equal(64, library.Fingerprint.Length);
         Assert.Equal(library.Fingerprint, temp.Fingerprint);
     }
+
+    [Theory]
+    [InlineData(@"\\Server\Share\Manga")]
+    [InlineData("//Server/Share/Manga")]
+    public void Detect_Windows_UncRoot_IsNetwork(string folder)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+
+        var mount = new MountDetectorService().Detect(folder);
+
+        Assert.NotNull(mount);
+        Assert.Equal(@"\\Server\Share", mount.Point);
+        Assert.True(mount.IsNetwork);
+    }
 }

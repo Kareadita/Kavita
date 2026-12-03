@@ -17,7 +17,7 @@ public class MangaFileBuilder : IEntityBuilder<MangaFile>
     {
         _mangaFile = new MangaFile()
         {
-            FilePath = Parser.NormalizePath(filePath),
+            FilePath = filePath,
             Format = format,
             Pages = pages,
             LastModified = File.GetLastWriteTime(filePath),
