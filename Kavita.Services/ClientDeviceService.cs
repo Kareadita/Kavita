@@ -197,7 +197,7 @@ public class ClientDeviceService(IDataContext context, IUnitOfWork unitOfWork ,I
     /// Generates a stable fingerprint hash from key ClientInfo attributes.
     /// Used for device matching when ClientDeviceId is not available.
     /// </summary>
-    private static string GenerateDeviceFingerprint(ClientInfoData clientInfo)
+    public static string GenerateDeviceFingerprint(ClientInfoData clientInfo)
     {
         var components = new List<string>
         {
@@ -369,7 +369,7 @@ public class ClientDeviceService(IDataContext context, IUnitOfWork unitOfWork ,I
     /// Examples: "Chrome on Windows", "Safari on iOS", "KOReader on Android"
     /// </summary>
     /// <remarks>This first name is NOT localized, users can always change name</remarks>
-    private static string GenerateFriendlyName(ClientInfoData clientInfo)
+    public static string GenerateFriendlyName(ClientInfoData clientInfo)
     {
         if (clientInfo.ClientType == ClientDeviceType.Tooling)
         {
