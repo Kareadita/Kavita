@@ -38,6 +38,10 @@ export class CardActionablesComponent implements OnDestroy {
    * Text to display as if actionable was a button
    */
   label = input<string>('');
+  /**
+   * Accessible name for the menu button when it shows only the icon
+   */
+  readonly ariaLabel = input<string>('');
   disabled = input<boolean>(false);
   /**
    * Hide label when on mobile

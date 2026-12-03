@@ -1,0 +1,53 @@
+@use '../../../theme/variables' as theme;
+
+:host {
+  display: block;
+  --client-device-item-meta-text-color: var(--accordion-subtitle-text-color);
+}
+
+.meta {
+  color: var(--client-device-item-meta-text-color);
+}
+
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, 2.4fr) minmax(0, 1.3fr) minmax(0, 0.9fr) minmax(0, 1fr) 9rem;
+  grid-template-areas: "name badges platform seen actions";
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.625rem 1rem;
+
+  @media (max-width: theme.$grid-breakpoints-md) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "name actions"
+      "badges badges"
+      "platform seen";
+    gap: 0.5rem;
+  }
+}
+
+.name {
+  grid-area: name;
+  min-width: 0;
+}
+
+.subtitle {
+  min-width: 0;
+}
+
+.badges {
+  grid-area: badges;
+}
+
+.platform {
+  grid-area: platform;
+}
+
+.seen {
+  grid-area: seen;
+}
+
+.actions {
+  grid-area: actions;
+}

@@ -125,16 +125,13 @@
   <!-- Client Devices -->
   <ng-container>
     <h3 class="my-3">{{t('client-devices-header')}}</h3>
-    <div class="row">
-      @for(clientDevice of clientDevices(); track clientDevice.id) {
-        <div class="col-md-6 col-xs-12 mb-4">
-          <app-client-device-card [clientDevice]="clientDevice" (deviceDeleted)="loadClientDevices()" (refresh)="loadClientDevices()" />
-        </div>
-      } @empty {
-        <app-loading/>
-      }
-    </div>
+    <p>{{t('client-devices-description')}}</p>
 
+    @if (clientDevices().length === 0) {
+      <app-loading [loading]="true" />
+    } @else {
+      <app-client-device-groups [devices]="clientDevices()" (deviceDeleted)="loadClientDevices()" (refresh)="loadClientDevices()" />
+    }
 
   </ng-container>
 

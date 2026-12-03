@@ -26,6 +26,34 @@ public class ClientDeviceService(IDataContext context, IUnitOfWork unitOfWork ,I
     /// </summary>
     private const int DeviceLookupWindowDays = -30;
 
+    // okhttp is left out on purpose: Android reading apps send it too
+    private static readonly (string Token, string Name)[] ToolUserAgents =
+    [
+        ("postmanruntime", "Postman"),
+        ("insomnia", "Insomnia"),
+        ("httpie", "HTTPie"),
+        ("python-urllib", "Python"),
+        ("python-requests", "Python"),
+        ("powershell", "PowerShell"),
+        ("curl/", "curl"),
+        ("wget/", "Wget"),
+    ];
+
+    /// <summary>
+    /// The name of the script or API tool that sent this user agent, or null when it is not a known tool
+    /// </summary>
+    public static string? GetToolName(string? userAgent)
+    {
+        if (string.IsNullOrEmpty(userAgent)) return null;
+
+        foreach (var (token, name) in ToolUserAgents)
+        {
+            if (userAgent.Contains(token, StringComparison.OrdinalIgnoreCase)) return name;
+        }
+
+        return null;
+    }
+
     public async Task<ClientDevice> IdentifyOrRegisterDeviceAsync(
         int userId,
         ClientInfoData clientInfo,
@@ -343,6 +371,14 @@ public class ClientDeviceService(IDataContext context, IUnitOfWork unitOfWork ,I
     /// <remarks>This first name is NOT localized, users can always change name</remarks>
     private static string GenerateFriendlyName(ClientInfoData clientInfo)
     {
+        if (clientInfo.ClientType == ClientDeviceType.Tooling)
+        {
+            var tool = GetToolName(clientInfo.UserAgent) ?? ClientDeviceType.Tooling.ToDescription();
+            return clientInfo.Platform == ClientDevicePlatform.Unknown
+                ? tool
+                : $"{tool} on {clientInfo.Platform.ToDescription()}";
+        }
+
         var parts = new List<string>();
 
         if (!string.IsNullOrEmpty(clientInfo.Browser))

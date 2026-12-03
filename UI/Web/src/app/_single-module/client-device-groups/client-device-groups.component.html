@@ -1,0 +1,33 @@
+<ng-container *transloco="let t; prefix: 'client-device-groups'">
+  <div ngbAccordion>
+    @for (group of groups(); track group.definition.id) {
+      <div [ngbAccordionItem]="group.definition.id" [collapsed]="group.collapsed">
+        <h4 class="accordion-header" ngbAccordionHeader>
+          <button ngbAccordionButton class="accordion-button" type="button">
+            <span class="d-flex align-items-center gap-2">
+              <span [class]="group.definition.icon" aria-hidden="true"></span>
+              <span class="fw-semibold">{{t(group.definition.titleKey)}}</span>
+              <span class="badge rounded-pill count" aria-hidden="true">{{group.devices.length}}</span>
+              <span class="visually-hidden">{{t('count-alt', {count: group.devices.length})}}</span>
+            </span>
+            <span class="d-none d-md-inline ms-auto me-3 small fw-normal hint">{{t(group.definition.hintKey)}}</span>
+            <i class="fas fa-chevron-up" aria-hidden="true"></i>
+          </button>
+        </h4>
+        <div ngbAccordionCollapse>
+          <div ngbAccordionBody class="p-0">
+            <ng-template>
+              @for (device of group.devices; track device.id) {
+                <app-client-device-item [clientDevice]="device" [showOwner]="showOwner()"
+                                        [koboSyncPoint]="syncPointFor(device)"
+                                        (deviceDeleted)="deviceDeleted.emit($event)"
+                                        (refresh)="refresh.emit()"
+                                        (configure)="openConfigure($event)" />
+              }
+            </ng-template>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</ng-container>

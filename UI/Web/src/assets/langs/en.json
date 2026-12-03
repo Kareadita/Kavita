@@ -434,11 +434,13 @@
         "actions-header": "{{manage-users.actions-header}}",
         "warning": "Warning",
         "client-devices-header": "Client Devices",
+        "client-devices-description": "Every other way something connects to Kavita: the web app and browsers, e-readers like Kobo, reading apps over OPDS or KOReader sync, and scripts or tools using an auth key. Each shows up here after it first connects.",
         "sendto-device-header": "Email-based Devices"
     },
 
     "server-devices": {
         "client-devices-header": "{{manage-devices.client-devices-header}}",
+        "client-devices-description": "{{manage-devices.client-devices-description}}",
         "client-devices-this-month-header": "Client Devices this Month",
         "client-devices-mobile-vs-pc-header": "Mobile vs PC this Month",
         "no-data": "{{common.no-data}}"
@@ -455,17 +457,30 @@
         "cancel": "{{common.cancel}}"
     },
 
-    "client-device-card": {
+    "client-device-item": {
         "auth-type-label": "Authentication Type",
-        "browser-label": "Browser",
-        "platform-label": "{{manage-devices.platform-label}}",
-        "screen-label": "Screen",
-        "version-label": "App Version",
-        "first-seen-label": "First Seen",
-        "last-seen-label": "Last Seen",
+        "app-version": "v{{version}}",
+        "first-seen-tooltip": "First seen {{date}}",
         "active": "Active",
+        "name-alt": "Device name",
         "save": "{{common.save}}",
-        "local": "Local"
+        "configure": "Configure",
+        "configure-alt": "Configure {{device}}",
+        "actions-alt": "Actions for {{device}}"
+    },
+
+    "client-device-groups": {
+        "count-alt": "Devices: {{count}}",
+        "e-readers-title": "E-readers",
+        "e-readers-hint": "Kobo",
+        "browsers-title": "Browsers",
+        "browsers-hint": "Web app and plain browsers",
+        "reading-apps-title": "Reading apps",
+        "reading-apps-hint": "KOReader, Panels, Librera, OPDS",
+        "tooling-title": "Tooling",
+        "tooling-hint": "Scripts and API tools like Postman, curl, Python and PowerShell",
+        "unknown-title": "Unknown",
+        "unknown-hint": "Nothing in the user agent that Kavita recognizes"
     },
 
 
@@ -3612,7 +3627,8 @@
         "panels": "Panels",
         "librera": "Librera",
         "opds-client": "OPDS Client",
-        "kobo": "Kobo"
+        "kobo": "Kobo",
+        "tooling": "Tooling"
     },
 
 

@@ -288,6 +288,35 @@ public class ClientInfoMiddlewareTests
         Assert.Equal(AuthenticationType.OIDC, capturedClientInfo.AuthType);
     }
 
+    [Fact]
+    public async Task ExtractClientInfo_OpdsClientInBrowser_LeavesBrowserEmpty()
+    {
+        var context = CreateHttpContext(
+            userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36");
+        context.Request.Path = "/api/opds/some-key";
+
+        var info = await ExtractAsync(context);
+
+        Assert.Equal(ClientDeviceType.OpdsClient, info.ClientType);
+        Assert.Null(info.Browser);
+    }
+
+    private async Task<ClientInfoData> ExtractAsync(HttpContext context)
+    {
+        ClientInfoData? captured = null;
+        var accessor = new ClientInfoAccessor();
+        var middleware = new ClientInfoMiddleware(_ =>
+        {
+            captured = accessor.Current;
+            return Task.CompletedTask;
+        }, _logger);
+
+        await middleware.InvokeAsync(context, _userContext);
+
+        Assert.NotNull(captured);
+        return captured;
+    }
+
     #endregion
 
     #region IP Address Extraction Tests

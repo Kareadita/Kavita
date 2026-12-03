@@ -65,6 +65,9 @@ public partial class ClientInfoMiddleware(RequestDelegate next, ILogger<ClientIn
             platform = ClientDevicePlatform.Linux;
         }
 
+        // Only a plain browser: an OPDS client or a Kobo also names a browser, and would be named after it
+        var browser = clientType == ClientDeviceType.WebBrowser ? BrowserHelper.DetectBrowser(userAgent) : null;
+
         return new ClientInfoData
         {
             UserAgent = userAgent,
@@ -72,6 +75,8 @@ public partial class ClientInfoMiddleware(RequestDelegate next, ILogger<ClientIn
             AuthType = authType,
             ClientType = clientType,
             Platform = platform,
+            Browser = browser?.Name,
+            BrowserVersion = browser?.MajorVersion,
             DeviceType = BrowserHelper.CoaxDeviceType(clientType, platform),
             CapturedAt = DateTime.UtcNow
         };

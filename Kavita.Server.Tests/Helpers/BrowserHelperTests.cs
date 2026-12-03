@@ -50,13 +50,17 @@ public class BrowserHelperTests
     }
 
     [Theory]
-    [InlineData("curl/7.68.0")]
-    [InlineData("PostmanRuntime/7.32.3")]
     [InlineData("SomeCustomClient/1.0")]
     public void DetermineClientType_ReturnsUnknown_ForUnrecognizedUserAgents(string userAgent)
     {
         var result = BrowserHelper.DetermineClientType(userAgent);
         Assert.Equal(ClientDeviceType.Unknown, result);
+    }
+
+    [Fact]
+    public void DetermineClientType_Okhttp_NotTooling()
+    {
+        Assert.NotEqual(ClientDeviceType.Tooling, BrowserHelper.DetermineClientType("okhttp/4.12.0"));
     }
 
     [Fact]

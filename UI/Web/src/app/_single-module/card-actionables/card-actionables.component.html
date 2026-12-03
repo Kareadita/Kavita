@@ -2,14 +2,14 @@
     @let labelId = 'actions-' + labelBy();
     @if (filteredActions().length > 0) {
       @if (breakpointService.isTabletOrBelow()) {
-        <button [disabled]="disabled()" class="btn {{btnClass()}}" id="{{labelId}}"
+        <button [disabled]="disabled()" class="btn {{btnClass()}}" id="{{labelId}}" [attr.aria-label]="ariaLabel() || null"
                 (click)="openMobileActionableMenu($event)">
           <span [ngClass]="{'phone-hidden': hideLabelOnMobile()}">{{label()}}</span>
           <i class="fa {{iconClass()}}" aria-hidden="true"></i>
         </button>
       } @else {
         <div ngbDropdown container="body" class="d-inline-block">
-          <button [disabled]="disabled()" class="btn {{btnClass()}}" id="{{labelId}}" ngbDropdownToggle
+          <button [disabled]="disabled()" class="btn {{btnClass()}}" id="{{labelId}}" [attr.aria-label]="ariaLabel() || null" ngbDropdownToggle
                   (click)="preventEvent($event)">
             <span [ngClass]="{'phone-hidden': hideLabelOnMobile()}">{{label()}}</span>
             <i class="fa {{iconClass()}}" aria-hidden="true"></i>
