@@ -1353,7 +1353,8 @@
         "scan-folder-api-description": "Vyžádáno z API",
         "show-problem-files-label": "Zobrazit problematické soubory",
         "hide-problem-files-label": "Skrýt problematické soubory",
-        "scan-series-failed-label": "Sérií selhalo: {{count}}"
+        "scan-series-failed-label": "Sérií selhalo: {{count}}",
+        "missing-roots-label": "Kořenové složky nebyly nalezeny, zachovány byly pouze série. Opravte je nebo odstraňte v nastavení knihovny: {{folders}}"
     },
     "shortcuts-modal": {
         "close": "{{common.close}}",
@@ -4637,7 +4638,8 @@
         "image-cleanup-summary-skipped-description": "Byly upraveny obrázky {{corrected}}, odstraněny obrázky {{deleted}} a uloženy obrázky {{size}}. Obrázky {{missing}} chyběly a obrázky {{unreadable}} nebylo možné přečíst. V protokolu jsou uvedeny všechny jednotlivé položky.",
         "bookmark-directory-moved-label": "Záložky byly přesunuty",
         "bookmark-directory-moved-description": "Obrázky záložek z adresáře {{moved}} byly přesunuty do adresáře {{path}}.",
-        "bookmark-directory-moved-skipped-description": "Obrázky záložek {{moved}} byly přesunuty do složky {{path}}. {{skipped}} zůstal ve staré složce, protože ve složce {{path}} již existoval soubor se stejným názvem. V protokolu jsou uvedeny všechny položky."
+        "bookmark-directory-moved-skipped-description": "Obrázky záložek {{moved}} byly přesunuty do složky {{path}}. {{skipped}} zůstal ve staré složce, protože ve složce {{path}} již existoval soubor se stejným názvem. V protokolu jsou uvedeny všechny položky.",
+        "scan-series-failed-label": "Skenování „{{seriesName}}“ v knihovně {{libraryName}} se nezdařilo"
     },
     "event-action-pipe": {
         "reconnect": "Znovu se připojit",
