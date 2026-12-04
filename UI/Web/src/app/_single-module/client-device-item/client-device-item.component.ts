@@ -113,7 +113,7 @@ export class ClientDeviceItemComponent {
         if (info.screenWidth && info.screenHeight) {
           parts.push(`${info.screenWidth}×${info.screenHeight}`);
         }
-        if (info.appVersion) {
+        if (info.appVersion && info.appVersion !== 'null') {
           parts.push(translate('client-device-item.app-version', {version: info.appVersion}));
         }
         return parts;
