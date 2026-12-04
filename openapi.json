@@ -2,12 +2,12 @@
   "openapi": "3.0.4",
   "info": {
     "title": "Kavita",
-    "description": "Kavita provides a set of APIs authenticated via an Auth Key passed in the `x-api-key` header. Generate an Auth Key under User Settings → Manage Auth Keys, paste it into the Authorize panel, and all Try It requests will include it. Assume all fields of a payload are required unless marked optional. Built against v0.9.1.25",
+    "description": "Kavita provides a set of APIs authenticated via an Auth Key passed in the `x-api-key` header. Generate an Auth Key under User Settings → Manage Auth Keys, paste it into the Authorize panel, and all Try It requests will include it. Assume all fields of a payload are required unless marked optional. Built against v0.9.1.26",
     "license": {
       "name": "GPL-3.0",
       "url": "https://github.com/Kareadita/Kavita/blob/develop/LICENSE"
     },
-    "version": "0.9.1.25"
+    "version": "0.9.1.26"
   },
   "servers": [
     {
@@ -130,7 +130,24 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenRequestDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenRequestDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenRequestDto"
+                }
+              }
+            }
           }
         }
       }
@@ -918,10 +935,51 @@
         "summary": "Returns the OPDS url for this user",
         "parameters": [
           {
-            "name": "authKeyName",
+            "name": "authKeyId",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Account/kobo-sync-url": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Returns the Kobo Sync url for this user",
+        "parameters": [
+          {
+            "name": "authKeyId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
             }
           }
         ],
@@ -1075,6 +1133,18 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/Account/rotate-all-keys": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
           }
         }
       }
@@ -6202,6 +6272,14 @@
             }
           },
           {
+            "name": "koboDeviceId",
+            "in": "query",
+            "description": "Kobo Device Id is injected by Kavita for Optimizations",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "apiKey",
             "in": "path",
             "required": true,
@@ -6408,6 +6486,38 @@
         }
       }
     },
+    "/Kobo/{apiKey}/v1/library/tags/{tagId}/items/delete": {
+      "post": {
+        "tags": [
+          "Kobo"
+        ],
+        "summary": "Dummy implementation of the tag delete endpoint (may happen when switching kavita servers)\n            \nNot intended for use beyond Kobo devices",
+        "parameters": [
+          {
+            "name": "tagId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "apiKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/Kobo/{apiKey}/v1/products/{bookId}/reviews": {
       "get": {
         "tags": [
@@ -6439,7 +6549,7 @@
           }
         }
       },
-      "put": {
+      "post": {
         "tags": [
           "Kobo"
         ],
@@ -6665,6 +6775,29 @@
       }
     },
     "/Kobo/{apiKey}/v1/user/wishlist": {
+      "get": {
+        "tags": [
+          "Kobo"
+        ],
+        "summary": "Dummy implementation to reduce failure when forward is off. Returns an empty pagination response\n            \nNot intended for use beyond Kobo devices",
+        "parameters": [
+          {
+            "name": "apiKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/Kobo/{apiKey}/v1/user/recommendations": {
       "get": {
         "tags": [
           "Kobo"
@@ -17536,6 +17669,30 @@
         }
       }
     },
+    "/api/Series/clear-external-ids": {
+      "post": {
+        "tags": [
+          "Series"
+        ],
+        "summary": "Reset all external ids for the given series (Hardcover, Mangabaka, etc.)",
+        "parameters": [
+          {
+            "name": "seriesId",
+            "in": "query",
+            "description": "",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/Server/clear-cache": {
       "post": {
         "tags": [
@@ -18211,6 +18368,36 @@
         }
       }
     },
+    "/api/Settings/hostname": {
+      "get": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Returns the Host name if set, empty string if not",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Settings": {
       "get": {
         "tags": [
@@ -18663,6 +18850,113 @@
               "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/KepubifyStatusDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Settings/kobo-defaults": {
+      "get": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "The image steps a new Kobo starts with, and whether image processing is turned off for every Kobo",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/KoboServerDefaultsDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KoboServerDefaultsDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KoboServerDefaultsDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Saves the defaults. Only Kobos syncing for the first time take the image steps; existing profiles keep theirs",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoboServerDefaultsDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoboServerDefaultsDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoboServerDefaultsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/KoboServerDefaultsDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KoboServerDefaultsDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KoboServerDefaultsDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Settings/kobo-image-processing": {
+      "get": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Whether Kobo downloads run the image steps. False when an admin turned image processing off",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "boolean"
                 }
               }
             }
@@ -19514,6 +19808,7 @@
           "Stats"
         ],
         "summary": "Returns reading history events for a give or all users, broken up by day, and format",
+        "description": "Requires admin role to access others stats",
         "parameters": [
           {
             "name": "StartDate",
@@ -22755,7 +23050,7 @@
         "tags": [
           "Users"
         ],
-        "summary": "Delete a kobo sync point. By id",
+        "summary": "Delete a kobo sync point by id",
         "parameters": [
           {
             "name": "syncPointId",
@@ -22803,6 +23098,56 @@
         "responses": {
           "200": {
             "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Users/kobo-sync-point/profile": {
+      "post": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Update the conversion profile of one of the user's Kobos",
+        "requestBody": {
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoboDeviceProfileDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoboDeviceProfileDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoboDeviceProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/KoboDeviceProfileDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KoboDeviceProfileDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KoboDeviceProfileDto"
+                }
+              }
+            }
           }
         }
       }
@@ -23775,6 +24120,9 @@
             "format": "int32"
           },
           "forwardToKoboStore": {
+            "type": "boolean"
+          },
+          "createOnDeckCollection": {
             "type": "boolean"
           },
           "librarySyncEnabled": {
@@ -25633,10 +25981,11 @@
           4,
           5,
           6,
-          7
+          7,
+          8
         ],
         "type": "integer",
-        "description": "Members:\n- `0` — Unknown\n- `1` — Web Browser (WebBrowser)\n- `2` — Web App (WebApp)\n- `3` — KOReader (KoReader)\n- `4` — Panels\n- `5` — Librera\n- `6` — OPDS Client (OpdsClient)\n- `7` — Kobo",
+        "description": "Members:\n- `0` — Unknown\n- `1` — Web Browser (WebBrowser)\n- `2` — Web App (WebApp)\n- `3` — KOReader (KoReader)\n- `4` — Panels\n- `5` — Librera\n- `6` — OPDS Client (OpdsClient)\n- `7` — Kobo\n- `8` — Tooling",
         "format": "int32",
         "x-enum-varnames": [
           "Unknown",
@@ -25646,7 +25995,8 @@
           "Panels",
           "Librera",
           "OpdsClient",
-          "Kobo"
+          "Kobo",
+          "Tooling"
         ],
         "x-enum-descriptions": [
           "Unknown",
@@ -25656,7 +26006,8 @@
           "Panels",
           "Librera",
           "OPDS Client",
-          "Kobo"
+          "Kobo",
+          "Tooling"
         ]
       },
       "ClientDeviceTypeStatCount": {
@@ -28595,7 +28946,7 @@
           3
         ],
         "type": "integer",
-        "description": "Members:\n- `0` — Disabled\n- `1` — FileMissing\n- `2` — HashMismatch\n- `3` — VersionCheckFailed",
+        "description": "Members:\n- `0` — Disabled\n- `1` — File Missing (FileMissing)\n- `2` — Hash Mismatch (HashMismatch)\n- `3` — Version Check Failed (VersionCheckFailed)",
         "format": "int32",
         "x-enum-varnames": [
           "Disabled",
@@ -28605,9 +28956,9 @@
         ],
         "x-enum-descriptions": [
           "Disabled",
-          "FileMissing",
-          "HashMismatch",
-          "VersionCheckFailed"
+          "File Missing",
+          "Hash Mismatch",
+          "Version Check Failed"
         ]
       },
       "KepubifySource": {
@@ -28678,6 +29029,189 @@
         },
         "additionalProperties": false
       },
+      "KoboCropMode": {
+        "enum": [
+          0,
+          1,
+          2
+        ],
+        "type": "integer",
+        "description": "Members:\n- `0` — Off\n- `1` — Margins\n- `2` — Margins and Page Numbers (MarginsAndPageNumbers)",
+        "format": "int32",
+        "x-enum-varnames": [
+          "Off",
+          "Margins",
+          "MarginsAndPageNumbers"
+        ],
+        "x-enum-descriptions": [
+          "Off",
+          "Margins",
+          "Margins and Page Numbers"
+        ]
+      },
+      "KoboDevicePreset": {
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "type": "integer",
+        "description": "Members:\n- `0` — Custom\n- `1` — Libra Colour (LibraColour)\n- `2` — Clara Colour (ClaraColour)\n- `3` — Libra 2 / Libra H2O (LibraTwo)\n- `4` — Clara BW / Clara 2E / Clara HD (ClaraBw)\n- `5` — Sage / Forma (Sage)\n- `6` — Elipsa / Aura ONE (Elipsa)",
+        "format": "int32",
+        "x-enum-varnames": [
+          "Custom",
+          "LibraColour",
+          "ClaraColour",
+          "LibraTwo",
+          "ClaraBw",
+          "Sage",
+          "Elipsa"
+        ],
+        "x-enum-descriptions": [
+          "Custom",
+          "Libra Colour",
+          "Clara Colour",
+          "Libra 2 / Libra H2O",
+          "Clara BW / Clara 2E / Clara HD",
+          "Sage / Forma",
+          "Elipsa / Aura ONE"
+        ]
+      },
+      "KoboDeviceProfileDto": {
+        "required": [
+          "height",
+          "id",
+          "imageSteps",
+          "isGreyscale",
+          "preset",
+          "width"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "preset": {
+            "$ref": "#/components/schemas/KoboDevicePreset"
+          },
+          "readingDirectionOverride": {
+            "$ref": "#/components/schemas/ReadingDirection"
+          },
+          "width": {
+            "maximum": 4096,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32"
+          },
+          "height": {
+            "maximum": 4096,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32"
+          },
+          "isGreyscale": {
+            "type": "boolean"
+          },
+          "koboDeviceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "koboModelId": {
+            "type": "string",
+            "nullable": true
+          },
+          "imageSteps": {
+            "$ref": "#/components/schemas/KoboImageStepDto"
+          }
+        },
+        "additionalProperties": false
+      },
+      "KoboImageStepDto": {
+        "required": [
+          "allowUpscale",
+          "autoContrast",
+          "blackLevel",
+          "cropMargins",
+          "quality",
+          "spreads"
+        ],
+        "type": "object",
+        "properties": {
+          "quality": {
+            "maximum": 100,
+            "minimum": 70,
+            "type": "integer",
+            "format": "int32"
+          },
+          "allowUpscale": {
+            "type": "boolean"
+          },
+          "blackLevel": {
+            "type": "boolean"
+          },
+          "autoContrast": {
+            "type": "boolean"
+          },
+          "gamma": {
+            "maximum": 2.5,
+            "minimum": 0.10000000149011612,
+            "type": "number",
+            "format": "float",
+            "nullable": true
+          },
+          "cropMargins": {
+            "$ref": "#/components/schemas/KoboCropMode"
+          },
+          "spreads": {
+            "$ref": "#/components/schemas/KoboSpreadMode"
+          }
+        },
+        "additionalProperties": false
+      },
+      "KoboServerDefaultsDto": {
+        "required": [
+          "disableImageProcessing",
+          "imageSteps"
+        ],
+        "type": "object",
+        "properties": {
+          "imageSteps": {
+            "$ref": "#/components/schemas/KoboImageStepDto"
+          },
+          "disableImageProcessing": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "KoboSpreadMode": {
+        "enum": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "type": "integer",
+        "description": "Members:\n- `0` — Leave\n- `1` — Split\n- `2` — Rotate\n- `3` — Split and Rotate (SplitAndRotate)",
+        "format": "int32",
+        "x-enum-varnames": [
+          "Leave",
+          "Split",
+          "Rotate",
+          "SplitAndRotate"
+        ],
+        "x-enum-descriptions": [
+          "Leave",
+          "Split",
+          "Rotate",
+          "Split and Rotate"
+        ]
+      },
       "KoboSyncPointDto": {
         "type": "object",
         "properties": {
@@ -28688,6 +29222,12 @@
           "deviceId": {
             "type": "string",
             "nullable": true
+          },
+          "clientDevice": {
+            "$ref": "#/components/schemas/ClientDeviceDto"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/KoboDeviceProfileDto"
           },
           "removedChapterCount": {
             "type": "integer",
@@ -32370,6 +32910,9 @@
           "oldPassword": {
             "type": "string",
             "nullable": true
+          },
+          "logoutOtherDevices": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -32597,6 +33140,9 @@
           "details": {
             "type": "string",
             "nullable": true
+          },
+          "provider": {
+            "$ref": "#/components/schemas/ScrobbleProvider"
           },
           "seriesId": {
             "type": "integer",
@@ -35577,6 +36123,10 @@
         "additionalProperties": false
       },
       "UpdateClientDeviceNameDto": {
+        "required": [
+          "deviceId",
+          "name"
+        ],
         "type": "object",
         "properties": {
           "deviceId": {
@@ -35584,8 +36134,8 @@
             "format": "int32"
           },
           "name": {
-            "type": "string",
-            "nullable": true
+            "minLength": 1,
+            "type": "string"
           }
         },
         "additionalProperties": false
