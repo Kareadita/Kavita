@@ -16,6 +16,7 @@ using HtmlAgilityPack;
 using Kavita.API.Database;
 using Kavita.API.Repositories;
 using Kavita.API.Services;
+using Kavita.API.Services.Kobo;
 using Kavita.API.Services.Reading;
 using Kavita.API.Store;
 using Kavita.Common;
@@ -698,11 +699,15 @@ public class KoboSyncService(
             .ProjectTo<KoboBookMetadataDto>(mapper.ConfigurationProvider)
             .ToListAsync(cancellationToken);
 
+        var deviceId = request.Headers[KoboHeaders.KoboDeviceId].FirstOrDefault();
+        var deviceQuery = string.IsNullOrEmpty(deviceId) ? string.Empty : $"&{KoboHeaders.KoboDeviceIdQuery}={Uri.EscapeDataString(deviceId)}";
+
         await ApplySeriesOrderingAsync(metadata, cancellationToken);
 
         return metadata.ToDictionary(m => m.Id, m =>
         {
-            var canKepubify = m.FileCount == 1 && kepubifyConverterService.KepubifySupported;
+            var isEpub = m.Format == MangaFormat.Epub;
+            var canKepubify = !isEpub || (m.FileCount == 1 && kepubifyConverterService.KepubifySupported); // Archives always go thru epubification and get named with .kepub for correct layout engine
 
             return m with
             {
@@ -711,8 +716,8 @@ public class KoboSyncService(
                     new KoboDownloadUrlDto
                     {
                         Format = canKepubify ? KoboFormat.Kepub : KoboFormat.Epub3,
-                        Size = m.FileSize,
-                        Url = $"{instanceUrl}kobo/{authKey}/v1/library/{m.WorkId}/file/epub?convert={canKepubify}"
+                        Size = m.FileSize,  // This isn't actually valid because we transform the source, gives an estimation
+                        Url = $"{instanceUrl}kobo/{authKey}/v1/library/{m.WorkId}/file/epub?convert={canKepubify}{deviceQuery}"
                     }
                 ],
             };
@@ -951,6 +956,7 @@ public class KoboSyncService(
 
         var epubPath = chapter.Files.First().FilePath;
         var kepubPath = kepubifyConverterService.BuildKepubifyPath(chapterId);
+
         if (!fileSystem.File.Exists(kepubPath)
             && !await kepubifyConverterService.ConvertEpubToKepub(epubPath, kepubPath, cancellationToken))
         {
@@ -1328,10 +1334,9 @@ public class KoboSyncService(
 
         if (chapter.Files.First().Format != MangaFormat.Epub)
         {
-            var page = fileSystem.Path.GetFileNameWithoutExtension(file).TrimPrefix("section");
-            if (int.TryParse(page, out var pageNumber))
+            if (KoboEpubHelper.TryGetPage(file, out var page))
             {
-                progress.PageNum = pageNumber - 1; // sections are 1 indexed
+                progress.PageNum = page;
                 progress.BookScrollId = null;
                 progress.KoboSpan = null;
             }
@@ -1493,12 +1498,12 @@ public class KoboSyncService(
             return new KoboLocationDto();
         }
 
-        if (chapter.Files.First().Format is MangaFormat.Archive or MangaFormat.Image)
+        if (chapter.Files.First().Format is MangaFormat.Archive or MangaFormat.Image or MangaFormat.Pdf)
         {
             return new KoboLocationDto
             {
                 Value = string.Empty,
-                Source = $"EPUB/section{progress.PagesRead + 1}.html"
+                Source = KoboEpubHelper.GetPath(progress.PagesRead)
             };
         }
 
@@ -1658,12 +1663,11 @@ public class KoboSyncService(
         if (!fileSystem.File.Exists(fullPath)) return null;
 
         var render = GetKoboRender(width, height, quality, isGreyScale);
-        return await Task.Run(() => imagePipeline.Render(new ImageSource.FromFile(fullPath), render), ct);
+        return await Task.Run(() => imagePipeline.Render(new ImageSource.FromFile(fullPath), render).Data, ct);
     }
 
     internal static ImageRender GetKoboRender(string width, string height, string? quality, bool isGreyScale)
     {
-        // 1,000,000 leaves a side that did not parse (or is out of range) unbounded, since FitWithinStep never enlarges
         var parsedWidth = ParseDimension(width);
         var parsedHeight = ParseDimension(height);
         var q = int.TryParse(quality, out var parsedQ) ? Math.Clamp(parsedQ, 1, 100) : 85;
@@ -1679,6 +1683,7 @@ public class KoboSyncService(
 
     private static int ParseDimension(string? value)
     {
+        // 1,000,000 leaves a side that did not parse (or is out of range) unbounded, since FitWithinStep never enlarges
         const int unbounded = 1_000_000;
         return int.TryParse(value, out var v) && v is > 0 and <= unbounded ? v : unbounded;
     }

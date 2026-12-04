@@ -185,6 +185,12 @@
       }
     </div>
 
+    <div class="row g-0 mb-4">
+      <app-setting-button [subtitle]="t('kobo-defaults-tooltip')">
+        <button type="button" class="btn btn-secondary btn-sm mb-2" (click)="openKoboDefaults()">{{t('kobo-defaults-label')}}</button>
+      </app-setting-button>
+    </div>
+
     <div class="row g-0 mt-2">
       <app-setting-switch [title]="t('enable-kepubify-label')" [subtitle]="t('enable-kepubify-tooltip')">
         <ng-template>

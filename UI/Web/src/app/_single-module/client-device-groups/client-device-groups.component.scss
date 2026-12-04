@@ -1,0 +1,22 @@
+:host {
+  --client-device-groups-body-bg-color: var(--elevation-layer1);
+  --client-device-groups-count-bg-color: var(--elevation-layer6);
+  --client-device-groups-hint-text-color: var(--accordion-subtitle-text-color);
+}
+
+.accordion-item .accordion-body {
+  background-color: var(--client-device-groups-body-bg-color);
+}
+
+.count {
+  background-color: var(--client-device-groups-count-bg-color);
+  color: var(--body-text-color);
+}
+
+.hint {
+  color: var(--client-device-groups-hint-text-color);
+}
+
+app-client-device-item + app-client-device-item {
+  border-top: 1px solid var(--accordion-hairline-color);
+}

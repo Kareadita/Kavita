@@ -74,11 +74,11 @@ public class ImagePipeline(ILogger<ImagePipeline> logger) : IImagePipeline
     }
 
     /// <inheritdoc />
-    public byte[] Render(ImageSource source, ImageRender render)
+    public ImageRenderResult Render(ImageSource source, ImageRender render)
     {
         byte[] bytes = [];
-        Run(source, render.Steps, img => bytes = EncodeToBuffer(img, render.Format, render.Quality));
-        return bytes;
+        var staged = Run(source, render.Steps, img => bytes = EncodeToBuffer(img, render.Format, render.Quality));
+        return new ImageRenderResult(bytes, staged.Width, staged.Height);
     }
 
     /// <inheritdoc />
@@ -154,7 +154,8 @@ public class ImagePipeline(ILogger<ImagePipeline> logger) : IImagePipeline
 
     /// <summary>
     /// Decodes <paramref name="source"/>, applies <paramref name="steps"/> in order and hands the final image to <paramref name="encode"/>.
-    /// A resize step at index 0 is done while decoding
+    /// <see cref="ISourceStep"/>s at the start run on the full-size page. A resize step right after them (or first, when
+    /// there are none) is done while decoding
     /// </summary>
     internal static StagedImage Run(ImageSource source, IReadOnlyList<IImageStep> steps, Action<Image> encode)
     {
@@ -164,13 +165,28 @@ public class ImagePipeline(ILogger<ImagePipeline> logger) : IImagePipeline
             var header = OpenHeader(source);
             images.Add(header);
 
-            ThumbnailTarget? target = steps.Count > 0 && steps[0] is IResizeStep resize
-                ? resize.TargetFor(header.Width, header.Height)
-                : null;
-            var remaining = target == null ? steps : steps.Skip(1).ToList();
+            var sourceSteps = steps.TakeWhile(s => s is ISourceStep).ToList();
+            var decoded = ApplySteps(header, sourceSteps, images);
+            var afterSource = sourceSteps.Count == 0 ? steps : steps.Skip(sourceSteps.Count).ToList();
 
-            var loaded = target is { } t ? LoadWithTarget(source, header, t) : header;
-            if (!ReferenceEquals(loaded, header))
+            var resize = afterSource.Count > 0 ? afterSource[0] as IResizeStep : null;
+            var target = resize?.TargetFor(decoded.Width, decoded.Height);
+            var remaining = target == null ? afterSource : afterSource.Skip(1).ToList();
+
+            if (resize != null && target is { } box && remaining.Any(s => s is ICropStep))
+            {
+                // KCC never crops more than 10% a side, so 1.25x leaves the kept content at least as large as the box
+                target = box with { Width = box.Width * 5 / 4, Height = box.Height * 5 / 4 };
+                remaining = RefitAfterLastCrop(remaining, resize);
+            }
+
+            var loaded = target switch
+            {
+                null => decoded,
+                { } t when sourceSteps.Count > 0 => decoded.ThumbnailImage(t.Width, height: t.Height, size: t.Size, crop: t.Crop),
+                { } t => LoadWithTarget(source, header, t),
+            };
+            if (!ReferenceEquals(loaded, decoded))
             {
                 images.Add(loaded);
             }
@@ -180,7 +196,7 @@ public class ImagePipeline(ILogger<ImagePipeline> logger) : IImagePipeline
             {
                 encode(image);
             }
-            catch (VipsException) when (target is { } retryTarget && source is ImageSource.FromStream { Stream.CanSeek: true } fromStream)
+            catch (VipsException) when (sourceSteps.Count == 0 && target is { } retryTarget && source is ImageSource.FromStream { Stream.CanSeek: true } fromStream)
             {
                 // Saving a PDF cover decoded from a stream can fail: https://github.com/kleisauke/net-vips/issues/234
                 fromStream.Stream.Position = 0;
@@ -203,10 +219,27 @@ public class ImagePipeline(ILogger<ImagePipeline> logger) : IImagePipeline
         }
     }
 
+    private static List<IImageStep> RefitAfterLastCrop(IReadOnlyList<IImageStep> steps, IResizeStep resize)
+    {
+        var refitted = steps.ToList();
+        var lastCrop = refitted.FindLastIndex(s => s is ICropStep);
+        refitted.Insert(lastCrop + 1, resize);
+        return refitted;
+    }
+
     private static Image ApplySteps(Image image, IReadOnlyList<IImageStep> steps, List<Image> images)
     {
+        var inMemory = false;
         foreach (var step in steps)
         {
+            if (step is IRandomAccessStep && !inMemory)
+            {
+                // File sources are opened Access.Sequential, reading them out of order fails with "out of order read"
+                image = image.CopyMemory();
+                images.Add(image);
+                inMemory = true;
+            }
+
             image = step.Apply(image);
             images.Add(image);
         }

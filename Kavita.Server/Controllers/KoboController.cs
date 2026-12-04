@@ -5,10 +5,13 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using AutoMapper;
 using Kavita.API.Database;
 using Kavita.API.Repositories;
 using Kavita.API.Services;
+using Kavita.API.Services.Kobo;
 using Kavita.API.Services.Plus;
+using Kavita.Common;
 using Kavita.Common.Extensions;
 using Kavita.Models.Builders;
 using Kavita.Models.Constants;
@@ -19,12 +22,11 @@ using Kavita.Models.Entities.Kobo;
 using Kavita.Models.Entities.User;
 using Kavita.Server.Attributes;
 using Kavita.Server.Extensions;
+using Kavita.Services;
 using Kavita.Services.Extensions;
 using Kavita.Services.Helpers.Kobo;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace Kavita.Server.Controllers;
@@ -41,13 +43,15 @@ public class KoboController(
     IUnitOfWork unitOfWork,
     IKoboSyncService koboSyncService,
     ILicenseService licenseService,
-    IDownloadService downloadService,
-    IClientInfoAccessor clientInfoAccessor): BaseApiController
+    IClientInfoAccessor clientInfoAccessor,
+    IClientDeviceService clientDeviceService,
+    IKoboOptimizationService koboOptimizationService,
+    IMapper mapper): BaseApiController
 {
 
     private const string KoboImageHost = "https://cdn.kobo.com/book-images/";
 
-    private JsonSerializerOptions JsonSerializerOptions => KoboJsonOptions.JsonSerializerOptions;
+    private static JsonSerializerOptions JsonSerializerOptions => KoboJsonOptions.JsonSerializerOptions;
 
     #region Sync & State
 
@@ -109,10 +113,29 @@ public class KoboController(
         var syncPoint = await unitOfWork.KoboSyncPointRepository.GetSyncPoint(UserId,
             decodedToken.Token.SyncPointId, decodedToken.KoboStoreSyncToken, ct);
 
-        // Delete all other KoboSyncPoints for this device id as they'll not be used any more
+        // Delete all other KoboSyncPoints for this device id as they'll not be used anymore
         await unitOfWork.KoboSyncPointRepository.DeleteOthersForDeviceId(syncPoint.Id, deviceId, ct);
         syncPoint.KoboDeviceId = deviceId;
         syncPoint.ClientDeviceId = clientInfoAccessor.CurrentDeviceId;
+
+        if (syncPoint.ClientDeviceId is { } clientDeviceId)
+        {
+            await clientDeviceService.NameKoboAfterModelAsync(UserId, clientDeviceId, KoboRequest?.DeviceModel, ct);
+        }
+
+        // Ensure a KoboDeviceProfile exists for this device and UserId
+        if (!string.IsNullOrEmpty(deviceId))
+        {
+            var profile = await unitOfWork.KoboDeviceProfileRepository.GetByDeviceId(UserId, deviceId, ct);
+
+            if (profile == null)
+            {
+                var defaults = await unitOfWork.SettingsRepository.GetKoboServerDefaultsAsync(ct);
+                profile = KoboDeviceProfile.Create(KoboRequest!, UserId, mapper.Map<KoboImageStep>(defaults.ImageSteps));
+                unitOfWork.KoboDeviceProfileRepository.Attach(profile);
+                await unitOfWork.CommitAsync(ct);
+            }
+        }
 
         var (kavitaChanges, completedSync) = await koboSyncService.GetChangesSinceAsync(UserId, syncSettings, syncPoint, ct);
 
@@ -232,23 +255,21 @@ public class KoboController(
     /// </summary>
     /// <param name="bookId"></param>
     /// <param name="convert"></param>
+    /// <param name="koboDeviceId">Kobo Device Id is injected by Kavita for Optimizations</param>
     /// <returns></returns>
     [ChapterAccess(chapterIdKey: "bookId")]
     [HttpGet("v1/library/{bookId:int}/file/epub")]
-    public async Task<ActionResult> GetBookFile(int bookId, [FromQuery] bool convert = true)
+    public async Task<ActionResult> GetBookFile(int bookId, [FromQuery] bool convert = true, [FromQuery] string? koboDeviceId = null)
     {
         var ct = HttpContext.RequestAborted;
 
-        var chapter = await unitOfWork.ChapterRepository.GetChapterAsync(bookId, ct: ct);
-        if (chapter is null)
+        if (string.IsNullOrEmpty(koboDeviceId))
         {
-            return NotFound();
+            logger.LogWarning("Chapter {ChapterId} was downloaded from a Kobo link synced before device optimization, so it uses the default device profile. Re-sync the Kobo to fix this. User: {UserName}", bookId, Username);
         }
 
-        var downloadFormat = convert ? DownloadFormat.Kepub : DownloadFormat.Epub;
-        var path = await downloadService.DownloadChapter(UserId, chapter, downloadFormat, ct);
-
-        return PhysicalFile(path, downloadService.GetContentTypeFromFile(path), Path.GetFileName(path), enableRangeProcessing: true);
+        var path = await koboOptimizationService.GetKoboDownloadPathAsync(UserId, bookId, convert, koboDeviceId, ct);
+        return PhysicalFile(path, DownloadService.GetContentTypeFromFile(path), Path.GetFileName(path), enableRangeProcessing: true);
     }
 
     /// <summary>
@@ -759,7 +780,7 @@ public class KoboController(
         return koboSyncService.ProxyRequestIfEnabled();
     }
 
-    private string KoboDeviceId => Request.Headers[KoboHeaders.KoboDeviceId].FirstOrDefault() ?? string.Empty;
+    private string KoboDeviceId => KoboRequest?.DeviceId ?? string.Empty;
 
     private Task<AppUserKoboSyncPreferences> KoboSyncSettings => unitOfWork.UserRepository.GetKoboSyncPreferences(UserId, HttpContext.RequestAborted);
 

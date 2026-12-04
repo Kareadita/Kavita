@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using Hangfire;
 using Kavita.API.Database;
 using Kavita.API.Services;
+using Kavita.API.Services.Kobo;
 using Kavita.API.Services.SignalR;
 using Kavita.Common;
 using Kavita.Common.Extensions;
@@ -64,11 +65,13 @@ public class KepubifyConverterService(
 
     public string BuildKepubifyPath(int chapterId)
     {
+        // TODO: This needs device Id and userId for the hashing (2 users, same book collide for conversion)
         using var scope = serviceScopeFactory.CreateScope();
         var directoryService = scope.ServiceProvider.GetRequiredService<IDirectoryService>();
 
         var dateStr = DateTime.UtcNow.ToShortDateString().Replace("/", "_");
         var fileName = $"kavita_kepubify_c{chapterId}_{dateStr}.kepub.epub";
+
         return Path.Join(directoryService.TempDirectory, fileName);
     }
 

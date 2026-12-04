@@ -224,4 +224,9 @@ public enum ServerSettingKey
     /// </summary>
     [Description("TaskCompositeCovers")]
     TaskCompositeCovers = 46,
+    /// <summary>
+    /// The server-wide default kobo optimization steps (image steps) and a special flag that bars any changes
+    /// </summary>
+    [Description("DefaultKoboOptimizations")]
+    DefaultKoboOptimizations = 47,
 }

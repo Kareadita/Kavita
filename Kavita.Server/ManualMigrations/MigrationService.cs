@@ -242,6 +242,7 @@ public class MigrationService(IUnitOfWork unitOfWork, DataContext context, IVers
             await new ManualMigrateNormalizePaths(directoryService).RunAsync(context, logger);
             await new ManualMigrationEnsureKoboSyncKey().RunAsync(context, logger);
             await new ManualMigrationClearScrobbleErrors().RunAsync(context, logger);
+            await new ManualMigrateClientDeviceTypes().RunAsync(context, logger);
 
             #endregion
 

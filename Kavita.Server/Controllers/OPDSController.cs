@@ -649,8 +649,8 @@ public class OpdsController(
             return NotFound();
         }
 
-        var path = await downloadService.DownloadChapter(UserId, chapter, DownloadFormat.Default, ct);
-        var contentType = downloadService.GetContentTypeFromFile(path);
+        var path = await downloadService.DownloadChapter(chapter, ct);
+        var contentType = DownloadService.GetContentTypeFromFile(path);
         return PhysicalFile(path, contentType, Path.GetFileName(path), true);
     }
 

@@ -436,11 +436,13 @@
         "actions-header": "{{manage-users.actions-header}}",
         "warning": "Warning",
         "client-devices-header": "Client Devices",
+        "client-devices-description": "Every other way something connects to Kavita: the web app and browsers, e-readers like Kobo, reading apps over OPDS or KOReader sync, and scripts or tools using an auth key. Each shows up here after it first connects.",
         "sendto-device-header": "Email-based Devices"
     },
 
     "server-devices": {
         "client-devices-header": "{{manage-devices.client-devices-header}}",
+        "client-devices-description": "{{manage-devices.client-devices-description}}",
         "client-devices-this-month-header": "Client Devices this Month",
         "client-devices-mobile-vs-pc-header": "Mobile vs PC this Month",
         "no-data": "{{common.no-data}}"
@@ -457,17 +459,30 @@
         "cancel": "{{common.cancel}}"
     },
 
-    "client-device-card": {
+    "client-device-item": {
         "auth-type-label": "Authentication Type",
-        "browser-label": "Browser",
-        "platform-label": "{{manage-devices.platform-label}}",
-        "screen-label": "Screen",
-        "version-label": "App Version",
-        "first-seen-label": "First Seen",
-        "last-seen-label": "Last Seen",
+        "app-version": "v{{version}}",
+        "first-seen-tooltip": "First seen {{date}}",
         "active": "Active",
+        "name-alt": "Device name",
         "save": "{{common.save}}",
-        "local": "Local"
+        "configure": "Configure",
+        "configure-alt": "Configure {{device}}",
+        "actions-alt": "Actions for {{device}}"
+    },
+
+    "client-device-groups": {
+        "count-alt": "Devices: {{count}}",
+        "e-readers-title": "E-readers",
+        "e-readers-hint": "Kobo",
+        "browsers-title": "Browsers",
+        "browsers-hint": "Web app and plain browsers",
+        "reading-apps-title": "Reading apps",
+        "reading-apps-hint": "KOReader, Panels, Librera, OPDS",
+        "tooling-title": "Tooling",
+        "tooling-hint": "Scripts and API tools like Postman, curl, Python and PowerShell",
+        "unknown-title": "Unknown",
+        "unknown-hint": "Nothing in the user agent that Kavita recognizes"
     },
 
 
@@ -2479,6 +2494,35 @@
         "custom": "Custom kepubify from appsettings.json"
     },
 
+    "kobo-device-preset-pipe": {
+        "custom": "Custom",
+        "libra-colour": "Libra Colour",
+        "clara-colour": "Clara Colour",
+        "libra-two": "Libra 2 / Libra H2O",
+        "clara-bw": "Clara BW / Clara 2E / Clara HD",
+        "sage": "Sage / Forma",
+        "elipsa": "Elipsa / Aura ONE"
+    },
+
+    "kobo-crop-mode-pipe": {
+        "off": "Off",
+        "margins": "Margins",
+        "margins-and-page-numbers": "Margins and Page Numbers"
+    },
+
+    "kobo-spread-mode-pipe": {
+        "leave": "Leave as Is",
+        "split": "Split",
+        "rotate": "Rotate",
+        "split-and-rotate": "Split and Rotate"
+    },
+
+    "reading-direction-override-pipe": {
+        "use-reading-profile": "Use Reading Profile",
+        "left-to-right": "{{preferences.left-to-right}}",
+        "right-to-left": "{{preferences.right-to-left}}"
+    },
+
     "kepubify-check-status-pipe": {
         "checking": "Checking kepubify…",
         "supported": "Kepub conversion is working",
@@ -2553,6 +2597,8 @@
         "enable-opds": "Enable OPDS",
         "kobo-label": "Enable Kobo Sync",
         "kobo-tooltip": "Enable Kobo Sync support for all users on the server. Covers and downloads may fail if your hostname is not set",
+        "kobo-defaults-label": "Default Kobo Settings",
+        "kobo-defaults-tooltip": "The image settings a Kobo starts with on its first sync, and a switch that turns image processing off for every Kobo.",
         "kepubify-restart-required": "A custom kepubify can be set as KepubifyPath in appsettings.json. Changing it requires a manual restart of Kavita to take effect.",
         "enable-kepubify-label": "Convert Epubs to Kepub for Kobo",
         "enable-kepubify-tooltip": "Kobo devices get kepub files, which let reading progress sync to the exact position. When off, books sync to Kobo as plain epub, and reading progress only syncs to the chapter.",
@@ -2965,13 +3011,23 @@
         "managed-collection-label": "Managed Collection",
         "managed-collection-tooltip": "Collection used to add recommendation to when \"purchasing\" them on your Kobo. Required for the feature to work",
         "kobo-devices-title": "Kobo Devices",
-        "kobo-devices-description": "Each device has a sync point associated with it. Managed deleted chapters, or delete the sync point to reset",
-        "device-id-label": "Device ID",
+        "kobo-devices-description": "Each Kobo that syncs with your account is listed here. Use the gear to rename it or change how comics are converted for its screen. Forget a device to make it start a fresh sync.",
+        "device-label": "Device",
+        "copy-device-id-alt": "Copy device id",
+        "display-label": "Display",
+        "size-value": "{{width}}×{{height}}",
+        "color-label": "Color",
+        "grayscale-label": "Grayscale",
+        "no-profile-label": "Not set up yet",
+        "no-profile-tooltip": "Conversion settings appear after this Kobo syncs again",
+        "configure-tooltip": "Configure",
+        "configure-alt": "Configure {{device}}",
+        "forget-device-tooltip": "Forget device",
+        "forget-device-alt": "Forget {{device}}",
         "removed-chapters-label": "Chapters Removed",
         "view-removed-chapters-tooltip": "View the chapters removed on this device",
         "view-removed-chapters-alt": "View removed chapters, {{count}}",
         "last-sync-label": "Last Sync",
-        "delete-sync-point-alt": "Delete the sync point for device {{device}}",
         "no-devices-title": "No Kobo devices",
         "no-devices-description": "A device appears here after it syncs with your account for the first time.",
         "load-error-title": "Could not load Kobo settings",
@@ -3001,6 +3057,53 @@
         "removed-at-label": "Removed",
         "select-chapter-alt": "Select {{title}}",
         "unselect-chapter-alt": "Unselect {{title}}"
+    },
+
+    "edit-kobo-settings-modal": {
+        "title": "Configure {{name}}",
+        "admin-title": "Default Kobo Settings",
+        "admin-applies-title": "Applies to new Kobos",
+        "admin-applies-body": "A Kobo syncing for the first time starts with these image settings, and its own model sets the screen size and color. Kobos already set up keep their settings.",
+        "processing-off-title": "Image processing is off",
+        "processing-off-body": "An admin turned image processing off on this server, so these image settings are not used and can't be changed for now.",
+        "disable-image-processing-label": "Turn Off Image Processing",
+        "disable-image-processing-tooltip": "Kobo downloads are only resized, made grayscale for black and white screens and compressed. Use it when building books is too slow for this server. Users can't change their image settings while it's on.",
+        "close": "{{common.close}}",
+        "cancel": "{{common.cancel}}",
+        "save": "{{common.save}}",
+        "changes-apply-title": "Changes apply to new downloads",
+        "changes-apply-body": "A book already on your Kobo keeps its old settings. Remove it from the Kobo and download it again to pick up changes.",
+        "name-label": "Name",
+        "name-tooltip": "Shown here and on the Devices page.",
+        "duplicate-name-validation": "Another of your devices already uses this name",
+        "model-label": "Model",
+        "device-id-label": "Device Id",
+        "copy-device-id-alt": "Copy device id",
+        "preset-label": "Preset",
+        "preset-tooltip": "Sets the screen size and color for a Kobo model. Pick Custom to set them yourself.",
+        "width-label": "Width",
+        "height-label": "Height",
+        "size-tooltip": "Screen size in pixels. Pages are fit within it.",
+        "greyscale-label": "Grayscale",
+        "greyscale-tooltip": "Turn pages gray. Use this for a black and white screen, it also makes files smaller.",
+        "reading-direction-label": "Reading Direction",
+        "reading-direction-tooltip": "Page order for comics and manga on this Kobo. By default, each series uses its reading profile.",
+        "image-processing-title": "Image Processing",
+        "quality-label": "Image Quality",
+        "quality-tooltip": "JPEG quality of each page. Higher looks better but makes larger files.",
+        "crop-margins-label": "Crop Margins",
+        "crop-margins-tooltip": "Trims the empty border around each page so the art fills more of the screen, never more than 10% from a side.",
+        "spreads-label": "Two-Page Spreads",
+        "spreads-tooltip": "Split cuts a spread into two pages in reading order. Rotate turns it sideways to fill the screen. Very wide pages are rotated instead of split.",
+        "allow-upscale-label": "Enlarge Small Pages",
+        "allow-upscale-tooltip": "Enlarge pages smaller than the screen. When off, they keep their own size and the Kobo scales them.",
+        "auto-contrast-label": "Auto Contrast",
+        "auto-contrast-tooltip": "Stretches each page so its darkest gray becomes black and its lightest becomes white.",
+        "black-level-label": "Black Level",
+        "black-level-tooltip": "Ignores stray dark specks when finding the black point. Needs Auto Contrast.",
+        "gamma-label": "Adjust Gamma",
+        "gamma-tooltip": "Below 1 lightens the mid-grays, above 1 darkens them.",
+        "gamma-value-alt": "Gamma"
     },
 
     "cbl-manager": {
@@ -3560,7 +3663,8 @@
         "panels": "Panels",
         "librera": "Librera",
         "opds-client": "OPDS Client",
-        "kobo": "Kobo"
+        "kobo": "Kobo",
+        "tooling": "Tooling"
     },
 
 
@@ -4741,8 +4845,8 @@
         "device-created": "Device created",
         "delete-device": "Are you sure you want to delete this device?",
         "kobo-sync-point": {
-            "confirm-delete": "Are you sure you want to delete this sync point? The device will start a fresh sync the next time it connects.",
-            "deleted": "Sync point deleted",
+            "confirm-delete": "Forget this device? Its conversion settings are removed too, and it starts a fresh sync the next time it connects.",
+            "deleted": "Device forgotten",
             "restored": "Chapters restored",
             "copied": "Copied device id to your clipboard"
         },

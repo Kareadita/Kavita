@@ -2,7 +2,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Kavita.Models.DTOs.Settings;
 
-namespace Kavita.API.Services;
+namespace Kavita.API.Services.Kobo;
 
 /// <summary>
 /// This is a singleton

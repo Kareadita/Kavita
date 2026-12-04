@@ -128,9 +128,9 @@ public class ImagePipelineTests : IDisposable
     [Fact]
     public void Render_PngWithAlpha_FormatIsUsedAsIs()
     {
-        var bytes = _pipeline.Render(new ImageSource.FromBytes(TransparentPng()), new ImageRender(EncodeFormat.PNG, []));
+        var result = _pipeline.Render(new ImageSource.FromBytes(TransparentPng()), new ImageRender(EncodeFormat.PNG, []));
 
-        using var rendered = Image.NewFromBuffer(bytes);
+        using var rendered = Image.NewFromBuffer(result.Data);
         Assert.Equal("pngload_buffer", rendered.Get("vips-loader"));
         Assert.True(rendered.HasAlpha());
     }
@@ -171,6 +171,80 @@ public class ImagePipelineTests : IDisposable
         return encoded;
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Render_MeasureThenChange_OnSequentialFileSource(bool resizeFirst)
+    {
+        var path = Path.Join(_directory, "ramp.png");
+        using (var ramp = (Image.Grey(400, 600) * 200 + 40).Cast(Enums.BandFormat.Uchar))
+        {
+            ramp.WriteToFile(path);
+        }
+
+        IReadOnlyList<IImageStep> steps = resizeFirst
+            ? [new FitWithinStep(200, 300), new ShiftDarkestToZeroStep()]
+            : [new ShiftDarkestToZeroStep()];
+
+        var result = _pipeline.Render(new ImageSource.FromFile(path), new ImageRender(EncodeFormat.PNG, steps));
+
+        using var rendered = Image.NewFromBuffer(result.Data);
+        Assert.Equal(0, rendered.Min());
+    }
+
+    [Fact]
+    public void Render_CropStep_StillFillsTheBox()
+    {
+        using var page = Image.Black(1800, 2700).Cast(Enums.BandFormat.Uchar)
+            .Embed(100, 150, 2000, 3000, extend: Enums.Extend.Background, background: [255]);
+        var source = new ImageSource.FromBytes(page.PngsaveBuffer());
+
+        var result = _pipeline.Render(source, new ImageRender(EncodeFormat.PNG, [new FitWithinStep(1264, 1680), new CropMarginsStep(false)]));
+
+        Assert.Equal(1680, result.Height);
+        Assert.True(result.Width <= 1264);
+    }
+
+    [Fact]
+    public void Render_RegionThenCrop_StillFillsTheBox()
+    {
+        using var spread = Image.Black(3600, 2700).Cast(Enums.BandFormat.Uchar)
+            .Embed(100, 150, 3800, 3000, extend: Enums.Extend.Background, background: [255]);
+        var source = new ImageSource.FromBytes(spread.PngsaveBuffer());
+
+        var result = _pipeline.Render(source, new ImageRender(EncodeFormat.PNG,
+            [new RegionStep(1900, 0, 1900, 3000), new FitWithinStep(1264, 1680), new CropMarginsStep(false)]));
+
+        Assert.Equal(1680, result.Height);
+        Assert.True(result.Width <= 1264);
+    }
+
+    [Theory]
+    [InlineData(false, 255, 0)]
+    [InlineData(true, 0, 255)]
+    public void Render_Rotate_EdgeEndsUpOnTop(bool clockwise, int top, int bottom)
+    {
+        var path = Path.Join(_directory, "spread.png");
+        using (var spread = BlackLeftWhiteRight(1456, 993))
+        {
+            spread.WriteToFile(path);
+        }
+
+        var result = _pipeline.Render(new ImageSource.FromFile(path),
+            new ImageRender(EncodeFormat.PNG, [new RotateStep(clockwise), new FitWithinStep(1264, 1680)]));
+
+        Assert.Equal((993, 1456), (result.Width, result.Height));
+        using var rendered = Image.NewFromBuffer(result.Data);
+        Assert.Equal(top, rendered.Getpoint(496, 10)[0]);
+        Assert.Equal(bottom, rendered.Getpoint(496, 1445)[0]);
+    }
+
+    private static Image BlackLeftWhiteRight(int width, int height)
+    {
+        return Image.Black(width / 2, height).Cast(Enums.BandFormat.Uchar)
+            .Embed(0, 0, width, height, extend: Enums.Extend.Background, background: [255]);
+    }
+
     private static byte[] TransparentPng()
     {
         using var image = Image.Black(8, 8, bands: 4);
@@ -180,5 +254,14 @@ public class ImagePipelineTests : IDisposable
     public void Dispose()
     {
         try { Directory.Delete(_directory, recursive: true); } catch (IOException) { }
+    }
+
+    private sealed record ShiftDarkestToZeroStep : IRandomAccessStep
+    {
+        public Image Apply(Image image)
+        {
+            var darkest = image.Min();
+            return (image - darkest).Cast(Enums.BandFormat.Uchar);
+        }
     }
 }

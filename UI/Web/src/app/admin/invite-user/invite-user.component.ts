@@ -120,7 +120,9 @@ export class InviteUserComponent implements OnInit {
       }
 
     }, err => {
-      // Note to self: If you need to catch an error, do it, but don't toast because interceptor handles that
+      if (err.hasOwnProperty('length')) {
+        this.toastr.error(err.join(' '));
+      }
       this.isSending.set(false);
     });
   }

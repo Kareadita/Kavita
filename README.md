@@ -10,30 +10,27 @@ your reading collection with your friends and family!
 [![License](https://img.shields.io/badge/license-GPLv3-blue.svg?style=flat)](https://github.com/Kareadita/Kavita/blob/master/LICENSE)
 [![Downloads](https://img.shields.io/github/downloads/Kareadita/Kavita/total.svg?style=flat)](https://github.com/Kareadita/Kavita/releases)
 [![Docker Pulls](https://img.shields.io/docker/pulls/jvmilazz0/kavita.svg)](https://hub.docker.com/r/jvmilazz0/kavita)
-[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=Kareadita_Kavita&metric=sqale_rating)](https://sonarcloud.io/dashboard?id=Kareadita_Kavita)
-[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=Kareadita_Kavita&metric=security_rating)](https://sonarcloud.io/dashboard?id=Kareadita_Kavita)
 [![Backers on Open Collective](https://opencollective.com/kavita/backers/badge.svg)](#backers)
 [![Sponsors on Open Collective](https://opencollective.com/kavita/sponsors/badge.svg)](#sponsors)
-<a href="https://hosted.weblate.org/engage/kavita/">
-<img src="https://hosted.weblate.org/widgets/kavita/-/ui/svg-badge.svg" alt="Translation status" />
+<a href="https://translate.kavitareader.com">
+<img src="https://translate.kavitareader.com/widget/kavita/svg-badge.svg?capitalize=1" alt="Translation status">
 </a>
-<img src="https://img.shields.io/endpoint?url=https://stats.kavitareader.com/api/ui/shield-badge"/>
+
 </div>
 
 
 ## What Kavita Provides
 - Serve up Manga/Webtoons/Comics (cbr, cbz, zip/rar/rar5, 7zip, raw images) and Books (epub, pdf)
-- First class responsive readers that work great on any device (phone, tablet, desktop)
-- Customizable theming support: [Theme Repo](https://github.com/Kareadita/Themes) and [Documentation](https://wiki.kavitareader.com/guides/themes) 
+- First class responsive readers that work great on any device (phone, tablet, desktop) and many native apps
+- Tons of Customization: [Themes](https://github.com/Kareadita/Themes), Dashboard & Side nav can be configured with your own smart shelves (filters)
 - Ability to download metadata, reviews, ratings, recommendations, and more (scrobbling, smart collections, ...) (available via [Kavita+](https://wiki.kavitareader.com/kavita+))
 - Rich Metadata support with filtering, searching, and smart filters
 - Ways to group reading material: Collections, Reading Lists (CBL Import), Want to Read
 - Ability to manage users with rich Role-based management for age restrictions, abilities within the app, OIDC, etc
 - Rich web readers supporting webtoon, continuous reading mode (continue without leaving the reader), virtual pages (epub), etc
-- Ability to customize your dashboard and side nav with smart filters, custom order and visibility toggles
-- Full Localization Support ([Weblate](https://hosted.weblate.org/engage/kavita/))
+- Full Localization Support ([Weblate](https://translate.kavitareader.com/))
 - Epub-based Annotation/Highlight support
-- Kobo Sync for Epub/Archives/Images with Annotation sync. Included Kepubify out of the box. [wiki](https://wiki.kavitareader.com/guides/features/kobo-sync/)
+- Kobo Sync for Epub/Archives/Images with Annotation sync. Includes Kepubify out of the box. [wiki](https://wiki.kavitareader.com/guides/features/kobo-sync/)
 
 ## Support
 [![Discord](https://img.shields.io/badge/discord-chat-7289DA.svg?maxAge=60)](https://discord.gg/eczRp9eeem)
@@ -73,7 +70,7 @@ If you are interested, you can use the promo code [`FIRSTTIME`](https://buy.kavi
 **If you already contribute via OpenCollective, please reach out to majora2007 for a provisioned license.**
 
 ## Localization
-Thank you to [Weblate](https://hosted.weblate.org/engage/kavita/) who hosts our localization infrastructure pro bono. If you want to see Kavita in your language, please help us localize. Drop by the discord and sign up for the `Translator` role.
+If you want to see Kavita in your language, please help us localize. Drop by the discord and sign up for the `Translator` role.
 
 <a href="https://hosted.weblate.org/engage/kavita/">
 <img src="https://hosted.weblate.org/widget/kavita/horizontal-auto.svg" alt="Translation status" />

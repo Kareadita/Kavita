@@ -15,6 +15,7 @@ using Kavita.Models.DTOs.Account;
 using Kavita.Models.DTOs.KavitaPlus.Account;
 using Kavita.Models.DTOs.Kobo;
 using Kavita.Models.DTOs.SignalR;
+using Kavita.Models.Kobo;
 using Kavita.Server.Attributes;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -241,14 +242,14 @@ public class UsersController(
     }
 
     /// <summary>
-    /// Delete a kobo sync point. By id
+    /// Delete a kobo sync point by id
     /// </summary>
     /// <param name="syncPointId"></param>
     /// <returns></returns>
     [HttpDelete("kobo-sync-point")]
     public async Task<ActionResult> DeleteKoboSyncPoint(int syncPointId)
     {
-        await unitOfWork.KoboSyncPointRepository.DeleteSyncPoint(UserId, syncPointId, HttpContext.RequestAborted);
+        await unitOfWork.KoboSyncPointRepository.DeleteSyncPointAsync(UserId, syncPointId, HttpContext.RequestAborted);
         return Ok();
     }
 
@@ -275,6 +276,60 @@ public class UsersController(
         await unitOfWork.CommitAsync(ct);
 
         return Ok();
+    }
+
+    /// <summary>
+    /// Update the conversion profile of one of the user's Kobos
+    /// </summary>
+    /// <param name="dto"></param>
+    /// <returns>The saved profile; a named preset replaces the sent size and color</returns>
+    [HttpPost("kobo-sync-point/profile")]
+    [DisallowRole(PolicyConstants.ReadOnlyRole)]
+    public async Task<ActionResult<KoboDeviceProfileDto>> UpdateKoboDeviceProfile(KoboDeviceProfileDto dto)
+    {
+        var ct = HttpContext.RequestAborted;
+
+        var profile = await unitOfWork.KoboDeviceProfileRepository.GetById(UserId, dto.Id, ct);
+        if (profile == null)
+        {
+            return BadRequest(await localizationService.TranslateAsync(UserId, "kobo-device-profile-doesnt-exist"));
+        }
+
+        var defaults = await unitOfWork.SettingsRepository.GetKoboServerDefaultsAsync(ct);
+        if (defaults.DisableImageProcessing && mapper.Map<KoboImageStepDto>(profile.ImageSteps) != dto.ImageSteps)
+        {
+            return BadRequest(await localizationService.TranslateAsync(UserId, "kobo-image-processing-disabled"));
+        }
+
+        if (KoboPresets.Get(dto.Preset) is { } preset)
+        {
+            profile.Width = preset.Width;
+            profile.Height = preset.Height;
+            profile.IsGreyscale = preset.IsGreyscale;
+        }
+        else
+        {
+            profile.Width = dto.Width;
+            profile.Height = dto.Height;
+            profile.IsGreyscale = dto.IsGreyscale;
+        }
+
+        var steps = dto.ImageSteps;
+
+        profile.Preset = dto.Preset;
+        profile.ReadingDirectionOverride = dto.ReadingDirectionOverride;
+
+        profile.ImageSteps.Quality = steps.Quality;
+        profile.ImageSteps.AllowUpscale = steps.AllowUpscale;
+        profile.ImageSteps.AutoContrast = steps.AutoContrast;
+        profile.ImageSteps.BlackLevel = steps.AutoContrast && steps.BlackLevel;
+        profile.ImageSteps.Gamma = steps.Gamma;
+        profile.ImageSteps.CropMargins = steps.CropMargins;
+        profile.ImageSteps.Spreads = steps.Spreads;
+
+        await unitOfWork.CommitAsync(ct);
+
+        return Ok(mapper.Map<KoboDeviceProfileDto>(profile));
     }
 
     /// <summary>

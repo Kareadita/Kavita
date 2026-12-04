@@ -20,6 +20,7 @@ export enum ClientDeviceType {
   Librera = 5,
   OpdsClient = 6,
   Kobo = 7,
+  Tooling = 8,
 }
 
 export interface ClientInfo {
