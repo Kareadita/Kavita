@@ -5,4 +5,4 @@ namespace Kavita.Models.Images;
 /// decodes the page larger than that step's box and runs the resize again after this step, so the cropped page still
 /// fills the screen.
 /// </summary>
-public interface ICropStep : IMeasuringStep;
+public interface ICropStep : IRandomAccessStep;

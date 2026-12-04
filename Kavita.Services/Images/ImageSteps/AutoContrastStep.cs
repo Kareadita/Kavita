@@ -28,7 +28,7 @@ namespace Kavita.Services.Images.ImageSteps;
 /// their hue. With <paramref name="BlackLevel"/>, the most common shade from 0 to 63 is taken as black first, so a few
 /// specks darker than the ink do not set the black point. A page whose luminance range is under 159 is left as is.
 /// </summary>
-public sealed record AutoContrastStep(bool BlackLevel) : IMeasuringStep
+public sealed record AutoContrastStep(bool BlackLevel) : IRandomAccessStep
 {
     // KCC: "if image is extremely low contrast, that was probably intentional" (255 - 32 * 3)
     private const int MinLuminanceRange = 159;

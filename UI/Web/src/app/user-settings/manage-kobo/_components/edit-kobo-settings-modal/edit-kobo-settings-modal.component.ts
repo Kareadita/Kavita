@@ -16,7 +16,7 @@ import {ReadingDirection} from '../../../../_models/preferences/reading-directio
 import {allKoboDevicePresets, KoboDevicePreset} from '../../../../_models/kobo/kobo-device-preset';
 import {allKoboCropModes, KoboCropMode} from '../../../../_models/kobo/kobo-crop-mode';
 import {allKoboSpreadModes, KoboSpreadMode} from '../../../../_models/kobo/kobo-spread-mode';
-import {KoboDeviceProfile} from '../../../../_models/kobo/kobo-device-profile';
+import {KoboDeviceProfile, KoboMaxScreenSize} from '../../../../_models/kobo/kobo-device-profile';
 import {KoboImageSteps, KoboMaxGamma, KoboMaxQuality, KoboMinGamma, KoboMinQuality} from '../../../../_models/kobo/kobo-image-steps';
 import {KoboServerDefaults} from '../../../../_models/kobo/kobo-server-defaults';
 import {SettingsService} from '../../../../admin/settings.service';
@@ -150,8 +150,10 @@ export class EditKoboSettingsModalComponent {
 
     required(p.width);
     min(p.width, 1);
+    max(p.width, KoboMaxScreenSize);
     required(p.height);
     min(p.height, 1);
+    max(p.height, KoboMaxScreenSize);
 
     required(p.quality);
     min(p.quality, KoboMinQuality);

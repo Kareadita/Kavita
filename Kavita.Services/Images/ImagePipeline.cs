@@ -232,9 +232,9 @@ public class ImagePipeline(ILogger<ImagePipeline> logger) : IImagePipeline
         var inMemory = false;
         foreach (var step in steps)
         {
-            if (step is IMeasuringStep && !inMemory)
+            if (step is IRandomAccessStep && !inMemory)
             {
-                // File sources are opened Access.Sequential, a second pass over them fails with "out of order read"
+                // File sources are opened Access.Sequential, reading them out of order fails with "out of order read"
                 image = image.CopyMemory();
                 images.Add(image);
                 inMemory = true;

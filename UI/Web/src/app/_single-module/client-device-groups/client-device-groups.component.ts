@@ -114,9 +114,13 @@ export class ClientDeviceGroupsComponent {
   protected openConfigure(point: KoboSyncPoint) {
     if (!point.profile || !point.clientDevice) return;
 
+    // The sync points load once; an inline rename only refreshes devices()
+    const stored = point.clientDevice;
+    const clientDevice = this.devices().find(d => d.id === stored.id) ?? stored;
+
     const ref = this.modalService.open(EditKoboSettingsModalComponent, {size: 'lg'});
     ref.setInput('profile', point.profile);
-    ref.setInput('clientDevice', point.clientDevice);
+    ref.setInput('clientDevice', clientDevice);
 
     ref.closed.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((result: ModalResult<EditKoboSettingsResult>) => {
       if (!result.success || !result.data) return;

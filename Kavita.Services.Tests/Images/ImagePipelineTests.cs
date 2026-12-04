@@ -256,7 +256,7 @@ public class ImagePipelineTests : IDisposable
         try { Directory.Delete(_directory, recursive: true); } catch (IOException) { }
     }
 
-    private sealed record ShiftDarkestToZeroStep : IMeasuringStep
+    private sealed record ShiftDarkestToZeroStep : IRandomAccessStep
     {
         public Image Apply(Image image)
         {

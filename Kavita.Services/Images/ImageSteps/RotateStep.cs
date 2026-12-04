@@ -6,7 +6,7 @@ namespace Kavita.Services.Images.ImageSteps;
 /// <summary>
 /// Turns the page a quarter turn. Counterclockwise brings the right edge to the top, clockwise the left edge
 /// </summary>
-public sealed record RotateStep(bool Clockwise) : ISourceStep
+public sealed record RotateStep(bool Clockwise) : ISourceStep, IRandomAccessStep
 {
     public Image Apply(Image image)
     {

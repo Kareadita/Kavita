@@ -27,7 +27,9 @@ public class ManualMigrateClientDeviceTypesTests(ITestOutputHelper testOutputHel
         var chrome = StoredDevice(user.Id, ChromeUserAgent, ClientDeviceType.WebBrowser, ClientDevicePlatform.Windows, null);
         var postman = StoredDevice(user.Id, "PostmanRuntime/7.51.1", ClientDeviceType.Unknown, ClientDevicePlatform.Unknown, "My Postman");
         var koreaderSync = StoredDevice(user.Id, "lua-Spore", ClientDeviceType.Unknown, ClientDevicePlatform.Unknown, null);
-        context.ClientDevice.AddRange(chrome, postman, koreaderSync);
+        var opdsScript = StoredDevice(user.Id, "python-requests/2.32.3", ClientDeviceType.OpdsClient, ClientDevicePlatform.Unknown, null);
+        var opdsReader = StoredDevice(user.Id, "Chunky/2.6", ClientDeviceType.OpdsClient, ClientDevicePlatform.Unknown, null);
+        context.ClientDevice.AddRange(chrome, postman, koreaderSync, opdsScript, opdsReader);
         await context.SaveChangesAsync();
 
         await new ManualMigrateClientDeviceTypes().RunAsync(context, Substitute.For<ILogger<Program>>());
@@ -38,6 +40,8 @@ public class ManualMigrateClientDeviceTypesTests(ITestOutputHelper testOutputHel
         Assert.Equal(ClientDeviceType.Tooling, rows[postman.Id].CurrentClientInfo.ClientType);
         Assert.Equal("My Postman", rows[postman.Id].FriendlyName);
         Assert.Equal(ClientDeviceType.KoReader, rows[koreaderSync.Id].CurrentClientInfo.ClientType);
+        Assert.Equal(ClientDeviceType.Tooling, rows[opdsScript.Id].CurrentClientInfo.ClientType);
+        Assert.Equal(ClientDeviceType.OpdsClient, rows[opdsReader.Id].CurrentClientInfo.ClientType);
 
         // What ClientInfoMiddleware builds for the same Chrome after the upgrade
         var liveRequest = new ClientInfoData
@@ -53,7 +57,7 @@ public class ManualMigrateClientDeviceTypesTests(ITestOutputHelper testOutputHel
         var matched = await service.IdentifyOrRegisterDeviceAsync(user.Id, liveRequest, null);
 
         Assert.Equal(chrome.Id, matched.Id);
-        Assert.Equal(3, await context.ClientDevice.CountAsync());
+        Assert.Equal(5, await context.ClientDevice.CountAsync());
     }
 
     private static ClientDevice StoredDevice(int userId, string userAgent, ClientDeviceType type,

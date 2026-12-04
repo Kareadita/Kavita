@@ -25,7 +25,7 @@ public class ManualMigrateClientDeviceTypes : ManualMigration
         foreach (var device in devices)
         {
             var info = device.CurrentClientInfo;
-            if (info?.ClientType is not (ClientDeviceType.Unknown or ClientDeviceType.WebBrowser)) continue;
+            if (info == null || !NeedsReclassify(info)) continue;
 
             var generatedName = ClientDeviceService.GenerateFriendlyName(info);
             if (!Reclassify(info)) continue;
@@ -43,6 +43,13 @@ public class ManualMigrateClientDeviceTypes : ManualMigration
 
         await context.SaveChangesAsync();
         logger.LogInformation("Reclassified {Count} of {Total} client devices", updated, devices.Count);
+    }
+
+    private static bool NeedsReclassify(ClientInfoData info)
+    {
+        // Stored rows lack the request path, so a real OPDS reader would lose its type; only tools calling OPDS move
+        return info.ClientType is ClientDeviceType.Unknown or ClientDeviceType.WebBrowser
+               || (info.ClientType == ClientDeviceType.OpdsClient && ClientDeviceService.GetToolName(info.UserAgent) != null);
     }
 
     private static bool Reclassify(ClientInfoData info)

@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Kavita.Models.Entities.Enums;
+using Kavita.Models.Entities.Kobo;
 
 namespace Kavita.Models.DTOs.Kobo;
 #nullable enable
@@ -27,11 +28,13 @@ public sealed record KoboDeviceProfileDto
     /// Screen width in pixels, pages are fit within it
     /// </summary>
     [Required]
+    [Range(1, KoboDeviceProfile.MaxScreenSize)]
     public int Width { get; set; }
     /// <summary>
     /// Screen height in pixels, pages are fit within it
     /// </summary>
     [Required]
+    [Range(1, KoboDeviceProfile.MaxScreenSize)]
     public int Height { get; set; }
     /// <summary>
     /// Convert pages to grayscale, for a black and white screen

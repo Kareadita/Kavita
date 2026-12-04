@@ -121,7 +121,7 @@ export class InviteUserComponent implements OnInit {
 
     }, err => {
       if (err.hasOwnProperty('length')) {
-        this.toastr.error(err.join('<br/>'));
+        this.toastr.error(err.join(' '));
       }
       this.isSending.set(false);
     });

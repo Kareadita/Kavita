@@ -397,9 +397,9 @@ public static partial class Parser
         new Regex(
             @"^(?<Series>.+?)(?: |_)c(hapter) \d+",
             MatchOptions, RegexTimeout),
-        // Amazing Man Comics issue #25
+        // Amazing Man Comics issue #25, Amazing Man Comics issue #-1
         new Regex(
-            @"^(?<Series>.+?)(?: |_)i(ssue) #\d+",
+            @"^(?<Series>.+?)(?: |_)i(ssue) #-?\d+",
             MatchOptions, RegexTimeout),
         // Batman Wayne Family Adventures - Ep. 001 - Moving In
         new Regex(
@@ -562,9 +562,9 @@ public static partial class Parser
         new Regex(
             @"(?<Series>.*(\d{4})?)( |_)(?:\((?<Chapter>\d+) of \d+)",
             MatchOptions, RegexTimeout),
-        // Batman Beyond 04 (of 6) (1999)
+        // Batman Beyond 04 (of 6) (1999). Skips "#-1 (of 3)", so the # rule below keeps the sign
         new Regex(
-            @"(?<Series>.+?)(?<Chapter>\d+)(\s|_|-)?\(of",
+            @"(?<Series>.+?)(?<!#-)(?<Chapter>\d+)(\s|_|-)?\(of",
             MatchOptions, RegexTimeout),
         // Batman Beyond 2.0 001 (2013)
         new Regex(

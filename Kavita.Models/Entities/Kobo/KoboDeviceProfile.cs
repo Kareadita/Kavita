@@ -12,6 +12,9 @@ namespace Kavita.Models.Entities.Kobo;
 /// </summary>
 public class KoboDeviceProfile
 {
+    // Every page is rendered at the profile's size; the largest Kobo screen today is 1440x1920 (Sage)
+    public const int MaxScreenSize = 4096;
+
     public int Id { get; set; }
 
     public KoboDevicePreset Preset { get; set; }
