@@ -92,7 +92,6 @@ public static class ReviewedTextFields
         "Chapter.TitleName",
         "Chapter.WebLinks",
         "ClientDevice.DeviceFingerprint",
-        "ClientDevice.UiFingerprint",
         "ClientInfoData.AppVersion",
         "ClientInfoData.Browser",
         "ClientInfoData.BrowserVersion",
