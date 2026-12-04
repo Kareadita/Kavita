@@ -266,7 +266,7 @@ public class KoboSyncService(
 
         if (seriesIds.Count == 0) return [];
 
-        // A reorder changes the position of every chapter in the series, so rank all of them in one ordered pass
+        // A reorder may change the position of every chapter in the series, so load all positions
         var positions = await unitOfWork.DataContext.Chapter
             .GetSeriesChapterPositionsAsync(seriesIds, cancellationToken);
 
