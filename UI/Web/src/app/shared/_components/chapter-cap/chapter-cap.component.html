@@ -20,17 +20,17 @@
                            [style.--chapter-preview-background-color]="backgroundColor()"
                            [style.--chapter-preview-text-color]="textColor()"
                            (activated)="activated.emit()" />
-
-      @if (!horizontal()) {
-        <app-pull-to-load [direction]="'up'" [scrollContainer]="scrollContainer()" [disabled]="!visible()"
-                          (triggered)="activated.emit()" />
-      }
     } @else if (info().nextChapterDisabled) {
       <app-chapter-preview [heading]="info().readingListMode ? t('end-of-reading-list') : t('end-of-series')"
-                           [hint]="t('finish-hint')"
+                           [hint]="horizontal() ? t('finish-hint') : t('finish-scroll-hint')"
                            [style.--chapter-preview-background-color]="backgroundColor()"
                            [style.--chapter-preview-text-color]="textColor()"
                            (activated)="activated.emit()" />
+    }
+
+    @if (!horizontal()) {
+      <app-pull-to-load [direction]="'up'" [scrollContainer]="scrollContainer()" [disabled]="!visible()"
+                        (triggered)="activated.emit()" />
     }
   }
 </ng-container>

@@ -3696,6 +3696,7 @@
         "prev-scroll-hint": "Scroll up or click to read",
         "click-hint": "Click to read",
         "finish-hint": "Click to finish",
+        "finish-scroll-hint": "Scroll or click to finish",
         "end-of-series": "End of series",
         "end-of-reading-list": "End of reading list"
     },
