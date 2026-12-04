@@ -266,12 +266,9 @@ public class KoboSyncService(
 
         if (seriesIds.Count == 0) return [];
 
-        var seriesChapterIds = await unitOfWork.DataContext.Chapter
-            .Where(c => seriesIds.Contains(c.Volume.SeriesId))
-            .Select(c => c.Id)
-            .ToListAsync(cancellationToken);
-
-        var positions = await unitOfWork.DataContext.Chapter.GetSeriesPositionsAsync(seriesChapterIds, cancellationToken);
+        // A reorder changes the position of every chapter in the series, so rank all of them in one ordered pass
+        var positions = await unitOfWork.DataContext.Chapter
+            .GetSeriesChapterPositionsAsync(seriesIds, cancellationToken);
 
         return positions
             .Where(kv => !syncPoint.ChapterPositions.TryGetValue(kv.Key, out var recorded) || recorded != kv.Value)
