@@ -786,6 +786,73 @@ namespace Kavita.Database.Migrations
                     b.ToTable("ImageFile");
                 });
 
+            modelBuilder.Entity("Kavita.Models.Entities.Kobo.KoboDeviceProfile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AppUserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Height")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsGreyscale")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("KoboDeviceId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("KoboModelId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Preset")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("ReadingDirectionOverride")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Width")
+                        .HasColumnType("INTEGER");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "ImageSteps", "Kavita.Models.Entities.Kobo.KoboDeviceProfile.ImageSteps#KoboImageStep", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<bool>("AllowUpscale")
+                                .HasColumnType("INTEGER");
+
+                            b1.Property<bool>("AutoContrast")
+                                .HasColumnType("INTEGER");
+
+                            b1.Property<bool>("BlackLevel")
+                                .HasColumnType("INTEGER");
+
+                            b1.Property<int>("CropMargins")
+                                .HasColumnType("INTEGER");
+
+                            b1.Property<float?>("Gamma")
+                                .HasColumnType("REAL");
+
+                            b1.Property<int>("Quality")
+                                .HasColumnType("INTEGER");
+
+                            b1.Property<int>("Spreads")
+                                .HasColumnType("INTEGER");
+                        });
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AppUserId", "KoboDeviceId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_KoboDeviceProfile_AppUserId_KoboDeviceId");
+
+                    b.ToTable("KoboDeviceProfile");
+                });
+
             modelBuilder.Entity("Kavita.Models.Entities.Kobo.KoboSyncPoint", b =>
                 {
                     b.Property<int>("Id")
@@ -793,15 +860,26 @@ namespace Kavita.Database.Migrations
                         .HasColumnType("INTEGER");
 
                     b.PrimitiveCollection<string>("ChapterIds")
+                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<int>("ChapterIndex")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("ChapterPositions")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("{}");
+
                     b.Property<DateTime>("ChapterSyncTime")
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("ClientDeviceId")
+                        .HasColumnType("INTEGER");
+
                     b.PrimitiveCollection<string>("CollectionsIds")
+                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("CollectionsSyncTime")
@@ -811,9 +889,14 @@ namespace Kavita.Database.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("KoboDeviceId")
+                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("KoboStoreSyncToken")
+                        .HasColumnType("TEXT");
+
+                    b.PrimitiveCollection<string>("OnDeckIds")
+                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("ProgressSyncTime")
@@ -826,6 +909,7 @@ namespace Kavita.Database.Migrations
                         .HasColumnType("INTEGER");
 
                     b.PrimitiveCollection<string>("ReadingListsIds")
+                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("ReadingListsSyncTime")
@@ -835,6 +919,7 @@ namespace Kavita.Database.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("RemovedChapterIds")
+                        .IsRequired()
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT")
                         .HasDefaultValue("[]");
@@ -843,6 +928,8 @@ namespace Kavita.Database.Migrations
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ClientDeviceId");
 
                     b.HasIndex("UserId");
 
@@ -2265,6 +2352,9 @@ namespace Kavita.Database.Migrations
                     b.Property<int>("LibraryId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("Provider")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("ScrobbleEventId")
                         .HasColumnType("INTEGER");
 
@@ -3376,7 +3466,7 @@ namespace Kavita.Database.Migrations
                     b.Property<string>("KoboSyncPreferences")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT")
-                        .HasDefaultValue("{\"SyncItemLimit\":100,\"ForwardToKoboStore\":true,\"LibrarySyncEnabled\":false,\"SyncLibraries\":[],\"ReadingListSyncEnabled\":false,\"SyncReadingLists\":[],\"CollectionSyncEnabled\":false,\"SyncCollections\":[],\"ManagedCollection\":0,\"HasManagedCollection\":false}");
+                        .HasDefaultValue("{\"SyncItemLimit\":100,\"ForwardToKoboStore\":true,\"CreateOnDeckCollection\":true,\"LibrarySyncEnabled\":false,\"SyncLibraries\":[],\"ReadingListSyncEnabled\":false,\"SyncReadingLists\":[],\"CollectionSyncEnabled\":false,\"SyncCollections\":[],\"ManagedCollection\":0,\"HasManagedCollection\":false}");
 
                     b.Property<int>("LayoutMode")
                         .HasColumnType("INTEGER");
@@ -4307,13 +4397,30 @@ namespace Kavita.Database.Migrations
                     b.Navigation("Series");
                 });
 
+            modelBuilder.Entity("Kavita.Models.Entities.Kobo.KoboDeviceProfile", b =>
+                {
+                    b.HasOne("Kavita.Models.Entities.User.AppUser", "AppUser")
+                        .WithMany("KoboDeviceProfiles")
+                        .HasForeignKey("AppUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AppUser");
+                });
+
             modelBuilder.Entity("Kavita.Models.Entities.Kobo.KoboSyncPoint", b =>
                 {
+                    b.HasOne("Kavita.Models.Entities.User.ClientDevice", "ClientDevice")
+                        .WithMany()
+                        .HasForeignKey("ClientDeviceId");
+
                     b.HasOne("Kavita.Models.Entities.User.AppUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("ClientDevice");
 
                     b.Navigation("User");
                 });
@@ -5334,6 +5441,8 @@ namespace Kavita.Database.Migrations
                     b.Navigation("Devices");
 
                     b.Navigation("ExternalSources");
+
+                    b.Navigation("KoboDeviceProfiles");
 
                     b.Navigation("Progresses");
 

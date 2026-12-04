@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 
 namespace Kavita.Models.DTOs.Kobo;
 
@@ -15,6 +16,7 @@ public sealed record KoboReviewsResponseDto
 
 public sealed record KoboReviewDto
 {
+    public string Id { get; set; }
     public string AuthorDisplayName { get; set; }
     public string Body { get; set; }
     public DateTime CreationDate { get; set; }
@@ -40,8 +42,12 @@ public sealed record KoboReviewSummaryDto
 
 public sealed record KoboSubmitReviewDto
 {
+    [JsonPropertyName("authorDisplayName")]
     public string AuthorDisplayName { get; set; }
+    [JsonPropertyName("title")]
     public string Title { get; set; }
+    [JsonPropertyName("body")]
     public string Body { get; set; }
+    [JsonPropertyName("rating")]
     public int Rating { get; set; }
 }

@@ -14,6 +14,7 @@ public class ClientDevice
     /// Client-provided device identifier (from <see cref="Headers.ClientDeviceFingerprint"/> header)
     /// Null for clients that don't send it (OPDS readers, etc.)
     /// </summary>
+    [ExportScrub(ExportScrubKind.Random)]
     public string? UiFingerprint { get; set; }
 
     /// <summary>

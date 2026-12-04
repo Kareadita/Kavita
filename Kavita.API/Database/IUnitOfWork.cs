@@ -38,6 +38,7 @@ public interface IUnitOfWork
     IReadingListRemapRuleRepository RemapRuleRepository { get; }
     IKavitaPlusAuditRepository KavitaPlusAuditRepository { get; }
     IKoboSyncPointRepository KoboSyncPointRepository { get; }
+    IKoboDeviceProfileRepository KoboDeviceProfileRepository { get; }
     IImageFileRepository ImageFileRepository { get; }
 
     /// <summary>

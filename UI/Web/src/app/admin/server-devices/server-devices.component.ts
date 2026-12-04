@@ -1,7 +1,7 @@
 import {ChangeDetectionStrategy, Component, inject, OnInit, signal} from '@angular/core';
 import {DeviceService} from "../../_services/device.service";
 import {ClientDevice} from "../../_models/client-device";
-import {ClientDeviceCardComponent} from "../../_single-module/client-device-card/client-device-card.component";
+import {ClientDeviceGroupsComponent} from "../../_single-module/client-device-groups/client-device-groups.component";
 import {LoadingComponent} from "../../shared/loading/loading.component";
 import {TranslocoDirective} from "@jsverse/transloco";
 import {StatisticsService} from "../../_services/statistics.service";
@@ -13,7 +13,7 @@ import {StatCount} from "../../statistics/_models/stat-count";
 @Component({
   selector: 'app-server-devices',
   imports: [
-    ClientDeviceCardComponent,
+    ClientDeviceGroupsComponent,
     LoadingComponent,
     TranslocoDirective,
     PieChartComponent

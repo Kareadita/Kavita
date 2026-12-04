@@ -88,7 +88,7 @@ public sealed class LocalizedNamingContext
         IEntityNamingService namingService,
         ILocalizationService localizationService,
         int userId,
-        List<LibraryType> libraryTypes)
+        IEnumerable<LibraryType> libraryTypes)
     {
         var namingContexts = new Dictionary<LibraryType, LocalizedNamingContext>();
         foreach (var libraryType in libraryTypes.Distinct())
@@ -125,6 +125,14 @@ public sealed class LocalizedNamingContext
     public string FormatChapterTitle(ChapterDto chapter)
     {
         return _namingService.FormatChapterTitle(LibraryType, chapter, ChapterLabel, IssueLabel, BookLabel);
+    }
+
+    /// <summary>
+    /// Formats a bare chapter number or range, e.g. "10.5" -> "Chapter 10.5" or "Issue #10.5"
+    /// </summary>
+    public string FormatChapterNumber(string range)
+    {
+        return _namingService.FormatChapterTitle(LibraryType, false, range, null, ChapterLabel, IssueLabel, BookLabel);
     }
 
     public string? FormatVolumeName(VolumeDto volume)

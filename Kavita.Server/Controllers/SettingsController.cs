@@ -1,12 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using AutoMapper;
 using Hangfire;
 using Kavita.API.Database;
 using Kavita.API.Services;
+using Kavita.API.Services.Kobo;
 using Kavita.Common;
 using Kavita.Common.Extensions;
 using Kavita.Common.Helpers;
@@ -15,6 +17,7 @@ using Kavita.Models.Constants;
 using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.Email;
 using Kavita.Models.DTOs.KavitaPlus.Metadata;
+using Kavita.Models.DTOs.Kobo;
 using Kavita.Models.DTOs.Metadata;
 using Kavita.Models.DTOs.Settings;
 using Kavita.Models.Entities.Enums;
@@ -50,6 +53,19 @@ public class SettingsController(
         var ct = HttpContext.RequestAborted;
         var settingsDto = await unitOfWork.SettingsRepository.GetSettingsDtoAsync(ct);
         return Ok(settingsDto.BaseUrl);
+    }
+
+    /// <summary>
+    /// Returns the Host name if set, empty string if not
+    /// </summary>
+    /// <returns></returns>
+    [Authorize]
+    [HttpGet("hostname")]
+    public async Task<ActionResult<string>> GetServerHostName()
+    {
+        var ct = HttpContext.RequestAborted;
+        var settingsDto = await unitOfWork.SettingsRepository.GetSettingsDtoAsync(ct);
+        return Ok(settingsDto.HostName);
     }
 
     /// <summary>
@@ -229,6 +245,40 @@ public class SettingsController(
         await unitOfWork.SettingsRepository.UpdateSettingAsync(ServerSettingKey.EnableKepubify, dto.Enabled.ToString(), ct);
 
         return Ok(kepubifyConverterService.QueueCheck());
+    }
+
+    /// <summary>
+    /// The image steps a new Kobo starts with, and whether image processing is turned off for every Kobo
+    /// </summary>
+    [Authorize(PolicyGroups.AdminPolicy)]
+    [HttpGet("kobo-defaults")]
+    public async Task<ActionResult<KoboServerDefaultsDto>> GetKoboDefaults()
+    {
+        return Ok(await unitOfWork.SettingsRepository.GetKoboServerDefaultsAsync(HttpContext.RequestAborted));
+    }
+
+    /// <summary>
+    /// Saves the defaults. Only Kobos syncing for the first time take the image steps; existing profiles keep theirs
+    /// </summary>
+    [Authorize(PolicyGroups.AdminPolicy)]
+    [HttpPost("kobo-defaults")]
+    public async Task<ActionResult<KoboServerDefaultsDto>> UpdateKoboDefaults(KoboServerDefaultsDto dto)
+    {
+        dto.ImageSteps.BlackLevel = dto.ImageSteps.AutoContrast && dto.ImageSteps.BlackLevel;
+        await unitOfWork.SettingsRepository.UpdateSettingAsync(ServerSettingKey.DefaultKoboOptimizations,
+            JsonSerializer.Serialize(dto), HttpContext.RequestAborted);
+
+        return Ok(dto);
+    }
+
+    /// <summary>
+    /// Whether Kobo downloads run the image steps. False when an admin turned image processing off
+    /// </summary>
+    [HttpGet("kobo-image-processing")]
+    public async Task<ActionResult<bool>> GetKoboImageProcessing()
+    {
+        var defaults = await unitOfWork.SettingsRepository.GetKoboServerDefaultsAsync(HttpContext.RequestAborted);
+        return Ok(!defaults.DisableImageProcessing);
     }
 
     /// <summary>

@@ -23,6 +23,8 @@ public class ScrobbleError : IEntityDate
     [ExportScrub(ExportScrubKind.TextScrub)]
     public string Details { get; set; }
 
+    public ScrobbleProvider Provider { get; set; }
+
     public int SeriesId { get; set; }
     public Series Series { get; set; }
 

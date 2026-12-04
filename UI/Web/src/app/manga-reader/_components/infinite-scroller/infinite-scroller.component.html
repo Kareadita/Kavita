@@ -24,6 +24,8 @@
       <img #img src="{{item.src}}"
            [style.filter]="darknessStyle()"
            [style.width]="widthOverride()"
+           [style.aspect-ratio]="pageAspectRatio(item.page)"
+           [attr.width]="pageNaturalWidth(item.page)"
            [class.active]="pageNum() === item.page && showDebugOutline()"
            [class.full-width]="areImagesWiderThanWindow"
            class="d-block mx-auto"

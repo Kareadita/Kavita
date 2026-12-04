@@ -112,6 +112,16 @@ public sealed record UserStatV3
     /// An anonymous identifier for the social badges feature. This is the InstallId (which is malleable) and UserId from DB.
     /// </summary>
     public string UserId { get; set; }
-
-
+    /// <summary>
+    /// The user's Kobos, empty when the user has none
+    /// </summary>
+    public IList<KoboDeviceStatV3> KoboDevices { get; set; }
+    /// <summary>
+    /// Sync On Deck to the Kobo as a tag. Null for users without a Kobo
+    /// </summary>
+    public bool? KoboCreateOnDeckCollection { get; set; }
+    /// <summary>
+    /// Forward unknown requests to the Kobo store. Null for users without a Kobo
+    /// </summary>
+    public bool? KoboForwardToStore { get; set; }
 }

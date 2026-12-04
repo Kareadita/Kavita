@@ -22,6 +22,15 @@
         [limit]="15"
       >
 
+        <ngx-datatable-column prop="provider" [sortable]="true"  [draggable]="false" [resizeable]="false" [flexGrow]="1">
+          <ng-template let-column="column" ngx-datatable-header-template>
+            {{t('provider-header')}}
+          </ng-template>
+          <ng-template let-item="row" ngx-datatable-cell-template>
+            <app-scrobble-provider-image [provider]="item.provider" />
+          </ng-template>
+        </ngx-datatable-column>
+
         <ngx-datatable-column prop="seriesId" [sortable]="true" [draggable]="false" [resizeable]="false" [flexGrow]="3">
           <ng-template let-column="column" ngx-datatable-header-template>
             {{t('series-header')}}

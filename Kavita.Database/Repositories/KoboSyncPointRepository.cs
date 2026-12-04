@@ -62,12 +62,28 @@ public class KoboSyncPointRepository(DataContext context, IMapper mapper): IKobo
             .FirstOrDefaultAsync(cancellationToken);
     }
 
-    public Task<List<KoboSyncPointDto>> GetSyncPoints(int userId, CancellationToken cancellationToken)
+    public async Task<List<KoboSyncPointDto>> GetSyncPoints(int userId, CancellationToken cancellationToken)
     {
-        return context.KoboSyncPoints
+        var syncPoints = await context.KoboSyncPoints
             .Where(sp => sp.UserId == userId)
             .ProjectTo<KoboSyncPointDto>(mapper.ConfigurationProvider)
             .ToListAsync(cancellationToken);
+
+        var profilesByDeviceId = (await context.KoboDeviceProfile
+                .Where(p => p.AppUserId == userId)
+                .AsNoTracking()
+                .ToListAsync(cancellationToken))
+            .ToDictionary(p => p.KoboDeviceId);
+
+        foreach (var syncPoint in syncPoints)
+        {
+            if (profilesByDeviceId.TryGetValue(syncPoint.DeviceId, out var profile))
+            {
+                syncPoint.Profile = mapper.Map<KoboDeviceProfileDto>(profile);
+            }
+        }
+
+        return syncPoints;
     }
 
     public Task DeleteOthersForDeviceId(int syncPointId, string koboDeviceId, CancellationToken cancellationToken)
@@ -77,9 +93,21 @@ public class KoboSyncPointRepository(DataContext context, IMapper mapper): IKobo
             .ExecuteDeleteAsync(cancellationToken);
     }
 
-    public Task DeleteSyncPoint(int userId, int syncPointId, CancellationToken cancellationToken)
+    public async Task DeleteSyncPointAsync(int userId, int syncPointId, CancellationToken cancellationToken)
     {
-        return context.KoboSyncPoints
+        var deviceId = await context.KoboSyncPoints
+            .Where(sp => sp.UserId == userId && sp.Id == syncPointId)
+            .Select(sp => sp.KoboDeviceId)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        // Delete profile first in case a cancellation comes inbetween
+        if (!string.IsNullOrEmpty(deviceId))
+        {
+            await context.KoboDeviceProfile.Where(p => p.AppUserId == userId && p.KoboDeviceId == deviceId)
+                .ExecuteDeleteAsync(cancellationToken);
+        }
+
+        await context.KoboSyncPoints
             .Where(sp => sp.UserId == userId && sp.Id == syncPointId)
             .ExecuteDeleteAsync(cancellationToken);
     }

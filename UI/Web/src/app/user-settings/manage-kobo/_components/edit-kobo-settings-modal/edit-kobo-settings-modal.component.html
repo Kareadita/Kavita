@@ -1,0 +1,233 @@
+<ng-container *transloco="let t; prefix: 'edit-kobo-settings-modal'">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">
+      @if (isAdminMode()) {
+        {{ t('admin-title') }}
+      } @else {
+        {{ t('title', {name: clientDevice()?.friendlyName}) }}
+      }
+    </h4>
+    <button type="button" class="btn-close" [attr.aria-label]="t('close')" (click)="close()"></button>
+  </div>
+
+  <div class="modal-body scrollable-modal">
+    @if (isAdminMode()) {
+      <app-banner [title]="t('admin-applies-title')" [body]="t('admin-applies-body')" color="info"
+                  iconClass="fa-solid fa-circle-info" class="mb-3" />
+    } @else {
+      <app-banner [title]="t('changes-apply-title')" [body]="t('changes-apply-body')" color="info"
+                  iconClass="fa-solid fa-circle-info" class="mb-3" />
+    }
+
+    @if (imageProcessingOff()) {
+      <app-banner [title]="t('processing-off-title')" [body]="t('processing-off-body')" color="warning"
+                  iconClass="fa-solid fa-triangle-exclamation" class="mb-3" />
+    }
+
+    @if (!isAdminMode()) {
+      <div class="row g-0 mb-3">
+        <app-setting-item [title]="t('name-label')" [subtitle]="t('name-tooltip')" [canEdit]="true"
+                          [isEditMode]="true" [showEdit]="false" [toggleOnViewClick]="false"
+                          [control]="formGroup.name" labelId="kobo-name"
+                          [validations]="{duplicateName: t('duplicate-name-validation')}">
+          <ng-template #edit>
+            <input id="kobo-name" type="text" autocomplete="off" class="form-control"
+                   [formField]="formGroup.name" [appFormField]="formGroup.name">
+          </ng-template>
+        </app-setting-item>
+      </div>
+
+      <div class="row g-0 mb-3">
+        <app-setting-item [title]="t('model-label')" [canEdit]="false" [showEdit]="false" [toggleOnViewClick]="false">
+          <ng-template #view>
+            {{ profile()?.koboModelId }}
+          </ng-template>
+        </app-setting-item>
+      </div>
+
+      <div class="row g-0 mb-3">
+        <app-setting-item [title]="t('device-id-label')" [canEdit]="false" [showEdit]="false" [toggleOnViewClick]="false">
+          <ng-template #view>
+            <span class="text-break">{{ profile()?.koboDeviceId ?? '' | biTruncate:4 }}</span>
+            <button type="button" class="btn btn-sm" [attr.aria-label]="t('copy-device-id-alt')" (click)="copyDeviceId()">
+              <i class="fa fa-copy" aria-hidden="true"></i>
+            </button>
+          </ng-template>
+        </app-setting-item>
+      </div>
+
+      <div class="row g-0 mb-3">
+        <app-setting-item [title]="t('preset-label')" [subtitle]="t('preset-tooltip')" [canEdit]="true"
+                          [isEditMode]="true" [showEdit]="false" [toggleOnViewClick]="false"
+                          [control]="formGroup.preset" labelId="kobo-preset">
+          <ng-template #edit>
+            <app-setting-select inputId="kobo-preset" [formField]="formGroup.preset" [options]="allKoboDevicePresets">
+              <ng-template #template let-preset>
+                {{ preset | koboDevicePreset }}
+              </ng-template>
+            </app-setting-select>
+          </ng-template>
+        </app-setting-item>
+      </div>
+
+      @if (isCustomPreset()) {
+        <div class="row g-0 mb-3">
+          <div class="col-md-6 col-12 pe-md-2 mb-3 mb-md-0">
+            <app-setting-item [title]="t('width-label')" [canEdit]="true" [isEditMode]="true" [showEdit]="false"
+                              [toggleOnViewClick]="false" [control]="formGroup.width" labelId="kobo-width">
+              <ng-template #edit>
+                <input id="kobo-width" type="number" class="form-control" [formField]="formGroup.width"
+                       [appFormField]="formGroup.width">
+              </ng-template>
+            </app-setting-item>
+          </div>
+          <div class="col-md-6 col-12">
+            <app-setting-item [title]="t('height-label')" [canEdit]="true" [isEditMode]="true" [showEdit]="false"
+                              [toggleOnViewClick]="false" [control]="formGroup.height" labelId="kobo-height">
+              <ng-template #edit>
+                <input id="kobo-height" type="number" class="form-control" [formField]="formGroup.height"
+                       [appFormField]="formGroup.height">
+              </ng-template>
+            </app-setting-item>
+          </div>
+          <div class="text-muted mt-2">{{ t('size-tooltip') }}</div>
+        </div>
+
+        <div class="row g-0 mb-3">
+          <app-setting-switch [title]="t('greyscale-label')" [subtitle]="t('greyscale-tooltip')" [control]="formGroup.isGreyscale">
+            <ng-template>
+              <div class="form-check form-switch float-end">
+                <input type="checkbox" role="switch" class="form-check-input" [formField]="formGroup.isGreyscale">
+              </div>
+            </ng-template>
+          </app-setting-switch>
+        </div>
+      }
+
+      <div class="row g-0 mb-3">
+        <app-setting-item [title]="t('reading-direction-label')" [subtitle]="t('reading-direction-tooltip')" [canEdit]="true"
+                          [isEditMode]="true" [showEdit]="false" [toggleOnViewClick]="false"
+                          [control]="formGroup.readingDirectionOverride" labelId="kobo-reading-direction">
+          <ng-template #edit>
+            <app-setting-select inputId="kobo-reading-direction" [formField]="formGroup.readingDirectionOverride"
+                                [options]="readingDirections" [placeholder]="null | readingDirectionOverride">
+              <ng-template #template let-direction>
+                {{ direction | readingDirectionOverride }}
+              </ng-template>
+            </app-setting-select>
+          </ng-template>
+        </app-setting-item>
+      </div>
+
+      <div class="setting-section-break"></div>
+    }
+
+    <h5>{{ t('image-processing-title') }}</h5>
+
+    @if (isAdminMode()) {
+      <div class="row g-0 mb-3">
+        <app-setting-switch [title]="t('disable-image-processing-label')" [subtitle]="t('disable-image-processing-tooltip')"
+                            [control]="formGroup.disableImageProcessing">
+          <ng-template>
+            <div class="form-check form-switch float-end">
+              <input type="checkbox" role="switch" class="form-check-input" [formField]="formGroup.disableImageProcessing">
+            </div>
+          </ng-template>
+        </app-setting-switch>
+      </div>
+    }
+
+    <div class="row g-0 mb-3">
+      <app-setting-item [title]="t('quality-label')" [subtitle]="t('quality-tooltip')" [canEdit]="true"
+                        [isEditMode]="true" [showEdit]="false" [toggleOnViewClick]="false"
+                        [control]="formGroup.quality" labelId="kobo-quality">
+        <ng-template #edit>
+          <input id="kobo-quality" type="range" class="form-range"
+                 [formField]="formGroup.quality" [appFormField]="formGroup.quality">
+          <output for="kobo-quality">{{ formGroup.quality().value() }}</output>
+        </ng-template>
+      </app-setting-item>
+    </div>
+
+    <div class="row g-0 mb-3">
+      <app-setting-item [title]="t('crop-margins-label')" [subtitle]="t('crop-margins-tooltip')" [canEdit]="true"
+                        [isEditMode]="true" [showEdit]="false" [toggleOnViewClick]="false"
+                        [control]="formGroup.cropMargins" labelId="kobo-crop-margins">
+        <ng-template #edit>
+          <app-setting-select inputId="kobo-crop-margins" [formField]="formGroup.cropMargins" [options]="allKoboCropModes">
+            <ng-template #template let-mode>
+              {{ mode | koboCropMode }}
+            </ng-template>
+          </app-setting-select>
+        </ng-template>
+      </app-setting-item>
+    </div>
+
+    <div class="row g-0 mb-3">
+      <app-setting-item [title]="t('spreads-label')" [subtitle]="t('spreads-tooltip')" [canEdit]="true"
+                        [isEditMode]="true" [showEdit]="false" [toggleOnViewClick]="false"
+                        [control]="formGroup.spreads" labelId="kobo-spreads">
+        <ng-template #edit>
+          <app-setting-select inputId="kobo-spreads" [formField]="formGroup.spreads" [options]="allKoboSpreadModes">
+            <ng-template #template let-mode>
+              {{ mode | koboSpreadMode }}
+            </ng-template>
+          </app-setting-select>
+        </ng-template>
+      </app-setting-item>
+    </div>
+
+    <div class="row g-0 mb-3">
+      <app-setting-switch [title]="t('allow-upscale-label')" [subtitle]="t('allow-upscale-tooltip')" [control]="formGroup.allowUpscale">
+        <ng-template>
+          <div class="form-check form-switch float-end">
+            <input type="checkbox" role="switch" class="form-check-input" [formField]="formGroup.allowUpscale">
+          </div>
+        </ng-template>
+      </app-setting-switch>
+    </div>
+
+    <div class="row g-0 mb-3">
+      <app-setting-switch [title]="t('auto-contrast-label')" [subtitle]="t('auto-contrast-tooltip')" [control]="formGroup.autoContrast">
+        <ng-template>
+          <div class="form-check form-switch float-end">
+            <input type="checkbox" role="switch" class="form-check-input" [formField]="formGroup.autoContrast">
+          </div>
+        </ng-template>
+      </app-setting-switch>
+    </div>
+
+    <div class="row g-0 mb-3">
+      <app-setting-switch [title]="t('black-level-label')" [subtitle]="t('black-level-tooltip')" [control]="formGroup.blackLevel">
+        <ng-template>
+          <div class="form-check form-switch float-end">
+            <input type="checkbox" role="switch" class="form-check-input" [formField]="formGroup.blackLevel">
+          </div>
+        </ng-template>
+      </app-setting-switch>
+    </div>
+
+    <div class="row g-0 mb-3">
+      <app-setting-switch [title]="t('gamma-label')" [subtitle]="t('gamma-tooltip')" [control]="formGroup.gammaEnabled">
+        <ng-template>
+          <div class="form-check form-switch float-end">
+            <input type="checkbox" role="switch" class="form-check-input" [formField]="formGroup.gammaEnabled">
+          </div>
+        </ng-template>
+      </app-setting-switch>
+
+      @if (formGroup.gammaEnabled().value()) {
+        <div class="d-flex align-items-center gap-2">
+          <input id="kobo-gamma" type="range" class="form-range" step="0.05"
+                 [attr.aria-label]="t('gamma-value-alt')" [formField]="formGroup.gamma" [appFormField]="formGroup.gamma">
+          <output for="kobo-gamma">{{ formGroup.gamma().value() }}</output>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="close()">{{ t('cancel') }}</button>
+    <button type="button" class="btn btn-primary" [disabled]="isReadOnly() || formGroup().invalid()" (click)="save()">{{ t('save') }}</button>
+  </div>
+</ng-container>

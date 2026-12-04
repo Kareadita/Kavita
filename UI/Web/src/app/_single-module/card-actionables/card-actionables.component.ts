@@ -38,6 +38,10 @@ export class CardActionablesComponent implements OnDestroy {
    * Text to display as if actionable was a button
    */
   label = input<string>('');
+  /**
+   * Accessible name for the menu button when it shows only the icon
+   */
+  readonly ariaLabel = input<string>('');
   disabled = input<boolean>(false);
   /**
    * Hide label when on mobile
@@ -68,8 +72,8 @@ export class CardActionablesComponent implements OnDestroy {
   }
 
   preventEvent(event: any) {
-    event.stopPropagation();
-    event.preventDefault();
+    event?.stopPropagation();
+    event?.preventDefault();
   }
 
   performAction(event: any, action: ActionItem<ActionableEntity>) {
@@ -146,8 +150,9 @@ export class CardActionablesComponent implements OnDestroy {
     ref.setInput('entity', this.entity());
     ref.setInput('filteredActions', this.filteredActions());
 
-    ref.componentInstance.actionPerformed.subscribe((actionOrResult: any) => {
-      this.actionHandler.emit(actionOrResult);
+    ref.closed.subscribe((action: ActionItem<ActionableEntity> | undefined) => {
+      if (!action) return;
+      this.performAction(null, action);
     });
   }
 }

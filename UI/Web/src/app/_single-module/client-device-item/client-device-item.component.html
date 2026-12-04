@@ -1,0 +1,63 @@
+<ng-container *transloco="let t; prefix: 'client-device-item'">
+  @let device = clientDevice();
+  @let info = device.currentClientInfo;
+
+  <div class="item">
+    <div class="name">
+      <div class="d-flex align-items-center gap-2">
+        @if (isEditMode()) {
+          <div [id]="inputId() + '-edit'" class="d-flex flex-fill gap-1">
+            <input #nameInput [id]="inputId()" class="form-control form-control-sm" type="text"
+                   [attr.aria-label]="t('name-alt')" [formField]="deviceForm.name"
+                   (keydown.enter)="saveName()" (keydown.escape)="cancelEdit()"/>
+            <button type="button" class="btn btn-sm btn-primary" (click)="saveName()">{{t('save')}}</button>
+          </div>
+        } @else {
+          <span class="fw-medium text-truncate">{{device.friendlyName}}</span>
+          @if (isCurrentDevice()) {
+            <span class="badge bg-primary">{{t('active')}}</span>
+          }
+        }
+      </div>
+      @if (subtitleParts().length > 0) {
+        <div class="d-flex align-items-center small subtitle meta">
+          @for (part of subtitleParts(); track $index) {
+            @if (!$first) {
+              <span class="mx-1 dot-separator"></span>
+            }
+            <span class="text-truncate" [title]="part">{{part}}</span>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="badges d-flex flex-wrap align-items-center gap-1">
+      <span [class]="clientTypeBadgeClass()">{{info.clientType | clientDeviceClientType}}</span>
+      <span class="badge bg-secondary" [title]="t('auth-type-label')">{{info.authType | clientDeviceAuthType}}</span>
+      @if (showOwner()) {
+        <span class="small ms-1 meta">{{device.ownerUsername}}</span>
+      }
+    </div>
+
+    <div class="platform small meta">{{info.platform | clientDevicePlatform}}</div>
+
+    <div class="seen small">
+      <span container="body" tabindex="0"
+            [ngbTooltip]="t('first-seen-tooltip', {date: (device.firstSeenUtc | utcToLocalTime: 'shortDate' | defaultDate)})">
+        {{device.lastSeenUtc | utcToLocalDate | timeDifference | sentenceCase}}
+      </span>
+    </div>
+
+    <div class="actions d-flex justify-content-end align-items-center gap-1">
+      @if (canConfigure()) {
+        <button type="button" class="btn btn-sm btn-primary" [attr.aria-label]="t('configure-alt', {device: device.friendlyName})"
+                (click)="openConfigure()">
+          {{t('configure')}}
+        </button>
+      }
+      <app-card-actionables [actions]="actions()" [entity]="device" [disabled]="device.ownerUserId !== currentUserId()"
+                            [labelBy]="inputId()" [ariaLabel]="t('actions-alt', {device: device.friendlyName})"
+                            (actionHandler)="handleActionCallback($event)" />
+    </div>
+  </div>
+</ng-container>

@@ -302,7 +302,8 @@ public partial class BookService(
         {
             if (!match.Success) continue;
             var importFile = match.Groups["Filename"].Value;
-            stylesheetHtml = stylesheetHtml.Replace(importFile, apiBase + NormalizePath(prepend + importFile));
+            stylesheetHtml = stylesheetHtml.Replace(importFile,
+                apiBase + EncodeResourcePath(NormalizePath(prepend + importFile)));
         }
     }
 
@@ -312,7 +313,8 @@ public partial class BookService(
         {
             if (!match.Success) continue;
             var importFile = match.Groups["Filename"].Value;
-            stylesheetHtml = stylesheetHtml.Replace(importFile, apiBase + NormalizePath(prepend + importFile));
+            stylesheetHtml = stylesheetHtml.Replace(importFile,
+                apiBase + EncodeResourcePath(NormalizePath(prepend + importFile)));
         }
     }
 
@@ -327,7 +329,7 @@ public partial class BookService(
             var key = CleanContentKeys(importFile);
             if (!book.Content.AllFiles.ContainsLocalFileRefWithKey(key)) continue;
 
-            stylesheetHtml = stylesheetHtml.Replace(importFile, apiBase + key);
+            stylesheetHtml = stylesheetHtml.Replace(importFile, apiBase + EncodeResourcePath(key));
         }
     }
 
@@ -405,7 +407,7 @@ public partial class BookService(
             if (!imageFile.StartsWith("http"))
             {
                 // UrlEncode here to transform ../ into an escaped version, which avoids blocking on nginx
-                image.Attributes.Add(key, $"{apiBase}" + Uri.EscapeDataString(imageFile));
+                image.Attributes.Add(key, $"{apiBase}" + EncodeResourcePath(imageFile));
             }
             else
             {
@@ -416,6 +418,11 @@ public partial class BookService(
             parent.AddClass("kavita-scale-width-container");
             image.AddClass("kavita-scale-width");
         }
+    }
+
+    internal static string EncodeResourcePath(string resourcePath)
+    {
+        return Uri.EscapeDataString(Uri.UnescapeDataString(resourcePath));
     }
 
 

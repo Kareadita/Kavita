@@ -65,6 +65,9 @@ public class ComicParsingTests
     [InlineData("Манга Глава 1", "Манга")]
     [InlineData("ReZero รีเซทชีวิต ฝ่าวิกฤตต่างโลก เล่ม 1", "ReZero รีเซทชีวิต ฝ่าวิกฤตต่างโลก")]
     [InlineData("SKY WORLD สกายเวิลด์ เล่มที่ 1", "SKY WORLD สกายเวิลด์")]
+    [InlineData("The Incredible Hulk #-1 (1997)", "The Incredible Hulk")]
+    [InlineData("Amazing Man Comics issue #-1", "Amazing Man Comics")]
+    [InlineData("Batman #-1 (of 3)", "Batman")]
     public void ParseComicSeriesTest(string filename, string expected)
     {
         Assert.Equal(expected, Parser.ParseComicSeries(filename));
@@ -185,6 +188,9 @@ public class ComicParsingTests
     // A bare year before an explicit Chapter marker should not stop the actual chapter number from being parsed
     [InlineData("Blade Runner 2019 - Ch. 1.pdf", "1")]
     [InlineData("Blade Runner 2019 - Chapter 1.pdf", "1")]
+    [InlineData("The Incredible Hulk #-1 (1997)", "-1")]
+    [InlineData("Amazing Man Comics issue #-1", "-1")]
+    [InlineData("Batman #-1 (of 3)", "-1")]
     public void ParseComicChapterTest(string filename, string expected)
     {
         Assert.Equal(expected, Parser.ParseChapter(filename, LibraryType.Comic));

@@ -249,7 +249,15 @@ public class DeviceController(
     public async Task<ActionResult> UpdateClientDeviceName(UpdateClientDeviceNameDto dto)
     {
         var ct = HttpContext.RequestAborted;
-        await clientDeviceService.UpdateFriendlyNameAsync(UserId, dto, ct);
+        try
+        {
+            await clientDeviceService.UpdateFriendlyNameAsync(UserId, dto, ct);
+        }
+        catch (KavitaException ex)
+        {
+            return BadRequest(await localizationService.TranslateAsync(UserId, ex.Message));
+        }
+
         return Ok();
     }
 

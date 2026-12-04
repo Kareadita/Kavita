@@ -26,6 +26,7 @@ using Kavita.Models.DTOs.Filtering.v2.SortOptions;
 using Kavita.Models.DTOs.KavitaPlus.ExternalMetadata;
 using Kavita.Models.DTOs.KavitaPlus.Metadata;
 using Kavita.Models.DTOs.KavitaPlus.Scrobble;
+using Kavita.Models.DTOs.Kobo;
 using Kavita.Models.DTOs.Metadata;
 using Kavita.Models.DTOs.Person;
 using Kavita.Models.DTOs.Reader;
@@ -764,8 +765,6 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
         var allLibraryCount = await context.Library.CountAsync(ct);
         var userRating = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
 
-
-
         query ??= context.Series
             .AsNoTracking();
 
@@ -1012,11 +1011,14 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
         UserParams userParams, CancellationToken ct = default)
     {
         var userLibraries = context.Library.GetUserLibraries(userId);
+        var ageRestriction = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
 
         var query =  context.AppUserCollection
             .Where(s => s.Id == collectionId)
             .Include(c => c.Items)
-            .SelectMany(c => c.Items.Where(s => userLibraries.Contains(s.LibraryId)))
+            .SelectMany(c => c.Items)
+            .Where(s => userLibraries.Contains(s.LibraryId))
+            .RestrictAgainstAgeRestriction(ageRestriction)
             .OrderBy(s => s.LibraryId)
             .ThenBy(s => s.SortName.ToLower())
             .ProjectToWithProgress<Series, SeriesDto>(mapper, userId)
@@ -2004,5 +2006,13 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
             .Where(s => s.Id == seriesId && s.CoverImageFile != null)
             .Select(s => new ColorScapeDto(s.CoverImageFile!.PrimaryColor, s.CoverImageFile.SecondaryColor))
             .FirstOrDefaultAsync(ct);
+    }
+
+    public Task<List<KoboReviewDto>> GetKoboExternalReviewsAsync(int seriesId, CancellationToken ct = default)
+    {
+        return context.ExternalReview
+            .Where(r => r.SeriesId == seriesId)
+            .ProjectTo<KoboReviewDto>(mapper.ConfigurationProvider)
+            .ToListAsync(ct);
     }
 }

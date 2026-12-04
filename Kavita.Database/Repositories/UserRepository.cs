@@ -778,13 +778,15 @@ public class UserRepository(DataContext context, UserManager<AppUser> userManage
             .ToListAsync(ct);
     }
 
-    public async Task<List<KoboReviewDto>> GetKoboReviewsForChapterAsync(int userId, IEnumerable<int> chapterIds, CancellationToken ct = default)
+    public async Task<List<KoboReviewDto>> GetKoboReviewsForChapterAsync(int userId, IEnumerable<int> chapterIds,
+        bool onlyOwn, CancellationToken ct = default)
     {
         var userPreferences = await context.AppUserPreferences.ToListAsync(ct);
 
         return await context.AppUserChapterRating
             .Include(r => r.AppUser)
             .Where(r => chapterIds.Contains(r.ChapterId))
+            .WhereIf(onlyOwn, r => r.AppUserId == userId)
             .RestrictBySocialPreferences(userId, userPreferences)
             .OrderBy(r => r.AppUserId == userId)
             .ThenBy(r => r.Rating)
@@ -841,8 +843,13 @@ public class UserRepository(DataContext context, UserManager<AppUser> userManage
     /// <returns></returns>
     public async Task<IEnumerable<BookmarkDto>> GetAllBookmarkDtos(int userId, SeriesFilterV2Dto seriesFilter, CancellationToken ct = default)
     {
+        var libraryIds = context.Library.GetUserLibraries(userId);
+        var ageRestriction = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
+
         var query = context.AppUserBookmark
             .Where(x => x.AppUserId == userId)
+            .Where(x => libraryIds.Contains(x.Series.LibraryId))
+            .RestrictAgainstAgeRestriction(ageRestriction)
             .OrderBy(x => x.Created)
             .AsNoTracking();
 
