@@ -15,4 +15,17 @@ public class StatsServiceTests
     {
         Assert.Equal(expected, StatsService.ToStatsKavitaPlusState(state));
     }
+
+    [Theory]
+    [InlineData("Kobo Libra 2", "Kobo Libra 2")]
+    [InlineData("Kobo Clara Colour", "Kobo Clara Colour")]
+    [InlineData("Joe's Kobo at 12 Main St", "Redacted")]
+    [InlineData("Kobo 0123456789012345678901234567890123456789", "Redacted")]
+    [InlineData("unknown", null)]
+    [InlineData("", null)]
+    [InlineData(null, null)]
+    public void KoboModelForStats_FiltersFreeText(string? model, string? expected)
+    {
+        Assert.Equal(expected, StatsService.KoboModelForStats(model));
+    }
 }
