@@ -1499,7 +1499,7 @@ public class KoboSyncService(
         {
             return new KoboLocationDto
             {
-                // Kobo v6 ignores if no KoboSpan is given. This maps to nothing but makes it works!
+                // Kobo v6 ignores if no KoboSpan is given. This maps to nothing but makes it work!
                 Value = "kobo.1.1",
                 Source = KoboEpubHelper.GetPath(progress.PagesRead)
             };
