@@ -1668,7 +1668,6 @@ public class KoboSyncService(
 
     internal static ImageRender GetKoboRender(string width, string height, string? quality, bool isGreyScale)
     {
-        // 1,000,000 leaves a side that did not parse (or is out of range) unbounded, since FitWithinStep never enlarges
         var parsedWidth = ParseDimension(width);
         var parsedHeight = ParseDimension(height);
         var q = int.TryParse(quality, out var parsedQ) ? Math.Clamp(parsedQ, 1, 100) : 85;
@@ -1684,6 +1683,7 @@ public class KoboSyncService(
 
     private static int ParseDimension(string? value)
     {
+        // 1,000,000 leaves a side that did not parse (or is out of range) unbounded, since FitWithinStep never enlarges
         const int unbounded = 1_000_000;
         return int.TryParse(value, out var v) && v is > 0 and <= unbounded ? v : unbounded;
     }

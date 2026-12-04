@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using Kavita.Models.Attributes;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.User;
 using Kavita.Models.Kobo;
@@ -26,6 +27,7 @@ public class KoboDeviceProfile
     /// </summary>
     public string KoboModelId { get; set; }
 
+    [ExportScrub(ExportScrubKind.Random)]
     public string KoboDeviceId { get; set; }
     public KoboImageStep ImageSteps { get; set; } = new();
 

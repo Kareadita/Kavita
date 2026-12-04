@@ -65,6 +65,7 @@ public class ComicParsingTests
     [InlineData("Манга Глава 1", "Манга")]
     [InlineData("ReZero รีเซทชีวิต ฝ่าวิกฤตต่างโลก เล่ม 1", "ReZero รีเซทชีวิต ฝ่าวิกฤตต่างโลก")]
     [InlineData("SKY WORLD สกายเวิลด์ เล่มที่ 1", "SKY WORLD สกายเวิลด์")]
+    [InlineData("The Incredible Hulk #-1 (1997)", "The Incredible Hulk")]
     public void ParseComicSeriesTest(string filename, string expected)
     {
         Assert.Equal(expected, Parser.ParseComicSeries(filename));

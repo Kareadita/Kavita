@@ -409,9 +409,9 @@ public static partial class Parser
         new Regex(
             @"^(?<Series>.+?)Vol\.?\s?#?(?:\d+)",
             MatchOptions, RegexTimeout),
-        // Batman & Robin the Teen Wonder #0
+        // Batman & Robin the Teen Wonder #0, The Incredible Hulk #-1 (1997)
         new Regex(
-            @"^(?<Series>.*)(?: |_)#\d+",
+            @"^(?<Series>.*)(?: |_)#-?\d+",
             MatchOptions, RegexTimeout),
         // Batman & Catwoman - Trail of the Gun 01, Batman & Grendel (1996) 01 - Devil's Bones, Teen Titans v1 001 (1966-02) (digital) (OkC.O.M.P.U.T.O.-Novus)
         new Regex(
@@ -425,9 +425,9 @@ public static partial class Parser
         new Regex(
             @"^(?<Series>.*)(?: |_)(?!\(\d{4}|\d{4}-\d{2}\))\(",
             MatchOptions, RegexTimeout),
-        // spawn-123, spawn-chapter-123 (from https://github.com/Girbons/comics-downloader), The Incredible Hulk #-1 (1997)
+        // spawn-123, spawn-chapter-123 (from https://github.com/Girbons/comics-downloader)
         new Regex(
-            @"^(?<Series>.+?)-(chapter-)?(?<Chapter>-?\d+)",
+            @"^(?<Series>.+?)-(chapter-)?(?<Chapter>\d+)",
             MatchOptions, RegexTimeout),
         // MUST BE LAST: Batman & Daredevil - King of New York
         new Regex(
@@ -574,9 +574,9 @@ public static partial class Parser
         new Regex(
             @"^(?<Series>.+?)(?: |_)v(?<Volume>\d+)(?: |_)(c? ?)(?<Chapter>(\d+(\.\d)?)-?(\d+(\.\d)?)?)(c? ?)",
             MatchOptions, RegexTimeout),
-        // Batman & Robin the Teen Wonder #0
+        // Batman & Robin the Teen Wonder #0, The Incredible Hulk #-1 (1997)
         new Regex(
-            @"^(?<Series>.+?)(?:\s|_)#(?<Chapter>\d+)",
+            @"^(?<Series>.+?)(?:\s|_)#(?<Chapter>-?\d+)",
             MatchOptions, RegexTimeout),
         // Batman 2016 - Chapter 01, Batman 2016 - Issue 01, Batman 2016 - Issue #01, Blade Runner 2019 - Ch. 01
         new Regex(
@@ -615,9 +615,9 @@ public static partial class Parser
         new Regex(
             @"^(?!Vol)(?<Series>.+?)( |_)i(ssue)( |_) #(?<Chapter>\d*)",
             MatchOptions, RegexTimeout),
-        // spawn-123, spawn-chapter-123 (from https://github.com/Girbons/comics-downloader), The Incredible Hulk #-1 (1997)
+        // spawn-123, spawn-chapter-123 (from https://github.com/Girbons/comics-downloader)
         new Regex(
-            @"^(?<Series>.+?)-(chapter-)?(?<Chapter>-?\d+)",
+            @"^(?<Series>.+?)-(chapter-)?(?<Chapter>\d+)",
             MatchOptions, RegexTimeout),
     ];
 
@@ -854,6 +854,11 @@ public static partial class Parser
 
     private static string FormatValue(string value, bool hasPart)
     {
+        if (value.StartsWith('-'))
+        {
+            return $"-{FormatValue(value[1..], hasPart)}";
+        }
+
         if (!value.Contains('-'))
         {
             return RemoveLeadingZeroes(hasPart ? AddChapterPart(value) : value);
