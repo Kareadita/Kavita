@@ -53,7 +53,7 @@ public class UnitOfWork : IUnitOfWork
         KavitaPlusAuditRepository = new KavitaPlusAuditRepository(_context);
         KoboSyncPointRepository = new KoboSyncPointRepository(_context, mapper);
         ImageFileRepository = new ImageFileRepository(_context);
-        KoboDeviceProfileRepository = new KoboDeviceProfileRepository(_context);
+        KoboDeviceProfileRepository = new KoboDeviceProfileRepository(_context, mapper, SettingsRepository);
     }
 
     /// <summary>

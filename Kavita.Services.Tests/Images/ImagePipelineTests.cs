@@ -222,7 +222,7 @@ public class ImagePipelineTests : IDisposable
     [Theory]
     [InlineData(false, 255, 0)]
     [InlineData(true, 0, 255)]
-    public void Render_RotateOnSequentialFileSource_EdgeEndsUpOnTop(bool clockwise, int top, int bottom)
+    public void Render_Rotate_EdgeEndsUpOnTop(bool clockwise, int top, int bottom)
     {
         var path = Path.Join(_directory, "spread.png");
         using (var spread = BlackLeftWhiteRight(1456, 993))

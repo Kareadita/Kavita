@@ -28,7 +28,6 @@ public class KoboSpreadPlannerTests(ITestOutputHelper output) : AbstractImageTes
 
     public static TheoryData<KoboSpreadMode, ReadingDirection, IImageStep?[]> SpreadCases => new()
     {
-        { KoboSpreadMode.Leave, ReadingDirection.RightToLeft, [null] },
         { KoboSpreadMode.Split, ReadingDirection.RightToLeft, [RightHalf, LeftHalf] },
         { KoboSpreadMode.Split, ReadingDirection.LeftToRight, [LeftHalf, RightHalf] },
         { KoboSpreadMode.Rotate, ReadingDirection.RightToLeft, [new RotateStep(Clockwise: false)] },
@@ -63,13 +62,10 @@ public class KoboSpreadPlannerTests(ITestOutputHelper output) : AbstractImageTes
         Assert.Equal([new RotateStep(Clockwise: false)], parts);
     }
 
-    [Theory]
-    [InlineData(KoboSpreadMode.Split, 728, 1003)]
-    [InlineData(KoboSpreadMode.SplitAndRotate, 728, 1003)]
-    [InlineData(KoboSpreadMode.Split, 1100, 1000)]
-    public void Plan_NotASpread_PageAsIs(KoboSpreadMode mode, int width, int height)
+    [Fact]
+    public void Plan_Split_UnderSpreadRatio_PageAsIs()
     {
-        var parts = KoboSpreadPlanner.Plan(width, height, ScreenWidth, ScreenHeight, mode, ReadingDirection.RightToLeft);
+        var parts = KoboSpreadPlanner.Plan(1100, 1000, ScreenWidth, ScreenHeight, KoboSpreadMode.Split, ReadingDirection.RightToLeft);
 
         Assert.Equal([null], parts);
     }

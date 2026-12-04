@@ -32,16 +32,11 @@ public class KoboDeviceProfile
     public int AppUserId { get; set; }
     public AppUser AppUser { get; set; }
 
-    public static KoboDeviceProfile Default()
-    {
-        // TODO: Set the defaults here, update the DataContext to point to this
-        return new KoboDeviceProfile();
-    }
-
-    public static KoboDeviceProfile Create(KoboRequestHeaders headers, int userId)
+    /// <param name="imageSteps">The admin's default steps; size and color come from the model's preset</param>
+    public static KoboDeviceProfile Create(KoboRequestHeaders headers, int userId, KoboImageStep imageSteps)
     {
         var preset = KoboPresets.FromModel(headers.DeviceModel);
-        var profile = FromPreset(preset, userId);
+        var profile = FromPreset(preset, userId, imageSteps);
 
         profile.KoboDeviceId = headers.DeviceId;
         profile.KoboModelId = headers.DeviceModel ?? "unknown";
@@ -49,7 +44,7 @@ public class KoboDeviceProfile
         return profile;
     }
 
-    public static KoboDeviceProfile FromPreset(KoboPreset preset, int userId)
+    public static KoboDeviceProfile FromPreset(KoboPreset preset, int userId, KoboImageStep imageSteps)
     {
         return new KoboDeviceProfile()
         {
@@ -59,6 +54,7 @@ public class KoboDeviceProfile
             Width = preset.Width,
             Height = preset.Height,
             IsGreyscale = preset.IsGreyscale,
+            ImageSteps = imageSteps,
             AppUserId = userId,
         };
     }

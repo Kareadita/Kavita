@@ -2597,6 +2597,8 @@
         "enable-opds": "Enable OPDS",
         "kobo-label": "Enable Kobo Sync",
         "kobo-tooltip": "Enable Kobo Sync support for all users on the server. Covers and downloads may fail if your hostname is not set",
+        "kobo-defaults-label": "Default Kobo Settings",
+        "kobo-defaults-tooltip": "The image settings a Kobo starts with on its first sync, and a switch that turns image processing off for every Kobo.",
         "kepubify-restart-required": "A custom kepubify can be set as KepubifyPath in appsettings.json. Changing it requires a manual restart of Kavita to take effect.",
         "enable-kepubify-label": "Convert Epubs to Kepub for Kobo",
         "enable-kepubify-tooltip": "Kobo devices get kepub files, which let reading progress sync to the exact position. When off, books sync to Kobo as plain epub, and reading progress only syncs to the chapter.",
@@ -3059,6 +3061,13 @@
 
     "edit-kobo-settings-modal": {
         "title": "Configure {{name}}",
+        "admin-title": "Default Kobo Settings",
+        "admin-applies-title": "Applies to new Kobos",
+        "admin-applies-body": "A Kobo syncing for the first time starts with these image settings, and its own model sets the screen size and color. Kobos already set up keep their settings.",
+        "processing-off-title": "Image processing is off",
+        "processing-off-body": "An admin turned image processing off on this server, so these image settings are not used and can't be changed for now.",
+        "disable-image-processing-label": "Turn Off Image Processing",
+        "disable-image-processing-tooltip": "Kobo downloads are only resized, made grayscale for black and white screens and compressed. Use it when building books is too slow for this server. Users can't change their image settings while it's on.",
         "close": "{{common.close}}",
         "cancel": "{{common.cancel}}",
         "save": "{{common.save}}",

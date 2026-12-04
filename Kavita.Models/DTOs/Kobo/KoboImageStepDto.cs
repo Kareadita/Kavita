@@ -25,12 +25,12 @@ public sealed record KoboImageStepDto
     /// Ignore stray dark specks when finding the black point. Only applied with <see cref="AutoContrast"/>, saved as false without it
     /// </summary>
     [Required]
-    public bool BlackLevel { get; set; }
+    public bool BlackLevel { get; set; } = true;
     /// <summary>
     /// Stretch each page so its darkest gray becomes black and its lightest white
     /// </summary>
     [Required]
-    public bool AutoContrast { get; set; }
+    public bool AutoContrast { get; set; } = true;
     /// <summary>
     /// Below 1 lightens the mid-grays, above 1 darkens them. Null leaves them as they are
     /// </summary>
@@ -41,7 +41,7 @@ public sealed record KoboImageStepDto
     /// </summary>
     [Required]
     [EnumDataType(typeof(KoboCropMode))]
-    public KoboCropMode CropMargins { get; set; }
+    public KoboCropMode CropMargins { get; set; } = KoboCropMode.MarginsAndPageNumbers;
     /// <summary>
     /// What happens to a page whose shape is the opposite of the screen's: cut into halves, turned a quarter turn, or both.
     /// Halves follow the reading direction

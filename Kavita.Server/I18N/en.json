@@ -76,6 +76,7 @@
     "client-device-doesnt-exist": "Client Device does not exist",
     "client-device-name-exists": "Another of your devices already uses this name",
     "kobo-device-profile-doesnt-exist": "Kobo device profile does not exist",
+    "kobo-image-processing-disabled": "Image processing is turned off on this server, so the image settings can't be changed",
     "volume-doesnt-exist": "Volume does not exist",
     "bookmarks-empty": "Bookmarks cannot be empty",
     "no-cover-image": "No cover image",

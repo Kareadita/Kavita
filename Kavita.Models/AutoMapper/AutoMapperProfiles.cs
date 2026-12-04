@@ -460,6 +460,7 @@ public class AutoMapperProfiles : Profile
             .ForMember(dest => dest.Profile, opt => opt.Ignore());
 
         CreateMap<KoboImageStep, KoboImageStepDto>();
+        CreateMap<KoboImageStepDto, KoboImageStep>();
         CreateMap<KoboDeviceProfile, KoboDeviceProfileDto>();
 
 

@@ -77,7 +77,7 @@ public class KoboOptimizationServiceTests
 
     private static KoboDeviceProfile Profile(KoboDevicePreset preset)
     {
-        var profile = KoboDeviceProfile.FromPreset(KoboPresets.Get(preset)!, 1);
+        var profile = KoboDeviceProfile.FromPreset(KoboPresets.Get(preset)!, 1, new KoboImageStep());
         profile.KoboDeviceId = "kobo-1";
         return profile;
     }

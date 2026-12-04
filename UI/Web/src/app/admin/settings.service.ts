@@ -10,6 +10,7 @@ import {FieldMappingsImportResult, ImportSettings} from "../_models/import-field
 import {AuthorityValidationResult, OidcPublicConfig} from "./_models/oidc-config";
 import {RunMetadataMappingsRequest} from "../_models/metadata/run-metadata-mappings-request";
 import {KepubifyStatus} from "./_models/kepubify-status";
+import {KoboServerDefaults} from "../_models/kobo/kobo-server-defaults";
 
 /**
  * Used only for the Test Email Service call
@@ -113,6 +114,18 @@ export class SettingsService {
    */
   updateKepubify(enabled: boolean) {
     return this.http.post<KepubifyStatus>(this.baseUrl + 'settings/kepubify', {enabled});
+  }
+
+  getKoboDefaults() {
+    return this.http.get<KoboServerDefaults>(this.baseUrl + 'settings/kobo-defaults');
+  }
+
+  updateKoboDefaults(defaults: KoboServerDefaults) {
+    return this.http.post<KoboServerDefaults>(this.baseUrl + 'settings/kobo-defaults', defaults);
+  }
+
+  getKoboImageProcessingResource() {
+    return httpResource<boolean>(() => this.baseUrl + 'settings/kobo-image-processing').asReadonly();
   }
 
   clearExternalIds() {

@@ -28,4 +28,21 @@ public class KoboImageStep
     public float? Gamma { get; set; }
     public KoboCropMode CropMargins { get; set; } = KoboCropMode.MarginsAndPageNumbers;
     public KoboSpreadMode Spreads { get; set; } = KoboSpreadMode.Leave;
+
+    /// <summary>
+    /// A copy with every processing step off, for when the admin turned image processing off. Quality and upscale stay
+    /// </summary>
+    public KoboImageStep WithoutProcessing()
+    {
+        return new KoboImageStep
+        {
+            Quality = Quality,
+            AllowUpscale = AllowUpscale,
+            BlackLevel = false,
+            AutoContrast = false,
+            Gamma = null,
+            CropMargins = KoboCropMode.Off,
+            Spreads = KoboSpreadMode.Leave,
+        };
+    }
 }

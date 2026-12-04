@@ -17,7 +17,9 @@ import {allKoboDevicePresets, KoboDevicePreset} from '../../../../_models/kobo/k
 import {allKoboCropModes, KoboCropMode} from '../../../../_models/kobo/kobo-crop-mode';
 import {allKoboSpreadModes, KoboSpreadMode} from '../../../../_models/kobo/kobo-spread-mode';
 import {KoboDeviceProfile} from '../../../../_models/kobo/kobo-device-profile';
-import {KoboMaxGamma, KoboMaxQuality, KoboMinGamma, KoboMinQuality} from '../../../../_models/kobo/kobo-image-steps';
+import {KoboImageSteps, KoboMaxGamma, KoboMaxQuality, KoboMinGamma, KoboMinQuality} from '../../../../_models/kobo/kobo-image-steps';
+import {KoboServerDefaults} from '../../../../_models/kobo/kobo-server-defaults';
+import {SettingsService} from '../../../../admin/settings.service';
 import {ClientDevice} from '../../../../_models/client-device';
 import {modalSaved} from '../../../../_models/modal/modal-result';
 import {KoboService} from '../../../../_services/kobo.service';
@@ -44,6 +46,7 @@ interface FormModel {
   blackLevel: boolean;
   gammaEnabled: boolean;
   gamma: number;
+  disableImageProcessing: boolean;
 }
 
 export interface EditKoboSettingsResult {
@@ -78,27 +81,34 @@ export class EditKoboSettingsModalComponent {
   private readonly accountService = inject(AccountService);
   private readonly clipboard = inject(Clipboard);
   private readonly toastr = inject(ToastrService);
+  private readonly settingsService = inject(SettingsService);
 
-  readonly profile = input.required<KoboDeviceProfile>();
-  readonly clientDevice = input.required<ClientDevice>();
+  /** Edits the server's defaults for new Kobos (needs defaults) instead of one Kobo (needs profile and clientDevice) */
+  readonly isAdminMode = input<boolean>(false);
+  readonly profile = input<KoboDeviceProfile>();
+  readonly clientDevice = input<ClientDevice>();
+  readonly defaults = input<KoboServerDefaults>();
 
   protected readonly isReadOnly = this.accountService.hasReadOnlyRole;
 
+  private readonly imageProcessing = this.settingsService.getKoboImageProcessingResource();
+  protected readonly imageProcessingOff = computed(() => !this.isAdminMode() && this.imageProcessing.value() === false);
+
   private readonly myDevices = toSignal(this.deviceService.getMyClientDevices(), {initialValue: []});
   private readonly takenNames = computed(() => new Set(this.myDevices()
-    .filter(d => d.id !== this.clientDevice().id)
+    .filter(d => d.id !== this.clientDevice()?.id)
     .map(d => d.friendlyName.trim().toLowerCase())));
 
   private readonly formModel = linkedSignal<FormModel>(() => {
     const profile = this.profile();
-    const steps = profile.imageSteps;
+    const steps = this.isAdminMode() ? this.defaults()!.imageSteps : profile!.imageSteps;
     return {
-      name: this.clientDevice().friendlyName,
-      preset: profile.preset,
-      width: profile.width,
-      height: profile.height,
-      isGreyscale: profile.isGreyscale,
-      readingDirectionOverride: profile.readingDirectionOverride,
+      name: this.clientDevice()?.friendlyName ?? '',
+      preset: profile?.preset ?? KoboDevicePreset.Custom,
+      width: profile?.width ?? 1,
+      height: profile?.height ?? 1,
+      isGreyscale: profile?.isGreyscale ?? false,
+      readingDirectionOverride: profile?.readingDirectionOverride ?? null,
       quality: steps.quality,
       cropMargins: steps.cropMargins,
       spreads: steps.spreads,
@@ -107,11 +117,31 @@ export class EditKoboSettingsModalComponent {
       blackLevel: steps.blackLevel,
       gammaEnabled: steps.gamma !== null,
       gamma: steps.gamma ?? 1,
+      disableImageProcessing: this.defaults()?.disableImageProcessing ?? false,
     };
   });
 
   protected readonly formGroup = form(this.formModel, p => {
     disabled(p, () => this.isReadOnly());
+
+    const deviceOnly = () => this.isAdminMode();
+    disabled(p.name, deviceOnly);
+    disabled(p.preset, deviceOnly);
+    disabled(p.width, deviceOnly);
+    disabled(p.height, deviceOnly);
+    disabled(p.isGreyscale, deviceOnly);
+    disabled(p.readingDirectionOverride, deviceOnly);
+
+    // The server refuses changed image steps while processing is off (UsersController.UpdateKoboDeviceProfile)
+    const stepsLocked = () => this.imageProcessingOff();
+    disabled(p.quality, stepsLocked);
+    disabled(p.cropMargins, stepsLocked);
+    disabled(p.spreads, stepsLocked);
+    disabled(p.allowUpscale, stepsLocked);
+    disabled(p.autoContrast, stepsLocked);
+    disabled(p.blackLevel, stepsLocked);
+    disabled(p.gammaEnabled, stepsLocked);
+    disabled(p.gamma, stepsLocked);
 
     required(p.name);
     validate(p.name, ({value}) => this.takenNames().has(value().trim().toLowerCase())
@@ -146,14 +176,29 @@ export class EditKoboSettingsModalComponent {
   }
 
   protected copyDeviceId() {
-    this.clipboard.copy(this.profile().koboDeviceId);
+    this.clipboard.copy(this.profile()?.koboDeviceId ?? '');
     this.toastr.info(translate('toasts.kobo-sync-point.copied'));
   }
 
   async save() {
     await submit(this.formGroup, async () => {
       const model = this.formModel();
-      const current = this.profile();
+      const imageSteps: KoboImageSteps = {
+        quality: model.quality,
+        cropMargins: model.cropMargins,
+        spreads: model.spreads,
+        allowUpscale: model.allowUpscale,
+        autoContrast: model.autoContrast,
+        blackLevel: model.autoContrast && model.blackLevel,
+        gamma: model.gammaEnabled ? model.gamma : null,
+      };
+
+      if (this.isAdminMode()) {
+        await this.saveDefaults({imageSteps, disableImageProcessing: model.disableImageProcessing});
+        return undefined;
+      }
+
+      const current = this.profile()!;
       const profile: KoboDeviceProfile = {
         ...current,
         preset: model.preset,
@@ -161,19 +206,10 @@ export class EditKoboSettingsModalComponent {
         height: model.height,
         isGreyscale: model.isGreyscale,
         readingDirectionOverride: model.readingDirectionOverride,
-        imageSteps: {
-          ...current.imageSteps,
-          quality: model.quality,
-          cropMargins: model.cropMargins,
-          spreads: model.spreads,
-          allowUpscale: model.allowUpscale,
-          autoContrast: model.autoContrast,
-          blackLevel: model.autoContrast && model.blackLevel,
-          gamma: model.gammaEnabled ? model.gamma : null,
-        }
+        imageSteps,
       };
 
-      const device = this.clientDevice();
+      const device = this.clientDevice()!;
       const name = model.name.trim();
       const renamed = name !== device.friendlyName;
 
@@ -199,5 +235,14 @@ export class EditKoboSettingsModalComponent {
 
       return undefined;
     });
+  }
+
+  private async saveDefaults(defaults: KoboServerDefaults) {
+    try {
+      const saved = await firstValueFrom(this.settingsService.updateKoboDefaults(defaults));
+      this.modal.close(modalSaved<KoboServerDefaults>(saved));
+    } catch {
+      // error.interceptor already toasted the failure
+    }
   }
 }

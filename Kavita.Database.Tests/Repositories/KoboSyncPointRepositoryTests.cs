@@ -1,8 +1,11 @@
 using System;
 using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Kavita.Models.Builders;
+using Kavita.Models.DTOs.Kobo;
+using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Kobo;
 using Kavita.Models.Kobo;
 using Microsoft.EntityFrameworkCore;
@@ -47,6 +50,28 @@ public class KoboSyncPointRepositoryTests(ITestOutputHelper outputHelper) : Abst
         Assert.Equal(["kobo-2"], await context.KoboDeviceProfile.Select(p => p.KoboDeviceId).ToListAsync());
     }
 
+    [Fact]
+    public async Task GetDeviceProfile_ImageProcessingOff_StepsComeBackOffButStayStored()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var userId = await AddUser(context);
+
+        var profile = Profile(userId, "kobo-1");
+        profile.ImageSteps.Quality = 90;
+        profile.ImageSteps.Spreads = KoboSpreadMode.Split;
+        context.KoboDeviceProfile.Add(profile);
+        await context.SaveChangesAsync();
+        await unitOfWork.SettingsRepository.UpdateSettingAsync(ServerSettingKey.DefaultKoboOptimizations,
+            JsonSerializer.Serialize(new KoboServerDefaultsDto { DisableImageProcessing = true }));
+
+        var read = await unitOfWork.KoboDeviceProfileRepository.GetDeviceProfile(userId, "kobo-1");
+
+        Assert.Equal((false, KoboCropMode.Off, KoboSpreadMode.Leave, 90),
+            (read.ImageSteps.AutoContrast, read.ImageSteps.CropMargins, read.ImageSteps.Spreads, read.ImageSteps.Quality));
+        var stored = await context.KoboDeviceProfile.AsNoTracking().SingleAsync();
+        Assert.Equal((true, KoboSpreadMode.Split), (stored.ImageSteps.AutoContrast, stored.ImageSteps.Spreads));
+    }
+
     private static async Task<int> AddUser(DataContext context)
     {
         var user = new AppUserBuilder("amelia", "amelia@example.com").Build();
@@ -68,7 +93,7 @@ public class KoboSyncPointRepositoryTests(ITestOutputHelper outputHelper) : Abst
 
     private static KoboDeviceProfile Profile(int userId, string koboDeviceId)
     {
-        var profile = KoboDeviceProfile.FromPreset(KoboPresets.Unknown, userId);
+        var profile = KoboDeviceProfile.FromPreset(KoboPresets.Unknown, userId, new KoboImageStep());
         profile.KoboDeviceId = koboDeviceId;
         return profile;
     }

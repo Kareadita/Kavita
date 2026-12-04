@@ -25,9 +25,9 @@ namespace Kavita.Database.Migrations
                     KoboDeviceId = table.Column<string>(type: "TEXT", nullable: false),
                     AppUserId = table.Column<int>(type: "INTEGER", nullable: false),
                     ImageSteps_AllowUpscale = table.Column<bool>(type: "INTEGER", nullable: false),
-                    ImageSteps_AutoContrast = table.Column<bool>(type: "INTEGER", nullable: false, defaultValue: true),
-                    ImageSteps_BlackLevel = table.Column<bool>(type: "INTEGER", nullable: false, defaultValue: true),
-                    ImageSteps_CropMargins = table.Column<int>(type: "INTEGER", nullable: false, defaultValue: 2),
+                    ImageSteps_AutoContrast = table.Column<bool>(type: "INTEGER", nullable: false),
+                    ImageSteps_BlackLevel = table.Column<bool>(type: "INTEGER", nullable: false),
+                    ImageSteps_CropMargins = table.Column<int>(type: "INTEGER", nullable: false),
                     ImageSteps_Gamma = table.Column<float>(type: "REAL", nullable: true),
                     ImageSteps_Quality = table.Column<int>(type: "INTEGER", nullable: false),
                     ImageSteps_Spreads = table.Column<int>(type: "INTEGER", nullable: false)

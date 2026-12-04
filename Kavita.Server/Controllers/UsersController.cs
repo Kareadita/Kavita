@@ -295,6 +295,12 @@ public class UsersController(
             return BadRequest(await localizationService.TranslateAsync(UserId, "kobo-device-profile-doesnt-exist"));
         }
 
+        var defaults = await unitOfWork.SettingsRepository.GetKoboServerDefaultsAsync(ct);
+        if (defaults.DisableImageProcessing && mapper.Map<KoboImageStepDto>(profile.ImageSteps) != dto.ImageSteps)
+        {
+            return BadRequest(await localizationService.TranslateAsync(UserId, "kobo-image-processing-disabled"));
+        }
+
         if (KoboPresets.Get(dto.Preset) is { } preset)
         {
             profile.Width = preset.Width;
