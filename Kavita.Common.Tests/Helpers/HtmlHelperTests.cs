@@ -171,6 +171,8 @@ public class HtmlHelperTests
     [InlineData("Tom &amp; Jerry", "Tom & Jerry")]
     [InlineData("5 &lt; 6", "5 < 6")]
     [InlineData("a&nbsp;&nbsp;b", "a b")]
+    [InlineData("smile &#x1F600; here", "smile 😀 here")]
+    [InlineData("smile &#128512; here", "smile 😀 here")]
     [InlineData("<p>\r\n    Indented\n    text\n</p>", "Indented text")]
     public void ToPlainText_DecodesEntitiesAndCollapsesWhitespace(string html, string expected)
     {

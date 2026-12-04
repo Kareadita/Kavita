@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
 using HtmlAgilityPack;
@@ -47,7 +48,7 @@ public static partial class HtmlHelper
         switch (node.NodeType)
         {
             case HtmlNodeType.Text:
-                text.Append(HtmlEntity.DeEntitize(((HtmlTextNode) node).Text));
+                text.Append(WebUtility.HtmlDecode(((HtmlTextNode) node).Text));
                 return;
             case HtmlNodeType.Comment:
                 return;

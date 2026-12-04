@@ -100,14 +100,15 @@ public class KoboSyncPointRepository(DataContext context, IMapper mapper): IKobo
             .Select(sp => sp.KoboDeviceId)
             .FirstOrDefaultAsync(cancellationToken);
 
+        // Delete profile first in case a cancellation comes inbetween
+        if (!string.IsNullOrEmpty(deviceId))
+        {
+            await context.KoboDeviceProfile.Where(p => p.AppUserId == userId && p.KoboDeviceId == deviceId)
+                .ExecuteDeleteAsync(cancellationToken);
+        }
+
         await context.KoboSyncPoints
             .Where(sp => sp.UserId == userId && sp.Id == syncPointId)
             .ExecuteDeleteAsync(cancellationToken);
-
-        if (string.IsNullOrEmpty(deviceId)) return;
-
-        await context.KoboDeviceProfile.Where(p => p.AppUserId == userId && p.KoboDeviceId == deviceId)
-            .ExecuteDeleteAsync(cancellationToken);
-
     }
 }
