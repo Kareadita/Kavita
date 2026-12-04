@@ -13,6 +13,9 @@ public static partial class HtmlHelper
 {
     private const int BodyTextLimit = 175;
 
+    private const int RegexTimeoutMs = 500;
+    private static readonly TimeSpan RegexTimeout = TimeSpan.FromMilliseconds(RegexTimeoutMs);
+
     private static readonly HashSet<string> BlockElements = new(StringComparer.OrdinalIgnoreCase)
     {
         "address", "article", "aside", "blockquote", "br", "dd", "div", "dl", "dt", "figcaption", "figure",
@@ -87,25 +90,25 @@ public static partial class HtmlHelper
             .Where(s => !s.Equals("\n")));
 
         // Clean any leftover Markdown out
-        plainText = Regex.Replace(plainText, @"\*\*(.*?)\*\*", "$1"); // Bold with **
-        plainText = Regex.Replace(plainText, @"_(.*?)_", "$1"); // Italic with _
-        plainText = Regex.Replace(plainText, @"\[(.*?)\]\((.*?)\)", "$1"); // Links [text](url)
-        plainText = Regex.Replace(plainText, @"[_*\[\]~]", string.Empty);
-        plainText = Regex.Replace(plainText, @"img\d*\((.*?)\)", string.Empty);
-        plainText = Regex.Replace(plainText, @"~~~(.*?)~~~", "$1");
-        plainText = Regex.Replace(plainText, @"\+{3}(.*?)\+{3}", "$1");
-        plainText = Regex.Replace(plainText, @"~~(.*?)~~", "$1");
-        plainText = Regex.Replace(plainText, @"__(.*?)__", "$1");
-        plainText = Regex.Replace(plainText, @"#\s(.*?)", "$1");
+        plainText = Regex.Replace(plainText, @"\*\*(.*?)\*\*", "$1", RegexOptions.Compiled, RegexTimeout); // Bold with **
+        plainText = Regex.Replace(plainText, @"_(.*?)_", "$1", RegexOptions.Compiled, RegexTimeout); // Italic with _
+        plainText = Regex.Replace(plainText, @"\[(.*?)\]\((.*?)\)", "$1", RegexOptions.Compiled, RegexTimeout); // Links [text](url)
+        plainText = Regex.Replace(plainText, @"[_*\[\]~]", string.Empty, RegexOptions.Compiled, RegexTimeout);
+        plainText = Regex.Replace(plainText, @"img\d*\((.*?)\)", string.Empty, RegexOptions.Compiled, RegexTimeout);
+        plainText = Regex.Replace(plainText, @"~~~(.*?)~~~", "$1", RegexOptions.Compiled, RegexTimeout);
+        plainText = Regex.Replace(plainText, @"\+{3}(.*?)\+{3}", "$1", RegexOptions.Compiled, RegexTimeout);
+        plainText = Regex.Replace(plainText, @"~~(.*?)~~", "$1", RegexOptions.Compiled, RegexTimeout);
+        plainText = Regex.Replace(plainText, @"__(.*?)__", "$1", RegexOptions.Compiled, RegexTimeout);
+        plainText = Regex.Replace(plainText, @"#\s(.*?)", "$1", RegexOptions.Compiled, RegexTimeout);
 
 
         // Just strip symbols
-        plainText = Regex.Replace(plainText, @"[_*\[\]~]", string.Empty);
-        plainText = Regex.Replace(plainText, @"img\d*\((.*?)\)", string.Empty);
-        plainText = Regex.Replace(plainText, @"~~~", string.Empty);
-        plainText = Regex.Replace(plainText, @"\+", string.Empty);
-        plainText = Regex.Replace(plainText, @"~~", string.Empty);
-        plainText = Regex.Replace(plainText, @"__", string.Empty);
+        plainText = Regex.Replace(plainText, @"[_*\[\]~]", string.Empty, RegexOptions.Compiled, RegexTimeout);
+        plainText = Regex.Replace(plainText, @"img\d*\((.*?)\)", string.Empty, RegexOptions.Compiled, RegexTimeout);
+        plainText = Regex.Replace(plainText, @"~~~", string.Empty, RegexOptions.Compiled, RegexTimeout);
+        plainText = Regex.Replace(plainText, @"\+", string.Empty, RegexOptions.Compiled, RegexTimeout);
+        plainText = Regex.Replace(plainText, @"~~", string.Empty, RegexOptions.Compiled, RegexTimeout);
+        plainText = Regex.Replace(plainText, @"__", string.Empty, RegexOptions.Compiled, RegexTimeout);
 
         // Take the first BodyTextLimit characters
         plainText = plainText.Length > BodyTextLimit ? plainText.Substring(0, BodyTextLimit) : plainText;
