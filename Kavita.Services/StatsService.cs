@@ -471,6 +471,7 @@ public class StatsService : IStatsService
             libDto.LastScanListMs = library.ScanInfo.Normal?.ListMs;
             libDto.LastScanWalkMs = library.ScanInfo.Normal?.WalkMs;
             libDto.LastScanParseMs = library.ScanInfo.Normal?.ParseMs;
+            libDto.LastScanOutcome = library.ScanInfo.LastOutcome;
             libDto.MultiFileEpubChapterCount = multiFileEpubChapters.GetValueOrDefault(library.Id);
 
             dto.Libraries.Add(libDto);

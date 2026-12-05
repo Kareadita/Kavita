@@ -507,7 +507,7 @@ public class ScannerService(
     /// </summary>
     private async Task<MountCheck> CheckMounts(int libraryId, string libraryName, IList<string> folders)
     {
-        if (!await CheckDrivesMounted(libraryId, libraryName, folders)) return MountCheck.Abort;
+        if (!await CheckDrivesMounted(libraryId, libraryName, folders)) return MountCheck.Abort(ScanOutcome.RootMissing);
 
         var unreadableFolders = new List<string>();
         var missingRoots = new List<string>();
@@ -537,7 +537,7 @@ public class ScannerService(
             await eventHub.SendMessageAsync(MessageFactory.Error,
                 MessageFactory.RootFoldersUnreadableEvent(libraryId, libraryName, unreadableFolders));
 
-            return MountCheck.Abort;
+            return MountCheck.Abort(ScanOutcome.RootUnreadable);
         }
 
         // For Docker instances check if any of the folder roots are not available (ie disconnected volumes, etc) and fail if any of them are
@@ -551,7 +551,7 @@ public class ScannerService(
 
             await eventHub.SendMessageAsync(MessageFactory.Error, MessageFactory.RootFoldersEmptyEvent(libraryId, libraryName));
 
-            return MountCheck.Abort;
+            return MountCheck.Abort(ScanOutcome.RootEmpty);
         }
 
         if (missingRoots.Count == folders.Count && folders.Count > 0)
@@ -561,7 +561,7 @@ public class ScannerService(
             await eventHub.SendMessageAsync(MessageFactory.Error,
                 MessageFactory.RootFoldersInaccessibleEvent(libraryId, libraryName, [.. missingRoots]));
 
-            return MountCheck.Abort;
+            return MountCheck.Abort(ScanOutcome.RootMissing);
         }
 
         if (missingRoots.Count > 0)
@@ -628,7 +628,14 @@ public class ScannerService(
 
         var libraryFolderPaths = library.Folders.Select(fp => fp.Path).ToList();
         var mounts = await CheckMounts(library.Id, library.Name, libraryFolderPaths);
-        if (!mounts.CanScan) return;
+        if (!mounts.CanScan)
+        {
+            library.ScanInfo = library.ScanInfo.WithOutcome(mounts.AbortOutcome ?? ScanOutcome.Failed);
+            unitOfWork.LibraryRepository.Update(library);
+            await unitOfWork.CommitAsync();
+
+            return;
+        }
 
         try
         {
@@ -638,6 +645,9 @@ public class ScannerService(
         catch (Exception ex)
         {
             logger.LogError(ex, "[ScannerService] Scan of {LibraryName} failed", library.Name);
+
+            await SaveFailedOutcome(library);
+
             await eventHub.SendMessageAsync(MessageFactory.Error,
                 MessageFactory.LibraryScanFailedEvent(library.Id, library.Name, ex.Message));
             await eventHub.SendMessageAsync(MessageFactory.NotificationProgress,
@@ -646,6 +656,19 @@ public class ScannerService(
         }
 
         BackgroundJob.Enqueue(() => cacheService.CleanupCacheExceptActiveChaptersAsync());
+    }
+
+    private async Task SaveFailedOutcome(Library library)
+    {
+        try
+        {
+            // A failed scan may have left partial changes tracked, this writes with ExecuteAsync
+            await unitOfWork.LibraryRepository.SaveScanInfoAsync(library.Id, library.ScanInfo.WithOutcome(ScanOutcome.Failed));
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "[ScannerService] Could not record the failed scan of {LibraryName}", library.Name);
+        }
     }
 
     private async Task ScanLibraryFolders(Library library, List<string> libraryFolderPaths, IReadOnlyList<string> missingRoots,
@@ -682,6 +705,7 @@ public class ScannerService(
         library.ScanInfo = forceUpdate
             ? library.ScanInfo with { Forced = scanRun }
             : library.ScanInfo with { Normal = scanRun };
+        library.ScanInfo = library.ScanInfo.WithOutcome(ScanOutcome.Completed);
         unitOfWork.LibraryRepository.Update(library);
 
         logger.LogDebug("[ScannerService] Library {LibraryName} Step 3: Save Library", library.Name);
@@ -691,6 +715,13 @@ public class ScannerService(
             {
                 logger.LogDebug("[ScannerService] Library {LibraryName} Step 5: Remove Deleted Series", library.Name);
                 tally.SeriesRemoved += await RemoveSeriesNotFound(parsedSeries, library);
+            }
+
+            if (!await unitOfWork.LibraryRepository.HasAnySeriesAsync(library.Id))
+            {
+                library.ScanInfo = library.ScanInfo.WithOutcome(ScanOutcome.CompletedEmpty);
+                unitOfWork.LibraryRepository.Update(library);
+                await unitOfWork.CommitAsync();
             }
 
             if (!tally.HasChanges && tally.SeriesFailed == 0)
@@ -1283,8 +1314,9 @@ public class ScannerService(
     }
 
     /// <param name="MissingRoots">Roots on a present drive whose folder no longer exists, as stored</param>
-    private sealed record MountCheck(bool CanScan, IReadOnlyList<string> MissingRoots)
+    /// <param name="AbortOutcome">Why the scan cannot go ahead, null when it can</param>
+    private sealed record MountCheck(bool CanScan, IReadOnlyList<string> MissingRoots, ScanOutcome? AbortOutcome = null)
     {
-        public static readonly MountCheck Abort = new(false, []);
+        public static MountCheck Abort(ScanOutcome outcome) => new(false, [], outcome);
     }
 }

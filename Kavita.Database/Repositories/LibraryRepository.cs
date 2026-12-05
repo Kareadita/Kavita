@@ -292,6 +292,18 @@ public class LibraryRepository(DataContext context, IMapper mapper) : ILibraryRe
         return await context.Series.AnyAsync(s => normalized.Contains(s.FolderPath), ct);
     }
 
+    public async Task<bool> HasAnySeriesAsync(int libraryId, CancellationToken ct = default)
+    {
+        return await context.Series.AnyAsync(s => s.LibraryId == libraryId, ct);
+    }
+
+    public async Task SaveScanInfoAsync(int libraryId, LibraryScanInfo scanInfo, CancellationToken ct = default)
+    {
+        await context.Library
+            .Where(l => l.Id == libraryId)
+            .ExecuteUpdateAsync(s => s.SetProperty(l => l.ScanInfo, scanInfo), ct);
+    }
+
     public Task<string?> GetLibraryCoverImageAsync(int libraryId, CancellationToken ct = default)
     {
         return context.Library

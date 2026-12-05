@@ -1,4 +1,5 @@
 using System;
+using Kavita.Models.Entities.Enums;
 
 namespace Kavita.Models.Entities;
 #nullable enable
@@ -10,6 +11,14 @@ public sealed record LibraryScanInfo
 {
     public ScanRun? Normal { get; init; }
     public ScanRun? Forced { get; init; }
+    /// <summary>
+    /// How the last library scan ended, aborted ones included, so it is not part of <see cref="ScanRun"/>
+    /// </summary>
+    public ScanOutcome? LastOutcome { get; init; }
+    public DateTime? LastOutcomeAtUtc { get; init; }
+
+    public LibraryScanInfo WithOutcome(ScanOutcome outcome) =>
+        this with { LastOutcome = outcome, LastOutcomeAtUtc = DateTime.UtcNow };
 
     public sealed record ScanRun
     {

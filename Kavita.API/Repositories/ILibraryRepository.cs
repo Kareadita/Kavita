@@ -45,6 +45,11 @@ public interface ILibraryRepository
     Task<IList<LanguageDto>> GetAllLanguagesForLibrariesAsync(List<int>? libraryIds, CancellationToken ct = default);
     IEnumerable<PublicationStatusDto> GetAllPublicationStatusesDtosForLibrariesAsync(List<int> libraryIds, CancellationToken ct = default);
     Task<bool> DoAnySeriesFoldersMatch(IEnumerable<string> folders, CancellationToken ct = default);
+    Task<bool> HasAnySeriesAsync(int libraryId, CancellationToken ct = default);
+    /// <summary>
+    /// Writes straight to the row, bypassing the change tracker
+    /// </summary>
+    Task SaveScanInfoAsync(int libraryId, LibraryScanInfo scanInfo, CancellationToken ct = default);
     Task<string?> GetLibraryCoverImageAsync(int libraryId, CancellationToken ct = default);
     Task<bool> GetAllowsScrobblingBySeriesId(int seriesId, CancellationToken ct = default);
 
