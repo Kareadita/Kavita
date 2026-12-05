@@ -293,5 +293,7 @@
     "email.token-invalidated.header": "Token {{Provider}} của bạn đã bị vô hiệu hóa do lỗi làm mới lặp đi lặp lại!",
     "email.token-invalidated.description": "Kavita sẽ dừng việc đồng bộ với {{Provider}} cho tới khi bạn làm mới kết nối của bạn.",
     "email.token-invalidated.cta": "LÀM MỚI",
-    "email.token-invalidated.fallback-link-label": "Nếu nút ở trên không hoạt động, vui lòng tìm liên kết tại đây:"
+    "email.token-invalidated.fallback-link-label": "Nếu nút ở trên không hoạt động, vui lòng tìm liên kết tại đây:",
+    "download-over-size-limit": "",
+    "kobo-sync-disabled": ""
 }
