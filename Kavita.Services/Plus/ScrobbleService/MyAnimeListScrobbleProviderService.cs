@@ -31,6 +31,11 @@ public class MyAnimeListScrobbleProviderService(ILogger<MyAnimeListScrobbleProvi
         return series.MalId > 0;
     }
 
+    public override bool HasRequiredIdsForEvent(ScrobbleEvent evt)
+    {
+        return evt.MalId > 0;
+    }
+
     public override RateProfile RateProfile => new(
         BaseInterval: TimeSpan.FromSeconds(1),
         Buffer: TimeSpan.FromMilliseconds(500),

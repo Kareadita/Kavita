@@ -38,6 +38,11 @@ public class HardcoverScrobbleProviderService(ILogger<HardcoverScrobbleProviderS
         return chapter.HardcoverId > 0;
     }
 
+    public override bool HasRequiredIdsForEvent(ScrobbleEvent evt)
+    {
+        return evt.HardcoverId > 0;
+    }
+
     // Hardcover's rate limit is enforced per-user (~60 requests/min), so each user is tracked independently
     public override RateProfile RateProfile => new(
         BaseInterval: TimeSpan.FromSeconds(1),

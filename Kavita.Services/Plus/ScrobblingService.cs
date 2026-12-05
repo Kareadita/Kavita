@@ -227,6 +227,7 @@ public class ScrobblingService : IScrobblingService
     private const string InvalidKPlusLicenseErrorMessage = "Kavita+ subscription no longer active";
     private const string ReviewFailedErrorMessage = "Review was unable to be saved due to upstream requirements";
     private const string BadPayLoadErrorMessage = "Bad payload from Scrobble Provider";
+    private const string MissingRequiredIdsErrorMessage = "Scrobble event is missing the provider id";
 
     public ScrobblingService(IUnitOfWork unitOfWork, IEventHub eventHub, ILogger<ScrobblingService> logger,
         ILicenseService licenseService, ILocalizationService localizationService, IEmailService emailService,
@@ -1348,6 +1349,39 @@ public class ScrobblingService : IScrobblingService
         return false;
     }
 
+    private async Task<bool> ValidateEventHasRequiredIds(ScrobbleEvent evt)
+    {
+        var providerService = _serviceProvider.GetRequiredKeyedService<IScrobbleProviderService>(evt.ScrobbleProvider);
+        if (providerService.HasRequiredIdsForEvent(evt)) return true;
+
+        _logger.LogError("Scrobble event {EventId} for {Provider} on Series {SeriesName} ({SeriesId}) is missing the provider id, not sending",
+            evt.Id, evt.ScrobbleProvider, evt.Series?.Name, evt.SeriesId);
+
+        ScrobbleError? scrobbleError = null;
+        if (!await _unitOfWork.ScrobbleRepository.HasErrorForSeries(evt.SeriesId, evt.ScrobbleProvider))
+        {
+            scrobbleError = new ScrobbleError
+            {
+                Comment = MissingRequiredIdsErrorMessage,
+                Details = $"{evt.ScrobbleProvider} id is missing for Series {evt.Series?.Name} ({evt.SeriesId}). Re-match the series to recreate the event",
+                Provider = evt.ScrobbleProvider,
+                LibraryId = evt.LibraryId,
+                SeriesId = evt.SeriesId,
+                ChapterId = evt.ChapterId,
+            };
+            _unitOfWork.ScrobbleRepository.Attach(scrobbleError);
+        }
+
+        evt.SetErrorMessage(MissingRequiredIdsErrorMessage);
+        evt.ProcessDateUtc = DateTime.UtcNow;
+        _unitOfWork.ScrobbleRepository.Update(evt);
+        await _unitOfWork.CommitAsync();
+
+        await LogScrobbleEvent(evt, KavitaPlusEventType.ScrobbleEventFailed, AuditStatus.Failure, "missing-provider-id", scrobbleError);
+
+        return false;
+    }
+
     /// <summary>
     /// Removed Special parses numbers from chatter and volume numbers
     /// </summary>
@@ -1421,7 +1455,6 @@ public class ScrobblingService : IScrobblingService
 
         foreach (var evt in eventList.Where(CanProcessScrobbleEvent))
         {
-            // TODO: Why would ctx.Users ever be more than 1?
             var user = ctx.Users.FirstOrDefault(u => u.Id == evt.AppUserId);
             if (user is null)
             {
@@ -1434,6 +1467,7 @@ public class ScrobblingService : IScrobblingService
 
             if (!await ValidateUserToken(user, evt)) continue;
             if (!await ValidateSeriesCanBeScrobbled(evt)) continue;
+            if (!await ValidateEventHasRequiredIds(evt)) continue;
 
             var gate = ctx.GetRateGate(evt);
 

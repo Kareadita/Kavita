@@ -37,6 +37,9 @@ where T: IScrobbleProviderService
 
     protected abstract bool HasRequiredIds(Chapter chapter);
 
+    /// <inheritdoc />
+    public abstract bool HasRequiredIdsForEvent(ScrobbleEvent evt);
+
     private async Task<bool> ValidateRequiredIds(ScrobbleUpdateContext ctx, ScrobbleEventType eventType, CancellationToken ct)
     {
         if (HasRequiredIds(ctx.Chapter!)) return true;
