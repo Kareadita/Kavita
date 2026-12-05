@@ -294,5 +294,6 @@
     "github-unavailable": "GitHub no está disponible, por favor inténtalo de nuevo más tarde",
     "cbl-repo-download-failed": "No se pudo descargar {0} del repositorio CBL",
     "cbl-repo-path-not-found": "No se encontró {0} en el repositorio CBL",
-    "kobo-sync-disabled": "KoboSync no está activado en este servidor"
+    "kobo-sync-disabled": "KoboSync no está activado en este servidor",
+    "download-over-size-limit": ""
 }
