@@ -290,5 +290,10 @@
     "email.send-to-device.description": "Отправленные файлы приложены к письму.",
     "email.username-change.subject": "Ваше имя пользователя изменено на сервере {{InvitingUser}}",
     "email.username-change.title": "Изменение имени пользователя",
-    "email.username-change.description": "Имя пользователя вашей учётной записи обновлено в экземпляре Kavita {{InvitingUser}}. От вас никаких действий не требуется."
+    "email.username-change.description": "Имя пользователя вашей учётной записи обновлено в экземпляре Kavita {{InvitingUser}}. От вас никаких действий не требуется.",
+    "download-over-size-limit": "",
+    "cbl-repo-path-not-found": "",
+    "cbl-repo-download-failed": "",
+    "github-unavailable": "",
+    "kobo-sync-disabled": ""
 }
