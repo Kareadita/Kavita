@@ -13,7 +13,8 @@
         "not-granted": "Herhangi bir kütüphaneye erişim izniniz yok.",
         "recently-updated-title": "Yakın zamanda güncellenmiş Seriler",
         "recently-added-title": "Yeni eklenmiş Seriler",
-        "more-in-genre-title": "Daha fazlası {{genre}}'da"
+        "more-in-genre-title": "Daha fazlası {{genre}}'da",
+        "on-deck-title": ""
     },
     "edit-user": {
         "edit": "{{common.edit}}",
@@ -39,7 +40,8 @@
         "score-updated": "Değerlendirme Güncellemesi",
         "want-to-read-add": "Okuyacaklarım: Ekle",
         "want-to-read-remove": "Okuyacaklarım: Kaldır",
-        "review": "İnceleme güncellemesi"
+        "review": "İnceleme güncellemesi",
+        "read-status-update": ""
     },
     "spoiler": {
         "click-to-show": "Spoiler, görmek için tıklayın"
@@ -97,14 +99,49 @@
         "font-tab": "Yazı tipi",
         "opds-settings-title": "OPDS Ayarları",
         "social-libraries-label": "Sosyal Kütüphaneler",
-        "social-include-unknowns-label": "Bilinmeyenleri dahil et"
+        "social-include-unknowns-label": "Bilinmeyenleri dahil et",
+        "collapse-series-relationships-label": "",
+        "collapse-series-relationships-tooltip": "",
+        "highlight-bar-label": "",
+        "highlight-bar-tooltip": "",
+        "colorscape-label": "",
+        "colorscape-tooltip": "",
+        "data-saver-label": "",
+        "data-saver-tooltip": "",
+        "prompt-for-rereads-after-label": "",
+        "prompt-for-rereads-after-tooltip": "",
+        "ondeck-progress-days-label": "",
+        "ondeck-progress-days-tooltip": "",
+        "ondeck-update-days-label": "",
+        "ondeck-update-days-tooltip": "",
+        "anilist-scrobbling-label": "",
+        "anilist-scrobbling-tooltip": "",
+        "want-to-read-sync-label": "",
+        "want-to-read-sync-tooltip": "",
+        "share-annotations-label": "",
+        "share-annotations-tooltip": "",
+        "view-other-annotations-label": "",
+        "view-other-annotations-tooltip": "",
+        "social-libraries-tooltip": "",
+        "social-max-age-rating-label": "",
+        "social-max-age-rating-tooltip": "",
+        "social-include-unknowns-tooltip": "",
+        "social-share-profile-label": "",
+        "social-share-profile-tooltip": "",
+        "embed-progress-indicator-label": "",
+        "embed-progress-indicator-tooltip": "",
+        "include-continue-from-label": "",
+        "include-continue-from-tooltip": "",
+        "clients-opds-url-label": ""
     },
     "user-holds": {
         "no-data": "{{typeahead.no-data}}",
         "series-name-header": "{{manage-matched-metadata.series-name-header}}",
         "created-header": "{{manage-media-issues.created-header}}",
         "delete-label": "{{common.remove}}",
-        "description": "Bu, yukarı akış sağlayıcılara scrobble edilmeyecek, kullanıcı tarafından yönetilen bir seri listesidir. Bir seriyi istediğiniz zaman kaldırabilirsiniz ve bir sonraki scrobble edilebilir olay (okuma ilerlemesi, derecelendirme, okumak istiyorum durumu) scrobble işlemini tetikleyecektir."
+        "description": "Bu, yukarı akış sağlayıcılara scrobble edilmeyecek, kullanıcı tarafından yönetilen bir seri listesidir. Bir seriyi istediğiniz zaman kaldırabilirsiniz ve bir sonraki scrobble edilebilir olay (okuma ilerlemesi, derecelendirme, okumak istiyorum durumu) scrobble işlemini tetikleyecektir.",
+        "title": "",
+        "no-data-description": ""
     },
     "theme-manager": {
         "set-default": "Varsayılan Yap",
@@ -156,7 +193,9 @@
         "platform-label": "Platform",
         "warning": "Uyarı",
         "client-devices-header": "İstemci Aygıtları",
-        "sendto-device-header": "Eposta-bazlı Aygıtlar"
+        "sendto-device-header": "Eposta-bazlı Aygıtlar",
+        "description": "",
+        "no-data-description": ""
     },
     "edit-device-modal": {
         "device-name-label": "{{manage-devices.name-label}}",
@@ -175,7 +214,8 @@
         "confirm-password-label": "Parola onayı",
         "current-password-label": "Geçerli parola",
         "new-password-label": "Yeni parola",
-        "passwords-must-match": "Şifreler eşleşmelidir"
+        "passwords-must-match": "Şifreler eşleşmelidir",
+        "permission-error": ""
     },
     "change-email": {
         "reset": "{{common.reset}}",
@@ -187,7 +227,10 @@
         "email-updated-title": "E-posta güncellendi",
         "email-not-confirmed": "Bu e-posta onaylanmadı",
         "email-confirmed": "Bu e-posta onaylandı",
-        "invite-url-label": "Davet Url'si"
+        "invite-url-label": "Davet Url'si",
+        "email-updated-description": "",
+        "invite-url-tooltip": "",
+        "has-invalid-email": ""
     },
     "change-age-restriction": {
         "reset": "{{common.reset}}",
@@ -204,14 +247,37 @@
         "anilist-first-later": "Sonra",
         "anilist-first-now": "Şimdi",
         "generate": "Üret",
-        "mal-username-input-label": "MAL Kullanıcı adı"
+        "mal-username-input-label": "MAL Kullanıcı adı",
+        "title": "",
+        "requires": "",
+        "token-valid": "",
+        "token-expired": "",
+        "no-token-set": "",
+        "token-set": "",
+        "generic-instructions": "",
+        "mal-instructions": "",
+        "scrobbling-applicable-label": "",
+        "token-input-label": "",
+        "mal-token-input-label": "",
+        "anilist-used-for": "",
+        "mal-used-for": "",
+        "anilist-first-header": "",
+        "anilist-first-description": ""
     },
     "typeahead": {
         "close": "{{common.close}}",
         "loading": "{{common.loading}}",
         "no-data": "{{common.no-data}}",
         "locked-field": "Alan kilitli",
-        "add-item": "Ekle {{item}}…"
+        "add-item": "Ekle {{item}}…",
+        "add-custom-item": "",
+        "toggle-lock-alt": "",
+        "remove-alt": "",
+        "remove-item-alt": "",
+        "clear-selections-alt": "",
+        "selected-items-alt": "",
+        "results-available-alt": "",
+        "no-results-alt": ""
     },
     "generic-list-modal": {
         "close": "{{common.close}}",
@@ -257,12 +323,15 @@
         "imprint": "Künye",
         "penciller": "Çizer",
         "artist": "Sanatçı",
-        "inker": "Mürekkepçi"
+        "inker": "Mürekkepçi",
+        "colorist": "",
+        "letterer": ""
     },
     "reset-password": {
         "email-label": "{{common.email}}",
         "submit": "{{common.submit}}",
-        "title": "Parolayı Sıfırla"
+        "title": "Parolayı Sıfırla",
+        "description": ""
     },
     "reset-password-modal": {
         "close": "{{common.close}}",
@@ -278,7 +347,8 @@
     },
     "all-filters": {
         "count": "{{count}} {{customize-dashboard-modal.title-smart-filters}}",
-        "title": "Tüm Akıllı Filtreler"
+        "title": "Tüm Akıllı Filtreler",
+        "description": ""
     },
     "invite-user": {
         "close": "{{common.close}}",
@@ -294,7 +364,9 @@
         "invite-url-label": "Davet Url'si",
         "libraries-label": "{{common.libraries}}",
         "roles-label": "{{common.roles}}",
-        "setup-user-account-tooltip": "Bunu kopyalayıp yeni bir sekmede yapıştırın. Oturumunuzu kapatmanız gerekebilir."
+        "setup-user-account-tooltip": "Bunu kopyalayıp yeni bir sekmede yapıştırın. Oturumunuzu kapatmanız gerekebilir.",
+        "description": "",
+        "setup-user-description": ""
     },
     "library-selector": {
         "select-all": "{{common.select-all}}",
@@ -306,7 +378,9 @@
         "close": "{{common.close}}",
         "save": "{{common.save}}",
         "copy": "Kopyala",
-        "bookmark": "Yer imi"
+        "bookmark": "Yer imi",
+        "annotate": "",
+        "bookmark-label": ""
     },
     "book-reader": {
         "go-to-page-prompt": "Toplam {{totalPages}} sayfa var. Hangi sayfaya gitmek istersiniz? Sayfa 1'den başlar.",
@@ -316,7 +390,18 @@
         "close-reader-alt": "Okuyucuyu Kapat",
         "go-to-page": "Sayfaya gidin",
         "go-back": "Geri Dön",
-        "skip-header": "Ana içeriğe atla"
+        "skip-header": "Ana içeriğe atla",
+        "loading-book": "",
+        "incognito-mode-alt": "",
+        "incognito-mode-label": "",
+        "page-num-label": "",
+        "completion-label": "",
+        "force-selected-one-column": "",
+        "forced-vertical-switch": "",
+        "shortcuts-menu-alt": "",
+        "bookmarks-alt": "",
+        "annotations-alt": "",
+        "toc-alt": ""
     },
     "confirm-email": {
         "username-label": "{{common.username}}",
@@ -324,7 +409,9 @@
         "email-label": "{{common.email}}",
         "password-validation": "{{validation.password-validation}}",
         "title": "Kaydol",
-        "register": "Kaydol"
+        "register": "Kaydol",
+        "description": "",
+        "error-label": ""
     },
     "confirm-reset-password": {
         "password-label": "{{common.password}}",
@@ -339,7 +426,9 @@
         "password-label": "{{common.password}}",
         "password-validation": "{{validation.password-validation}}",
         "register": "Kaydol",
-        "title": "Kaydol"
+        "title": "Kaydol",
+        "description": "",
+        "email-tooltip": ""
     },
     "series-detail": {
         "close": "{{common.close}}",
@@ -364,7 +453,20 @@
         "page-settings-title": "Sayfa Ayarları",
         "on": "{{reader-settings.on}}",
         "off": "{{reader-settings.off}}",
-        "loading": "{{common.loading}}"
+        "loading": "{{common.loading}}",
+        "continue-from": "",
+        "edit-series-alt": "",
+        "send-to": "",
+        "no-chapters": "",
+        "cover-change": "",
+        "release-date-title": "",
+        "more-alt": "",
+        "time-left-alt": "",
+        "publication-status-title": "",
+        "read-count-tooltip": "",
+        "kavitaplus-audit-alt": "",
+        "media-error-tooltip": "",
+        "media-errors-title": ""
     },
     "metadata-fields": {
         "collections-title": "{{side-nav.collections}}",
@@ -382,16 +484,24 @@
         "age-rating-title": "Yaş Derecelendirmesi",
         "editors-title": "Editörler",
         "links-title": "Web bağlantıları",
-        "cover-artists-title": "Sanatçılar"
+        "cover-artists-title": "Sanatçılar",
+        "colorists-title": "",
+        "inkers-title": "",
+        "letterers-title": "",
+        "imprints-title": ""
     },
     "external-rating": {
         "close": "{{common.close}}",
         "kavita-rating-title": "Puanınız",
-        "critic": "{{review-card.critic}}"
+        "critic": "{{review-card.critic}}",
+        "entry-label": "",
+        "kavita-tooltip": ""
     },
     "side-nav-companion-bar": {
         "page-settings-title": "{{series-detail.page-settings-title}}",
-        "filter-and-sort-alt": "Sırala / Filtrele"
+        "filter-and-sort-alt": "Sırala / Filtrele",
+        "open-filter-and-sort": "",
+        "close-filter-and-sort": ""
     },
     "side-nav": {
         "filter-label": "{{common.filter}}",
@@ -406,7 +516,10 @@
         "bookmarks": "Yer imleri",
         "donate": "Bağış yap",
         "browse-people": "Kişilere Göz At",
-        "want-to-read": "Okuyacaklarım"
+        "want-to-read": "Okuyacaklarım",
+        "donate-tooltip": "",
+        "cancel-edit": "",
+        "more": ""
     },
     "library-settings-modal": {
         "close": "{{common.close}}",
@@ -427,7 +540,47 @@
         "next": "Sonraki",
         "naming-conventions-part-2": "klasör gereksinimleri.",
         "default-language-label": "Varsayılan dil",
-        "file-type-group-label": "Dosya Türleri"
+        "file-type-group-label": "Dosya Türleri",
+        "type-tooltip": "",
+        "kavitaplus-eligible-label": "",
+        "kavitaplus-eligible-tooltip": "",
+        "browse": "",
+        "help-us-part-1": "",
+        "help-us-part-2": "",
+        "help-us-part-3": "",
+        "naming-conventions-part-1": "",
+        "naming-conventions-part-3": "",
+        "cover-description": "",
+        "cover-description-extra": "",
+        "manage-collection-tooltip": "",
+        "manage-reading-list-tooltip": "",
+        "allow-scrobbling-label": "",
+        "allow-scrobbling-tooltip": "",
+        "allow-metadata-matching-label": "",
+        "allow-metadata-matching-tooltip": "",
+        "folder-watch-mode-label": "",
+        "watch-status-label": "",
+        "watch-status-retry": "",
+        "watch-status-retried": "",
+        "watch-status-replace-caveat": "",
+        "include-in-dashboard-label": "",
+        "include-in-dashboard-tooltip": "",
+        "include-in-search-label": "",
+        "include-in-search-tooltip": "",
+        "enable-metadata-label": "",
+        "enable-metadata-tooltip": "",
+        "metadata-provider-label": "",
+        "metadata-provider-tooltip": "",
+        "remove-prefix-for-sortname-label": "",
+        "remove-prefix-for-sortname-tooltip": "",
+        "inherit-web-links-label": "",
+        "inherit-web-links-tooltip": "",
+        "default-language-tooltip": "",
+        "force-scan-tooltip": "",
+        "file-type-group-tooltip": "",
+        "exclude-patterns-label": "",
+        "exclude-patterns-tooltip": "",
+        "files-at-root-warning": ""
     },
     "reader-settings": {
         "font-family-label": "{{manage-reading-profiles.font-family-label}}",
@@ -454,16 +607,44 @@
         "exit": "Çıkış",
         "enter": "Gir",
         "layout-mode-option-scroll": "Kaydır",
-        "theme-dark": "Karanlık"
+        "theme-dark": "Karanlık",
+        "disable-bookmark-icon-label": "",
+        "disable-bookmark-icon-tooltip": "",
+        "create-new": "",
+        "create-new-tooltip": "",
+        "reading-profile-updated": "",
+        "reading-profile-promoted": "",
+        "writing-style-tooltip": "",
+        "tap-to-paginate-label": "",
+        "tap-to-paginate-tooltip": "",
+        "on": "",
+        "off": "",
+        "immersive-mode-tooltip": "",
+        "fullscreen-tooltip": "",
+        "layout-mode-tooltip": "",
+        "layout-mode-option-1col": "",
+        "layout-mode-option-2col": "",
+        "line-spacing-min-label": "",
+        "line-spacing-max-label": "",
+        "theme-black": ""
     },
     "bookmarks": {
         "title": "{{side-nav.bookmarks}}",
-        "series-count": "{{common.series-count}}"
+        "series-count": "{{common.series-count}}",
+        "no-data": "",
+        "no-data-2": "",
+        "confirm-delete": "",
+        "confirm-single-delete": "",
+        "delete-success": "",
+        "delete-single-success": ""
     },
     "bulk-operations": {
         "deselect-all": "{{common.deselect-all}}",
         "mark-as-unread": "Okunmamış olarak işaretle",
-        "mark-as-read": "Okundu olarak işaretle"
+        "mark-as-read": "Okundu olarak işaretle",
+        "title": "",
+        "items-selected": "",
+        "mark-as-read-with-session": ""
     },
     "details-tab": {
         "writers-title": "{{metadata-fields.writers-title}}",
@@ -489,7 +670,26 @@
         "folder-path-title": "Klasör yolu",
         "language-title": "{{edit-chapter-modal.language-label}}",
         "length-title": "{{edit-chapter-modal.words-label}}",
-        "release-title": "{{sort-field-pipe.release-year}}"
+        "release-title": "{{sort-field-pipe.release-year}}",
+        "external-metadata-title": "",
+        "basic-metadata-title": "",
+        "read-time-label": "",
+        "pages-label": "",
+        "words-label": "",
+        "added-label": "",
+        "updated-label": "",
+        "kavita-id-label": "",
+        "sort-order-label": "",
+        "language-label": "",
+        "is-special-label": "",
+        "pub-status-label": "",
+        "yes-label": "",
+        "no-label": "",
+        "file-info-title": "",
+        "not-set-label": "",
+        "pages-count": "",
+        "words-count": "",
+        "bytes-count": ""
     },
     "related-tab": {
         "reading-lists-title": "{{reading-lists.title}}",
@@ -510,7 +710,14 @@
         "enter-an-url-pre-title": "Bir {{url}} girin",
         "upload": "Yükleme",
         "drag-n-drop": "Sürükle ve bırak",
-        "upload-continued": "bir resim"
+        "upload-continued": "bir resim",
+        "no-images": "",
+        "loading": "",
+        "cover-locked": "",
+        "cover-not-locked": "",
+        "reset-tab": "",
+        "select-image-alt": "",
+        "download-cover": ""
     },
     "edit-series-relation": {
         "remove": "{{common.remove}}",
@@ -518,7 +725,8 @@
         "target-series": "Hedef Seriler",
         "description-part-1": "Hangi ilişkiyi ekleyeceğinizden emin değil misiniz? Bakın",
         "add-relationship": "İlişki Ekle",
-        "relationship": "İlişki"
+        "relationship": "İlişki",
+        "description-part-2": ""
     },
     "bulk-add-to-collection": {
         "promoted": "{{common.promoted}}",
@@ -535,11 +743,36 @@
         "issue-num": "{{common.issue-hash-num}}",
         "book-num": "{{common.book-num-shorthand}}",
         "single-volume": "Tek cilt",
-        "special": "Özel"
+        "special": "Özel",
+        "chapter-num": "",
+        "volume-num": "",
+        "book-title": "",
+        "book-title-plural": "",
+        "issue-title": "",
+        "issue-title-plural": "",
+        "chapter-title": "",
+        "chapter-title-plural": ""
     },
     "manage-media-issues": {
         "filter-label": "{{common.filter}}",
-        "no-data": "{{common.no-data}}"
+        "no-data": "{{common.no-data}}",
+        "description": "",
+        "wiki": "",
+        "clear-all": "",
+        "library-label": "",
+        "all-libraries": "",
+        "series-label": "",
+        "all-series": "",
+        "reason-label": "",
+        "all-reasons": "",
+        "dismissed-header": "",
+        "dismissed-description": "",
+        "no-data-description": "",
+        "no-matches-description": "",
+        "dismiss-success": "",
+        "restore-success": "",
+        "clear-success": "",
+        "results-alt": ""
     },
     "manage-email-settings": {
         "reset": "{{common.reset}}",
@@ -550,7 +783,29 @@
         "host-label": "Ana Bilgisayar",
         "username-label": "Kullanıcı adı",
         "sender-displayname-label": "Görünen Ad",
-        "port-label": "Port"
+        "port-label": "Port",
+        "description": "",
+        "setting-description": "",
+        "test-warning": "",
+        "send-to-warning": "",
+        "email-url-label": "",
+        "email-url-tooltip": "",
+        "test": "",
+        "host-name-tooltip": "",
+        "host-name-validation": "",
+        "sender-address-label": "",
+        "sender-address-tooltip": "",
+        "sender-displayname-tooltip": "",
+        "host-tooltip": "",
+        "username-tooltip": "",
+        "password-label": "",
+        "enable-ssl-label": "",
+        "size-limit-label": "",
+        "size-limit-tooltip": "",
+        "customized-templates-label": "",
+        "customized-templates-tooltip": "",
+        "gmail-label": "",
+        "outlook-label": ""
     },
     "manage-library": {
         "loading": "{{common.loading}}",
@@ -569,19 +824,40 @@
         "edit-library-by-name": "{{name}} silin",
         "delete-library-by-name": "{{name}} silin",
         "scan-library": "Kütüphaneyi Tara",
-        "title": "{{common.libraries}}"
+        "title": "{{common.libraries}}",
+        "no-data": "",
+        "last-scanned-title": "",
+        "bulk-copy-to": "",
+        "include-type-label": "",
+        "include-type-tooltip": "",
+        "bulk-action-label": ""
     },
     "copy-settings-from-library-modal": {
         "close": "{{common.close}}",
         "select": "Seç",
-        "select-option": "Bir Kütüphane Seçin"
+        "select-option": "Bir Kütüphane Seçin",
+        "title": "",
+        "description": ""
     },
     "manage-media-settings": {
         "reset-to-default": "{{common.reset-to-default}}",
         "reset": "{{common.reset}}",
         "save": "{{common.save}}",
         "change": "Değiştir",
-        "bookmark-dir-label": "Yer İmleri Dizini"
+        "bookmark-dir-label": "Yer İmleri Dizini",
+        "encode-as-description-part-1": "",
+        "encode-as-description-part-2": "",
+        "encode-as-description-part-3": "",
+        "media-warning": "",
+        "encode-as-label": "",
+        "encode-as-tooltip": "",
+        "bookmark-dir-tooltip": "",
+        "media-issue-title": "",
+        "scrobble-issue-title": "",
+        "pdf-render-resolution-label": "",
+        "pdf-render-resolution-tooltip": "",
+        "cover-image-size-label": "",
+        "cover-image-size-tooltip": ""
     },
     "manage-scrobble-errors": {
         "filter-label": "{{common.filter}}",
@@ -589,7 +865,12 @@
         "series-header": "Seriler",
         "clear-errors": "Hataları Temizle",
         "comment-header": "Yorum",
-        "created-header": "Oluşturuldu"
+        "created-header": "Oluşturuldu",
+        "title": "",
+        "description": "",
+        "edit-item-alt": "",
+        "no-data": "",
+        "generic": ""
     },
     "manage-settings": {
         "host-name-label": "{{manage-email-settings.host-name-label}}",
@@ -601,7 +882,50 @@
         "field-required": "{{validation.field-required}}",
         "opds-label": "OPDS",
         "port-label": "Port",
-        "cache-size-validation": "En az 50 MB'a ihtiyacınız var."
+        "cache-size-validation": "En az 50 MB'a ihtiyacınız var.",
+        "networking-settings-title": "",
+        "system-settings-title": "",
+        "customization-settings-title": "",
+        "notice": "",
+        "restart-required": "",
+        "base-url-label": "",
+        "base-url-tooltip": "",
+        "ip-address-label": "",
+        "ip-address-tooltip": "",
+        "port-tooltip": "",
+        "backup-label": "",
+        "backup-tooltip": "",
+        "log-label": "",
+        "log-tooltip": "",
+        "logging-level-label": "",
+        "logging-level-tooltip": "",
+        "cache-size-label": "",
+        "cache-size-tooltip": "",
+        "allow-stats-label": "",
+        "allow-stats-tooltip-part-1": "",
+        "allow-stats-tooltip-part-2": "",
+        "send-data": "",
+        "opds-tooltip": "",
+        "enable-opds": "",
+        "kobo-label": "",
+        "kobo-tooltip": "",
+        "kepubify-restart-required": "",
+        "enable-kepubify-label": "",
+        "enable-kepubify-tooltip": "",
+        "kepubify-off-alert": "",
+        "kepubify-status-label": "",
+        "kobo-no-hostname-warning": "",
+        "folder-watching-label": "",
+        "folder-watching-tooltip": "",
+        "enable-folder-watching": "",
+        "max-logs-validation": "",
+        "min-logs-validation": "",
+        "min-days-validation": "",
+        "min-cache-validation": "",
+        "max-backup-validation": "",
+        "min-backup-validation": "",
+        "ip-address-validation": "",
+        "base-url-validation": ""
     },
     "manage-tasks-settings": {
         "reset-to-default": "{{common.reset-to-default}}",
@@ -610,7 +934,50 @@
         "backup-database-task": "Veritabanını Yedekle",
         "check-for-updates-task": "Güncellemeleri Kontrol Et",
         "description-header": "Açıklama",
-        "recurring-tasks-title": "{{title}}"
+        "recurring-tasks-title": "{{title}}",
+        "title": "",
+        "library-scan-label": "",
+        "library-scan-tooltip": "",
+        "library-database-backup-label": "",
+        "library-database-backup-tooltip": "",
+        "cleanup-label": "",
+        "cleanup-tooltip": "",
+        "cbl-sync-label": "",
+        "cbl-sync-tooltip": "",
+        "composite-covers-label": "",
+        "composite-covers-tooltip": "",
+        "adhoc-tasks-title": "",
+        "job-title-header": "",
+        "action-header": "",
+        "last-executed-header": "",
+        "cron-header": "",
+        "convert-media-task": "",
+        "convert-media-task-desc": "",
+        "convert-media-task-success": "",
+        "bust-cache-task": "",
+        "bust-cache-task-desc": "",
+        "bust-cache-task-success": "",
+        "clear-reading-cache-task": "",
+        "clear-reading-cache-task-desc": "",
+        "clear-reading-cache-task-success": "",
+        "clean-up-want-to-read-task": "",
+        "clean-up-want-to-read-task-desc": "",
+        "clean-up-want-to-read-task-success": "",
+        "clean-up-task": "",
+        "clean-up-task-desc": "",
+        "clean-up-task-success": "",
+        "backup-database-task-desc": "",
+        "backup-database-task-success": "",
+        "download-logs-task": "",
+        "download-logs-task-desc": "",
+        "debug-export-task": "",
+        "debug-export-task-desc": "",
+        "debug-export-task-confirm": "",
+        "debug-export-task-success": "",
+        "sync-themes-task": "",
+        "sync-themes-task-desc": "",
+        "sync-themes-success": "",
+        "check-for-updates-task-desc": ""
     },
     "manage-users": {
         "edit-user-tooltip": "Düzenle",
@@ -628,7 +995,17 @@
         "edit-user-alt": "Kullanıcıyı Düzenle {{user}}",
         "setup-user-tooltip": "Kullanıcı Ayarları",
         "setup-user-alt": "Kullanıcı Ayarları {{user}}",
-        "sharing-header": "Paylaşım"
+        "sharing-header": "Paylaşım",
+        "invite": "",
+        "pending-title": "",
+        "resend-invite-tooltip": "",
+        "resend-invite-alt": "",
+        "too-many-libraries": "",
+        "no-data": "",
+        "no-data-description": "",
+        "pending-tooltip": "",
+        "identity-provider-oidc-tooltip": "",
+        "identity-provider-native-tooltip": ""
     },
     "edit-collection-tags": {
         "save": "{{common.save}}",
@@ -642,10 +1019,22 @@
         "title": "{{collectionName}} Koleksiyonunu Düzenle",
         "missing-series-title": "Kayıp Seriler:",
         "source-url-title": "Kaynak Url:",
-        "name-validation": "İsim benzersiz olmalıdır"
+        "name-validation": "İsim benzersiz olmalıdır",
+        "promote-label": "",
+        "promote-tooltip": "",
+        "last-sync-title": "",
+        "last-sync-tooltip": "",
+        "series-tab": "",
+        "matched-series": ""
     },
     "library-recommended": {
-        "on-deck": "{{dashboard.on-deck-title}}"
+        "on-deck": "{{dashboard.on-deck-title}}",
+        "no-data": "",
+        "more-in-genre": "",
+        "rediscover": "",
+        "highly-rated": "",
+        "quick-catchups": "",
+        "quick-reads": ""
     },
     "settings": {
         "kavitaplus-section-title": "Kavita+",
@@ -672,27 +1061,53 @@
         "admin-oidc": "OpenID Bağlantısı",
         "admin-mappings-import": "Meta Veri Ayarları",
         "admin-public-metadata": "Meta Verileri Yönet",
-        "admin-metadata": "Meta Verileri Yönet"
+        "admin-metadata": "Meta Verileri Yönet",
+        "clients": "",
+        "scrobbling": "",
+        "admin-activity": "",
+        "admin-media": "",
+        "admin-media-issues": "",
+        "admin-logs": "",
+        "admin-matched-metadata": "",
+        "admin-manage-tokens": "",
+        "scrobble-holds": "",
+        "my-activity": "",
+        "custom-key-binds": "",
+        "font": "",
+        "customize": "",
+        "cbl-import": "",
+        "remap-rules": "",
+        "mal-stack-import": "",
+        "admin-manage-kavitaplus-activity": "",
+        "scrobble-settings": "",
+        "kobo": ""
     },
     "collection-detail": {
         "item-count": "{{common.item-count}}",
         "last-sync": "Son Senkron: {{date}}",
-        "sync-progress": "Derlenen Seriler: {{title}}"
+        "sync-progress": "Derlenen Seriler: {{title}}",
+        "no-data": "",
+        "no-data-filtered": ""
     },
     "all-collections": {
         "item-count": "{{common.item-count}}",
         "title": "Derlemler",
-        "create-one-part-2": "bir"
+        "create-one-part-2": "bir",
+        "no-data": "",
+        "create-one-part-1": ""
     },
     "reading-lists": {
         "item-count": "{{common.item-count}}",
         "create-one-part-2": "bir",
         "title": "Okuma Listeleri",
-        "no-data": "Okuma listesi yok."
+        "no-data": "Okuma listesi yok.",
+        "create-one-part-1": ""
     },
     "reading-list-item": {
         "remove": "{{common.remove}}",
-        "read": "{{common.read}}"
+        "read": "{{common.read}}",
+        "released-label": "",
+        "pages-count": ""
     },
     "stream-list-item": {
         "remove": "{{common.remove}}",
@@ -718,7 +1133,15 @@
         "incognito-alt": "(Gizli mod)",
         "items-title": "Öğeler",
         "edit-label": "Düzenleme Modu",
-        "no-data": "Hiçbir şey eklenmedi"
+        "no-data": "Hiçbir şey eklenmedi",
+        "missing-count": "",
+        "remove-read": "",
+        "order-numbers-label": "",
+        "date-range-title": "",
+        "reorder-alt": "",
+        "loading-alt": "",
+        "tags-title": "",
+        "filter-label": ""
     },
     "shortcuts-modal": {
         "close": "{{common.close}}",
@@ -730,7 +1153,12 @@
         "title": "Klavye Kısayolları",
         "toggle-menu": "Menüyü Aç/Kapat",
         "go-to": "Sayfaya Git iletişim kutusunu aç",
-        "bookmark": "Mevcut sayfayı yer imlerine ekle"
+        "bookmark": "Mevcut sayfayı yer imlerine ekle",
+        "navigate-to-settings": "",
+        "previous-chapter": "",
+        "next-chapter": "",
+        "first-page": "",
+        "last-page": ""
     },
     "nav-header": {
         "help": "{{common.help}}",
@@ -743,7 +1171,10 @@
         "announcements": "Duyurular",
         "logout": "Oturumu kapat",
         "browse-genres": "Türlere Gözat",
-        "my-profile": "Profilim"
+        "my-profile": "Profilim",
+        "scroll-to-top-alt": "",
+        "nav-link-header": "",
+        "all-annotations": ""
     },
     "promoted-icon": {
         "promoted": "{{common.promoted}}"
@@ -764,14 +1195,72 @@
         "year-label": "Yıl",
         "name-unique-validation": "İsim benzersiz olmalıdır",
         "summary-label": "Özet",
-        "month-label": "Ay"
+        "month-label": "Ay",
+        "title": "",
+        "year-validation": "",
+        "month-validation": "",
+        "name-label": "",
+        "ending-title": "",
+        "starting-title": "",
+        "promote-label": "",
+        "promote-tooltip": "",
+        "tags-label": ""
     },
     "import-mal-collection-modal": {
         "close": "{{common.close}}",
-        "series-count": "{{common.series-count}}"
+        "series-count": "{{common.series-count}}",
+        "title": "",
+        "description": "",
+        "restack-count": "",
+        "no-data": "",
+        "no-data-description": "",
+        "track": "",
+        "by-author": ""
     },
     "import-cbl-modal": {
-        "close": "{{common.close}}"
+        "close": "{{common.close}}",
+        "title": "",
+        "description": "",
+        "matched-count": "",
+        "issues-count": "",
+        "unmatched-count": "",
+        "matched-items-header": "",
+        "issues-header": "",
+        "remap-rules-header": "",
+        "tier-label": "",
+        "skip-item": "",
+        "select-series": "",
+        "pick-candidate": "",
+        "finalize": "",
+        "finalize-single": "",
+        "previous-file": "",
+        "next-file": "",
+        "file-counter": "",
+        "no-remap-rules": "",
+        "delete-rule": "",
+        "manage-rules": "",
+        "col-series": "",
+        "col-vol-issue": "",
+        "col-status": "",
+        "col-matched-series": "",
+        "col-matched-issue": "",
+        "col-action": "",
+        "resolve": "",
+        "select-chapter": "",
+        "edit-match": "",
+        "cancel": "",
+        "undo": "",
+        "remap-rule-used": "",
+        "import-success": "",
+        "processing": "",
+        "new-list": "",
+        "update-list": "",
+        "volume-num": "",
+        "issue-num": "",
+        "refresh": "",
+        "wiki": "",
+        "promote": "",
+        "promote-tooltip": ""
     },
     "manga-reader": {
         "auto-close-menu-label": "{{manage-reading-profiles.auto-close-menu-label}}",
@@ -783,7 +1272,42 @@
         "left-to-right-alt": "Soldan Sağa",
         "right-to-left-alt": "Sağdan Sola",
         "fullscreen": "Tam Ekran",
-        "bookmarks-title": "Yer imleri"
+        "bookmarks-title": "Yer imleri",
+        "update-parent": "",
+        "loading": "",
+        "create-new": "",
+        "create-new-tooltip": "",
+        "incognito-alt": "",
+        "incognito-title": "",
+        "shortcuts-menu-alt": "",
+        "prev-page-tooltip": "",
+        "next-page-tooltip": "",
+        "prev-chapter-tooltip": "",
+        "next-chapter-tooltip": "",
+        "first-page-tooltip": "",
+        "last-page-tooltip": "",
+        "reading-direction-tooltip": "",
+        "reading-mode-tooltip": "",
+        "collapse": "",
+        "image-splitting-label": "",
+        "image-scaling-label": "",
+        "height": "",
+        "width": "",
+        "width-override-label": "",
+        "original": "",
+        "swipe-enabled-label": "",
+        "brightness-label": "",
+        "bookmark-page-tooltip": "",
+        "unbookmark-page-tooltip": "",
+        "first-time-reading-manga": "",
+        "no-next-chapter": "",
+        "no-prev-chapter": "",
+        "reading-profile-updated": "",
+        "reading-profile-promoted": "",
+        "series-progress": "",
+        "page-offset-label": "",
+        "offset-only-double": "",
+        "layout-mode-label": ""
     },
     "metadata-filter": {
         "filter-title": "{{common.filter}}",
@@ -809,11 +1333,30 @@
         "unread": "Okunmamış",
         "in-progress": "Devam Ediyor",
         "publisher-label": "Yayıncı",
-        "format-label": "Biçim"
+        "format-label": "Biçim",
+        "sort-by-label": "",
+        "filter-name-label": "",
+        "limit-label": "",
+        "cover-artist-label": "",
+        "writer-label": "",
+        "letterer-label": "",
+        "colorist-label": "",
+        "translator-label": "",
+        "rating-label": "",
+        "series-name-tooltip": "",
+        "release-label": "",
+        "min": "",
+        "max": ""
     },
     "metadata-filter-row": {
         "unit-user-rating": "0.0 - 5.0 yıldız",
-        "unit-reading-date": "Tarih"
+        "unit-reading-date": "Tarih",
+        "unit-average-rating": "",
+        "unit-reading-progress": "",
+        "unit-read-last": "",
+        "disclaimer-highlight-slots": "",
+        "unit-file-size": "",
+        "disclaimer-file-size": ""
     },
     "edit-series-modal": {
         "general-tab": "{{tabs.general-tab}}",
@@ -865,7 +1408,30 @@
         "added-title": "Eklendi",
         "summary-label": "Özet",
         "last-modified-title": "Son Değişiklik",
-        "format-title": "Biçim"
+        "format-title": "Biçim",
+        "weblinks-tab": "",
+        "external-ids-tab": "",
+        "align-sort-name": "",
+        "sort-name-label": "",
+        "localized-name-label": "",
+        "web-link-description": "",
+        "cover-image-description": "",
+        "last-added-title": "",
+        "last-scanned-title": "",
+        "folder-path-tooltip": "",
+        "lowest-folder-path-title": "",
+        "lowest-folder-path-tooltip": "",
+        "total-items-title": "",
+        "max-items-title": "",
+        "view-files": "",
+        "chapter-title": "",
+        "highest-count-tooltip": "",
+        "max-issue-tooltip": "",
+        "loose-leaf-volume": "",
+        "specials-volume": "",
+        "metadata-provider-override-label": "",
+        "metadata-provider-override-tooltip": "",
+        "metadata-provider-override-default": ""
     },
     "edit-chapter-modal": {
         "close": "{{common.close}}",
@@ -906,7 +1472,10 @@
         "range-hours": "{{value}} {{hourWord}}",
         "isbn-label": "ISBN",
         "files-label": "Dosyalar",
-        "date-added-label": "Eklenme Tarihi"
+        "date-added-label": "Eklenme Tarihi",
+        "sort-order-label": "",
+        "external-ids-tab": "",
+        "id-label": ""
     },
     "edit-volume-modal": {
         "close": "{{common.close}}",
@@ -923,7 +1492,9 @@
         "id-label": "{{edit-chapter-modal.id-label}}",
         "files-label": "{{edit-chapter-modal.files-label}}",
         "cover-image-description": "{{edit-series-modal.cover-image-description}}",
-        "title": "Düzenle"
+        "title": "Düzenle",
+        "external-ids-tab": "",
+        "read-time-label": ""
     },
     "reading-activity": {
         "this-week": "{{time-periods.this-week}}",
@@ -934,14 +1505,23 @@
         "all-time": "{{time-periods.all-time}}",
         "all-users": "Tüm Kullanıcılar",
         "y-axis-label": "Okunan Saat",
-        "title": "Okuma Etkinliği"
+        "title": "Okuma Etkinliği",
+        "legend-label": "",
+        "x-axis-label": "",
+        "no-data": "",
+        "time-frame-label": "",
+        "select-user-alt": ""
     },
     "series-preview-drawer": {
         "tags-label": "{{filter-field-pipe.tags}}",
         "genres-label": "{{filter-field-pipe.genres}}",
         "remove-from-want-to-read": "{{actionable.remove-from-want-to-read}}",
         "add-to-want-to-read": "{{actionable.add-to-want-to-read}}",
-        "view-series": "Serileri Görüntüle"
+        "view-series": "Serileri Görüntüle",
+        "staff-label": "",
+        "vols-and-chapters": "",
+        "provided-by-label": "",
+        "story-and-art-label": ""
     },
     "server-stats": {
         "tags": "{{metadata-fields.tags-title}}",
@@ -979,13 +1559,15 @@
         "popular-tags-title": "Popüler Etiketler",
         "popular-person-title": "Popüler {{role}}",
         "popular-genres-title": "Popüler Türler",
-        "popular-reading-lists-title": "En Çok Okunan Okuma Listeleri"
+        "popular-reading-lists-title": "En Çok Okunan Okuma Listeleri",
+        "stats-title": ""
     },
     "customize-dashboard-streams": {
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
-        "smart-filter-title": "{{customize-dashboard-modal.title-smart-filters}}"
+        "smart-filter-title": "{{customize-dashboard-modal.title-smart-filters}}",
+        "no-data": ""
     },
     "customize-sidenav-streams": {
         "add": "{{common.add}}",
@@ -994,12 +1576,18 @@
         "external-sources-title": "{{customize-dashboard-modal.external-sources}}",
         "reorder-when-filter-present": "Bir süzgeç mevcutken ögeleri sürükle ve bırak yoluyla yeniden sıralayamazsınız. {{customize-sidenav-streams.order-numbers-label}} kullanın",
         "order-numbers-label": "{{reading-list-detail.order-numbers-label}}",
-        "smart-filters-title": "Akıllı Filtreler"
+        "smart-filters-title": "Akıllı Filtreler",
+        "no-data": "",
+        "no-data-external-source": "",
+        "bulk-mode-label": ""
     },
     "manage-external-sources": {
         "clear": "{{common.clear}}",
         "filter": "{{common.filter}}",
-        "add-source": "Ekle"
+        "add-source": "Ekle",
+        "help-link": "",
+        "description": "",
+        "no-data": ""
     },
     "manage-smart-filters": {
         "delete": "{{common.delete}}",
@@ -1008,7 +1596,14 @@
         "cancel": "{{common.cancel}}",
         "name-label": "İsim",
         "edit-smart-filter": "Düzenle {{name}}",
-        "edit": "{{common.edit}}"
+        "edit": "{{common.edit}}",
+        "no-data": "",
+        "errored": "",
+        "close": "",
+        "save": "",
+        "entity-type-label": "",
+        "filter-name-unique": "",
+        "no-content": ""
     },
     "edit-external-source-item": {
         "save": "{{common.save}}",
@@ -1016,7 +1611,12 @@
         "cancel": "{{common.cancel}}",
         "delete": "{{common.delete}}",
         "name-label": "İsim",
-        "host-label": "Ana Bilgisayar"
+        "host-label": "Ana Bilgisayar",
+        "not-unique": "",
+        "title": "",
+        "api-key-label": "",
+        "api-key-tooltip": "",
+        "confirm-delete": ""
     },
     "stream-pipe": {
         "on-deck": "{{dashboard.on-deck-title}}",
@@ -1056,7 +1656,16 @@
         "read-progress": "Okunma İlerlemesi",
         "summary": "Özet",
         "read-last": "Son Okunan",
-        "publisher": "Yayıncı"
+        "publisher": "Yayıncı",
+        "collection-tags": "",
+        "colorist": "",
+        "formats": "",
+        "team": "",
+        "location": "",
+        "letterer": "",
+        "imprint": "",
+        "average-rating": "",
+        "collapse-series-relationships": ""
     },
     "actionable": {
         "clear": "{{common.clear}}",
@@ -1094,7 +1703,62 @@
         "rename-tooltip": "Akıllı Filtreyi Yeniden Adlandır",
         "like": "Beğen",
         "reorder": "Yeniden Sırala",
-        "add-to-reading-list": "Okuma Listesine Ekle"
+        "add-to-reading-list": "Okuma Listesine Ekle",
+        "edit-tooltip": "",
+        "refresh-covers-tooltip": "",
+        "generate-colorscape": "",
+        "generate-colorscape-tooltip": "",
+        "analyze-files": "",
+        "analyze-files-tooltip": "",
+        "settings-tooltip": "",
+        "mark-as-read-tooltip": "",
+        "mark-as-read-with-session": "",
+        "mark-as-read-with-session-tooltip": "",
+        "mark-as-unread-tooltip": "",
+        "add-to": "",
+        "add-to-want-to-read": "",
+        "add-to-want-to-read-tooltip": "",
+        "remove-from-want-to-read": "",
+        "remove-from-want-to-read-tooltip": "",
+        "remove-from-on-deck": "",
+        "remove-from-on-deck-tooltip": "",
+        "reading-profiles": "",
+        "set-reading-profile": "",
+        "set-reading-profile-tooltip": "",
+        "clear-reading-profile": "",
+        "clear-reading-profile-tooltip": "",
+        "cleared-profile": "",
+        "others": "",
+        "add-to-reading-list-tooltip": "",
+        "add-to-collection-tooltip": "",
+        "send-to": "",
+        "delete-tooltip": "",
+        "download-tooltip": "",
+        "read-incognito-tooltip": "",
+        "clear-tooltip": "",
+        "import-cbl": "",
+        "import-cbl-tooltip": "",
+        "import-mal-stack": "",
+        "import-mal-stack-tooltip": "",
+        "customize": "",
+        "unpromote": "",
+        "unpromote-tooltip": "",
+        "promote": "",
+        "promote-tooltip": "",
+        "back-to": "",
+        "copy-settings": "",
+        "match": "",
+        "match-tooltip": "",
+        "export-v1": "",
+        "export-v1-tooltip": "",
+        "export-v2": "",
+        "export-v2-tooltip": "",
+        "cbl-manager": "",
+        "cbl-manager-tooltip": "",
+        "add-to-dashboard": "",
+        "add-to-dashboard-tooltip": "",
+        "add-to-side-nav": "",
+        "add-to-side-nav-tooltip": ""
     },
     "preferences": {
         "1-column": "1 Sütun",
@@ -1116,11 +1780,34 @@
         "pdf-vertical": "Dikey Kaydırma",
         "pdf-horizontal": "Yatay Kaydırma",
         "scroll": "Kaydır",
-        "pdf-dark": "Karanlık"
+        "pdf-dark": "Karanlık",
+        "automatic": "",
+        "fit-to-height": "",
+        "fit-to-width": "",
+        "original": "",
+        "fit-to-screen": "",
+        "no-split": "",
+        "webtoon": "",
+        "pdf-page": "",
+        "pdf-none": "",
+        "pdf-odd": "",
+        "pdf-even": "",
+        "pdf-light": ""
     },
     "validation": {
         "required-field": "Bu alan gereklidir",
-        "valid-email": "Bu geçerli bir e-posta olmalıdır"
+        "valid-email": "Bu geçerli bir e-posta olmalıdır",
+        "other-field-required": "",
+        "other-field-invalid": "",
+        "email-invalid": "",
+        "min-length": "",
+        "password-validation": "",
+        "year-validation": "",
+        "invalid-uri": "",
+        "min": "",
+        "max": "",
+        "invalid-amazon-code": "",
+        "invalid-asin": ""
     },
     "common": {
         "save": "Kaydet",
@@ -1162,7 +1849,9 @@
         "volume-num-shorthand": "C {{num}}",
         "deselect-all": "Tümünün Seçimini Kaldır",
         "confirm": "Onayla",
-        "selected": "Seçilen"
+        "selected": "Seçilen",
+        "done": "",
+        "promoted": ""
     },
     "tabs": {
         "account-tab": "Hesap",
@@ -1187,7 +1876,34 @@
         "smart-filters-tab": "Akıllı Filtreler",
         "people-tab": "Kişi",
         "metadata-tab": "Meta veri",
-        "management-tab": "Yöneticilik"
+        "management-tab": "Yöneticilik",
+        "reviews-tab": "",
+        "storyline-tab": "",
+        "specials-tab": "",
+        "related-tab": "",
+        "stats-tab": "",
+        "scrobbling-tab": "",
+        "overview-tab": "",
+        "external-ids-tab": "",
+        "aliases-tab": "",
+        "chapters-tab": "",
+        "dashboard-tab": "",
+        "sidenav-tab": "",
+        "external-sources-tab": "",
+        "image-reader-tab": "",
+        "book-reader-tab": "",
+        "pdf-reader-tab": "",
+        "bookmark-image-tab": "",
+        "bookmark-text-tab": "",
+        "uploaded-tab": "",
+        "current-tab": "",
+        "kavita-plus-tab": "",
+        "other-tab": "",
+        "all-tab": "",
+        "scrobbles-tab": "",
+        "failed-tab": "",
+        "my-changes-tab": "",
+        "scrobble-holds-tab": ""
     },
     "toasts": {
         "account-registration-complete": "Hesap kaydı tamamlandı",
@@ -1206,7 +1922,143 @@
         "collections-deleted": "Koleksiyonlar silindi",
         "chapter-deleted": "Bölüm silindi",
         "volume-deleted": "Cilt silindi",
-        "smart-filter-deleted": "Akıllı Filtre Silindi"
+        "smart-filter-deleted": "Akıllı Filtre Silindi",
+        "confirm-clear-media-issues": "",
+        "save-remap-rule": "",
+        "import-complete": "",
+        "failed-to-validate": "",
+        "failed-to-import": "",
+        "no-pages": "",
+        "scan-queued": "",
+        "debug-export-downloading": "",
+        "scan-all-queued": "",
+        "reset-base-url": "",
+        "unauthorized-1": "",
+        "no-updates": "",
+        "click-email-link": "",
+        "series-added-to-collection": "",
+        "no-series-collection-warning": "",
+        "collection-updated": "",
+        "reading-list-deleted": "",
+        "reading-lists-deleted": "",
+        "reading-list-updated": "",
+        "confirm-delete-reading-list": "",
+        "nothing-to-remove": "",
+        "series-added-to-reading-list": "",
+        "volumes-added-to-reading-list": "",
+        "chapter-added-to-reading-list": "",
+        "multiple-added-to-reading-list": "",
+        "select-files-warning": "",
+        "reading-list-imported": "",
+        "incognito-off": "",
+        "refresh-covers-queued": "",
+        "generate-colorscape-queued": "",
+        "entity-read": "",
+        "entity-unread": "",
+        "mark-read": "",
+        "mark-unread": "",
+        "series-added-want-to-read": "",
+        "series-removed-want-to-read": "",
+        "delete-review": "",
+        "review-deleted": "",
+        "file-send-to": "",
+        "theme-missing": "",
+        "email-sent": "",
+        "email-not-sent": "",
+        "k+-license-saved": "",
+        "k+-error": "",
+        "k+-delete-key": "",
+        "k+-reset-key": "",
+        "k+-reset-key-success": "",
+        "copied-to-clipboard": "",
+        "no-next-chapter": "",
+        "no-prev-chapter": "",
+        "load-next-chapter": "",
+        "load-prev-chapter": "",
+        "reading-profile-switched": "",
+        "reading-profile-switched-series": "",
+        "reading-profile-switch-failed": "",
+        "password-updated": "",
+        "forced-scan-queued": "",
+        "anilist-token-updated": "",
+        "email-sent-to-no-existing": "",
+        "email-sent-to": "",
+        "change-email-no-email": "",
+        "device-updated": "",
+        "device-created": "",
+        "delete-device": "",
+        "kobo-sync-point": {
+            "confirm-delete": "",
+            "deleted": "",
+            "restored": "",
+            "copied": ""
+        },
+        "confirm-regen-covers": "",
+        "confirm-delete-multiple-series": "",
+        "confirm-delete-multiple-chapters": "",
+        "confirm-delete-multiple-volumes": "",
+        "confirm-delete-series": "",
+        "confirm-delete-chapter": "",
+        "confirm-delete-volume": "",
+        "confirm-delete-auth-key": "",
+        "alert-bad-theme": "",
+        "confirm-library-delete": "",
+        "confirm-library-type-change": "",
+        "confirm-download-size": "",
+        "confirm-download-size-ios": "",
+        "redownload-confirm": "",
+        "redownload-confirm-bulk": "",
+        "list-doesnt-exist": "",
+        "confirm-delete-smart-filter": "",
+        "smart-filter-updated": "",
+        "external-source-already-exists": "",
+        "tokens-expired": "",
+        "force-kavita+-refresh-success": "",
+        "collection-not-owned": "",
+        "collections-promoted": "",
+        "collections-unpromoted": "",
+        "reading-list-promoted": "",
+        "reading-list-unpromoted": "",
+        "confirm-delete-collection": "",
+        "confirm-delete-kobo-collection": "",
+        "confirm-delete-collections": "",
+        "confirm-delete-collections-kobo": "",
+        "confirm-delete-annotations": "",
+        "annotations-deleted": "",
+        "pdf-book-mode-screen-size": "",
+        "stack-imported": "",
+        "confirm-delete-theme": "",
+        "mal-token-required": "",
+        "confirm-reset-server-settings": "",
+        "must-select-library": "",
+        "bulk-scan": "",
+        "bulk-covers": "",
+        "person-image-downloaded": "",
+        "bulk-delete-libraries": "",
+        "match-success": "",
+        "webtoon-override": "",
+        "scrobble-gen-init": "",
+        "series-bound-to-reading-profile": "",
+        "library-bound-to-reading-profile": "",
+        "external-match-rate-error": "",
+        "confirm-delete-bookmark": "",
+        "confirm-delete-annotation": "",
+        "confirm-delete-font": "",
+        "confirm-force-delete-font": "",
+        "font-in-use": "",
+        "k+-resend-welcome-email-success": "",
+        "profile-unauthorized": "",
+        "confirm-delete-client-device": "",
+        "confirm-delete-cbl-remap-rule": "",
+        "cbl-remap-rule-created": "",
+        "cbl-remap-rule-deleted": "",
+        "cbl-remap-rule-promoted": "",
+        "cbl-remap-rule-demoted": "",
+        "confirm-delete-read-from-readinglist": "",
+        "reading-list-sync-enqueued": "",
+        "confirm-rerun-backfill": "",
+        "change-email-success": "",
+        "change-email-error": ""
     },
     "api-key": {
         "copy": "{{book-line-overlay.copy}}"
@@ -1221,7 +2073,10 @@
     },
     "publication-status-pipe": {
         "cancelled": "İptal edildi",
-        "completed": "Tamamlandı"
+        "completed": "Tamamlandı",
+        "ongoing": "",
+        "hiatus": "",
+        "ended": ""
     },
     "day-of-week-pipe": {
         "monday": "Pazartesi",
@@ -1250,7 +2105,12 @@
         "no-data": "{{common.no-data}}",
         "extension-header": "Uzantı",
         "format-header": "Biçim",
-        "format-title": "Biçim"
+        "format-title": "Biçim",
+        "format-tooltip": "",
+        "visualisation-label": "",
+        "not-classified": "",
+        "download-file-for-extension-header": "",
+        "download-file-for-extension-alt": ""
     },
     "cbl-import-result-pipe": {
         "failure": "Başarısız",
@@ -1269,7 +2129,10 @@
         "contains": "İçerik",
         "doujinshi": "Hayranların Çizgi Romanları",
         "sequel": "Devamı",
-        "annual": "Bir Yıllık"
+        "annual": "Bir Yıllık",
+        "side-story": "",
+        "spin-off": "",
+        "cameo": ""
     },
     "manage-metadata-settings": {
         "derive-publication-status-tooltip": "Yayın durumunun toplam bölüm/cilt sayılarından türetilmesine izin ver.",
@@ -1288,7 +2151,88 @@
         "derive-publication-status-label": "Yayın Durumu",
         "person-roles-label": "{{common.roles}}",
         "enable-people-label": "Kişi",
-        "people-header": "Kişi"
+        "people-header": "Kişi",
+        "k+-warning": "",
+        "export-tooltip": "",
+        "export-file-name": "",
+        "import-tooltip": "",
+        "run-metadata-mappings": "",
+        "run-metadata-mappings-tooltip": "",
+        "description": "",
+        "enabled-label": "",
+        "enabled-tooltip": "",
+        "summary-tooltip": "",
+        "localized-name-label": "",
+        "localized-name-tooltip": "",
+        "name-label": "",
+        "name-tooltip": "",
+        "enable-age-rating-label": "",
+        "enable-age-rating-tooltip": "",
+        "enable-relations-label": "",
+        "enable-relations-tooltip": "",
+        "enable-people-tooltip": "",
+        "enable-cover-image-tooltip": "",
+        "enable-start-date-label": "",
+        "enable-start-date-tooltip": "",
+        "enable-chapter-title-tooltip": "",
+        "enable-chapter-summary-label": "",
+        "enable-chapter-summary-tooltip": "",
+        "enable-chapter-release-date-tooltip": "",
+        "enable-chapter-publisher-tooltip": "",
+        "enable-chapter-cover-label": "",
+        "enable-chapter-cover-tooltip": "",
+        "enable-genres-tooltip": "",
+        "enable-tags-tooltip": "",
+        "enable-extended-metadata-processing-label": "",
+        "enable-extended-metadata-processing-tooltip": "",
+        "blacklist-label": "",
+        "global-series-name-localized-language-label": "",
+        "blacklist-tooltip": "",
+        "whitelist-label": "",
+        "whitelist-tooltip": "",
+        "age-rating-mapping-title": "",
+        "age-rating-mapping-description": "",
+        "external-age-rating-header": "",
+        "external-age-rating-description": "",
+        "external-age-rating-label": "",
+        "remove-source-tag-label": "",
+        "add-field-mapping-label": "",
+        "add-age-rating-mapping-label": "",
+        "remove-age-rating-mapping-label": "",
+        "remove-field-mapping-label": "",
+        "field-mapping-title": "",
+        "field-mapping-description": "",
+        "first-last-name-label": "",
+        "first-last-name-tooltip": "",
+        "overrides-label": "",
+        "overrides-description": "",
+        "chapter-header": "",
+        "series-header": "",
+        "source-genre-tags-placeholder": "",
+        "dest-genre-tags-placeholder": "",
+        "volume-header": "",
+        "enable-volume-cover-label": "",
+        "enable-volume-cover-tooltip": "",
+        "language-header": "",
+        "language-description": "",
+        "global-series-name-language-label": "",
+        "global-series-name-language-tooltip": "",
+        "global-series-name-localized-language-tooltip": "",
+        "native-title-token-label": "",
+        "romaji-title-token-label": "",
+        "language-library-override-header": "",
+        "language-library-override-description": "",
+        "language-library-override-empty": "",
+        "language-override-library-label": "",
+        "language-override-library-placeholder": "",
+        "language-override-remove": "",
+        "language-code-malformed": "",
+        "language-code-unknown": "",
+        "unsaved-changes-invalid": "",
+        "add": "",
+        "tag-weight-label": "",
+        "tag-weight-tooltip": "",
+        "tag-weight-disabled": ""
     },
     "card-detail-layout": {
         "total-items": "Toplam {{count}} öge",
@@ -1296,13 +2240,47 @@
     },
     "pdf-layout-mode-pipe": {
         "single": "Tek sayfa",
-        "multiple": "Varsayılan"
+        "multiple": "Varsayılan",
+        "book": "",
+        "infinite-scroll": ""
     },
     "font-manager": {
         "add": "{{common.add}}",
         "delete": "{{common.delete}}",
         "upload": "{{cover-image-chooser.upload}}",
-        "drag-n-drop": "{{cover-image-chooser.drag-n-drop}}"
+        "drag-n-drop": "{{cover-image-chooser.drag-n-drop}}",
+        "description": "",
+        "wiki": "",
+        "google-fonts": "",
+        "add-font": "",
+        "upload-continued": "",
+        "preview-default": "",
+        "no-preview": "",
+        "brown-fox": "",
+        "filter-system-fonts-label": "",
+        "families": "",
+        "custom-only": "",
+        "var": "",
+        "variable": "",
+        "style": "",
+        "styles": "",
+        "file": "",
+        "files": "",
+        "in-this-family": "",
+        "styles-summary": "",
+        "roman": "",
+        "italic": "",
+        "regular": "",
+        "wght": "",
+        "alphabet": "",
+        "weight-axis": "",
+        "weight-axis-hint": "",
+        "weight-thin": "",
+        "weight-black": "",
+        "reading-sample": "",
+        "reading-sample-text": "",
+        "provider-note-system": "",
+        "provider-note-custom": ""
     },
     "manage-reading-profiles": {
         "reading-profile-library-settings-title": "Kütüphane",
@@ -1314,13 +2292,78 @@
         "add": "{{common.add}}",
         "reset": "{{common.reset}}",
         "color-theme-book-label": "Renk Teması",
-        "delete": "{{common.delete}}"
+        "delete": "{{common.delete}}",
+        "description": "",
+        "extra-tip": "",
+        "wiki-title": "",
+        "profiles-title": "",
+        "add-tooltip": "",
+        "no-selected": "",
+        "confirm": "",
+        "selection-tip": "",
+        "set-devices": "",
+        "select-devices-for": "",
+        "reading-direction-label": "",
+        "reading-direction-tooltip": "",
+        "scaling-option-label": "",
+        "scaling-option-tooltip": "",
+        "page-splitting-label": "",
+        "page-splitting-tooltip": "",
+        "reading-mode-label": "",
+        "reading-mode-tooltip": "",
+        "layout-mode-label": "",
+        "layout-mode-tooltip": "",
+        "background-color-label": "",
+        "background-color-tooltip": "",
+        "auto-close-menu-label": "",
+        "auto-close-menu-tooltip": "",
+        "show-screen-hints-label": "",
+        "show-screen-hints-tooltip": "",
+        "emulate-comic-book-label": "",
+        "emulate-comic-book-tooltip": "",
+        "swipe-to-paginate-label": "",
+        "swipe-to-paginate-tooltip": "",
+        "allow-auto-webtoon-reader-label": "",
+        "allow-auto-webtoon-reader-tooltip": "",
+        "width-override-label": "",
+        "width-override-tooltip": "",
+        "disable-width-override-label": "",
+        "disable-width-override-tooltip": "",
+        "tap-to-paginate-label": "",
+        "tap-to-paginate-tooltip": "",
+        "immersive-mode-label": "",
+        "immersive-mode-tooltip": "",
+        "reading-direction-book-label": "",
+        "reading-direction-book-tooltip": "",
+        "font-family-label": "",
+        "font-family-tooltip": "",
+        "writing-style-label": "",
+        "writing-style-tooltip": "",
+        "layout-mode-book-label": "",
+        "layout-mode-book-tooltip": "",
+        "color-theme-book-tooltip": "",
+        "font-size-book-label": "",
+        "font-size-book-tooltip": "",
+        "line-height-book-label": "",
+        "line-height-book-tooltip": "",
+        "margin-book-label": "",
+        "margin-book-tooltip": "",
+        "disable-bookmark-icon-label": "",
+        "disable-bookmark-icon-tooltip": "",
+        "pdf-scroll-mode-tooltip": "",
+        "pdf-spread-mode-label": "",
+        "pdf-spread-mode-tooltip": "",
+        "pdf-theme-tooltip": "",
+        "page-calc-method-label": "",
+        "page-calc-method-tooltip": "",
+        "breakpoint-pipe-never": ""
     },
     "entity-type": {
         "chapter": "bölüm",
         "series": "seriler",
         "volume": "cilt",
-        "bookmark": "yer imi"
+        "bookmark": "yer imi",
+        "logs": ""
     },
     "oidc": {
         "login": "Giriş ekranına dön",
@@ -1378,7 +2421,8 @@
         "roles-claim-label": "Rol talepleri",
         "roles-claim-tooltip": "Kavita'nın rolleri çıkarmak için kullanacağı talep. Varsayılanı kullanmak için boş bırakın.",
         "custom-scopes-label": "Özel kapsamlar",
-        "custom-scopes-tooltip": "Giriş sırasında OIDC sağlayıcınızdan talep edeceğiniz ek kapsamlar. Birden fazla kapsamı virgülle ayırın. Yanlış değerler girişi engelleyebilir."
+        "custom-scopes-tooltip": "Giriş sırasında OIDC sağlayıcınızdan talep edeceğiniz ek kapsamlar. Birden fazla kapsamı virgülle ayırın. Yanlış değerler girişi engelleyebilir.",
+        "checking-authority": ""
     },
     "multi-check-box-form": {
         "select-all": "Tümünü seç",
@@ -1438,7 +2482,14 @@
         "teen": "Genç",
         "mature": "Olgun",
         "mature-17-plus": "Olgun 17+",
-        "not-applicable": "Uygulanamaz"
+        "not-applicable": "Uygulanamaz",
+        "early-childhood": "",
+        "g": "",
+        "ma15-plus": "",
+        "rating-pending": "",
+        "x18-plus": "",
+        "pg": "",
+        "r18-plus": ""
     },
     "announcements": {
         "title": "Duyurular"
@@ -1459,7 +2510,9 @@
         "developer": "Geliştirici",
         "known-issues": "Bilinen Sorunlar",
         "feature-requests": "Özellik Talepleri",
-        "installed": "{{changelog.installed}}"
+        "installed": "{{changelog.installed}}",
+        "api": "",
+        "published-label": ""
     },
     "manage-matched-metadata": {
         "library-name-header": "Kütüphane",
@@ -1467,7 +2520,20 @@
         "status-header": "Durum",
         "actions-header": "Eylemler",
         "no-data": "{{common.no-data}}",
-        "dont-match-status-label": "{{dont-match-label}}"
+        "dont-match-status-label": "{{dont-match-label}}",
+        "title": "",
+        "description": "",
+        "valid-until-header": "",
+        "library-type": "",
+        "matched-state-label": "",
+        "matched-status-label": "",
+        "unmatched-status-label": "",
+        "blacklist-status-label": "",
+        "all-status-label": "",
+        "dont-match-label": "",
+        "match-alt": "",
+        "total-matched-label": "",
+        "total-count": ""
     },
     "cover-image-size": {
         "default": "Varsayılan (320x455)",
@@ -1479,7 +2545,12 @@
         "edit": "Düzenle",
         "delete": "Sil",
         "create": "Oluştur",
-        "contains-spoilers-label": "{{annotation-card.contains-spoilers-label}}"
+        "contains-spoilers-label": "{{annotation-card.contains-spoilers-label}}",
+        "view-title": "",
+        "edit-title": "",
+        "create-title": "",
+        "read-more": "",
+        "read-less": ""
     },
     "download-button": {
         "download-tooltip": "İndir",
@@ -1506,7 +2577,10 @@
         "copy-key": "{{common.copy}}",
         "auth-keys-title": "Yetkilendirme Anahtarlarını Yönet",
         "opds": "OPDS",
-        "description": "Kimlik doğrulama anahtarı bir parola gibidir. Anahtarın değiştirilmesi, mevcut tüm istemcilerin yetkisini geçersiz kılacaktır."
+        "description": "Kimlik doğrulama anahtarı bir parola gibidir. Anahtarın değiştirilmesi, mevcut tüm istemcilerin yetkisini geçersiz kılacaktır.",
+        "clients-opds-error": "",
+        "no-data": "",
+        "no-data-description": ""
     },
     "create-auth-key": {
         "never": "Asla",
@@ -1518,7 +2592,8 @@
         "key-length-label": "Anahtar Uzunluğu",
         "expiration-label": "Sona erme",
         "create-title": "Kimlik Doğrulama Anahtarı Oluştur",
-        "rotate-title": "Kimlik Doğrulama Anahtarını Döndür"
+        "rotate-title": "Kimlik Doğrulama Anahtarını Döndür",
+        "duplicate-name-validation": ""
     },
     "breakpoint-pipe": {
         "never": "Asla",
@@ -1530,7 +2605,10 @@
         "never": "Asla"
     },
     "view-toc-drawer": {
-        "toc-header": "Kitap"
+        "toc-header": "Kitap",
+        "title": "",
+        "close": "",
+        "personal-header": ""
     },
     "view-bookmark-drawer": {
         "load-bookmark": "Yükle",
@@ -1541,13 +2619,24 @@
     },
     "pdf-scroll-mode-pipe": {
         "vertical": "Dikey",
-        "horizontal": "Yatay"
+        "horizontal": "Yatay",
+        "wrapped": "",
+        "page": ""
     },
     "pdf-reader": {
         "loading-message": "Yükleniyor...",
         "light-theme-alt": "Açık Tema",
         "dark-theme-alt": "Karanlık Tema",
-        "close-reader-alt": "Okuyucuyu Kapat"
+        "close-reader-alt": "Okuyucuyu Kapat",
+        "incognito-mode": "",
+        "toggle-incognito": "",
+        "shortcuts-menu-alt": "",
+        "prev-chapter-alt": "",
+        "next-chapter-alt": "",
+        "first-page-alt": "",
+        "prev-page-alt": "",
+        "next-page-alt": "",
+        "last-page-alt": ""
     },
     "import-mappings": {
         "import-step": "İçe Aktar",
@@ -1562,7 +2651,24 @@
         "next": "{{import-cbl-modal.next}}",
         "prev": "{{import-cbl-modal.prev}}",
         "import-mode-label": "İçe aktarma modu",
-        "replace": "Yerine Koy"
+        "replace": "Yerine Koy",
+        "conflicts-step": "",
+        "import-description": "",
+        "select-files-warning": "",
+        "invalid-file": "",
+        "file-no-valid-content": "",
+        "fields-to-import-tooltip": "",
+        "whitelist-label": "",
+        "blacklist-label": "",
+        "age-ratings-label": "",
+        "field-mappings-label": "",
+        "age-ratings-conflicts-tooltip": "",
+        "field-mappings-conflicts-tooltip": "",
+        "import-mode-tooltip": "",
+        "resolution-label": "",
+        "resolution-tooltip": "",
+        "manual": "",
+        "finalize-title": ""
     },
     "browse-genres": {
         "genre-count": "{{num}} Tür",
@@ -1576,7 +2682,11 @@
         "roles-label": "{{common.roles}}",
         "cover-image-description": "{{edit-series-modal.cover-image-description}}",
         "author-count": "{{num}} Kişi",
-        "issue-count": "{{common.issue-count}}"
+        "issue-count": "{{common.issue-count}}",
+        "title": "",
+        "sort-label": "",
+        "issue-count-label": "",
+        "series-count-label": ""
     },
     "sort-field-pipe": {
         "person-name": "İsim",
@@ -1588,14 +2698,43 @@
         "annotation-color": "Renk",
         "person-chapter-count": "Bölüm Sayısı",
         "created": "Oluşturuldu",
-        "last-modified": "Son Değişiklik"
+        "last-modified": "Son Değişiklik",
+        "sort-name": "",
+        "last-chapter-added": "",
+        "time-to-read": "",
+        "average-rating": "",
+        "user-rating": "",
+        "unread-chapter-count": "",
+        "person-series-count": "",
+        "readinglist-title": "",
+        "readinglist-releaseyear-start": "",
+        "readinglist-releaseyear-end": "",
+        "readinglist-item-count": ""
     },
     "generic-filter-field-pipe": {
         "person-name": "İsim",
         "annotation-owner": "Sahibi",
         "annotation-series": "Seri adı",
         "series": "{{tabs.series-tab}}",
-        "person-chapter-count": "Bölüm Sayısı"
+        "person-chapter-count": "Bölüm Sayısı",
+        "person-role": "",
+        "person-series-count": "",
+        "person-library": "",
+        "average-rating": "",
+        "annotation-spoiler": "",
+        "annotation-highlights": "",
+        "annotation-comment": "",
+        "annotation-selection": "",
+        "annotation-likes": "",
+        "annotation-liked-by": "",
+        "readinglist-title": "",
+        "readinglist-release-year": "",
+        "readinglist-item-count": "",
+        "readinglist-tags": "",
+        "readinglist-writer": "",
+        "readinglist-artist": "",
+        "readinglist-provider": "",
+        "readinglist-missing-item-count": ""
     },
     "activity-graph": {
         "pages": "Sayfalar",
@@ -1606,7 +2745,14 @@
         "moderate-activity-alt": "Orta Düzeyde Aktivite",
         "good-activity-alt": "İyi Aktivite",
         "high-activity-alt": "Yüksek Aktivite",
-        "title": "Okuma Etkinliği"
+        "title": "Okuma Etkinliği",
+        "day-of-week-alt": "",
+        "less": "",
+        "more": "",
+        "chapters": "",
+        "no-activity-alt": "",
+        "no-activity-tooltip": "",
+        "aggregated-count": ""
     },
     "day-label-pipe": {
         "wednesday": "Çarşamba",
@@ -1624,17 +2770,6 @@
         "thursday": "Perşembe",
         "thursday-short": "Per"
     },
-    "client-device-card": {
-        "local": "Yerel",
-        "browser-label": "Tarayıcı",
-        "first-seen-label": "İlk Görülme",
-        "last-seen-label": "Son Görülme",
-        "screen-label": "Ekran",
-        "platform-label": "Platform",
-        "auth-type-label": "Kimlik Doğrulama Türü",
-        "active": "Aktif",
-        "save": "{{common.save}}"
-    },
     "read-more": {
         "read-more": "Devamını Oku",
         "read-less": "Daha Az Oku"
@@ -1646,7 +2781,9 @@
         "no-progress": "Oku",
         "full-read": "Tekrar Oku",
         "no-progress-incognito": "Gizli modda oku",
-        "progress": "Devam et"
+        "progress": "Devam et",
+        "progress-incognito": "",
+        "full-read-incognito": ""
     },
     "duration-pipe": {
         "seconds": "{{num}} saniye",
@@ -1658,7 +2795,8 @@
         "warning": "Uyarı",
         "information": "Bilgi",
         "critical": "Kritik",
-        "debug": "Hata Ayıklama"
+        "debug": "Hata Ayıklama",
+        "trace": ""
     },
     "browse-title-pipe": {
         "editor": "Düzenleyen {{value}}",
@@ -1666,7 +2804,22 @@
         "artist": "Çizen {{value}}",
         "writer": "Yazan {{value}}",
         "user-rating": "{{value}} yıldız derecelendirmesi",
-        "translator": "Çeviren {{value}}"
+        "translator": "Çeviren {{value}}",
+        "publication-status": "",
+        "age-rating": "",
+        "tag": "",
+        "character": "",
+        "publisher": "",
+        "letterer": "",
+        "colorist": "",
+        "inker": "",
+        "penciller": "",
+        "genre": "",
+        "library": "",
+        "format": "",
+        "release-year": "",
+        "imprint": "",
+        "location": ""
     },
     "draggable-ordered-list": {
         "remove-item-alt": "Öğeyi kaldır",
@@ -1678,41 +2831,68 @@
         "custom": "Kişiselleştir"
     },
     "download-indicator": {
-        "progress": "{{percentage}}% indirildi"
+        "progress": "{{percentage}}% indirildi",
+        "completed": ""
     },
     "smart-time-picker": {
         "select-year": "Yıl Seçin",
         "close": "{{common.close}}",
         "during-from-to": "{{startYear}}'dan {{endYear}}'a",
-        "forever": "Sonsuza kadar"
+        "forever": "Sonsuza kadar",
+        "custom-range": "",
+        "during-entire-life-profile": "",
+        "during-entire-life-server": "",
+        "during-year": "",
+        "during-select": ""
     },
     "genre-breakdown": {
-        "no-data": "{{common.no-data}}"
+        "no-data": "{{common.no-data}}",
+        "title": "",
+        "sub-title": "",
+        "missing": ""
     },
     "highlight-bar": {
         "close": "{{common.close}}",
-        "edit": "{{common.edit}}"
+        "edit": "{{common.edit}}",
+        "add-new-color-alt": "",
+        "slot-label": ""
     },
     "infinite-scroller": {
-        "continuous-reading-prev-chapter": "Önceki Bölüm"
+        "continuous-reading-prev-chapter": "Önceki Bölüm",
+        "continuous-reading-prev-chapter-alt": ""
     },
     "bulk-set-reading-profile-modal": {
         "close": "{{common.close}}",
         "filter-label": "{{common.filter}}",
         "loading": "{{common.loading}}",
         "no-data": "Henüz koleksiyon oluşturulmadı",
-        "clear": "{{common.clear}}"
+        "clear": "{{common.clear}}",
+        "title": "",
+        "bound": "",
+        "warning-duplicate": "",
+        "hidden": ""
     },
     "personal-table-of-contents": {
-        "filter-label": "{{common.filter}}"
+        "filter-label": "{{common.filter}}",
+        "no-data": "",
+        "page-title": "",
+        "chapter-and-page-title": "",
+        "delete": "",
+        "no-match": ""
     },
     "view-annotations-drawer": {
         "title": "{{tabs.annotations-tab}}",
-        "no-data": "{{common.no-data}}"
+        "no-data": "{{common.no-data}}",
+        "close": "",
+        "filter-label": ""
     },
     "annotation-card": {
         "page-num": "{{book-reader.page-num-label}}",
-        "location-tooltip": "{{library}} - {{series}}"
+        "location-tooltip": "{{library}} - {{series}}",
+        "contains-spoilers-label": "",
+        "view-in-reader-label": "",
+        "liked": "",
+        "not-liked": ""
     },
     "epub-setting-drawer": {
         "title": "Kitap Ayarları",
@@ -1720,37 +2900,72 @@
     },
     "manage-user-tokens": {
         "no-data": "{{common.no-data}}",
-        "username-header": "Kullanıcı adı"
+        "username-header": "Kullanıcı adı",
+        "description": "",
+        "anilist-header": "",
+        "mal-header": "",
+        "token-set-label": "",
+        "expires-label": ""
     },
     "email-history": {
         "no-data": "{{common.no-data}}",
-        "template-header": "Şablon"
+        "template-header": "Şablon",
+        "description": "",
+        "date-header": "",
+        "user-header": "",
+        "sent-header": "",
+        "sent-tooltip": "",
+        "not-sent-tooltip": ""
     },
     "server-devices": {
-        "no-data": "{{common.no-data}}"
+        "no-data": "{{common.no-data}}",
+        "client-devices-header": "",
+        "client-devices-this-month-header": "",
+        "client-devices-mobile-vs-pc-header": ""
     },
     "preferred-format": {
-        "no-data": "{{common.no-data}}"
+        "no-data": "{{common.no-data}}",
+        "title": "",
+        "sub-title": ""
     },
     "favorite-authors": {
-        "no-data": "{{common.no-data}}"
+        "no-data": "{{common.no-data}}",
+        "title": "",
+        "sub-title": "",
+        "chapter-count": ""
     },
     "page-spread": {
         "no-data": "{{common.no-data}}",
-        "data-type": "{{data}} bölümleri"
+        "data-type": "{{data}} bölümleri",
+        "title": "",
+        "sub-title": "",
+        "data-of": "",
+        "range": ""
     },
     "word-spread": {
         "no-data": "{{common.no-data}}",
-        "data-type": "{{data}} bölümleri"
+        "data-type": "{{data}} bölümleri",
+        "title": "",
+        "sub-title": "",
+        "data-of": "",
+        "range": ""
     },
     "tag-breakdown": {
-        "no-data": "{{common.no-data}}"
+        "no-data": "{{common.no-data}}",
+        "title": "",
+        "sub-title": "",
+        "missing": ""
     },
     "reads-by-month": {
-        "no-data": "{{common.no-data}}"
+        "no-data": "{{common.no-data}}",
+        "title": "",
+        "sub-title": ""
     },
     "avg-time-reading-by-hour": {
-        "no-data": "{{common.no-data}}"
+        "no-data": "{{common.no-data}}",
+        "title": "",
+        "most-time-spend-reading": "",
+        "data-since": ""
     },
     "reading-pace": {
         "no-data": "{{common.no-data}}",
@@ -1761,16 +2976,26 @@
         "pages-read": "Okunan Sayfa",
         "words-read": "Okunan Kelime",
         "hours-read": "Okunan Saat",
-        "comics-read": "Okunan Çizgi Roman"
+        "comics-read": "Okunan Çizgi Roman",
+        "title-books": "",
+        "title-comics": "",
+        "sub-title-books": "",
+        "sub-title-comics": "",
+        "disclaimer-books": "",
+        "disclaimer-comics": ""
     },
     "files-over-time": {
-        "no-data": "{{common.no-data}}"
+        "no-data": "{{common.no-data}}",
+        "title": "",
+        "most-files": ""
     },
     "publication-status-stats": {
         "no-data": "{{common.no-data}}",
         "title": "Yayın Durumu",
         "status-header": "{{manage-matched-metadata.status-header}}",
-        "data-table-label": "Veri Tablosu"
+        "data-table-label": "Veri Tablosu",
+        "visualisation-label": "",
+        "count-header": ""
     },
     "browse-tags": {
         "genre-count": "{{num}} Etiketler",
@@ -1792,15 +3017,23 @@
         "chapter-publisher": "{{person-role-pipe.publisher}} (Bölüm)",
         "chapter-title": "Başlık (Bölüm)",
         "chapter-release-date": "Yayın Tarihi (Bölüm)",
-        "chapter-summary": "Özet (Bölüm)"
+        "chapter-summary": "Özet (Bölüm)",
+        "name": "",
+        "chapter-age-rating": "",
+        "volume-covers": "",
+        "sort-name": ""
     },
     "all-annotations": {
-        "export": "Dışa Aktar"
+        "export": "Dışa Aktar",
+        "title": "",
+        "annotations-count": ""
     },
     "read-time-pipe": {
         "hour": "Saat",
         "hours": "Saat",
-        "less-than-hour": "<1 Saat"
+        "less-than-hour": "<1 Saat",
+        "hour-left": "",
+        "hours-left": ""
     },
     "pdf-render-resolution": {
         "default": "Varsayılan (1080x1920)",
@@ -1824,19 +3057,47 @@
         "reread": "Baştan Başla",
         "title": "Tekrar Oku",
         "description-full-read": "{{name}}'yi zaten bitirdiniz! Baştan başlamak ister misiniz?",
-        "read-incognito": "Gizli modda oku"
+        "read-incognito": "Gizli modda oku",
+        "description-time-passed": "",
+        "continue": ""
     },
     "user-stats-info-cards": {
         "pages-count": "{{num}} sayfa",
-        "words-count": "{{num}} kelime"
+        "words-count": "{{num}} kelime",
+        "pages-read-by-year-title": "",
+        "words-read-by-year-title": ""
     },
     "person-detail": {
-        "all-roles": "{{common.roles}}"
+        "all-roles": "{{common.roles}}",
+        "aka-title": "",
+        "known-for-title": "",
+        "individual-role-title": "",
+        "browse-person-title": "",
+        "browse-person-by-role-title": "",
+        "no-info": ""
     },
     "edit-person-modal": {
         "cover-image-description": "{{edit-series-modal.cover-image-description}}",
         "save": "{{common.save}}",
-        "description-label": "Açıklama"
+        "description-label": "Açıklama",
+        "title": "",
+        "close": "",
+        "name-label": "",
+        "mal-id-label": "",
+        "mal-tooltip": "",
+        "mal-tooltip-character": "",
+        "anilist-id-label": "",
+        "anilist-tooltip": "",
+        "anilist-tooltip-character": "",
+        "hardcover-id-label": "",
+        "hardcover-tooltip": "",
+        "asin-label": "",
+        "asin-tooltip": "",
+        "cover-image-description-extra": "",
+        "download-coversdb": "",
+        "aliases-label": "",
+        "alias-overlap": "",
+        "aliases-tooltip": ""
     },
     "client-device-type-pipe": {
         "tablet": "Tablet",
@@ -1874,13 +3135,51 @@
         "series-doesnt-exist": "Bu seri artık mevcut değil",
         "error-code": "{{num}} Hata",
         "unknown-crit": "Bilinmeyen kritik bir hata oluştu",
-        "invalid-confirmation-email": "Geçersiz onay e-postası"
+        "invalid-confirmation-email": "Geçersiz onay e-postası",
+        "collection-invalid-access": "",
+        "user-not-auth": "",
+        "download": "",
+        "not-found": "",
+        "generic": "",
+        "rejected-cover-upload": "",
+        "invalid-confirmation-url": "",
+        "invalid-password-reset-url": "",
+        "delete-theme-in-use": "",
+        "theme-manual-upload": "",
+        "theme-already-in-use": "",
+        "delete-font-in-use": "",
+        "font-manual-upload": "",
+        "font-already-in-use": "",
+        "upload-too-large": "",
+        "invalid-form": "",
+        "required-if-other-invalid": "",
+        "import-fields": {
+            "non-unique-age-ratings": "",
+            "non-unique-fields": ""
+        },
+        "oidc": {
+            "missing-external-id": "",
+            "missing-email": "",
+            "email-not-verified": "",
+            "no-account": "",
+            "disabled-account": "",
+            "creating-user": "",
+            "role-not-assigned": "",
+            "failed-to-update-email": "",
+            "failed-to-update-username": "",
+            "email-in-use": "",
+            "syncing-user": ""
+        }
     },
     "metadata-builder": {
-        "add-rule": "Kural Ekle"
+        "add-rule": "Kural Ekle",
+        "or": "",
+        "and": "",
+        "remove-rule": ""
     },
     "customize-dashboard-modal": {
-        "title-smart-filters": "Akıllı Filtreler"
+        "title-smart-filters": "Akıllı Filtreler",
+        "description": ""
     },
     "keybind-setting-description-pipe": {
         "key-bind-title-go-to": "Sayfaya git",
@@ -1892,22 +3191,70 @@
         "key-bind-tooltip-page-right": "Bir sayfayı sağa kaydır",
         "key-bind-tooltip-page-up": "Bir sayfa yukarı kaydır",
         "key-bind-tooltip-page-down": "Bir sayfa aşağı kaydır",
-        "key-bind-tooltip-page-left": "Bir sayfayı sola kaydır"
+        "key-bind-tooltip-page-left": "Bir sayfayı sola kaydır",
+        "key-bind-title-navigate-to-settings": "",
+        "key-bind-tooltip-navigate-to-settings": "",
+        "key-bind-title-open-event-widget": "",
+        "key-bind-tooltip-open-event-widget": "",
+        "key-bind-title-open-search": "",
+        "key-bind-tooltip-open-search": "",
+        "key-bind-title-navigate-to-scrobbling": "",
+        "key-bind-tooltip-navigate-to-scrobbling": "",
+        "key-bind-title-escape": "",
+        "key-bind-tooltip-escape": "",
+        "key-bind-title-navigate-home": "",
+        "key-bind-tooltip-navigate-home": "",
+        "key-bind-title-toggle-fullscreen": "",
+        "key-bind-tooltip-toggle-fullscreen": "",
+        "key-bind-title-bookmark-page": "",
+        "key-bind-tooltip-bookmark-page": "",
+        "key-bind-title-open-help": "",
+        "key-bind-tooltip-open-help": "",
+        "key-bind-tooltip-go-to": "",
+        "key-bind-tooltip-toggle-menu": "",
+        "key-bind-title-offset-double-page": "",
+        "key-bind-tooltip-offset-double-page": "",
+        "key-bind-title-next-chapter": "",
+        "key-bind-tooltip-next-chapter": "",
+        "key-bind-title-previous-chapter": "",
+        "key-bind-tooltip-previous-chapter": "",
+        "key-bind-title-first-page": "",
+        "key-bind-tooltip-first-page": "",
+        "key-bind-title-last-page": "",
+        "key-bind-tooltip-last-page": ""
     },
     "manage-custom-key-binds": {
-        "readers-header": "Okuyucular"
+        "readers-header": "Okuyucular",
+        "description": "",
+        "key-bind-error-reserved-key-bind": "",
+        "key-bind-error-need-at-least-one-key": "",
+        "key-bind-error-overlap-in-target": "",
+        "add": "",
+        "reset": "",
+        "errors-array": "",
+        "errors-control": "",
+        "warning-duplicated-control": "",
+        "warning-duplicate-key-bind": "",
+        "key-bind-tooltip": "",
+        "global-header": ""
     },
     "profile": {
         "title": "{{username}}'in Profili",
         "last-read-label": "Son Okuma:",
         "total-reads-badge": "{{reads}} Okuma",
         "time-reading-label": "Toplam Okuma Süresi:",
-        "joined-label": "Katılan:"
+        "joined-label": "Katılan:",
+        "avg-reading-per-week-label": "",
+        "stats-title": "",
+        "no-reviews": "",
+        "k+-badge": ""
     },
     "activity-card": {
         "total-pages-label": "Toplam Sayfa",
         "total-words-label": "Toplam Kelime",
-        "total-chapters-label": "Bölümler"
+        "total-chapters-label": "Bölümler",
+        "started-label": "",
+        "view-label": ""
     },
     "server-activity": {
         "no-data": "Burada görülecek bir şey yok"
@@ -1916,10 +3263,37 @@
         "books-read-label": "Okunan Kitaplar",
         "pages-read-label": "Okunan Sayfa",
         "words-read-label": "Okunan Kelime",
-        "comics-read-label": "Okunan Çizgi Roman"
+        "comics-read-label": "Okunan Çizgi Roman",
+        "books-read-tooltip": "",
+        "comics-read-tooltip": "",
+        "pages-read-tooltip": "",
+        "words-read-tooltip": "",
+        "authors-read-label": "",
+        "authors-read-tooltip": "",
+        "reviews-label": "",
+        "reviews-tooltip": "",
+        "ratings-label": "",
+        "ratings-tooltip": ""
     },
     "filter-comparison-pipe": {
-        "contains": "İçerik"
+        "contains": "İçerik",
+        "begins-with": "",
+        "equal": "",
+        "greater-than": "",
+        "greater-than-or-equal": "",
+        "less-than": "",
+        "less-than-or-equal": "",
+        "matches": "",
+        "does-not-contain": "",
+        "not-equal": "",
+        "ends-with": "",
+        "is-before": "",
+        "is-after": "",
+        "is-in-last": "",
+        "is-not-in-last": "",
+        "must-contains": "",
+        "is-empty": "",
+        "is-not-empty": ""
     },
     "reviews": {
         "user-reviews-local": "Yerel Değerlendirmeler",
@@ -1928,11 +3302,48 @@
     "match-series-result-item": {
         "volume-count": "{{server-stats.volume-count}}",
         "chapter-count": "{{common.chapter-count}}",
-        "issue-count": "{{common.issue-count}}"
+        "issue-count": "{{common.issue-count}}",
+        "matched-alt": "",
+        "more": "",
+        "matched-alt-count": "",
+        "alt-titles": "",
+        "more-titles": "",
+        "selected-alt": "",
+        "special-count": "",
+        "edition-main-count": "",
+        "edition-extra-count": ""
     },
     "match-series-modal": {
         "close": "{{common.close}}",
-        "save": "{{common.save}}"
+        "save": "{{common.save}}",
+        "title-prefix": "",
+        "in-kavita": "",
+        "description": "",
+        "dont-match-hint": "",
+        "try": "",
+        "search": "",
+        "searching-alt": "",
+        "clear": "",
+        "dont-match-label": "",
+        "dont-match-tooltip": "",
+        "match-count": "",
+        "apply-match": "",
+        "loading-alt": "",
+        "empty-title": "",
+        "empty-description": "",
+        "no-results-title": "",
+        "no-results-description": "",
+        "dont-match-active-title": "",
+        "dont-match-active-description": "",
+        "volume-count": "",
+        "chapter-count": "",
+        "special-count": "",
+        "matched-to": "",
+        "searching-against": "",
+        "change-provider-help": "",
+        "provider-switch-help": "",
+        "is-standalone-label": "",
+        "is-standalone-tooltip": ""
     },
     "carousel-reel": {
         "prev-items": "Önceki Öğeler",
@@ -1955,10 +3366,19 @@
     },
     "cbl-conflict-reason-pipe": {
         "all-series-missing": "Hesabınızda listedeki tüm serilere erişim yok veya Kavita'nın listede yer alan hiçbir içeriği bulunmuyor.",
-        "success": "{{series}} cilt {{volume}} bölüm {{chapter}} başarıyla eşleştirildi."
+        "success": "{{series}} cilt {{volume}} bölüm {{chapter}} başarıyla eşleştirildi.",
+        "chapter-missing": "",
+        "empty-file": "",
+        "name-conflict": "",
+        "series-collision": "",
+        "series-missing": "",
+        "volume-missing": "",
+        "all-chapter-missing": "",
+        "invalid-file": ""
     },
     "page-chapter-label-pipe": {
-        "page-only": "— Sayfa {{pageNumber}}"
+        "page-only": "— Sayfa {{pageNumber}}",
+        "full": ""
     },
     "file-type-group-pipe": {
         "archive": "Arşiv",
@@ -1972,10 +3392,19 @@
     "client-device-client-type-pipe": {
         "unknown": "{{client-device-auth-type-pipe.unknown}}",
         "web-browser": "Web Tarayıcı",
-        "panels": "Paneller"
+        "panels": "Paneller",
+        "web-app": "",
+        "koreader": "",
+        "librera": "",
+        "opds-client": "",
+        "kobo": ""
     },
     "client-device-auth-type-pipe": {
-        "unknown": "Bilinmeyen"
+        "unknown": "Bilinmeyen",
+        "oidc": "",
+        "jwt": "",
+        "auth-key": "",
+        "kobo": ""
     },
     "manage-system": {
         "title": "Sistem Hakkında",
@@ -1989,32 +3418,63 @@
         "updates-title": "Güncelleme Geçmişi",
         "installId-title": "Kurulum Kimliği",
         "first-install-date-title": "İlk Kurulum Tarihi",
-        "more-info-title": "Daha Fazla Bilgi"
+        "more-info-title": "Daha Fazla Bilgi",
+        "first-install-version-title": "",
+        "feature-request-title": ""
     },
     "profile-activity": {
-        "info-alt": "Daha Fazla Bilgi"
+        "info-alt": "Daha Fazla Bilgi",
+        "time-filter-title": "",
+        "pages-count": "",
+        "words-count": "",
+        "no-data": "",
+        "duration": "",
+        "pages-read": "",
+        "words-read": "",
+        "time": "",
+        "today": "",
+        "yesterday": "",
+        "pagination-label": "",
+        "page-info": "",
+        "num-more": "",
+        "generated-session-tooltip": ""
     },
     "profile-overview": {
-        "want-to-read": "{{side-nav.want-to-read}}"
+        "want-to-read": "{{side-nav.want-to-read}}",
+        "currently-reading": "",
+        "just-finished-reading": ""
     },
     "next-expected-card": {
-        "title": "~{{date}}"
+        "title": "~{{date}}",
+        "upcoming-title": ""
     },
     "merge-person-modal": {
         "title": "{{personName}}",
         "close": "{{common.close}}",
-        "save": "{{common.save}}"
+        "save": "{{common.save}}",
+        "src": "",
+        "merge-warning": "",
+        "alias-title": "",
+        "known-for-title": ""
     },
     "version-update-modal": {
         "close": "{{common.close}}",
         "new-version": {
             "title": "Kavita güncellendi!",
-            "refresh": "Tazele"
+            "refresh": "Tazele",
+            "description": ""
         },
         "update-notification": {
             "download": "İndir",
             "title": "Yeni Güncelleme Mevcut!",
             "help": "Nasıl Güncellenir"
+        },
+        "out-of-date": {
+            "title": "",
+            "subtitle": "",
+            "description-1": "",
+            "description-2": "",
+            "description-3": ""
         }
     },
     "title": {
@@ -2027,6 +3487,1324 @@
         "home": "Ana sayfa",
         "bookmarks": "Yer imleri",
         "browse-tags": "Etiketlere gözat",
-        "want-to-read": "Okuyacaklarım"
+        "want-to-read": "Okuyacaklarım",
+        "browse-genres": ""
+    },
+    "authority-validation-result-pipe": {
+        "success": "",
+        "invalid-authority": "",
+        "failure": "",
+        "not-applicable": "",
+        "missing-https": ""
+    },
+    "file-drag-and-drop-upload": {
+        "drag-n-drop": "",
+        "upload": "",
+        "enter-an-url-pre-title": "",
+        "url": "",
+        "url-label": "",
+        "back": "",
+        "load": ""
+    },
+    "search-input": {
+        "clear": ""
+    },
+    "change-username": {
+        "username-label": "",
+        "new-username-label": "",
+        "reset": "",
+        "save": ""
+    },
+    "cbl-match-tier-pipe": {
+        "remap-rule": "",
+        "external-id": "",
+        "exact-name": "",
+        "comicvine-naming": "",
+        "article-stripped": "",
+        "reprint-stripped": "",
+        "alternate-series": "",
+        "user-decision": "",
+        "unmatched": ""
+    },
+    "cbl-import-reason-pipe": {
+        "chapter-missing": "",
+        "volume-missing": "",
+        "series-missing": "",
+        "name-conflict": "",
+        "all-series-missing": "",
+        "empty-file": "",
+        "series-collision": "",
+        "all-chapter-missing": "",
+        "success": "",
+        "invalid-file": ""
+    },
+    "time-difference-pipe": {
+        "never": "",
+        "just-now": "",
+        "min": {
+            "ago": "",
+            "in": ""
+        },
+        "mins": {
+            "ago": "",
+            "in": ""
+        },
+        "hour": {
+            "ago": "",
+            "in": ""
+        },
+        "hours": {
+            "ago": "",
+            "in": ""
+        },
+        "day": {
+            "ago": "",
+            "in": ""
+        },
+        "days": {
+            "ago": "",
+            "in": ""
+        },
+        "month": {
+            "ago": "",
+            "in": ""
+        },
+        "months": {
+            "ago": "",
+            "in": ""
+        },
+        "year": {
+            "ago": "",
+            "in": ""
+        },
+        "years": {
+            "ago": "",
+            "in": ""
+        }
+    },
+    "library-type-subtitle-pipe": {
+        "book": "",
+        "comic": "",
+        "manga": "",
+        "comicVine": "",
+        "image": "",
+        "lightNovel": ""
+    },
+    "folder-watch-mode-pipe": {
+        "off": "",
+        "automatic": "",
+        "automatic-recommended": "",
+        "file-watcher": "",
+        "polling": ""
+    },
+    "folder-watch-mode-description-pipe": {
+        "off": "",
+        "automatic": "",
+        "file-watcher": "",
+        "polling": ""
+    },
+    "folder-watch-status-pipe": {
+        "server-off": "",
+        "off": "",
+        "trial": "",
+        "watching": "",
+        "polling": ""
+    },
+    "folder-watch-status-detail-pipe": {
+        "server-off": "",
+        "trial": "",
+        "trial-waiting-scan": "",
+        "missed-change": "",
+        "errors": "",
+        "polling": "",
+        "polling-network": ""
+    },
+    "folder-watch-fallback-reason-pipe": {
+        "errors": "",
+        "missed-change": ""
+    },
+    "edit-license-key": {
+        "activate-license-label": "",
+        "activate-email-label": "",
+        "activate-discordId-label": "",
+        "activate-discordId-tooltip": "",
+        "discord-validation": "",
+        "email-help": "",
+        "license-help": "",
+        "help-label": "",
+        "license-length-validation": "",
+        "license-format-validation": "",
+        "discord-format-validation": "",
+        "email-format-validation": ""
+    },
+    "manage-license-key-modal": {
+        "title": "",
+        "last-validated": "",
+        "activate-license": "",
+        "close": "",
+        "delete-license": "",
+        "reset-license": "",
+        "save": ""
+    },
+    "manage-license-modal": {
+        "hub-title": "",
+        "hub-subtitle": "",
+        "renew-title": "",
+        "renew-desc": "",
+        "cancel-title": "",
+        "cancel-desc": "",
+        "change-email-title": "",
+        "change-email-desc": "",
+        "billing-title": "",
+        "billing-desc": "",
+        "close": ""
+    },
+    "renew-license": {
+        "title": "",
+        "subtitle": "",
+        "close": "",
+        "billing-period-label": "",
+        "monthly-label": "",
+        "yearly-label": "",
+        "billing-email-label": "",
+        "on-file-label": "",
+        "email-help": "",
+        "change-label": "",
+        "how-it-works-label": "",
+        "how-step-1": "",
+        "how-step-2": "",
+        "how-step-3": "",
+        "back-label": "",
+        "send-link-label": "",
+        "checkout-ready-label": "",
+        "checkout-ready-help": "",
+        "pay-now-label": "",
+        "done-label": "",
+        "link-sent-error": ""
+    },
+    "cancel-license": {
+        "title": "",
+        "subtitle": "",
+        "close": "",
+        "server-wide-label": "",
+        "users-active-label": "",
+        "what-happens-label": "",
+        "impact-1": "",
+        "impact-2": "",
+        "impact-3": "",
+        "comment-label": "",
+        "comment-placeholder": "",
+        "cancelled-success": "",
+        "cancelled-error": "",
+        "back-label": "",
+        "confirm-label": ""
+    },
+    "change-license-email": {
+        "title": "",
+        "subtitle": "",
+        "close": "",
+        "current-email-label": "",
+        "on-file-label": "",
+        "new-email-label": "",
+        "new-email-placeholder": "",
+        "confirm-help": "",
+        "back-label": "",
+        "send-code-label": ""
+    },
+    "register-license-key": {
+        "title": "",
+        "description": "",
+        "activate-license": ""
+    },
+    "kavita-plus-registration-error-code-pipe": {
+        "registration-failed": "",
+        "already-registered": "",
+        "subscription-inactive": "",
+        "internal-error": ""
+    },
+    "kavita-plus-subscription-status-pipe": {
+        "active": "",
+        "paused": "",
+        "cancelling": "",
+        "expired": ""
+    },
+    "kavita-plus-provider-health-status-pipe": {
+        "unknown-label": "",
+        "operational-label": "",
+        "degraded-label": "",
+        "down-label": ""
+    },
+    "kavita-plus-api-name-title-desc-pipe": {
+        "cover-requests-title": "",
+        "cover-requests-description": "",
+        "metadata-sync-title": "",
+        "metadata-sync-description": "",
+        "series-matched-title": "",
+        "series-matched-description": "",
+        "scrobbles-title": "",
+        "scrobbles-description": "",
+        "mal-stack-import-title": "",
+        "mal-stack-import-description": "",
+        "want-to-read-title": "",
+        "want-to-read-description": "",
+        "recommendations-title": "",
+        "recommendations-description": "",
+        "reviews-title": "",
+        "reviews-description": ""
+    },
+    "scrobble-provider-media-title-pipe": {
+        "anilist-label": "",
+        "mal-label": "",
+        "mangabaka-label": "",
+        "hardcover-label": "",
+        "cbr-label": ""
+    },
+    "scrobble-health": {
+        "title-label": "",
+        "checked-ago-label": "",
+        "live-label": "",
+        "refresh-alt": "",
+        "no-data-label": ""
+    },
+    "kavita-plus-billing-interval-pipe": {
+        "day-label": "",
+        "week-label": "",
+        "month-label": "",
+        "year-label": "",
+        "day-unit-label": "",
+        "week-unit-label": "",
+        "month-unit-label": "",
+        "year-unit-label": ""
+    },
+    "kavita-plus-upsell": {
+        "title": "",
+        "description": "",
+        "wiki-link-label": "",
+        "faq-btn-label": "",
+        "hero-headline-label": "",
+        "hero-subtitle-label": "",
+        "start-cta-label": "",
+        "feature-list-link-label": "",
+        "price-label": "",
+        "price-per-month-label": "",
+        "price-promo-label": "",
+        "pricing-feature-1-label": "",
+        "pricing-feature-2-label": "",
+        "pricing-feature-3-label": "",
+        "pricing-feature-4-label": "",
+        "providers-label": "",
+        "providers-more-label": "",
+        "benefits-section-label": "",
+        "benefit-1-title-label": "",
+        "benefit-1-body-label": "",
+        "benefit-2-title-label": "",
+        "benefit-2-body-label": "",
+        "benefit-3-title-label": "",
+        "benefit-3-body-label": "",
+        "benefit-4-title-label": "",
+        "benefit-4-body-label": "",
+        "benefit-5-title-label": "",
+        "benefit-5-body-label": "",
+        "benefit-6-title-label": "",
+        "benefit-6-body-label": "",
+        "faq-section-title-label": "",
+        "faq-1-question-label": "",
+        "faq-1-answer-label": "",
+        "faq-2-question-label": "",
+        "faq-2-answer-label": "",
+        "faq-3-question-label": "",
+        "faq-3-answer-label": "",
+        "faq-wiki-link-label": ""
+    },
+    "kavita-plus-connect-providers": {
+        "title": "",
+        "description": "",
+        "faq-btn-label": "",
+        "activated-title-label": "",
+        "activated-body-label": "",
+        "skip-to-dashboard-label": "",
+        "backfill-title-label": "",
+        "backfill-body-label": "",
+        "step-2-of-2-label": "",
+        "skip-for-now-label": "",
+        "go-to-dashboard-label": "",
+        "footer-hint-label": ""
+    },
+    "license-api-stats": {
+        "title": "",
+        "description": "",
+        "last-30-days": "",
+        "lifetime": "",
+        "range-toggle-alt": ""
+    },
+    "expired-license-api-stats": {
+        "title": ""
+    },
+    "license-dashboard": {
+        "title": "",
+        "description-inactive": "",
+        "description-active": "",
+        "faq-label": "",
+        "support-label": ""
+    },
+    "register-license": {
+        "k+-already-registered-header": "",
+        "k+-license-overwrite": "",
+        "overwrite": "",
+        "cancel": ""
+    },
+    "discord-connect-card": {
+        "connect-title": "",
+        "connect-subtitle": "",
+        "connect-button": "",
+        "connected-label": "",
+        "connecting-title": "",
+        "connecting-subtitle": ""
+    },
+    "expired-license-info-card": {
+        "title-label": "",
+        "status-label": "",
+        "expired-on-label": "",
+        "member-since-label": "",
+        "total-months-label": ""
+    },
+    "license-info-panel": {
+        "desc-active-label": "",
+        "desc-inactive-label": "",
+        "next-charge-label": "",
+        "member-since-label": "",
+        "months-subscribed-label": "",
+        "version-label": "",
+        "supported-label": "",
+        "unsupported-label": "",
+        "version-sub-label": "",
+        "expired-label": "",
+        "expires-label": "",
+        "days-ago-label": "",
+        "days-remaining-label": "",
+        "last-plan-label": "",
+        "impacted-label": "",
+        "impacted-value-label": "",
+        "impacted-sub-label": "",
+        "days-left-label": "",
+        "manage-label": "",
+        "renew-label": "",
+        "edit-license-label": "",
+        "check-license-label": "",
+        "support-id-label": ""
+    },
+    "quill-wrapper": {
+        "clean-tooltip": ""
+    },
+    "tag-weight-title-pipe": {
+        "core": "",
+        "defining": "",
+        "recurrent": "",
+        "incidental": "",
+        "unweighted": ""
+    },
+    "confirm-email-change": {
+        "title": "",
+        "non-confirm-description": "",
+        "confirm-description": "",
+        "success": ""
+    },
+    "kavitaplus-tooltip": {
+        "panel-title": "",
+        "matched": "",
+        "unmatched": "",
+        "filter-all": "",
+        "filter-match": "",
+        "filter-metadata": "",
+        "filter-scrobble": "",
+        "filter-sync": "",
+        "no-events": "",
+        "no-data": "",
+        "loading": "",
+        "close": "",
+        "refreshed": "",
+        "next-refresh": "",
+        "showing-latest": "",
+        "my-activity": "",
+        "admin-feed": "",
+        "read-progress-sent-label": "",
+        "fields-updated": "",
+        "rating-updated": "",
+        "add-want-to-read": "",
+        "remove-want-to-read": "",
+        "review-submitted": "",
+        "metadata-source": "",
+        "linked-to": ""
+    },
+    "kavitaplus-activity": {
+        "description": "",
+        "tab-select-label": "",
+        "stats-queue-label": "",
+        "next-scrobble": "",
+        "stats-events-label": "",
+        "stats-failures-label": ""
+    },
+    "manage-kavitaplus-activity": {
+        "description": "",
+        "stats-events-label": "",
+        "stats-failures-label": "",
+        "stats-match-label": "",
+        "stats-matched-label": "",
+        "stats-coverage-subtitle": "",
+        "stats-queue-label": "",
+        "stats-unresolved": "",
+        "stats-stale-subtitle": "",
+        "stats-blacklisted-subtitle": "",
+        "filter-all": "",
+        "filter-match": "",
+        "filter-metadata": "",
+        "filter-scrobble": "",
+        "filter-sync": "",
+        "filter-system": "",
+        "filter-status-label": "",
+        "today": "",
+        "yesterday": "",
+        "events-count": "",
+        "subject-label": "",
+        "search-alt": "",
+        "filter-subject-label": "",
+        "filter-user-label": "",
+        "filter-timeframe-label": "",
+        "filter-timeframe-24h": "",
+        "filter-timeframe-7d": "",
+        "filter-timeframe-30d": "",
+        "system": "",
+        "next-scrobble": "",
+        "filter-provider-label": ""
+    },
+    "kavitaplus-diff": {
+        "field-label": "",
+        "before-label": "",
+        "after-label": "",
+        "null-value": "",
+        "object-expanded": ""
+    },
+    "scrobble-account-card": {
+        "provider-connected": "",
+        "provider-not-connected": "",
+        "provider-expired": "",
+        "provider-connect": "",
+        "provider-settings": "",
+        "provider-description": "",
+        "disabled": ""
+    },
+    "kavitaplus-timeline": {
+        "today": "",
+        "yesterday": "",
+        "events-count": "",
+        "load-more-label": "",
+        "empty-title": "",
+        "empty-description": "",
+        "system": ""
+    },
+    "kavita-plus-audit-entry": {
+        "system": "",
+        "retry": "",
+        "match": "",
+        "remove-error": ""
+    },
+    "audit-status-title-pipe": {
+        "success": "",
+        "failure": "",
+        "info": ""
+    },
+    "metadata-fetch-trigger-title-pipe": {
+        "series-added": "",
+        "on-demand": "",
+        "manual-match": "",
+        "scheduled-refresh": ""
+    },
+    "audit-subject-title-pipe": {
+        "series": "",
+        "person": "",
+        "collection": "",
+        "chapter": "",
+        "volume": "",
+        "global": ""
+    },
+    "metadata-field-change-kind-title-pipe": {
+        "relationships": "",
+        "characters": "",
+        "artists": "",
+        "writers": "",
+        "tags": "",
+        "genres": "",
+        "publication-status": "",
+        "age-rating": "",
+        "external-ids": "",
+        "summary": "",
+        "title": "",
+        "release-date": "",
+        "release-year": "",
+        "localized-name": "",
+        "name": ""
+    },
+    "kavita-plus-event-description-pipe": {
+        "read-progress-sent": "",
+        "rating-updated": "",
+        "add-want-to-read": "",
+        "remove-want-to-read": "",
+        "review-submitted": "",
+        "fields-updated": "",
+        "chapter-cover-updated": "",
+        "volume-cover-updated": "",
+        "series-cover-updated": "",
+        "series-match-fixed": "",
+        "metadata-provider-changed": "",
+        "collection-synced": "",
+        "collection-item-added": "",
+        "person-cover-updated": "",
+        "person-alias-added": "",
+        "sync-started-collection": "",
+        "sync-failed-collection": "",
+        "sync-completed-want-to-read": "",
+        "read-status-update": "",
+        "series-matched-against": "",
+        "system-token-refresh-success": "",
+        "system-token-refresh-failure": "",
+        "system-provider-info-sync-success": "",
+        "system-provider-info-sync-failure": ""
+    },
+    "kavita-plus-event-type-pipe": {
+        "series-matched": "",
+        "series-match-failed": "",
+        "series-blacklisted": "",
+        "series-match-fixed": "",
+        "series-dont-match-set": "",
+        "series-metadata-provider-override-set": "",
+        "metadata-fetched": "",
+        "metadata-updated": "",
+        "cover-updated": "",
+        "chapter-metadata-updated": "",
+        "chapter-cover-updated": "",
+        "volume-cover-updated": "",
+        "person-cover-updated": "",
+        "person-alias-added": "",
+        "collection-synced": "",
+        "collection-item-added": "",
+        "scrobble-created": "",
+        "scrobble-updated": "",
+        "scrobble-sent": "",
+        "scrobble-failed": "",
+        "scrobble-rate-limit": "",
+        "scrobble-skipped": "",
+        "scrobble-hold-added": "",
+        "scrobble-hold-removed": "",
+        "sync-started": "",
+        "sync-completed": "",
+        "sync-failed": "",
+        "system-provider-info-sync": "",
+        "system-token-refresh": ""
+    },
+    "audit-log-messages": {
+        "rate-limit-hit": "",
+        "invalid-token": "",
+        "unknown-series": "",
+        "series-dont-match": "",
+        "scrobble-hold-active": "",
+        "library-scrobbling-disabled": "",
+        "token-expired": "",
+        "no-matches": "",
+        "too-many-matches": "",
+        "series-missing-required-ids": "",
+        "chapter-missing-required-ids": ""
+    },
+    "metadata-provider-title-pipe": {
+        "hardcover": "",
+        "mangabaka": "",
+        "cbr": ""
+    },
+    "recommendation-source-pipe": {
+        "similar": "",
+        "user-based": "",
+        "personalized": ""
+    },
+    "scrobble-provider-tag-badge": {
+        "view-on": ""
+    },
+    "confidence-chip": {
+        "strong": "",
+        "likely": "",
+        "weak": "",
+        "doubt": ""
+    },
+    "match-status-dot": {
+        "ongoing": "",
+        "completed": ""
+    },
+    "epub-font-title-pipe": {
+        "user-font-suffix": ""
+    },
+    "table-of-contents": {
+        "no-data": ""
+    },
+    "card-item": {
+        "cannot-read": "",
+        "select": "",
+        "read": ""
+    },
+    "external-series-card": {
+        "open-external": ""
+    },
+    "media-issues-table": {
+        "select-all-label": "",
+        "select-alt": "",
+        "file-header": "",
+        "series-header": "",
+        "reason-header": "",
+        "last-seen-header": "",
+        "actions-header": "",
+        "no-series": "",
+        "show-details": "",
+        "hide-details": "",
+        "first-seen-label": "",
+        "dismiss": "",
+        "restore": "",
+        "dismiss-alt": "",
+        "restore-alt": "",
+        "dismiss-selected": "",
+        "restore-selected": ""
+    },
+    "kepubify-source-pipe": {
+        "shipped": "",
+        "custom": ""
+    },
+    "kepubify-check-status-pipe": {
+        "checking": "",
+        "supported": "",
+        "not-supported": ""
+    },
+    "kepubify-off-reason-pipe": {
+        "disabled": "",
+        "file-missing": "",
+        "hash-mismatch": "",
+        "version-check-failed": ""
+    },
+    "scrobble-provider-settings-manager": {
+        "description": "",
+        "none-setup": "",
+        "select-provider-title": "",
+        "info": "",
+        "connect": "",
+        "connected": "",
+        "regenerate": "",
+        "disconnect": "",
+        "expires": "",
+        "last-synced": "",
+        "not-setup": "",
+        "sync-options": "",
+        "reviews-sync-label": "",
+        "reviews-sync-tooltip": "",
+        "progress-sync-label": "",
+        "progress-sync-tooltip": "",
+        "rating-sync-label": "",
+        "rating-sync-tooltip": "",
+        "want-to-read-sync-label": "",
+        "want-to-read-sync-tooltip": "",
+        "reviews-target-label": "",
+        "reviews-target-tooltip": "",
+        "filter-rules": "",
+        "highest-age-rating-label": "",
+        "highest-age-rating-tooltip": "",
+        "automations": "",
+        "inactive-series-rule-label": "",
+        "inactive-series-rule-condition": "",
+        "rule-days-mark": "",
+        "rule-publication-exception": "",
+        "dropped-series-rule-label": "",
+        "dropped-series-rule-condition": "",
+        "all-libraries-label": "",
+        "all-libraries-tooltip": "",
+        "confirm-delete": "",
+        "inactive-series-rule-days-aria": "",
+        "inactive-series-rule-status-aria": "",
+        "inactive-series-rule-excluded-publication-aria": "",
+        "dropped-series-rule-days-aria": "",
+        "dropped-series-rule-status-aria": "",
+        "dropped-series-rule-excluded-publication-aria": "",
+        "backfill-events": "",
+        "anilist-warning": "",
+        "loading-background": ""
+    },
+    "manage-user-scrobble-provider-modal": {
+        "close": "",
+        "save": "",
+        "title": "",
+        "username-label": "",
+        "authentication-token-label": "",
+        "refresh-token-label": "",
+        "valid-until-label": "",
+        "last-synced-label": "",
+        "not-synced": "",
+        "event-generation-label": "",
+        "event-generation-not-run": "",
+        "generate": "",
+        "generate-scrobble-events": "",
+        "connect-label": "",
+        "connect-tooltip": ""
+    },
+    "scrobble-provider-description-pipe": {
+        "anilist": "",
+        "my-anime-list": "",
+        "hardcover": "",
+        "mangabaka": ""
+    },
+    "review-scrobble-target-name-pipe": {
+        "private": "",
+        "friends": "",
+        "public": ""
+    },
+    "scrobble-read-status-pipe": {
+        "ignore": "",
+        "want-to-read": "",
+        "read": "",
+        "unread": "",
+        "dropped": "",
+        "on-hold": ""
+    },
+    "cbl-manager": {
+        "url-label": "",
+        "browse-repo": "",
+        "description": "",
+        "url": "",
+        "preview-default": "",
+        "enter-an-url-pre-title": "",
+        "drag-n-drop": "",
+        "upload": "",
+        "upload-continued": "",
+        "downloaded": "",
+        "load": "",
+        "back": "",
+        "item-count": "",
+        "missing-count": "",
+        "provider-url": "",
+        "provider-file": "",
+        "update-available": "",
+        "search-placeholder": "",
+        "filter-has-update": "",
+        "filter-all": "",
+        "filter-local": "",
+        "no-results": "",
+        "add": "",
+        "sync": "",
+        "sync-manual": "",
+        "delete": "",
+        "view-list": "",
+        "last-synced": "",
+        "last-checked": "",
+        "not-authorized": "",
+        "source": ""
+    },
+    "manage-kobo": {
+        "kobo-sync-settings-title": "",
+        "kobo-sync-disabled-alert": "",
+        "kobo-sync-no-download-role": "",
+        "sync-item-limit-label": "",
+        "sync-item-limit-tooltip": "",
+        "forward-to-kobo-store-label": "",
+        "forward-to-kobo-store-tooltip": "",
+        "sync-sources-title": "",
+        "sync-libraries-label": "",
+        "sync-libraries-tooltip": "",
+        "sync-libraries-selection-label": "",
+        "sync-reading-lists-label": "",
+        "sync-reading-lists-tooltip": "",
+        "sync-reading-lists-selection-label": "",
+        "sync-collections-label": "",
+        "sync-collections-tooltip": "",
+        "sync-collections-selection-label": "",
+        "sync-smart-filters-label": "",
+        "sync-smart-filters-tooltip": "",
+        "managed-collection-label": "",
+        "managed-collection-tooltip": "",
+        "kobo-devices-title": "",
+        "kobo-devices-description": "",
+        "removed-chapters-label": "",
+        "view-removed-chapters-tooltip": "",
+        "view-removed-chapters-alt": "",
+        "last-sync-label": "",
+        "no-devices-title": "",
+        "no-devices-description": "",
+        "load-error-title": "",
+        "load-error-description": ""
+    },
+    "restore-chapters-modal": {
+        "title": "",
+        "description": "",
+        "no-data": "",
+        "no-data-description": "",
+        "selected-count": "",
+        "select-all": "",
+        "clear-selection": "",
+        "load-error-title": "",
+        "load-error-description": "",
+        "cancel": "",
+        "close": "",
+        "restore-selected": "",
+        "series-label": "",
+        "chapter-title-label": "",
+        "removed-at-label": "",
+        "select-chapter-alt": "",
+        "unselect-chapter-alt": ""
+    },
+    "manage-remap-rules-modal": {
+        "title": "",
+        "close": "",
+        "no-rules": "",
+        "delete-rule": "",
+        "volume-num": "",
+        "issue-num": "",
+        "global": "",
+        "series-level": "",
+        "volume-target": ""
+    },
+    "manage-remap-rules": {
+        "create-rule-title": "",
+        "edit-rule-title": "",
+        "new-rule-title": "",
+        "cbl-series-name-label": "",
+        "cbl-series-name-placeholder": "",
+        "kavita-series-label": "",
+        "save": "",
+        "cancel": "",
+        "my-rules-header": "",
+        "global-rules-header": "",
+        "other-users-rules-header": "",
+        "cbl-name-col": "",
+        "cbl-volume-col": "",
+        "cbl-issue-col": "",
+        "mapped-series-col": "",
+        "mapped-vol-issue-col": "",
+        "created-col": "",
+        "created-by-col": "",
+        "user-col": "",
+        "delete": "",
+        "promote": "",
+        "promote-tooltip": "",
+        "demote": "",
+        "demote-tooltip": "",
+        "by": "",
+        "volume-num": "",
+        "issue-num": "",
+        "cbl-volume-label": "",
+        "cbl-volume-placeholder": "",
+        "cbl-number-label": "",
+        "cbl-number-placeholder": "",
+        "kavita-chapter-label": "",
+        "series-level": "",
+        "edit": "",
+        "no-data": "",
+        "no-data-description": ""
+    },
+    "browse-cbl-repo-modal": {
+        "title": "",
+        "rate-limit-warning": "",
+        "rate-limit-resets": "",
+        "breadcrumb-alt-label": "",
+        "root-alt-label": "",
+        "instructions": "",
+        "file-browser-label": "",
+        "type-header": "",
+        "name-header": "",
+        "select-all-files": "",
+        "loading": "",
+        "select-file-alt-label": "",
+        "empty-directory": "",
+        "cancel": "",
+        "served-from-cache": "",
+        "download": "",
+        "owned-label": "",
+        "close": ""
+    },
+    "events-widget": {
+        "title-alt": "",
+        "reading-now": "",
+        "filter-all-label": "",
+        "filter-attention-label": "",
+        "filter-jobs-label": "",
+        "clear-finished-label": "",
+        "dismiss-alt": "",
+        "now-label": "",
+        "no-data-description": "",
+        "filter-empty-label": "",
+        "server-unreachable-label": "",
+        "view-activity-label": "",
+        "restoring-alt": "",
+        "scan-series-added-label": "",
+        "scan-series-removed-label": "",
+        "scan-series-failed-label": "",
+        "scan-chapters-added-label": "",
+        "scan-chapters-updated-label": "",
+        "scan-chapters-removed-label": "",
+        "scan-no-changes-label": "",
+        "scan-problem-files-label": "",
+        "scan-problem-files-new-label": "",
+        "new-problem-files-alt": "",
+        "finished-while-away-label": "",
+        "finishing-up-label": "",
+        "refreshing-covers-label": "",
+        "counting-words-label": "",
+        "interrupted-label": "",
+        "failed-label": "",
+        "schedule-lost-label": "",
+        "progress-counter-label": "",
+        "up-next-label": "",
+        "show-more-label": "",
+        "show-less-label": "",
+        "scanning-libraries-label": "",
+        "libraries-progress-label": "",
+        "scans-waiting-label": "",
+        "and-more-label": "",
+        "problems-in-libraries-label": "",
+        "status-offline-alt": "",
+        "status-attention-alt": "",
+        "status-attention-error-alt": "",
+        "status-running-alt": "",
+        "title-label": "",
+        "filter-group-alt": "",
+        "scanned-libraries-label": "",
+        "rate-limit-description": "",
+        "scan-scheduled": "",
+        "scan-libraries-scheduled": "",
+        "scan-series-scheduled": "",
+        "scan-series-in-library-scheduled": "",
+        "scan-waiting-description": "",
+        "scan-queued-label": "",
+        "scan-folder-scheduled": "",
+        "scan-folders-in-library-scheduled": "",
+        "scan-folders-scheduled": "",
+        "scan-folder-watcher-description": "",
+        "scan-folder-api-description": "",
+        "show-label": "",
+        "hide-label": "",
+        "show-problem-files-label": "",
+        "hide-problem-files-label": "",
+        "missing-roots-label": ""
+    },
+    "event-message-pipe": {
+        "scan-series-failed-label": "",
+        "root-folders-inaccessible-label": "",
+        "root-folders-inaccessible-description": "",
+        "root-folders-empty-label": "",
+        "root-folders-empty-description": "",
+        "root-folders-unreadable-label": "",
+        "root-folders-unreadable-description": "",
+        "unreadable-folders-label": "",
+        "unreadable-folders-description": "",
+        "unreadable-folders-more-description": "",
+        "series-collision-label": "",
+        "series-collision-description": "",
+        "files-outside-folder-label": "",
+        "files-outside-folder-description": "",
+        "scan-series-no-root-label": "",
+        "scan-series-no-root-description": "",
+        "scan-series-not-nested-label": "",
+        "scan-series-not-nested-description": "",
+        "scan-series-no-files-label": "",
+        "scan-series-no-files-description": "",
+        "scan-series-folder-missing-label": "",
+        "scan-series-folder-missing-description": "",
+        "scan-no-work-label": "",
+        "scan-no-work-description": "",
+        "db-write-failed-label": "",
+        "library-scan-failed-label": "",
+        "series-update-failed-label": "",
+        "series-update-failed-description": "",
+        "series-removal-failed-label": "",
+        "series-removal-failed-description": "",
+        "scan-libraries-delayed-label": "",
+        "scan-library-delayed-label": "",
+        "scan-series-delayed-label": "",
+        "scan-delayed-description": "",
+        "backup-folder-unwritable-label": "",
+        "backup-folder-unwritable-description": "",
+        "backup-exists-label": "",
+        "backup-exists-description": "",
+        "cleanup-on-hold-label": "",
+        "cleanup-on-hold-description": "",
+        "word-count-failed-label": "",
+        "word-count-failed-description": "",
+        "debug-export-ready-label": "",
+        "debug-export-ready-description": "",
+        "debug-export-failed-label": "",
+        "image-migration-summary-label": "",
+        "media-conversion-summary-label": "",
+        "image-cleanup-summary-description": "",
+        "image-cleanup-summary-skipped-description": "",
+        "bookmark-directory-moved-label": "",
+        "bookmark-directory-moved-description": "",
+        "bookmark-directory-moved-skipped-description": "",
+        "folder-watch-fallback-label": "",
+        "folder-watch-fallback-errors-description": "",
+        "folder-watch-fallback-missed-change-description": "",
+        "kepubify-checked-failed-label": "",
+        "kepubify-checked-failed-description": ""
+    },
+    "event-title-pipe": {
+        "scan-progress": "",
+        "scan-done": "",
+        "scan-series-progress": "",
+        "scan-series-done": "",
+        "backup-database-progress": "",
+        "debug-export-progress": "",
+        "cleanup-progress": "",
+        "cover-update-progress": "",
+        "word-count-analyzer-progress": "",
+        "convert-media-progress": "",
+        "smart-collection-sync": "",
+        "rerun-metadata-mappings-progress": "",
+        "sending-to-device": "",
+        "download-progress": "",
+        "site-theme-progress": "",
+        "book-theme-progress": "",
+        "update-available": "",
+        "scrobbling-key-expired": "",
+        "external-match-rate-limit": ""
+    },
+    "event-action-pipe": {
+        "reconnect": "",
+        "whats-new": "",
+        "remind-later": "",
+        "open-library": "",
+        "open-series": "",
+        "open-matching": "",
+        "rescan": "",
+        "scan-now": "",
+        "details": "",
+        "open-media-issues": "",
+        "download": ""
+    },
+    "activity-age-pipe": {
+        "now": "",
+        "minutes": "",
+        "hours": ""
+    },
+    "activity-duration-pipe": {
+        "seconds": "",
+        "minutes": "",
+        "hours": ""
+    },
+    "upcoming-task-name-pipe": {
+        "scan-libraries": "",
+        "cleanup": "",
+        "backup": "",
+        "sync-cbl": "",
+        "refresh-composite-covers": ""
+    },
+    "download-queue-drawer": {
+        "title": "",
+        "cancel": "",
+        "cancel-all": "",
+        "retry": "",
+        "retry-all": "",
+        "clear": "",
+        "empty": "",
+        "close": "",
+        "paused-after-refresh": "",
+        "resume": "",
+        "pause": "",
+        "paused": "",
+        "clear-all": "",
+        "failed-from-auth": "",
+        "failed-interrupted": "",
+        "tab-downloading": "",
+        "tab-completed": "",
+        "today": "",
+        "older": "",
+        "queued": "",
+        "preparing": "",
+        "downloading": "",
+        "completed": "",
+        "failed": "",
+        "cancelled": ""
+    },
+    "download-queue-item": {
+        "retry": "",
+        "cancel": "",
+        "remove": ""
+    },
+    "download-queue-status-pipe": {
+        "queued": "",
+        "preparing": "",
+        "downloading": "",
+        "completed": "",
+        "failed": "",
+        "cancelled": ""
+    },
+    "download-queue-widget": {
+        "title": ""
+    },
+    "reading-list-provider-pipe": {
+        "none": "",
+        "file": "",
+        "url": ""
+    },
+    "search-typeahead": {
+        "files": "",
+        "chapters": "",
+        "people": "",
+        "tags": "",
+        "annotations": "",
+        "genres": "",
+        "bookmarks": "",
+        "libraries": "",
+        "reading-lists": "",
+        "collections": "",
+        "series": "",
+        "close": "",
+        "loading": "",
+        "include-extras": "",
+        "search-alt": "",
+        "person-aka-status": "",
+        "no-data": "",
+        "search-for": "",
+        "in-library": "",
+        "volume-count": "",
+        "volume-count-one": "",
+        "chapter-count": "",
+        "chapter-count-one": "",
+        "search-config-alt": "",
+        "search-config-title": "",
+        "results-available-alt": "",
+        "no-results-alt": "",
+        "search-series-alt": ""
+    },
+    "collection-owner": {
+        "collection-created-label": "",
+        "collection-via-label": ""
+    },
+    "import-cbl": {
+        "close": "",
+        "title": "",
+        "help-label": "",
+        "import-description": "",
+        "validate-description": "",
+        "validate-warning": "",
+        "validate-no-issue-description": "",
+        "dry-run-description": "",
+        "prev": "",
+        "import": "",
+        "restart": "",
+        "next": "",
+        "import-step": "",
+        "validate-cbl-step": "",
+        "dry-run-step": "",
+        "final-import-step": "",
+        "comicvine-parsing-label": "",
+        "cbl-repo": ""
+    },
+    "chapter-cap": {
+        "next-scroll-hint": "",
+        "prev-scroll-hint": "",
+        "click-hint": "",
+        "finish-hint": "",
+        "end-of-series": "",
+        "end-of-reading-list": ""
+    },
+    "pdf-spread-mode-pipe": {
+        "off": "",
+        "odd": "",
+        "even": ""
+    },
+    "locked-field": {
+        "field-locked-alt": ""
+    },
+    "day-breakdown": {
+        "title": "",
+        "no-data": ""
+    },
+    "profile-review-list": {
+        "no-data": "",
+        "filter-label": "",
+        "clear-rating-alt": ""
+    },
+    "profile-image": {
+        "edit-image-alt": "",
+        "reset-image-alt": ""
+    },
+    "filter-entity-type-pipe": {
+        "series": "",
+        "reading-list": "",
+        "person": "",
+        "annotation": ""
+    },
+    "cron-frequency-pipe": {
+        "disabled": "",
+        "daily": "",
+        "weekly": "",
+        "custom": ""
+    },
+    "setting-cron-item": {
+        "custom-label": "",
+        "required-field": "",
+        "cron-notation": ""
+    },
+    "rate-and-review-series-modal": {
+        "title": "",
+        "description": "",
+        "save": "",
+        "close": "",
+        "review-label": ""
+    },
+    "account-settings": {
+        "oidc": "",
+        "unlink-oidc": "",
+        "confirm-unlink": "",
+        "confirm-unlink-extra": ""
+    },
+    "list-select-modal": {
+        "hidden": ""
+    },
+    "edit-external-metadata-form": {
+        "aniListId-label": "",
+        "malId-label": "",
+        "mangaBakaId-label": "",
+        "hardcoverId-label": "",
+        "comicVineId-label": "",
+        "metronId-label": "",
+        "cbrId-label": "",
+        "not-set-label": "",
+        "isbn-label": ""
+    },
+    "run-metadata-mappings-modal": {
+        "title": "",
+        "close": "",
+        "cancel": "",
+        "submit": "",
+        "saving": "",
+        "all-libraries-label": "",
+        "all-libraries-tooltip": "",
+        "included-libraries-title": "",
+        "included-libraries-tooltip": "",
+        "excluded-libraries-title": "",
+        "excluded-libraries-tooltip": "",
+        "queued-title": "",
+        "queued-description": ""
+    },
+    "media-error-producer-pipe": {
+        "book-service": "",
+        "archive-service": "",
+        "scanner": "",
+        "kepubify": ""
+    },
+    "media-error-reason-pipe": {
+        "unknown": "",
+        "parse-failed": "",
+        "no-series-name": "",
+        "unreadable-archive": "",
+        "corrupt-epub": "",
+        "no-pages": "",
+        "cover-failed": "",
+        "word-count-failed": "",
+        "io-error": "",
+        "metadata-unreadable": "",
+        "epub-not-strict": "",
+        "ambiguous-series": "",
+        "kepub-conversion-failed": ""
     }
 }
