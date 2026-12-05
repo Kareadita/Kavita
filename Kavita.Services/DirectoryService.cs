@@ -11,8 +11,11 @@ using System.Threading.Tasks;
 using Kavita.API.Services;
 using Kavita.Common.Extensions;
 using Kavita.Common.Helpers;
+using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.System;
+using Kavita.Models.Entities.Enums;
 using Kavita.Models.Parser;
+using Kavita.Services.Extensions;
 using Kavita.Services.Scanner;
 using Microsoft.Extensions.Logging;
 
@@ -46,6 +49,12 @@ public class DirectoryService : IDirectoryService
     private static readonly Regex FileCopyAppend = new Regex(@"\(\d+\)",
         MatchOptions, Parser.RegexTimeout);
     private static readonly ConcurrentDictionary<string, Regex> ExtensionPatternCache = new();
+
+    /// <summary>
+    /// Total amount of files for <see cref="CheckFolder"/> to understand if there are some files under the folder (also limits on <see cref="MaxCheckTime"/>
+    /// </summary>
+    private const int MaxCheckedFiles = 500;
+    private static readonly TimeSpan MaxCheckTime = TimeSpan.FromSeconds(2);
 
     public DirectoryService(ILogger<DirectoryService> logger, IFileSystem fileSystem)
     {
@@ -742,6 +751,105 @@ public class DirectoryService : IDirectoryService
         {
             pending.Push((subfolders[i], parent));
         }
+    }
+
+    public FolderCheckDto CheckFolder(string path, IEnumerable<string> excludePatterns)
+    {
+        if (!Exists(path)) return new FolderCheckDto { Path = path };
+
+        List<IFileSystemInfo> rootEntries;
+        try
+        {
+            rootEntries = FileSystem.DirectoryInfo.New(path)
+                .EnumerateFileSystemInfos("*", SearchOption.TopDirectoryOnly)
+                .ToList();
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
+        {
+            _logger.LogDebug(ex, "Could not list {Folder} for the folder check", path);
+            return new FolderCheckDto { Path = path, Exists = true };
+        }
+
+        if (rootEntries.Count == 0) return new FolderCheckDto { Path = path, Exists = true, Readable = true, IsEmpty = true };
+
+        var matcher = new GlobMatcher();
+        foreach (var pattern in excludePatterns.Where(p => !string.IsNullOrWhiteSpace(p)))
+        {
+            matcher.AddExclude(pattern);
+        }
+
+        var groups = Enum.GetValues<FileTypeGroup>()
+            .Select(g => (Group: g, Pattern: GetExtensionPattern(g.GetRegex())))
+            .ToList();
+
+        var counts = new Dictionary<FileTypeGroup, (int Count, int Excluded)>();
+        var total = 0;
+        var capped = false;
+        var watch = Stopwatch.StartNew();
+
+        var pending = new Stack<(IEnumerable<IFileSystemInfo> Entries, bool Excluded)>();
+        pending.Push((rootEntries.OfType<IDirectoryInfo>(), false));
+
+
+        while (pending.Count > 0)
+        {
+            if (total >= MaxCheckedFiles || watch.Elapsed > MaxCheckTime)
+            {
+                capped = true;
+                break;
+            }
+
+            var (entries, parentExcluded) = pending.Pop();
+            foreach (var entry in entries)
+            {
+                if (total >= MaxCheckedFiles)
+                {
+                    capped = true;
+                    break;
+                }
+
+                if (entry is IDirectoryInfo folder)
+                {
+                    if (Parser.IsExcludedFolderName(folder.Name)) continue;
+                    var excluded = parentExcluded || matcher.ExcludeMatches($"{folder.Name}{FileSystem.Path.AltDirectorySeparatorChar}");
+                    try
+                    {
+                        pending.Push((folder.EnumerateFileSystemInfos("*", SearchOption.TopDirectoryOnly).ToList(), excluded));
+                    }
+                    catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
+                    {
+                        _logger.LogDebug(ex, "Could not list {Folder} for the folder check", folder.FullName);
+                    }
+
+                    continue;
+                }
+
+                if (entry is not IFileInfo file || GroupOf(file) is not { } group) continue;
+
+                var (count, excludedCount) = counts.GetValueOrDefault(group);
+                var isExcluded = parentExcluded || matcher.ExcludeMatches(file.Name);
+                counts[group] = (count + 1, excludedCount + (isExcluded ? 1 : 0));
+                total++;
+            }
+        }
+
+        return new FolderCheckDto
+        {
+            Path = path,
+            Exists = true,
+            Readable = true,
+            HasFilesAtRoot = rootEntries.OfType<IFileInfo>().Any(f => GroupOf(f) != null),
+            FileCounts = counts
+                .OrderBy(c => c.Key)
+                .Select(c => new FolderCheckDto.FileTypeCountDto(c.Key, c.Value.Count, c.Value.Excluded))
+                .ToList(),
+            CountCapped = capped,
+        };
+
+        FileTypeGroup? GroupOf(IFileInfo file) => groups
+            .Where(g => HasWantedExtension(file.Name, file.Extension, g.Pattern))
+            .Select(g => (FileTypeGroup?) g.Group)
+            .FirstOrDefault();
     }
 
     private FolderListing ListFolder(string folder, Regex pattern, GlobMatcher? matcher, bool withFiles, ListingTimings timings)

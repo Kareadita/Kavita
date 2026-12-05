@@ -43,7 +43,8 @@ type Part =
   template: `
     @for (part of parts(); track $index) {
       @if (part.type === 'text') {
-        {{ part.value }}
+        <!-- Kept in a container: a bare interpolation here picks up a space on each side from the line breaks -->
+        <ng-container>{{ part.value }}</ng-container>
       } @else {
         @if (getTemplate(part.name); as tpl) {
           <ng-container [ngTemplateOutlet]="tpl" />

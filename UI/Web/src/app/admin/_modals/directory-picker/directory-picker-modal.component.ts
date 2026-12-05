@@ -24,8 +24,9 @@ import {
   switchMap,
   tap
 } from 'rxjs';
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {LibraryService} from '../../../_services/library.service';
+import {ServerService} from '../../../_services/server.service';
 import {NgClass} from '@angular/common';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {TranslocoDirective} from "@jsverse/transloco";
@@ -50,7 +51,10 @@ export interface DirectoryPickerResult {
 export class DirectoryPickerModalComponent implements OnInit {
   protected readonly modal = inject(NgbActiveModal);
   private readonly libraryService = inject(LibraryService);
+  private readonly serverService = inject(ServerService);
   private readonly destroyRef = inject(DestroyRef);
+
+  protected readonly isWindowsServer = toSignal(this.serverService.getServerInfo().pipe(map(info => info.isWindows)), {initialValue: false});
 
   startingFolder = input<string>('');
   /** Url to give more information about selecting directories. Passing nothing will suppress. */
@@ -103,7 +107,7 @@ export class DirectoryPickerModalComponent implements OnInit {
 
     if (this.startingFolder() && this.startingFolder().length > 0) {
       let folders = this.startingFolder().split('/');
-      let folders2 = this.startingFolder().split('\\');
+      const folders2 = this.startingFolder().split('\\');
       if (folders.length === 1 && folders2.length > 1) {
         folders = folders2;
       }
@@ -163,7 +167,7 @@ export class DirectoryPickerModalComponent implements OnInit {
     });
   }
 
-  share() {
+  select() {
     this.modal.close({success: true, folderPath: this.pathControl.value});
   }
 

@@ -160,21 +160,17 @@ public class LibraryController(
     }
 
     /// <summary>
-    /// For each root, checks if there are any supported files at root to warn the user during library creation about an invalid setup
+    /// For each root, what the server sees there: missing, unreadable, empty, files at the root, and files per type,
+    /// so the admin can be warned before saving a library that would scan nothing
     /// </summary>
-    /// <returns></returns>
-    [HttpPost("has-files-at-root")]
+    /// <remarks>This is built just for the Kavita UI</remarks>
+    [HttpPost("check-folders")]
     [Authorize(Policy = PolicyGroups.AdminPolicy)]
-    public ActionResult<IList<string>> AnyFilesAtRoot(CheckForFilesInFolderRootsDto dto)
+    public ActionResult<IList<FolderCheckDto>> CheckFolders(CheckFoldersDto dto)
     {
-        var ct = HttpContext.RequestAborted;
-        var foldersWithFilesAtRoot = dto.Roots
-            .Where(root => directoryService
-                .GetFilesWithCertainExtensions(root, Parser.SupportedExtensions, SearchOption.TopDirectoryOnly)
-                .Any())
-            .ToList();
+        if (dto.Roots.Any(r => r.Contains(".."))) return BadRequest();
 
-        return Ok(foldersWithFilesAtRoot);
+        return Ok(dto.Roots.Select(root => directoryService.CheckFolder(root, dto.ExcludePatterns)).ToList());
     }
 
     /// <summary>

@@ -5,6 +5,8 @@ using System.Runtime.InteropServices;
 using System.Text;
 using Kavita.Common.Helpers;
 using Kavita.Database.Tests;
+using Kavita.Models.DTOs;
+using Kavita.Models.Entities.Enums;
 using Kavita.Models.Parser;
 using Kavita.Services.Scanner;
 using Kavita.Services.Tests.Helpers;
@@ -1301,6 +1303,44 @@ public class DirectoryServiceTests: AbstractFsTest
         var ds = new DirectoryService(_logger, UnreadableFolders.Wrap(fileSystem, testDirectory));
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => ListTree(ds, testDirectory));
+    }
+
+    #endregion
+
+    #region CheckFolder
+
+    [Fact]
+    public void CheckFolder_ExcludePattern_CountsExcluded()
+    {
+        var fileSystem = new MockFileSystem();
+        fileSystem.AddFile(Root + "manga/Accel World/Extras/Art Book.cbz", new MockFileData(string.Empty));
+        fileSystem.AddFile(Root + "manga/Accel World/Accel World v01.cbz", new MockFileData(string.Empty));
+        fileSystem.AddFile(Root + "manga/Berserk/Berserk v01 (Scan).cbz", new MockFileData(string.Empty));
+        var ds = new DirectoryService(_logger, fileSystem);
+
+        var check = ds.CheckFolder(Root + "manga", ["**/Extras/**", "*(Scan)*"]);
+
+        Assert.Equal([new FolderCheckDto.FileTypeCountDto(FileTypeGroup.Archive, 3, 2)], check.FileCounts);
+        // The scan skips the same files, the counts must agree with it
+        var matcher = new GlobMatcher();
+        matcher.AddExclude("**/Extras/**");
+        matcher.AddExclude("*(Scan)*");
+        Assert.Single(ds.ScanFiles(Root + "manga", Parser.ArchiveFileExtensions, matcher));
+    }
+
+    [Fact]
+    public void CheckFolder_ManyFiles_StopsAtCap()
+    {
+        var fileSystem = new MockFileSystem();
+        for (var i = 0; i < 600; i++)
+        {
+            fileSystem.AddFile(Root + $"manga/Series {i % 3}/Series v{i}.cbz", new MockFileData(string.Empty));
+        }
+
+        var check = new DirectoryService(_logger, fileSystem).CheckFolder(Root + "manga", []);
+
+        Assert.True(check.CountCapped);
+        Assert.Equal(500, check.FileCounts.Sum(c => c.Count));
     }
 
     #endregion

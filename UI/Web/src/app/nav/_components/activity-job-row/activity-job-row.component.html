@@ -46,7 +46,7 @@
       <div class="content flex-grow-1">
         <div class="d-flex align-items-center gap-2">
           @if (isEnded) {
-            <span class="dot flex-shrink-0" [class.failed]="hasFailedSeries()" aria-hidden="true"></span>
+            <span class="dot flex-shrink-0" [class.failed]="hasFailedSeries()" [class.warning]="!hasFailedSeries() && noSeriesSummaries().length > 0" aria-hidden="true"></span>
           }
           <span class="title flex-grow-1">
             @if (isMultiLibrary()) {
@@ -120,6 +120,19 @@
                 <button type="button" class="btn btn-link link library-link p-0 fw-semibold align-baseline" (click)="openLibrary(summary.libraryId)">{{summary.libraryName}}</button><span class="mx-1 dot-separator"></span>
               }
               {{t('missing-roots-label', {folders: summary.missingRoots.join(', ')})}}
+            </span>
+          </div>
+        }
+
+        @for (summary of noSeriesSummaries(); track summary.libraryId) {
+          <div class="description no-series d-flex gap-1">
+            <i class="fa-solid fa-triangle-exclamation flex-shrink-0" aria-hidden="true"></i>
+            <span>
+              @if (isMultiLibrary()) {
+                <span class="fw-semibold">{{summary.libraryName}}</span><span class="mx-1 dot-separator"></span>
+              }
+              {{t('no-series-found-label')}}
+              <button type="button" class="btn btn-link link p-0 align-baseline" (click)="openLibrarySettings(summary.libraryId)">{{t('open-library-settings')}}</button>
             </span>
           </div>
         }

@@ -10,6 +10,7 @@ import {EVENTS, MessageHubService} from "./message-hub.service";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {MetadataProvider} from "../_models/kavitaplus/metadata-provider.enum";
 import {FolderWatchStatus} from "../_models/library/folder-watch-status";
+import {FolderCheck} from "../_models/library/folder-check";
 
 
 @Injectable({
@@ -91,8 +92,8 @@ export class LibraryService {
     return this.httpClient.get<DirectoryDto[]>(this.baseUrl + 'library/list' + query);
   }
 
-  hasFilesAtRoot(roots: Array<string>) {
-    return this.httpClient.post<Array<string>>(this.baseUrl + 'library/has-files-at-root', {roots});
+  checkFolders(roots: string[], excludePatterns: string[]) {
+    return this.httpClient.post<FolderCheck[]>(this.baseUrl + 'library/check-folders', {roots, excludePatterns});
   }
 
   getJumpBar(libraryId: number) {

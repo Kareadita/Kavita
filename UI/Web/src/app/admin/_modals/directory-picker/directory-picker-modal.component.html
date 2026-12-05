@@ -34,8 +34,7 @@
             }
           </ol>
         } @else {
-          <div class="breadcrumb">{{t('instructions')}}
-          </div>
+          <div class="breadcrumb">{{isWindowsServer() ? t('instructions-windows') : t('instructions')}}</div>
         }
       </nav>
 
@@ -67,7 +66,7 @@
         <a class="btn btn-icon" href="{{helpUrl()}}" target="_blank" rel="noopener noreferrer">{{t('help')}}</a>
       }
       <button type="button" class="btn btn-secondary" (click)="close()">{{t('cancel')}}</button>
-      <button type="button" class="btn btn-primary" (click)="share()">{{t('share')}}</button>
+      <button type="button" class="btn btn-primary" (click)="select()">{{t('select')}}</button>
     </div>
 
   </ng-container>

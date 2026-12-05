@@ -11,7 +11,7 @@
   </div>
 
   <div class="modal-body scrollable-modal {{breakpointService.isMobile() ? '' : 'd-flex'}}">
-    <ul ngbNav #nav="ngbNav" [(activeId)]="active" class="nav-pills"
+    <ul ngbNav #nav="ngbNav" [(activeId)]="active" (shown)="onTabShown()" class="nav-pills"
         orientation="{{breakpointService.isMobile() ? 'horizontal' : 'vertical'}}" style="min-width: 8.4375rem;">
 
       <li [ngbNavItem]="Tabs.General">
@@ -40,7 +40,7 @@
             <span class="visually-hidden" id="library-type-help">
                 <ng-container [ngTemplateOutlet]="typeTooltip" />
               </span>
-            <app-setting-select [formField]="formGroup.type" [options]="libraryTypes" />
+            <app-setting-select [inputId]="LibraryTypeFocusId" [formField]="formGroup.type" [options]="libraryTypes" />
             <div class="text-muted mt-2">
               {{formGroup.type().value() | libraryTypeSubtitle}}
             </div>
@@ -55,37 +55,108 @@
       </li>
 
 
-      <li [ngbNavItem]="Tabs.Folder" [disabled]="isAddLibrary() && setupStep() < 1">
+      <li [ngbNavItem]="Tabs.Folder" [disabled]="isAddLibrary() && setupStep() < StepID.Folder">
         <a ngbNavLink>{{Tabs.Folder | tabTitle}}</a>
         <ng-template ngbNavContent>
+          @let folders = formGroup.folders().value();
 
-          @if (filesAtRoot().length > 0) {
-            <p class="alert alert-warning">{{t('files-at-root-warning')}}</p>
+          @if (folders.length === 0) {
+            <div class="d-flex flex-column align-items-start gap-2 mb-3">
+              <p class="mb-0">{{t('no-folder-label')}}</p>
+              <button type="button" class="btn btn-primary" (click)="openDirectoryPicker()">
+                <i class="fa fa-folder-open me-1" aria-hidden="true"></i>{{t('choose-folder')}}
+              </button>
+            </div>
+          } @else {
+            <p>{{t('folder-description')}}</p>
+            <ul class="list-group list-group-flush w-100">
+              @for (folder of folders; track folder) {
+                <li class="list-group-item">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="flex-grow-1 folder-path">{{folder}}</span>
+                    <button type="button" class="btn btn-sm" [attr.aria-label]="t('remove-folder-alt', {folder})" (click)="removeFolder(folder)">
+                      <i class="fa fa-times-circle" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                  @for (warning of folderWarnings().get(folder) ?? []; track warning.kind) {
+                    <div class="folder-warning d-flex gap-2 mt-1">
+                      <i class="fa-solid fa-triangle-exclamation flex-shrink-0" aria-hidden="true"></i>
+                      <div>
+                        @switch (warning.kind) {
+                          @case ('missing') {
+                            {{t('folder-missing')}}
+                            @if (isDockerServer()) {
+                              {{t('docker-mapping-hint')}}
+                              <a [href]="WikiLink.UpdateDocker" target="_blank" rel="noopener noreferrer">{{t('docker-guide-link')}}</a>
+                            }
+                          }
+                          @case ('unreadable') {
+                            {{t('folder-unreadable')}}
+                            @if (isDockerServer()) {
+                              {{t('docker-permissions-hint')}}
+                              <a [href]="WikiLink.UpdateDocker" target="_blank" rel="noopener noreferrer">{{t('docker-guide-link')}}</a>
+                            }
+                          }
+                          @case ('empty') {
+                            {{t('folder-empty')}}
+                            @if (isDockerServer()) {
+                              {{t('docker-mapping-hint')}}
+                              <a [href]="WikiLink.UpdateDocker" target="_blank" rel="noopener noreferrer">{{t('docker-guide-link')}}</a>
+                            }
+                          }
+                          @case ('filesAtRoot') {
+                            {{t('folder-files-at-root')}}
+                            <a [href]="WikiLink.ManagingFiles" target="_blank" rel="noopener noreferrer">{{t('folder-guide-link')}}</a>
+                          }
+                          @case ('noSupportedFiles') {
+                            {{t('folder-no-supported-files')}}
+                            <a [href]="WikiLink.ManagingFiles" target="_blank" rel="noopener noreferrer">{{t('folder-guide-link')}}</a>
+                          }
+                          @case ('wrongTypes') {
+                            {{t('folder-wrong-types', {found: warning.found, reads: warning.reads})}}
+                            <div class="d-flex flex-wrap gap-3">
+                              <button type="button" class="btn btn-link p-0 align-baseline" (click)="goToFileTypes()">
+                                {{t('turn-on-file-type', {type: warning.firstSkipped | fileTypeGroup})}}
+                              </button>
+                              <button type="button" class="btn btn-link p-0 align-baseline" (click)="goToLibraryType()">{{t('change-library-type')}}</button>
+                            </div>
+                          }
+                          @case ('someSkipped') {
+                            {{t('folder-some-skipped', {read: warning.read, skipped: warning.skipped})}}
+                            <button type="button" class="btn btn-link p-0 align-baseline" (click)="goToFileTypes()">
+                              {{t('turn-on-file-type', {type: warning.firstSkipped | fileTypeGroup})}}
+                            </button>
+                          }
+                          @case ('allExcluded') {
+                            {{t('folder-all-excluded', {count: warning.count})}}
+                            <button type="button" class="btn btn-link p-0 align-baseline" (click)="goToExcludePatterns()">{{t('edit-exclude-patterns')}}</button>
+                          }
+                        }
+                      </div>
+                    </div>
+                  }
+                </li>
+              }
+            </ul>
+            <div class="mt-2">
+              <button type="button" class="btn btn-secondary btn-sm" (click)="openDirectoryPicker()">
+                <i class="fa fa-plus" aria-hidden="true"></i>
+                {{t('browse')}}
+              </button>
+            </div>
           }
 
-          <p>{{t('folder-description')}}</p>
-          <ul class="list-group list-group-flush" style="width: 100%">
-            @for(folder of formGroup.folders().value(); track folder) {
-              <li class="list-group-item">
-                {{folder}}
+          <p class="mt-3 mb-1">
+            <app-transloco-inject key="library-settings-modal.help-us">
+              <ng-template translocoSlot="guideLink"><a [href]="WikiLink.ManagingFiles" rel="noopener noreferrer" target="_blank" referrerpolicy="no-referrer">{{t('help-us-link')}}</a></ng-template>
+            </app-transloco-inject>
+          </p>
+          <p>
+            <app-transloco-inject key="library-settings-modal.naming-conventions">
+              <ng-template translocoSlot="requirementsLink"><a [href]="WikiLink.Scanner" rel="noopener noreferrer" target="_blank" referrerpolicy="no-referrer">{{t('naming-conventions-link')}}</a></ng-template>
+            </app-transloco-inject>
+          </p>
 
-                <div class="float-end d-flex flex-row align-items-center">
-                  @if (filesAtRoot().includes(folder)) {
-                    <i class="fa fa-warning text-danger" [ngbTooltip]="t('files-at-root-warning')"></i>
-                  }
-
-                  <button class="btn btn-sm" (click)="removeFolder(folder)"><i class="fa fa-times-circle" aria-hidden="true"></i></button>
-                </div>
-
-              </li>
-            }
-          </ul>
-          <div class="row mt-2">
-            <button class="btn btn-secondary float-end btn-sm" (click)="openDirectoryPicker()">
-              <i class="fa fa-plus" aria-hidden="true"></i>
-              {{t('browse')}}
-            </button>
-          </div>
           <div class="mt-4 mb-3">
             <label for="folder-watch-mode" class="form-label">{{t('folder-watch-mode-label')}}</label>
             <app-setting-select inputId="folder-watch-mode" ariaDescribedBy="folder-watch-mode-help"
@@ -133,39 +204,32 @@
               }
             }
           </div>
-          <div class="row mt-2">
-            <p>{{t('help-us-part-1')}}<a [href]="WikiLink.ManagingFiles" rel="noopener noreferrer" target="_blank" referrerpolicy="no-referrer">{{t('help-us-part-2')}}</a> {{t('help-us-part-3')}}</p>
-          </div>
-          <div class="row mt-2">
-            <p>{{t('naming-conventions-part-1')}}<a [href]="WikiLink.Scanner" rel="noopener noreferrer" target="_blank" referrerpolicy="no-referrer">{{t('naming-conventions-part-2')}}</a> {{t('naming-conventions-part-3')}}</p>
-          </div>
         </ng-template>
       </li>
 
-      <li [ngbNavItem]="Tabs.CoverImage" [disabled]="isAddLibrary() && setupStep() < 2">
-        <a ngbNavLink>{{Tabs.CoverImage | tabTitle}}</a>
-        <ng-template ngbNavContent>
-          @if (isAddLibrary()) {
-            <p class="alert alert-warning" role="alert">{{t('cover-description')}}</p>
-          }
+      @if (!isAddLibrary()) {
+        <li [ngbNavItem]="Tabs.CoverImage">
+          <a ngbNavLink>{{Tabs.CoverImage | tabTitle}}</a>
+          <ng-template ngbNavContent>
+            <p>{{t('cover-description-extra')}}</p>
+            <app-cover-image-chooser [config]="chooserConfig()" (coverChanged)="handleCoverChanged($event)" />
+          </ng-template>
+        </li>
+      }
 
-          <p>{{t('cover-description-extra')}}</p>
-          <app-cover-image-chooser [config]="chooserConfig()" (coverChanged)="handleCoverChanged($event)" />
-        </ng-template>
-      </li>
-
-      <li [ngbNavItem]="Tabs.Advanced" [disabled]="isAddLibrary() && setupStep() < 3">
+      <li [ngbNavItem]="Tabs.Advanced" [disabled]="isAddLibrary() && setupStep() < StepID.Advanced">
         <a ngbNavLink>{{Tabs.Advanced | tabTitle}}</a>
         <ng-template ngbNavContent>
           <div class="row g-0 mt-4 mb-4">
-            <app-setting-item [title]="t('file-type-group-label')" [showEdit]="false" [canEdit]="false"
+            <!-- labelId is the first switch's own id: setting-item stamps it onto that input and would otherwise break its label -->
+            <app-setting-item [title]="t('file-type-group-label')" [showEdit]="false" [canEdit]="false" [labelId]="fileTypeInputId(allFileTypeGroup[0])"
                               [subtitle]="t('file-type-group-tooltip')" [toggleOnViewClick]="false">
               <ng-template #view>
-                <div class="hstack gap-2">
+                <div class="hstack gap-2" role="group" [attr.aria-label]="t('file-type-group-label')" [id]="FileTypesFocusId" tabindex="-1">
                   @for (group of allFileTypeGroup; track group) {
                     <div class="form-check form-switch">
-                      <input class="form-check-input" (change)="handleFileTypeGroupChange($event, group)" type="checkbox" [id]="group" switch [checked]="formGroup.fileGroupTypes().value().includes(group)">
-                      <label class="form-check-label" (click)="handleFileTypeGroupLabelClick(group)"  [for]="group">{{ group | fileTypeGroup }}</label>
+                      <input class="form-check-input" (change)="handleFileTypeGroupChange($event, group)" type="checkbox" [id]="fileTypeInputId(group)" switch [checked]="formGroup.fileGroupTypes().value().includes(group)">
+                      <label class="form-check-label" [for]="fileTypeInputId(group)">{{ group | fileTypeGroup }}</label>
                     </div>
                   }
                 </div>
@@ -303,7 +367,9 @@
             <app-setting-item [title]="t('exclude-patterns-label')" [showEdit]="false" [canEdit]="false"
                               [subtitle]="excludePatternTooltip" [toggleOnViewClick]="false">
               <ng-template #view>
-                <app-edit-list [items]="formGroup.excludePatterns().value()" [label]="t('exclude-patterns-label')" (updateItems)="updateGlobs($event)" />
+                <div [id]="ExcludePatternsFocusId" tabindex="-1">
+                  <app-edit-list [items]="formGroup.excludePatterns().value()" [label]="t('exclude-patterns-label')" (updateItems)="updateGlobs($event)" />
+                </div>
               </ng-template>
             </app-setting-item>
           </div>
@@ -333,14 +399,17 @@
   </div>
 
   <div class="modal-footer">
-    <button type="button" class="btn btn-light" (click)="forceScan()" [placement]="'above'"
-            [ngbTooltip]="t('force-scan-tooltip')">{{t('force-scan')}}</button>
-    <button type="button" class="btn btn-light" (click)="reset()">{{t('reset')}}</button>
+    @if (!isAddLibrary()) {
+      <button type="button" class="btn btn-light" (click)="forceScan()" placement="top"
+              [ngbTooltip]="t('force-scan-tooltip')">{{t('force-scan')}}</button>
+      <button type="button" class="btn btn-light" (click)="reset()">{{t('reset')}}</button>
+    }
     <button type="button" class="btn btn-secondary" (click)="close()">{{t('cancel')}}</button>
 
     @if (isAddLibrary() && setupStep() !== StepID.Advanced) {
-      <button type="button" class="btn btn-primary" (click)="nextStep()" [disabled]="isNextDisabled() || formGroup().invalid()">{{t('next')}}</button>
-    } @else {
+      <button type="button" class="btn btn-{{setupStep() >= StepID.Folder ? 'secondary' : 'primary'}}" (click)="nextStep()" [disabled]="isNextDisabled() || formGroup().invalid()">{{t('next')}}</button>
+    }
+    @if (!isAddLibrary() || setupStep() >= StepID.Folder) {
       <button type="button" class="btn btn-primary" [disabled]="isDisabled()" (click)="save()">{{t('save')}}</button>
     }
   </div>

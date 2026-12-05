@@ -614,10 +614,11 @@
         "path-label": "Path",
         "path-placeholder": "Start typing or select path",
         "instructions": "Select a folder to enter it. Don't see your folder? Try checking / first.",
+        "instructions-windows": "Select a folder to enter it.",
         "type-header": "Type",
         "name-header": "Name",
         "cancel": "{{common.cancel}}",
-        "share": "Share",
+        "select": "Select",
         "help": "{{common.help}}"
     },
 
@@ -2063,13 +2064,30 @@
         "kavitaplus-eligible-tooltip": "Supports Kavita+ metadata features and/or Scrobbling",
         "folder-description": "Add folders to your library",
         "browse": "Browse for Media Folders",
-        "help-us-part-1": "Help us out by following ",
-        "help-us-part-2": "our guide",
-        "help-us-part-3": "to naming and organizing your media.",
-        "naming-conventions-part-1": "Kavita has ",
-        "naming-conventions-part-2": "folder requirements.",
-        "naming-conventions-part-3": "Check this link to ensure you are following, else files may not show up in scan.",
-        "cover-description": "Custom library image icons are optional",
+        "no-folder-label": "No folder chosen yet. Pick the folder that holds your series folders.",
+        "choose-folder": "Choose a folder",
+        "remove-folder-alt": "Remove {{folder}}",
+        "help-us": "Help us out by following {{guideLink}} to naming and organizing your media.",
+        "help-us-link": "our guide",
+        "naming-conventions": "Kavita has {{requirementsLink}}. Check them or files may not show up in a scan.",
+        "naming-conventions-link": "folder requirements",
+        "folder-missing": "This folder doesn't exist on the server.",
+        "folder-unreadable": "Kavita can't read this folder. Check its permissions.",
+        "folder-empty": "This folder is empty on the server.",
+        "folder-files-at-root": "Files sit directly in this folder, where Kavita never looks. Put each series in its own folder.",
+        "folder-no-supported-files": "No files Kavita can read were found in this folder.",
+        "folder-wrong-types": "Found {{found}}, but this library only reads {{reads}}.",
+        "folder-some-skipped": "{{read}} files will be read. {{skipped}} will be skipped.",
+        "folder-all-excluded": "All {{count}} files here match your exclude patterns.",
+        "file-type-count": "{{count}} {{type}} files",
+        "file-type-count-capped": "{{count}}+ {{type}} files",
+        "turn-on-file-type": "Turn on {{type}} in File Types",
+        "change-library-type": "Change the library type",
+        "edit-exclude-patterns": "Edit exclude patterns",
+        "folder-guide-link": "Folder guide",
+        "docker-mapping-hint": "Check that this folder is mapped into the container.",
+        "docker-permissions-hint": "Check the PUID and PGID the container runs as.",
+        "docker-guide-link": "Docker guide",
         "cover-description-extra": "Library image should not be large. Aim for a small file, 32x32 pixels in size. Kavita does not perform validation on size.",
         "manage-collection-label": "Manage Collections",
         "manage-collection-tooltip": "Should Kavita create Collections from SeriesGroup tags found within ComicInfo.xml/opf files",
@@ -2108,8 +2126,7 @@
         "file-type-group-tooltip": "What types of files should Kavita scan for. For example, Archive will include all cb*, zip, rar, etc files.",
         "exclude-patterns-label": "Exclude Patterns",
         "exclude-patterns-tooltip": "Configure a set of patterns (Glob syntax) that Kavita will match when scanning directories and exclude from Scanner results.",
-        "help": "{{common.help}}",
-        "files-at-root-warning": "One or more folders contains files at the root. Kavita does not support this."
+        "help": "{{common.help}}"
     },
 
     "file-type-group-pipe": {
@@ -3359,6 +3376,7 @@
         "scan-chapters-updated-label": "Chapters updated: {{count}}",
         "scan-chapters-removed-label": "Chapters removed: {{count}}",
         "scan-no-changes-label": "No changes",
+        "scan-no-series-label": "Found no series",
         "scan-problem-files-label": "Problem files: {{count}}",
         "scan-problem-files-new-label": "Problem files: {{count}} ({{new}} new)",
         "new-problem-files-alt": "Scan of {{library}} found new problem files: {{count}}",
@@ -3401,7 +3419,9 @@
         "hide-label": "Hide",
         "show-problem-files-label": "Show problem files",
         "hide-problem-files-label": "Hide problem files",
-        "missing-roots-label": "Root folders not found, series only there were kept. Fix or remove them in library settings: {{folders}}"
+        "missing-roots-label": "Root folders not found, series only there were kept. Fix or remove them in library settings: {{folders}}",
+        "no-series-found-label": "The folders may hold file types this library doesn't read, files directly in the root, or files your exclude patterns skip.",
+        "open-library-settings": "Open library settings"
     },
 
     "event-title-pipe": {
@@ -3428,9 +3448,9 @@
 
     "event-message-pipe": {
         "root-folders-inaccessible-label": "Library folders can’t be reached",
-        "root-folders-inaccessible-description": "Check that these drives are connected, then rescan: {{folders}}",
+        "root-folders-inaccessible-description": "Check that these folders exist and their drives are connected. On Docker, check they are mapped into the container. Then rescan: {{folders}}",
         "root-folders-empty-label": "{{libraryName}} scan aborted",
-        "root-folders-empty-description": "Some root folders are empty. Check that your mount is connected or change the root folder, then rescan.",
+        "root-folders-empty-description": "Some root folders are empty. On Docker, check they are mapped into the container. Otherwise check your mount is connected or change the root folder then rescan.",
         "root-folders-unreadable-label": "{{libraryName}} scan aborted",
         "root-folders-unreadable-description": "Some root folders can’t be read. Check the folder permissions, then rescan: {{folders}}",
         "unreadable-folders-label": "Some folders in {{libraryName}} can’t be read",

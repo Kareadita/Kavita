@@ -651,7 +651,8 @@ public class ScannerService(
             await eventHub.SendMessageAsync(MessageFactory.Error,
                 MessageFactory.LibraryScanFailedEvent(library.Id, library.Name, ex.Message));
             await eventHub.SendMessageAsync(MessageFactory.NotificationProgress,
-                MessageFactory.LibraryScanEndedEvent(new ScanTally().ToEventBody(library, new ScanIssueSummaryDto(0, 0, []), endsJob)));
+                MessageFactory.LibraryScanEndedEvent(new ScanTally().ToEventBody(library,
+                    new ScanIssueSummaryDto(0, 0, []), endsJob, ScanOutcome.Failed)));
             throw;
         }
 
@@ -760,7 +761,8 @@ public class ScannerService(
 
         await metadataService.RemoveAbandonedMetadataKeys();
         await eventHub.SendMessageAsync(MessageFactory.NotificationProgress,
-            MessageFactory.LibraryScanEndedEvent(tally.ToEventBody(library, issues, endsJob)));
+            MessageFactory.LibraryScanEndedEvent(tally.ToEventBody(library, issues, endsJob,
+                library.ScanInfo.LastOutcome ?? ScanOutcome.Completed)));
 
         BackgroundJob.Enqueue<ICompositeCoverService>(s => s.CreateMissingCoversAsync(CancellationToken.None));
     }
@@ -1201,9 +1203,10 @@ public class ScannerService(
             ChaptersRemoved += result.ChaptersRemoved;
         }
 
-        public LibraryScanEndedEventBodyDto ToEventBody(Library library, ScanIssueSummaryDto issues, bool endsJob) =>
+        public LibraryScanEndedEventBodyDto ToEventBody(Library library, ScanIssueSummaryDto issues, bool endsJob,
+            ScanOutcome outcome = ScanOutcome.Completed) =>
             new(library.Id, library.Name, SeriesAdded, SeriesRemoved, SeriesFailed, ChaptersAdded, ChaptersUpdated, ChaptersRemoved,
-                issues.Count, issues.NewCount, issues.Issues, endsJob, MissingRoots);
+                issues.Count, issues.NewCount, issues.Issues, endsJob, MissingRoots, outcome);
     }
 
     /// <param name="ScanRun">Counts and step times; its time and duration are set when the library scan saves</param>

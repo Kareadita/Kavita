@@ -978,10 +978,18 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
         context.Remove(library.LibraryFileTypes.Single(t => t.FileTypeGroup == FileTypeGroup.Archive));
         await context.SaveChangesAsync();
 
-        await scannerHelper.CreateServices().ScanLibrary(library.Id);
+        var eventHub = Substitute.For<IEventHub>();
+        await scannerHelper.CreateServices(eventHub: eventHub).ScanLibrary(library.Id);
 
         Assert.Empty(await SeriesNames(context, library.Id));
         Assert.Equal(ScanOutcome.CompletedEmpty, await LastOutcome(context, library.Id));
+        var ended = eventHub.ReceivedCalls()
+            .Select(c => c.GetArguments()[1])
+            .OfType<SignalRMessageDto>()
+            .Select(m => m.Body)
+            .OfType<LibraryScanEndedEventBodyDto>()
+            .Single();
+        Assert.Equal(ScanOutcome.CompletedEmpty, ended.Outcome);
     }
 
     [Fact]

@@ -20,6 +20,7 @@ import {DelayedScanCodes} from '../_models/activity/delayed-scan-codes';
 import {ActivitySnapshotService} from './activity-snapshot.service';
 import {RecentJob} from '../_models/activity/recent-job';
 import {LibraryScanSummary} from '../_models/activity/library-scan-summary';
+import {ScanOutcome} from '../_models/library/scan-outcome';
 import {ScanRescheduledBody} from '../_models/events/bodies/scan-rescheduled-body';
 import {isDelayedEntryFor} from '../_helpers/delayed-scan';
 
@@ -671,7 +672,8 @@ function restoreRow(row: ActivityRow): ActivityRow {
   const job: ActivityJob = {
     ...row,
     libraryIds: row.libraryIds ?? (row.libraryId === null ? [] : [row.libraryId]),
-    scanSummaries: (row.scanSummaries ?? []).map(s => ({...s, recentProblemFiles: s.recentProblemFiles ?? [], missingRoots: s.missingRoots ?? []})),
+    scanSummaries: (row.scanSummaries ?? []).map(s => ({...s, recentProblemFiles: s.recentProblemFiles ?? [], missingRoots: s.missingRoots ?? [],
+      outcome: s.outcome ?? ScanOutcome.Completed})),
     endReason: row.endReason ?? null,
     seenFromStart: row.endedUtc !== null && (row.seenFromStart ?? false),
   };

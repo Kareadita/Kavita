@@ -20,6 +20,11 @@ import {EVENTS} from '../../../_services/message-hub.service';
 import {SeriesScanTarget} from '../../../_models/events/bodies/series-scan-target';
 import {MediaErrorReasonPipe} from '../../../_pipes/media-error-reason.pipe';
 import {SettingsTabId} from '../../../sidenav/preference-nav/preference-nav.component';
+import {ScanOutcome} from '../../../_models/library/scan-outcome';
+import {ModalService} from '../../../_services/modal.service';
+import {LibrarySettingsModalComponent} from '../../../sidenav/_modals/library-settings-modal/library-settings-modal.component';
+import {Tabs} from '../../../_models/tabs';
+import {editModal} from '../../../_models/modal/modal-options';
 
 interface StepCounter {
   current: number;
@@ -43,6 +48,7 @@ export class ActivityJobRowComponent {
   private readonly libraryService = inject(LibraryService);
   private readonly seriesService = inject(SeriesService);
   private readonly toastr = inject(ToastrService);
+  private readonly modalService = inject(ModalService);
 
   readonly job = input.required<ActivityJob>();
   readonly now = input.required<number>();
@@ -100,6 +106,9 @@ export class ActivityJobRowComponent {
   protected readonly missingRootSummaries = computed(() => this.showSummary()
     ? this.job().scanSummaries.filter(s => s.missingRoots.length > 0)
     : []);
+  protected readonly noSeriesSummaries = computed(() => this.showSummary()
+    ? this.job().scanSummaries.filter(s => s.outcome === ScanOutcome.CompletedEmpty)
+    : []);
   protected problemFilesOpen = signal(false);
   protected readonly canRescan = computed(() => this.isScan() && (this.isMultiLibrary() || this.job().libraryId !== null));
 
@@ -116,6 +125,16 @@ export class ActivityJobRowComponent {
   protected openLibrary(libraryId: number) {
     this.router.navigate(['library', libraryId]);
     this.navigated.emit();
+  }
+
+  protected openLibrarySettings(libraryId: number) {
+    this.libraryService.getLibrary(libraryId).subscribe(library => {
+      if (!library) return;
+      const modalRef = this.modalService.open(LibrarySettingsModalComponent, editModal());
+      modalRef.setInput('library', library);
+      modalRef.setInput('initialTab', Tabs.Advanced);
+      this.navigated.emit();
+    });
   }
 
   protected openMediaIssues() {
@@ -151,7 +170,7 @@ export class ActivityJobRowComponent {
 }
 
 function summaryPartsOf(summaries: LibraryScanSummary[]): SummaryPart[] {
-  const sum = (field: keyof Omit<LibraryScanSummary, 'libraryId' | 'libraryName' | 'recentProblemFiles' | 'endsJob' | 'missingRoots'>) => summaries.reduce((total, s) => total + s[field], 0);
+  const sum = (field: keyof Omit<LibraryScanSummary, 'libraryId' | 'libraryName' | 'recentProblemFiles' | 'endsJob' | 'missingRoots' | 'outcome'>) => summaries.reduce((total, s) => total + s[field], 0);
 
   const changes: SummaryPart[] = [
     {key: 'scan-series-added-label', params: {count: sum('seriesAdded')}},
@@ -162,7 +181,8 @@ function summaryPartsOf(summaries: LibraryScanSummary[]): SummaryPart[] {
     {key: 'scan-chapters-removed-label', params: {count: sum('chaptersRemoved')}},
   ].filter(p => p.params.count > 0);
 
-  const parts = changes.length > 0 ? changes : [{key: 'scan-no-changes-label', params: {}}];
+  const allEmpty = summaries.every(s => s.outcome === ScanOutcome.CompletedEmpty);
+  const parts = changes.length > 0 ? changes : [{key: allEmpty ? 'scan-no-series-label' : 'scan-no-changes-label', params: {}}];
 
   const problemFiles = sum('problemFiles');
   const newProblemFiles = sum('newProblemFiles');
