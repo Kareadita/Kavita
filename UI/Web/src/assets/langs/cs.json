@@ -3295,18 +3295,6 @@
         "client-devices-mobile-vs-pc-header": "Mobilní zařízení vs. PC v tomto měsíci",
         "no-data": "{{common.no-data}}"
     },
-    "client-device-card": {
-        "auth-type-label": "Typ ověření",
-        "browser-label": "Prohlížeč",
-        "platform-label": "{{manage-devices.platform-label}}",
-        "screen-label": "Obrazovka",
-        "version-label": "Verze aplikace",
-        "first-seen-label": "Poprvé viděno",
-        "last-seen-label": "Naposledy viděno",
-        "active": "Aktivní",
-        "save": "{{common.save}}",
-        "local": "Místní"
-    },
     "duration-pipe": {
         "seconds": "{{num}} sekund",
         "minutes": "{{num}} minut",
@@ -4791,12 +4779,10 @@
         "managed-collection-tooltip": "Sbírka použitá k přidání doporučení při jejich „nákupu“ ve vašem zařízení Kobo. Je nezbytná pro fungování této funkce",
         "kobo-devices-title": "Zařízení Kobo",
         "kobo-devices-description": "Každému zařízení je přiřazen synchronizační bod. Spravujte smazané kapitoly nebo smažte synchronizační bod, chcete-li provést reset",
-        "device-id-label": "ID zařízení",
         "removed-chapters-label": "Odstraněné kapitoly",
         "view-removed-chapters-tooltip": "Zobrazit kapitoly, které byly z tohoto zařízení odstraněny",
         "view-removed-chapters-alt": "Zobrazit odstraněné kapitoly, {{count}}",
         "last-sync-label": "Poslední synch",
-        "delete-sync-point-alt": "Odstranit synchronizační bod pro zařízení {{device}}",
         "no-devices-title": "Žádná zařízení Kobo",
         "no-devices-description": "Zařízení se zde zobrazí poté, co se poprvé synchronizuje s vaším účtem.",
         "load-error-title": "Nelze načíst nastavení Kobo",

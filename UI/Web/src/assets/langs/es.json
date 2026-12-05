@@ -3032,18 +3032,6 @@
         "client-devices-mobile-vs-pc-header": "Celular vs PC este Mes",
         "no-data": "{{common.no-data}}"
     },
-    "client-device-card": {
-        "auth-type-label": "Tipo de Autenticación",
-        "browser-label": "Navegador",
-        "platform-label": "{{manage-devices.platform-label}}",
-        "screen-label": "Pantalla",
-        "version-label": "Versión de la App",
-        "first-seen-label": "Visto por Primera Vez",
-        "last-seen-label": "Visto por Última Vez",
-        "active": "Activo",
-        "save": "{{common.save}}",
-        "local": "Local"
-    },
     "most-active-users": {
         "title": "Lectores Más Activos",
         "no-data": "No hay actividad de lectura para el periodo de tiempo"

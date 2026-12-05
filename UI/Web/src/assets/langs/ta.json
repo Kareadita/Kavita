@@ -2438,18 +2438,6 @@
         "client-devices-mobile-vs-pc-header": "இந்த மாதம் மொபைல் vs PC",
         "no-data": "{{common.no-data}}"
     },
-    "client-device-card": {
-        "auth-type-label": "அங்கீகார வகை",
-        "browser-label": "உலாவி",
-        "platform-label": "{{manage-devices.platform-label}}",
-        "screen-label": "திரை",
-        "version-label": "ஆப் பதிப்பு",
-        "first-seen-label": "முதலில் பார்த்தது",
-        "last-seen-label": "கடைசியாக பார்த்தது",
-        "active": "செயலில்",
-        "save": "{{common.save}}",
-        "local": "உள்ளக"
-    },
     "most-active-users": {
         "title": "மிகவும் சுறுசுறுப்பான வாசகர்கள்",
         "no-data": "குறிப்பிட்ட காலத்திற்கு வாசிப்பு செயல்பாடு இல்லை"

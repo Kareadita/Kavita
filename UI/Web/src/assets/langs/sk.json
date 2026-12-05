@@ -2830,18 +2830,6 @@
         "client-devices-mobile-vs-pc-header": "Mobilné zariadenia vs. počítače tento mesiac",
         "no-data": "{{common.no-data}}"
     },
-    "client-device-card": {
-        "auth-type-label": "Typ overenia",
-        "browser-label": "Prehliadač",
-        "platform-label": "{{manage-devices.platform-label}}",
-        "screen-label": "Obrazovka",
-        "version-label": "Verzia aplikácie",
-        "first-seen-label": "Prvýkrát videný",
-        "last-seen-label": "Naposledy videný",
-        "active": "Aktívne",
-        "save": "{{common.save}}",
-        "local": "Miestne"
-    },
     "change-username": {
         "username-label": "{{common.username}}",
         "new-username-label": "Nové používateľské meno",

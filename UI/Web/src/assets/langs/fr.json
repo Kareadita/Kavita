@@ -3147,18 +3147,6 @@
         "ratings-label": "Notes",
         "ratings-tooltip": "Notes : {{count}}"
     },
-    "client-device-card": {
-        "auth-type-label": "Type d'Authentification",
-        "browser-label": "Navigateur",
-        "platform-label": "{{manage-devices.platform-label}}",
-        "screen-label": "Ecran",
-        "version-label": "Version de l'application",
-        "first-seen-label": "Première fois",
-        "last-seen-label": "Dernière fois",
-        "active": "Actif",
-        "save": "{{common.save}}",
-        "local": "Local"
-    },
     "most-active-users": {
         "title": "Lecteurs les plus actifs",
         "no-data": "Pas d'activité de lecture pour cette période"
