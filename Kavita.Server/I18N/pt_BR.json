@@ -295,5 +295,11 @@
     "cbl-repo-download-failed": "Não é possível fazer download de {0} do repositório CBL",
     "github-unavailable": "GitHub não está disponível, tente novamente mais tarde",
     "kobo-sync-disabled": "O KoboSync não está habilitado neste servidor",
-    "download-over-size-limit": "O arquivo neste URL tem mais de 30 MB"
+    "download-over-size-limit": "O arquivo neste URL tem mais de 30 MB",
+    "client-device-name-exists": "Outro dos seus dispositivos já usa este nome",
+    "kobo-device-profile-doesnt-exist": "O perfil do dispositivo Kobo não existe",
+    "kobo-image-processing-disabled": "O processamento de imagens está desativado neste servidor, então as configurações de imagem não podem ser alteradas",
+    "toc-page": "Página {0}",
+    "toc-pages": "Páginas {0}-{1}",
+    "kobo-sync-on-deck-tag": "Em Andamento"
 }
