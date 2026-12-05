@@ -3072,18 +3072,6 @@
         "client-devices-this-month-header": "今月のクライアントデバイス",
         "client-devices-mobile-vs-pc-header": "今月のモバイル端末 vs PC"
     },
-    "client-device-card": {
-        "platform-label": "{{manage-devices.platform-label}}",
-        "save": "{{common.save}}",
-        "auth-type-label": "認証タイプ",
-        "browser-label": "ブラウザー",
-        "screen-label": "画面",
-        "version-label": "アプリのバージョン",
-        "first-seen-label": "初めて閲覧",
-        "last-seen-label": "最終閲覧",
-        "active": "アクテイブ",
-        "local": "ローカル"
-    },
     "active-user-card": {
         "total-hours": "合計 {{duration}}",
         "comics-count": "{{count}} 冊のコミック",
