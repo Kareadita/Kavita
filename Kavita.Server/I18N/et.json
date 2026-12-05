@@ -290,5 +290,10 @@
     "email.send-to-device.description": "Manuses on failid, mida sa saatsid.",
     "email.username-change.subject": "Sinu kasutajanimi on muudetud serveris, mille omanik on {{InvitingUser}}",
     "email.username-change.title": "Kasutajanime muutmise teade",
-    "email.username-change.description": "Sinu Kavita konto kasutajanimi on uuendatud kasutaja {{InvitingUser}}. Sinult ei ole vaja mingeid toiminguid."
+    "email.username-change.description": "Sinu Kavita konto kasutajanimi on uuendatud kasutaja {{InvitingUser}}. Sinult ei ole vaja mingeid toiminguid.",
+    "download-over-size-limit": "",
+    "cbl-repo-path-not-found": "",
+    "cbl-repo-download-failed": "",
+    "github-unavailable": "",
+    "kobo-sync-disabled": ""
 }
