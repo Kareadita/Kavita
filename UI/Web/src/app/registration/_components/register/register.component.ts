@@ -30,12 +30,12 @@ export class RegisterComponent {
   private readonly toastr = inject(ToastrService);
   private readonly memberService = inject(MemberService);
 
-  formModel = signal({
+  private readonly formModel = signal({
     username: '',
     email: '',
     password: ''
   });
-  formGroup = form(this.formModel, path => {
+  protected readonly formGroup = form(this.formModel, path => {
     required(path.username);
     required(path.password);
     minLength(path.password, 6);
@@ -58,9 +58,9 @@ export class RegisterComponent {
   submit() {
     if (!this.formGroup().valid()) return;
 
-    this.accountService.register(this.formModel()).subscribe((user) => {
+    this.accountService.register(this.formModel()).subscribe(() => {
       this.toastr.success(translate('toasts.account-registration-complete'));
-      this.router.navigateByUrl('login');
+      this.navService.handleLogin();
     });
   }
 }
