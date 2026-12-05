@@ -1417,7 +1417,8 @@
         "hide-label": "隐藏",
         "show-problem-files-label": "显示有问题的文件",
         "hide-problem-files-label": "隐藏有问题的文件",
-        "scan-series-failed-label": "系列失败：{{count}}"
+        "scan-series-failed-label": "系列失败：{{count}}",
+        "missing-roots-label": ""
     },
     "shortcuts-modal": {
         "title": "热键",
@@ -3299,18 +3300,6 @@
         "client-devices-mobile-vs-pc-header": "本月移动端设备对比PC端设备",
         "no-data": "{{common.no-data}}"
     },
-    "client-device-card": {
-        "auth-type-label": "身份验证类型",
-        "browser-label": "浏览器",
-        "platform-label": "{{manage-devices.platform-label}}",
-        "screen-label": "屏幕",
-        "version-label": "应用版本",
-        "first-seen-label": "首次出现",
-        "last-seen-label": "最后出现",
-        "active": "活动",
-        "save": "{{common.save}}",
-        "local": "本地"
-    },
     "duration-pipe": {
         "seconds": "{{num}} 秒",
         "minutes": "{{num}} 分钟",
@@ -3329,7 +3318,8 @@
         "unknown": "未知",
         "oidc": "OIDC",
         "jwt": "JWT",
-        "auth-key": "授权密钥"
+        "auth-key": "授权密钥",
+        "kobo": ""
     },
     "client-device-platform-pipe": {
         "unknown": "{{client-device-auth-type-pipe.unknown}}"
@@ -4609,7 +4599,8 @@
         "update-available": "Kavita {{version}} 现已推出",
         "scrobbling-key-expired": "{{provider}} 连接已过期",
         "external-match-rate-limit": "Kavita+ 达到速率限制",
-        "debug-export-progress": "构建调试版本导出文件"
+        "debug-export-progress": "构建调试版本导出文件",
+        "convert-media-progress": ""
     },
     "event-message-pipe": {
         "root-folders-inaccessible-label": "无法访问资源库文件夹",
@@ -4667,7 +4658,8 @@
         "image-cleanup-summary-skipped-description": "清理了 {{corrected}} 张图片，删除 {{deleted}} 张，释放 {{size}} 空间。其中 {{missing}} 个文件缺失，{{unreadable}} 个文件无法读取，详细列表请查看日志。",
         "bookmark-directory-moved-label": "书签已迁移",
         "bookmark-directory-moved-description": "已将 {{moved}} 张书签图片移动至 {{path}}。",
-        "bookmark-directory-moved-skipped-description": "已将 {{moved}} 张书签图片移动至 {{path}}。有 {{skipped}} 张保留在原文件夹，{{path}}已存在同名文件，详细列表请查看日志。"
+        "bookmark-directory-moved-skipped-description": "已将 {{moved}} 张书签图片移动至 {{path}}。有 {{skipped}} 张保留在原文件夹，{{path}}已存在同名文件，详细列表请查看日志。",
+        "scan-series-failed-label": ""
     },
     "activity-age-pipe": {
         "now": "现在",
@@ -4786,13 +4778,11 @@
         "managed-collection-tooltip": "在 Kobo 上 “购买” 书籍时，用于收纳推荐书籍的合集。该功能正常运行的必要选项",
         "kobo-devices-title": "Kobo 设备",
         "kobo-devices-description": "每台设备都有关联的同步记录点。可管理已删除章节，或删除同步记录点以重置同步状态",
-        "device-id-label": "设备 ID",
         "managed-collection-label": "托管合集",
         "removed-chapters-label": "已移除章节",
         "view-removed-chapters-tooltip": "查看在此设备上移除的章节",
         "view-removed-chapters-alt": "查看已移除章节，共 {{count}} 条",
         "last-sync-label": "最后一次同步",
-        "delete-sync-point-alt": "除设备 {{device}} 的同步点",
         "no-devices-title": "无 Kobo 设备",
         "no-devices-description": "设备首次与你的账号同步后，就会显示在此处。",
         "load-error-title": "无法加载 Kobo 设置",
@@ -4811,6 +4801,10 @@
         "chapter-title-label": "章节标题",
         "removed-at-label": "已移除",
         "select-chapter-alt": "选中 {{title}}",
-        "unselect-chapter-alt": "取消选中 {{title}}"
+        "unselect-chapter-alt": "取消选中 {{title}}",
+        "no-data": "",
+        "select-all": "",
+        "cancel": "",
+        "close": ""
     }
 }
