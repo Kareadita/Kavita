@@ -285,5 +285,15 @@
     "series-localized-name-orphans-files": "Eine Änderung dieses lokalisierten Namens würde dazu führen, dass Dateien, die derzeit in dieser Serie zusammengefasst sind, aufgeteilt würden",
     "mappings-re-run-in-progress": "Eine Anforderung zur erneuten Ausführung von Metadaten-Zuordnungen wird derzeit bearbeitet. Warten Sie, bis der Vorgang abgeschlossen ist, bevor Sie die Anforderung erneut in die Warteschlange stellen",
     "mappings-re-run-no-libraries-selected": "Ihre Anfrage muss mindestens eine Bibliothek enthalten",
-    "mappings-re-run-libraries-overlap": "„ExcludedLibraries“ und „IncludedLibraries“ dürfen nicht dieselben Bibliotheken enthalten"
+    "mappings-re-run-libraries-overlap": "„ExcludedLibraries“ und „IncludedLibraries“ dürfen nicht dieselben Bibliotheken enthalten",
+    "client-device-name-exists": "Ein anderes Ihrer Geräte verwendet diesen Namen bereits",
+    "kobo-device-profile-doesnt-exist": "Das Kobo-Geräteprofil existiert nicht",
+    "kobo-image-processing-disabled": "Die Bildverarbeitung ist auf diesem Server deaktiviert, daher können die Bildeinstellungen nicht geändert werden",
+    "toc-page": "Seite {0}",
+    "toc-pages": "Seiten {0}-{1}",
+    "download-over-size-limit": "Die Datei unter dieser URL ist größer als 30 MB",
+    "cbl-repo-path-not-found": "{0} wurde im CBL-Repository nicht gefunden",
+    "cbl-repo-download-failed": "{0} konnte nicht aus dem CBL-Repository heruntergeladen werden",
+    "github-unavailable": "GitHub ist derzeit nicht verfügbar. Bitte versuche es später erneut",
+    "email.token-invalidated.subject": "Kavita – Ihr {{Provider}}-Token wurde ungültig gemacht und das Scrobbeln von Ereignissen wurde eingestellt"
 }
