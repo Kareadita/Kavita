@@ -294,5 +294,6 @@
     "cbl-repo-path-not-found": "Níor aimsíodh {0} i stór CBL",
     "cbl-repo-download-failed": "Ní féidir {0} a íoslódáil ó stór CBL",
     "github-unavailable": "Níl GitHub ar fáil; bain triail as arís níos déanaí, le do thoil",
-    "kobo-sync-disabled": "Níl KoboSync cumasaithe ar an bhfreastalaí seo"
+    "kobo-sync-disabled": "Níl KoboSync cumasaithe ar an bhfreastalaí seo",
+    "download-over-size-limit": ""
 }
