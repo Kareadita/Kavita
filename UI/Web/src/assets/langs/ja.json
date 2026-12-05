@@ -195,7 +195,8 @@
         "warning": "警告",
         "client-devices-header": "クライアントデバイス",
         "sendto-device-header": "メールベースのデバイス",
-        "no-data-description": "メールアドレス経由で登録されたデバイスはまだ設定されていません。"
+        "no-data-description": "メールアドレス経由で登録されたデバイスはまだ設定されていません。",
+        "client-devices-description": "Kavita に接続するその他の方法としては、ウェブアプリやブラウザー、Kobo などの電子書籍リーダー、OPDS や KOReader 同期を利用した読書アプリ、認証キーを使用するスクリプトやツールがあります。これらはいずれも、初回接続後にここに表示されます。"
     },
     "edit-device-modal": {
         "title": "メールデバイスの編集",
@@ -215,7 +216,8 @@
         "reset": "{{common.reset}}",
         "save": "{{common.save}}",
         "passwords-must-match": "パスワードは一致している必要があります",
-        "permission-error": "パスワードを変更する権限がありません。サーバーの管理者にお問い合わせください。"
+        "permission-error": "パスワードを変更する権限がありません。サーバーの管理者にお問い合わせください。",
+        "logout-other-devices-label": "他のデバイスからログアウト"
     },
     "change-email": {
         "email-title": "メール",
@@ -457,7 +459,8 @@
         "error-label": "エラー: ",
         "close": "{{common.close}}",
         "cancel": "{{common.cancel}}",
-        "save": "{{common.save}}"
+        "save": "{{common.save}}",
+        "logout-other-devices-label": "すべてのデバイスから強制ログアウト"
     },
     "all-series": {
         "title": "すべてのシリーズ",
@@ -2753,7 +2756,9 @@
         "change-provider-help": "このシリーズの検索には別のプロバイダーを選択してください",
         "is-standalone-label": "スタンドアロン",
         "is-standalone-tooltip": "このシリーズが単一の書籍を表しており、かつハードカバー版にシリーズ登録がない場合は、このチェックボックスをオンにしてください",
-        "provider-switch-help": "結果は {{provider}} からのものです。「一致」を適用すると、このシリーズは {{provider}} に切り替わります"
+        "provider-switch-help": "結果は {{provider}} からのものです。「一致」を適用すると、このシリーズは {{provider}} に切り替わります",
+        "bad-match": "不一致",
+        "bad-match-tooltip": "すべての外部 ID をクリアして、再度検索してください"
     },
     "match-series-result-item": {
         "volume-count": "{{num}} 巻",
@@ -3017,7 +3022,9 @@
         "add-auth-key": "追加",
         "clients-opds-error": "キーの OPDS URL の読み込みに失敗しました: {{key}}",
         "no-data": "{{common.no-data}}",
-        "no-data-description": "まだ認証キーがありません。"
+        "no-data-description": "まだ認証キーがありません。",
+        "rotate-all": "すべてローテーション",
+        "confirm-rotate-all": "すべての認証キーをローテーションしてもよろしいですか？"
     },
     "reread-modal": {
         "cancel": "{{common.cancel}}",
@@ -3070,7 +3077,8 @@
         "client-devices-header": "{{manage-devices.client-devices-header}}",
         "no-data": "{{common.no-data}}",
         "client-devices-this-month-header": "今月のクライアントデバイス",
-        "client-devices-mobile-vs-pc-header": "今月のモバイル端末 vs PC"
+        "client-devices-mobile-vs-pc-header": "今月のモバイル端末 vs PC",
+        "client-devices-description": "{{manage-devices.client-devices-description}}"
     },
     "active-user-card": {
         "total-hours": "合計 {{duration}}",
@@ -4458,5 +4466,29 @@
     "folder-watch-fallback-reason-pipe": {
         "errors": "監視エラー",
         "missed-change": "変更を見逃しました"
+    },
+    "client-device-item": {
+        "auth-type-label": "認証方式",
+        "app-version": "v{{version}}",
+        "first-seen-tooltip": "初回接続 {{date}}",
+        "active": "アクティブ",
+        "name-alt": "デバイス名",
+        "save": "{{common.save}}",
+        "configure": "設定",
+        "configure-alt": "{{device}} の設定",
+        "actions-alt": "{{device}} 向けの操作"
+    },
+    "client-device-groups": {
+        "count-alt": "デバイス数：{{count}}",
+        "e-readers-title": "電子書籍リーダー",
+        "e-readers-hint": "Kobo",
+        "browsers-title": "ブラウザー",
+        "browsers-hint": "ウェブアプリと標準ブラウザー",
+        "reading-apps-title": "読書アプリ",
+        "reading-apps-hint": "KOReader, Panels, Librera, OPDS",
+        "tooling-title": "ツール",
+        "tooling-hint": "Postman、curl、Python、PowerShell などのスクリプトや API ツール",
+        "unknown-title": "不明",
+        "unknown-hint": "Kavita が認識するユーザー エージェントには何も含まれていません"
     }
 }
