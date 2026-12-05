@@ -285,5 +285,15 @@
     "email.send-to-device.description": "請查收您發送的檔案(請參閱附件)。",
     "email.username-change.subject": "您的使用者名稱已在 {{InvitingUser}} 的伺服器上更改",
     "email.username-change.title": "更新使用者名稱",
-    "email.username-change.description": "您在 {{InvitingUser}} 的使用者名稱已更新。您無需進行任何操作。"
+    "email.username-change.description": "您在 {{InvitingUser}} 的使用者名稱已更新。您無需進行任何操作。",
+    "download-over-size-limit": "",
+    "cbl-repo-path-not-found": "",
+    "cbl-repo-download-failed": "",
+    "github-unavailable": "",
+    "email.token-invalidated.subject": "",
+    "email.token-invalidated.header": "",
+    "email.token-invalidated.description": "",
+    "email.token-invalidated.cta": "",
+    "email.token-invalidated.fallback-link-label": "",
+    "kobo-sync-disabled": ""
 }
