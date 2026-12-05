@@ -2944,18 +2944,6 @@
         "client-devices-this-month-header": "Urządzenia użytkowników w tym miesiącu",
         "client-devices-mobile-vs-pc-header": "Urządzenia mobilne vs PC w tym miesiącu"
     },
-    "client-device-card": {
-        "save": "{{common.save}}",
-        "platform-label": "{{manage-devices.platform-label}}",
-        "auth-type-label": "Typ uwierzytelniania",
-        "browser-label": "Przeglądarka",
-        "screen-label": "Ekran",
-        "version-label": "Wersja aplikacji",
-        "first-seen-label": "Widziane po raz pierwszy",
-        "last-seen-label": "Ostatnio widziane",
-        "active": "Aktywne",
-        "local": "Lokalny"
-    },
     "duration-pipe": {
         "seconds": "{{num}} sekund",
         "minutes": "{{num}} minut",

@@ -3285,18 +3285,6 @@
         "client-devices-mobile-vs-pc-header": "Soghluaiste vs ríomhaire an mhí seo",
         "no-data": "{{common.no-data}}"
     },
-    "client-device-card": {
-        "auth-type-label": "Cineál Fíordheimhnithe",
-        "browser-label": "Brabhsálaí",
-        "platform-label": "{{manage-devices.platform-label}}",
-        "screen-label": "Scáileán",
-        "version-label": "Leagan na hAipe",
-        "first-seen-label": "Feicthe ar dtús",
-        "last-seen-label": "Feicthe Deireanach",
-        "active": "Gníomhach",
-        "save": "{{common.save}}",
-        "local": "Áitiúil"
-    },
     "duration-pipe": {
         "seconds": "{{num}} soicind",
         "minutes": "{{num}} nóiméad",

@@ -3065,18 +3065,6 @@
         "client-devices-mobile-vs-pc-header": "Мобильный vs ПК в этом месяце",
         "no-data": "{{common.no-data}}"
     },
-    "client-device-card": {
-        "auth-type-label": "Тип аутентификации",
-        "browser-label": "Браузер",
-        "platform-label": "{{manage-devices.platform-label}}",
-        "screen-label": "Экран",
-        "version-label": "Версия приложения",
-        "first-seen-label": "Первое появление",
-        "last-seen-label": "Последнее появление",
-        "active": "Активен",
-        "save": "{{common.save}}",
-        "local": "Локальный"
-    },
     "most-active-users": {
         "title": "Самые активные читатели",
         "no-data": "Никакой читательской активности за временной период"

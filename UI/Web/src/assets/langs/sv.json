@@ -2529,18 +2529,6 @@
         "client-devices-mobile-vs-pc-header": "Mobil vs PC denna Månad",
         "no-data": "{{common.no-data}}"
     },
-    "client-device-card": {
-        "auth-type-label": "Autentiseringstyp",
-        "browser-label": "Webbläsare",
-        "platform-label": "{{manage-devices.platform-label}}",
-        "screen-label": "Skärm",
-        "version-label": "App Version",
-        "first-seen-label": "Sågs Först",
-        "last-seen-label": "Sågs Senast",
-        "active": "Aktiv",
-        "save": "{{common.save}}",
-        "local": "Lokal"
-    },
     "most-active-users": {
         "title": "Mest Aktiva Läsare",
         "no-data": "Ingen läsaktivitet för tidsperioden"

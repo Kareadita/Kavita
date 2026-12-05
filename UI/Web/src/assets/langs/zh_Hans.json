@@ -3299,18 +3299,6 @@
         "client-devices-mobile-vs-pc-header": "本月移动端设备对比PC端设备",
         "no-data": "{{common.no-data}}"
     },
-    "client-device-card": {
-        "auth-type-label": "身份验证类型",
-        "browser-label": "浏览器",
-        "platform-label": "{{manage-devices.platform-label}}",
-        "screen-label": "屏幕",
-        "version-label": "应用版本",
-        "first-seen-label": "首次出现",
-        "last-seen-label": "最后出现",
-        "active": "活动",
-        "save": "{{common.save}}",
-        "local": "本地"
-    },
     "duration-pipe": {
         "seconds": "{{num}} 秒",
         "minutes": "{{num}} 分钟",
@@ -4786,13 +4774,11 @@
         "managed-collection-tooltip": "在 Kobo 上 “购买” 书籍时，用于收纳推荐书籍的合集。该功能正常运行的必要选项",
         "kobo-devices-title": "Kobo 设备",
         "kobo-devices-description": "每台设备都有关联的同步记录点。可管理已删除章节，或删除同步记录点以重置同步状态",
-        "device-id-label": "设备 ID",
         "managed-collection-label": "托管合集",
         "removed-chapters-label": "已移除章节",
         "view-removed-chapters-tooltip": "查看在此设备上移除的章节",
         "view-removed-chapters-alt": "查看已移除章节，共 {{count}} 条",
         "last-sync-label": "最后一次同步",
-        "delete-sync-point-alt": "除设备 {{device}} 的同步点",
         "no-devices-title": "无 Kobo 设备",
         "no-devices-description": "设备首次与你的账号同步后，就会显示在此处。",
         "load-error-title": "无法加载 Kobo 设置",

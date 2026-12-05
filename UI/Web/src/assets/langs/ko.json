@@ -3177,18 +3177,6 @@
         "client-devices-mobile-vs-pc-header": "이번 달 모바일 vs PC 비율",
         "no-data": "{{common.no-data}}"
     },
-    "client-device-card": {
-        "auth-type-label": "인증 유형",
-        "browser-label": "브라우저",
-        "platform-label": "{{manage-devices.platform-label}}",
-        "screen-label": "스크린",
-        "version-label": "Kavita 버전",
-        "first-seen-label": "최초 등록일",
-        "last-seen-label": "마지막 접속",
-        "save": "{{common.save}}",
-        "active": "활성",
-        "local": "로컬"
-    },
     "duration-pipe": {
         "seconds": "{{num}} 초",
         "minutes": "{{num}} 분",

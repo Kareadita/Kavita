@@ -2747,18 +2747,6 @@
         "client-devices-mobile-vs-pc-header": "Di động so với PC tháng này",
         "no-data": "{{common.no-data}}"
     },
-    "client-device-card": {
-        "auth-type-label": "Phương thức xác thực",
-        "browser-label": "Trình duyệt",
-        "platform-label": "{{manage-devices.platform-label}}",
-        "screen-label": "Màn hình",
-        "version-label": "Phiên bản ứng dụng",
-        "first-seen-label": "Kết nối lần đầu",
-        "last-seen-label": "Hoạt động lần cuối",
-        "active": "Kích hoạt",
-        "save": "{{common.save}}",
-        "local": "Cục bộ"
-    },
     "client-device-auth-type-pipe": {
         "auth-key": "Khóa xác thực",
         "unknown": "Không rõ",

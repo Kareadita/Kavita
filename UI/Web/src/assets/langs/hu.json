@@ -1251,18 +1251,6 @@
         "client-devices-mobile-vs-pc-header": "Mobil vs. PC ebben a hónapban",
         "no-data": "{{common.no-data}}"
     },
-    "client-device-card": {
-        "auth-type-label": "Hitelesítési típus",
-        "browser-label": "Böngésző",
-        "platform-label": "{{manage-devices.platform-label}}",
-        "screen-label": "Képernyő",
-        "version-label": "Alkalmazás verziója",
-        "first-seen-label": "Első megtekintés",
-        "last-seen-label": "Utolsó megtekintés",
-        "active": "Aktív",
-        "save": "{{common.save}}",
-        "local": "Helyi"
-    },
     "announcements": {
         "title": "Közlemények"
     },

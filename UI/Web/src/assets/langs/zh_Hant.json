@@ -2785,18 +2785,6 @@
         "client-devices-this-month-header": "本月用戶端裝置",
         "client-devices-mobile-vs-pc-header": "本月行動裝置與電腦使用比例"
     },
-    "client-device-card": {
-        "platform-label": "{{manage-devices.platform-label}}",
-        "save": "{{common.save}}",
-        "auth-type-label": "身分驗證類型",
-        "browser-label": "瀏覽器",
-        "screen-label": "螢幕",
-        "version-label": "應用程式版本",
-        "first-seen-label": "首次上線",
-        "last-seen-label": "最後上線",
-        "active": "活躍",
-        "local": "本機"
-    },
     "annotation-card": {
         "page-num": "{{book-reader.page-num-label}}",
         "location-tooltip": "{{library}} - {{series}}",
