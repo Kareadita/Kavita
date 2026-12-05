@@ -285,5 +285,15 @@
     "series-localized-name-orphans-files": "Eine Änderung dieses lokalisierten Namens würde dazu führen, dass Dateien, die derzeit in dieser Serie zusammengefasst sind, aufgeteilt würden",
     "mappings-re-run-in-progress": "Eine Anforderung zur erneuten Ausführung von Metadaten-Zuordnungen wird derzeit bearbeitet. Warten Sie, bis der Vorgang abgeschlossen ist, bevor Sie die Anforderung erneut in die Warteschlange stellen",
     "mappings-re-run-no-libraries-selected": "Ihre Anfrage muss mindestens eine Bibliothek enthalten",
-    "mappings-re-run-libraries-overlap": "„ExcludedLibraries“ und „IncludedLibraries“ dürfen nicht dieselben Bibliotheken enthalten"
+    "mappings-re-run-libraries-overlap": "„ExcludedLibraries“ und „IncludedLibraries“ dürfen nicht dieselben Bibliotheken enthalten",
+    "download-over-size-limit": "",
+    "cbl-repo-path-not-found": "",
+    "cbl-repo-download-failed": "",
+    "github-unavailable": "",
+    "email.token-invalidated.subject": "",
+    "email.token-invalidated.header": "",
+    "email.token-invalidated.description": "",
+    "email.token-invalidated.cta": "",
+    "email.token-invalidated.fallback-link-label": "",
+    "kobo-sync-disabled": ""
 }
