@@ -93,14 +93,14 @@ export class ReaderService {
     })
   }
 
-  openShortcutModal(shortcuts: KeyboardShortcut[], inBookReader: boolean = false) {
+  openShortcutModal(shortcuts: KeyboardShortcut[], useReaderTheme: boolean = false) {
     if (this.shortCutModalOpen()) return;
 
     this.shortCutModalOpen.set(true);
     const ref = this.modalService.open(ShortcutsModalComponent, mediumModal());
     this.shortCutModalRef = ref;
     ref.setInput('shortcuts', shortcuts);
-    ref.setInput('inBookReader', inBookReader);
+    ref.setInput('useReaderTheme', useReaderTheme);
 
     merge(ref.closed, ref.dismissed).subscribe(() => {
       this.shortCutModalOpen.set(false);
@@ -115,7 +115,7 @@ export class ReaderService {
    */
   promptRateAndReview(prompt: RateReviewPrompt): Observable<boolean> {
     if (this.rateReviewPromptActive) return EMPTY;
-    if (this.accountService.hasReadOnlyRole()) return EMPTY; 
+    if (this.accountService.hasReadOnlyRole()) return EMPTY;
     if (prompt.readingListMode) return of(false);
 
     const status = prompt.publicationStatus;
