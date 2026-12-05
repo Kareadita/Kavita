@@ -294,5 +294,6 @@
     "cbl-repo-path-not-found": "在 CBL 存储库中未找到 {0}",
     "cbl-repo-download-failed": "无法从 CBL 存储库下载 {0}",
     "github-unavailable": "GitHub 无法访问，请稍后再试",
-    "kobo-sync-disabled": "此服务器未启用 Kobo 同步功能"
+    "kobo-sync-disabled": "此服务器未启用 Kobo 同步功能",
+    "download-over-size-limit": ""
 }
