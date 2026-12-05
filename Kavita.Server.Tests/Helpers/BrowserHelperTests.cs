@@ -21,6 +21,7 @@ public class BrowserHelperTests
     [InlineData("koreader/1.0", ClientDeviceType.KoReader)]
     [InlineData("KOREADER", ClientDeviceType.KoReader)]
     [InlineData("Mozilla/5.0 (Linux; U; Android 2.0; en-us;) AppleWebKit/533.1 (KHTML, like Gecko) Version/4.0 Mobile Safari/533.1 (Kobo Touch)", ClientDeviceType.Kobo)]
+    [InlineData("Mozilla/5.0 (X11; Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) QtWebEngine/6.5.2 Chrome/108.0.5359.220 Safari/537.36 (eReader/0393/6.0.279225)", ClientDeviceType.Kobo)]
     public void DetermineClientType_ReturnsKOReader_ForKOReaderUserAgents(string userAgent, ClientDeviceType expected)
     {
         var result = BrowserHelper.DetermineClientType(userAgent);
