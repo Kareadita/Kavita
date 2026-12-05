@@ -294,5 +294,6 @@
     "cbl-repo-download-failed": "Il caricamento di un font tramite url è consentito solo da Google Fonts",
     "github-unavailable": "GitHub non è disponibile, riprovare più tardi",
     "kobo-sync-disabled": "KoboSync non è abilitato su questo server",
-    "cbl-repo-path-not-found": "[0] non è stato trovato nel repository CBL"
+    "cbl-repo-path-not-found": "[0] non è stato trovato nel repository CBL",
+    "download-over-size-limit": ""
 }
