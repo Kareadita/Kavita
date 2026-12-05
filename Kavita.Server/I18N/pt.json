@@ -285,5 +285,15 @@
     "mappings-re-run-libraries-overlap": "BibliotecasExcluídas e BibliotecasIncluídas não podem conter as mesmas bibliotecas",
     "series-name-orphans-files": "Alterar este nome irá separar ficheiros que estão atualmente agrupados nesta série",
     "series-localized-name-exists": "Outra série nesta biblioteca já utiliza este nome",
-    "series-localized-name-orphans-files": "Alterar este nome localizado fará com que ficheiros atualmente agrupados nesta série sejam separados"
+    "series-localized-name-orphans-files": "Alterar este nome localizado fará com que ficheiros atualmente agrupados nesta série sejam separados",
+    "download-over-size-limit": "",
+    "cbl-repo-path-not-found": "",
+    "cbl-repo-download-failed": "",
+    "github-unavailable": "",
+    "email.token-invalidated.subject": "",
+    "email.token-invalidated.header": "",
+    "email.token-invalidated.description": "",
+    "email.token-invalidated.cta": "",
+    "email.token-invalidated.fallback-link-label": "",
+    "kobo-sync-disabled": ""
 }
