@@ -36,7 +36,8 @@
         "want-to-read-add": "படிக்க விரும்புகிறேன்: சேர்",
         "want-to-read-remove": "படிக்க விரும்புகிறேன்: அகற்று",
         "review": "புதுப்பிப்பு மதிப்பாய்வு",
-        "chapter-read": "முன்னேற்றம் வாசிப்பு"
+        "chapter-read": "முன்னேற்றம் வாசிப்பு",
+        "read-status-update": ""
     },
     "spoiler": {
         "click-to-show": "ச்பாய்லர், காட்ட சொடுக்கு செய்க"
@@ -170,7 +171,10 @@
         "on": "{{reader-settings.on}}",
         "off": "{{reader-settings.off}}",
         "loading": "{{common.loading}}",
-        "read-count-tooltip": "மொத்த வாசிப்புகள்"
+        "read-count-tooltip": "மொத்த வாசிப்புகள்",
+        "kavitaplus-audit-alt": "",
+        "media-error-tooltip": "",
+        "media-errors-title": ""
     },
     "external-rating": {
         "close": "{{common.close}}",
@@ -230,7 +234,9 @@
         "reading-profile-updated": "படிக்கும் சுயவிவரம் புதுப்பிக்கப்பட்டது",
         "reading-profile-promoted": "படிக்கும் சுயவிவரம் ஊக்குவிக்கப்பட்டது",
         "line-spacing-min-label": "1x",
-        "line-spacing-max-label": "2.5x"
+        "line-spacing-max-label": "2.5x",
+        "disable-bookmark-icon-label": "",
+        "disable-bookmark-icon-tooltip": ""
     },
     "entity-title": {
         "book-num": "நூல் {{num}}",
@@ -307,7 +313,15 @@
         "sync-themes-task-desc": "பதிப்பு பொருந்தினால் மேலோடை மாற்றங்களுடன் பதிவிறக்கம் செய்யப்பட்ட கருப்பொருள்களை ஒத்திசைக்கவும்.",
         "sync-themes-success": "கருப்பொருள்களின் ஒத்திசைவு வரிசையில் உள்ளது",
         "check-for-updates-task": "புதுப்பிப்புகளை சரிபார்க்கவும்",
-        "check-for-updates-task-desc": "உங்கள் பதிப்பிற்கு முன்னதாக ஏதேனும் நிலையான வெளியீடுகள் உள்ளதா என்று பாருங்கள்."
+        "check-for-updates-task-desc": "உங்கள் பதிப்பிற்கு முன்னதாக ஏதேனும் நிலையான வெளியீடுகள் உள்ளதா என்று பாருங்கள்.",
+        "cbl-sync-label": "",
+        "cbl-sync-tooltip": "",
+        "composite-covers-label": "",
+        "composite-covers-tooltip": "",
+        "debug-export-task": "",
+        "debug-export-task-desc": "",
+        "debug-export-task-confirm": "",
+        "debug-export-task-success": ""
     },
     "metadata-filter": {
         "age-rating-label": "{{metadata-fields.age- மதிப்பீட்டு-தலைப்பு}}",
@@ -417,7 +431,11 @@
         "release-year-validation": "{{சரிபார்ப்பு.இயர்-சரிபார்ப்பு}}",
         "weblinks-tab": "{{tabs.weblink-tab}}",
         "external-ids-tab": "{{tabs.external-ids-tab}}",
-        "no-data": "{{common.no-data}}"
+        "no-data": "{{common.no-data}}",
+        "align-sort-name": "",
+        "metadata-provider-override-label": "",
+        "metadata-provider-override-tooltip": "",
+        "metadata-provider-override-default": ""
     },
     "manage-users": {
         "pending-tooltip": "இந்த பயனர் தங்கள் மின்னஞ்சலை சரிபார்க்கவில்லை",
@@ -444,7 +462,8 @@
         "all-libraries": "அனைத்து நூலகங்கள்",
         "identity-provider-oidc-tooltip": "ஓ.ஐ.டி.சி",
         "identity-provider-native-tooltip": "பழமை",
-        "profile-link-alt": "சுயவிவரம்"
+        "profile-link-alt": "சுயவிவரம்",
+        "no-data-description": ""
     },
     "edit-collection-tags": {
         "title": "திருத்து {{collectionName}} சேகரிப்பு",
@@ -462,7 +481,9 @@
         "last-sync-tooltip": "மேலோடை சேகரிப்பு வழங்குநருக்கு எதிராக கவிதா தினமும் ஒத்திசைக்கிறார்.",
         "source-url-title": "மூல URL:",
         "total-series-title": "மொத்த தொடர்:",
-        "missing-series-title": "காணாமல் போன தொடர்:"
+        "missing-series-title": "காணாமல் போன தொடர்:",
+        "series-tab": "",
+        "matched-series": ""
     },
     "series-preview-drawer": {
         "genres-label": "{{வடிகட்டி-ஃபீல்ட்-பைப்.சென்ரெச்}}",
@@ -572,7 +593,8 @@
     "reading-list-item": {
         "remove": "{{common.remove}}",
         "read": "{{common.read}}}",
-        "released-label": "வெளியிடப்பட்டது: {{date}}"
+        "released-label": "வெளியிடப்பட்டது: {{date}}",
+        "pages-count": ""
     },
     "stream-list-item": {
         "remove": "{{common.remove}}",
@@ -603,11 +625,75 @@
         "date-range-title": "தேதி வரம்பு",
         "more-alt": "{{series-detail.more-alt}}",
         "reorder-alt": "பொருட்களை மறுவரிசைப்படுத்தவும்",
-        "loading-alt": "{{pdf-reader.loading-message}}"
+        "loading-alt": "{{pdf-reader.loading-message}}",
+        "missing-count": "",
+        "tags-title": "",
+        "filter-label": ""
     },
     "events-widget": {
         "title-alt": "செய்கைப்பாடு",
-        "reading-now": "{{num}} இப்போது படிக்கிறேன்"
+        "reading-now": "{{num}} இப்போது படிக்கிறேன்",
+        "filter-all-label": "",
+        "filter-attention-label": "",
+        "filter-jobs-label": "",
+        "clear-finished-label": "",
+        "dismiss-alt": "",
+        "now-label": "",
+        "no-data-description": "",
+        "filter-empty-label": "",
+        "server-unreachable-label": "",
+        "view-activity-label": "",
+        "restoring-alt": "",
+        "scan-series-added-label": "",
+        "scan-series-removed-label": "",
+        "scan-series-failed-label": "",
+        "scan-chapters-added-label": "",
+        "scan-chapters-updated-label": "",
+        "scan-chapters-removed-label": "",
+        "scan-no-changes-label": "",
+        "scan-problem-files-label": "",
+        "scan-problem-files-new-label": "",
+        "new-problem-files-alt": "",
+        "finished-while-away-label": "",
+        "finishing-up-label": "",
+        "refreshing-covers-label": "",
+        "counting-words-label": "",
+        "interrupted-label": "",
+        "failed-label": "",
+        "schedule-lost-label": "",
+        "progress-counter-label": "",
+        "up-next-label": "",
+        "show-more-label": "",
+        "show-less-label": "",
+        "scanning-libraries-label": "",
+        "libraries-progress-label": "",
+        "scans-waiting-label": "",
+        "and-more-label": "",
+        "problems-in-libraries-label": "",
+        "status-offline-alt": "",
+        "status-attention-alt": "",
+        "status-attention-error-alt": "",
+        "status-running-alt": "",
+        "title-label": "",
+        "filter-group-alt": "",
+        "scanned-libraries-label": "",
+        "rate-limit-description": "",
+        "scan-scheduled": "",
+        "scan-libraries-scheduled": "",
+        "scan-series-scheduled": "",
+        "scan-series-in-library-scheduled": "",
+        "scan-waiting-description": "",
+        "scan-queued-label": "",
+        "scan-folder-scheduled": "",
+        "scan-folders-in-library-scheduled": "",
+        "scan-folders-scheduled": "",
+        "scan-folder-watcher-description": "",
+        "scan-folder-api-description": "",
+        "show-label": "",
+        "hide-label": "",
+        "show-problem-files-label": "",
+        "hide-problem-files-label": "",
+        "missing-roots-label": ""
     },
     "shortcuts-modal": {
         "title": "விசைப்பலகை குறுக்குவழிகள்",
@@ -619,7 +705,12 @@
         "double-click": "இரட்டை சொடுக்கு",
         "close-reader": "மூடு வாசகர்",
         "toggle-menu": "மெனுவை மாற்றவும்",
-        "offset-double-page": "{{keybind-setting-description-pipe.key-bind-title-offset-double-page}}"
+        "offset-double-page": "{{keybind-setting-description-pipe.key-bind-title-offset-double-page}}",
+        "navigate-to-settings": "",
+        "previous-chapter": "",
+        "next-chapter": "",
+        "first-page": "",
+        "last-page": ""
     },
     "edit-reading-list-modal": {
         "starting-title": "தொடங்குகிறது",
@@ -634,7 +725,9 @@
         "year-label": "ஆண்டு",
         "month-label": "மாதம்",
         "ending-title": "முடிவு",
-        "promote-tooltip": "பதவி உயர்வு என்பது உங்களுக்காக மட்டுமல்லாமல், சேகரிப்பை சேவையக அளவில் காணலாம். இந்தத் தொகுப்பில் உள்ள அனைத்து தொடர்களும் அவற்றில் பயனர் அணுகல் கட்டுப்பாடுகளைக் கொண்டிருக்கும்."
+        "promote-tooltip": "பதவி உயர்வு என்பது உங்களுக்காக மட்டுமல்லாமல், சேகரிப்பை சேவையக அளவில் காணலாம். இந்தத் தொகுப்பில் உள்ள அனைத்து தொடர்களும் அவற்றில் பயனர் அணுகல் கட்டுப்பாடுகளைக் கொண்டிருக்கும்.",
+        "name-label": "",
+        "tags-label": ""
     },
     "manga-reader": {
         "incognito-title": "மறைநிலை பயன்முறை:",
@@ -680,7 +773,8 @@
         "reading-profile-updated": "படிக்கும் சுயவிவரம் புதுப்பிக்கப்பட்டது",
         "reading-profile-promoted": "படிக்கும் சுயவிவரம் ஊக்குவிக்கப்பட்டது",
         "page-offset-label": "பக்கம் ஆஃப்செட்",
-        "offset-only-double": "பக்க ஆஃப்செட்டை இரட்டை தளவமைப்புடன் மட்டுமே பயன்படுத்த முடியும்"
+        "offset-only-double": "பக்க ஆஃப்செட்டை இரட்டை தளவமைப்புடன் மட்டுமே பயன்படுத்த முடியும்",
+        "layout-mode-label": ""
     },
     "metadata-filter-row": {
         "unit-reading-date": "திகதி",
@@ -708,7 +802,12 @@
         "person-chapter-count": "அத்தியாய எண்ணிக்கை",
         "annotation-owner": "உரிமையாளர்",
         "annotation-series": "தொடர் பெயர்",
-        "annotation-color": "நிறம்"
+        "annotation-color": "நிறம்",
+        "unread-chapter-count": "",
+        "readinglist-title": "",
+        "readinglist-releaseyear-start": "",
+        "readinglist-releaseyear-end": "",
+        "readinglist-item-count": ""
     },
     "file-breakdown-stats": {
         "format-title": "வடிவம்",
@@ -742,7 +841,8 @@
         "less-than-or-equal": "குறைவான அல்லது சமமான",
         "matches": "போட்டிகள்",
         "contains": "கொண்டுள்ளது",
-        "begins-with": "உடன் தொடங்குகிறது"
+        "begins-with": "உடன் தொடங்குகிறது",
+        "is-not-empty": ""
     },
     "confirm": {
         "alert": "எச்சரிக்கை",
@@ -874,7 +974,38 @@
         "confirm-force-delete-font": "இந்த எழுத்துரு தற்போது பயன்பாட்டில் உள்ளது. அதை வலுக்கட்டாயமாக நீக்க வேண்டுமா? இது பயனர்களை இயல்பு எழுத்துருவுக்குத் திரும்பச் செய்யும்.",
         "font-in-use": "எழுத்துரு ஒன்று அல்லது அதற்கு மேற்பட்ட பயனர்களால் பயன்படுத்தப்படுவதால் நீக்க முடியாது.",
         "k+-resend-welcome-email-success": "உங்கள் கவிதா+ மின்னஞ்சலுக்கு மின்னஞ்சல் அனுப்பப்பட்டது",
-        "profile-unauthorized": "இந்தப் பயனர் தனது சுயவிவரத்தைப் பகிரவில்லை"
+        "profile-unauthorized": "இந்தப் பயனர் தனது சுயவிவரத்தைப் பகிரவில்லை",
+        "confirm-clear-media-issues": "",
+        "save-remap-rule": "",
+        "import-complete": "",
+        "failed-to-validate": "",
+        "failed-to-import": "",
+        "debug-export-downloading": "",
+        "scan-all-queued": "",
+        "reading-profile-switched": "",
+        "reading-profile-switched-series": "",
+        "reading-profile-switch-failed": "",
+        "kobo-sync-point": {
+            "confirm-delete": "",
+            "deleted": "",
+            "restored": "",
+            "copied": ""
+        },
+        "redownload-confirm-bulk": "",
+        "tokens-expired": "",
+        "confirm-delete-kobo-collection": "",
+        "confirm-delete-collections-kobo": "",
+        "confirm-delete-client-device": "",
+        "confirm-delete-cbl-remap-rule": "",
+        "cbl-remap-rule-created": "",
+        "cbl-remap-rule-deleted": "",
+        "cbl-remap-rule-promoted": "",
+        "cbl-remap-rule-demoted": "",
+        "confirm-delete-read-from-readinglist": "",
+        "reading-list-sync-enqueued": "",
+        "confirm-rerun-backfill": "",
+        "change-email-success": "",
+        "change-email-error": ""
     },
     "actionable": {
         "download-tooltip": "சாதனத்திற்கு பதிவிறக்கவும்",
@@ -961,7 +1092,13 @@
         "export-v1": "CBL v1",
         "export-v1-tooltip": "CBL v1 (XML) ஐப் பயன்படுத்தவும்",
         "export-v2": "CBL v2",
-        "export-v2-tooltip": "CBL v2 (JSON) ஐப் பயன்படுத்தவும்"
+        "export-v2-tooltip": "CBL v2 (JSON) ஐப் பயன்படுத்தவும்",
+        "cbl-manager": "",
+        "cbl-manager-tooltip": "",
+        "add-to-dashboard": "",
+        "add-to-dashboard-tooltip": "",
+        "add-to-side-nav": "",
+        "add-to-side-nav-tooltip": ""
     },
     "preferences": {
         "double-manga": "இரட்டை (மங்கா)",
@@ -1004,7 +1141,13 @@
         "year-validation": "இது 1000 மற்றும் 4 எழுத்துக்களை விட அதிகமான செல்லுபடியாகும் ஆண்டாக இருக்க வேண்டும்",
         "other-field-required": "{{other}} அமைக்கப்படும் போது {{name}} தேவை",
         "other-field-invalid": "செல்லுபடியை சரிபார்க்க முடியவில்லை, {{other}} தவறானது",
-        "invalid-uri": "வழங்கப்பட்ட யூரி தவறானது"
+        "invalid-uri": "வழங்கப்பட்ட யூரி தவறானது",
+        "email-invalid": "",
+        "min-length": "",
+        "min": "",
+        "max": "",
+        "invalid-amazon-code": "",
+        "invalid-asin": ""
     },
     "entity-type": {
         "volume": "தொகுதி",
@@ -1054,7 +1197,16 @@
         "book-reader-tab": "புத்தக வாசிப்பாளர்",
         "pdf-reader-tab": "PDF ரீடர்",
         "bookmark-image-tab": "படம்",
-        "bookmark-text-tab": "உரை"
+        "bookmark-text-tab": "உரை",
+        "uploaded-tab": "",
+        "current-tab": "",
+        "kavita-plus-tab": "",
+        "other-tab": "",
+        "all-tab": "",
+        "scrobbles-tab": "",
+        "failed-tab": "",
+        "my-changes-tab": "",
+        "scrobble-holds-tab": ""
     },
     "common": {
         "reset-to-default": "இயல்புநிலைக்கு மீட்டமைக்கவும்",
@@ -1097,7 +1249,8 @@
         "no-data": "தரவு இல்லை",
         "confirm": "உறுதிப்படுத்தவும்",
         "selected": "தேர்ந்தெடுக்கப்பட்டது",
-        "libraries": "நூலகங்கள்"
+        "libraries": "நூலகங்கள்",
+        "done": ""
     },
     "relationship-pipe": {
         "doujinshi": "டசின்சி",
@@ -1113,11 +1266,13 @@
         "adaptation": "தழுவல்",
         "alternative-setting": "மாற்று அமைப்பு",
         "alternative-version": "மாற்று பதிப்பு",
-        "character": "எழுத்து"
+        "character": "எழுத்து",
+        "cameo": ""
     },
     "all-filters": {
         "count": "{{count}} {{tabs.smart-filters-tab}}",
-        "title": "அனைத்து அறிவுள்ள வடிப்பான்களும்"
+        "title": "அனைத்து அறிவுள்ள வடிப்பான்களும்",
+        "description": ""
     },
     "user-preferences": {
         "title": "பயனர் டாச்போர்டு",
@@ -1182,7 +1337,11 @@
         "embed-progress-indicator-label": "முன்னேற்றம் காட்டி உட்பொதிக்கவும்",
         "embed-progress-indicator-tooltip": "தலைப்பில் முன்னேற்றக் குறிகாட்டியை உட்பொதிக்கவும்",
         "include-continue-from-label": "நுழைவிலிருந்து தொடரவும்",
-        "include-continue-from-tooltip": "உங்கள் கடைசி வாசிப்புப் புள்ளியைக் கண்டறிவதைத் தவிர்க்க OPDS புலங்களில் \"X இலிருந்து தொடரவும்\" உள்ளீட்டைச் செருகவும் (கவிதாவின் தொடரும் பொத்தானைப் பின்பற்றுகிறது)"
+        "include-continue-from-tooltip": "உங்கள் கடைசி வாசிப்புப் புள்ளியைக் கண்டறிவதைத் தவிர்க்க OPDS புலங்களில் \"X இலிருந்து தொடரவும்\" உள்ளீட்டைச் செருகவும் (கவிதாவின் தொடரும் பொத்தானைப் பின்பற்றுகிறது)",
+        "ondeck-progress-days-label": "",
+        "ondeck-progress-days-tooltip": "",
+        "ondeck-update-days-label": "",
+        "ondeck-update-days-tooltip": ""
     },
     "manage-email-settings": {
         "size-limit-tooltip": "இணைப்புகளுக்கு மின்னஞ்சல் சேவையகம் எத்தனை பைட்டுகள் கையாள முடியும்",
@@ -1232,7 +1391,11 @@
         "page-num-label": "பக்கம் {{page}}",
         "completion-label": "{{percent}} முடிந்தது",
         "force-selected-one-column": "இரண்டு நெடுவரிசைகளை வழங்குவதற்கு போதுமான இடம் இல்லாததால், லேஅவுட் பயன்முறை ஒரு நெடுவரிசைக்கு மாறியது",
-        "forced-vertical-switch": "இரண்டு நெடுவரிசை தளவமைப்பு செங்குத்து எழுதும் பாணியுடன் வேலை செய்யாததால் லேஅவுட் பயன்முறை மாறியது"
+        "forced-vertical-switch": "இரண்டு நெடுவரிசை தளவமைப்பு செங்குத்து எழுதும் பாணியுடன் வேலை செய்யாததால் லேஅவுட் பயன்முறை மாறியது",
+        "shortcuts-menu-alt": "",
+        "bookmarks-alt": "",
+        "annotations-alt": "",
+        "toc-alt": ""
     },
     "metadata-fields": {
         "characters-title": "எழுத்துக்கள்",
@@ -1285,11 +1448,46 @@
         "age-rating-title": "{{metadata-fields.age-rating-title}}",
         "folder-path-title": "கோப்புறை பாதை",
         "file-path-title": "கோப்புகள்",
-        "external-metadata-title": "வெளிப்புற மேனிலை தரவு"
+        "external-metadata-title": "வெளிப்புற மேனிலை தரவு",
+        "basic-metadata-title": "",
+        "read-time-label": "",
+        "pages-label": "",
+        "words-label": "",
+        "added-label": "",
+        "updated-label": "",
+        "kavita-id-label": "",
+        "sort-order-label": "",
+        "language-label": "",
+        "is-special-label": "",
+        "pub-status-label": "",
+        "yes-label": "",
+        "no-label": "",
+        "file-info-title": "",
+        "not-set-label": "",
+        "pages-count": "",
+        "words-count": "",
+        "bytes-count": ""
     },
     "manage-media-issues": {
         "filter-label": "{{common.filter}}}",
-        "no-data": "{{common.no-data}}"
+        "no-data": "{{common.no-data}}",
+        "description": "",
+        "wiki": "",
+        "clear-all": "",
+        "library-label": "",
+        "all-libraries": "",
+        "series-label": "",
+        "all-series": "",
+        "reason-label": "",
+        "all-reasons": "",
+        "dismissed-header": "",
+        "dismissed-description": "",
+        "no-data-description": "",
+        "no-matches-description": "",
+        "dismiss-success": "",
+        "restore-success": "",
+        "clear-success": "",
+        "results-alt": ""
     },
     "manage-library": {
         "select-all": "{{common.select-all}}",
@@ -1406,7 +1604,12 @@
         "custom-key-binds": "முக்கிய பிணைப்புகள்",
         "reading-profiles": "சுயவிவரங்களைப் படித்தல்",
         "font": "எபப் எழுத்துருக்கள்",
-        "admin-public-metadata": "மெட்டாடேட்டாவை நிர்வகி"
+        "admin-public-metadata": "மெட்டாடேட்டாவை நிர்வகி",
+        "my-activity": "",
+        "remap-rules": "",
+        "admin-manage-kavitaplus-activity": "",
+        "scrobble-settings": "",
+        "kobo": ""
     },
     "stream-pipe": {
         "want-to-read": "{{side-nav.want-to-read}}",
@@ -1454,7 +1657,8 @@
         "read-date": "வாசிப்பு தேதி",
         "read-last": "கடைசியாக படியுங்கள்",
         "average-rating": "சராசரி மதிப்பீடு",
-        "file-size": "கோப்பு அளவு"
+        "file-size": "கோப்பு அளவு",
+        "collapse-series-relationships": ""
     },
     "manage-devices": {
         "email-label": "மின்னஞ்சல்",
@@ -1470,7 +1674,8 @@
         "actions-header": "{{நிர்வகி-பயனர்கள்.அக்சன்ச்-ஈடர்}}",
         "warning": "எச்சரிக்கை",
         "client-devices-header": "கிளையன்ட் சாதனங்கள்",
-        "sendto-device-header": "மின்னஞ்சல் அடிப்படையிலான சாதனங்கள்"
+        "sendto-device-header": "மின்னஞ்சல் அடிப்படையிலான சாதனங்கள்",
+        "no-data-description": ""
     },
     "dashboard": {
         "no-libraries": "இதுவரை நூலகங்கள் அமைக்கப்படவில்லை. சிலவற்றை உருவாக்கவும்",
@@ -1525,7 +1730,8 @@
         "no-data": "{{typeahead.no-data}}}",
         "series-name-header": "{{manage-matched-metadata.series-name-header}}",
         "created-header": "{{manage-media-issues.created-header}}",
-        "delete-label": "{{common.remove}}"
+        "delete-label": "{{common.remove}}",
+        "no-data-description": ""
     },
     "theme": {
         "theme-dark": "இருண்ட",
@@ -1572,7 +1778,14 @@
         "locked-field": "புலம் பூட்டப்பட்டுள்ளது",
         "close": "{{common.close}}",
         "loading": "{{common.loading}}}",
-        "add-item": "{{item}}…"
+        "add-item": "{{item}}…",
+        "toggle-lock-alt": "",
+        "remove-alt": "",
+        "remove-item-alt": "",
+        "clear-selections-alt": "",
+        "selected-items-alt": "",
+        "results-available-alt": "",
+        "no-results-alt": ""
     },
     "generic-list-modal": {
         "close": "{{common.close}}",
@@ -1851,7 +2064,14 @@
         "inherit-web-links-tooltip": "தொடர்கள் அவற்றின் முதல் அத்தியாயத்திலிருந்து இணைய இணைப்புகளைப் பெற வேண்டும்",
         "default-language-label": "இயல்பு மொழி",
         "default-language-tooltip": "எந்தவொரு அத்தியாயத்திலும் அவற்றின் மெட்டாடேட்டாவில் எந்த மொழியும் அமைக்கப்படவில்லை எனில், தொடருக்கு ஒதுக்க வேண்டிய மொழி",
-        "files-at-root-warning": "ஒன்று அல்லது அதற்கு மேற்பட்ட கோப்புறைகளில் ரூட்டில் கோப்புகள் உள்ளன. இதை கவிதா ஆதரிக்கவில்லை."
+        "files-at-root-warning": "ஒன்று அல்லது அதற்கு மேற்பட்ட கோப்புறைகளில் ரூட்டில் கோப்புகள் உள்ளன. இதை கவிதா ஆதரிக்கவில்லை.",
+        "folder-watch-mode-label": "",
+        "watch-status-label": "",
+        "watch-status-retry": "",
+        "watch-status-retried": "",
+        "watch-status-replace-caveat": "",
+        "metadata-provider-label": "",
+        "metadata-provider-tooltip": ""
     },
     "file-type-group-pipe": {
         "archive": "காப்பகம்",
@@ -1908,7 +2128,14 @@
         "reset": "{{common.reset}}}",
         "image-num": "படம் {{num}}",
         "apply": "{{common.apply}}}",
-        "applied": "{{தீம்-மேனேசர்."
+        "applied": "{{தீம்-மேனேசர்.",
+        "cover-locked": "",
+        "cover-not-locked": "",
+        "reset-tab": "",
+        "no-images": "",
+        "loading": "",
+        "select-image-alt": "",
+        "download-cover": ""
     },
     "download-indicator": {
         "progress": "{{percentage}}% பதிவிறக்கம் செய்யப்பட்டது",
@@ -1979,7 +2206,15 @@
         "max-backup-validation": "உங்களிடம் {{num}} காப்புப்பிரதியை விட அதிகமாக இருக்க முடியாது",
         "min-backup-validation": "உங்களிடம் குறைந்தது 1 காப்புப்பிரதி இருக்க வேண்டும்",
         "ip-address-validation": "ஐபி முகவரிகளில் செல்லுபடியாகும் ஐபிவி 4 அல்லது ஐபிவி 6 முகவரிகள் மட்டுமே இருக்க முடியும்",
-        "base-url-validation": "அடிப்படை முகவரி / உடன் தொடங்க வேண்டும் /"
+        "base-url-validation": "அடிப்படை முகவரி / உடன் தொடங்க வேண்டும் /",
+        "kobo-label": "",
+        "kobo-tooltip": "",
+        "kepubify-restart-required": "",
+        "enable-kepubify-label": "",
+        "enable-kepubify-tooltip": "",
+        "kepubify-off-alert": "",
+        "kepubify-status-label": "",
+        "kobo-no-hostname-warning": ""
     },
     "cover-image-size": {
         "default": "இயல்புநிலை (320x455)",
@@ -1997,7 +2232,8 @@
         "comment-header": "கருத்து",
         "edit-header": "தொகு",
         "edit-item-alt": "திருத்து {{seriesName}}}",
-        "no-data": "சிக்கல்கள் இல்லை"
+        "no-data": "சிக்கல்கள் இல்லை",
+        "generic": ""
     },
     "default-date-pipe": {
         "never": "ஒருபோதும்"
@@ -2050,11 +2286,55 @@
         "description": "உங்கள் தவறான வட்டி அடுக்குகளை இறக்குமதி செய்து, கவிதாவுக்குள் வசூலை உருவாக்கவும்",
         "series-count": "{{common.series-count}}}",
         "restack-count": "{{num}} Restacks",
-        "track": "மின்தடம்"
+        "track": "மின்தடம்",
+        "no-data": "",
+        "no-data-description": "",
+        "by-author": ""
     },
     "import-cbl-modal": {
         "close": "{{common.close}}",
-        "title": "சிபிஎல் இறக்குமதி"
+        "title": "சிபிஎல் இறக்குமதி",
+        "description": "",
+        "matched-count": "",
+        "issues-count": "",
+        "unmatched-count": "",
+        "matched-items-header": "",
+        "issues-header": "",
+        "remap-rules-header": "",
+        "tier-label": "",
+        "skip-item": "",
+        "select-series": "",
+        "pick-candidate": "",
+        "finalize": "",
+        "finalize-single": "",
+        "previous-file": "",
+        "next-file": "",
+        "file-counter": "",
+        "no-remap-rules": "",
+        "delete-rule": "",
+        "manage-rules": "",
+        "col-series": "",
+        "col-vol-issue": "",
+        "col-status": "",
+        "col-matched-series": "",
+        "col-matched-issue": "",
+        "col-action": "",
+        "resolve": "",
+        "select-chapter": "",
+        "edit-match": "",
+        "cancel": "",
+        "undo": "",
+        "remap-rule-used": "",
+        "import-success": "",
+        "processing": "",
+        "new-list": "",
+        "update-list": "",
+        "volume-num": "",
+        "issue-num": "",
+        "refresh": "",
+        "wiki": "",
+        "promote": "",
+        "promote-tooltip": ""
     },
     "pdf-reader": {
         "loading-message": "ஏற்றுதல்...",
@@ -2062,7 +2342,14 @@
         "light-theme-alt": "ஒளி கருப்பொருள்",
         "dark-theme-alt": "இருண்ட கருப்பொருள்",
         "close-reader-alt": "மூடு வாசகர்",
-        "toggle-incognito": "மறைநிலை பயன்முறையை அணைக்கவும்"
+        "toggle-incognito": "மறைநிலை பயன்முறையை அணைக்கவும்",
+        "next-chapter-alt": "",
+        "first-page-alt": "",
+        "prev-page-alt": "",
+        "next-page-alt": "",
+        "last-page-alt": "",
+        "shortcuts-menu-alt": "",
+        "prev-chapter-alt": ""
     },
     "pdf-layout-mode-pipe": {
         "single": "ஒற்றை பக்கம்",
@@ -2192,7 +2479,8 @@
             "failed-to-update-username": "பயனர்பெயரை புதுப்பிக்க முடியவில்லை",
             "email-in-use": "மின்னஞ்சல் ஏற்கனவே மற்றொரு கணக்கின் மூலம் பயன்பாட்டில் உள்ளது",
             "syncing-user": "OIDC இலிருந்து உங்கள் கணக்கை ஒத்திசைக்க முடியவில்லை, நிர்வாகியைத் தொடர்பு கொள்ளவும்"
-        }
+        },
+        "required-if-other-invalid": ""
     },
     "metadata-builder": {
         "or": "பின்வருவனவற்றில் ஏதேனும் பொருந்தவும்",
@@ -2244,7 +2532,8 @@
         "edit-smart-filter": "திருத்து {{name}}",
         "name-label": "பெயர்",
         "filter-name-unique": "அறிவுள்ள ஃபில்டர் பெயர்கள் தனிப்பட்டதாக இருக்க வேண்டும்",
-        "no-content": "இந்த அறிவுள்ள ஃபில்டருக்கு டாச்போர்டில் முடிவுகள் இல்லை"
+        "no-content": "இந்த அறிவுள்ள ஃபில்டருக்கு டாச்போர்டில் முடிவுகள் இல்லை",
+        "entity-type-label": ""
     },
     "edit-external-source-item": {
         "not-unique": "இந்த ஓச்டுடன் வெளிப்புற மூலங்கள் உள்ளன. உங்களிடம் நகல்கள் இல்லை என்பதை உறுதிப்படுத்தவும்",
@@ -2255,7 +2544,9 @@
         "save": "{{common.save}}",
         "edit": "{{common.edit}}}",
         "cancel": "{{common.cancel}}",
-        "delete": "{{common.delete}}"
+        "delete": "{{common.delete}}",
+        "api-key-tooltip": "",
+        "confirm-delete": ""
     },
     "read-time-pipe": {
         "less-than-hour": "<1 மணி நேரம்",
@@ -2353,7 +2644,8 @@
         "roles-claim-label": "பாத்திரங்கள் கோருகின்றன",
         "roles-claim-tooltip": "பாத்திரங்களைப் பிரித்தெடுக்க கவிதா பயன்படுத்தும் உரிமைகோரல். இயல்புநிலையைப் பயன்படுத்த, காலியாக விடவும்.",
         "custom-scopes-label": "தனிப்பயன் நோக்கங்கள்",
-        "custom-scopes-tooltip": "உள்நுழைவின் போது உங்கள் OIDC வழங்குநரிடமிருந்து கோருவதற்கான கூடுதல் நோக்கங்கள். பல நோக்கங்களை காற்புள்ளிகளால் பிரிக்கவும். தவறான மதிப்புகள் உள்நுழைவைத் தடுக்கலாம்."
+        "custom-scopes-tooltip": "உள்நுழைவின் போது உங்கள் OIDC வழங்குநரிடமிருந்து கோருவதற்கான கூடுதல் நோக்கங்கள். பல நோக்கங்களை காற்புள்ளிகளால் பிரிக்கவும். தவறான மதிப்புகள் உள்நுழைவைத் தடுக்கலாம்.",
+        "checking-authority": ""
     },
     "manage-auth-keys": {
         "auth-keys-title": "அங்கீகார விசைகளை நிர்வகிக்கவும்",
@@ -2372,7 +2664,10 @@
         "image-only": "படங்கள்",
         "add-auth-key": "புதிய",
         "description": "அங்கீகார விசை என்பது கடவுச்சொல் போன்றது. அதைச் சுழற்றுவது, ஏற்கனவே உள்ள எந்த வாடிக்கையாளர்களையும் செல்லாததாக்கும்.",
-        "copy-key": "{{common.copy}}"
+        "copy-key": "{{common.copy}}",
+        "clients-opds-error": "",
+        "no-data": "",
+        "no-data-description": ""
     },
     "create-auth-key": {
         "create-title": "அங்கீகார விசையை உருவாக்கவும்",
@@ -2384,7 +2679,8 @@
         "cancel": "{{common.cancel}}",
         "close": "{{common.close}}",
         "save": "{{common.save}}",
-        "never": "ஒருபோதும்"
+        "never": "ஒருபோதும்",
+        "duplicate-name-validation": ""
     },
     "identity-provider-pipe": {
         "kavita": "கவிதா",
@@ -2430,25 +2726,39 @@
         "delete": "{{common.delete}}",
         "no-preview": "இந்த எழுத்துருவை முன்னோட்டமிட முடியாது. இது புத்தகத்திலிருந்து இயல்புநிலை பாணியை எடுக்கும்.",
         "brown-fox": "விரைவான பழுப்பு நரி சோம்பேறி நாய் மீது குதிக்கிறது",
-        "filter-system-fonts-label": "கணினி எழுத்துருக்களை வடிகட்டவும்"
+        "filter-system-fonts-label": "கணினி எழுத்துருக்களை வடிகட்டவும்",
+        "wiki": "",
+        "google-fonts": "",
+        "add-font": "",
+        "families": "",
+        "custom-only": "",
+        "var": "",
+        "variable": "",
+        "style": "",
+        "styles": "",
+        "file": "",
+        "files": "",
+        "in-this-family": "",
+        "styles-summary": "",
+        "roman": "",
+        "italic": "",
+        "regular": "",
+        "wght": "",
+        "alphabet": "",
+        "weight-axis": "",
+        "weight-axis-hint": "",
+        "weight-thin": "",
+        "weight-black": "",
+        "reading-sample": "",
+        "reading-sample-text": "",
+        "provider-note-system": "",
+        "provider-note-custom": ""
     },
     "server-devices": {
         "client-devices-header": "{{manage-devices.client-devices-header}}",
         "client-devices-this-month-header": "இந்த மாதம் வாங்கி சாதனங்கள்",
         "client-devices-mobile-vs-pc-header": "இந்த மாதம் மொபைல் vs PC",
         "no-data": "{{common.no-data}}"
-    },
-    "client-device-card": {
-        "auth-type-label": "அங்கீகார வகை",
-        "browser-label": "உலாவி",
-        "platform-label": "{{manage-devices.platform-label}}",
-        "screen-label": "திரை",
-        "version-label": "ஆப் பதிப்பு",
-        "first-seen-label": "முதலில் பார்த்தது",
-        "last-seen-label": "கடைசியாக பார்த்தது",
-        "active": "செயலில்",
-        "save": "{{common.save}}",
-        "local": "உள்ளக"
     },
     "most-active-users": {
         "title": "மிகவும் சுறுசுறுப்பான வாசகர்கள்",
@@ -2510,7 +2820,9 @@
         "all-status-label": "அனைத்தும்",
         "dont-match-label": "பொருந்தாதே",
         "no-data": "{{common.no-data}}",
-        "match-alt": "பொருத்தம் {{seriesName}}"
+        "match-alt": "பொருத்தம் {{seriesName}}",
+        "total-matched-label": "",
+        "total-count": ""
     },
     "manage-user-tokens": {
         "description": "ச்க்ரோபிளிங் டோக்கன்களை வைத்திருக்கும் பயனர்கள் அவ்வப்போது புதுப்பிக்க வேண்டியிருக்கும். மின்னஞ்சல் அமைக்கப்பட்டு, சரியான மின்னஞ்சலை வைத்திருந்தால் கவிதா தானாகவே அவர்களுக்கு மின்னஞ்சல் அனுப்புவார்.",
@@ -2586,7 +2898,40 @@
         "people-header": "மக்கள்",
         "tags-header": "குறிச்சொற்கள்",
         "source-genre-tags-placeholder": "மூல வகை/குறிச்சொல்",
-        "dest-genre-tags-placeholder": "இலக்கு வகை/குறிச்சொல்"
+        "dest-genre-tags-placeholder": "இலக்கு வகை/குறிச்சொல்",
+        "run-metadata-mappings": "",
+        "run-metadata-mappings-tooltip": "",
+        "name-label": "",
+        "name-tooltip": "",
+        "enable-age-rating-label": "",
+        "enable-age-rating-tooltip": "",
+        "external-age-rating-header": "",
+        "external-age-rating-description": "",
+        "external-age-rating-label": "",
+        "volume-header": "",
+        "enable-volume-cover-label": "",
+        "enable-volume-cover-tooltip": "",
+        "language-header": "",
+        "language-description": "",
+        "global-series-name-language-label": "",
+        "global-series-name-language-tooltip": "",
+        "global-series-name-localized-language-label": "",
+        "global-series-name-localized-language-tooltip": "",
+        "native-title-token-label": "",
+        "romaji-title-token-label": "",
+        "language-library-override-header": "",
+        "language-library-override-description": "",
+        "language-library-override-empty": "",
+        "language-override-library-label": "",
+        "language-override-library-placeholder": "",
+        "language-override-remove": "",
+        "language-code-malformed": "",
+        "language-code-unknown": "",
+        "unsaved-changes-invalid": "",
+        "add": "",
+        "tag-weight-label": "",
+        "tag-weight-tooltip": "",
+        "tag-weight-disabled": ""
     },
     "annotation-card": {
         "page-num": "{{book-reader.page-num-label}}",
@@ -2657,12 +3002,45 @@
         "save": "{{common.save}}",
         "dont-match-label": "பொருந்த வேண்டாம்",
         "dont-match-tooltip": "பொருத்தம் மற்றும் ச்க்ரோபிளிங்கிலிருந்து இந்தத் தொடரைத் தேர்ந்தெடுக்கவும்",
-        "search": "தேடல்"
+        "search": "தேடல்",
+        "title-prefix": "",
+        "in-kavita": "",
+        "dont-match-hint": "",
+        "try": "",
+        "searching-alt": "",
+        "clear": "",
+        "match-count": "",
+        "apply-match": "",
+        "loading-alt": "",
+        "empty-title": "",
+        "empty-description": "",
+        "no-results-title": "",
+        "no-results-description": "",
+        "dont-match-active-title": "",
+        "dont-match-active-description": "",
+        "volume-count": "",
+        "chapter-count": "",
+        "special-count": "",
+        "matched-to": "",
+        "searching-against": "",
+        "change-provider-help": "",
+        "provider-switch-help": "",
+        "is-standalone-label": "",
+        "is-standalone-tooltip": ""
     },
     "match-series-result-item": {
         "volume-count": "{{server-stats.volume-count}}",
         "chapter-count": "{{common.chapter-count}}",
-        "issue-count": "{{common.issue-count}}"
+        "issue-count": "{{common.issue-count}}",
+        "matched-alt": "",
+        "more": "",
+        "matched-alt-count": "",
+        "alt-titles": "",
+        "more-titles": "",
+        "selected-alt": "",
+        "special-count": "",
+        "edition-main-count": "",
+        "edition-extra-count": ""
     },
     "browse-people": {
         "title": "நபர்களை உலாவவும்",
@@ -2772,7 +3150,19 @@
         "key-bind-title-page-down": "பக்கம் கீழே",
         "key-bind-tooltip-page-down": "ஒரு பக்கத்தை கீழ்நோக்கி நகர்த்தவும்",
         "key-bind-title-offset-double-page": "இரட்டைப் பக்கத்தை ஈடுசெய்",
-        "key-bind-tooltip-offset-double-page": "இரட்டை பக்க பரவல் சீரமைப்புக்கான ஆஃப்செட் பக்கங்கள்"
+        "key-bind-tooltip-offset-double-page": "இரட்டை பக்க பரவல் சீரமைப்புக்கான ஆஃப்செட் பக்கங்கள்",
+        "key-bind-tooltip-navigate-home": "",
+        "key-bind-title-open-event-widget": "",
+        "key-bind-tooltip-open-event-widget": "",
+        "key-bind-title-navigate-home": "",
+        "key-bind-title-next-chapter": "",
+        "key-bind-tooltip-next-chapter": "",
+        "key-bind-title-previous-chapter": "",
+        "key-bind-tooltip-previous-chapter": "",
+        "key-bind-title-first-page": "",
+        "key-bind-tooltip-first-page": "",
+        "key-bind-title-last-page": "",
+        "key-bind-tooltip-last-page": ""
     },
     "download-queue-drawer": {
         "title": "பதிவிறக்கங்கள்",
@@ -2821,7 +3211,8 @@
         "unknown": "தெரியவில்லை",
         "oidc": "ஓ.ஐ.டி.சி",
         "jwt": "JWT",
-        "auth-key": "அங்கீகார விசை"
+        "auth-key": "அங்கீகார விசை",
+        "kobo": ""
     },
     "client-device-platform-pipe": {
         "unknown": "{{client-device-auth-type-pipe.unknown}}"
@@ -2833,7 +3224,8 @@
         "koreader": "KOR வாசகர்",
         "panels": "பேனல்கள்",
         "librera": "இலவசம்",
-        "opds-client": "OPDS வாங்கி"
+        "opds-client": "OPDS வாங்கி",
+        "kobo": ""
     },
     "import-mappings": {
         "import-step": "இறக்குமதி",
@@ -2958,7 +3350,8 @@
     "favorite-authors": {
         "title": "அதிகம் படித்த ஆசிரியர்கள்",
         "sub-title": "{{name}} இன் அதிகம் படிக்கப்பட்ட ஆசிரியர் {{author}}, மொத்த வாசிப்புகள் {{count}}",
-        "no-data": "{{common.no-data}}"
+        "no-data": "{{common.no-data}}",
+        "chapter-count": ""
     },
     "page-spread": {
         "title": "பக்க எண்ணிக்கையின்படி அத்தியாயங்கள்",
@@ -3142,7 +3535,16 @@
         "annotation-selection": "உரையை முன்னிலைப்படுத்தவும்",
         "annotation-likes": "விரும்புகிறது",
         "annotation-liked-by": "விரும்பினார்",
-        "series": "{{tabs.series-tab}}"
+        "series": "{{tabs.series-tab}}",
+        "person-library": "",
+        "readinglist-title": "",
+        "readinglist-release-year": "",
+        "readinglist-item-count": "",
+        "readinglist-tags": "",
+        "readinglist-writer": "",
+        "readinglist-artist": "",
+        "readinglist-provider": "",
+        "readinglist-missing-item-count": ""
     },
     "metadata-setting-field-pipe": {
         "covers": "மறையம்",
@@ -3158,7 +3560,11 @@
         "chapter-summary": "சுருக்கம் (அத்தியாயம்)",
         "chapter-covers": "அட்டைகள் (அத்தியாயம்)",
         "chapter-publisher": "{{person-role-pipe.publisher}} (அத்தியாயம்)",
-        "chapter-title": "தலைப்பு (அத்தியாயம்)"
+        "chapter-title": "தலைப்பு (அத்தியாயம்)",
+        "name": "",
+        "chapter-age-rating": "",
+        "volume-covers": "",
+        "sort-name": ""
     },
     "breakpoint-pipe": {
         "never": "ஒருபோதும்",
@@ -3244,7 +3650,9 @@
         "reading-profile-series-settings-title": "தொடர்",
         "reading-profile-library-settings-title": "நூலகம்",
         "delete": "{{common.delete}}",
-        "breakpoint-pipe-never": "{{breakpoint-pipe.never}}"
+        "breakpoint-pipe-never": "{{breakpoint-pipe.never}}",
+        "disable-bookmark-icon-label": "",
+        "disable-bookmark-icon-tooltip": ""
     },
     "list-select-modal": {
         "hidden": "செல்லாத நிலை காரணமாக {{amount}} உருப்படிகள் மறைக்கப்பட்டுள்ளன"
@@ -3255,6 +3663,1148 @@
         "mangaBakaId-label": "மங்காபாகா அடையாளம்",
         "hardcoverId-label": "ஆர்ட்கவர் அடையாளம்",
         "comicVineId-label": "காமிக் வைன் அடையாளம்",
-        "metronId-label": "மெட்ரான் அடையாளம்"
+        "metronId-label": "மெட்ரான் அடையாளம்",
+        "cbrId-label": "",
+        "not-set-label": "",
+        "isbn-label": ""
+    },
+    "authority-validation-result-pipe": {
+        "success": "",
+        "invalid-authority": "",
+        "failure": "",
+        "not-applicable": "",
+        "missing-https": ""
+    },
+    "file-drag-and-drop-upload": {
+        "drag-n-drop": "",
+        "upload": "",
+        "enter-an-url-pre-title": "",
+        "url": "",
+        "url-label": "",
+        "back": "",
+        "load": ""
+    },
+    "search-input": {
+        "clear": ""
+    },
+    "change-username": {
+        "username-label": "",
+        "new-username-label": "",
+        "reset": "",
+        "save": ""
+    },
+    "cbl-match-tier-pipe": {
+        "remap-rule": "",
+        "external-id": "",
+        "exact-name": "",
+        "comicvine-naming": "",
+        "article-stripped": "",
+        "reprint-stripped": "",
+        "alternate-series": "",
+        "user-decision": "",
+        "unmatched": ""
+    },
+    "license-api-stats": {
+        "lifetime": "",
+        "title": "",
+        "description": "",
+        "last-30-days": "",
+        "range-toggle-alt": ""
+    },
+    "cbl-import-reason-pipe": {
+        "chapter-missing": "",
+        "volume-missing": "",
+        "series-missing": "",
+        "name-conflict": "",
+        "all-series-missing": "",
+        "empty-file": "",
+        "series-collision": "",
+        "all-chapter-missing": "",
+        "success": "",
+        "invalid-file": ""
+    },
+    "browse-cbl-repo-modal": {
+        "name-header": "",
+        "title": "",
+        "rate-limit-warning": "",
+        "rate-limit-resets": "",
+        "breadcrumb-alt-label": "",
+        "root-alt-label": "",
+        "instructions": "",
+        "file-browser-label": "",
+        "type-header": "",
+        "select-all-files": "",
+        "loading": "",
+        "select-file-alt-label": "",
+        "empty-directory": "",
+        "cancel": "",
+        "served-from-cache": "",
+        "download": "",
+        "owned-label": "",
+        "close": ""
+    },
+    "time-difference-pipe": {
+        "never": "",
+        "just-now": "",
+        "min": {
+            "ago": "",
+            "in": ""
+        },
+        "mins": {
+            "ago": "",
+            "in": ""
+        },
+        "hour": {
+            "ago": "",
+            "in": ""
+        },
+        "hours": {
+            "ago": "",
+            "in": ""
+        },
+        "day": {
+            "ago": "",
+            "in": ""
+        },
+        "days": {
+            "ago": "",
+            "in": ""
+        },
+        "month": {
+            "ago": "",
+            "in": ""
+        },
+        "months": {
+            "ago": "",
+            "in": ""
+        },
+        "year": {
+            "ago": "",
+            "in": ""
+        },
+        "years": {
+            "ago": "",
+            "in": ""
+        }
+    },
+    "folder-watch-mode-pipe": {
+        "off": "",
+        "automatic": "",
+        "automatic-recommended": "",
+        "file-watcher": "",
+        "polling": ""
+    },
+    "folder-watch-mode-description-pipe": {
+        "off": "",
+        "automatic": "",
+        "file-watcher": "",
+        "polling": ""
+    },
+    "folder-watch-status-pipe": {
+        "server-off": "",
+        "off": "",
+        "trial": "",
+        "watching": "",
+        "polling": ""
+    },
+    "folder-watch-status-detail-pipe": {
+        "server-off": "",
+        "trial": "",
+        "trial-waiting-scan": "",
+        "missed-change": "",
+        "errors": "",
+        "polling": "",
+        "polling-network": ""
+    },
+    "folder-watch-fallback-reason-pipe": {
+        "errors": "",
+        "missed-change": ""
+    },
+    "edit-license-key": {
+        "discord-format-validation": "",
+        "email-format-validation": "",
+        "activate-license-label": "",
+        "activate-email-label": "",
+        "activate-discordId-label": "",
+        "activate-discordId-tooltip": "",
+        "discord-validation": "",
+        "email-help": "",
+        "license-help": "",
+        "help-label": "",
+        "license-length-validation": "",
+        "license-format-validation": ""
+    },
+    "manage-license-key-modal": {
+        "title": "",
+        "last-validated": "",
+        "activate-license": "",
+        "close": "",
+        "delete-license": "",
+        "reset-license": "",
+        "save": ""
+    },
+    "manage-license-modal": {
+        "hub-title": "",
+        "hub-subtitle": "",
+        "renew-title": "",
+        "renew-desc": "",
+        "cancel-title": "",
+        "cancel-desc": "",
+        "change-email-title": "",
+        "change-email-desc": "",
+        "billing-title": "",
+        "billing-desc": "",
+        "close": ""
+    },
+    "renew-license": {
+        "title": "",
+        "subtitle": "",
+        "close": "",
+        "billing-period-label": "",
+        "monthly-label": "",
+        "yearly-label": "",
+        "billing-email-label": "",
+        "on-file-label": "",
+        "email-help": "",
+        "change-label": "",
+        "how-it-works-label": "",
+        "how-step-1": "",
+        "how-step-2": "",
+        "how-step-3": "",
+        "back-label": "",
+        "send-link-label": "",
+        "checkout-ready-label": "",
+        "checkout-ready-help": "",
+        "pay-now-label": "",
+        "done-label": "",
+        "link-sent-error": ""
+    },
+    "cancel-license": {
+        "title": "",
+        "subtitle": "",
+        "close": "",
+        "server-wide-label": "",
+        "users-active-label": "",
+        "what-happens-label": "",
+        "impact-1": "",
+        "impact-2": "",
+        "impact-3": "",
+        "comment-label": "",
+        "comment-placeholder": "",
+        "cancelled-success": "",
+        "cancelled-error": "",
+        "back-label": "",
+        "confirm-label": ""
+    },
+    "change-license-email": {
+        "title": "",
+        "subtitle": "",
+        "close": "",
+        "current-email-label": "",
+        "on-file-label": "",
+        "new-email-label": "",
+        "new-email-placeholder": "",
+        "confirm-help": "",
+        "back-label": "",
+        "send-code-label": ""
+    },
+    "register-license-key": {
+        "title": "",
+        "description": "",
+        "activate-license": ""
+    },
+    "kavita-plus-registration-error-code-pipe": {
+        "registration-failed": "",
+        "already-registered": "",
+        "subscription-inactive": "",
+        "internal-error": ""
+    },
+    "kavita-plus-subscription-status-pipe": {
+        "active": "",
+        "paused": "",
+        "cancelling": "",
+        "expired": ""
+    },
+    "kavita-plus-provider-health-status-pipe": {
+        "unknown-label": "",
+        "operational-label": "",
+        "degraded-label": "",
+        "down-label": ""
+    },
+    "kavita-plus-api-name-title-desc-pipe": {
+        "cover-requests-title": "",
+        "cover-requests-description": "",
+        "metadata-sync-title": "",
+        "metadata-sync-description": "",
+        "series-matched-title": "",
+        "series-matched-description": "",
+        "scrobbles-title": "",
+        "scrobbles-description": "",
+        "mal-stack-import-title": "",
+        "mal-stack-import-description": "",
+        "want-to-read-title": "",
+        "want-to-read-description": "",
+        "recommendations-title": "",
+        "recommendations-description": "",
+        "reviews-title": "",
+        "reviews-description": ""
+    },
+    "scrobble-provider-media-title-pipe": {
+        "anilist-label": "",
+        "mal-label": "",
+        "mangabaka-label": "",
+        "hardcover-label": "",
+        "cbr-label": ""
+    },
+    "scrobble-health": {
+        "title-label": "",
+        "checked-ago-label": "",
+        "live-label": "",
+        "refresh-alt": "",
+        "no-data-label": ""
+    },
+    "kavita-plus-billing-interval-pipe": {
+        "day-label": "",
+        "week-label": "",
+        "month-label": "",
+        "year-label": "",
+        "day-unit-label": "",
+        "week-unit-label": "",
+        "month-unit-label": "",
+        "year-unit-label": ""
+    },
+    "kavita-plus-upsell": {
+        "title": "",
+        "description": "",
+        "wiki-link-label": "",
+        "faq-btn-label": "",
+        "hero-headline-label": "",
+        "hero-subtitle-label": "",
+        "start-cta-label": "",
+        "feature-list-link-label": "",
+        "price-label": "",
+        "price-per-month-label": "",
+        "price-promo-label": "",
+        "pricing-feature-1-label": "",
+        "pricing-feature-2-label": "",
+        "pricing-feature-3-label": "",
+        "pricing-feature-4-label": "",
+        "providers-label": "",
+        "providers-more-label": "",
+        "benefits-section-label": "",
+        "benefit-1-title-label": "",
+        "benefit-1-body-label": "",
+        "benefit-2-title-label": "",
+        "benefit-2-body-label": "",
+        "benefit-3-title-label": "",
+        "benefit-3-body-label": "",
+        "benefit-4-title-label": "",
+        "benefit-4-body-label": "",
+        "benefit-5-title-label": "",
+        "benefit-5-body-label": "",
+        "benefit-6-title-label": "",
+        "benefit-6-body-label": "",
+        "faq-section-title-label": "",
+        "faq-1-question-label": "",
+        "faq-1-answer-label": "",
+        "faq-2-question-label": "",
+        "faq-2-answer-label": "",
+        "faq-3-question-label": "",
+        "faq-3-answer-label": "",
+        "faq-wiki-link-label": ""
+    },
+    "kavita-plus-connect-providers": {
+        "title": "",
+        "description": "",
+        "faq-btn-label": "",
+        "activated-title-label": "",
+        "activated-body-label": "",
+        "skip-to-dashboard-label": "",
+        "backfill-title-label": "",
+        "backfill-body-label": "",
+        "step-2-of-2-label": "",
+        "skip-for-now-label": "",
+        "go-to-dashboard-label": "",
+        "footer-hint-label": ""
+    },
+    "expired-license-api-stats": {
+        "title": ""
+    },
+    "license-dashboard": {
+        "title": "",
+        "description-inactive": "",
+        "description-active": "",
+        "faq-label": "",
+        "support-label": ""
+    },
+    "register-license": {
+        "k+-already-registered-header": "",
+        "k+-license-overwrite": "",
+        "overwrite": "",
+        "cancel": ""
+    },
+    "discord-connect-card": {
+        "connect-title": "",
+        "connect-subtitle": "",
+        "connect-button": "",
+        "connected-label": "",
+        "connecting-title": "",
+        "connecting-subtitle": ""
+    },
+    "expired-license-info-card": {
+        "title-label": "",
+        "status-label": "",
+        "expired-on-label": "",
+        "member-since-label": "",
+        "total-months-label": ""
+    },
+    "license-info-panel": {
+        "desc-active-label": "",
+        "desc-inactive-label": "",
+        "next-charge-label": "",
+        "member-since-label": "",
+        "months-subscribed-label": "",
+        "version-label": "",
+        "supported-label": "",
+        "unsupported-label": "",
+        "version-sub-label": "",
+        "expired-label": "",
+        "expires-label": "",
+        "days-ago-label": "",
+        "days-remaining-label": "",
+        "last-plan-label": "",
+        "impacted-label": "",
+        "impacted-value-label": "",
+        "impacted-sub-label": "",
+        "days-left-label": "",
+        "manage-label": "",
+        "renew-label": "",
+        "edit-license-label": "",
+        "check-license-label": "",
+        "support-id-label": ""
+    },
+    "tag-weight-title-pipe": {
+        "core": "",
+        "defining": "",
+        "recurrent": "",
+        "incidental": "",
+        "unweighted": ""
+    },
+    "kavitaplus-tooltip": {
+        "refreshed": "",
+        "next-refresh": "",
+        "panel-title": "",
+        "matched": "",
+        "unmatched": "",
+        "filter-all": "",
+        "filter-match": "",
+        "filter-metadata": "",
+        "filter-scrobble": "",
+        "filter-sync": "",
+        "no-events": "",
+        "no-data": "",
+        "loading": "",
+        "close": "",
+        "showing-latest": "",
+        "my-activity": "",
+        "admin-feed": "",
+        "read-progress-sent-label": "",
+        "fields-updated": "",
+        "rating-updated": "",
+        "add-want-to-read": "",
+        "remove-want-to-read": "",
+        "review-submitted": "",
+        "metadata-source": "",
+        "linked-to": ""
+    },
+    "kavitaplus-activity": {
+        "description": "",
+        "tab-select-label": "",
+        "stats-queue-label": "",
+        "next-scrobble": "",
+        "stats-events-label": "",
+        "stats-failures-label": ""
+    },
+    "manage-kavitaplus-activity": {
+        "description": "",
+        "stats-events-label": "",
+        "stats-failures-label": "",
+        "stats-match-label": "",
+        "stats-matched-label": "",
+        "stats-coverage-subtitle": "",
+        "stats-queue-label": "",
+        "stats-unresolved": "",
+        "stats-stale-subtitle": "",
+        "stats-blacklisted-subtitle": "",
+        "filter-all": "",
+        "filter-match": "",
+        "filter-metadata": "",
+        "filter-scrobble": "",
+        "filter-sync": "",
+        "filter-system": "",
+        "filter-status-label": "",
+        "today": "",
+        "yesterday": "",
+        "events-count": "",
+        "subject-label": "",
+        "search-alt": "",
+        "filter-subject-label": "",
+        "filter-user-label": "",
+        "filter-timeframe-label": "",
+        "filter-timeframe-24h": "",
+        "filter-timeframe-7d": "",
+        "filter-timeframe-30d": "",
+        "system": "",
+        "next-scrobble": "",
+        "filter-provider-label": ""
+    },
+    "kavitaplus-diff": {
+        "field-label": "",
+        "before-label": "",
+        "after-label": "",
+        "null-value": "",
+        "object-expanded": ""
+    },
+    "scrobble-account-card": {
+        "provider-connected": "",
+        "provider-not-connected": "",
+        "provider-expired": "",
+        "provider-connect": "",
+        "provider-settings": "",
+        "provider-description": "",
+        "disabled": ""
+    },
+    "kavitaplus-timeline": {
+        "today": "",
+        "yesterday": "",
+        "events-count": "",
+        "load-more-label": "",
+        "empty-title": "",
+        "empty-description": "",
+        "system": ""
+    },
+    "kavita-plus-audit-entry": {
+        "system": "",
+        "retry": "",
+        "match": "",
+        "remove-error": ""
+    },
+    "audit-status-title-pipe": {
+        "success": "",
+        "failure": "",
+        "info": ""
+    },
+    "metadata-fetch-trigger-title-pipe": {
+        "series-added": "",
+        "on-demand": "",
+        "manual-match": "",
+        "scheduled-refresh": ""
+    },
+    "audit-subject-title-pipe": {
+        "series": "",
+        "person": "",
+        "collection": "",
+        "chapter": "",
+        "volume": "",
+        "global": ""
+    },
+    "metadata-field-change-kind-title-pipe": {
+        "relationships": "",
+        "characters": "",
+        "artists": "",
+        "writers": "",
+        "tags": "",
+        "genres": "",
+        "publication-status": "",
+        "age-rating": "",
+        "external-ids": "",
+        "summary": "",
+        "title": "",
+        "release-date": "",
+        "release-year": "",
+        "localized-name": "",
+        "name": ""
+    },
+    "kavita-plus-event-description-pipe": {
+        "read-progress-sent": "",
+        "rating-updated": "",
+        "add-want-to-read": "",
+        "remove-want-to-read": "",
+        "review-submitted": "",
+        "fields-updated": "",
+        "chapter-cover-updated": "",
+        "volume-cover-updated": "",
+        "series-cover-updated": "",
+        "series-match-fixed": "",
+        "metadata-provider-changed": "",
+        "collection-synced": "",
+        "collection-item-added": "",
+        "person-cover-updated": "",
+        "person-alias-added": "",
+        "sync-started-collection": "",
+        "sync-failed-collection": "",
+        "sync-completed-want-to-read": "",
+        "read-status-update": "",
+        "series-matched-against": "",
+        "system-token-refresh-success": "",
+        "system-token-refresh-failure": "",
+        "system-provider-info-sync-success": "",
+        "system-provider-info-sync-failure": ""
+    },
+    "kavita-plus-event-type-pipe": {
+        "series-matched": "",
+        "series-match-failed": "",
+        "series-blacklisted": "",
+        "series-match-fixed": "",
+        "series-dont-match-set": "",
+        "series-metadata-provider-override-set": "",
+        "metadata-fetched": "",
+        "metadata-updated": "",
+        "cover-updated": "",
+        "chapter-metadata-updated": "",
+        "chapter-cover-updated": "",
+        "volume-cover-updated": "",
+        "person-cover-updated": "",
+        "person-alias-added": "",
+        "collection-synced": "",
+        "collection-item-added": "",
+        "scrobble-created": "",
+        "scrobble-updated": "",
+        "scrobble-sent": "",
+        "scrobble-failed": "",
+        "scrobble-rate-limit": "",
+        "scrobble-skipped": "",
+        "scrobble-hold-added": "",
+        "scrobble-hold-removed": "",
+        "sync-started": "",
+        "sync-completed": "",
+        "sync-failed": "",
+        "system-provider-info-sync": "",
+        "system-token-refresh": ""
+    },
+    "audit-log-messages": {
+        "rate-limit-hit": "",
+        "invalid-token": "",
+        "unknown-series": "",
+        "series-dont-match": "",
+        "scrobble-hold-active": "",
+        "library-scrobbling-disabled": "",
+        "token-expired": "",
+        "no-matches": "",
+        "too-many-matches": "",
+        "series-missing-required-ids": "",
+        "chapter-missing-required-ids": ""
+    },
+    "metadata-provider-title-pipe": {
+        "hardcover": "",
+        "mangabaka": "",
+        "cbr": ""
+    },
+    "recommendation-source-pipe": {
+        "similar": "",
+        "user-based": "",
+        "personalized": ""
+    },
+    "scrobble-provider-tag-badge": {
+        "view-on": ""
+    },
+    "confidence-chip": {
+        "strong": "",
+        "likely": "",
+        "weak": "",
+        "doubt": ""
+    },
+    "match-status-dot": {
+        "ongoing": "",
+        "completed": ""
+    },
+    "epub-font-title-pipe": {
+        "user-font-suffix": ""
+    },
+    "media-issues-table": {
+        "select-all-label": "",
+        "select-alt": "",
+        "file-header": "",
+        "series-header": "",
+        "reason-header": "",
+        "last-seen-header": "",
+        "actions-header": "",
+        "no-series": "",
+        "show-details": "",
+        "hide-details": "",
+        "first-seen-label": "",
+        "dismiss": "",
+        "restore": "",
+        "dismiss-alt": "",
+        "restore-alt": "",
+        "dismiss-selected": "",
+        "restore-selected": ""
+    },
+    "kepubify-source-pipe": {
+        "shipped": "",
+        "custom": ""
+    },
+    "kepubify-check-status-pipe": {
+        "checking": "",
+        "supported": "",
+        "not-supported": ""
+    },
+    "kepubify-off-reason-pipe": {
+        "disabled": "",
+        "file-missing": "",
+        "hash-mismatch": "",
+        "version-check-failed": ""
+    },
+    "scrobble-provider-settings-manager": {
+        "description": "",
+        "none-setup": "",
+        "select-provider-title": "",
+        "info": "",
+        "connect": "",
+        "connected": "",
+        "regenerate": "",
+        "disconnect": "",
+        "expires": "",
+        "last-synced": "",
+        "not-setup": "",
+        "sync-options": "",
+        "reviews-sync-label": "",
+        "reviews-sync-tooltip": "",
+        "progress-sync-label": "",
+        "progress-sync-tooltip": "",
+        "rating-sync-label": "",
+        "rating-sync-tooltip": "",
+        "want-to-read-sync-label": "",
+        "want-to-read-sync-tooltip": "",
+        "reviews-target-label": "",
+        "reviews-target-tooltip": "",
+        "filter-rules": "",
+        "highest-age-rating-label": "",
+        "highest-age-rating-tooltip": "",
+        "automations": "",
+        "inactive-series-rule-label": "",
+        "inactive-series-rule-condition": "",
+        "rule-days-mark": "",
+        "rule-publication-exception": "",
+        "dropped-series-rule-label": "",
+        "dropped-series-rule-condition": "",
+        "all-libraries-label": "",
+        "all-libraries-tooltip": "",
+        "confirm-delete": "",
+        "inactive-series-rule-days-aria": "",
+        "inactive-series-rule-status-aria": "",
+        "inactive-series-rule-excluded-publication-aria": "",
+        "dropped-series-rule-days-aria": "",
+        "dropped-series-rule-status-aria": "",
+        "dropped-series-rule-excluded-publication-aria": "",
+        "backfill-events": "",
+        "anilist-warning": "",
+        "loading-background": ""
+    },
+    "manage-user-scrobble-provider-modal": {
+        "close": "",
+        "save": "",
+        "title": "",
+        "username-label": "",
+        "authentication-token-label": "",
+        "refresh-token-label": "",
+        "valid-until-label": "",
+        "last-synced-label": "",
+        "not-synced": "",
+        "event-generation-label": "",
+        "event-generation-not-run": "",
+        "generate": "",
+        "generate-scrobble-events": "",
+        "connect-label": "",
+        "connect-tooltip": ""
+    },
+    "scrobble-provider-description-pipe": {
+        "anilist": "",
+        "my-anime-list": "",
+        "hardcover": "",
+        "mangabaka": ""
+    },
+    "review-scrobble-target-name-pipe": {
+        "private": "",
+        "friends": "",
+        "public": ""
+    },
+    "scrobble-read-status-pipe": {
+        "ignore": "",
+        "want-to-read": "",
+        "read": "",
+        "unread": "",
+        "dropped": "",
+        "on-hold": ""
+    },
+    "manage-kobo": {
+        "kobo-sync-settings-title": "",
+        "kobo-sync-disabled-alert": "",
+        "kobo-sync-no-download-role": "",
+        "sync-item-limit-label": "",
+        "sync-item-limit-tooltip": "",
+        "forward-to-kobo-store-label": "",
+        "forward-to-kobo-store-tooltip": "",
+        "sync-sources-title": "",
+        "sync-libraries-label": "",
+        "sync-libraries-tooltip": "",
+        "sync-libraries-selection-label": "",
+        "sync-reading-lists-label": "",
+        "sync-reading-lists-tooltip": "",
+        "sync-reading-lists-selection-label": "",
+        "sync-collections-label": "",
+        "sync-collections-tooltip": "",
+        "sync-collections-selection-label": "",
+        "sync-smart-filters-label": "",
+        "sync-smart-filters-tooltip": "",
+        "managed-collection-label": "",
+        "managed-collection-tooltip": "",
+        "kobo-devices-title": "",
+        "kobo-devices-description": "",
+        "removed-chapters-label": "",
+        "view-removed-chapters-tooltip": "",
+        "view-removed-chapters-alt": "",
+        "last-sync-label": "",
+        "no-devices-title": "",
+        "no-devices-description": "",
+        "load-error-title": "",
+        "load-error-description": ""
+    },
+    "restore-chapters-modal": {
+        "title": "",
+        "description": "",
+        "no-data": "",
+        "no-data-description": "",
+        "selected-count": "",
+        "select-all": "",
+        "clear-selection": "",
+        "load-error-title": "",
+        "load-error-description": "",
+        "cancel": "",
+        "close": "",
+        "restore-selected": "",
+        "series-label": "",
+        "chapter-title-label": "",
+        "removed-at-label": "",
+        "select-chapter-alt": "",
+        "unselect-chapter-alt": ""
+    },
+    "cbl-manager": {
+        "browse-repo": "",
+        "description": "",
+        "url": "",
+        "preview-default": "",
+        "enter-an-url-pre-title": "",
+        "drag-n-drop": "",
+        "upload": "",
+        "upload-continued": "",
+        "downloaded": "",
+        "url-label": "",
+        "load": "",
+        "back": "",
+        "item-count": "",
+        "missing-count": "",
+        "provider-url": "",
+        "provider-file": "",
+        "update-available": "",
+        "search-placeholder": "",
+        "filter-has-update": "",
+        "filter-all": "",
+        "filter-local": "",
+        "no-results": "",
+        "add": "",
+        "sync": "",
+        "sync-manual": "",
+        "delete": "",
+        "view-list": "",
+        "last-synced": "",
+        "last-checked": "",
+        "not-authorized": "",
+        "source": ""
+    },
+    "manage-remap-rules-modal": {
+        "title": "",
+        "close": "",
+        "no-rules": "",
+        "delete-rule": "",
+        "volume-num": "",
+        "issue-num": "",
+        "global": "",
+        "series-level": "",
+        "volume-target": ""
+    },
+    "manage-remap-rules": {
+        "create-rule-title": "",
+        "edit-rule-title": "",
+        "new-rule-title": "",
+        "cbl-series-name-label": "",
+        "cbl-series-name-placeholder": "",
+        "kavita-series-label": "",
+        "save": "",
+        "cancel": "",
+        "my-rules-header": "",
+        "global-rules-header": "",
+        "other-users-rules-header": "",
+        "cbl-name-col": "",
+        "cbl-volume-col": "",
+        "cbl-issue-col": "",
+        "mapped-series-col": "",
+        "mapped-vol-issue-col": "",
+        "created-col": "",
+        "created-by-col": "",
+        "user-col": "",
+        "delete": "",
+        "promote": "",
+        "promote-tooltip": "",
+        "demote": "",
+        "demote-tooltip": "",
+        "by": "",
+        "volume-num": "",
+        "issue-num": "",
+        "cbl-volume-label": "",
+        "cbl-volume-placeholder": "",
+        "cbl-number-label": "",
+        "cbl-number-placeholder": "",
+        "kavita-chapter-label": "",
+        "series-level": "",
+        "edit": "",
+        "no-data": "",
+        "no-data-description": ""
+    },
+    "event-message-pipe": {
+        "scan-series-failed-label": "",
+        "root-folders-inaccessible-label": "",
+        "root-folders-inaccessible-description": "",
+        "root-folders-empty-label": "",
+        "root-folders-empty-description": "",
+        "root-folders-unreadable-label": "",
+        "root-folders-unreadable-description": "",
+        "unreadable-folders-label": "",
+        "unreadable-folders-description": "",
+        "unreadable-folders-more-description": "",
+        "series-collision-label": "",
+        "series-collision-description": "",
+        "files-outside-folder-label": "",
+        "files-outside-folder-description": "",
+        "scan-series-no-root-label": "",
+        "scan-series-no-root-description": "",
+        "scan-series-not-nested-label": "",
+        "scan-series-not-nested-description": "",
+        "scan-series-no-files-label": "",
+        "scan-series-no-files-description": "",
+        "scan-series-folder-missing-label": "",
+        "scan-series-folder-missing-description": "",
+        "scan-no-work-label": "",
+        "scan-no-work-description": "",
+        "db-write-failed-label": "",
+        "library-scan-failed-label": "",
+        "series-update-failed-label": "",
+        "series-update-failed-description": "",
+        "series-removal-failed-label": "",
+        "series-removal-failed-description": "",
+        "scan-libraries-delayed-label": "",
+        "scan-library-delayed-label": "",
+        "scan-series-delayed-label": "",
+        "scan-delayed-description": "",
+        "backup-folder-unwritable-label": "",
+        "backup-folder-unwritable-description": "",
+        "backup-exists-label": "",
+        "backup-exists-description": "",
+        "cleanup-on-hold-label": "",
+        "cleanup-on-hold-description": "",
+        "word-count-failed-label": "",
+        "word-count-failed-description": "",
+        "debug-export-ready-label": "",
+        "debug-export-ready-description": "",
+        "debug-export-failed-label": "",
+        "image-migration-summary-label": "",
+        "media-conversion-summary-label": "",
+        "image-cleanup-summary-description": "",
+        "image-cleanup-summary-skipped-description": "",
+        "bookmark-directory-moved-label": "",
+        "bookmark-directory-moved-description": "",
+        "bookmark-directory-moved-skipped-description": "",
+        "folder-watch-fallback-label": "",
+        "folder-watch-fallback-errors-description": "",
+        "folder-watch-fallback-missed-change-description": "",
+        "kepubify-checked-failed-label": "",
+        "kepubify-checked-failed-description": ""
+    },
+    "event-title-pipe": {
+        "scan-progress": "",
+        "scan-done": "",
+        "scan-series-progress": "",
+        "scan-series-done": "",
+        "backup-database-progress": "",
+        "debug-export-progress": "",
+        "cleanup-progress": "",
+        "cover-update-progress": "",
+        "word-count-analyzer-progress": "",
+        "convert-media-progress": "",
+        "smart-collection-sync": "",
+        "rerun-metadata-mappings-progress": "",
+        "sending-to-device": "",
+        "download-progress": "",
+        "site-theme-progress": "",
+        "book-theme-progress": "",
+        "update-available": "",
+        "scrobbling-key-expired": "",
+        "external-match-rate-limit": ""
+    },
+    "event-action-pipe": {
+        "reconnect": "",
+        "whats-new": "",
+        "remind-later": "",
+        "open-library": "",
+        "open-series": "",
+        "open-matching": "",
+        "rescan": "",
+        "scan-now": "",
+        "details": "",
+        "open-media-issues": "",
+        "download": ""
+    },
+    "activity-age-pipe": {
+        "now": "",
+        "minutes": "",
+        "hours": ""
+    },
+    "activity-duration-pipe": {
+        "seconds": "",
+        "minutes": "",
+        "hours": ""
+    },
+    "upcoming-task-name-pipe": {
+        "scan-libraries": "",
+        "cleanup": "",
+        "backup": "",
+        "sync-cbl": "",
+        "refresh-composite-covers": ""
+    },
+    "reading-list-provider-pipe": {
+        "none": "",
+        "file": "",
+        "url": ""
+    },
+    "search-typeahead": {
+        "files": "",
+        "chapters": "",
+        "people": "",
+        "tags": "",
+        "annotations": "",
+        "genres": "",
+        "bookmarks": "",
+        "libraries": "",
+        "reading-lists": "",
+        "collections": "",
+        "series": "",
+        "close": "",
+        "loading": "",
+        "include-extras": "",
+        "search-alt": "",
+        "person-aka-status": "",
+        "no-data": "",
+        "search-for": "",
+        "in-library": "",
+        "volume-count": "",
+        "volume-count-one": "",
+        "chapter-count": "",
+        "chapter-count-one": "",
+        "search-config-alt": "",
+        "search-config-title": "",
+        "results-available-alt": "",
+        "no-results-alt": "",
+        "search-series-alt": ""
+    },
+    "import-cbl": {
+        "close": "",
+        "title": "",
+        "help-label": "",
+        "import-description": "",
+        "validate-description": "",
+        "validate-warning": "",
+        "validate-no-issue-description": "",
+        "dry-run-description": "",
+        "prev": "",
+        "import": "",
+        "restart": "",
+        "next": "",
+        "import-step": "",
+        "validate-cbl-step": "",
+        "dry-run-step": "",
+        "final-import-step": "",
+        "comicvine-parsing-label": "",
+        "cbl-repo": ""
+    },
+    "chapter-cap": {
+        "next-scroll-hint": "",
+        "prev-scroll-hint": "",
+        "click-hint": "",
+        "finish-hint": "",
+        "end-of-series": "",
+        "end-of-reading-list": ""
+    },
+    "locked-field": {
+        "field-locked-alt": ""
+    },
+    "filter-entity-type-pipe": {
+        "series": "",
+        "reading-list": "",
+        "person": "",
+        "annotation": ""
+    },
+    "cron-frequency-pipe": {
+        "disabled": "",
+        "daily": "",
+        "weekly": "",
+        "custom": ""
+    },
+    "setting-cron-item": {
+        "custom-label": "",
+        "required-field": "",
+        "cron-notation": ""
+    },
+    "rate-and-review-series-modal": {
+        "title": "",
+        "description": "",
+        "save": "",
+        "close": "",
+        "review-label": ""
+    },
+    "run-metadata-mappings-modal": {
+        "title": "",
+        "close": "",
+        "cancel": "",
+        "submit": "",
+        "saving": "",
+        "all-libraries-label": "",
+        "all-libraries-tooltip": "",
+        "included-libraries-title": "",
+        "included-libraries-tooltip": "",
+        "excluded-libraries-title": "",
+        "excluded-libraries-tooltip": "",
+        "queued-title": "",
+        "queued-description": ""
+    },
+    "media-error-producer-pipe": {
+        "book-service": "",
+        "archive-service": "",
+        "scanner": "",
+        "kepubify": ""
+    },
+    "media-error-reason-pipe": {
+        "unknown": "",
+        "parse-failed": "",
+        "no-series-name": "",
+        "unreadable-archive": "",
+        "corrupt-epub": "",
+        "no-pages": "",
+        "cover-failed": "",
+        "word-count-failed": "",
+        "io-error": "",
+        "metadata-unreadable": "",
+        "epub-not-strict": "",
+        "ambiguous-series": "",
+        "kepub-conversion-failed": ""
     }
 }
