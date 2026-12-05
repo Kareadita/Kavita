@@ -525,7 +525,10 @@
         "completion-label": "{{percent}} completado",
         "force-selected-one-column": "El modo de diseño se cambió a Una Columna debido a espacio insuficiente para mostrar Dos Columnas",
         "forced-vertical-switch": "Se cambió el modo de diseño, ya que el diseño de Dos Columnas no funciona con el estilo de escritura vertical",
-        "shortcuts-menu-alt": "{{manga-reader.shortcuts-menu-alt}}"
+        "shortcuts-menu-alt": "{{manga-reader.shortcuts-menu-alt}}",
+        "bookmarks-alt": "",
+        "annotations-alt": "",
+        "toc-alt": ""
     },
     "personal-table-of-contents": {
         "no-data": "Todavía no se ha guardado nada en marcadores",
@@ -1100,7 +1103,15 @@
         "max-backup-validation": "No puede tener más de {{num}} copias de respaldo",
         "min-backup-validation": "Debes tener al menos 1 copia de seguridad",
         "ip-address-validation": "Las direcciones IP pueden contener solamente direcciones IPv4 o IPV6 válidas",
-        "base-url-validation": "La URL base debe comenzar y terminar con /"
+        "base-url-validation": "La URL base debe comenzar y terminar con /",
+        "kobo-label": "",
+        "kobo-tooltip": "",
+        "kepubify-restart-required": "",
+        "enable-kepubify-label": "",
+        "enable-kepubify-tooltip": "",
+        "kepubify-off-alert": "",
+        "kepubify-status-label": "",
+        "kobo-no-hostname-warning": ""
     },
     "manage-system": {
         "title": "Sobre el sistema",
@@ -1166,7 +1177,9 @@
         "debug-export-task": "Crear exportación de depuración",
         "debug-export-task-desc": "Una copia revisada de tu base de datos, registros e información del sistema para enviar con un reporte de errores.",
         "debug-export-task-success": "Exportación de depuración iniciada. Recibirás una notificación para descargarla cuando esté lista.",
-        "debug-export-task-confirm": "Esto prepara un zip de tu base de datos, los últimos 5 días de registros y alguna información del sistema (OS, velocidad de disco, estado de Kavita+) para que lo depure el equipo de Kavita. Las contraseñas, claves API, correos electrónicos, usuarios y direcciones IP son reemplazadas antes de que nada sea escrito. Se mantienen como están las rutas de archivo, bibliotecas y nombres de series, ya que los errores suelen depender de ellos."
+        "debug-export-task-confirm": "Esto prepara un zip de tu base de datos, los últimos 5 días de registros y alguna información del sistema (OS, velocidad de disco, estado de Kavita+) para que lo depure el equipo de Kavita. Las contraseñas, claves API, correos electrónicos, usuarios y direcciones IP son reemplazadas antes de que nada sea escrito. Se mantienen como están las rutas de archivo, bibliotecas y nombres de series, ya que los errores suelen depender de ellos.",
+        "composite-covers-label": "",
+        "composite-covers-tooltip": ""
     },
     "manage-users": {
         "invite": "Invitación",
@@ -1268,7 +1281,8 @@
         "custom-key-binds": "Atajos de teclado",
         "reading-profiles": "Perfiles de lectura",
         "admin-public-metadata": "Controles de metadatos",
-        "admin-manage-kavitaplus-activity": "Actividad de Kavita+"
+        "admin-manage-kavitaplus-activity": "Actividad de Kavita+",
+        "kobo": ""
     },
     "collection-detail": {
         "no-data": "No hay elementos. Prueba a añadir una serie.",
@@ -1403,7 +1417,8 @@
         "hide-problem-files-label": "Ocultar archivos con problemas",
         "scan-folder-api-description": "Solicitado a través de la API",
         "scan-folder-watcher-description": "Supervisión de carpetas vio un cambio",
-        "scan-series-failed-label": "Fallo en series: {{count}}"
+        "scan-series-failed-label": "Fallo en series: {{count}}",
+        "missing-roots-label": ""
     },
     "shortcuts-modal": {
         "title": "Atajos de Teclado",
@@ -1535,7 +1550,13 @@
         "dark-theme-alt": "Tema oscuro",
         "close-reader-alt": "Cerrar Lector",
         "toggle-incognito": "Desactivar el modo incógnito",
-        "shortcuts-menu-alt": "{{manga-reader.shortcuts-menu-alt}}"
+        "shortcuts-menu-alt": "{{manga-reader.shortcuts-menu-alt}}",
+        "prev-chapter-alt": "",
+        "next-chapter-alt": "",
+        "first-page-alt": "",
+        "prev-page-alt": "",
+        "next-page-alt": "",
+        "last-page-alt": ""
     },
     "pdf-layout-mode-pipe": {
         "single": "Una página",
@@ -2229,7 +2250,18 @@
         "reading-list-sync-enqueued": "La lista de lectura se ha puesto en cola para la sincronización.",
         "scan-all-queued": "Escaneo en fila para todas las bilbiotecas",
         "confirm-clear-media-issues": "¿Eliminar cada incidencia de medios, incluyendo las descartadas? Los archivos que aún tengan problemas serán reportados de nuevo en el próximo escaneo.",
-        "debug-export-downloading": "Descargando exportación de depuración"
+        "debug-export-downloading": "Descargando exportación de depuración",
+        "kobo-sync-point": {
+            "deleted": "",
+            "restored": "",
+            "confirm-delete": "",
+            "copied": ""
+        },
+        "reading-profile-switched": "",
+        "reading-profile-switched-series": "",
+        "reading-profile-switch-failed": "",
+        "confirm-delete-kobo-collection": "",
+        "confirm-delete-collections-kobo": ""
     },
     "read-time-pipe": {
         "less-than-hour": "<1 hora",
@@ -3031,18 +3063,6 @@
         "client-devices-this-month-header": "Dispositivos Clientes de este Mes",
         "client-devices-mobile-vs-pc-header": "Celular vs PC este Mes",
         "no-data": "{{common.no-data}}"
-    },
-    "client-device-card": {
-        "auth-type-label": "Tipo de Autenticación",
-        "browser-label": "Navegador",
-        "platform-label": "{{manage-devices.platform-label}}",
-        "screen-label": "Pantalla",
-        "version-label": "Versión de la App",
-        "first-seen-label": "Visto por Primera Vez",
-        "last-seen-label": "Visto por Última Vez",
-        "active": "Activo",
-        "save": "{{common.save}}",
-        "local": "Local"
     },
     "most-active-users": {
         "title": "Lectores Más Activos",
@@ -3944,7 +3964,8 @@
         "oidc": "OIDC",
         "jwt": "JWT",
         "unknown": "Desconocido",
-        "auth-key": "Clave de autenticación"
+        "auth-key": "Clave de autenticación",
+        "kobo": ""
     },
     "client-device-platform-pipe": {
         "unknown": "{{client-device-auth-type-pipe.unknown}}"
@@ -3956,7 +3977,8 @@
         "opds-client": "Cliente OPDS",
         "web-browser": "Navegador web",
         "web-app": "Aplicación web",
-        "panels": "Paneles"
+        "panels": "Paneles",
+        "kobo": ""
     },
     "import-cbl": {
         "close": "{{common.close}}",
@@ -4574,7 +4596,17 @@
         "folder-watch-fallback-missed-change-description": "El monitor pasó por alto un cambio en {{folder}}, por lo que {{libraryName}} cambió a En seguimiento. Usa Reintentar en la pestaña Carpeta de la biblioteca para monitorizar de nuevo.",
         "debug-export-ready-label": "Exportación de depuración lista",
         "debug-export-ready-description": "{{size}}, mantener hasta {{time}}",
-        "debug-export-failed-label": "Exportación de depuración falló"
+        "debug-export-failed-label": "Exportación de depuración falló",
+        "scan-series-failed-label": "",
+        "image-migration-summary-label": "",
+        "media-conversion-summary-label": "",
+        "image-cleanup-summary-description": "",
+        "image-cleanup-summary-skipped-description": "",
+        "bookmark-directory-moved-label": "",
+        "bookmark-directory-moved-description": "",
+        "bookmark-directory-moved-skipped-description": "",
+        "kepubify-checked-failed-label": "",
+        "kepubify-checked-failed-description": ""
     },
     "activity-age-pipe": {
         "minutes": "{{value}}m",
@@ -4604,7 +4636,8 @@
         "rerun-metadata-mappings-progress": "Volviendo a aplicar asignaciones de metadatos",
         "scan-series-progress": "Escaneando {{seriesName}}",
         "scan-series-done": "Escaneado {{seriesName}}",
-        "debug-export-progress": "Preparando exportación de depuración"
+        "debug-export-progress": "Preparando exportación de depuración",
+        "convert-media-progress": ""
     },
     "event-action-pipe": {
         "reconnect": "Reconectar",
@@ -4623,7 +4656,8 @@
         "scan-libraries": "Escanear todas las bibliotecas",
         "cleanup": "Limpieza",
         "backup": "Copia de seguridad",
-        "sync-cbl": "Sincronizar listas de lectura"
+        "sync-cbl": "Sincronizar listas de lectura",
+        "refresh-composite-covers": ""
     },
     "media-issues-table": {
         "select-all-label": "{{common.select-all}}",
@@ -4647,7 +4681,8 @@
     "media-error-producer-pipe": {
         "scanner": "Escáner",
         "book-service": "Procesamiento de libros",
-        "archive-service": "Procesamiento de archivos"
+        "archive-service": "Procesamiento de archivos",
+        "kepubify": ""
     },
     "media-error-reason-pipe": {
         "unknown": "Error desconocido",
@@ -4661,7 +4696,8 @@
         "io-error": "No se pudo acceder al archivo (disco, red o permisos)",
         "metadata-unreadable": "No se pudieron leer los metadatos embebidos, importado sin ellos",
         "epub-not-strict": "El epub tiene errores estructurales, importado en modo flexible",
-        "ambiguous-series": "Coincide más de una serie, edita su etiqueta SeriesSort/LocalizedSeries"
+        "ambiguous-series": "Coincide más de una serie, edita su etiqueta SeriesSort/LocalizedSeries",
+        "kepub-conversion-failed": ""
     },
     "folder-watch-mode-pipe": {
         "off": "Desactivado",
@@ -4695,5 +4731,80 @@
     "folder-watch-fallback-reason-pipe": {
         "errors": "El monitor falló",
         "missed-change": "Un cambio pasado por alto"
+    },
+    "kepubify-source-pipe": {
+        "shipped": "",
+        "custom": ""
+    },
+    "kepubify-check-status-pipe": {
+        "checking": "",
+        "supported": "",
+        "not-supported": ""
+    },
+    "kepubify-off-reason-pipe": {
+        "disabled": "",
+        "file-missing": "",
+        "hash-mismatch": "",
+        "version-check-failed": ""
+    },
+    "manage-kobo": {
+        "kobo-sync-settings-title": "",
+        "kobo-sync-disabled-alert": "",
+        "kobo-sync-no-download-role": "",
+        "sync-item-limit-label": "",
+        "sync-item-limit-tooltip": "",
+        "forward-to-kobo-store-label": "",
+        "forward-to-kobo-store-tooltip": "",
+        "sync-sources-title": "",
+        "sync-libraries-label": "",
+        "sync-libraries-tooltip": "",
+        "sync-libraries-selection-label": "",
+        "sync-reading-lists-label": "",
+        "sync-reading-lists-tooltip": "",
+        "sync-reading-lists-selection-label": "",
+        "sync-collections-label": "",
+        "sync-collections-tooltip": "",
+        "sync-collections-selection-label": "",
+        "sync-smart-filters-label": "",
+        "sync-smart-filters-tooltip": "",
+        "managed-collection-label": "",
+        "managed-collection-tooltip": "",
+        "kobo-devices-title": "",
+        "kobo-devices-description": "",
+        "removed-chapters-label": "",
+        "view-removed-chapters-tooltip": "",
+        "view-removed-chapters-alt": "",
+        "last-sync-label": "",
+        "no-devices-title": "",
+        "no-devices-description": "",
+        "load-error-title": "",
+        "load-error-description": ""
+    },
+    "restore-chapters-modal": {
+        "title": "",
+        "description": "",
+        "no-data": "",
+        "no-data-description": "",
+        "selected-count": "",
+        "select-all": "",
+        "clear-selection": "",
+        "load-error-title": "",
+        "load-error-description": "",
+        "cancel": "",
+        "close": "",
+        "restore-selected": "",
+        "series-label": "",
+        "chapter-title-label": "",
+        "removed-at-label": "",
+        "select-chapter-alt": "",
+        "unselect-chapter-alt": ""
+    },
+    "chapter-cap": {
+        "next-scroll-hint": "",
+        "prev-scroll-hint": "",
+        "click-hint": "",
+        "finish-hint": "",
+        "end-of-series": "",
+        "end-of-reading-list": ""
     }
 }
