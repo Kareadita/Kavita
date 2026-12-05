@@ -3020,18 +3020,6 @@
         "client-devices-mobile-vs-pc-header": "Mobile vs PC questo Mese",
         "no-data": "{{common.no-data}}"
     },
-    "client-device-card": {
-        "auth-type-label": "Tipo di Autenticazione",
-        "browser-label": "Browser",
-        "platform-label": "{{manage-devices.platform-label}}",
-        "screen-label": "Schermo",
-        "version-label": "Versione App",
-        "first-seen-label": "Primo Accesso",
-        "last-seen-label": "Ultimo Accesso",
-        "active": "Attivo",
-        "save": "{{common.save}}",
-        "local": "Locale"
-    },
     "change-username": {
         "username-label": "{{common.username}}",
         "new-username-label": "Nuovo Nome Utente",

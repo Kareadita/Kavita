@@ -3155,18 +3155,6 @@
         "client-devices-header": "{{manage-devices.client-devices-header}}",
         "no-data": "{{common.no-data}}"
     },
-    "client-device-card": {
-        "auth-type-label": "Authentifizierungstyp",
-        "browser-label": "Browser",
-        "platform-label": "{{manage-devices.platform-label}}",
-        "screen-label": "Bildschirm",
-        "version-label": "App-Version",
-        "first-seen-label": "Erstmals erkannt",
-        "last-seen-label": "Zuletzt gesehen",
-        "active": "Aktiv",
-        "local": "Lokal",
-        "save": "{{common.save}}"
-    },
     "most-active-users": {
         "title": "Aktivste Leser",
         "no-data": "Keine Leseaktivität für den Zeitraum"

@@ -877,18 +877,6 @@
         "client-devices-mobile-vs-pc-header": "Mobil vs. pc denne måned",
         "no-data": "{{common.no-data}}"
     },
-    "client-device-card": {
-        "auth-type-label": "Autentificeringstype",
-        "browser-label": "Browser",
-        "platform-label": "{{manage-devices.platform-label}}",
-        "screen-label": "Skærm",
-        "version-label": "App-version",
-        "first-seen-label": "Første gang set",
-        "last-seen-label": "Sidst set",
-        "active": "Aktiv",
-        "save": "{{common.save}}",
-        "local": "Lokalt"
-    },
     "api-key": {
         "copy": "{{book-line-overlay.copy}}"
     },

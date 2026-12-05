@@ -1624,17 +1624,6 @@
         "thursday": "Perşembe",
         "thursday-short": "Per"
     },
-    "client-device-card": {
-        "local": "Yerel",
-        "browser-label": "Tarayıcı",
-        "first-seen-label": "İlk Görülme",
-        "last-seen-label": "Son Görülme",
-        "screen-label": "Ekran",
-        "platform-label": "Platform",
-        "auth-type-label": "Kimlik Doğrulama Türü",
-        "active": "Aktif",
-        "save": "{{common.save}}"
-    },
     "read-more": {
         "read-more": "Devamını Oku",
         "read-less": "Daha Az Oku"

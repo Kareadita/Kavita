@@ -3295,18 +3295,6 @@
         "client-devices-mobile-vs-pc-header": "Celular x PC este mês",
         "no-data": "{{common.no-data}}"
     },
-    "client-device-card": {
-        "auth-type-label": "Tipo de Autenticação",
-        "browser-label": "Navegador",
-        "platform-label": "{{manage-devices.platform-label}}",
-        "screen-label": "Tela",
-        "version-label": "Versão do App",
-        "first-seen-label": "Visto Pela Primeira Vez",
-        "last-seen-label": "Visto Pela Última Vez",
-        "active": "Ativo",
-        "save": "{{common.save}}",
-        "local": "Local"
-    },
     "duration-pipe": {
         "seconds": "{{num}} segundos",
         "minutes": "{{num}} minutos",
@@ -4791,12 +4779,10 @@
         "managed-collection-tooltip": "Coleção usada para adicionar recomendação ao \"comprar\" eles no seu Kobo. Necessário para que o recurso funcione",
         "kobo-devices-title": "Dispositivos Kobo",
         "kobo-devices-description": "Cada dispositivo tem um ponto de sincronização associado a ele. Apague os capítulos gerenciados ou exclua o ponto de sincronização para redefinir",
-        "device-id-label": "ID do dispositivo",
         "removed-chapters-label": "Capítulos Removidos",
         "view-removed-chapters-tooltip": "Ver os capítulos removidos neste dispositivo",
         "view-removed-chapters-alt": "Ver capítulos removidos, {{count}}",
         "last-sync-label": "Última Sincronização",
-        "delete-sync-point-alt": "Excluir o ponto de sincronização do dispositivo {{device}}",
         "no-devices-title": "Sem dispositivos Kobo",
         "no-devices-description": "Um dispositivo aparece aqui depois de sincronizar com sua conta pela primeira vez.",
         "load-error-title": "Não foi possível carregar as configurações do Kobo",

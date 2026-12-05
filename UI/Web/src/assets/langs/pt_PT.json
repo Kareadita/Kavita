@@ -1802,18 +1802,6 @@
         "close": "{{common.close}}",
         "cancel": "{{common.cancel}}"
     },
-    "client-device-card": {
-        "auth-type-label": "Tipo de Autenticação",
-        "browser-label": "Navegador",
-        "platform-label": "{{manage-devices.platform-label}}",
-        "screen-label": "Ecrã",
-        "version-label": "Versão da App",
-        "first-seen-label": "Visto pela Primeira Vez",
-        "last-seen-label": "Visto pela Última Vez",
-        "active": "Ativo",
-        "save": "{{common.save}}",
-        "local": "Local"
-    },
     "change-password": {
         "password-label": "{{common.password}}",
         "current-password-label": "Palavra-passe Atual",
@@ -4612,12 +4600,10 @@
         "managed-collection-tooltip": "Coleção à qual são adicionadas as recomendações quando as \"compra\" no Kobo. Obrigatória para esta funcionalidade",
         "kobo-devices-title": "Dispositivos Kobo",
         "kobo-devices-description": "Cada dispositivo tem um ponto de sincronização associado. Faça a gestão dos capítulos eliminados ou elimine o ponto de sincronização para o repor",
-        "device-id-label": "ID do Dispositivo",
         "removed-chapters-label": "Capítulos Removidos",
         "view-removed-chapters-tooltip": "Ver os capítulos removidos neste dispositivo",
         "view-removed-chapters-alt": "Ver os capítulos removidos, {{count}}",
         "last-sync-label": "Última sincronização",
-        "delete-sync-point-alt": "Apagar o ponto de sincronização no dispositivo {{device}}",
         "no-devices-title": "Nenhum dispositivo Kobo",
         "no-devices-description": "Um dispositivo aparece aqui depois de sincronizar com a sua conta pela primeira vez.",
         "load-error-title": "Não foi possível carregar as definições do Kobo",

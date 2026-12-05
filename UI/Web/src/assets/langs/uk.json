@@ -2844,18 +2844,6 @@
         "client-devices-mobile-vs-pc-header": "Мобільні пристрої проти ПК цього місяця",
         "no-data": "{{common.no-data}}"
     },
-    "client-device-card": {
-        "auth-type-label": "Тип автентифікації",
-        "browser-label": "Браузер",
-        "platform-label": "{{manage-devices.platform-label}}",
-        "screen-label": "Екран",
-        "version-label": "Версія програми",
-        "first-seen-label": "Вперше побачено",
-        "last-seen-label": "Востаннє бачили",
-        "active": "Активний",
-        "save": "{{common.save}}",
-        "local": "Локальний"
-    },
     "duration-pipe": {
         "seconds": "{{num}} секунд",
         "minutes": "{{num}} хвилин",
