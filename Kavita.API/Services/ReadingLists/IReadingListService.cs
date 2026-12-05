@@ -13,7 +13,7 @@ namespace Kavita.API.Services.ReadingLists;
 public interface IReadingListService
 {
     Task<ReadingList> CreateReadingListForUser(AppUser userWithReadingList, string title);
-    Task UpdateReadingList(ReadingList readingList, UpdateReadingListDto dto);
+    Task UpdateReadingList(int userId, ReadingList readingList, UpdateReadingListDto dto);
     Task<bool> RemoveFullyReadItems(int readingListId, AppUser user);
     Task<bool> UpdateReadingListItemPosition(UpdateReadingListPosition dto);
     Task<bool> DeleteReadingListItem(UpdateReadingListPosition dto);

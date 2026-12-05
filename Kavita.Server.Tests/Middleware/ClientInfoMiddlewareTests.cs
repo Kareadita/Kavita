@@ -1,5 +1,6 @@
 using Kavita.API.Store;
 using Kavita.Common.Constants;
+using Kavita.Models.Constants;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Progress;
 using Kavita.Server.Middleware;
@@ -117,6 +118,37 @@ public class ClientInfoMiddlewareTests
 
         // Assert - should not throw
         Assert.True(string.IsNullOrEmpty(capturedUiFingerprint));
+    }
+
+    [Theory]
+    [InlineData("header-id", null, "header-id")]
+    [InlineData(null, "query-id", "query-id")]
+    [InlineData("header-id", "query-id", "header-id")]
+    public async Task InvokeAsync_Kobo_UsesKoboDeviceIdAsUiFingerprint(string? header, string? query, string expected)
+    {
+        string? capturedUiFingerprint = null;
+        var accessor = new ClientInfoAccessor();
+
+        Task Next(HttpContext ctx)
+        {
+            capturedUiFingerprint = accessor.CurrentUiFingerprint;
+            return Task.CompletedTask;
+        }
+
+        var middleware = new ClientInfoMiddleware(Next, _logger);
+        var context = CreateHttpContext(userAgent: KoboUserAgent);
+        if (header != null)
+        {
+            context.Request.Headers[KoboHeaders.KoboDeviceId] = header;
+        }
+        if (query != null)
+        {
+            context.Request.QueryString = new QueryString($"?koboDeviceId={query}");
+        }
+
+        await middleware.InvokeAsync(context, _userContext);
+
+        Assert.Equal(expected, capturedUiFingerprint);
     }
 
     #endregion
@@ -254,6 +286,35 @@ public class ClientInfoMiddlewareTests
         Assert.Equal(ClientDeviceType.KoReader, capturedClientInfo.ClientType); // Detected from UA
         Assert.Equal(ClientDevicePlatform.Android, capturedClientInfo.Platform); // Detected from UA
         Assert.Equal(AuthenticationType.OIDC, capturedClientInfo.AuthType);
+    }
+
+    [Fact]
+    public async Task ExtractClientInfo_OpdsClientInBrowser_LeavesBrowserEmpty()
+    {
+        var context = CreateHttpContext(
+            userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36");
+        context.Request.Path = "/api/opds/some-key";
+
+        var info = await ExtractAsync(context);
+
+        Assert.Equal(ClientDeviceType.OpdsClient, info.ClientType);
+        Assert.Null(info.Browser);
+    }
+
+    private async Task<ClientInfoData> ExtractAsync(HttpContext context)
+    {
+        ClientInfoData? captured = null;
+        var accessor = new ClientInfoAccessor();
+        var middleware = new ClientInfoMiddleware(_ =>
+        {
+            captured = accessor.Current;
+            return Task.CompletedTask;
+        }, _logger);
+
+        await middleware.InvokeAsync(context, _userContext);
+
+        Assert.NotNull(captured);
+        return captured;
     }
 
     #endregion
@@ -500,6 +561,8 @@ public class ClientInfoMiddlewareTests
     #endregion
 
     #region Helper Methods
+
+    private const string KoboUserAgent = "Mozilla/5.0 (Linux; U; Android 2.0; en-us;) AppleWebKit/538.1 (KHTML, like Gecko) Version/4.0 Mobile Safari/538.1 (Kobo Touch 0393/4.46.23852)";
 
     private static DefaultHttpContext CreateHttpContext(
         string userAgent = "Mozilla/5.0 (Windows NT 10.0) Chrome/120.0",

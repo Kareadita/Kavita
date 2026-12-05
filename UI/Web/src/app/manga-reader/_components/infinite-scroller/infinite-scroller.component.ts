@@ -771,6 +771,24 @@ export class InfiniteScrollerComponent implements OnInit {
     }, 600);
   }
 
+  private pageDimension(page: number): { width: number, height: number } | null {
+    const dimensions = this.mangaReaderService.getPageDimensions(page);
+    if (!dimensions || dimensions.width <= 0 || dimensions.height <= 0) return null;
+    return dimensions;
+  }
+
+  pageNaturalWidth(page: number): number | null {
+    return this.pageDimension(page)?.width ?? null;
+  }
+
+  /**
+   * We will reserve image dimensions before they're loaded to ensure all scroll & offset calculations are correct
+   */
+  pageAspectRatio(page: number): string | null {
+    const dimensions = this.pageDimension(page);
+    return dimensions ? `${dimensions.width} / ${dimensions.height}` : null;
+  }
+
   loadWebtoonImage(page: number) {
     if (this.imagesLoaded().has(page)) {
       this.debugLog('\t[PREFETCH] Skipping prefetch of ', page);

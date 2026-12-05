@@ -22,6 +22,7 @@ public class EndpointAccessTests
         ["libraryId"] = typeof(LibraryAccessAttribute),
         ["personId"] = typeof(PersonAccessAttribute),
         ["readingListId"] = typeof(ReadingListAccessAttribute),
+        ["collectionId"] = typeof(CollectionTagAccessAttribute)
     };
 
     private static readonly HashSet<string> EntityIdPropertyNames = new(
@@ -85,6 +86,8 @@ public class EndpointAccessTests
         ["CblController.UpdateRemapRule(Int32, UpdateRemapRuleDto):UpdateRemapRuleDto.SeriesId"] = "IsAccessibleRemapTarget: series access, volume and chapter must belong to it",
         ["CblController.UpdateRemapRule(Int32, UpdateRemapRuleDto):UpdateRemapRuleDto.VolumeId"] = "IsAccessibleRemapTarget: series access, volume and chapter must belong to it",
         ["CollectionController.AddToMultipleSeries(CollectionTagBulkAddDto):CollectionTagBulkAddDto.SeriesIds"] = "HasAccessToSeries (all ids) in body",
+        ["CollectionController.DeleteMultipleCollections(DeleteCollectionsDto):DeleteCollectionsDto.CollectionIds"] = "Filters on user object so can't delete others",
+        ["CollectionController.PromoteMultipleCollections(PromoteCollectionsDto):PromoteCollectionsDto.CollectionIds"] = "Correctly checked in the body",
         ["DeviceController.SendSeriesToDevice(SendSeriesToEmailDeviceDto):SendSeriesToEmailDeviceDto.SeriesId"] = "HasAccessToSeries in body",
         ["DeviceController.SendToDevice(SendToEmailDeviceDto):SendToEmailDeviceDto.ChapterIds"] = "DeviceService.SendTo HasAccessToAllChapters",
         ["DownloadController.GetBulkReadingListSize(BulkReadingListSizeRequest):BulkReadingListSizeRequest.ReadingListIds"] = "Repo GetFilesizesAsync is scoped by userId",

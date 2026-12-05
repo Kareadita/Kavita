@@ -1,7 +1,7 @@
-import { Pipe, PipeTransform } from '@angular/core';
+import {Pipe, PipeTransform} from '@angular/core';
 
 /**
- * Truncate both on both sides. Length is the length on both sized. So total length after this pipe is at most 2*length + 3
+ * Truncate both on both sides. Length is the length on both sized. So total length after this pipe is at most 2 * length + 3
  */
 @Pipe({
   name: 'biTruncate',

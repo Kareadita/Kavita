@@ -113,9 +113,9 @@ public class ScrobbleRepository(DataContext context, IMapper mapper) : IScrobble
         await context.SaveChangesAsync(ct);
     }
 
-    public async Task<bool> HasErrorForSeries(int seriesId, CancellationToken ct = default)
+    public async Task<bool> HasErrorForSeries(int seriesId, ScrobbleProvider scrobbleProvider, CancellationToken ct = default)
     {
-        return await context.ScrobbleError.AnyAsync(n => n.SeriesId == seriesId, ct);
+        return await context.ScrobbleError.AnyAsync(n => n.SeriesId == seriesId && n.Provider == scrobbleProvider, ct);
     }
 
     public async Task<ScrobbleEvent?> GetEvent(ScrobbleProvider scrobbleProvider, int userId, int seriesId,

@@ -74,6 +74,9 @@
     "series-localized-name-exists": "Another series in this library already uses this name",
     "series-localized-name-orphans-files": "Changing this localized name would split files that are currently merged into this series",
     "client-device-doesnt-exist": "Client Device does not exist",
+    "client-device-name-exists": "Another of your devices already uses this name",
+    "kobo-device-profile-doesnt-exist": "Kobo device profile does not exist",
+    "kobo-image-processing-disabled": "Image processing is turned off on this server, so the image settings can't be changed",
     "volume-doesnt-exist": "Volume does not exist",
     "bookmarks-empty": "Bookmarks cannot be empty",
     "no-cover-image": "No cover image",
@@ -210,6 +213,8 @@
     "book-num": "Book {0}",
     "issue-num": "Issue {0}{1}",
     "chapter-num": "Chapter {0}",
+    "toc-page": "Page {0}",
+    "toc-pages": "Pages {0}-{1}",
     "check-updates": "Check Updates",
     "license-check": "License Check",
     "process-scrobbling-events": "Process Scrobbling Events",
@@ -295,5 +300,6 @@
     "email.username-change.subject": "Your username has been changed on {{InvitingUser}}'s Server",
     "email.username-change.title": "Username Change Update",
     "email.username-change.description": "Your account's username has been updated on {{InvitingUser}}'s Kavita instance. There is no action required from you.",
-    "kobo-sync-disabled": "KoboSync is not enabled on this server"
+    "kobo-sync-disabled": "KoboSync is not enabled on this server",
+    "kobo-sync-on-deck-tag": "On Deck"
 }

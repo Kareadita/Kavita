@@ -1,11 +1,13 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using AutoMapper;
 using Kavita.API.Repositories;
 using Kavita.Common;
 using Kavita.Models.DTOs.KavitaPlus.Metadata;
+using Kavita.Models.DTOs.Kobo;
 using Kavita.Models.DTOs.Settings;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
@@ -82,6 +84,12 @@ public class SettingsRepository(DataContext context, IMapper mapper) : ISettings
     public Task<ServerSetting> GetSettingAsync(ServerSettingKey key, CancellationToken ct = default)
     {
         return context.ServerSetting.SingleOrDefaultAsync(x => x.Key == key, ct)!;
+    }
+
+    public async Task<KoboServerDefaultsDto> GetKoboServerDefaultsAsync(CancellationToken ct = default)
+    {
+        var setting = await GetSettingAsync(ServerSettingKey.DefaultKoboOptimizations, ct);
+        return JsonSerializer.Deserialize<KoboServerDefaultsDto>(setting.Value)!;
     }
 
     public async Task<IEnumerable<ServerSetting>> GetSettingsAsync(CancellationToken ct = default)

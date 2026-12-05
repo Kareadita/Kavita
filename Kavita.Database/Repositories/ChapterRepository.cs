@@ -418,11 +418,12 @@ public class ChapterRepository(DataContext context, IMapper mapper) : IChapterRe
             .ToListAsync(ct);
     }
 
-    public Task<KoboBookDetailsDto?> GetKoboBookDetailsAsync(int chapterId, CancellationToken ct = default)
+    public Task<MetadataProvider?> GetEffectiveMetadataProviderAsync(int chapterId, CancellationToken ct = default)
     {
         return context.Chapter
             .Where(c => c.Id == chapterId)
-            .ProjectTo<KoboBookDetailsDto>(mapper.ConfigurationProvider)
+            .Select(c => c.Volume.Series)
+            .Select(s => (MetadataProvider?)(s.MetadataProviderOverride ?? s.Library.MetadataProvider))
             .FirstOrDefaultAsync(ct);
     }
 
@@ -477,6 +478,14 @@ public class ChapterRepository(DataContext context, IMapper mapper) : IChapterRe
             VersionCode = 2,
             Items = [.. chapters.Select(r => new KoboBookWrapperDto<KoboBookRecommendationDto> { Book = r })]
         };
+    }
+
+    public Task<List<KoboReviewDto>> GetKoboExternalReviewsAsync(int chapterId, CancellationToken ct = default)
+    {
+        return context.ExternalReview
+            .Where(r => r.ChapterId == chapterId)
+            .ProjectTo<KoboReviewDto>(mapper.ConfigurationProvider)
+            .ToListAsync(ct);
     }
 
     public async Task<IList<Chapter>> GetChaptersByExternalIdsAsync(IList<int> kavitaIds, IList<string> comicVineIds,

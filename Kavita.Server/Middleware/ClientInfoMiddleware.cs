@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Kavita.API.Store;
 using Kavita.Common.Constants;
 using Kavita.Common.Extensions;
+using Kavita.Models.Constants;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Progress;
 using Kavita.Server.Helpers;
@@ -23,7 +24,9 @@ public partial class ClientInfoMiddleware(RequestDelegate next, ILogger<ClientIn
     public async Task InvokeAsync(HttpContext context, IUserContext userContext)
     {
         var clientInfo = ExtractClientInfo(context, userContext);
-        var clientFingerprint = context.Request.Headers[Headers.ClientDeviceFingerprint].ToString();
+        var clientFingerprint = clientInfo.ClientType == ClientDeviceType.Kobo
+            ? GetKoboDeviceId(context.Request)
+            : context.Request.Headers[Headers.ClientDeviceFingerprint].ToString();
 
         ClientInfoAccessor.SetClientInfo(clientInfo);
         ClientInfoAccessor.SetUiFingerprint(clientFingerprint);
@@ -62,6 +65,9 @@ public partial class ClientInfoMiddleware(RequestDelegate next, ILogger<ClientIn
             platform = ClientDevicePlatform.Linux;
         }
 
+        // Only a plain browser: an OPDS client or a Kobo also names a browser, and would be named after it
+        var browser = clientType == ClientDeviceType.WebBrowser ? BrowserHelper.DetectBrowser(userAgent) : null;
+
         return new ClientInfoData
         {
             UserAgent = userAgent,
@@ -69,9 +75,17 @@ public partial class ClientInfoMiddleware(RequestDelegate next, ILogger<ClientIn
             AuthType = authType,
             ClientType = clientType,
             Platform = platform,
+            Browser = browser?.Name,
+            BrowserVersion = browser?.MajorVersion,
             DeviceType = BrowserHelper.CoaxDeviceType(clientType, platform),
             CapturedAt = DateTime.UtcNow
         };
+    }
+
+    private static string GetKoboDeviceId(HttpRequest request)
+    {
+        var header = request.Headers[KoboHeaders.KoboDeviceId].ToString();
+        return string.IsNullOrEmpty(header) ? request.Query[KoboHeaders.KoboDeviceIdQuery].ToString() : header;
     }
 
     private ClientInfoData ParseKavitaClientHeader(string header, string fallbackUa)

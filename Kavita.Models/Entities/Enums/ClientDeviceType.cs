@@ -26,4 +26,9 @@ public enum ClientDeviceType
     OpdsClient = 6,
     [Description("Kobo")]
     Kobo = 7,
+    /// <summary>
+    /// Scripts and API tools, such as Postman, curl, Python or PowerShell
+    /// </summary>
+    [Description("Tooling")]
+    Tooling = 8,
 }

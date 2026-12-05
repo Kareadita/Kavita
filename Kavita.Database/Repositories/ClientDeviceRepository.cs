@@ -29,6 +29,16 @@ public class ClientDeviceRepository(DataContext context, IMapper mapper): IClien
                 d.IsActive, cancellationToken: cancellationToken);
     }
 
+    public async Task<bool> IsNameUniqueAsync(int userId, string name, int excludeDeviceId, CancellationToken cancellationToken = default)
+    {
+        var normalized = name.Trim().ToLowerInvariant();
+        return !await context.ClientDevice.AnyAsync(d =>
+            d.AppUserId == userId &&
+            d.IsActive &&
+            d.Id != excludeDeviceId &&
+            d.FriendlyName.Trim().ToLower() == normalized, cancellationToken);
+    }
+
     public async Task<IEnumerable<ClientDevice>> GetUserDevicesAsync(int userId, bool includeInactive = false, CancellationToken cancellationToken = default)
     {
         return await context.ClientDevice

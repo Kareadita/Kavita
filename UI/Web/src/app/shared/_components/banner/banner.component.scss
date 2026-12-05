@@ -1,6 +1,8 @@
 :host {
   --banner-primary-color:         var(--primary-color);
   --banner-primary-subtext-color: var(--bs-body-bg, #0d2d20);
+  --banner-info-color:            var(--info-color);
+  --banner-info-subtext-color:    var(--bs-white, #fff);
   --banner-danger-color:          var(--error-color);
   --banner-danger-subtext-color:  var(--bs-white, #fff);
   --banner-warning-color:         var(--warning-color);
@@ -11,6 +13,11 @@
   --banner-subtext-color: var(--banner-primary-subtext-color);
 
   display: block;
+}
+
+:host([color='info']) {
+  --banner-color:         var(--banner-info-color);
+  --banner-subtext-color: var(--banner-info-subtext-color);
 }
 
 :host([color='danger']) {
@@ -29,7 +36,7 @@
   gap: 0.875rem;
   padding: 1rem 1.25rem;
   background: var(--elevation-layer1-dark-solid);
-  border: 1px solid var(--hr-color);
+  border: 1px solid color-mix(in srgb, var(--banner-color) 30%, transparent);
   border-radius: 0.5rem;
 }
 

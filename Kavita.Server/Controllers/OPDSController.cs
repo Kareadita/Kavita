@@ -239,6 +239,7 @@ public class OpdsController(
     /// <param name="apiKey"></param>
     /// <param name="pageNumber"></param>
     /// <returns></returns>
+    [CollectionTagAccess]
     [Produces("application/xml")]
     [HttpGet("{apiKey}/collections/{collectionId}")]
     public async Task<IActionResult> GetCollection(int collectionId, string apiKey, [FromQuery] int pageNumber = OpdsService.FirstPageNumber)
@@ -648,8 +649,8 @@ public class OpdsController(
             return NotFound();
         }
 
-        var path = await downloadService.DownloadChapter(UserId, chapter, DownloadFormat.Default, ct);
-        var contentType = downloadService.GetContentTypeFromFile(path);
+        var path = await downloadService.DownloadChapter(chapter, ct);
+        var contentType = DownloadService.GetContentTypeFromFile(path);
         return PhysicalFile(path, contentType, Path.GetFileName(path), true);
     }
 

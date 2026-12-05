@@ -10,7 +10,7 @@ import {ChangeDetectionStrategy, Component, input} from '@angular/core';
 export class BannerComponent {
   title     = input.required<string>();
   body      = input('');
-  color     = input<'primary' | 'danger' | 'warning'>('primary');
+  color     = input<'primary' | 'info' | 'danger' | 'warning'>('primary');
   isCta     = input(false);
   iconClass = input('');
 }

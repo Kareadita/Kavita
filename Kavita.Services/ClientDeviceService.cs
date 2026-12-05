@@ -26,6 +26,34 @@ public class ClientDeviceService(IDataContext context, IUnitOfWork unitOfWork ,I
     /// </summary>
     private const int DeviceLookupWindowDays = -30;
 
+    // okhttp is left out on purpose: Android reading apps send it too
+    private static readonly (string Token, string Name)[] ToolUserAgents =
+    [
+        ("postmanruntime", "Postman"),
+        ("insomnia", "Insomnia"),
+        ("httpie", "HTTPie"),
+        ("python-urllib", "Python"),
+        ("python-requests", "Python"),
+        ("powershell", "PowerShell"),
+        ("curl/", "curl"),
+        ("wget/", "Wget"),
+    ];
+
+    /// <summary>
+    /// The name of the script or API tool that sent this user agent, or null when it is not a known tool
+    /// </summary>
+    public static string? GetToolName(string? userAgent)
+    {
+        if (string.IsNullOrEmpty(userAgent)) return null;
+
+        foreach (var (token, name) in ToolUserAgents)
+        {
+            if (userAgent.Contains(token, StringComparison.OrdinalIgnoreCase)) return name;
+        }
+
+        return null;
+    }
+
     public async Task<ClientDevice> IdentifyOrRegisterDeviceAsync(
         int userId,
         ClientInfoData clientInfo,
@@ -46,13 +74,18 @@ public class ClientDeviceService(IDataContext context, IUnitOfWork unitOfWork ,I
 
         // STEP 2: Try fingerprint matching
         var fingerprint = GenerateDeviceFingerprint(clientInfo);
+        var isKobo = clientInfo.ClientType == ClientDeviceType.Kobo;
+
+        // Every Kobo hashes the same, so a Kobo with an id may only adopt a row no other Kobo has claimed
+        var onlyUnclaimedRows = isKobo && !string.IsNullOrEmpty(uiFingerprint);
 
         var deviceByFingerprint = await context.ClientDevice
             .Include(d => d.History.OrderByDescending(h => h.CapturedAtUtc).Take(1)) // Do I really need to include here?
             .FirstOrDefaultAsync(d =>
                 d.AppUserId == userId &&
                 d.DeviceFingerprint == fingerprint &&
-                d.IsActive, cancellationToken: cancellationToken);
+                d.IsActive &&
+                (!onlyUnclaimedRows || string.IsNullOrEmpty(d.UiFingerprint)), cancellationToken: cancellationToken);
 
         if (deviceByFingerprint != null)
         {
@@ -67,8 +100,8 @@ public class ClientDeviceService(IDataContext context, IUnitOfWork unitOfWork ,I
             return deviceByFingerprint;
         }
 
-        // STEP 3: Fuzzy matching (optional, for edge cases)
-        var fuzzyMatch = await TryFuzzyMatchAsync(userId, clientInfo, fingerprint);
+        // STEP 3: Fuzzy matching (optional, for edge cases). Any two Kobos score 100% here
+        var fuzzyMatch = isKobo ? null : await TryFuzzyMatchAsync(userId, clientInfo, fingerprint);
         if (fuzzyMatch != null)
         {
             logger.LogDebug("Fuzzy matched device {DeviceId} for user {UserId}", fuzzyMatch.Id, userId);
@@ -127,19 +160,44 @@ public class ClientDeviceService(IDataContext context, IUnitOfWork unitOfWork ,I
         var device = await unitOfWork.ClientDeviceRepository.GetClientDeviceById(dto.DeviceId, userId, ct)
                      ?? throw new KavitaException("client-device-doesnt-exist");
 
-        if (!string.IsNullOrWhiteSpace(dto.Name))
+        if (string.IsNullOrWhiteSpace(dto.Name)) return;
+
+        var name = dto.Name.Trim();
+        if (!await unitOfWork.ClientDeviceRepository.IsNameUniqueAsync(userId, name, device.Id, ct))
         {
-            device.FriendlyName = dto.Name;
-            await unitOfWork.CommitAsync(ct);
+            throw new KavitaException("client-device-name-exists");
         }
+
+        device.FriendlyName = name;
+        await unitOfWork.CommitAsync(ct);
     }
 
+
+    public async Task NameKoboAfterModelAsync(int userId, int deviceId, string? model, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(model)) return;
+
+        var device = await unitOfWork.ClientDeviceRepository.GetClientDeviceById(deviceId, userId, ct);
+        if (device == null || device.FriendlyName != GenerateFriendlyName(device.CurrentClientInfo)) return;
+
+        var baseName = model.Trim();
+        var name = baseName;
+        var copy = 1;
+        while (!await unitOfWork.ClientDeviceRepository.IsNameUniqueAsync(userId, name, deviceId, ct))
+        {
+            copy++;
+            name = $"{baseName} ({copy})";
+        }
+
+        device.FriendlyName = name;
+        await unitOfWork.CommitAsync(ct);
+    }
 
     /// <summary>
     /// Generates a stable fingerprint hash from key ClientInfo attributes.
     /// Used for device matching when ClientDeviceId is not available.
     /// </summary>
-    private static string GenerateDeviceFingerprint(ClientInfoData clientInfo)
+    public static string GenerateDeviceFingerprint(ClientInfoData clientInfo)
     {
         var components = new List<string>
         {
@@ -311,8 +369,16 @@ public class ClientDeviceService(IDataContext context, IUnitOfWork unitOfWork ,I
     /// Examples: "Chrome on Windows", "Safari on iOS", "KOReader on Android"
     /// </summary>
     /// <remarks>This first name is NOT localized, users can always change name</remarks>
-    private static string GenerateFriendlyName(ClientInfoData clientInfo)
+    public static string GenerateFriendlyName(ClientInfoData clientInfo)
     {
+        if (clientInfo.ClientType == ClientDeviceType.Tooling)
+        {
+            var tool = GetToolName(clientInfo.UserAgent) ?? ClientDeviceType.Tooling.ToDescription();
+            return clientInfo.Platform == ClientDevicePlatform.Unknown
+                ? tool
+                : $"{tool} on {clientInfo.Platform.ToDescription()}";
+        }
+
         var parts = new List<string>();
 
         if (!string.IsNullOrEmpty(clientInfo.Browser))

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Kavita.Models.Entities.Progress;
+using Kavita.Models.Kobo;
 
 namespace Kavita.API.Store;
 
@@ -40,7 +41,11 @@ public interface IUserContext
     /// Gets the authentication method used (JWT, Auth Key, OIDC).
     /// </summary>
     AuthenticationType GetAuthenticationType();
-
+    /// <summary>
+    /// The Kobo headers of the current request. Null unless the request carries x-kobo-deviceid
+    /// </summary>
+    /// <remarks>Kobo routes authenticate by the API key in the path, so the auth type is AuthKey, not KoboDevice</remarks>
+    KoboRequestHeaders? KoboRequest { get; }
 
     bool HasRole(string role);
     bool HasAnyRole(params string[] roles);

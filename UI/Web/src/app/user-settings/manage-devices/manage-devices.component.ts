@@ -7,7 +7,7 @@ import {EditDeviceModalComponent} from "../_modals/edit-device-modal/edit-device
 import {AccountService} from "../../_services/account.service";
 import {NgxDatatableModule} from "@siemens/ngx-datatable";
 import {ClientDevice} from "../../_models/client-device";
-import {ClientDeviceCardComponent} from "../../_single-module/client-device-card/client-device-card.component";
+import {ClientDeviceGroupsComponent} from "../../_single-module/client-device-groups/client-device-groups.component";
 import {LoadingComponent} from "../../shared/loading/loading.component";
 import {EmptyStateComponent} from "../../shared/_components/empty-state/empty-state.component";
 import {ResponsiveTableComponent} from "../../shared/_components/responsive-table/responsive-table.component";
@@ -23,7 +23,7 @@ import {DeviceService} from "../../_services/device.service";
   templateUrl: './manage-devices.component.html',
   styleUrls: ['./manage-devices.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DevicePlatformPipe, TranslocoDirective, NgxDatatableModule, ClientDeviceCardComponent, LoadingComponent, EmptyStateComponent, ResponsiveTableComponent]
+  imports: [DevicePlatformPipe, TranslocoDirective, NgxDatatableModule, ClientDeviceGroupsComponent, LoadingComponent, EmptyStateComponent, ResponsiveTableComponent]
 })
 export class ManageDevicesComponent implements OnInit {
 
