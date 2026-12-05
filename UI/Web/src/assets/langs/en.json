@@ -2067,6 +2067,7 @@
         "no-folder-label": "No folder chosen yet. Pick the folder that holds your series folders.",
         "choose-folder": "Choose a folder",
         "remove-folder-alt": "Remove {{folder}}",
+        "folder-warnings-announcement": "Folders that need attention: {{count}}. The details are under each folder.",
         "help-us": "Help us out by following {{guideLink}} to naming and organizing your media.",
         "help-us-link": "our guide",
         "naming-conventions": "Kavita has {{requirementsLink}}. Check them or files may not show up in a scan.",

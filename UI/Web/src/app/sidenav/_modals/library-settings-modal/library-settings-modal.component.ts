@@ -24,7 +24,7 @@ import {
   NgbTooltip
 } from '@ng-bootstrap/ng-bootstrap';
 import {ToastrService} from '@openng/ngx-toastr';
-import {debounceTime, distinctUntilChanged, finalize, map, of, skip, switchMap, tap} from 'rxjs';
+import {catchError, debounceTime, distinctUntilChanged, finalize, map, of, skip, switchMap, tap} from 'rxjs';
 import {takeUntilDestroyed, toObservable, toSignal} from "@angular/core/rxjs-interop";
 import {ServerService} from "../../../_services/server.service";
 import {NgTemplateOutlet} from "@angular/common";
@@ -105,6 +105,7 @@ type FolderWarning =
 const FileTypesFocusId = 'library-file-types';
 const ExcludePatternsFocusId = 'library-exclude-patterns';
 const LibraryTypeFocusId = 'library-type';
+const FolderPickerFocusId = 'library-folder-picker';
 
 interface FormModel {
   id: number;
@@ -286,6 +287,10 @@ export class LibrarySettingsModalComponent implements OnInit {
     const readTypes = this.formGroup.fileGroupTypes().value();
     return new Map(this.folderChecks().map(check => [check.path, this.warningsFor(check, readTypes)]));
   });
+  protected readonly folderWarningsAnnouncement = computed(() => {
+    const count = [...this.folderWarnings().values()].filter(w => w.length > 0).length;
+    return count === 0 ? '' : translate('library-settings-modal.folder-warnings-announcement', {count});
+  });
 
   tasks: ActionItem<Library>[] = this.getTasks();
 
@@ -312,10 +317,13 @@ export class LibrarySettingsModalComponent implements OnInit {
       })
     ).subscribe();
 
-    toObservable(computed(() => ({folders: this.formModel().folders, patterns: this.formModel().excludePatterns}))).pipe(
+    toObservable(computed(() => ({folders: this.formModel().folders, patterns: this.formModel().excludePatterns, type: this.formModel().type}))).pipe(
       debounceTime(400),
       distinctUntilChanged((a, b) => JSON.stringify(a) === JSON.stringify(b)),
-      switchMap(({folders, patterns}) => folders.length === 0 ? of([]) : this.libraryService.checkFolders(folders, patterns)),
+      switchMap(({folders, patterns, type}) => folders.length === 0
+        ? of([])
+        // An error must not end the stream, or later folder edits would never be checked again
+        : this.libraryService.checkFolders(folders, patterns, type).pipe(catchError(() => of([])))),
       takeUntilDestroyed(),
     ).subscribe(checks => this.folderChecks.set(checks));
   }
@@ -558,9 +566,15 @@ export class LibrarySettingsModalComponent implements OnInit {
         const pickedKey = this.toFolderKey(closeResult.folderPath);
         if (!this.formGroup.folders().value().some(f => this.toFolderKey(f) === pickedKey)) {
           this.formGroup.folders().value.update(x => [...x, closeResult.folderPath]);
+          this.focusFolderPicker();
         }
       }
     });
+  }
+
+  // Adding the first folder or removing the last swaps "Choose a folder" for Browse, and focus would fall to the page behind the modal
+  private focusFolderPicker() {
+    afterNextRender(() => document.getElementById(FolderPickerFocusId)?.focus(), {injector: this.injector});
   }
 
   retryFolderWatch() {
@@ -578,6 +592,7 @@ export class LibrarySettingsModalComponent implements OnInit {
 
   removeFolder(folder: string) {
     this.formGroup.folders().value.update(x => [...x.filter(item => item !== folder)]);
+    this.focusFolderPicker();
   }
 
   // Same key as Library.FolderKey on the server, which follows the server's OS: the picker returns G:\Manga, saved roots come back as G:/Manga
@@ -629,5 +644,6 @@ export class LibrarySettingsModalComponent implements OnInit {
   protected readonly FileTypesFocusId = FileTypesFocusId;
   protected readonly ExcludePatternsFocusId = ExcludePatternsFocusId;
   protected readonly LibraryTypeFocusId = LibraryTypeFocusId;
+  protected readonly FolderPickerFocusId = FolderPickerFocusId;
   protected readonly allFileTypeGroup = allFileTypeGroup;
 }

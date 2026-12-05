@@ -67,6 +67,10 @@ public sealed record LibraryStatV3
     [EnumDataType(typeof(ScanOutcome))]
     public ScanOutcome? LastScanOutcome { get; set; }
     /// <summary>
+    /// Any root sits on network storage, null when the library's mounts were never detected (watching off)
+    /// </summary>
+    public bool? OnNetworkMount { get; set; }
+    /// <summary>
     /// Epub chapters made of more than one file
     /// </summary>
     /// <remarks>

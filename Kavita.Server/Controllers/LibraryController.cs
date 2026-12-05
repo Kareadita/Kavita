@@ -168,9 +168,10 @@ public class LibraryController(
     [Authorize(Policy = PolicyGroups.AdminPolicy)]
     public ActionResult<IList<FolderCheckDto>> CheckFolders(CheckFoldersDto dto)
     {
-        if (dto.Roots.Any(r => r.Contains(".."))) return BadRequest();
+        // Only a whole ".." segment climbs out; a series folder can be named "Re..Zero"
+        if (dto.Roots.Any(r => r.Split('/', '\\').Contains(".."))) return BadRequest();
 
-        return Ok(dto.Roots.Select(root => directoryService.CheckFolder(root, dto.ExcludePatterns)).ToList());
+        return Ok(dto.Roots.Select(root => directoryService.CheckFolder(root, dto.ExcludePatterns, dto.LibraryType)).ToList());
     }
 
     /// <summary>

@@ -118,6 +118,10 @@ public sealed record ServerInfoV3Dto
     /// Media errors by reason, empty when there are none
     /// </summary>
     public IList<MediaErrorStatV3> MediaErrors { get; set; }
+    /// <summary>
+    /// Stored images (covers, avatars, favicons) by origin
+    /// </summary>
+    public IList<ImageOriginStat> ImageOrigins { get; set; }
     #endregion
 
     #region Server

@@ -59,11 +59,13 @@
         <a ngbNavLink>{{Tabs.Folder | tabTitle}}</a>
         <ng-template ngbNavContent>
           @let folders = formGroup.folders().value();
+          <!-- Outside the @if so it exists before the check returns: a live region created with its text is not announced -->
+          <div class="visually-hidden" aria-live="polite">{{folderWarningsAnnouncement()}}</div>
 
           @if (folders.length === 0) {
             <div class="d-flex flex-column align-items-start gap-2 mb-3">
               <p class="mb-0">{{t('no-folder-label')}}</p>
-              <button type="button" class="btn btn-primary" (click)="openDirectoryPicker()">
+              <button type="button" class="btn btn-primary" [id]="FolderPickerFocusId" (click)="openDirectoryPicker()">
                 <i class="fa fa-folder-open me-1" aria-hidden="true"></i>{{t('choose-folder')}}
               </button>
             </div>
@@ -139,7 +141,7 @@
               }
             </ul>
             <div class="mt-2">
-              <button type="button" class="btn btn-secondary btn-sm" (click)="openDirectoryPicker()">
+              <button type="button" class="btn btn-secondary btn-sm" [id]="FolderPickerFocusId" (click)="openDirectoryPicker()">
                 <i class="fa fa-plus" aria-hidden="true"></i>
                 {{t('browse')}}
               </button>

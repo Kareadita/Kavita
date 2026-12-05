@@ -100,10 +100,10 @@ public interface IDirectoryService
     Task<FolderTree> ListFolderTreeAsync(string folderPath, string fileTypes, GlobMatcher? matcher, Func<string, Task> onFolderListed,
         bool withRootFiles = false);
     /// <summary>
-    /// What a library root holds, with <paramref name="excludePatterns"/> applied the way the scanner applies them.
-    /// Counting stops after a few hundred files or a couple of seconds
+    /// What a library root holds, with <paramref name="excludePatterns"/> applied and cover images skipped the way the scanner
+    /// does for <paramref name="libraryType"/>. Counting stops after a few hundred files or a couple of seconds
     /// </summary>
-    FolderCheckDto CheckFolder(string path, IEnumerable<string> excludePatterns);
+    FolderCheckDto CheckFolder(string path, IEnumerable<string> excludePatterns, LibraryType libraryType);
     string GetParentDirectoryName(string fileOrFolder);
     IList<FileStamp> ScanFiles(string folderPath, string fileTypes, GlobMatcher? matcher = null, SearchOption searchOption = SearchOption.AllDirectories);
 }

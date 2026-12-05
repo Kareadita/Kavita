@@ -1313,12 +1313,13 @@ public class DirectoryServiceTests: AbstractFsTest
     public void CheckFolder_ExcludePattern_CountsExcluded()
     {
         var fileSystem = new MockFileSystem();
-        fileSystem.AddFile(Root + "manga/Accel World/Extras/Art Book.cbz", new MockFileData(string.Empty));
+        // Two levels under the excluded folder, so the exclusion has to carry down to subfolders
+        fileSystem.AddFile(Root + "manga/Accel World/Extras/Art/Art Book.cbz", new MockFileData(string.Empty));
         fileSystem.AddFile(Root + "manga/Accel World/Accel World v01.cbz", new MockFileData(string.Empty));
         fileSystem.AddFile(Root + "manga/Berserk/Berserk v01 (Scan).cbz", new MockFileData(string.Empty));
         var ds = new DirectoryService(_logger, fileSystem);
 
-        var check = ds.CheckFolder(Root + "manga", ["**/Extras/**", "*(Scan)*"]);
+        var check = ds.CheckFolder(Root + "manga", ["**/Extras/**", "*(Scan)*"], LibraryType.Manga);
 
         Assert.Equal([new FolderCheckDto.FileTypeCountDto(FileTypeGroup.Archive, 3, 2)], check.FileCounts);
         // The scan skips the same files, the counts must agree with it
@@ -1337,10 +1338,24 @@ public class DirectoryServiceTests: AbstractFsTest
             fileSystem.AddFile(Root + $"manga/Series {i % 3}/Series v{i}.cbz", new MockFileData(string.Empty));
         }
 
-        var check = new DirectoryService(_logger, fileSystem).CheckFolder(Root + "manga", []);
+        var check = new DirectoryService(_logger, fileSystem).CheckFolder(Root + "manga", [], LibraryType.Manga);
 
         Assert.True(check.CountCapped);
         Assert.Equal(500, check.FileCounts.Sum(c => c.Count));
+    }
+
+    [Fact]
+    public void CheckFolder_CoverImages_CountedOnlyForImageLibraries()
+    {
+        var fileSystem = new MockFileSystem();
+        fileSystem.AddFile(Root + "books/Author/Title (1)/Title.epub", new MockFileData(string.Empty));
+        fileSystem.AddFile(Root + "books/Author/Title (1)/cover.jpg", new MockFileData(string.Empty));
+        var ds = new DirectoryService(_logger, fileSystem);
+
+        Assert.Equal([new FolderCheckDto.FileTypeCountDto(FileTypeGroup.Epub, 1, 0)],
+            ds.CheckFolder(Root + "books", [], LibraryType.Book).FileCounts);
+        Assert.Contains(new FolderCheckDto.FileTypeCountDto(FileTypeGroup.Images, 1, 0),
+            ds.CheckFolder(Root + "books", [], LibraryType.Image).FileCounts);
     }
 
     #endregion

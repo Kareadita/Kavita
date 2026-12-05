@@ -1,5 +1,6 @@
 using Kavita.Models.DTOs.KavitaPlus.License;
 using Kavita.Models.DTOs.Stats.V3;
+using Kavita.Models.Entities;
 
 namespace Kavita.Services.Tests;
 
@@ -27,5 +28,37 @@ public class StatsServiceTests
     public void KoboModelForStats_FiltersFreeText(string? model, string? expected)
     {
         Assert.Equal(expected, StatsService.KoboModelForStats(model));
+    }
+
+    [Fact]
+    public void OnNetworkMountForStats_NoMountsDetected_IsNullNotFalse()
+    {
+        Assert.Null(StatsService.OnNetworkMountForStats(new LibraryFolderWatchState()));
+    }
+
+    [Theory]
+    [InlineData(LibraryFolderWatchState.MountResult.Network, true)]
+    [InlineData(LibraryFolderWatchState.MountResult.Watching, false)]
+    [InlineData(LibraryFolderWatchState.MountResult.Failed, false)]
+    public void OnNetworkMountForStats_DetectedMount(LibraryFolderWatchState.MountResult result, bool expected)
+    {
+        var state = new LibraryFolderWatchState { Mounts = [new LibraryFolderWatchState.MountEntry { Fingerprint = "a", Result = result }] };
+
+        Assert.Equal(expected, StatsService.OnNetworkMountForStats(state));
+    }
+
+    [Fact]
+    public void OnNetworkMountForStats_OneNetworkRootAmongLocal_IsTrue()
+    {
+        var state = new LibraryFolderWatchState
+        {
+            Mounts =
+            [
+                new LibraryFolderWatchState.MountEntry { Fingerprint = "a", Result = LibraryFolderWatchState.MountResult.Watching },
+                new LibraryFolderWatchState.MountEntry { Fingerprint = "b", Result = LibraryFolderWatchState.MountResult.Network },
+            ]
+        };
+
+        Assert.True(StatsService.OnNetworkMountForStats(state));
     }
 }

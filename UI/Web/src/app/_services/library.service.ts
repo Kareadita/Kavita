@@ -92,8 +92,8 @@ export class LibraryService {
     return this.httpClient.get<DirectoryDto[]>(this.baseUrl + 'library/list' + query);
   }
 
-  checkFolders(roots: string[], excludePatterns: string[]) {
-    return this.httpClient.post<FolderCheck[]>(this.baseUrl + 'library/check-folders', {roots, excludePatterns});
+  checkFolders(roots: string[], excludePatterns: string[], libraryType: LibraryType) {
+    return this.httpClient.post<FolderCheck[]>(this.baseUrl + 'library/check-folders', {roots, excludePatterns, libraryType});
   }
 
   getJumpBar(libraryId: number) {

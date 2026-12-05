@@ -454,6 +454,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
         var body = Assert.Single(RootFoldersUnreadableBodies(eventHub));
         Assert.Equal([root], body.Folders);
         Assert.Empty(UnreadableFoldersBodies(eventHub));
+        Assert.Equal(ScanOutcome.RootUnreadable, await LastOutcome(context, libraryId));
     }
 
     [Fact]
@@ -863,6 +864,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
         var messages = eventHub.ReceivedCalls().Select(c => c.GetArguments()[1]).OfType<SignalRMessageDto>().ToList();
         Assert.Contains(messages, m => m.Code == MessageEventCode.RootFoldersInaccessible);
         Assert.DoesNotContain(messages, m => m.Body is LibraryScanEndedEventBodyDto);
+        Assert.Equal(ScanOutcome.RootMissing, await LastOutcome(context, library.Id));
     }
 
     [Fact]

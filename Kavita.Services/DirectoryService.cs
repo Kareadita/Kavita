@@ -50,9 +50,6 @@ public class DirectoryService : IDirectoryService
         MatchOptions, Parser.RegexTimeout);
     private static readonly ConcurrentDictionary<string, Regex> ExtensionPatternCache = new();
 
-    /// <summary>
-    /// Total amount of files for <see cref="CheckFolder"/> to understand if there are some files under the folder (also limits on <see cref="MaxCheckTime"/>
-    /// </summary>
     private const int MaxCheckedFiles = 500;
     private static readonly TimeSpan MaxCheckTime = TimeSpan.FromSeconds(2);
 
@@ -753,9 +750,9 @@ public class DirectoryService : IDirectoryService
         }
     }
 
-    public FolderCheckDto CheckFolder(string path, IEnumerable<string> excludePatterns)
+    public FolderCheckDto CheckFolder(string path, IEnumerable<string> excludePatterns, LibraryType libraryType)
     {
-        if (!Exists(path)) return new FolderCheckDto { Path = path };
+        if (string.IsNullOrWhiteSpace(path) || !Exists(path)) return new FolderCheckDto { Path = path };
 
         List<IFileSystemInfo> rootEntries;
         try
@@ -846,10 +843,13 @@ public class DirectoryService : IDirectoryService
             CountCapped = capped,
         };
 
-        FileTypeGroup? GroupOf(IFileInfo file) => groups
-            .Where(g => HasWantedExtension(file.Name, file.Extension, g.Pattern))
-            .Select(g => (FileTypeGroup?) g.Group)
-            .FirstOrDefault();
+        // The scanner drops cover.jpg and folder.jpg outside Image libraries, counting them would ask the admin to turn on Images for nothing
+        FileTypeGroup? GroupOf(IFileInfo file) => Parser.IsSkippedCoverImage(file.Name, libraryType)
+            ? null
+            : groups
+                .Where(g => HasWantedExtension(file.Name, file.Extension, g.Pattern))
+                .Select(g => (FileTypeGroup?) g.Group)
+                .FirstOrDefault();
     }
 
     private FolderListing ListFolder(string folder, Regex pattern, GlobMatcher? matcher, bool withFiles, ListingTimings timings)
