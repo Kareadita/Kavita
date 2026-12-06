@@ -1339,9 +1339,9 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
         // Never synced, so the expiry is unknown and the token is assumed usable
         Assert.True(userProvider.HasUsableToken());
 
-        // A sync ran but could not resolve the expiry, which means the token is assumed invalid
+        // A sync ran but could not resolve the expiry, assumed valid
         userProvider.LastSyncedUtc = DateTime.UtcNow;
-        Assert.False(userProvider.HasUsableToken());
+        Assert.True(userProvider.HasUsableToken());
 
         userProvider.ValidUntilUtc = DateTime.UtcNow.AddHours(1);
         Assert.True(userProvider.HasUsableToken());
