@@ -21,6 +21,8 @@ import {DefaultValuePipe} from "../../_pipes/default-value.pipe";
 import {TimeDifferencePipe} from "../../_pipes/time-difference.pipe";
 import {UtcToLocalDatePipe} from "../../_pipes/utc-to-locale-date.pipe";
 import {KavitaPlusMyAuditStats} from "../../_models/kavitaplus/kavita-plus-audit-stats";
+import {map} from "rxjs/operators";
+import {tap} from "rxjs";
 
 const KAVITA_PLUS_ACTIVITY_TABS = [Tabs.Scrobbles, Tabs.Failed, Tabs.MyChanges, Tabs.ScrobbleHolds, Tabs.All];
 
@@ -73,10 +75,14 @@ export class KavitaplusActivityComponent implements OnInit {
   });
 
   ngOnInit() {
-    const routeTab = this.route.snapshot.queryParamMap.get('scrobbleTab') as Tabs | null;
-    if (routeTab && KAVITA_PLUS_ACTIVITY_TABS.includes(routeTab)) {
-      this.activeTab.set(routeTab);
-    }
+    this.route.queryParamMap.pipe(
+      map(queryParams => queryParams.get('scrobbleTab') as Tabs | null),
+      tap(routeTab => {
+        if (routeTab && KAVITA_PLUS_ACTIVITY_TABS.includes(routeTab)) {
+          this.activeTab.set(routeTab)
+        }
+      })
+    ).subscribe();
 
     this.loadData();
     this.loadStats();

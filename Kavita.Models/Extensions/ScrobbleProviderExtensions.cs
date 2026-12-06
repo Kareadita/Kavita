@@ -37,8 +37,9 @@ public static class ScrobbleProviderExtensions
         {
             if (string.IsNullOrEmpty(userProvider.AuthenticationToken)) return false;
 
+            // We don't know anything, assume valid
             if (userProvider.ValidUntilUtc == DateTime.MinValue)
-                return userProvider.LastSyncedUtc == DateTime.MinValue;
+                return true;
 
             return userProvider.ValidUntilUtc > DateTime.UtcNow;
         }

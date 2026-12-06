@@ -28,10 +28,10 @@ public static class BrowserHelper
             return ClientDeviceType.KoReader;
         }
         if (ua.Contains("kobo touch")) return ClientDeviceType.Kobo;
-        // Kobo v6 firmware changed the UserAgent to be more generic
-        if (ua.Contains("ereader")) return ClientDeviceType.Kobo;
         if (ua.Contains("panels")) return ClientDeviceType.Panels;
         if (ua.Contains("librera")) return ClientDeviceType.Librera;
+        // Kobo v6 firmware changed the UserAgent to be more generic
+        if (ua.Contains("ereader")) return ClientDeviceType.Kobo;
         if (ClientDeviceService.GetToolName(ua) != null) return ClientDeviceType.Tooling;
 
         // Ensure we test everything else before web browsers, as all UAs will have web browser info
