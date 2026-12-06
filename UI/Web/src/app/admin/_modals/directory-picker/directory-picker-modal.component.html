@@ -20,15 +20,14 @@
       </div>
 
       <nav aria-label="directory breadcrumb">
-        @if (routeStackPeek() !== undefined) {
+        @if (routeEnd() !== undefined) {
           <ol class="breadcrumb">
-            @for (route of routeItems(); track route; let index = $index; let last = $last) {
-              <li class="breadcrumb-item {{route === routeStackPeek() ? 'active' : ''}}"
-                >
+            @for (item of route(); track item.fullPath; let index = $index; let last = $last) {
+              <li class="breadcrumb-item" [class.active]="last">
                 @if (last) {
-                  {{route}}
+                  {{item.name}}
                 } @else {
-                  <a href="javascript:void(0);" (click)="navigateTo(index)">{{route}}</a>
+                  <a href="javascript:void(0);" (click)="navigateTo(index)">{{item.name}}</a>
                 }
               </li>
             }
