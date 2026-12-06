@@ -4938,6 +4938,8 @@
         "admin-applies-title": "Aplica-se a novos Kobos",
         "admin-applies-body": "Um Kobo sincronizando pela primeira vez começa com essas configurações de imagem, e seu próprio modelo define o tamanho e a cor da tela. Kobos já configurados mantêm suas configurações.",
         "processing-off-title": "Processamento de imagem desligado",
-        "processing-off-body": "Um administrador desativou o processamento de imagens neste servidor, então essas configurações de imagem não são usadas e não podem ser alteradas por enquanto."
+        "processing-off-body": "Um administrador desativou o processamento de imagens neste servidor, então essas configurações de imagem não são usadas e não podem ser alteradas por enquanto.",
+        "spreads-label": "Páginas Duplas",
+        "spreads-tooltip": "Dividir corta uma página dupla em duas páginas na ordem de leitura. Girar vira a página de lado para preencher a tela. Páginas muito largas são giradas em vez de divididas."
     }
 }
