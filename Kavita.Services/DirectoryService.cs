@@ -7,6 +7,7 @@ using System.IO;
 using System.IO.Abstractions;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using Kavita.API.Services;
 using Kavita.Common.Extensions;
@@ -750,7 +751,8 @@ public class DirectoryService : IDirectoryService
         }
     }
 
-    public FolderCheckDto CheckFolder(string path, IEnumerable<string> excludePatterns, LibraryType libraryType)
+    public FolderCheckDto CheckFolder(string path, IEnumerable<string> excludePatterns, LibraryType libraryType,
+        CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(path) || !Exists(path)) return new FolderCheckDto { Path = path };
 
@@ -763,7 +765,8 @@ public class DirectoryService : IDirectoryService
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
         {
-            _logger.LogDebug(ex, "Could not list {Folder} for the folder check", path);
+            // The exception message carries the path, which comes from the request
+            _logger.LogDebug("Could not list a root for the folder check: {Error}", ex.GetType().Name);
             return new FolderCheckDto { Path = path, Exists = true };
         }
 
@@ -784,20 +787,32 @@ public class DirectoryService : IDirectoryService
         var capped = false;
         var watch = Stopwatch.StartNew();
 
-        var pending = new Stack<(IEnumerable<IFileSystemInfo> Entries, bool Excluded)>();
-        pending.Push((rootEntries.OfType<IDirectoryInfo>(), false));
-
+        var pending = new Stack<(IDirectoryInfo Folder, bool Excluded)>();
+        PushFolders(rootEntries, false);
 
         while (pending.Count > 0)
         {
-            if (total >= MaxCheckedFiles || watch.Elapsed > MaxCheckTime)
+            if (total >= MaxCheckedFiles || watch.Elapsed > MaxCheckTime || ct.IsCancellationRequested)
             {
                 capped = true;
                 break;
             }
 
-            var (entries, parentExcluded) = pending.Pop();
-            foreach (var entry in entries)
+            var (folder, folderExcluded) = pending.Pop();
+            List<IFileSystemInfo> entries;
+            try
+            {
+                entries = folder.EnumerateFileSystemInfos("*", SearchOption.TopDirectoryOnly).ToList();
+            }
+            catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
+            {
+                _logger.LogDebug("Could not list a folder for the folder check: {Error}", ex.GetType().Name);
+                continue;
+            }
+
+            PushFolders(entries, folderExcluded);
+
+            foreach (var file in entries.OfType<IFileInfo>())
             {
                 if (total >= MaxCheckedFiles)
                 {
@@ -805,26 +820,10 @@ public class DirectoryService : IDirectoryService
                     break;
                 }
 
-                if (entry is IDirectoryInfo folder)
-                {
-                    if (Parser.IsExcludedFolderName(folder.Name)) continue;
-                    var excluded = parentExcluded || matcher.ExcludeMatches($"{folder.Name}{FileSystem.Path.AltDirectorySeparatorChar}");
-                    try
-                    {
-                        pending.Push((folder.EnumerateFileSystemInfos("*", SearchOption.TopDirectoryOnly).ToList(), excluded));
-                    }
-                    catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
-                    {
-                        _logger.LogDebug(ex, "Could not list {Folder} for the folder check", folder.FullName);
-                    }
-
-                    continue;
-                }
-
-                if (entry is not IFileInfo file || GroupOf(file) is not { } group) continue;
+                if (GroupOf(file) is not { } group) continue;
 
                 var (count, excludedCount) = counts.GetValueOrDefault(group);
-                var isExcluded = parentExcluded || matcher.ExcludeMatches(file.Name);
+                var isExcluded = folderExcluded || matcher.ExcludeMatches(file.Name);
                 counts[group] = (count + 1, excludedCount + (isExcluded ? 1 : 0));
                 total++;
             }
@@ -842,6 +841,16 @@ public class DirectoryService : IDirectoryService
                 .ToList(),
             CountCapped = capped,
         };
+
+        void PushFolders(List<IFileSystemInfo> entries, bool parentExcluded)
+        {
+            for (var i = entries.Count - 1; i >= 0; i--)
+            {
+                if (entries[i] is not IDirectoryInfo folder || Parser.IsExcludedFolderName(folder.Name)) continue;
+                var excluded = parentExcluded || matcher.ExcludeMatches($"{folder.Name}{FileSystem.Path.AltDirectorySeparatorChar}");
+                pending.Push((folder, excluded));
+            }
+        }
 
         // The scanner drops cover.jpg and folder.jpg outside Image libraries, counting them would ask the admin to turn on Images for nothing
         FileTypeGroup? GroupOf(IFileInfo file) => Parser.IsSkippedCoverImage(file.Name, libraryType)

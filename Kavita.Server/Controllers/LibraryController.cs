@@ -171,7 +171,8 @@ public class LibraryController(
         // Only a whole ".." segment climbs out; a series folder can be named "Re..Zero"
         if (dto.Roots.Any(r => r.Split('/', '\\').Contains(".."))) return BadRequest();
 
-        return Ok(dto.Roots.Select(root => directoryService.CheckFolder(root, dto.ExcludePatterns, dto.LibraryType)).ToList());
+        var ct = HttpContext.RequestAborted;
+        return Ok(dto.Roots.Select(root => directoryService.CheckFolder(root, dto.ExcludePatterns, dto.LibraryType, ct)).ToList());
     }
 
     /// <summary>
@@ -536,7 +537,7 @@ public class LibraryController(
     private async Task<bool> DeleteLibrary(int libraryId, int userId, CancellationToken ct = default)
     {
         var series = await unitOfWork.SeriesRepository.GetSeriesForLibraryIdAsync(libraryId, ct: ct);
-        var seriesIds = series.Select(x => x.Id).ToArray();
+        var seriesIds = series.Select(x => x.Id).ToArray(); // TODO: This needs batching
         var chapterIds =
             await unitOfWork.SeriesRepository.GetChapterIdsForSeriesAsync(seriesIds, ct);
 

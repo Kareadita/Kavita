@@ -278,11 +278,13 @@ export class LibrarySettingsModalComponent implements OnInit {
     this.watchStatus()?.enableFolderWatching && this.watchStatus()?.method === FolderWatchMethod.FileWatcher ? 'filled' : 'outline');
 
   languageSettings = signal<TypeaheadConfig<Language> | null>(null);
-
   setupStep = signal<StepID>(StepID.General);
-  private pendingFocusId: string | null = null;
   isAddLibrary= signal<boolean>(true);
   protected folderChecks = signal<FolderCheck[]>([]);
+
+  private pendingFocusId: string | null = null;
+  private uncheckedSavedRoots = new Set<string>();
+
   protected readonly folderWarnings = computed(() => {
     const readTypes = this.formGroup.fileGroupTypes().value();
     return new Map(this.folderChecks().map(check => [check.path, this.warningsFor(check, readTypes)]));
@@ -320,10 +322,11 @@ export class LibrarySettingsModalComponent implements OnInit {
     toObservable(computed(() => ({folders: this.formModel().folders, patterns: this.formModel().excludePatterns, type: this.formModel().type}))).pipe(
       debounceTime(400),
       distinctUntilChanged((a, b) => JSON.stringify(a) === JSON.stringify(b)),
-      switchMap(({folders, patterns, type}) => folders.length === 0
+      map(({folders, patterns, type}) => ({roots: folders.filter(f => !this.uncheckedSavedRoots.has(f)), patterns, type})),
+      switchMap(({roots, patterns, type}) => roots.length === 0
         ? of([])
         // An error must not end the stream, or later folder edits would never be checked again
-        : this.libraryService.checkFolders(folders, patterns, type).pipe(catchError(() => of([])))),
+        : this.libraryService.checkFolders(roots, patterns, type).pipe(catchError(() => of([])))),
       takeUntilDestroyed(),
     ).subscribe(checks => this.folderChecks.set(checks));
   }
@@ -383,6 +386,10 @@ export class LibrarySettingsModalComponent implements OnInit {
     const library = this.library();
     if (library === undefined) {
       return;
+    }
+
+    if (this.initialTab() === undefined) {
+      this.uncheckedSavedRoots = new Set(library.folders);
     }
 
     this.formModel.set({
