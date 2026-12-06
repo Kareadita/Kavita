@@ -1026,7 +1026,7 @@ namespace Kavita.Database.Migrations
                         .IsRequired()
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT")
-                        .HasDefaultValue("{\"Normal\":null,\"Forced\":null}");
+                        .HasDefaultValue("{\"Normal\":null,\"Forced\":null,\"LastOutcome\":null,\"LastOutcomeAtUtc\":null}");
 
                     b.Property<string>("SecondaryColor")
                         .HasColumnType("TEXT");
