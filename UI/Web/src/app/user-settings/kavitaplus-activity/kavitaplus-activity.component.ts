@@ -1,4 +1,5 @@
 import {ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal} from '@angular/core';
+import {ActivatedRoute} from '@angular/router';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {TranslocoDirective} from '@jsverse/transloco';
 import {NgbNav, NgbNavItem, NgbNavLink} from '@ng-bootstrap/ng-bootstrap';
@@ -21,6 +22,8 @@ import {TimeDifferencePipe} from "../../_pipes/time-difference.pipe";
 import {UtcToLocalDatePipe} from "../../_pipes/utc-to-locale-date.pipe";
 import {KavitaPlusMyAuditStats} from "../../_models/kavitaplus/kavita-plus-audit-stats";
 
+const KAVITA_PLUS_ACTIVITY_TABS = [Tabs.Scrobbles, Tabs.Failed, Tabs.MyChanges, Tabs.ScrobbleHolds, Tabs.All];
+
 @Component({
   selector: 'app-kavitaplus-activity',
   templateUrl: './kavitaplus-activity.component.html',
@@ -33,6 +36,7 @@ export class KavitaplusActivityComponent implements OnInit {
   private readonly auditService = inject(KavitaPlusAuditService);
   private readonly scrobblingService = inject(ScrobblingService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly route = inject(ActivatedRoute);
 
   private readonly PAGE_SIZE = 50;
   protected readonly tabList = [Tabs.All, Tabs.Scrobbles, Tabs.Failed, Tabs.MyChanges, Tabs.ScrobbleHolds];
@@ -69,6 +73,11 @@ export class KavitaplusActivityComponent implements OnInit {
   });
 
   ngOnInit() {
+    const routeTab = this.route.snapshot.queryParamMap.get('scrobbleTab') as Tabs | null;
+    if (routeTab && KAVITA_PLUS_ACTIVITY_TABS.includes(routeTab)) {
+      this.activeTab.set(routeTab);
+    }
+
     this.loadData();
     this.loadStats();
 

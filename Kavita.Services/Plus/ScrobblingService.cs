@@ -123,6 +123,23 @@ public class ScrobbleSyncContext
     /// </summary>
     public int ProgressCounter { get; set; }
 
+    public readonly Dictionary<int, SyncSummary> Summaries = [];
+
+    public SyncSummary SummaryFor(int userId)
+    {
+        if (Summaries.TryGetValue(userId, out var summary)) return summary;
+
+        summary = new SyncSummary();
+        Summaries[userId] = summary;
+        return summary;
+    }
+
+    public sealed class SyncSummary
+    {
+        public int Success { get; set; }
+        public int Failed { get; set; }
+    }
+
     public IEnumerable<ScrobbleEvent> GetEventsToProcess()
     {
         return ReadEvents
@@ -975,7 +992,7 @@ public class ScrobblingService : IScrobblingService
                                "\n  Rating Events: {RatingEventsCount}" +
                                "\n  Review Events: {ReviewEventsCount}" +
                                "\n  Read Status Events: {ReadStatusEventCount}" +
-                               "\n  Users to Scrobble: {UsersToScrobbleCount}"  +
+                               "\n  Users to Scrobble: {UsersToScrobbleCount}" +
                                "\n  Total Events to Process: {TotalEvents}",
             ctx.ReadEvents.Count,
             ctx.Decisions.Count,
@@ -1001,9 +1018,30 @@ public class ScrobblingService : IScrobblingService
 
 
         await SaveToDb(ctx.ProgressCounter, true);
-        _logger.LogInformation("Scrobbling Events is complete"); // TODO: Give a summary
 
+        var totalSuccess = ctx.Summaries.Count > 0 ? ctx.Summaries.Sum(kv => kv.Value.Success) : 0;
+        var totalFailed = ctx.Summaries.Count > 0 ? ctx.Summaries.Sum(kv => kv.Value.Failed) : 0;
+
+        _logger.LogInformation("Scrobbling is complete: {Sent} sent, {Failed} failed", totalSuccess, totalFailed);
+
+        await SendSyncSummary(ctx, ct);
         await CleanupOldOrBuggedEvents();
+    }
+
+    private async Task SendSyncSummary(ScrobbleSyncContext ctx, CancellationToken ct = default)
+    {
+        foreach (var userId in ctx.Users.Select(u => u.Id))
+        {
+            var summary = ctx.SummaryFor(userId);
+            if (summary.Failed == 0) continue;
+
+            _logger.LogWarning("Scrobbling finished for {UserId}: {Sent} sent, {Failed} failed",
+                userId, summary.Success, summary.Failed);
+
+            await _eventHub.SendMessageToAsync(MessageFactory.ScrobbleSyncCompleted,
+                MessageFactory.ScrobbleSyncCompletedEvent(summary.Success, summary.Failed),
+                userId, ct);
+        }
     }
 
     [DisableConcurrentExecution(60 * 60 * 60)]
@@ -1467,9 +1505,15 @@ public class ScrobblingService : IScrobblingService
             _logger.LogDebug("Processing Scrobble Events: {Count} / {Total}", ctx.ProgressCounter, ctx.TotalCount);
             ctx.ProgressCounter++;
 
-            if (!await ValidateUserToken(user, evt)) continue;
-            if (!await ValidateSeriesCanBeScrobbled(evt)) continue;
-            if (!await ValidateEventHasRequiredIds(evt)) continue;
+            var summary = ctx.SummaryFor(evt.AppUserId);
+
+            if (!await ValidateUserToken(user, evt)
+                || !await ValidateSeriesCanBeScrobbled(evt)
+                || !await ValidateEventHasRequiredIds(evt))
+            {
+                summary.Failed++;
+                continue;
+            }
 
             var gate = ctx.GetRateGate(evt);
 
@@ -1501,6 +1545,8 @@ public class ScrobblingService : IScrobblingService
                 evt.ProcessDateUtc = DateTime.UtcNow;
                 _unitOfWork.ScrobbleRepository.Update(evt);
 
+                summary.Success++;
+
                 // Record the durable ledger row only on confirmed delivery. No-op for non-rule events.
                 // Committed alongside the event update by the SaveToDb below.
                 await _ruleService.RecordDeliveredAsync(evt, ct);
@@ -1517,11 +1563,17 @@ public class ScrobblingService : IScrobblingService
                     // Ensure we skip all remaining events for this scope this cycle
                     gate.RecordResult(0);
                 }
+                else
+                {
+                    // Rate limits shouldn't count as failures as they'll be processed fine next cycle
+                    summary.Failed++;
+                }
             }
             catch (Exception ex)
             {
                 /* Swallow as it's already been handled in PostScrobbleUpdate */
                 _logger.LogError(ex, "Error processing event {EventId}", evt.Id);
+                summary.Failed++;
             }
 
             await SaveToDb(ctx.ProgressCounter);

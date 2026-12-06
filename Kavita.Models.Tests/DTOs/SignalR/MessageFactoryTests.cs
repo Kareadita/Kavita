@@ -23,6 +23,7 @@ public class MessageFactoryTests
         { MessageFactory.ExternalMatchRateLimitErrorEvent(1, "Vinland Saga"), MessageEventPriority.Error },
         { MessageFactory.InfoEvent("Scan library task delayed", "Rescheduled"), MessageEventPriority.Info },
         { MessageFactory.ScrobblingKeyExpiredEvent(ScrobbleProvider.AniList), MessageEventPriority.Action },
+        { MessageFactory.ScrobbleSyncCompletedEvent(24, 3), MessageEventPriority.Action },
         { MessageFactory.SeriesAddedEvent(1, "One Piece", 1), MessageEventPriority.Silent },
         { MessageFactory.LibraryModifiedEvent(1, "update"), MessageEventPriority.Silent },
         { MessageFactory.ScanRescheduledEvent([]), MessageEventPriority.Silent },
@@ -294,6 +295,15 @@ public class MessageFactoryTests
         var body = Serialize(MessageFactory.ScrobblingKeyExpiredEvent(ScrobbleProvider.AniList)).GetProperty("body");
 
         Assert.Equal((int) ScrobbleProvider.AniList, body.GetProperty("provider").GetInt32());
+    }
+
+    [Fact]
+    public void ScrobbleSyncCompleted_BodyHasCounts()
+    {
+        var body = Serialize(MessageFactory.ScrobbleSyncCompletedEvent(24, 3)).GetProperty("body");
+
+        Assert.Equal(24, body.GetProperty("sentCount").GetInt32());
+        Assert.Equal(3, body.GetProperty("failedCount").GetInt32());
     }
 
     [Fact]

@@ -32,7 +32,7 @@ const FinishGraceMs = 10_000;
 const AnnouncedInfoCodes: (MessageEventCode | null)[] = [MessageEventCode.DebugExportReady];
 const RateLimitWindowMs = 30 * 60 * 1000;
 
-const ActionNames: string[] = [EVENTS.UpdateAvailable, EVENTS.ScrobblingKeyExpired, EVENTS.ExternalMatchRateLimitError];
+const ActionNames: string[] = [EVENTS.UpdateAvailable, EVENTS.ScrobblingKeyExpired, EVENTS.ScrobbleSyncCompleted, EVENTS.ExternalMatchRateLimitError];
 
 interface PendingUpdate {
   message: SignalRMessage;
@@ -140,6 +140,7 @@ export class ActivityStoreService {
       case EVENTS.Error:
       case EVENTS.UpdateAvailable:
       case EVENTS.ScrobblingKeyExpired:
+      case EVENTS.ScrobbleSyncCompleted:
         if (message.meta) this.addEntry({...message.meta, body: message.payload});
         break;
       case EVENTS.ExternalMatchRateLimitError:

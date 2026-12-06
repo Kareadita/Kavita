@@ -18,6 +18,7 @@ import {UpdateVersionEvent} from '../../../_models/events/update-version-event';
 import {DebugExportReadyEvent} from '../../../_models/events/debug-export-ready-event';
 import {DownloadService} from '../../../shared/_services/download.service';
 import {SettingsTabId} from '../../../sidenav/preference-nav/preference-nav.component';
+import {Tabs} from '../../../_models/tabs';
 import {EventMessagePipe} from '../../../_pipes/event-message.pipe';
 import {EventTitlePipe} from '../../../_pipes/event-title.pipe';
 import {EventActionPipe} from '../../../_pipes/event-action.pipe';
@@ -84,6 +85,7 @@ export class ActivityEntryRowComponent {
         return translate('events-widget.rate-limit-description', {count: entry.count});
       case EVENTS.UpdateAvailable:
       case EVENTS.ScrobblingKeyExpired:
+      case EVENTS.ScrobbleSyncCompleted:
         return '';
       default:
         return entry.subTitle;
@@ -102,7 +104,9 @@ export class ActivityEntryRowComponent {
   protected readonly isUpdate = computed(() => this.entry().name === EVENTS.UpdateAvailable);
   protected readonly pinnedIcon = computed(() => {
     if (this.entry().scheduleLost) return 'fa-clock-rotate-left';
-    return this.isUpdate() ? 'fa-circle-arrow-up' : 'fa-key';
+    if (this.isUpdate()) return 'fa-circle-arrow-up';
+    if (this.entry().name === EVENTS.ScrobbleSyncCompleted) return 'fa-tower-broadcast';
+    return 'fa-key';
   });
   protected readonly expandable = computed(() => this.entry().priority === MessageEventPriority.Error);
 
@@ -113,6 +117,7 @@ export class ActivityEntryRowComponent {
     switch (entry.name) {
       case EVENTS.UpdateAvailable: return [EventAction.WhatsNew];
       case EVENTS.ScrobblingKeyExpired: return [EventAction.Reconnect];
+      case EVENTS.ScrobbleSyncCompleted: return [EventAction.OpenScrobbleFailures];
       case EVENTS.ExternalMatchRateLimitError: return [EventAction.OpenMatching];
     }
 
@@ -151,6 +156,9 @@ export class ActivityEntryRowComponent {
       case EventAction.OpenMatching:
         this.navigate(['settings'], SettingsTabId.MatchedMetadata);
         break;
+      case EventAction.OpenScrobbleFailures:
+        this.navigate(['settings'], SettingsTabId.MyActivity, {scrobbleTab: Tabs.Failed});
+        break;
       case EventAction.OpenSeries:
         this.navigate(['library', entry.libraryId, 'series', entry.seriesId]);
         break;
@@ -170,8 +178,8 @@ export class ActivityEntryRowComponent {
     }
   }
 
-  private navigate(commands: unknown[], fragment?: string) {
-    this.router.navigate(commands, {fragment});
+  private navigate(commands: unknown[], fragment?: string, queryParams?: Record<string, string>) {
+    this.router.navigate(commands, {fragment, queryParams});
     this.navigated.emit();
   }
 
