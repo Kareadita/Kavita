@@ -226,7 +226,6 @@ public class ScrobblingService : IScrobblingService
     private const string AccessTokenErrorMessage = "Access Token needs to be rotated to continue scrobbling";
     private const string InvalidKPlusLicenseErrorMessage = "Kavita+ subscription no longer active";
     private const string ReviewFailedErrorMessage = "Review was unable to be saved due to upstream requirements";
-    private const string BadPayLoadErrorMessage = "Bad payload from Scrobble Provider";
     private const string MissingRequiredIdsErrorMessage = "Scrobble event is missing the provider id";
 
     public ScrobblingService(IUnitOfWork unitOfWork, IEventHub eventHub, ILogger<ScrobblingService> logger,
@@ -1279,6 +1278,14 @@ public class ScrobblingService : IScrobblingService
         {
             var userProvider = user.ScrobbleProviders[evt.ScrobbleProvider];
 
+            if (string.IsNullOrEmpty(userProvider.AuthenticationToken))
+            {
+                _logger.LogDebug("Skipping scrobble event {EventId} for {Provider} as the user has no token for it",
+                    evt.Id, evt.ScrobbleProvider);
+
+                return false;
+            }
+
             if (userProvider.HasUsableToken())
             {
                 return true;
@@ -1403,7 +1410,7 @@ public class ScrobblingService : IScrobblingService
     /// Projects the original payload of a <see cref="ScrobbleEvent"/> into an audit params DTO so skipped/failed
     /// entries retain the rating, progress, volume/chapter, etc. that the event would have sent.
     /// </summary>
-    private static AuditLogScrobbleParamsDto ToAuditParams(ScrobbleEvent evt) => new()
+    private static AuditLogScrobbleParamsDto ToAuditParams(ScrobbleEvent evt, string? extraInformation = null) => new()
     {
         Provider = evt.ScrobbleProvider,
         ScrobbleEventType = evt.ScrobbleEventType,
@@ -1415,6 +1422,7 @@ public class ScrobblingService : IScrobblingService
         ReadStatus = evt.ReadStatus ?? default,
         LibraryType = evt.Series?.Library?.Type ?? LibraryType.Manga,
         TransitionRuleKind = evt.TransitionRuleKind,
+        ExtraInformation = extraInformation,
     };
 
     /// <summary>
@@ -1541,7 +1549,8 @@ public class ScrobblingService : IScrobblingService
     /// </summary>
     /// <param name="data"></param>
     /// <param name="evt"></param>
-    private async Task MarkSeriesAsUnknown(ScrobbleV3Dto data, ScrobbleEvent evt)
+    /// <param name="extraInformation">Extra information Kavita+ returned for the failure</param>
+    private async Task MarkSeriesAsUnknown(ScrobbleV3Dto data, ScrobbleEvent evt, string? extraInformation = null)
     {
         if (await _unitOfWork.ScrobbleRepository.HasErrorForSeries(evt.SeriesId, evt.ScrobbleProvider)) return;
 
@@ -1555,7 +1564,7 @@ public class ScrobblingService : IScrobblingService
 
         var scrobbleError = new ScrobbleError
         {
-            Comment = UnknownSeriesErrorMessage,
+            Comment = WithExtraInformation(UnknownSeriesErrorMessage, extraInformation),
             Details = data.SeriesName,
             Provider = evt.ScrobbleProvider,
             LibraryId = evt.LibraryId,
@@ -1569,143 +1578,110 @@ public class ScrobblingService : IScrobblingService
     }
 
     /// <summary>
-    /// Makes the K+ request, and handles any exceptions that occur
+    /// Makes the K+ request, and handles the response
     /// </summary>
     /// <param name="data">Data to send to K+</param>
     /// <param name="license">K+ license key</param>
     /// <param name="evt">Related scrobble event</param>
     /// <returns></returns>
-    /// <exception cref="KavitaException">Exceptions may be rethrown as a KavitaException</exception>
-    /// <remarks>Some FlurlHttpException are also rethrown</remarks>
+    /// <exception cref="KavitaException">Thrown with the reason the update was not applied</exception>
     public async Task<int> PostScrobbleUpdate(ScrobbleV3Dto data, string license, ScrobbleEvent evt)
     {
-        try
+        var response = await _kavitaPlusApiService.PostScrobbleV3UpdateAsync(data, license);
+
+        _logger.LogDebug("K+ API Scrobble response for series {SeriesName}: Successful {Successful}, ErrorMessage {ErrorMessage}, ExtraInformation: {ExtraInformation}, RateLeft: {RateLeft}",
+            data.SeriesName, response.Successful, response.ErrorMessage, response.ExtraInformation, response.RateLeft);
+
+        if (response.Successful || string.IsNullOrEmpty(response.ErrorMessage))
         {
-            var response = await _kavitaPlusApiService.PostScrobbleV3UpdateAsync(data, license);
+            await LogScrobbleEvent(evt, KavitaPlusEventType.ScrobbleEventSent, AuditStatus.Success,
+                extraInformation: response.ExtraInformation);
 
-            _logger.LogDebug("K+ API Scrobble response for series {SeriesName}: Successful {Successful}, ErrorMessage {ErrorMessage}, ExtraInformation: {ExtraInformation}, RateLeft: {RateLeft}",
-                data.SeriesName, response.Successful, response.ErrorMessage, response.ExtraInformation, response.RateLeft);
+            return response.RateLeft;
+        }
 
-            if (response.Successful || response.ErrorMessage == null)
+        if (response.ErrorMessage.Contains("Too Many Requests"))
+        {
+            _logger.LogInformation("Hit Too many requests while posting scrobble updates, will be retried in the next cycle");
+            await _auditService.LogAsync(KavitaPlusAuditCategory.Scrobble, KavitaPlusEventType.ScrobbleRateLimitHit,
+                AuditStatus.Failure, error: "rate-limit-hit");
+
+            throw new KavitaException(RateLimitHitErrorMessage);
+        }
+
+        if (response.ErrorMessage.Contains("Unauthorized"))
+        {
+            _logger.LogCritical("Kavita+ responded with Unauthorized. Please check your subscription");
+            await _licenseService.HasActiveLicense(true);
+            evt.SetErrorMessage(InvalidKPlusLicenseErrorMessage);
+
+            throw new KavitaException("Kavita+ responded with Unauthorized. Please check your subscription");
+        }
+
+        if (response.ErrorMessage.Contains("Access token is invalid"))
+        {
+            evt.SetErrorMessage(AccessTokenErrorMessage);
+
+            var scrobbleError = new ScrobbleError
             {
-                var scrobbleParams = new AuditLogScrobbleParamsDto
+                Comment = WithExtraInformation(AccessTokenErrorMessage, response.ExtraInformation),
+                Details = $"{evt.AppUser.UserName} has an invalid access token (K+ Error)",
+                Provider = evt.ScrobbleProvider,
+                LibraryId = evt.LibraryId,
+                SeriesId = evt.SeriesId,
+                ChapterId = evt.ChapterId,
+            };
+            _unitOfWork.ScrobbleRepository.Attach(scrobbleError);
+            await _unitOfWork.CommitAsync();
+
+            await LogScrobbleEvent(evt, KavitaPlusEventType.ScrobbleEventFailed, AuditStatus.Failure, "invalid-token",
+                scrobbleError, response.ExtraInformation);
+
+            throw new KavitaException("Access token is invalid");
+        }
+
+        if (response.ErrorMessage.IsUnknownSeriesError())
+        {
+            _logger.LogInformation("Kavita+ was unable to match the series: {SeriesName}", evt.Series.Name);
+
+            await MarkSeriesAsUnknown(data, evt, response.ExtraInformation);
+            evt.SetErrorMessage(UnknownSeriesErrorMessage);
+        }
+        else
+        {
+            var errorMessage = response.ErrorMessage.StartsWith("Review") ? ReviewFailedErrorMessage : response.ErrorMessage;
+
+            ScrobbleError? scrobbleError = null;
+            if (!await _unitOfWork.ScrobbleRepository.HasErrorForSeries(evt.SeriesId, evt.ScrobbleProvider))
+            {
+                scrobbleError = new ScrobbleError
                 {
-                    Provider = data.Provider,
-                    ScrobbleEventType = data.ScrobbleEventType,
-                    ChapterNumber = data.ChapterNumber,
-                    VolumeNumber = data.VolumeNumber,
-                    PercentRead = data.PercentRead,
-                    TotalReadCountForSeries = data.TotalReadCountForSeries,
-                    Rating = data.Rating,
-                    ReviewBody = data.ReviewBody,
-                    ReadStatus = data.ReadStatus ?? ScrobbleReadStatus.Ignore,
-                    TransitionRuleKind = evt.TransitionRuleKind,
-                    LibraryType = evt.Series?.Library?.Type ?? LibraryType.Manga
-                };
-
-                await LogScrobbleEvent(evt, KavitaPlusEventType.ScrobbleEventSent, AuditStatus.Success);
-
-                return response.RateLeft;
-            }
-
-            if (response.ErrorMessage.Contains("Too Many Requests"))
-            {
-                _logger.LogInformation("Hit Too many requests while posting scrobble updates, will be retried in the next cycle");
-                await _auditService.LogAsync(KavitaPlusAuditCategory.Scrobble, KavitaPlusEventType.ScrobbleRateLimitHit,
-                    AuditStatus.Failure, error: "rate-limit-hit");
-
-                throw new KavitaException(RateLimitHitErrorMessage);
-            }
-
-            if (response.ErrorMessage.Contains("Unauthorized"))
-            {
-                _logger.LogCritical("Kavita+ responded with Unauthorized. Please check your subscription");
-                await _licenseService.HasActiveLicense(true);
-                evt.SetErrorMessage(InvalidKPlusLicenseErrorMessage);
-                throw new KavitaException("Kavita+ responded with Unauthorized. Please check your subscription");
-            }
-
-            if (response.ErrorMessage.Contains("Access token is invalid"))
-            {
-                evt.SetErrorMessage(AccessTokenErrorMessage);
-
-                var scrobbleError = new ScrobbleError
-                {
-                    Comment = AccessTokenErrorMessage,
-                    Details = $"{evt.AppUser.UserName} has an invalid access token (K+ Error)",
+                    Comment = WithExtraInformation(errorMessage, response.ExtraInformation),
+                    Details = data.SeriesName,
                     Provider = evt.ScrobbleProvider,
                     LibraryId = evt.LibraryId,
                     SeriesId = evt.SeriesId,
                     ChapterId = evt.ChapterId,
                 };
                 _unitOfWork.ScrobbleRepository.Attach(scrobbleError);
-                await _unitOfWork.CommitAsync();
-
-                await LogScrobbleEvent(evt, KavitaPlusEventType.ScrobbleEventFailed, AuditStatus.Failure, "invalid-token", scrobbleError);
-
-                throw new KavitaException("Access token is invalid");
             }
 
-            if (response.ErrorMessage.IsUnknownSeriesError())
-            {
-                // Log the Series name and Id in ScrobbleErrors
-                _logger.LogInformation("Kavita+ was unable to match the series: {SeriesName}", evt.Series.Name);
+            evt.SetErrorMessage(errorMessage);
 
-                await MarkSeriesAsUnknown(data, evt);
-                evt.SetErrorMessage(UnknownSeriesErrorMessage);
-            }
-            else
-            {
-                var errorMessage = response.ErrorMessage.StartsWith("Review") ? ReviewFailedErrorMessage : response.ErrorMessage;
-
-                ScrobbleError? scrobbleError = null;
-                if (!await _unitOfWork.ScrobbleRepository.HasErrorForSeries(evt.SeriesId, evt.ScrobbleProvider))
-                {
-                    scrobbleError = new ScrobbleError
-                    {
-                        Comment = errorMessage,
-                        Details = data.SeriesName,
-                        Provider = evt.ScrobbleProvider,
-                        LibraryId = evt.LibraryId,
-                        SeriesId = evt.SeriesId,
-                        ChapterId = evt.ChapterId,
-                    };
-                    _unitOfWork.ScrobbleRepository.Attach(scrobbleError);
-                }
-
-                evt.SetErrorMessage(errorMessage);
-
-                await LogScrobbleEvent(evt, KavitaPlusEventType.ScrobbleEventFailed, AuditStatus.Failure, errorMessage, scrobbleError);
-            }
-
-            throw new KavitaException(response.ErrorMessage);
+            await LogScrobbleEvent(evt, KavitaPlusEventType.ScrobbleEventFailed, AuditStatus.Failure, errorMessage,
+                scrobbleError, response.ExtraInformation);
         }
-        #pragma warning disable S2139
-        catch (FlurlHttpException ex)
-        #pragma warning restore S2139
-        {
-            var errorMessage = await ex.GetResponseStringAsync();
-            // Trim quotes if the response is a JSON string
-            errorMessage = errorMessage.Trim('"');
 
-            if (errorMessage.Contains("Too Many Requests"))
-            {
-                _logger.LogInformation("Hit Too many requests while posting scrobble updates, will be retried in the next cycle");
-                await _auditService.LogAsync(KavitaPlusAuditCategory.Scrobble, KavitaPlusEventType.ScrobbleRateLimitHit,
-                    AuditStatus.Failure, error: "rate-limit-hit");
-
-                throw new KavitaException(RateLimitHitErrorMessage);
-            }
-
-            _logger.LogError(ex, "Scrobbling to Kavita+ API failed due to error: {ErrorMessage}", ex.Message);
-            if (ex.StatusCode == 500 || ex.Message.Contains("Call failed with status code 500 (Internal Server Error)"))
-            {
-                evt.SetErrorMessage(BadPayLoadErrorMessage);
-                throw new KavitaException(BadPayLoadErrorMessage);
-            }
-            throw;
-        }
+        throw new KavitaException(response.ErrorMessage);
     }
+
+    private static string WithExtraInformation(string? details, string? extraInformation)
+    {
+        if (string.IsNullOrWhiteSpace(extraInformation)) return details ?? string.Empty;
+
+        return string.IsNullOrWhiteSpace(details) ? extraInformation : $"{details}: {extraInformation}";
+    }
+
 
     #endregion
 
@@ -2152,18 +2128,19 @@ public class ScrobblingService : IScrobblingService
     /// <param name="status"></param>
     /// <param name="error"></param>
     /// <param name="scrobbleError"></param>
+    /// <param name="extraInformation">Extra information Kavita+ returned for the outcome</param>
     /// <param name="ct"></param>
-    private async Task LogScrobbleEvent(ScrobbleEvent evt, KavitaPlusEventType eventType, AuditStatus status, string? error = null, ScrobbleError? scrobbleError = null, CancellationToken ct = default)
+    private async Task LogScrobbleEvent(ScrobbleEvent evt, KavitaPlusEventType eventType, AuditStatus status, string? error = null, ScrobbleError? scrobbleError = null, string? extraInformation = null, CancellationToken ct = default)
     {
         if (evt.ChapterId is null)
         {
             await _auditService.LogScrobbleAsync(eventType, evt.SeriesId,
-                ToAuditParams(evt), status, error, userId: evt.AppUserId, scrobbleError, ct: ct);
+                ToAuditParams(evt, extraInformation), status, error, userId: evt.AppUserId, scrobbleError, ct: ct);
             return;
         }
 
         await _auditService.LogChapterScrobbleAsync(eventType, evt.SeriesId, evt.ChapterId.Value,
-            ToAuditParams(evt), status, error, userId: evt.AppUserId, scrobbleError, ct: ct);
+            ToAuditParams(evt, extraInformation), status, error, userId: evt.AppUserId, scrobbleError, ct: ct);
     }
 
 }

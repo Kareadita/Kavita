@@ -34,4 +34,9 @@ public sealed record AuditLogScrobbleParamsDto
     /// </summary>
     [EnumDataType(typeof(TransitionRuleKind))]
     public TransitionRuleKind? TransitionRuleKind { get; init; }
+    /// <summary>
+    /// Extra information Kavita+ returned for the outcome (I.e. why the upstream provider rejected the update)
+    /// </summary>
+    [ExportScrub(ExportScrubKind.TextScrub)]
+    public string? ExtraInformation { get; init; }
 }
