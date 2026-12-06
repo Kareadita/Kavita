@@ -37,6 +37,6 @@ public sealed record AuditLogScrobbleParamsDto
     /// <summary>
     /// Extra information Kavita+ returned for the outcome (I.e. why the upstream provider rejected the update)
     /// </summary>
-    [ExportScrub(ExportScrubKind.TextScrub)]
+    [ExportScrub(ExportScrubKind.FreeText)]
     public string? ExtraInformation { get; init; }
 }

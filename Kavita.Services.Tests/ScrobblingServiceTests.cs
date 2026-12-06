@@ -18,6 +18,7 @@ using Kavita.Models.Entities.Enums.KavitaPlus;
 using Kavita.Models.Entities.Enums.UserPreferences;
 using Kavita.Models.Entities.Scrobble;
 using Kavita.Models.Entities.User;
+using Kavita.Models.Exceptions;
 using Kavita.Models.Extensions;
 using Kavita.Services.Builders;
 using Kavita.Services.Plus;
@@ -209,16 +210,17 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     public async Task PostScrobbleUpdate_AuthErrors()
     {
         var (unitOfWork, context, _) = await CreateDatabase();
-        var (service, _, kavitaPlusApiService, _, _, _) = await Setup(unitOfWork, context);
+        var (service, licenseService, kavitaPlusApiService, _, _, _) = await Setup(unitOfWork, context);
 
         kavitaPlusApiService.PostScrobbleV3UpdateAsync(null!, "")
             .ReturnsForAnyArgs(new ScrobbleResponseDto()
             {
+                Reason = ScrobbleFailureReason.LicenseInvalid,
                 ErrorMessage = "Unauthorized"
             });
 
         var evt = await CreateScrobbleEvent(unitOfWork);
-        await Assert.ThrowsAsync<KavitaException>(async () =>
+        await Assert.ThrowsAsync<ScrobbleFailureException>(async () =>
         {
             await service.PostScrobbleUpdate(new ScrobbleV3Dto
             {
@@ -230,6 +232,9 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
         });
         Assert.True(evt.IsErrored);
         Assert.Equal("Kavita+ subscription no longer active", evt.ErrorDetails);
+
+        // The license must be re-checked against Kavita+, so a lapsed subscription stops scrobbling entirely
+        await licenseService.Received(1).HasActiveLicense(true);
     }
 
     [Fact]
@@ -241,12 +246,13 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
         kavitaPlusApiService.PostScrobbleV3UpdateAsync(null!, "")
             .ReturnsForAnyArgs(new ScrobbleResponseDto()
             {
-                ErrorMessage = "Unknown Series"
+                Reason = ScrobbleFailureReason.UnknownSeries,
+                ErrorMessage = "Unknown series"
             });
 
         var evt = await CreateScrobbleEvent(unitOfWork, 1);
 
-        await Assert.ThrowsAsync<KavitaException>(() => service.PostScrobbleUpdate(new ScrobbleV3Dto
+        await Assert.ThrowsAsync<ScrobbleFailureException>(() => service.PostScrobbleUpdate(new ScrobbleV3Dto
         {
             AuthenticationToken = null,
             Provider = ScrobbleProvider.AniList,
@@ -275,12 +281,13 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
         kavitaPlusApiService.PostScrobbleV3UpdateAsync(null!, "")
             .ReturnsForAnyArgs(new ScrobbleResponseDto()
             {
+                Reason = ScrobbleFailureReason.InvalidAuthenticationToken,
                 ErrorMessage = "Access token is invalid"
             });
 
         var evt = await CreateScrobbleEvent(unitOfWork);
 
-        await Assert.ThrowsAsync<KavitaException>(async () =>
+        await Assert.ThrowsAsync<ScrobbleFailureException>(async () =>
         {
             await service.PostScrobbleUpdate(new ScrobbleV3Dto
             {
@@ -293,6 +300,79 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
 
         Assert.True(evt.IsErrored);
         Assert.Equal("Access Token needs to be rotated to continue scrobbling", evt.ErrorDetails);
+    }
+
+    [Theory]
+    [InlineData(ScrobbleFailureReason.RateLimited)]
+    [InlineData(ScrobbleFailureReason.ProviderUnavailable)]
+    public async Task PostScrobbleUpdate_TransientFailuresAreNotPersisted(ScrobbleFailureReason reason)
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var (service, _, kavitaPlusApiService, _, _, _) = await Setup(unitOfWork, context);
+
+        kavitaPlusApiService.PostScrobbleV3UpdateAsync(null!, "")
+            .ReturnsForAnyArgs(new ScrobbleResponseDto()
+            {
+                Reason = reason,
+                ErrorMessage = "Kavita+ is unavailable"
+            });
+
+        var evt = await CreateScrobbleEvent(unitOfWork, 1);
+
+        var ex = await Assert.ThrowsAsync<ScrobbleFailureException>(() => service.PostScrobbleUpdate(new ScrobbleV3Dto
+        {
+            AuthenticationToken = null,
+            Provider = ScrobbleProvider.AniList,
+            SeriesName = null,
+            Format = PlusMediaFormat.Manga,
+        }, string.Empty, evt));
+        Assert.Equal(reason, ex.Reason);
+
+        // Nothing may be recorded, otherwise the error row would suppress this series/provider on every later sync
+        Assert.False(evt.IsErrored);
+        Assert.Null(evt.ErrorDetails);
+
+        await unitOfWork.CommitAsync();
+        var errors = await unitOfWork.ScrobbleRepository.GetAllScrobbleErrorsForSeries(1);
+        Assert.Empty(errors);
+
+        // The series must not be blacklisted either, as it was a Kavita+ problem, not a matching problem
+        var series = await unitOfWork.SeriesRepository.GetSeriesByIdAsync(1);
+        Assert.NotNull(series);
+        Assert.False(series.IsBlacklisted);
+    }
+
+    [Fact]
+    public async Task PostScrobbleUpdate_UnclassifiedFailureIsTreatedAsUnknown()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var (service, _, kavitaPlusApiService, _, _, _) = await Setup(unitOfWork, context);
+
+        // An older Kavita+ that does not know about Reason still has to produce an error the user can see
+        kavitaPlusApiService.PostScrobbleV3UpdateAsync(null!, "")
+            .ReturnsForAnyArgs(new ScrobbleResponseDto()
+            {
+                ErrorMessage = "Something the provider said"
+            });
+
+        var evt = await CreateScrobbleEvent(unitOfWork, 1);
+
+        var ex = await Assert.ThrowsAsync<ScrobbleFailureException>(() => service.PostScrobbleUpdate(new ScrobbleV3Dto
+        {
+            AuthenticationToken = null,
+            Provider = ScrobbleProvider.AniList,
+            SeriesName = null,
+            Format = PlusMediaFormat.Manga,
+        }, string.Empty, evt));
+        Assert.Equal(ScrobbleFailureReason.Unknown, ex.Reason);
+
+        await unitOfWork.CommitAsync();
+        Assert.True(evt.IsErrored);
+        Assert.Equal("Something the provider said", evt.ErrorDetails);
+
+        var errors = await unitOfWork.ScrobbleRepository.GetAllScrobbleErrorsForSeries(1);
+        Assert.Single(errors);
+        Assert.Equal("Something the provider said", errors.First().Comment);
     }
 
     #endregion
