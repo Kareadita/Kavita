@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using Kavita.API.Database;
 using Kavita.API.Services.Plus;
-using Kavita.Common.Helpers;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Enums.KavitaPlus;
@@ -42,9 +41,4 @@ public class MyAnimeListScrobbleProviderService(ILogger<MyAnimeListScrobbleProvi
         LowRateThreshold: 5,
         RebuildWait: TimeSpan.FromSeconds(60),
         Scope: RateScope.Server);
-
-    public override bool IsTokenValid(string token)
-    {
-        return JwtHelper.IsTokenValid(token);
-    }
 }

@@ -1,6 +1,7 @@
 using System;
 using Kavita.Models.DTOs.KavitaPlus.OAuth;
 using Kavita.Models.Entities.Enums;
+using Kavita.Models.Entities.User;
 
 namespace Kavita.Models.Extensions;
 
@@ -25,5 +26,21 @@ public static class ScrobbleProviderExtensions
             ScrobbleProvider.Mal or ScrobbleProvider.MangaBaka or ScrobbleProvider.Hardcover => true,
             _ => false
         };
+    }
+
+    extension(AppUserScrobbleProvider userProvider)
+    {
+        /// <summary>
+        /// True when a token is present and not known to be expired
+        /// </summary>
+        public bool HasUsableToken()
+        {
+            if (string.IsNullOrEmpty(userProvider.AuthenticationToken)) return false;
+
+            if (userProvider.ValidUntilUtc == DateTime.MinValue)
+                return userProvider.LastSyncedUtc == DateTime.MinValue;
+
+            return userProvider.ValidUntilUtc > DateTime.UtcNow;
+        }
     }
 }

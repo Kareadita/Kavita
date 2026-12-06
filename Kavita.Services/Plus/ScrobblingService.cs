@@ -282,8 +282,6 @@ public class ScrobblingService : IScrobblingService
 
                 if (settings.ValidUntilUtc.Equals(DateTime.MinValue) || settings.LastSyncedUtc.Equals(DateTime.MinValue)) continue;
 
-                var providerService = _serviceProvider.GetRequiredKeyedService<IScrobbleProviderService>(provider);
-
                 var tokenExpiry = settings.ValidUntilUtc;
 
                 var canBeRefreshedByKavita = provider.SupportsOAuthTokenRefresh()
@@ -302,7 +300,7 @@ public class ScrobblingService : IScrobblingService
                 }
 
                 // Check token validity
-                if (providerService.IsTokenValid(settings.AuthenticationToken)) continue;
+                if (settings.HasUsableToken()) continue;
 
                 _logger.LogInformation(
                     "User {UserName}'s authentication token for {Provider} has expired or is expiring in a few days! They need to regenerate it for scrobbling to work",
@@ -354,23 +352,22 @@ public class ScrobblingService : IScrobblingService
         var user = await _unitOfWork.UserRepository.GetUserByIdAsync(userId, ct: ct);
         if (user == null) return false;
 
-        var token = user.ScrobbleProviders[provider].AuthenticationToken;
-
-        if (string.IsNullOrEmpty(token)) return false;
-
-        return await HasTokenExpired(token, provider);
+        return await HasTokenExpired(user.ScrobbleProviders[provider]);
     }
 
-    private async Task<bool> HasTokenExpired(string token, ScrobbleProvider provider)
+    /// <summary>
+    /// Returns true if the provider's token has expired. Falls back to Kavita+ when the local expiry is not known
+    /// </summary>
+    /// <param name="userProvider"></param>
+    /// <returns></returns>
+    private async Task<bool> HasTokenExpired(AppUserScrobbleProvider userProvider)
     {
-        var providerService = _serviceProvider.GetRequiredKeyedService<IScrobbleProviderService>(provider);
-
-        if (string.IsNullOrEmpty(token) || providerService.IsTokenValid(token)) return false;
+        if (userProvider.HasUsableToken()) return false;
 
         var license = await _unitOfWork.SettingsRepository.GetSettingAsync(ServerSettingKey.LicenseKey);
         if (string.IsNullOrEmpty(license.Value)) return true;
 
-        var result = await _kavitaPlusApiService.HasTokenExpiredForProviderAsync(provider, token, license.Value);
+        var result = await _kavitaPlusApiService.HasTokenExpiredForProviderAsync(userProvider.Provider,userProvider.AuthenticationToken, license.Value);
         if (!result.IsSuccess)
         {
             _logger.LogWarning("Failed to check token validity with K+: {ErrorMessage}", result.ErrorMessage);
@@ -1271,21 +1268,18 @@ public class ScrobblingService : IScrobblingService
     }
 
     /// <summary>
-    /// Returns true if the user token is valid
+    /// Returns true if the user has a token for the event's provider that can still be used
     /// </summary>
     /// <param name="user"></param>
     /// <param name="evt"></param>
     /// <returns></returns>
-    /// <remarks>If the token is not, adds a scrobble error</remarks>
     private async Task<bool> ValidateUserToken(AppUser user, ScrobbleEvent evt)
     {
         try
         {
-            var providerService =
-                _serviceProvider.GetRequiredKeyedService<IScrobbleProviderService>(evt.ScrobbleProvider);
             var userProvider = user.ScrobbleProviders[evt.ScrobbleProvider];
 
-            if (providerService.IsTokenValid(userProvider.AuthenticationToken))
+            if (userProvider.HasUsableToken())
             {
                 return true;
             }

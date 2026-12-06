@@ -18,6 +18,7 @@ using Kavita.Models.Entities.Enums.KavitaPlus;
 using Kavita.Models.Entities.Enums.UserPreferences;
 using Kavita.Models.Entities.Scrobble;
 using Kavita.Models.Entities.User;
+using Kavita.Models.Extensions;
 using Kavita.Services.Builders;
 using Kavita.Services.Plus;
 using Kavita.Services.Plus.ScrobbleService;
@@ -1241,6 +1242,113 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
             .ToList();
         Assert.Single(afterSecondRun);
         Assert.Equal(afterFirstRun[0].Id, afterSecondRun[0].Id);
+    }
+
+    #endregion
+
+    #region Provider token checks
+
+    [Fact]
+    public void HasUsableToken_RequiresTokenAndResolvedExpiry()
+    {
+        var userProvider = new AppUserScrobbleProvider {Provider = ScrobbleProvider.AniList};
+
+        Assert.False(userProvider.HasUsableToken());
+
+        userProvider.AuthenticationToken = "token";
+        // Never synced, so the expiry is unknown and the token is assumed usable
+        Assert.True(userProvider.HasUsableToken());
+
+        // A sync ran but could not resolve the expiry, which means the token is assumed invalid
+        userProvider.LastSyncedUtc = DateTime.UtcNow;
+        Assert.False(userProvider.HasUsableToken());
+
+        userProvider.ValidUntilUtc = DateTime.UtcNow.AddHours(1);
+        Assert.True(userProvider.HasUsableToken());
+
+        userProvider.ValidUntilUtc = DateTime.UtcNow.AddHours(-1);
+        Assert.False(userProvider.HasUsableToken());
+
+        // No expiry (I.e. a Hardcover PAT)
+        userProvider.ValidUntilUtc = DateTime.MaxValue;
+        Assert.True(userProvider.HasUsableToken());
+    }
+
+    [Fact]
+    public async Task ProcessUpdatesSinceLastSync_SkipsEventWhenProviderHasNoToken()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var (service, licenseService, kavitaPlusApiService, _, _, _) = await Setup(unitOfWork, context);
+
+        licenseService.HasActiveLicense().Returns(Task.FromResult(true));
+
+        var user = await unitOfWork.UserRepository.GetUserByIdAsync(1);
+        Assert.NotNull(user);
+
+        // The user only has an AniList token, so a MangaBaka event can never be delivered
+        unitOfWork.ScrobbleRepository.Attach(new ScrobbleEvent
+        {
+            ScrobbleEventType = ScrobbleEventType.ChapterRead,
+            ScrobbleProvider = ScrobbleProvider.MangaBaka,
+            Format = PlusMediaFormat.Manga,
+            SeriesId = 1,
+            LibraryId = 1,
+            AppUserId = user.Id,
+            MangabakaId = 1,
+            ChapterNumber = 1,
+            VolumeNumber = 1,
+        });
+        await unitOfWork.CommitAsync();
+
+        await service.ProcessUpdatesSinceLastSync();
+
+        await kavitaPlusApiService.DidNotReceive().PostScrobbleV3UpdateAsync(Arg.Any<ScrobbleV3Dto>(), Arg.Any<string>());
+
+        // Nothing to deliver to, so cleanup removes the event rather than recording a series-level error
+        Assert.Equal(0, await context.ScrobbleEvent.CountAsync());
+        Assert.Empty(await unitOfWork.ScrobbleRepository.GetAllScrobbleErrorsForSeries(1));
+    }
+
+    [Fact]
+    public async Task ProcessUpdatesSinceLastSync_SkipsEventWhenTokenExpired()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var (service, licenseService, kavitaPlusApiService, _, _, _) = await Setup(unitOfWork, context);
+
+        licenseService.HasActiveLicense().Returns(Task.FromResult(true));
+        kavitaPlusApiService.GetRateLimitForProviderAsync(ScrobbleProvider.AniList, Arg.Any<string>(), Arg.Any<string>())
+            .Returns(KPlusResult<int>.Success(100));
+
+        var user = await unitOfWork.UserRepository.GetUserByIdAsync(1);
+        Assert.NotNull(user);
+
+        user.ScrobbleProviders[ScrobbleProvider.AniList].ValidUntilUtc = DateTime.UtcNow.AddDays(-1);
+        user.ScrobbleProviders[ScrobbleProvider.AniList].LastSyncedUtc = DateTime.UtcNow.AddDays(-2);
+        unitOfWork.UserRepository.Update(user);
+        await unitOfWork.CommitAsync();
+
+        unitOfWork.ScrobbleRepository.Attach(new ScrobbleEvent
+        {
+            ScrobbleEventType = ScrobbleEventType.ChapterRead,
+            ScrobbleProvider = ScrobbleProvider.AniList,
+            Format = PlusMediaFormat.Manga,
+            SeriesId = 1,
+            LibraryId = 1,
+            AppUserId = user.Id,
+            AniListId = 39115,
+            ChapterNumber = 1,
+            VolumeNumber = 1,
+        });
+        await unitOfWork.CommitAsync();
+
+        await service.ProcessUpdatesSinceLastSync();
+
+        await kavitaPlusApiService.DidNotReceive().PostScrobbleV3UpdateAsync(Arg.Any<ScrobbleV3Dto>(), Arg.Any<string>());
+
+        var errors = await unitOfWork.ScrobbleRepository.GetAllScrobbleErrorsForSeries(1);
+        var error = Assert.Single(errors);
+        Assert.Contains("token has expired", error.Comment);
+        Assert.Equal(ScrobbleProvider.AniList, error.Provider);
     }
 
     #endregion

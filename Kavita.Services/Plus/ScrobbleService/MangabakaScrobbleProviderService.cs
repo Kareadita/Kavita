@@ -47,10 +47,4 @@ public class MangabakaScrobbleProviderService(ILogger<MangabakaScrobbleProviderS
         LowRateThreshold: 5,
         RebuildWait: TimeSpan.FromSeconds(60),
         Scope: RateScope.Server);
-
-    public override bool IsTokenValid(string token)
-    {
-        // We're using ApiKeys, always valid
-        return true;
-    }
 }

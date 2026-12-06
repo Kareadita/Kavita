@@ -50,10 +50,4 @@ public class HardcoverScrobbleProviderService(ILogger<HardcoverScrobbleProviderS
         LowRateThreshold: 5,
         RebuildWait: TimeSpan.FromSeconds(60),
         Scope: RateScope.User);
-
-    public override bool IsTokenValid(string token)
-    {
-        // PAT is always valid. When we switch to OAuth, they're also always valid (I.e. can't check)
-        return true;
-    }
 }

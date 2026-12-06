@@ -262,13 +262,6 @@ public interface IScrobbleProviderService
     /// <param name="evt"></param>
     /// <returns></returns>
     bool HasRequiredIdsForEvent(ScrobbleEvent evt);
-
-    /// <summary>
-    /// Check if the token is valid and not expired (No api calls made)
-    /// </summary>
-    /// <param name="token"></param>
-    /// <returns></returns>
-    bool IsTokenValid(string token);
 }
 
 // TODO: Figure out a place to put this that doesn't cause dependency hell
