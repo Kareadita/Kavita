@@ -1,16 +1,3 @@
-:host {
-  --library-settings-folder-warning-color: var(--warning-color);
-}
-
 .folder-path {
   overflow-wrap: anywhere;
-}
-
-.folder-warning {
-  font-size: 0.875rem;
-
-  .fa-triangle-exclamation {
-    padding-top: 0.1875rem;
-    color: var(--library-settings-folder-warning-color);
-  }
 }

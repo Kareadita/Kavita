@@ -11,6 +11,7 @@ import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {MetadataProvider} from "../_models/kavitaplus/metadata-provider.enum";
 import {FolderWatchStatus} from "../_models/library/folder-watch-status";
 import {FolderCheck} from "../_models/library/folder-check";
+import {LibraryEmptyState} from "../_models/library/library-empty-state";
 
 
 @Injectable({
@@ -81,6 +82,10 @@ export class LibraryService {
 
   libraryNameExists(name: string) {
     return this.httpClient.get<boolean>(this.baseUrl + 'library/name-exists?name=' + name);
+  }
+
+  getEmptyStateResource(enabled: () => boolean) {
+    return httpResource<LibraryEmptyState>(() => enabled() ? this.baseUrl + 'library/empty-state' : undefined);
   }
 
   listDirectories(rootPath: string) {

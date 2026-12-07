@@ -176,6 +176,46 @@ public class LibraryController(
     }
 
     /// <summary>
+    /// Whether the user can see any series. When they can't and are an admin, also each library's last scan outcome,
+    /// with folder checks for libraries that scanned fine but found nothing
+    /// </summary>
+    /// <remarks>This is built just for the Kavita UI</remarks>
+    [HttpGet("empty-state")]
+    public async Task<ActionResult<LibraryEmptyStateDto>> GetEmptyState()
+    {
+        var ct = HttpContext.RequestAborted;
+        if (await unitOfWork.SeriesRepository.HasAnySeriesForUserAsync(UserId, ct))
+        {
+            return Ok(new LibraryEmptyStateDto { HasSeries = true });
+        }
+
+        if (!User.IsInRole(PolicyConstants.AdminRole)) return Ok(new LibraryEmptyStateDto());
+
+        var libraries = await unitOfWork.LibraryRepository.GetLibrariesAsync(
+            LibraryIncludes.Folders | LibraryIncludes.ExcludePatterns | LibraryIncludes.FileTypes, track: false, ct: ct);
+
+        return Ok(new LibraryEmptyStateDto
+        {
+            Libraries = libraries
+                .OrderBy(l => l.Name, StringComparer.OrdinalIgnoreCase)
+                .Select(l => new LibraryEmptyStateDto.EmptyLibraryDto(l.Id, l.Name, l.ScanInfo.LastOutcome,
+                    l.LibraryFileTypes.Select(t => t.FileTypeGroup).ToList(),
+                    l.ScanInfo.LastOutcome == ScanOutcome.CompletedEmpty
+                        ? CheckLibraryFolders(l, ct)
+                        : []))
+                .ToList(),
+        });
+    }
+
+    private List<FolderCheckDto> CheckLibraryFolders(Library library, CancellationToken ct)
+    {
+        var excludePatterns = library.LibraryExcludePatterns.Select(p => p.Pattern).ToList();
+        return library.Folders
+            .Select(f => directoryService.CheckFolder(f.Path, excludePatterns, library.Type, ct))
+            .ToList();
+    }
+
+    /// <summary>
     /// Return a specific library
     /// </summary>
     /// <remarks>If the user is not an admin, only id, type, and name will be returned (<see cref="LiteLibraryDto"/>)</remarks>

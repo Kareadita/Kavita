@@ -1,23 +1,11 @@
 <div class="main-container">
-<app-side-nav-companion-bar />
-
-  @let isAdmin = accountService.hasAdminRole();
-
+  <app-side-nav-companion-bar />
   <ng-container *transloco="let t; prefix: 'dashboard'">
-    @if (libraries$ | async; as libraries) {
-      @if (libraries.length === 0) {
-        <div class="mt-3">
-          @if (isAdmin) {
-            <div class="d-flex justify-content-center">
-              <p>{{t('no-libraries')}} <a routerLink="/settings" [fragment]="SettingsTabId.Libraries">{{t('server-settings-link')}}</a>.</p>
-            </div>
-          } @else {
-            <div class="d-flex justify-content-center">
-              <p>{{t('not-granted')}}</p>
-            </div>
-          }
-        </div>
-      }
+    @if (showEmptyState()) {
+      <div class="mt-3">
+        <app-dashboard-empty-state [libraryCount]="libraries()?.length ?? 0" [state]="emptyStateResource.value()"
+                                   (changed)="reloadEmptyState()" />
+      </div>
     }
 
     @for(stream of streams; track stream.id) {

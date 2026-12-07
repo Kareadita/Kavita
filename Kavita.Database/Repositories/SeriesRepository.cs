@@ -104,6 +104,17 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
             .AnyAsync(ct);
     }
 
+    public async Task<bool> HasAnySeriesForUserAsync(int userId, CancellationToken ct = default)
+    {
+        var ageRestriction = await context.AppUser.GetUserAgeRestriction(userId, ct);
+        var libraryIds = context.Library.GetUserLibraries(userId);
+
+        return await context.Series
+            .Where(s => libraryIds.Contains(s.LibraryId))
+            .RestrictAgainstAgeRestriction(ageRestriction)
+            .AnyAsync(ct);
+    }
+
 
     public async Task<IEnumerable<Series>> GetSeriesForLibraryIdAsync(int libraryId,
         SeriesIncludes includes = SeriesIncludes.None, CancellationToken ct = default)

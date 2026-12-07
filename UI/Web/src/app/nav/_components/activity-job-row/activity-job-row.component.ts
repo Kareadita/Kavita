@@ -23,7 +23,7 @@ import {SettingsTabId} from '../../../sidenav/preference-nav/preference-nav.comp
 import {ScanOutcome} from '../../../_models/library/scan-outcome';
 import {ModalService} from '../../../_services/modal.service';
 import {LibrarySettingsModalComponent} from '../../../sidenav/_modals/library-settings-modal/library-settings-modal.component';
-import {Tabs} from '../../../_models/tabs';
+import {LibrarySetting} from '../../../_models/library/library-setting';
 import {editModal} from '../../../_models/modal/modal-options';
 
 interface StepCounter {
@@ -132,7 +132,7 @@ export class ActivityJobRowComponent {
       if (!library) return;
       const modalRef = this.modalService.open(LibrarySettingsModalComponent, editModal());
       modalRef.setInput('library', library);
-      modalRef.setInput('initialTab', Tabs.Advanced);
+      modalRef.setInput('initialSetting', LibrarySetting.FileTypes);
       this.navigated.emit();
     });
   }

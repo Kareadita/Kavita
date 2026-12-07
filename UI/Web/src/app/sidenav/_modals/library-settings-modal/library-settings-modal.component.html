@@ -80,62 +80,12 @@
                       <i class="fa fa-times-circle" aria-hidden="true"></i>
                     </button>
                   </div>
-                  @for (warning of folderWarnings().get(folder) ?? []; track warning.kind) {
-                    <div class="folder-warning d-flex gap-2 mt-1">
-                      <i class="fa-solid fa-triangle-exclamation flex-shrink-0" aria-hidden="true"></i>
-                      <div>
-                        @switch (warning.kind) {
-                          @case ('missing') {
-                            {{t('folder-missing')}}
-                            @if (isDockerServer()) {
-                              {{t('docker-mapping-hint')}}
-                              <a [href]="WikiLink.UpdateDocker" target="_blank" rel="noopener noreferrer">{{t('docker-guide-link')}}</a>
-                            }
-                          }
-                          @case ('unreadable') {
-                            {{t('folder-unreadable')}}
-                            @if (isDockerServer()) {
-                              {{t('docker-permissions-hint')}}
-                              <a [href]="WikiLink.UpdateDocker" target="_blank" rel="noopener noreferrer">{{t('docker-guide-link')}}</a>
-                            }
-                          }
-                          @case ('empty') {
-                            {{t('folder-empty')}}
-                            @if (isDockerServer()) {
-                              {{t('docker-mapping-hint')}}
-                              <a [href]="WikiLink.UpdateDocker" target="_blank" rel="noopener noreferrer">{{t('docker-guide-link')}}</a>
-                            }
-                          }
-                          @case ('filesAtRoot') {
-                            {{t('folder-files-at-root')}}
-                            <a [href]="WikiLink.ManagingFiles" target="_blank" rel="noopener noreferrer">{{t('folder-guide-link')}}</a>
-                          }
-                          @case ('noSupportedFiles') {
-                            {{t('folder-no-supported-files')}}
-                            <a [href]="WikiLink.ManagingFiles" target="_blank" rel="noopener noreferrer">{{t('folder-guide-link')}}</a>
-                          }
-                          @case ('wrongTypes') {
-                            {{t('folder-wrong-types', {found: warning.found, reads: warning.reads})}}
-                            <div class="d-flex flex-wrap gap-3">
-                              <button type="button" class="btn btn-link p-0 align-baseline" (click)="goToFileTypes()">
-                                {{t('turn-on-file-type', {type: warning.firstSkipped | fileTypeGroup})}}
-                              </button>
-                              <button type="button" class="btn btn-link p-0 align-baseline" (click)="goToLibraryType()">{{t('change-library-type')}}</button>
-                            </div>
-                          }
-                          @case ('someSkipped') {
-                            {{t('folder-some-skipped', {read: warning.read, skipped: warning.skipped})}}
-                            <button type="button" class="btn btn-link p-0 align-baseline" (click)="goToFileTypes()">
-                              {{t('turn-on-file-type', {type: warning.firstSkipped | fileTypeGroup})}}
-                            </button>
-                          }
-                          @case ('allExcluded') {
-                            {{t('folder-all-excluded', {count: warning.count})}}
-                            <button type="button" class="btn btn-link p-0 align-baseline" (click)="goToExcludePatterns()">{{t('edit-exclude-patterns')}}</button>
-                          }
-                        }
-                      </div>
-                    </div>
+                  @if (folderChecksByPath().get(folder); as check) {
+                    <app-folder-check-warnings [check]="check" [readTypes]="formGroup.fileGroupTypes().value()"
+                                               [isDocker]="isDockerServer()"
+                                               (fileTypes)="goToSetting(LibrarySetting.FileTypes)"
+                                               (excludePatterns)="goToSetting(LibrarySetting.ExcludePatterns)"
+                                               (libraryType)="goToSetting(LibrarySetting.LibraryType)" />
                   }
                 </li>
               }

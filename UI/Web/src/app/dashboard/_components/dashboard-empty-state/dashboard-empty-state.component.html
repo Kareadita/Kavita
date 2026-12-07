@@ -1,0 +1,71 @@
+<ng-container *transloco="let t; prefix: 'dashboard-empty-state'">
+  @switch (variant()) {
+    @case ('no-libraries') {
+      <app-empty-state [titleKey]="'no-libraries-title'" [descriptionKey]="'no-libraries-description'"
+                       [i18nPrefix]="'dashboard-empty-state'">
+        <i icon class="fa-solid fa-book" aria-hidden="true"></i>
+        <div actions class="mt-3">
+          <button type="button" class="btn btn-primary" (click)="addLibrary()">{{t('add-library')}}</button>
+        </div>
+      </app-empty-state>
+    }
+    @case ('not-granted') {
+      <app-empty-state [titleKey]="'not-granted-title'" [descriptionKey]="'not-granted-description'"
+                       [i18nPrefix]="'dashboard-empty-state'">
+        <i icon class="fa-solid fa-lock" aria-hidden="true"></i>
+      </app-empty-state>
+    }
+    @case ('no-series') {
+      <app-empty-state [titleKey]="'no-series-title'" [descriptionKey]="'no-series-description'"
+                       [i18nPrefix]="'dashboard-empty-state'">
+        <i icon class="fa-solid fa-folder-open" aria-hidden="true"></i>
+      </app-empty-state>
+
+      <ul class="libraries list-unstyled d-flex flex-column gap-3 mx-auto px-3">
+        @for (library of libraries(); track library.libraryId) {
+          <li class="library p-3">
+            <div class="fw-medium">{{library.libraryName}}</div>
+            <div class="reason">{{library.outcome | scanOutcomeMessage}}</div>
+
+            @if (isRootProblem(library) && isDocker()) {
+              <div class="reason">
+                {{t('docker-mapping-hint')}}
+                <a [href]="WikiLink.UpdateDocker" target="_blank" rel="noopener noreferrer">{{t('docker-guide-link')}}</a>
+              </div>
+            }
+
+            @for (check of library.folderChecks; track check.path) {
+              <div class="folder mt-2">
+                <div class="folder-path">{{check.path}}</div>
+                <app-folder-check-warnings [check]="check" [readTypes]="library.fileTypes" [isDocker]="isDocker()"
+                                           (fileTypes)="openSettings(library.libraryId, LibrarySetting.FileTypes)"
+                                           (excludePatterns)="openSettings(library.libraryId, LibrarySetting.ExcludePatterns)"
+                                           (libraryType)="openSettings(library.libraryId, LibrarySetting.LibraryType)" />
+              </div>
+            }
+
+            <div class="d-flex flex-wrap gap-2 mt-2">
+              @if (isRootProblem(library)) {
+                <button type="button" class="btn btn-secondary btn-sm" (click)="openSettings(library.libraryId, LibrarySetting.Folders)">
+                  {{t('edit-folders')}}
+                </button>
+              } @else if (library.outcome === ScanOutcome.Failed) {
+                <button type="button" class="btn btn-secondary btn-sm" (click)="scanAgain(library)">{{t('scan-again')}}</button>
+              } @else if (library.outcome === ScanOutcome.CompletedEmpty) {
+                <button type="button" class="btn btn-secondary btn-sm" (click)="openSettings(library.libraryId)">
+                  {{t('open-settings')}}
+                </button>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    }
+    @case ('nothing-yet') {
+      <app-empty-state [titleKey]="'nothing-yet-title'" [descriptionKey]="'nothing-yet-description'"
+                       [i18nPrefix]="'dashboard-empty-state'">
+        <i icon class="fa-solid fa-book-open" aria-hidden="true"></i>
+      </app-empty-state>
+    }
+  }
+</ng-container>

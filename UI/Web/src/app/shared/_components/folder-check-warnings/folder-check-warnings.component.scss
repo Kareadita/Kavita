@@ -1,0 +1,12 @@
+:host {
+  --folder-check-warnings-icon-color: var(--warning-color);
+}
+
+.folder-warning {
+  font-size: 0.875rem;
+
+  .fa-triangle-exclamation {
+    padding-top: 0.1875rem;
+    color: var(--folder-check-warnings-icon-color);
+  }
+}

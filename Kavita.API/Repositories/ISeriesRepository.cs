@@ -67,6 +67,10 @@ public interface ISeriesRepository
     void Remove(IEnumerable<Series> series);
     Task<bool> DoesSeriesNameExistInLibraryAsync(string name, int libraryId, MangaFormat format, CancellationToken ct = default);
     /// <summary>
+    /// Whether the user can see at least one series, through their library access and age restriction
+    /// </summary>
+    Task<bool> HasAnySeriesForUserAsync(int userId, CancellationToken ct = default);
+    /// <summary>
     /// Does not add user information like progress, ratings, etc.
     /// </summary>
     /// <param name="userId"></param>

@@ -84,6 +84,11 @@ import {FolderWatchFallbackReasonPipe} from "../../../_pipes/folder-watch-fallba
 import {TagBadgeColor, TagBadgeComponent} from "../../../shared/tag-badge/tag-badge.component";
 import {LoadingComponent} from "../../../shared/loading/loading.component";
 import {FolderCheck} from "../../../_models/library/folder-check";
+import {LibrarySetting} from "../../../_models/library/library-setting";
+import {folderWarnings} from "../../../_helpers/folder-warnings";
+import {
+  FolderCheckWarningsComponent
+} from "../../../shared/_components/folder-check-warnings/folder-check-warnings.component";
 import {TranslocoInjectComponent} from "../../../shared/_components/transloco-inject/transloco-inject.component";
 import {TranslocoSlotDirective} from "../../../_directives/transloco-slot.directive";
 
@@ -96,16 +101,17 @@ enum StepID {
   Advanced = 2
 }
 
-type FolderWarning =
-  | {kind: 'missing' | 'unreadable' | 'empty' | 'filesAtRoot' | 'noSupportedFiles'}
-  | {kind: 'wrongTypes'; found: string; reads: string; firstSkipped: FileTypeGroup}
-  | {kind: 'someSkipped'; read: number; skipped: string; firstSkipped: FileTypeGroup}
-  | {kind: 'allExcluded'; count: number};
-
 const FileTypesFocusId = 'library-file-types';
 const ExcludePatternsFocusId = 'library-exclude-patterns';
 const LibraryTypeFocusId = 'library-type';
 const FolderPickerFocusId = 'library-folder-picker';
+
+const SettingLocations: Record<LibrarySetting, {tab: Tabs; step: StepID; focusId: string}> = {
+  [LibrarySetting.FileTypes]: {tab: Tabs.Advanced, step: StepID.Advanced, focusId: FileTypesFocusId},
+  [LibrarySetting.ExcludePatterns]: {tab: Tabs.Advanced, step: StepID.Advanced, focusId: ExcludePatternsFocusId},
+  [LibrarySetting.LibraryType]: {tab: Tabs.General, step: StepID.General, focusId: LibraryTypeFocusId},
+  [LibrarySetting.Folders]: {tab: Tabs.Folder, step: StepID.Folder, focusId: FolderPickerFocusId},
+};
 
 interface FormModel {
   id: number;
@@ -135,7 +141,7 @@ interface FormModel {
   imports: [NgbModalModule, NgbNavLink, NgbNavItem, NgbNavContent, NgbTooltip,
     SentenceCasePipe, NgbNav, NgbNavOutlet, CoverImageChooserComponent, TranslocoModule, DefaultDatePipe,
     FileTypeGroupPipe, EditListComponent, SettingItemComponent, SettingSwitchComponent, SettingButtonComponent, LibraryTypeSubtitlePipe, NgTemplateOutlet, TypeaheadComponent, TabTitlePipe, MetadataProviderTitlePipe, UtcToLocalTimePipe, FormFieldDirective, ValidationErrorsComponent, FormField, SettingSelectComponent, FolderWatchModePipe, FolderWatchModeDescriptionPipe, FolderWatchStatusPipe,
-    FolderWatchStatusDetailPipe, FolderWatchFallbackReasonPipe, TagBadgeComponent, LoadingComponent, TranslocoInjectComponent, TranslocoSlotDirective],
+    FolderWatchStatusDetailPipe, FolderWatchFallbackReasonPipe, TagBadgeComponent, LoadingComponent, TranslocoInjectComponent, TranslocoSlotDirective, FolderCheckWarningsComponent],
   templateUrl: './library-settings-modal.component.html',
   styleUrls: ['./library-settings-modal.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -161,19 +167,19 @@ export class LibrarySettingsModalComponent implements OnInit {
   private readonly serverInfo = toSignal(this.serverService.getServerInfo());
   private readonly isWindowsServer = computed(() => this.serverInfo()?.isWindows ?? false);
   protected readonly isDockerServer = computed(() => this.serverInfo()?.isDocker ?? false);
-  private readonly fileTypeGroupPipe = new FileTypeGroupPipe();
 
   protected readonly LibraryType = LibraryType;
   protected readonly Tabs = Tabs;
+  protected readonly LibrarySetting = LibrarySetting;
   protected readonly WikiLink = WikiLink;
   protected readonly Action = Action;
   protected readonly libraryTypePipe = new LibraryTypePipe();
 
   library = model<Library>();
   /**
-   * Edit mode only: the tab to open on, so a "found no series" message can land the admin on the setting that fixes it
+   * Edit mode only: the setting to open on with focus, so a "found no series" message can land the admin on the fix
    */
-  readonly initialTab = input<Tabs.Folder | Tabs.Advanced>();
+  readonly initialSetting = input<LibrarySetting>();
 
   active = Tabs.General;
   chooserConfig = signal<CoverImageChooserConfig>({});
@@ -285,12 +291,10 @@ export class LibrarySettingsModalComponent implements OnInit {
   private pendingFocusId: string | null = null;
   private uncheckedSavedRoots = new Set<string>();
 
-  protected readonly folderWarnings = computed(() => {
-    const readTypes = this.formGroup.fileGroupTypes().value();
-    return new Map(this.folderChecks().map(check => [check.path, this.warningsFor(check, readTypes)]));
-  });
+  protected readonly folderChecksByPath = computed(() => new Map(this.folderChecks().map(check => [check.path, check])));
   protected readonly folderWarningsAnnouncement = computed(() => {
-    const count = [...this.folderWarnings().values()].filter(w => w.length > 0).length;
+    const readTypes = this.formGroup.fileGroupTypes().value();
+    const count = this.folderChecks().filter(check => folderWarnings(check, readTypes).length > 0).length;
     return count === 0 ? '' : translate('library-settings-modal.folder-warnings-announcement', {count});
   });
 
@@ -335,7 +339,12 @@ export class LibrarySettingsModalComponent implements OnInit {
     const library = this.library();
     if (library !== undefined) {
       this.isAddLibrary.set(false);
-      this.active = this.initialTab() ?? Tabs.General;
+      const initialSetting = this.initialSetting();
+      if (initialSetting !== undefined) {
+        const {tab, focusId} = SettingLocations[initialSetting];
+        this.active = tab;
+        afterNextRender(() => this.focusSetting(focusId), {injector: this.injector});
+      }
       this.isWatchStatusLoading.set(true);
       this.libraryService.getWatchStatus(library.id).pipe(
         takeUntilDestroyed(this.destroyRef),
@@ -388,7 +397,7 @@ export class LibrarySettingsModalComponent implements OnInit {
       return;
     }
 
-    if (this.initialTab() === undefined) {
+    if (this.initialSetting() === undefined) {
       this.uncheckedSavedRoots = new Set(library.folders);
     }
 
@@ -476,20 +485,9 @@ export class LibrarySettingsModalComponent implements OnInit {
     this.cdRef.markForCheck();
   }
 
-  protected goToFileTypes() {
-    this.goToSetting(Tabs.Advanced, StepID.Advanced, FileTypesFocusId);
-  }
-
-  protected goToExcludePatterns() {
-    this.goToSetting(Tabs.Advanced, StepID.Advanced, ExcludePatternsFocusId);
-  }
-
-  protected goToLibraryType() {
-    this.goToSetting(Tabs.General, StepID.General, LibraryTypeFocusId);
-  }
-
   // A tab past the current step is disabled while adding, so the step has to move first
-  private goToSetting(tab: Tabs, step: StepID, focusId: string) {
+  protected goToSetting(setting: LibrarySetting) {
+    const {tab, step, focusId} = SettingLocations[setting];
     this.setupStep.update(current => Math.max(current, step));
 
     if (this.active === tab) {
@@ -513,47 +511,6 @@ export class LibrarySettingsModalComponent implements OnInit {
     const target = document.getElementById(focusId);
     target?.scrollIntoView({block: 'center'});
     target?.focus();
-  }
-
-  private warningsFor(check: FolderCheck, readTypes: FileTypeGroup[]): FolderWarning[] {
-    if (!check.exists) return [{kind: 'missing'}];
-    if (!check.readable) return [{kind: 'unreadable'}];
-    if (check.isEmpty) return [{kind: 'empty'}];
-
-    const warnings: FolderWarning[] = check.hasFilesAtRoot ? [{kind: 'filesAtRoot'}] : [];
-    const read = check.fileCounts.filter(c => readTypes.includes(c.fileTypeGroup));
-    const skipped = check.fileCounts.filter(c => !readTypes.includes(c.fileTypeGroup));
-    const readCount = read.reduce((total, c) => total + c.count, 0);
-    const readAfterExcludes = read.reduce((total, c) => total + c.count - c.excluded, 0);
-
-    if (check.fileCounts.length === 0) {
-      if (!check.hasFilesAtRoot) warnings.push({kind: 'noSupportedFiles'});
-    } else if (readCount === 0) {
-      warnings.push({
-        kind: 'wrongTypes',
-        found: this.describeCounts(skipped, check.countCapped),
-        reads: [...readTypes].sort((a, b) => a - b).map(t => this.fileTypeGroupPipe.transform(t)).join(', '),
-        firstSkipped: skipped[0].fileTypeGroup,
-      });
-    } else if (readAfterExcludes === 0) {
-      warnings.push({kind: 'allExcluded', count: readCount});
-    } else if (skipped.length > 0) {
-      warnings.push({
-        kind: 'someSkipped',
-        read: readAfterExcludes,
-        skipped: this.describeCounts(skipped, check.countCapped),
-        firstSkipped: skipped[0].fileTypeGroup,
-      });
-    }
-
-    return warnings;
-  }
-
-  private describeCounts(counts: FolderCheck['fileCounts'], capped: boolean) {
-    const key = capped ? 'library-settings-modal.file-type-count-capped' : 'library-settings-modal.file-type-count';
-    return counts
-      .map(c => translate(key, {count: c.count, type: this.fileTypeGroupPipe.transform(c.fileTypeGroup)}))
-      .join(', ');
   }
 
   applyCoverImage(coverUrl: string) {

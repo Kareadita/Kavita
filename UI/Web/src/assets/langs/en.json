@@ -139,13 +139,27 @@
     },
 
     "dashboard": {
-        "no-libraries": "There are no libraries setup yet. Create some in",
-        "server-settings-link": "Server settings",
-        "not-granted": "You haven't been granted access to any libraries.",
         "on-deck-title": "On Deck",
         "recently-updated-title": "Recently Updated Series",
         "recently-added-title": "Newly Added Series",
         "more-in-genre-title": "More In {{genre}}"
+    },
+
+    "dashboard-empty-state": {
+        "no-libraries-title": "No libraries yet",
+        "no-libraries-description": "Add a library pointing at a folder of your books, manga or comics, and Kavita will scan it.",
+        "add-library": "Add Library",
+        "not-granted-title": "No libraries to show",
+        "not-granted-description": "You haven't been granted access to any libraries.",
+        "no-series-title": "No series yet",
+        "no-series-description": "Your libraries haven't found anything to read yet. Here is what each one ran into.",
+        "edit-folders": "Edit folders",
+        "open-settings": "Open library settings",
+        "scan-again": "Scan again",
+        "docker-mapping-hint": "On Docker, check that the folder is mapped into the container.",
+        "docker-guide-link": "Docker guide",
+        "nothing-yet-title": "Nothing here yet",
+        "nothing-yet-description": "There's nothing to read in your libraries yet."
     },
 
     "edit-user": {
@@ -2055,6 +2069,26 @@
         "no-info": "No information about this Person"
     },
 
+    "folder-check-warnings": {
+        "folder-missing": "This folder doesn't exist on the server.",
+        "folder-unreadable": "Kavita can't read this folder. Check its permissions.",
+        "folder-empty": "This folder is empty on the server.",
+        "folder-files-at-root": "Files sit directly in this folder, where Kavita never looks. Put each series in its own folder.",
+        "folder-no-supported-files": "No files Kavita can read were found in this folder.",
+        "folder-wrong-types": "Found {{found}}, but this library only reads {{reads}}.",
+        "folder-some-skipped": "{{read}} files will be read. {{skipped}} will be skipped.",
+        "folder-all-excluded": "All {{count}} files here match your exclude patterns.",
+        "file-type-count": "{{count}} {{type}} files",
+        "file-type-count-capped": "{{count}}+ {{type}} files",
+        "turn-on-file-type": "Turn on {{type}} in File Types",
+        "change-library-type": "Change the library type",
+        "edit-exclude-patterns": "Edit exclude patterns",
+        "folder-guide-link": "Folder guide",
+        "docker-mapping-hint": "Check that this folder is mapped into the container.",
+        "docker-permissions-hint": "Check the PUID and PGID the container runs as.",
+        "docker-guide-link": "Docker guide"
+    },
+
     "library-settings-modal": {
         "close": "{{common.close}}",
         "edit-title": "Edit {{name}}",
@@ -2076,23 +2110,6 @@
         "help-us-link": "our guide",
         "naming-conventions": "Kavita has {{requirementsLink}}. Check them or files may not show up in a scan.",
         "naming-conventions-link": "folder requirements",
-        "folder-missing": "This folder doesn't exist on the server.",
-        "folder-unreadable": "Kavita can't read this folder. Check its permissions.",
-        "folder-empty": "This folder is empty on the server.",
-        "folder-files-at-root": "Files sit directly in this folder, where Kavita never looks. Put each series in its own folder.",
-        "folder-no-supported-files": "No files Kavita can read were found in this folder.",
-        "folder-wrong-types": "Found {{found}}, but this library only reads {{reads}}.",
-        "folder-some-skipped": "{{read}} files will be read. {{skipped}} will be skipped.",
-        "folder-all-excluded": "All {{count}} files here match your exclude patterns.",
-        "file-type-count": "{{count}} {{type}} files",
-        "file-type-count-capped": "{{count}}+ {{type}} files",
-        "turn-on-file-type": "Turn on {{type}} in File Types",
-        "change-library-type": "Change the library type",
-        "edit-exclude-patterns": "Edit exclude patterns",
-        "folder-guide-link": "Folder guide",
-        "docker-mapping-hint": "Check that this folder is mapped into the container.",
-        "docker-permissions-hint": "Check the PUID and PGID the container runs as.",
-        "docker-guide-link": "Docker guide",
         "cover-description-extra": "Library image should not be large. Aim for a small file, 32x32 pixels in size. Kavita does not perform validation on size.",
         "manage-collection-label": "Manage Collections",
         "manage-collection-tooltip": "Should Kavita create Collections from SeriesGroup tags found within ComicInfo.xml/opf files",
@@ -5249,6 +5266,16 @@
         "archive-service": "Archive processing",
         "scanner": "Scanner",
         "kepubify": "Kepub conversion"
+    },
+
+    "scan-outcome-message-pipe": {
+        "not-scanned": "This library hasn't finished a scan yet. Reload this page once it does.",
+        "completed": "This library has series, but your account doesn't have access to it.",
+        "completed-empty": "The last scan found no series in this library.",
+        "root-empty": "A folder in this library is empty on the server.",
+        "root-unreadable": "Kavita can't read a folder in this library. Check its permissions.",
+        "root-missing": "A folder in this library doesn't exist on the server.",
+        "failed": "The last scan of this library failed. Scan it again, and check the logs if it fails again."
     },
 
     "media-error-reason-pipe": {
