@@ -44,19 +44,23 @@
               </div>
             }
 
-            <div class="d-flex flex-wrap gap-2 mt-2">
-              @if (isRootProblem(library)) {
-                <button type="button" class="btn btn-secondary btn-sm" (click)="openSettings(library.libraryId, LibrarySetting.Folders)">
+            @if (isRootProblem(library)) {
+              <div class="d-flex justify-content-end mt-2">
+                <button type="button" class="btn btn-primary btn-sm" (click)="openSettings(library.libraryId, LibrarySetting.Folders)">
                   {{t('edit-folders')}}
                 </button>
-              } @else if (library.outcome === ScanOutcome.Failed) {
-                <button type="button" class="btn btn-secondary btn-sm" (click)="scanAgain(library)">{{t('scan-again')}}</button>
-              } @else if (library.outcome === ScanOutcome.CompletedEmpty) {
-                <button type="button" class="btn btn-secondary btn-sm" (click)="openSettings(library.libraryId)">
+              </div>
+            } @else if (library.outcome === ScanOutcome.Failed) {
+              <div class="d-flex justify-content-end mt-2">
+                <button type="button" class="btn btn-primary btn-sm" (click)="scanAgain(library)">{{t('scan-again')}}</button>
+              </div>
+            } @else if (library.outcome === ScanOutcome.CompletedEmpty) {
+              <div class="d-flex justify-content-end mt-2">
+                <button type="button" class="btn btn-primary btn-sm" (click)="openSettings(library.libraryId)">
                   {{t('open-settings')}}
                 </button>
-              }
-            </div>
+              </div>
+            }
           </li>
         }
       </ul>

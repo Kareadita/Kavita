@@ -630,10 +630,14 @@ public class ScannerService(
         var mounts = await CheckMounts(library.Id, library.Name, libraryFolderPaths);
         if (!mounts.CanScan)
         {
-            library.ScanInfo = library.ScanInfo.WithOutcome(mounts.AbortOutcome ?? ScanOutcome.Failed);
+            var outcome = mounts.AbortOutcome ?? ScanOutcome.Failed;
+            library.ScanInfo = library.ScanInfo.WithOutcome(outcome);
             unitOfWork.LibraryRepository.Update(library);
             await unitOfWork.CommitAsync();
 
+            // No scan-ended event here, an aborted scan must not show a scan summary next to its error
+            await eventHub.SendMessageAsync(MessageFactory.LibraryModified,
+                MessageFactory.LibraryModifiedEvent(library.Id, "scan-aborted"), false);
             return;
         }
 

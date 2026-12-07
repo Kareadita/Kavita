@@ -22,7 +22,12 @@ import {EventTitlePipe} from "../../../_pipes/event-title.pipe";
 import {EventMessagePipe} from "../../../_pipes/event-message.pipe";
 import {EventActionPipe} from "../../../_pipes/event-action.pipe";
 import {ActivityAgePipe} from "../../../_pipes/activity-age.pipe";
-import {ActivityStoreService, isFinished, isStopped} from "../../../_services/activity-store.service";
+import {
+  ActivityStoreService,
+  isFinished,
+  isStopped,
+  latestEmptyScanJobIds
+} from "../../../_services/activity-store.service";
 import {ActivitySnapshotService} from "../../../_services/activity-snapshot.service";
 import {EventsWidgetIconComponent} from "../events-widget-icon/events-widget-icon.component";
 import {ActivityJobRowComponent} from "../activity-job-row/activity-job-row.component";
@@ -106,8 +111,11 @@ export class EventsWidgetComponent implements OnInit {
     return groupProblems(rows);
   });
 
-  protected readonly visibleTimeline = computed(() => this.timeline().filter(item => matchesFilter(item, this.filter())));
-  protected readonly attentionChipCount = computed(() => this.pinnedCount() + this.timeline().filter(isAttention).length);
+  private readonly emptyScanJobIds = computed(() => latestEmptyScanJobIds(this.activityStore.rows()));
+  protected readonly visibleTimeline = computed(() =>
+    this.timeline().filter(item => matchesFilter(item, this.filter(), this.emptyScanJobIds())));
+  protected readonly attentionChipCount = computed(() =>
+    this.pinnedCount() + this.timeline().filter(item => isAttention(item, this.emptyScanJobIds())).length);
   protected readonly jobsChipCount = computed(() => this.activityStore.runningJobs().length);
   protected readonly showPinned = computed(() => this.pinnedCount() > 0 && this.filter() !== ActivityFilter.Jobs);
   protected readonly showUpNext = computed(() => this.snapshot() !== null && this.filter() !== ActivityFilter.Attention);
@@ -120,6 +128,7 @@ export class EventsWidgetComponent implements OnInit {
   });
   protected readonly indeterminate = computed(() => this.runningJobProgress().some(p => p.indeterminate));
   protected readonly attentionCount = computed(() => this.interruptedJobs().length
+    + this.emptyScanJobIds().size
     + this.entries().filter(e => e.priority >= MessageEventPriority.Action || e.scheduleLost).length);
   protected readonly hasError = computed(() => this.entries().some(e => e.priority === MessageEventPriority.Error));
 
@@ -252,17 +261,18 @@ function isEntry(row: ActivityRow): row is ActivityEntry {
   return row.kind === ActivityRowKind.Entry;
 }
 
-function isAttention(item: ActivityTimelineItem) {
+function isAttention(item: ActivityTimelineItem, emptyScanJobIds: Set<string> = new Set()) {
   if (item.kind === 'group') return true;
-  return item.kind === ActivityRowKind.Entry && item.priority >= MessageEventPriority.Info && !DelayedScanCodes.includes(item.code);
+  if (item.kind === ActivityRowKind.Job) return emptyScanJobIds.has(item.id);
+  return item.kind === ActivityRowKind.Entry && item.priority >= MessageEventPriority.Action;
 }
 
-function matchesFilter(item: ActivityTimelineItem, filter: ActivityFilter) {
+function matchesFilter(item: ActivityTimelineItem, filter: ActivityFilter, emptyScanJobIds: Set<string>) {
   switch (filter) {
     case ActivityFilter.All:
       return true;
     case ActivityFilter.Attention:
-      return isAttention(item);
+      return isAttention(item, emptyScanJobIds);
     case ActivityFilter.Jobs:
       return item.kind === ActivityRowKind.Job || (item.kind === ActivityRowKind.Entry && DelayedScanCodes.includes(item.code));
   }

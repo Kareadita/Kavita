@@ -152,6 +152,18 @@ export class DashboardComponent {
       this.emptyStateResource.reload();
     });
 
+    // A finished or failed library scan sends this once its outcome is saved; an aborted one sends LibraryModified instead
+    this.messageHub.messages$.pipe(
+      filter(res => res.event === EVENTS.NotificationProgress && res.meta?.name === EVENTS.ScanProgress
+        && res.meta?.eventType === 'ended'),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(() => this.emptyStateResource.reload());
+
+    this.messageHub.messages$.pipe(
+      filter(res => res.event === EVENTS.LibraryModified),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(() => this.reloadEmptyState());
+
     // TODO: Make the event have a stream Id so I can refresh just that stream
     this.messageHub.messages$.pipe(
       filter(res => dashboardReloadEvents.includes(res.event)),

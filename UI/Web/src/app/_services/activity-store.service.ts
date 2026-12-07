@@ -720,6 +720,27 @@ export function isStopped(row: ActivityRow): row is ActivityJob {
     && (row.endReason === ActivityEndReason.Restart || row.endReason === ActivityEndReason.Failed);
 }
 
+/**
+ * Ids of the jobs holding each library's latest finished scan, when that scan found no series. A rescan that
+ * finds series, or another empty one, replaces the library's entry
+ */
+export function latestEmptyScanJobIds(rows: ActivityRow[]): Set<string> {
+  const latest = new Map<number, {jobId: string; endedMs: number; outcome: ScanOutcome}>();
+  for (const row of rows) {
+    if (row.kind !== ActivityRowKind.Job || row.endedUtc === null) continue;
+
+    const endedMs = Date.parse(row.endedUtc);
+    for (const summary of row.scanSummaries) {
+      const current = latest.get(summary.libraryId);
+      if (current === undefined || current.endedMs < endedMs) {
+        latest.set(summary.libraryId, {jobId: row.id, endedMs, outcome: summary.outcome});
+      }
+    }
+  }
+
+  return new Set([...latest.values()].filter(l => l.outcome === ScanOutcome.CompletedEmpty).map(l => l.jobId));
+}
+
 function isRunning(row: ActivityRow) {
   return row.kind === ActivityRowKind.Job && row.endedUtc === null;
 }

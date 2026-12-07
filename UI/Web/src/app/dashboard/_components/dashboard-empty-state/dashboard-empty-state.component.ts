@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, Component, computed, inject, input, output} from '@angular/core';
-import {toSignal} from '@angular/core/rxjs-interop';
+import {rxResource} from '@angular/core/rxjs-interop';
 import {translate, TranslocoDirective} from '@jsverse/transloco';
 import {ToastrService} from '@openng/ngx-toastr';
 import {AccountService} from '../../../_services/account.service';
@@ -53,8 +53,11 @@ export class DashboardEmptyStateComponent {
 
   protected readonly libraries = computed(() => this.state()?.libraries ?? []);
 
-  private readonly serverInfo = toSignal(this.serverService.getServerInfo());
-  protected readonly isDocker = computed(() => this.serverInfo()?.isDocker ?? false);
+  private readonly serverInfo = rxResource({
+    params: () => this.isAdmin() ? true : undefined,
+    stream: () => this.serverService.getServerInfo(),
+  });
+  protected readonly isDocker = computed(() => this.serverInfo.value()?.isDocker ?? false);
 
   protected readonly ScanOutcome = ScanOutcome;
   protected readonly LibrarySetting = LibrarySetting;

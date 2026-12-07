@@ -2073,7 +2073,7 @@
         "folder-missing": "This folder doesn't exist on the server.",
         "folder-unreadable": "Kavita can't read this folder. Check its permissions.",
         "folder-empty": "This folder is empty on the server.",
-        "folder-files-at-root": "Files sit directly in this folder, where Kavita never looks. Put each series in its own folder.",
+        "folder-files-at-root": "Files sit directly in this root folder, where Kavita never looks. Kavita only scans folders from the root.",
         "folder-no-supported-files": "No files Kavita can read were found in this folder. Kavita reads archives (.cbz, .cbr, .zip, .rar, .7z, .cb7, .cbt), EPUB, PDF and images (.png, .jpg, .webp, .gif, .avif).",
         "folder-wrong-types": "Found {{found}}, but this library only reads {{reads}}.",
         "folder-some-skipped": "{{read}} files will be read. {{skipped}} will be skipped.",
@@ -2106,7 +2106,7 @@
         "choose-folder": "Choose a folder",
         "remove-folder-alt": "Remove {{folder}}",
         "folder-warnings-announcement": "Folders that need attention: {{count}}. The details are under each folder.",
-        "folder-guide": "Kavita expects each series in its own folder, named a certain way. Read the {{guideLink}} first, or files may not show up after a scan.",
+        "folder-guide": "Kavita works best with each series in its own folder, named a sane way. Read the {{guideLink}} first, or files may not show up after a scan.",
         "folder-guide-link": "folder and naming guide",
         "manage-reading-list-recommendation": "Recommended: leave this off and build reading lists with the {{managerLink}} instead.",
         "reading-list-manager-link": "Reading List Manager",
@@ -5270,7 +5270,7 @@
     },
 
     "scan-outcome-message-pipe": {
-        "not-scanned": "This library hasn't finished a scan yet. Reload this page once it does.",
+        "not-scanned": "This library hasn't finished its first scan yet. This updates on its own when it does.",
         "completed": "This library has series, but your account doesn't have access to it.",
         "completed-empty": "The last scan found no series in this library.",
         "root-empty": "A folder in this library is empty on the server.",
