@@ -3112,7 +3112,7 @@
         "k+-badge": "K+ Abonné"
     },
     "reread-modal": {
-        "title": "Relecture",
+        "title": "Relire",
         "description-full-read": "Vous avez déjà terminé {{name}} ! Souhaitez-vous recommencer ?",
         "description-time-passed": "Cela fait {{days}} jours que vous n'avez pas lu {{name}}, besoin d'un rappel ?",
         "continue": "Reprenez là où vous vous étiez arrêté",
