@@ -341,7 +341,7 @@
         "volume-missing": "{{series}} : Volume {{volume}} est manquant dans Kavita ou votre compte n'a pas les permissions nécessaires. Tous les éléments ayant ce numéro de volume seront ignorés.",
         "all-chapter-missing": "Il n'est pas possible de faire correspondre tous les chapitres à ceux de Kavita.",
         "invalid-file": "Le fichier est corrompu ou ne correspond pas aux étiquettes/spécifications attendues.",
-        "success": "{{series} volume {{volume} chapitre {{chapter}} recensé avec succès."
+        "success": "{{series}} volume {{volume}}chapitre {{chapter}} associé avec succès."
     },
     "time-duration-pipe": {
         "hours": "{{value}} heures",
@@ -3167,7 +3167,7 @@
         "no-progress-incognito": "Lecture incognito",
         "progress": "Continuer",
         "progress-incognito": "Continuer incognito",
-        "full-read": "(Re)Lecture",
+        "full-read": "Relire",
         "full-read-incognito": "Lu incognito"
     },
     "profile-image": {
