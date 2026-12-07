@@ -96,6 +96,10 @@ export enum EVENTS {
    */
   ScrobblingKeyExpired = 'ScrobblingKeyExpired',
   /**
+   * A scrobbling sync finished with failures
+   */
+  ScrobbleSyncCompleted = 'ScrobbleSyncCompleted',
+  /**
    * User's dashboard needs to be re-rendered
    */
   DashboardUpdate = 'DashboardUpdate',
@@ -201,6 +205,7 @@ const bodyPayloadEvents = [
   EVENTS.ReadingListUpdated,
   EVENTS.UpdateAvailable,
   EVENTS.ScrobblingKeyExpired,
+  EVENTS.ScrobbleSyncCompleted,
   EVENTS.PersonMerged,
   EVENTS.AuthKeyUpdate,
   EVENTS.AuthKeyDeleted,

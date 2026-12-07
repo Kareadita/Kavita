@@ -1,6 +1,7 @@
 ﻿#nullable enable
 using System;
 using System.Collections.Generic;
+using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using Flurl;
@@ -20,6 +21,7 @@ using Kavita.Models.DTOs.KavitaPlus.Scrobble;
 using Kavita.Models.DTOs.Metadata.Matching;
 using Kavita.Models.DTOs.Scrobbling;
 using Kavita.Models.Entities.Enums;
+using Kavita.Models.Entities.Enums.KavitaPlus;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Logging;
 
@@ -116,12 +118,43 @@ public class KavitaPlusApiService(ILogger<KavitaPlusApiService> logger, IUnitOfW
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "There was an issue posting scrobble to Kavita+ for provider {Provider}", data.Provider);
+            var reason = await ReasonForFailedScrobbleRequestAsync(ex);
+
+            logger.LogError(ex, "There was an issue posting scrobble to Kavita+ for provider {Provider} ({Reason})",
+                data.Provider, reason);
+
             return new ScrobbleResponseDto
             {
+                Successful = false,
+                Reason = reason,
                 ErrorMessage = ex.Message,
-                Successful = false
             };
+        }
+    }
+
+    private static async Task<ScrobbleFailureReason> ReasonForFailedScrobbleRequestAsync(Exception ex)
+    {
+        if (ex is not FlurlHttpException http) return ScrobbleFailureReason.ProviderUnavailable;
+
+        return http.StatusCode switch
+        {
+            (int) HttpStatusCode.TooManyRequests => ScrobbleFailureReason.RateLimited,
+            (int) HttpStatusCode.BadRequest => (await ResponseBodyAsync(http)).Contains("Unauthorized", StringComparison.OrdinalIgnoreCase)
+                ? ScrobbleFailureReason.LicenseInvalid
+                : ScrobbleFailureReason.ProviderRejectedRequest,
+            _ => ScrobbleFailureReason.ProviderUnavailable
+        };
+    }
+
+    private static async Task<string> ResponseBodyAsync(FlurlHttpException ex)
+    {
+        try
+        {
+            return (await ex.GetResponseStringAsync() ?? string.Empty).Trim('"');
+        }
+        catch (Exception)
+        {
+            return string.Empty;
         }
     }
 

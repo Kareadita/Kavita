@@ -5,7 +5,6 @@ using System.Threading.Tasks;
 using Kavita.API.Database;
 using Kavita.API.Services.Plus;
 using Kavita.Common;
-using Kavita.Common.Helpers;
 using Kavita.Models.DTOs.KavitaPlus.Scrobble;
 using Kavita.Models.DTOs.Scrobbling;
 using Kavita.Models.Entities;
@@ -36,6 +35,11 @@ public class AniListScrobbleProviderService(ILogger<AniListScrobbleProviderServi
         return series.AniListId > 0;
     }
 
+    public override bool HasRequiredIdsForEvent(ScrobbleEvent evt)
+    {
+        return evt.AniListId > 0;
+    }
+
     // AniList's rate limit is enforced server-wide (~30 requests/min), shared across all users.
     // 30/min == one request every 2s
     public override RateProfile RateProfile => new(
@@ -44,9 +48,4 @@ public class AniListScrobbleProviderService(ILogger<AniListScrobbleProviderServi
         LowRateThreshold: 10,
         RebuildWait: TimeSpan.FromSeconds(60),
         Scope: RateScope.Server);
-
-    public override bool IsTokenValid(string token)
-    {
-        return JwtHelper.IsTokenValid(token);
-    }
 }

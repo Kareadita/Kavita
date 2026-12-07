@@ -599,13 +599,23 @@ public class KoboSyncService(
 
         var seriesIds = onDeckSeries.Select(series => series.Id).ToList();
 
-        var chapters = seriesIds.Count > 0 ? await KoboEligibleChapters(userId, ageRestriction, syncPreferences, syncPoint)
-            .Where(c => seriesIds.Contains(c.Volume.SeriesId))
-            .Where(c => unitOfWork.DataContext.AppUserProgresses
-                .Where(p => p.AppUserId == userId && p.ChapterId == c.Id)
-                .Any(p => p.PagesRead > 0 && p.PagesRead < c.Pages))
-            .Select(c => new {c.Id, c.CreatedUtc, c.LastModifiedUtc})
-            .ToListAsync(cancellationToken) : [];
+       var chapters = (seriesIds.Count > 0
+            ? await KoboEligibleChapters(userId, ageRestriction, syncPreferences, syncPoint)
+                .Where(c => seriesIds.Contains(c.Volume.SeriesId))
+                .ApplyDefaultChapterOrdering()
+                .LeftJoin(unitOfWork.DataContext.AppUserProgresses
+                        .Where(p => p.AppUserId == userId),
+                    c => c.Id, p => p.ChapterId,
+                    (c, p) => new
+                    {
+                        c.Id, c.Volume.SeriesId, c.CreatedUtc, c.LastModifiedUtc, c.Pages,
+                        PagesRead = p == null ? 0 : p.PagesRead,
+                    })
+                .ToListAsync(cancellationToken)
+            : []).GroupBy(c => c.SeriesId)
+           // Return first not fully read chapter
+            .Select(g => g.FirstOrDefault(x => x.PagesRead < x.Pages) ?? g.First())
+            .ToList();
 
         if (onDeckSeries.Count == 0 || chapters.Count == 0)
         {

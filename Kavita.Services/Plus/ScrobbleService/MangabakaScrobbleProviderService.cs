@@ -35,6 +35,11 @@ public class MangabakaScrobbleProviderService(ILogger<MangabakaScrobbleProviderS
         return series.MangaBakaId > 0;
     }
 
+    public override bool HasRequiredIdsForEvent(ScrobbleEvent evt)
+    {
+        return evt.MangabakaId > 0;
+    }
+
     // MangaBaka is technically unlimited and server-wide (API keys), but we still pace it to be polite (~80/min)
     public override RateProfile RateProfile => new(
         BaseInterval: TimeSpan.FromMilliseconds(500),
@@ -42,10 +47,4 @@ public class MangabakaScrobbleProviderService(ILogger<MangabakaScrobbleProviderS
         LowRateThreshold: 5,
         RebuildWait: TimeSpan.FromSeconds(60),
         Scope: RateScope.Server);
-
-    public override bool IsTokenValid(string token)
-    {
-        // We're using ApiKeys, always valid
-        return true;
-    }
 }

@@ -182,6 +182,7 @@ public class UsersController(
         koboPreferences.SyncItemLimit =  preferencesDto.KoboSyncPreferences.SyncItemLimit;
         koboPreferences.ManagedCollection = preferencesDto.KoboSyncPreferences.ManagedCollection;
         koboPreferences.ForwardToKoboStore = preferencesDto.KoboSyncPreferences.ForwardToKoboStore;
+        koboPreferences.CreateOnDeckCollection = preferencesDto.KoboSyncPreferences.CreateOnDeckCollection;
 
         koboPreferences.LibrarySyncEnabled = preferencesDto.KoboSyncPreferences.LibrarySyncEnabled;
         koboPreferences.SyncLibraries = preferencesDto.KoboSyncPreferences.SyncLibraries

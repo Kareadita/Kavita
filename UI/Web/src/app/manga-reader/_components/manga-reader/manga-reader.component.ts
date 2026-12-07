@@ -1335,6 +1335,7 @@ export class MangaReaderComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   closeReader() {
+    this.saveWebtoonCompletionIfLastPageInView();
     this.readerService.closeShortCutModal();
     this.readerService.closeReader(this.libraryId, this.seriesId, this.chapterId(), this.readingListMode, this.readingListId);
   }
@@ -1626,6 +1627,8 @@ export class MangaReaderComponent implements OnInit, AfterViewInit, OnDestroy {
 
 
   loadNextChapter(saveMaxProgress: boolean = false) {
+    this.saveWebtoonCompletionIfLastPageInView();
+
     if (this.nextPageDisabled() || this.nextChapterDisabled() || this.bookmarkMode()) {
 
       this.isLoading.set(false);
@@ -1845,6 +1848,14 @@ export class MangaReaderComponent implements OnInit, AfterViewInit, OnDestroy {
       // This ensures the session has the correct page count
       this.saveProgress(tempPageNum, this.isReRead && tempPageNum == 1);
     }
+  }
+
+  private saveWebtoonCompletionIfLastPageInView() {
+    if (!this.isReaderModeWebtoon() || this.incognitoMode() || this.bookmarkMode()) return;
+    if (this.isLoading() || this.inSetup()) return;
+    if (!this.infiniteScroller()?.isLastPageInView()) return;
+
+    this.saveProgress(this.maxPages() + 1);
   }
 
   private saveProgress(page: number, resetFirst = false) {

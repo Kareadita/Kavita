@@ -76,10 +76,22 @@ const END_OF_CHAPTER_CHECK_MS = 250;
 // pdf.js has these, ngx's IPDFViewer typing leaves them out. Both turn by a whole spread and return false at the first/last page
 type PdfJsViewer = IPDFViewer & {nextPage(): boolean, previousPage(): boolean};
 
-const THEME_COLORS: {[key: string]: {background: string, font: string}} = {
-  'dark': {'background': '#292929', 'font': '#d9d9d9'},
-  'light': {'background': '#f9f9f9', 'font': '#5a5a5a'}
+const THEME_COLORS: {[key: string]: {background: string, font: string, border: string, iconFilter: string}} = {
+  'dark': {
+    'background': '#292929',
+    'font': '#d9d9d9',
+    'border': 'rgba(255, 255, 255, 0.05)',
+    'iconFilter': 'invert(1) grayscale(100%) brightness(200%)'
+  },
+  'light': {
+    'background': '#f9f9f9',
+    'font': '#5a5a5a',
+    'border': 'rgba(0, 0, 0, 0.08)',
+    'iconFilter': 'none'
+  }
 };
+
+const READER_THEME_VARS = ['--reader-bg-color', '--reader-text-color', '--reader-border-color', '--reader-icon-filter'];
 
 @Component({
   selector: 'app-pdf-reader',
@@ -261,6 +273,20 @@ export class PdfReaderComponent implements OnInit, OnDestroy {
         if (prefs) {
           pdfDefaultOptions.disableAutoFetch = prefs.dataSaver;
         }
+      });
+
+      effect(() => {
+        const colors = THEME_COLORS[this.theme()];
+        const root = this.document.documentElement.style;
+        root.setProperty('--reader-bg-color', colors.background);
+        root.setProperty('--reader-text-color', colors.font);
+        root.setProperty('--reader-border-color', colors.border);
+        root.setProperty('--reader-icon-filter', colors.iconFilter);
+      });
+
+      this.destroyRef.onDestroy(() => {
+        const root = this.document.documentElement.style;
+        READER_THEME_VARS.forEach(cssVar => root.removeProperty(cssVar));
       });
   }
 
@@ -849,7 +875,7 @@ export class PdfReaderComponent implements OnInit, OnDestroy {
   }
 
   openShortcutModal() {
-     this.readerService.openShortcutModal(KEYBIND_TARGETS);
+     this.readerService.openShortcutModal(KEYBIND_TARGETS, true);
   }
 
   updateLoading(state: boolean) {
