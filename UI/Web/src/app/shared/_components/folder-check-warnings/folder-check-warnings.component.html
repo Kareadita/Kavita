@@ -33,6 +33,16 @@
             {{t('folder-no-supported-files')}}
             <a [href]="WikiLink.ManagingFiles" target="_blank" rel="noopener noreferrer">{{t('folder-guide-link')}}</a>
           }
+          @case ('unreadableFolders') {
+            {{t('folder-unreadable-subfolders', {count: warning.count})}}
+            @if (isDocker()) {
+              {{t('docker-permissions-hint')}}
+              <a [href]="WikiLink.UpdateDocker" target="_blank" rel="noopener noreferrer">{{t('docker-guide-link')}}</a>
+            }
+          }
+          @case ('timedOut') {
+            {{t('folder-timed-out')}}
+          }
           @case ('wrongTypes') {
             {{t('folder-wrong-types', {found: warning.found, reads: warning.reads})}}
             <div class="d-flex flex-wrap gap-3">

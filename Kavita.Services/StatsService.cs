@@ -295,9 +295,10 @@ public class StatsService : IStatsService
     /// <summary>
     /// Null when unconfirmed or when off
     /// </summary>
-    internal static bool? OnNetworkMountForStats(LibraryFolderWatchState state)
+    /// <param name="isWatched">Mounts are only detected while folder watching is on, so with it off they may be stale</param>
+    internal static bool? OnNetworkMountForStats(LibraryFolderWatchState state, bool isWatched)
     {
-        if (state.Mounts.Count == 0) return null;
+        if (!isWatched || state.Mounts.Count == 0) return null;
 
         return state.Mounts.Any(m => m.Result is LibraryFolderWatchState.MountResult.Network);
     }
@@ -487,7 +488,8 @@ public class StatsService : IStatsService
             libDto.LastScanWalkMs = library.ScanInfo.Normal?.WalkMs;
             libDto.LastScanParseMs = library.ScanInfo.Normal?.ParseMs;
             libDto.LastScanOutcome = library.ScanInfo.LastOutcome;
-            libDto.OnNetworkMount = OnNetworkMountForStats(library.FolderWatchState);
+            libDto.OnNetworkMount = OnNetworkMountForStats(library.FolderWatchState,
+                serverSettings.EnableFolderWatching && library.FolderWatchMode != FolderWatchMode.Off);
             libDto.MultiFileEpubChapterCount = multiFileEpubChapters.GetValueOrDefault(library.Id);
 
             dto.Libraries.Add(libDto);

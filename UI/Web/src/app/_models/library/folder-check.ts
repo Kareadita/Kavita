@@ -29,4 +29,12 @@ export interface FolderCheck {
    * Counting stopped early, so fileCounts are a floor
    */
   countCapped: boolean;
+  /**
+   * Counting stopped because the folder was too slow to list, so a folder with no files counted may still hold some
+   */
+  timedOut: boolean;
+  /**
+   * Folders below the root that could not be listed, so their files are missing from fileCounts
+   */
+  unreadableFolderCount: number;
 }

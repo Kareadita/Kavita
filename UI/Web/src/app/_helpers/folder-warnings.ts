@@ -15,13 +15,20 @@ export function folderWarnings(check: FolderCheck, readTypes: FileTypeGroup[]): 
   if (check.isEmpty) return [{kind: 'empty'}];
 
   const warnings: FolderWarning[] = check.hasFilesAtRoot ? [{kind: 'filesAtRoot'}] : [];
+  if (check.timedOut) {
+    warnings.push({kind: 'timedOut'});
+  }
+  if (check.unreadableFolderCount > 0) {
+    warnings.push({kind: 'unreadableFolders', count: check.unreadableFolderCount});
+  }
+
   const read = check.fileCounts.filter(c => readTypes.includes(c.fileTypeGroup));
   const skipped = check.fileCounts.filter(c => !readTypes.includes(c.fileTypeGroup));
   const readCount = read.reduce((total, c) => total + c.count, 0);
   const readAfterExcludes = read.reduce((total, c) => total + c.count - c.excluded, 0);
 
   if (check.fileCounts.length === 0) {
-    if (!check.hasFilesAtRoot) {
+    if (!check.hasFilesAtRoot && !check.timedOut && check.unreadableFolderCount === 0) {
       warnings.push({kind: 'noSupportedFiles'});
     }
   } else if (readCount === 0) {

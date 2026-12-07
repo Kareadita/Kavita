@@ -2080,6 +2080,8 @@
         "folder-wrong-types": "Found {{found}}, but this library only reads {{reads}}.",
         "folder-some-skipped": "{{read}} files will be read. {{skipped}} will be skipped.",
         "folder-all-excluded": "All {{count}} files here match your exclude patterns.",
+        "folder-unreadable-subfolders": "Kavita can't open {{count}} of the folders inside this folder, so their files aren't counted. Check their permissions.",
+        "folder-timed-out": "This folder was too slow to read and timed out. Some files may not be counted.",
         "file-type-count": "{{count}} {{type}} files",
         "file-type-count-capped": "{{count}}+ {{type}} files",
         "turn-on-file-type": "Turn on {{type}} in File Types",

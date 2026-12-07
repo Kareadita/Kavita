@@ -626,6 +626,7 @@ public class ScannerService(
             return;
         }
 
+        var savedScanInfo = library.ScanInfo;
         var libraryFolderPaths = library.Folders.Select(fp => fp.Path).ToList();
         var mounts = await CheckMounts(library.Id, library.Name, libraryFolderPaths);
         if (!mounts.CanScan)
@@ -637,7 +638,7 @@ public class ScannerService(
 
             // No scan-ended event here, an aborted scan must not show a scan summary next to its error
             await eventHub.SendMessageAsync(MessageFactory.LibraryModified,
-                MessageFactory.LibraryModifiedEvent(library.Id, "scan-aborted"), false);
+                MessageFactory.LibraryModifiedEvent(library.Id, "scan-aborted"));
             return;
         }
 
@@ -650,7 +651,7 @@ public class ScannerService(
         {
             logger.LogError(ex, "[ScannerService] Scan of {LibraryName} failed", library.Name);
 
-            await SaveFailedOutcome(library);
+            await SaveFailedOutcome(library, savedScanInfo);
 
             await eventHub.SendMessageAsync(MessageFactory.Error,
                 MessageFactory.LibraryScanFailedEvent(library.Id, library.Name, ex.Message));
@@ -663,12 +664,13 @@ public class ScannerService(
         BackgroundJob.Enqueue(() => cacheService.CleanupCacheExceptActiveChaptersAsync());
     }
 
-    private async Task SaveFailedOutcome(Library library)
+    private async Task SaveFailedOutcome(Library library, LibraryScanInfo savedScanInfo)
     {
+        library.ScanInfo = savedScanInfo.WithOutcome(ScanOutcome.Failed);
         try
         {
             // A failed scan may have left partial changes tracked, this writes with ExecuteAsync
-            await unitOfWork.LibraryRepository.SaveScanInfoAsync(library.Id, library.ScanInfo.WithOutcome(ScanOutcome.Failed));
+            await unitOfWork.LibraryRepository.SaveScanInfoAsync(library.Id, library.ScanInfo);
         }
         catch (Exception ex)
         {

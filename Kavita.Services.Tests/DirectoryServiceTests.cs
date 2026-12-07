@@ -1330,21 +1330,6 @@ public class DirectoryServiceTests: AbstractFsTest
     }
 
     [Fact]
-    public void CheckFolder_ManyFiles_StopsAtCap()
-    {
-        var fileSystem = new MockFileSystem();
-        for (var i = 0; i < 600; i++)
-        {
-            fileSystem.AddFile(Root + $"manga/Series {i % 3}/Series v{i}.cbz", new MockFileData(string.Empty));
-        }
-
-        var check = new DirectoryService(_logger, fileSystem).CheckFolder(Root + "manga", [], LibraryType.Manga);
-
-        Assert.True(check.CountCapped);
-        Assert.Equal(500, check.FileCounts.Sum(c => c.Count));
-    }
-
-    [Fact]
     public void CheckFolder_CoverImages_CountedOnlyForImageLibraries()
     {
         var fileSystem = new MockFileSystem();

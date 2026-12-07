@@ -25,6 +25,14 @@ public sealed record FolderCheckDto
     /// Counting stopped early, so <see cref="FileCounts"/> are a floor
     /// </summary>
     public bool CountCapped { get; init; }
+    /// <summary>
+    /// Counting stopped because the folder was too slow to list, so a folder with no files counted may still hold some
+    /// </summary>
+    public bool TimedOut { get; init; }
+    /// <summary>
+    /// Folders below the root that could not be listed, so their files are missing from <see cref="FileCounts"/>
+    /// </summary>
+    public int UnreadableFolderCount { get; init; }
 
     /// <param name="Excluded">Of <paramref name="Count"/>, how many an exclude pattern skips</param>
     public sealed record FileTypeCountDto(FileTypeGroup FileTypeGroup, int Count, int Excluded);

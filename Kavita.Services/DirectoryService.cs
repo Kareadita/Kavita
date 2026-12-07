@@ -754,23 +754,8 @@ public class DirectoryService : IDirectoryService
     public FolderCheckDto CheckFolder(string path, IEnumerable<string> excludePatterns, LibraryType libraryType,
         CancellationToken ct = default)
     {
+        var watch = Stopwatch.StartNew();
         if (string.IsNullOrWhiteSpace(path) || !Exists(path)) return new FolderCheckDto { Path = path };
-
-        List<IFileSystemInfo> rootEntries;
-        try
-        {
-            rootEntries = FileSystem.DirectoryInfo.New(path)
-                .EnumerateFileSystemInfos("*", SearchOption.TopDirectoryOnly)
-                .ToList();
-        }
-        catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
-        {
-            // The exception message carries the path, which comes from the request
-            _logger.LogDebug("Could not list a root for the folder check: {Error}", ex.GetType().Name);
-            return new FolderCheckDto { Path = path, Exists = true };
-        }
-
-        if (rootEntries.Count == 0) return new FolderCheckDto { Path = path, Exists = true, Readable = true, IsEmpty = true };
 
         var matcher = new GlobMatcher();
         foreach (var pattern in excludePatterns.Where(p => !string.IsNullOrWhiteSpace(p)))
@@ -785,71 +770,86 @@ public class DirectoryService : IDirectoryService
         var counts = new Dictionary<FileTypeGroup, (int Count, int Excluded)>();
         var total = 0;
         var capped = false;
-        var watch = Stopwatch.StartNew();
+        var unreadableFolders = 0;
+        var rootHasEntries = false;
+        var hasFilesAtRoot = false;
 
+        var root = FileSystem.DirectoryInfo.New(path);
         var pending = new Stack<(IDirectoryInfo Folder, bool Excluded)>();
-        PushFolders(rootEntries, false);
+        pending.Push((root, false));
 
-        while (pending.Count > 0)
+        while (!capped && pending.TryPop(out var item))
         {
-            if (total >= MaxCheckedFiles || watch.Elapsed > MaxCheckTime || ct.IsCancellationRequested)
-            {
-                capped = true;
-                break;
-            }
-
-            var (folder, folderExcluded) = pending.Pop();
-            List<IFileSystemInfo> entries;
+            var isRoot = item.Folder == root;
             try
             {
-                entries = folder.EnumerateFileSystemInfos("*", SearchOption.TopDirectoryOnly).ToList();
+                foreach (var entry in item.Folder.EnumerateFileSystemInfos("*", SearchOption.TopDirectoryOnly))
+                {
+                    if (total >= MaxCheckedFiles || watch.Elapsed > MaxCheckTime || ct.IsCancellationRequested)
+                    {
+                        capped = true;
+                        break;
+                    }
+
+                    rootHasEntries |= isRoot;
+                    if (entry is not IFileInfo file)
+                    {
+                        PushFolder(entry, item.Excluded);
+                        continue;
+                    }
+
+                    if (GroupOf(file) is not { } group) continue;
+                    if (isRoot)
+                    {
+                        hasFilesAtRoot = true;
+                        continue;
+                    }
+
+                    var (count, excludedCount) = counts.GetValueOrDefault(group);
+                    var isExcluded = item.Excluded || matcher.ExcludeMatches(file.Name);
+                    counts[group] = (count + 1, excludedCount + (isExcluded ? 1 : 0));
+                    total++;
+                }
+            }
+            catch (Exception ex) when (isRoot && ex is UnauthorizedAccessException or IOException)
+            {
+                // The exception message carries the path, which comes from the request
+#pragma warning disable S6667
+                _logger.LogDebug("Could not list a root for the folder check: {Error}", ex.GetType().Name);
+#pragma warning restore S6667
+                return new FolderCheckDto { Path = path, Exists = true };
             }
             catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
             {
+#pragma warning disable S6667
                 _logger.LogDebug("Could not list a folder for the folder check: {Error}", ex.GetType().Name);
-                continue;
-            }
-
-            PushFolders(entries, folderExcluded);
-
-            foreach (var file in entries.OfType<IFileInfo>())
-            {
-                if (total >= MaxCheckedFiles)
-                {
-                    capped = true;
-                    break;
-                }
-
-                if (GroupOf(file) is not { } group) continue;
-
-                var (count, excludedCount) = counts.GetValueOrDefault(group);
-                var isExcluded = folderExcluded || matcher.ExcludeMatches(file.Name);
-                counts[group] = (count + 1, excludedCount + (isExcluded ? 1 : 0));
-                total++;
+#pragma warning restore S6667
+                unreadableFolders++;
             }
         }
+
+        if (!rootHasEntries && !capped) return new FolderCheckDto { Path = path, Exists = true, Readable = true, IsEmpty = true };
 
         return new FolderCheckDto
         {
             Path = path,
             Exists = true,
             Readable = true,
-            HasFilesAtRoot = rootEntries.OfType<IFileInfo>().Any(f => GroupOf(f) != null),
+            HasFilesAtRoot = hasFilesAtRoot,
             FileCounts = counts
                 .OrderBy(c => c.Key)
                 .Select(c => new FolderCheckDto.FileTypeCountDto(c.Key, c.Value.Count, c.Value.Excluded))
                 .ToList(),
             CountCapped = capped,
+            TimedOut = capped && total < MaxCheckedFiles,
+            UnreadableFolderCount = unreadableFolders,
         };
 
-        void PushFolders(List<IFileSystemInfo> entries, bool parentExcluded)
+        void PushFolder(IFileSystemInfo entry, bool parentExcluded)
         {
-            for (var i = entries.Count - 1; i >= 0; i--)
-            {
-                if (entries[i] is not IDirectoryInfo folder || Parser.IsExcludedFolderName(folder.Name)) continue;
-                var excluded = parentExcluded || matcher.ExcludeMatches($"{folder.Name}{FileSystem.Path.AltDirectorySeparatorChar}");
-                pending.Push((folder, excluded));
-            }
+            if (entry is not IDirectoryInfo folder || Parser.IsExcludedFolderName(folder.Name)) return;
+            var excluded = parentExcluded || matcher.ExcludeMatches($"{folder.Name}{FileSystem.Path.AltDirectorySeparatorChar}");
+            pending.Push((folder, excluded));
         }
 
         // The scanner drops cover.jpg and folder.jpg outside Image libraries, counting them would ask the admin to turn on Images for nothing

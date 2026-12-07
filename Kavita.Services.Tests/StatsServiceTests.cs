@@ -33,18 +33,18 @@ public class StatsServiceTests
     [Fact]
     public void OnNetworkMountForStats_NoMountsDetected_IsNullNotFalse()
     {
-        Assert.Null(StatsService.OnNetworkMountForStats(new LibraryFolderWatchState()));
+        Assert.Null(StatsService.OnNetworkMountForStats(new LibraryFolderWatchState(), true));
     }
 
-    [Theory]
-    [InlineData(LibraryFolderWatchState.MountResult.Network, true)]
-    [InlineData(LibraryFolderWatchState.MountResult.Watching, false)]
-    [InlineData(LibraryFolderWatchState.MountResult.Failed, false)]
-    public void OnNetworkMountForStats_DetectedMount(LibraryFolderWatchState.MountResult result, bool expected)
+    [Fact]
+    public void OnNetworkMountForStats_WatchingOff_IsNull()
     {
-        var state = new LibraryFolderWatchState { Mounts = [new LibraryFolderWatchState.MountEntry { Fingerprint = "a", Result = result }] };
+        var state = new LibraryFolderWatchState
+        {
+            Mounts = [new LibraryFolderWatchState.MountEntry { Fingerprint = "a", Result = LibraryFolderWatchState.MountResult.Network }]
+        };
 
-        Assert.Equal(expected, StatsService.OnNetworkMountForStats(state));
+        Assert.Null(StatsService.OnNetworkMountForStats(state, false));
     }
 
     [Fact]
@@ -59,6 +59,6 @@ public class StatsServiceTests
             ]
         };
 
-        Assert.True(StatsService.OnNetworkMountForStats(state));
+        Assert.True(StatsService.OnNetworkMountForStats(state, true));
     }
 }

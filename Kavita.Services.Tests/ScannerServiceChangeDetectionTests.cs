@@ -1033,20 +1033,37 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     }
 
     [Fact]
-    public async Task ScanLibrary_ScanThrows_RecordsFailed()
+    public async Task ScanLibrary_CommitThrows_KeepsSavedRunAndRecordsFailed()
     {
         var (unitOfWork, context, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
-        var library = await scannerHelper.GenerateScannerData("Scan Throws - Manga", [.. TwoSeries]);
+        var library = await scannerHelper.GenerateScannerData("Commit Throws - Manga", [.. TwoSeries]);
+        await scannerHelper.CreateServices().ScanLibrary(library.Id);
+
+        // Fires after every series is saved and before the library's own commit, the bad row makes that commit throw
         var eventHub = Substitute.For<IEventHub>();
         eventHub
             .When(h => h.SendMessageAsync(MessageFactory.NotificationProgress, Arg.Any<SignalRMessageDto>(),
                 Arg.Any<bool>(), Arg.Any<CancellationToken>()))
-            .Do(_ => throw new IOException("Simulated failure mid-scan"));
+            .Do(call =>
+            {
+                if (call.ArgAt<SignalRMessageDto>(1).Body is LibraryScanProgressEventBodyDto { LeftToProcess: 0, SeriesName: "" })
+                {
+                    context.FolderPath.Add(new FolderPath { Path = "/missing-library", LibraryId = 999_999 });
+                }
+            });
 
-        await Assert.ThrowsAnyAsync<Exception>(() => scannerHelper.CreateServices(eventHub: eventHub).ScanLibrary(library.Id));
+        await Assert.ThrowsAnyAsync<Exception>(() =>
+            scannerHelper.CreateServices(eventHub: eventHub).ScanLibrary(library.Id, forceUpdate: true));
 
-        Assert.Equal(ScanOutcome.Failed, await LastOutcome(context, library.Id));
+        // ReSharper disable once EntityFramework.NPlusOne.IncompleteDataQuery
+        var scanInfo = await context.Library
+            .AsNoTracking()
+            .Where(l => l.Id == library.Id)
+            .Select(l => l.ScanInfo)
+            .SingleAsync();
+        Assert.Equal(ScanOutcome.Failed, scanInfo.LastOutcome);
+        Assert.Null(scanInfo.Forced);
     }
 
     private static async Task<ScanOutcome?> LastOutcome(DataContext context, int libraryId)
