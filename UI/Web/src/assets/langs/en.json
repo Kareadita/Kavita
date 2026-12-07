@@ -1838,16 +1838,18 @@
 
     "audit-log-messages": {
         "rate-limit-hit": "Rate Limit Hit",
-        "invalid-token": "Invalid AniList Token",
+        "api-unavailable": "Kavita+ or the provider is unavailable",
+        "invalid-token": "Invalid Token",
         "unknown-series": "Unknown Series",
         "series-dont-match": "Series Marked as Do Not Match",
         "scrobble-hold-active": "Series Is on Hold",
         "library-scrobbling-disabled": "Library Scrobbling Disabled",
-        "token-expired": "AniList Token Has Expired",
+        "token-expired": "Token Has Expired",
         "no-matches": "No matches with enough certainty found to automatically pick",
         "too-many-matches": "More than one match with high certainty found, manual intervention required",
         "series-missing-required-ids": "Cannot scrobble as this series is missing required external ids",
-        "chapter-missing-required-ids": "Cannot scrobble as this chapter is missing required external ids"
+        "chapter-missing-required-ids": "Cannot scrobble as this chapter is missing required external ids",
+        "missing-provider-id": "Cannot scrobble as this series is missing the external id for this provider"
     },
 
     "reading-progress-status-pipe": {
@@ -3444,6 +3446,7 @@
         "book-theme-progress": "Processing book theme {{themeName}}",
         "update-available": "Kavita {{version}} is available",
         "scrobbling-key-expired": "{{provider}} connection expired",
+        "scrobble-sync-completed": "Scrobbling finished: {{sent}} sent, {{failed}} failed",
         "external-match-rate-limit": "Kavita+ rate limit reached"
     },
 
@@ -3518,7 +3521,8 @@
         "scan-now": "Scan now",
         "details": "Details",
         "open-media-issues": "Open Media Issues",
-        "download": "Download"
+        "download": "Download",
+        "open-scrobble-failures": "View failures"
     },
 
     "activity-age-pipe": {

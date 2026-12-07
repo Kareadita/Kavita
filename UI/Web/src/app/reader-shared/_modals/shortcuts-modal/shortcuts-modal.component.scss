@@ -1,5 +1,9 @@
+.reader-themed {
+  color: var(--reader-text-color, var(--drawer-text-color));
+  background-color: var(--reader-bg-color, var(--drawer-bg-color));
+  border-color: var(--reader-border-color, var(--modal-footer-border-top-color, transparent));
+}
 
-.book-reader {
-  color: var(--drawer-text-color);
-  background-color: var(--drawer-bg-color);
+.reader-themed .btn-close {
+  filter: var(--reader-icon-filter, var(--btn-icon-filter)) !important;
 }

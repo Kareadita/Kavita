@@ -12,4 +12,5 @@ export interface KavitaPlusScrobbleDetails {
   provider: ScrobbleProvider;
   libraryType: LibraryType;
   readStatus: ScrobbleReadStatus | null;
+  extraInformation: string | null;
 }

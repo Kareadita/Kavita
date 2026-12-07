@@ -136,6 +136,10 @@ public static class MessageFactory
     /// </summary>
     public const string ScrobblingKeyExpired = "ScrobblingKeyExpired";
     /// <summary>
+    /// A scrobbling sync finished and at least one event failed
+    /// </summary>
+    public const string ScrobbleSyncCompleted = "ScrobbleSyncCompleted";
+    /// <summary>
     /// Order, Visibility, etc has changed on the Dashboard. UI will refresh the layout
     /// </summary>
     public const string DashboardUpdate = "DashboardUpdate";
@@ -1175,6 +1179,20 @@ public static class MessageFactory
             Progress = ProgressType.None,
             EventType = ProgressEventType.Single,
             Body = new ScrobblingKeyExpiredEventBodyDto(provider)
+        };
+    }
+
+    public static SignalRMessageDto ScrobbleSyncCompletedEvent(int sentCount, int failedCount)
+    {
+        return new SignalRMessageDto
+        {
+            Name = ScrobbleSyncCompleted,
+            Priority = MessageEventPriority.Action,
+            Title = "Scrobbling finished",
+            SubTitle = $"{sentCount} sent, {failedCount} failed",
+            Progress = ProgressType.None,
+            EventType = ProgressEventType.Single,
+            Body = new ScrobbleSyncCompletedEventBodyDto(sentCount, failedCount)
         };
     }
 

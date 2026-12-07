@@ -22,6 +22,8 @@ type TitleBody = Partial<{
   updateVersion: string;
   provider: ScrobbleProvider;
   seriesScan: SeriesScanTarget | null;
+  sentCount: number;
+  failedCount: number;
 }>;
 
 /**
@@ -97,6 +99,10 @@ export class EventTitlePipe implements PipeTransform {
       }
       case EVENTS.ExternalMatchRateLimitError:
         return this.translocoService.translate(`${PREFIX}.external-match-rate-limit`);
+      case EVENTS.ScrobbleSyncCompleted:
+        if (body.sentCount == null || body.failedCount == null) return source.title;
+        return this.translocoService.translate(`${PREFIX}.scrobble-sync-completed`,
+          {sent: body.sentCount, failed: body.failedCount});
       default:
         return source.title;
     }
