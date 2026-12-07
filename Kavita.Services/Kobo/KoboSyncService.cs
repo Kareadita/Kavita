@@ -1585,7 +1585,15 @@ public class KoboSyncService(
             upstreamRequest.Headers.TryAddWithoutValidation(KoboHeaders.KoboSyncToken, syncPoint.KoboStoreSyncToken);
         }
 
+#if DEBUG
+        await logger.LogProxyRequest(upstreamRequest, ct);
+#endif
+
         using var upstreamResponse = await client.SendAsync(upstreamRequest, HttpCompletionOption.ResponseHeadersRead, ct);
+
+#if DEBUG
+        await logger.LogProxyResponse(upstreamResponse, ct);
+#endif
 
         logger.LogTrace("Proxied {Method} {Url} returned {StatusCode} {ContentType}",
             request.Method.Sanitize(), safeTargetUrl, (int) upstreamResponse.StatusCode, upstreamResponse.Content.Headers.ContentType?.MediaType?.Sanitize());
