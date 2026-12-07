@@ -165,7 +165,8 @@
         "identity-provider": "Identity provider",
         "identity-provider-tooltip": "Kavita users are never synced with OIDC accounts.",
         "libraries-label": "{{common.libraries}}",
-        "roles-label": "{{common.roles}}"
+        "roles-label": "{{common.roles}}",
+        "username-pattern-validation": "{{validation.username-pattern-validation}}"
     },
 
     "scrobble-event-type-pipe": {
@@ -1559,7 +1560,8 @@
         "email-label": "{{common.email}}",
         "password-validation": "{{validation.password-validation}}",
         "register": "Register",
-        "error-label": "Error:"
+        "error-label": "Error:",
+        "username-pattern-validation": "{{validation.username-pattern-validation}}"
     },
 
     "confirm-email-change": {
@@ -1585,7 +1587,8 @@
         "email-tooltip": "Email does not need to be a real address, but provides access to forgot password. It is not sent outside the server unless Kavita emails you.",
         "password-label": "{{common.password}}",
         "password-validation": "{{validation.password-validation}}",
-        "register": "Register"
+        "register": "Register",
+        "username-pattern-validation": "{{validation.username-pattern-validation}}"
     },
 
     "series-detail": {
@@ -5276,7 +5279,8 @@
         "min": "Value must be greater than {{min}}",
         "max": "Value must be less than {{max}}",
         "invalid-amazon-code": "ASIN should start with B0 or BT",
-        "invalid-asin": "This isn't a valid ASIN"
+        "invalid-asin": "This isn't a valid ASIN",
+        "username-pattern-validation": "Username can only use letters A-Z, numbers, and - . _ @ + /"
     },
 
     "entity-type": {

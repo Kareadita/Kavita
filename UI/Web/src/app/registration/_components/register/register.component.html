@@ -8,7 +8,9 @@
           <label for="username" class="form-label">{{t('username-label')}}</label>
           <input id="username" class="form-control custom-input" [formField]="formGroup.username" type="text" autocomplete="username"
                  [appFormField]="formGroup.username" aria-describedby="username-validations">
-          <app-validation-errors inputId="username" [control]="formGroup.username" />
+          <app-validation-errors inputId="username" [control]="formGroup.username" [messages]="{
+            pattern: t('username-pattern-validation')
+          }" />
         </div>
 
         <div class="mb-3 text-start">

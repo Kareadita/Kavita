@@ -17,11 +17,11 @@ import {Library} from "../../_models/library/library";
 import {AgeRestriction} from "../../_models/metadata/age-restriction";
 import {ValidationErrorsComponent} from "../../shared/_components/validation-errors/validation-errors.component";
 import {FormFieldDirective} from "../../_directives/form-field.directive";
-import {form, FormField, pattern, required, validate} from "@angular/forms/signals";
+import {form, FormField, required, validate} from "@angular/forms/signals";
 import {UpdateUserRequest} from "../../_models/user/update-user-request";
 import {SettingSelectComponent} from "../../settings/_components/setting-enum-select/setting-select.component";
+import {usernameValidator} from "../../_validators/username.validator";
 
-const AllowedUsernameCharacters = /^[a-zA-Z0-9\-._@+/]*$/;
 const EmailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 interface EditUserForm {
@@ -68,9 +68,6 @@ export class EditUserComponent implements OnInit {
   selectedRestriction!: AgeRestriction;
   isSaving = signal(false);
 
-
-  readonly allowedCharacters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._@+/';
-
   private readonly userFormModel = signal<EditUserForm>({
     email: '',
     username: '',
@@ -94,7 +91,7 @@ export class EditUserComponent implements OnInit {
     });
 
     required(schemaPath.username);
-    pattern(schemaPath.username, AllowedUsernameCharacters);
+    usernameValidator(schemaPath.username);
 
     required(schemaPath.identityProvider);
   });

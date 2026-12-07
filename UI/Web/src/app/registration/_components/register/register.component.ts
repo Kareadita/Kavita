@@ -11,6 +11,7 @@ import {MemberService} from "../../../_services/member.service";
 import {FormFieldDirective} from "../../../_directives/form-field.directive";
 import {ValidationErrorsComponent} from "../../../shared/_components/validation-errors/validation-errors.component";
 import {form, FormField, maxLength, minLength, pattern, required} from "@angular/forms/signals";
+import {usernameValidator} from "../../../_validators/username.validator";
 
 /**
  * This is exclusively used to register the first user on the server and nothing else
@@ -37,6 +38,7 @@ export class RegisterComponent {
   });
   protected readonly formGroup = form(this.formModel, path => {
     required(path.username);
+    usernameValidator(path.username);
     required(path.password);
     minLength(path.password, 6);
     maxLength(path.password, 256);
