@@ -576,8 +576,7 @@ public class LibraryController(
 
     private async Task<bool> DeleteLibrary(int libraryId, int userId, CancellationToken ct = default)
     {
-        var series = await unitOfWork.SeriesRepository.GetSeriesForLibraryIdAsync(libraryId, ct: ct);
-        var seriesIds = series.Select(x => x.Id).ToArray(); // TODO: This needs batching
+        var seriesIds = await unitOfWork.SeriesRepository.GetSeriesIdsForLibraryIdAsync(libraryId, ct);
         var chapterIds =
             await unitOfWork.SeriesRepository.GetChapterIdsForSeriesAsync(seriesIds, ct);
 
@@ -600,7 +599,7 @@ public class LibraryController(
             // Aka SeriesRelation has an invalid foreign key
             foreach (var s in await unitOfWork.SeriesRepository.GetSeriesForLibraryIdAsync(library.Id, SeriesIncludes.Related, ct))
             {
-                s.Relations = new List<SeriesRelation>();
+                s.Relations = [];
                 unitOfWork.SeriesRepository.Update(s);
             }
             await unitOfWork.CommitAsync(ct);

@@ -56,7 +56,7 @@ public static class ScanJobExtensions
     /// A scan of this library, of every library, or of one of its series is queued or reading files
     /// </summary>
     /// <param name="seriesIds">The library's series, a <see cref="ScannerService.ScanSeries"/> job does not carry its library</param>
-    public static bool IsLibraryInUse(this IEnumerable<ScanJob> jobs, int libraryId, IReadOnlyCollection<int> seriesIds)
+    public static bool IsLibraryInUse(this IEnumerable<ScanJob> jobs, int libraryId, IList<int> seriesIds)
     {
         return jobs
             .Where(j => !j.IsRequest)
