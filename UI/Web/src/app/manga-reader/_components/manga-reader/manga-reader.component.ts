@@ -1852,6 +1852,7 @@ export class MangaReaderComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private saveWebtoonCompletionIfLastPageInView() {
     if (!this.isReaderModeWebtoon() || this.incognitoMode() || this.bookmarkMode()) return;
+    if (this.isLoading() || this.inSetup()) return;
     if (!this.infiniteScroller()?.isLastPageInView()) return;
 
     this.saveProgress(this.maxPages() + 1);
