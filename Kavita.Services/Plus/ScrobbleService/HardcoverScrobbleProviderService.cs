@@ -38,6 +38,11 @@ public class HardcoverScrobbleProviderService(ILogger<HardcoverScrobbleProviderS
         return chapter.HardcoverId > 0;
     }
 
+    public override bool HasRequiredIdsForEvent(ScrobbleEvent evt)
+    {
+        return evt.HardcoverId > 0;
+    }
+
     // Hardcover's rate limit is enforced per-user (~60 requests/min), so each user is tracked independently
     public override RateProfile RateProfile => new(
         BaseInterval: TimeSpan.FromSeconds(1),
@@ -45,10 +50,4 @@ public class HardcoverScrobbleProviderService(ILogger<HardcoverScrobbleProviderS
         LowRateThreshold: 5,
         RebuildWait: TimeSpan.FromSeconds(60),
         Scope: RateScope.User);
-
-    public override bool IsTokenValid(string token)
-    {
-        // PAT is always valid. When we switch to OAuth, they're also always valid (I.e. can't check)
-        return true;
-    }
 }

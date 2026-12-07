@@ -11,6 +11,7 @@ using Kavita.Models.DTOs.Scrobbling;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Enums.UserPreferences;
+using Kavita.Models.Entities.Scrobble;
 using Kavita.Models.Entities.User;
 
 namespace Kavita.API.Services.Plus;
@@ -256,11 +257,11 @@ public interface IScrobbleProviderService
         TransitionRuleKind? ruleKind = null, string? ruleHash = null, CancellationToken ct = default);
 
     /// <summary>
-    /// Check if the token is valid and not expired (No api calls made)
+    /// Returns true if the event has the required ids to be processed by K+
     /// </summary>
-    /// <param name="token"></param>
+    /// <param name="evt"></param>
     /// <returns></returns>
-    bool IsTokenValid(string token);
+    bool HasRequiredIdsForEvent(ScrobbleEvent evt);
 }
 
 // TODO: Figure out a place to put this that doesn't cause dependency hell

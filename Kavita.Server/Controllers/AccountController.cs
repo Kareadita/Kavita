@@ -1271,7 +1271,7 @@ public class AccountController(UserManager<AppUser> userManager,
         var authKey = await unitOfWork.UserRepository.GetAuthKeyById(authKeyId, ct);
         if (authKey is null || authKey.AppUserId != UserId) return NotFound();
 
-        return Ok(baseUrl + "Kobo/" + authKey);
+        return Ok(baseUrl + "Kobo/" + authKey.Key);
     }
 
 

@@ -24,4 +24,5 @@ public sealed record KavitaPlusScrobbleDetailsDto
     public ScrobbleProvider Provider { get; init; } = ScrobbleProvider.AniList;
     [EnumDataType(typeof(LibraryType))]
     public LibraryType LibraryType { get; init; } = LibraryType.Manga;
+    public string? ExtraInformation { get; init; }
 }

@@ -24,6 +24,7 @@ export class EventActionPipe implements PipeTransform {
       case EventAction.Details: return this.translocoService.translate(`${PREFIX}.details`);
       case EventAction.OpenMediaIssues: return this.translocoService.translate(`${PREFIX}.open-media-issues`);
       case EventAction.Download: return this.translocoService.translate(`${PREFIX}.download`);
+      case EventAction.OpenScrobbleFailures: return this.translocoService.translate(`${PREFIX}.open-scrobble-failures`);
     }
   }
 

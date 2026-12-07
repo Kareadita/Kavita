@@ -38,9 +38,10 @@ where T: IScrobbleProviderService
 
     public abstract RateProfile RateProfile { get; }
 
-    public abstract bool IsTokenValid(string token);
-
     protected abstract bool HasRequiredIds(Series series);
+
+    /// <inheritdoc />
+    public abstract bool HasRequiredIdsForEvent(ScrobbleEvent evt);
 
     private async Task<bool> ValidateRequiredIds(ScrobbleUpdateContext ctx, ScrobbleEventType eventType, CancellationToken ct)
     {

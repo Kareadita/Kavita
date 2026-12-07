@@ -157,7 +157,7 @@
             </button>
 
             <button class="btn btn-icon" [ngbTooltip]="t('shortcuts-menu-alt')" (click)="openShortcutModal()">
-              <i class="fa-solid fa-clipboard-question" aria-hidden="true"></i>
+              <i class="fa-solid fa-clipboard-question" [ngStyle]="{color: fontColor()}" aria-hidden="true"></i>
               <span class="visually-hidden">{{t('shortcuts-menu-alt')}}</span>
             </button>
 
