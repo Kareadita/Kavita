@@ -14,14 +14,13 @@
         </div>
 
         <div class="mb-3 text-start">
-          <label for="email" class="form-label float-start">{{t('email-label')}}</label>
+          <label for="email" class="form-label">{{t('email-label')}}</label>
           <i class="fa fa-info-circle ms-1" placement="right" [ngbTooltip]="emailTooltip" role="button" tabindex="0"></i>
           <ng-template #emailTooltip>{{t('email-tooltip')}}</ng-template>
-          <span class="visually-hidden" id="email-help">
-              <ng-container [ngTemplateOutlet]="emailTooltip" />
-            </span>
+          <span class="visually-hidden" id="email-tooltip-text"><ng-container [ngTemplateOutlet]="emailTooltip" /></span>
           <input class="form-control custom-input" type="email" inputmode="email" id="email" autocomplete="email" [formField]="formGroup.email"
-                 [appFormField]="formGroup.email" aria-describedby="email-help email-validations">
+                 [appFormField]="formGroup.email" aria-describedby="email-help email-tooltip-text email-validations">
+          <div id="email-help" class="form-text">{{t('email-help')}}</div>
           <app-validation-errors inputId="email" [control]="formGroup.email" />
         </div>
 
