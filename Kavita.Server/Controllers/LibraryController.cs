@@ -23,7 +23,6 @@ using Kavita.Models.DTOs.SignalR;
 using Kavita.Models.DTOs.System;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
-using Kavita.Models.Entities.Metadata;
 using Kavita.Models.Entities.User;
 using Kavita.Models.Extensions;
 using Kavita.Server.Attributes;
@@ -593,16 +592,6 @@ public class LibraryController(
             {
                 throw new KavitaException(await localizationService.TranslateAsync(userId, "library-doesnt-exist"));
             }
-
-
-            // Due to a bad schema that I can't figure out how to fix, we need to erase all RelatedSeries before we delete the library
-            // Aka SeriesRelation has an invalid foreign key
-            foreach (var s in await unitOfWork.SeriesRepository.GetSeriesForLibraryIdAsync(library.Id, SeriesIncludes.Related, ct))
-            {
-                s.Relations = [];
-                unitOfWork.SeriesRepository.Update(s);
-            }
-            await unitOfWork.CommitAsync(ct);
 
             unitOfWork.LibraryRepository.Delete(library);
 
