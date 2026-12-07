@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal} from '@angular/core';
-import {ActivatedRoute} from '@angular/router';
+import {ActivatedRoute, Router} from '@angular/router';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {TranslocoDirective} from '@jsverse/transloco';
 import {NgbNav, NgbNavItem, NgbNavLink} from '@ng-bootstrap/ng-bootstrap';
@@ -22,7 +22,6 @@ import {TimeDifferencePipe} from "../../_pipes/time-difference.pipe";
 import {UtcToLocalDatePipe} from "../../_pipes/utc-to-locale-date.pipe";
 import {KavitaPlusMyAuditStats} from "../../_models/kavitaplus/kavita-plus-audit-stats";
 import {map} from "rxjs/operators";
-import {tap} from "rxjs";
 
 const KAVITA_PLUS_ACTIVITY_TABS = [Tabs.Scrobbles, Tabs.Failed, Tabs.MyChanges, Tabs.ScrobbleHolds, Tabs.All];
 
@@ -39,6 +38,7 @@ export class KavitaplusActivityComponent implements OnInit {
   private readonly scrobblingService = inject(ScrobblingService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   private readonly PAGE_SIZE = 50;
   protected readonly tabList = [Tabs.All, Tabs.Scrobbles, Tabs.Failed, Tabs.MyChanges, Tabs.ScrobbleHolds];
@@ -77,12 +77,12 @@ export class KavitaplusActivityComponent implements OnInit {
   ngOnInit() {
     this.route.queryParamMap.pipe(
       map(queryParams => queryParams.get('scrobbleTab') as Tabs | null),
-      tap(routeTab => {
-        if (routeTab && KAVITA_PLUS_ACTIVITY_TABS.includes(routeTab)) {
-          this.activeTab.set(routeTab)
-        }
-      })
-    ).subscribe();
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(routeTab => {
+      if (routeTab && KAVITA_PLUS_ACTIVITY_TABS.includes(routeTab)) {
+        this.activeTab.set(routeTab);
+      }
+    });
 
     this.loadData();
     this.loadStats();
@@ -92,6 +92,16 @@ export class KavitaplusActivityComponent implements OnInit {
     });
 
     this.scrobblingService.getScrobbleProviders().subscribe(tokens => this.scrobblingProviders.set(tokens));
+  }
+
+  selectTab(tab: Tabs) {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {scrobbleTab: tab},
+      queryParamsHandling: 'merge',
+      preserveFragment: true,
+      replaceUrl: true,
+    });
   }
 
   private loadStats() {
