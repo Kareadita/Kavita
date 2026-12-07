@@ -4,6 +4,7 @@ import {applyEach, form, FormField, validate, validateAsync, ValidationResult} f
 import {ValidationErrorsComponent} from "../_components/validation-errors/validation-errors.component";
 import {Observable, of} from "rxjs";
 import {rxResource} from "@angular/core/rxjs-interop";
+import {generateUniqueId} from "../../_helpers/random";
 
 interface EditListFormModel {
   items: string[];
@@ -20,6 +21,10 @@ export class EditListComponent implements OnInit {
 
   items = input.required<string[]>();
   label = input<string>('');
+  /**
+   * Each row's input gets the id {idPrefix}-{index}, so a host label can point at row 0
+   */
+  idPrefix = input<string>(generateUniqueId());
   itemValidator = input<((value: string) => ValidationResult | null) | null>(null);
   asyncItemValidator = input<((value: string) => Observable<ValidationResult> | null) | null>(null);
   messages = input<Record<string, string>>({});

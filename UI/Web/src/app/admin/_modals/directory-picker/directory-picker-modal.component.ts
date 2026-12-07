@@ -69,7 +69,15 @@ export class DirectoryPickerModalComponent implements OnInit {
   focus$ = new Subject<string>();
   click$ = new Subject<string>();
   private readonly load$ = new Subject<string>();
-  private readonly folderPaths$ = toObservable(computed(() => this.folders().map(f => f.fullPath)));
+  /**
+   * The folder whose children are listed, offered first so a drive root like M:\ can be picked too
+   */
+  private readonly loadedPath = signal('');
+  private readonly folderPaths$ = toObservable(computed(() => {
+    const children = this.folders().map(f => f.fullPath);
+    const loaded = this.loadedPath();
+    return loaded === '' ? children : [loaded, ...children];
+  }));
 
   search: OperatorFunction<string, readonly string[]> = (text$: Observable<string>) => {
     const clicksWithClosedPopup$ = this.click$.pipe(filter(() => !this.instance()!.isPopupOpen()));
@@ -79,7 +87,10 @@ export class DirectoryPickerModalComponent implements OnInit {
   ngOnInit(): void {
     this.load$.pipe(
       switchMap(path => this.libraryService.listDirectories(path).pipe(
-        tap(folders => this.folders.set(folders)),
+        tap(folders => {
+          this.folders.set(folders);
+          this.loadedPath.set(path);
+        }),
         catchError(() => {
           this.route.update(route => route.slice(0, -1));
           this.folders.update(current => current.map(f => f.fullPath === path ? {...f, disabled: true} : f));
@@ -120,6 +131,14 @@ export class DirectoryPickerModalComponent implements OnInit {
 
   select() {
     this.modal.close({success: true, folderPath: this.pathControl.value});
+  }
+
+  // ngbTypeahead marks Enter as handled when it picks a highlighted suggestion, and may run after this listener
+  protected selectTypedPath(event: Event) {
+    setTimeout(() => {
+      if (event.defaultPrevented || !this.pathControl.value.trim()) return;
+      this.select();
+    });
   }
 
   close() {

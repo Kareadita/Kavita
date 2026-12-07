@@ -1,3 +1,20 @@
+:host {
+  --library-settings-kavitaplus-warning-color: var(--warning-color);
+}
+
 .folder-path {
   overflow-wrap: anywhere;
+}
+
+.recommendation {
+  font-size: 0.875rem;
+}
+
+.kavitaplus-warning {
+  font-size: 0.875rem;
+
+  .fa-triangle-exclamation {
+    padding-top: 0.1875rem;
+    color: var(--library-settings-kavitaplus-warning-color);
+  }
 }

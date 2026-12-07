@@ -10,6 +10,7 @@
       <label for="typeahead-focus" class="form-label">{{t('path-label')}}</label>
       <div class="input-group">
         <input id="typeahead-focus" type="text" class="form-control" style="width: 100%" [formControl]="formControl" [ngbTypeahead]="search"
+          [focusFirst]="false" (keydown.enter)="selectTypedPath($event)"
           (focus)="focus$.next($any($event).target.value)" (click)="click$.next($any($event).target.value)"
           #instance="ngbTypeahead" [placeholder]="t('path-placeholder')"
           [resultTemplate]="rt" [appFormField]="formControl" />
