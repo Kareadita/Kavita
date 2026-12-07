@@ -1147,8 +1147,8 @@
         "reading-profile-switched-series": "A usar as suas definições para {{seriesName}}",
         "reading-profile-switch-failed": "Não foi possível carregar o perfil de leitura da série {{seriesName}}. As definições não serão guardadas",
         "kobo-sync-point": {
-            "confirm-delete": "Tem a certeza de que pretende eliminar este ponto de sincronização? O dispositivo vai fazer uma sincronização completa da próxima vez que se ligar.",
-            "deleted": "Ponto de sincronização apagado",
+            "confirm-delete": "Esquecer este dispositivo? As definições de conversão também são removidas e o dispositivo vai fazer uma sincronização completa da próxima vez que se ligar.",
+            "deleted": "Dispositivo esquecido",
             "restored": "Capítulos restaurados",
             "copied": "ID do dispositivo copiado para a área de transferência"
         },
@@ -1500,7 +1500,9 @@
         "copy-key": "{{common.copy}}",
         "clients-opds-error": "Houve uma falha ao carregar o URL OPDS com a chave: {{key}}",
         "no-data": "{{common.no-data}}",
-        "no-data-description": "Ainda não tem chaves de autorização."
+        "no-data-description": "Ainda não tem chaves de autorização.",
+        "rotate-all": "Rodar todas",
+        "confirm-rotate-all": "Tem a certeza de que pretende rodar todas as suas chaves de autenticação?"
     },
     "create-auth-key": {
         "create-title": "Criar Chave de Autenticação",
@@ -1784,13 +1786,15 @@
         "warning": "Aviso",
         "client-devices-header": "Dispositivos Clientes",
         "sendto-device-header": "Dispositivos baseados em E-mail",
-        "no-data-description": "Ainda não tem nenhum dispositivo configurado através de e-mail."
+        "no-data-description": "Ainda não tem nenhum dispositivo configurado através de e-mail.",
+        "client-devices-description": "Todas as outras formas de ligação ao Kavita: a aplicação web e os navegadores, leitores eletrónicos como o Kobo, aplicações de leitura através de OPDS ou da sincronização do KOReader, e scripts ou ferramentas que usam uma chave de autenticação. Cada um aparece aqui depois de se ligar pela primeira vez."
     },
     "server-devices": {
         "client-devices-header": "{{manage-devices.client-devices-header}}",
         "client-devices-this-month-header": "Dispositivos Clientes neste Mês",
         "client-devices-mobile-vs-pc-header": "Dispositivos Móveis vs PC este Mês",
-        "no-data": "{{common.no-data}}"
+        "no-data": "{{common.no-data}}",
+        "client-devices-description": "{{manage-devices.client-devices-description}}"
     },
     "edit-device-modal": {
         "title": "Editar Dispositivo de E-mail",
@@ -1810,7 +1814,8 @@
         "reset": "{{common.reset}}",
         "save": "{{common.save}}",
         "passwords-must-match": "As palavras-passe têm de ser iguais",
-        "permission-error": "Não tem permissões para alterar a sua palavra-passe. Contacte o administrador do servidor."
+        "permission-error": "Não tem permissões para alterar a sua palavra-passe. Contacte o administrador do servidor.",
+        "logout-other-devices-label": "Terminar sessão nos outros dispositivos"
     },
     "change-username": {
         "username-label": "{{common.username}}",
@@ -2110,7 +2115,8 @@
         "error-label": "Erro: ",
         "close": "{{common.close}}",
         "cancel": "{{common.cancel}}",
-        "save": "{{common.save}}"
+        "save": "{{common.save}}",
+        "logout-other-devices-label": "Terminar a sessão do utilizador em todos os dispositivos"
     },
     "all-series": {
         "title": "Todas as Séries",
@@ -2474,7 +2480,9 @@
         "change-provider-help": "Escolha um provedor diferente para pesquisar esta série",
         "is-standalone-label": "É uma obra independente",
         "is-standalone-tooltip": "Ative esta opção se esta série representar um único livro e o Hardcover não tiver uma entrada de série para o mesmo",
-        "provider-switch-help": "Os resultados são do provedor {{provider}}. Ao aplicar uma correspondência, esta série irá mudar para {{provider}}"
+        "provider-switch-help": "Os resultados são do provedor {{provider}}. Ao aplicar uma correspondência, esta série irá mudar para {{provider}}",
+        "bad-match": "Correspondência errada",
+        "bad-match-tooltip": "Limpar todos os IDs externos e pesquisar novamente"
     },
     "match-series-result-item": {
         "volume-count": "Vol {{num}}",
@@ -2854,7 +2862,8 @@
         "edit-header": "Editar",
         "edit-item-alt": "Editar {{seriesName}}",
         "no-data": "Sem problemas",
-        "generic": "Ocorreu um erro desconhecido"
+        "generic": "Ocorreu um erro desconhecido",
+        "provider-header": "Provedor"
     },
     "default-date-pipe": {
         "never": "Nunca"
@@ -2912,7 +2921,9 @@
         "enable-kepubify-tooltip": "Os dispositivos Kobo recebem ficheiros kepub, que permitem sincronizar o progresso de leitura até à posição exata. Com esta opção desativada, os livros são sincronizados com o Kobo como epub normal e o progresso de leitura só é sincronizado até ao capítulo.",
         "kepubify-off-alert": "A conversão para Kepub está desativada. Os livros são sincronizados com o Kobo como epub normal e o progresso de leitura só é sincronizado até ao capítulo.",
         "kepubify-status-label": "{{source}}: {{path}}",
-        "kobo-no-hostname-warning": "O nome do anfitrião não está definido, o que pode causar problemas ao usar a sincronização com o Kobo"
+        "kobo-no-hostname-warning": "O nome do anfitrião não está definido, o que pode causar problemas ao usar a sincronização com o Kobo",
+        "kobo-defaults-label": "Definições do Kobo por Defeito",
+        "kobo-defaults-tooltip": "As definições de imagem com que um Kobo começa na primeira sincronização e uma opção que desliga o processamento de imagens em todos os Kobos."
     },
     "manage-system": {
         "title": "Sobre o Sistema",
@@ -3128,7 +3139,8 @@
         "panels": "Panels",
         "librera": "Librera",
         "opds-client": "Cliente OPDS",
-        "kobo": "Kobo"
+        "kobo": "Kobo",
+        "tooling": "Ferramentas"
     },
     "promoted-icon": {
         "promoted": "{{common.promoted}}"
@@ -4468,16 +4480,18 @@
     },
     "audit-log-messages": {
         "rate-limit-hit": "Taxa Limite Alcançada",
-        "invalid-token": "Token AniList Inválido",
+        "invalid-token": "Token Inválido",
         "unknown-series": "Série Desconhecida",
         "series-dont-match": "Série Marcada para Não Corresponder",
         "scrobble-hold-active": "Série está Pausada",
         "library-scrobbling-disabled": "Scrobbling da Biblioteca Desativado",
-        "token-expired": "Token do AniList Expirou",
+        "token-expired": "Token Expirado",
         "no-matches": "Não foram encontradas correspondências com um nível de confiança suficiente para serem selecionadas automaticamente",
         "too-many-matches": "Foi encontrada mais do que uma correspondência com um elevado grau de confiança. É necessária intervenção manual",
         "series-missing-required-ids": "Impossível fazer scrobble pois esta série não tem os identificadores externos necessários",
-        "chapter-missing-required-ids": "Impossível fazer scrobble pois este capítulo não tem os identificadores externos necessários"
+        "chapter-missing-required-ids": "Impossível fazer scrobble pois este capítulo não tem os identificadores externos necessários",
+        "api-unavailable": "O Kavita+ ou o provedor está indisponível",
+        "missing-provider-id": "Impossível fazer scrobble pois esta série não tem o identificador externo deste provedor"
     },
     "recommendation-source-pipe": {
         "similar": "Semelhante",
@@ -4586,20 +4600,20 @@
         "forward-to-kobo-store-tooltip": "Reencaminha os pedidos de livros que não estão na biblioteca do Kavita para a loja oficial da Kobo. Desative esta opção para impedir que o dispositivo comunique com os servidores da Kobo.",
         "sync-sources-title": "Fontes de sincronização",
         "sync-libraries-label": "Bibliotecas",
-        "sync-libraries-tooltip": "Ative esta opção para sincronizar os capítulos das bibliotecas. Se nenhuma estiver selecionada, todas são sincronizadas",
+        "sync-libraries-tooltip": "Ative esta opção para sincronizar os capítulos das suas bibliotecas.",
         "sync-libraries-selection-label": "Bibliotecas a sincronizar",
         "sync-reading-lists-label": "Listas de Leitura",
-        "sync-reading-lists-tooltip": "Ative esta opção para sincronizar as listas de leitura com o Kobo como etiquetas. Se nenhuma estiver selecionada, todas são sincronizadas",
+        "sync-reading-lists-tooltip": "Ative esta opção para sincronizar as listas de leitura com o Kobo como etiquetas.",
         "sync-reading-lists-selection-label": "Listas de leitura a sincronizar",
         "sync-collections-label": "Coleções",
-        "sync-collections-tooltip": "Ative esta opção para sincronizar as coleções com o Kobo como etiquetas. Se nenhuma estiver selecionada, todas são sincronizadas",
+        "sync-collections-tooltip": "Ative esta opção para sincronizar as coleções com o Kobo como etiquetas.",
         "sync-collections-selection-label": "Coleções a sincronizar",
         "sync-smart-filters-label": "Sincronizar Filtros Inteligentes",
         "sync-smart-filters-tooltip": "Brevemente. Ainda não é possível usar os filtros inteligentes como origem da sincronização com o Kobo",
         "managed-collection-label": "Coleção gerida",
         "managed-collection-tooltip": "Coleção à qual são adicionadas as recomendações quando as \"compra\" no Kobo. Obrigatória para esta funcionalidade",
         "kobo-devices-title": "Dispositivos Kobo",
-        "kobo-devices-description": "Cada dispositivo tem um ponto de sincronização associado. Faça a gestão dos capítulos eliminados ou elimine o ponto de sincronização para o repor",
+        "kobo-devices-description": "Todos os Kobos que sincronizam com a sua conta aparecem aqui. Use a roda dentada para mudar o nome ou alterar a forma como as bandas desenhadas são convertidas para o respetivo ecrã. Esqueça um dispositivo para que comece uma sincronização completa.",
         "removed-chapters-label": "Capítulos Removidos",
         "view-removed-chapters-tooltip": "Ver os capítulos removidos neste dispositivo",
         "view-removed-chapters-alt": "Ver os capítulos removidos, {{count}}",
@@ -4607,7 +4621,34 @@
         "no-devices-title": "Nenhum dispositivo Kobo",
         "no-devices-description": "Um dispositivo aparece aqui depois de sincronizar com a sua conta pela primeira vez.",
         "load-error-title": "Não foi possível carregar as definições do Kobo",
-        "load-error-description": "Atualize a página para tentar novamente."
+        "load-error-description": "Atualize a página para tentar novamente.",
+        "setup-title": "Configure o seu Kobo",
+        "description": "Configure a forma como os conteúdos do Kavita são sincronizados com o seu Kobo. Pode saber como configurar o dispositivo {{wikiLink}}",
+        "wiki": "aqui",
+        "kobo-sync-no-host-name": "A sincronização com o Kobo requer que o Nome do Host esteja definido. Peça ajuda ao administrador.",
+        "kobo-sync-no-host-name-admin-action": "Defina um Nome do Host para que todos possam usar a sincronização com o Kobo",
+        "hostname-label": "{{manage-email-settings.host-name-label}}",
+        "hostname-tooltip": "Indica ao Kobo como chegar ao servidor do Kavita.",
+        "create-on-deck-collection-label": "Etiqueta Continuar a Ler",
+        "create-on-deck-collection-tooltip": "Sincronizar o Continuar a Ler com o Kobo como uma etiqueta",
+        "sync-sources-tooltip": "Configure que livros/capítulos devem ser sincronizados com o seu Kobo. Tudo é sincronizado em cada fonte, a menos que sejam selecionados itens específicos",
+        "device-label": "Dispositivo",
+        "copy-device-id-alt": "Copiar ID do dispositivo",
+        "display-label": "Ecrã",
+        "size-value": "{{width}}×{{height}}",
+        "color-label": "Cor",
+        "grayscale-label": "Escala de cinzentos",
+        "no-profile-label": "Ainda não configurado",
+        "no-profile-tooltip": "As definições de conversão aparecem depois de este Kobo voltar a sincronizar",
+        "configure-tooltip": "Configurar",
+        "configure-alt": "Configurar {{device}}",
+        "forget-device-tooltip": "Esquecer dispositivo",
+        "forget-device-alt": "Esquecer {{device}}",
+        "kobo-sync-url-label": "URL de sincronização do Kobo",
+        "image-only": "{{manage-auth-keys.image-only}}",
+        "opds": "{{manage-auth-keys.opds}}",
+        "host-name-label": "{{manage-settings.host-name-label}}",
+        "host-name-tooltip": "{{manage-settings.host-name-tooltip}}"
     },
     "restore-chapters-modal": {
         "title": "Capítulos Removidos",
@@ -4647,7 +4688,8 @@
         "book-theme-progress": "A processar tema de livro {{themeName}}",
         "update-available": "A versão {{version}} do Kavita está disponível",
         "scrobbling-key-expired": "A ligação a {{provider}} expirou",
-        "external-match-rate-limit": "Limite de pedidos do Kavita+ atingido"
+        "external-match-rate-limit": "Limite de pedidos do Kavita+ atingido",
+        "scrobble-sync-completed": "Scrobbling concluído. Enviados: {{sent}}. Com falha: {{failed}}"
     },
     "event-message-pipe": {
         "root-folders-inaccessible-label": "Não é possível aceder às pastas da biblioteca",
@@ -4719,7 +4761,8 @@
         "scan-now": "Analisar agora",
         "details": "Detalhes",
         "open-media-issues": "Abrir problemas com multimédia",
-        "download": "Descarregar"
+        "download": "Descarregar",
+        "open-scrobble-failures": "Ver falhas"
     },
     "activity-age-pipe": {
         "now": "agora",
@@ -4774,7 +4817,8 @@
         "click-hint": "Clique para ler",
         "finish-hint": "Clique para terminar",
         "end-of-series": "Fim da série",
-        "end-of-reading-list": "Fim da lista de leitura"
+        "end-of-reading-list": "Fim da lista de leitura",
+        "finish-scroll-hint": "Deslize ou clique para terminar"
     },
     "locked-field": {
         "field-locked-alt": "Campo bloqueado"
@@ -4806,5 +4850,100 @@
         "epub-not-strict": "O epub tem erros de estrutura. Foi importado em modo permissivo",
         "ambiguous-series": "Corresponde a mais do que uma série. Edite a respetiva etiqueta LocalizedSeries",
         "kepub-conversion-failed": "Não foi possível converter para kepub. Os dispositivos Kobo recebem o epub normal"
+    },
+    "client-device-item": {
+        "auth-type-label": "Tipo de Autenticação",
+        "app-version": "v{{version}}",
+        "first-seen-tooltip": "Visto pela primeira vez: {{date}}",
+        "active": "Ativo",
+        "name-alt": "Nome do dispositivo",
+        "save": "{{common.save}}",
+        "configure": "Configurar",
+        "configure-alt": "Configurar {{device}}",
+        "actions-alt": "Ações para {{device}}"
+    },
+    "client-device-groups": {
+        "count-alt": "Dispositivos: {{count}}",
+        "e-readers-title": "Leitores eletrónicos",
+        "e-readers-hint": "Kobo",
+        "browsers-title": "Navegadores",
+        "browsers-hint": "Aplicação web e navegadores comuns",
+        "reading-apps-title": "Aplicações de leitura",
+        "reading-apps-hint": "KOReader, Panels, Librera, OPDS",
+        "tooling-title": "Ferramentas",
+        "tooling-hint": "Scripts e ferramentas de API como Postman, curl, Python e PowerShell",
+        "unknown-title": "Desconhecido",
+        "unknown-hint": "Nada no user agent que o Kavita reconheça"
+    },
+    "kobo-device-preset-pipe": {
+        "custom": "Personalizado",
+        "libra-colour": "Libra Colour",
+        "clara-colour": "Clara Colour",
+        "libra-two": "Libra 2 / Libra H2O",
+        "clara-bw": "Clara BW / Clara 2E / Clara HD",
+        "sage": "Sage / Forma",
+        "elipsa": "Elipsa / Aura ONE"
+    },
+    "kobo-crop-mode-pipe": {
+        "off": "Desligado",
+        "margins": "Margens",
+        "margins-and-page-numbers": "Margens e Números de Página"
+    },
+    "kobo-spread-mode-pipe": {
+        "leave": "Deixar como Está",
+        "split": "Dividir",
+        "rotate": "Rodar",
+        "split-and-rotate": "Dividir e Rodar"
+    },
+    "reading-direction-override-pipe": {
+        "use-reading-profile": "Usar Perfil de Leitura",
+        "left-to-right": "{{preferences.left-to-right}}",
+        "right-to-left": "{{preferences.right-to-left}}"
+    },
+    "edit-kobo-settings-modal": {
+        "title": "Configurar {{name}}",
+        "admin-title": "Definições do Kobo por Defeito",
+        "admin-applies-title": "Aplica-se a novos Kobos",
+        "admin-applies-body": "Um Kobo que sincroniza pela primeira vez começa com estas definições de imagem, e o próprio modelo define o tamanho do ecrã e a cor. Os Kobos já configurados mantêm as suas definições.",
+        "processing-off-title": "O processamento de imagens está desligado",
+        "processing-off-body": "Um administrador desligou o processamento de imagens neste servidor, por isso estas definições de imagem não são usadas e, de momento, não podem ser alteradas.",
+        "disable-image-processing-label": "Desligar o Processamento de Imagens",
+        "disable-image-processing-tooltip": "As transferências para o Kobo são apenas redimensionadas, convertidas para escala de cinzentos em ecrãs a preto e branco e comprimidas. Use esta opção quando a criação dos livros for demasiado lenta para este servidor. Enquanto estiver ativa, os utilizadores não podem alterar as suas definições de imagem.",
+        "close": "{{common.close}}",
+        "cancel": "{{common.cancel}}",
+        "save": "{{common.save}}",
+        "changes-apply-title": "As alterações aplicam-se a novas transferências",
+        "changes-apply-body": "Um livro que já está no seu Kobo mantém as definições antigas. Remova-o do Kobo e volte a transferi-lo para aplicar as alterações.",
+        "name-label": "Nome",
+        "name-tooltip": "Mostrado aqui e na página Dispositivos.",
+        "duplicate-name-validation": "Outro dos seus dispositivos já usa este nome",
+        "model-label": "Modelo",
+        "device-id-label": "ID do Dispositivo",
+        "copy-device-id-alt": "Copiar ID do dispositivo",
+        "preset-label": "Predefinição",
+        "preset-tooltip": "Define o tamanho do ecrã e a cor de um modelo Kobo. Escolha Personalizado para os definir manualmente.",
+        "width-label": "Largura",
+        "height-label": "Altura",
+        "size-tooltip": "Tamanho do ecrã em píxeis. As páginas são ajustadas a este tamanho.",
+        "greyscale-label": "Escala de cinzentos",
+        "greyscale-tooltip": "Converte as páginas para tons de cinzento. Use esta opção em ecrãs a preto e branco; também torna os ficheiros mais pequenos.",
+        "reading-direction-label": "Direção de Leitura",
+        "reading-direction-tooltip": "Ordem das páginas de bandas desenhadas e manga neste Kobo. Por defeito, cada série usa o respetivo perfil de leitura.",
+        "image-processing-title": "Processamento de Imagens",
+        "quality-label": "Qualidade da Imagem",
+        "quality-tooltip": "Qualidade JPEG de cada página. Valores mais altos têm melhor aspeto, mas geram ficheiros maiores.",
+        "crop-margins-label": "Cortar Margens",
+        "crop-margins-tooltip": "Corta a margem vazia à volta de cada página para que a arte ocupe mais espaço no ecrã, nunca mais de 10% de cada lado.",
+        "spreads-label": "Páginas Duplas",
+        "spreads-tooltip": "Dividir separa uma página dupla em duas páginas pela ordem de leitura. Rodar vira-a de lado para preencher o ecrã. As páginas muito largas são rodadas em vez de divididas.",
+        "allow-upscale-label": "Ampliar Páginas Pequenas",
+        "allow-upscale-tooltip": "Amplia as páginas mais pequenas do que o ecrã. Quando está desligado, mantêm o tamanho original e é o Kobo que as redimensiona.",
+        "auto-contrast-label": "Contraste Automático",
+        "auto-contrast-tooltip": "Ajusta cada página para que o cinzento mais escuro passe a preto e o mais claro passe a branco.",
+        "black-level-label": "Nível de Preto",
+        "black-level-tooltip": "Ignora pequenos pontos escuros isolados ao determinar o ponto de preto. Requer o Contraste Automático.",
+        "gamma-label": "Ajustar Gama",
+        "gamma-tooltip": "Abaixo de 1 aclara os cinzentos médios, acima de 1 escurece-os.",
+        "gamma-value-alt": "Gama"
     }
 }
