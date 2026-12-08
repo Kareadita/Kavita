@@ -360,8 +360,8 @@ public class KoboController(
     /// <param name="tagId"></param>
     /// <returns></returns>
     [HttpPost("v1/library/tags/{tagId}/items/delete")]
-    [HttpGet("https://storeapi.kobo.com/v1/library/tags/{tagId}")]
-    [HttpPost("https://storeapi.kobo.com/v1/library/tags/{tagId}")]
+    [HttpGet("v1/library/tags/{tagId}")]
+    [HttpPost("v1/library/tags/{tagId}")]
     public async Task<ActionResult> DeleteTag(string tagId)
     {
         if (tagId.StartsWith("rl:") || tagId.StartsWith("col:"))
