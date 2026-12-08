@@ -130,8 +130,10 @@
             <span>
               @if (isMultiLibrary()) {
                 <span class="fw-semibold">{{summary.libraryName}}</span><span class="mx-1 dot-separator"></span>
+                {{t('library-no-series-found-label')}}
+              } @else {
+                {{t('no-series-found-label')}}
               }
-              {{t('no-series-found-label')}}
               <button type="button" class="btn btn-link link p-0 align-baseline" (click)="openLibrarySettings(summary.libraryId)">{{t('open-library-settings')}}</button>
             </span>
           </div>

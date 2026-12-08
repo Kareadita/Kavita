@@ -3448,6 +3448,7 @@
         "hide-problem-files-label": "Hide problem files",
         "missing-roots-label": "Root folders not found, series only there were kept. Fix or remove them in library settings: {{folders}}",
         "no-series-found-label": "The folders may hold file types this library doesn't read, files directly in the root, or files your exclude patterns skip.",
+        "library-no-series-found-label": "Found no series. The folders may hold file types this library doesn't read, files directly in the root, or files your exclude patterns skip.",
         "open-library-settings": "Open library settings"
     },
 

@@ -24,7 +24,7 @@ import {
   NgbTooltip
 } from '@ng-bootstrap/ng-bootstrap';
 import {ToastrService} from '@openng/ngx-toastr';
-import {catchError, debounceTime, distinctUntilChanged, finalize, map, of, skip, switchMap, tap} from 'rxjs';
+import {catchError, debounceTime, distinctUntilChanged, finalize, map, of, pairwise, switchMap, tap} from 'rxjs';
 import {takeUntilDestroyed, toObservable, toSignal} from "@angular/core/rxjs-interop";
 import {ServerService} from "../../../_services/server.service";
 import {NgTemplateOutlet} from "@angular/common";
@@ -314,8 +314,8 @@ export class LibrarySettingsModalComponent implements OnInit {
 
     toObservable(this.formGroup.type().value).pipe(
       takeUntilDestroyed(),
-      skip(1), // Skip setting library values on load
-      tap(libraryType => {
+      pairwise(), // The first value is the form's default, not a change
+      tap(([previousType, libraryType]) => {
         // setValues lands after an HTTP call, so the saved type arrives here too and must not reset the saved settings
         const saved = this.library();
         if (saved !== undefined && saved.type === libraryType) {
@@ -325,7 +325,15 @@ export class LibrarySettingsModalComponent implements OnInit {
         }
 
         this.formGroup.fileGroupTypes().value.set(this.getLibraryFileTypes(libraryType));
-        this.formGroup.allowScrobbling().value.set(this.scrobbleEnabledLibraries().includes(libraryType));
+
+        const scrobbleTypes = this.scrobbleEnabledLibraries();
+        if (!scrobbleTypes.includes(libraryType)) {
+          this.formGroup.allowScrobbling().value.set(false);
+        } else if (!scrobbleTypes.includes(previousType)) {
+          // A saved type that can't scrobble stored a forced false, not the admin's choice
+          const savedChoice = saved !== undefined && scrobbleTypes.includes(saved.type) ? saved.allowScrobbling : true;
+          this.formGroup.allowScrobbling().value.set(savedChoice);
+        }
       })
     ).subscribe();
 
@@ -343,13 +351,14 @@ export class LibrarySettingsModalComponent implements OnInit {
 
   ngOnInit(): void {
     const library = this.library();
+    let initialFocusId: string | null = null;
     if (library !== undefined) {
       this.isAddLibrary.set(false);
       const initialSetting = this.initialSetting();
       if (initialSetting !== undefined) {
         const {tab, focusId} = SettingLocations[initialSetting];
         this.active = tab;
-        afterNextRender(() => this.focusSetting(focusId), {injector: this.injector});
+        initialFocusId = focusId;
       }
       this.isWatchStatusLoading.set(true);
       this.libraryService.getWatchStatus(library.id).pipe(
@@ -371,6 +380,12 @@ export class LibrarySettingsModalComponent implements OnInit {
         this.scrobbleEnabledLibraries.set(libraryTypes);
         // We want scrobbleEnabledLibraries to be loaded before doing this
         this.setValues();
+
+        // setValues re-renders the Folder tab (Choose a folder becomes Browse), so focusing any earlier lands on a removed element
+        if (initialFocusId !== null) {
+          const focusId = initialFocusId;
+          afterNextRender(() => this.focusSetting(focusId), {injector: this.injector});
+        }
       })
     ).subscribe();
 
@@ -562,6 +577,7 @@ export class LibrarySettingsModalComponent implements OnInit {
 
   removeFolder(folder: string) {
     this.formGroup.folders().value.update(x => [...x.filter(item => item !== folder)]);
+    this.uncheckedSavedRoots.delete(folder);
     this.focusFolderPicker();
   }
 
@@ -591,7 +607,7 @@ export class LibrarySettingsModalComponent implements OnInit {
   isNextDisabled = computed(() => {
     switch (this.setupStep()) {
       case StepID.General:
-        return this.formGroup().invalid();
+        return this.formGroup().invalid() || this.formGroup.fileGroupTypes().value().length === 0;
       case StepID.Folder:
         return this.formGroup.folders().value().length === 0;
       case StepID.Advanced:

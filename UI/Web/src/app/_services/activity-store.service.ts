@@ -429,6 +429,11 @@ export class ActivityStoreService {
 
     const steps: Record<string, ActivityStep> = {};
     let libraryIds = job?.libraryIds ?? [];
+
+    for (const summary of recent.scanSummaries) {
+      libraryIds = withLibrary(libraryIds, summary.libraryId);
+    }
+
     for (const message of recent.steps) {
       const step = stepOf(message, job?.steps[message.name]);
       steps[message.name] = recent.completed ? {...step, eventType: 'ended'} : step;
