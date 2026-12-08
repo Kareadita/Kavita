@@ -64,7 +64,8 @@ import {addToModal, editModal} from "../_models/modal/modal-options";
 import {ModalService, TypedModalRef} from "./modal.service";
 import {DashboardService} from "./dashboard.service";
 import {FilterService} from "./filter.service";
-import {AccountService} from "./account.service";
+import {KoboService} from "./kobo.service";
+import {KoboSyncSources} from "../_models/kobo/kobo-sync-sources";
 
 
 export type LibraryActionCallback = (library: Partial<Library>) => void;
@@ -104,7 +105,7 @@ export class ActionService {
   private readonly sideNavService = inject(NavService);
   private readonly filterService = inject(FilterService);
   private readonly dashboardService = inject(DashboardService);
-  private readonly accountService = inject(AccountService);
+  private readonly koboService = inject(KoboService);
 
   private readingListModalRef: TypedModalRef<BulkSetReadingProfileModalComponent> |  TypedModalRef<ListSelectModalComponent<ReadingList>> | null = null;
   private collectionModalRef: TypedModalRef<ListSelectModalComponent<UserCollection>> | null = null;
@@ -656,8 +657,8 @@ export class ActionService {
   handleReadingListAction(action: ActionItem<ReadingList>, readingList: ReadingList) {
     switch (action.action) {
       case Action.Delete:
-        return from(this.confirmService.confirm(translate('toasts.confirm-delete-reading-list'))).pipe(
-          filter(confirmed => confirmed),
+        return this.confirmDelete(sources => sources.readingListIds.includes(readingList.id),
+          'toasts.confirm-delete-kobo-reading-list', 'toasts.confirm-delete-reading-list').pipe(
           switchMap(() => this.readingListService.delete(readingList.id)),
           tap(() => this.toastr.success(translate('toasts.reading-list-deleted'))),
           map(() => this.fromAction(action, readingList, 'remove'))
@@ -709,15 +710,8 @@ export class ActionService {
   handleCollectionAction(action: ActionItem<UserCollection>, collection: UserCollection) {
     switch (action.action) {
       case Action.Delete: {
-        const koboPreferences = this.accountService.currentUser()?.preferences.koboSyncPreferences;
-        const isKoboSyncCollection = koboPreferences != null && (koboPreferences.managedCollection === collection.id
-          || (koboPreferences.syncCollections ?? []).includes(collection.id));
-        const content = isKoboSyncCollection
-          ? translate('toasts.confirm-delete-kobo-collection')
-          : translate('toasts.confirm-delete-collection');
-
-        return from(this.confirmService.confirm(content)).pipe(
-          filter(confirmed => confirmed),
+        return this.confirmDelete(sources => sources.collectionIds.includes(collection.id),
+          'toasts.confirm-delete-kobo-collection', 'toasts.confirm-delete-collection').pipe(
           switchMap(() => this.collectionService.deleteTag(collection.id)),
           tap(() => this.toastr.success(translate('toasts.collection-tag-deleted'))),
           map(() => this.fromAction(action, collection, 'remove'))
@@ -1259,17 +1253,8 @@ export class ActionService {
         );
 
       case Action.Delete: {
-        const koboPreferences = this.accountService.currentUser()?.preferences.koboSyncPreferences;
-        const isKoboSyncCollection = collections.some(collection => {
-          return koboPreferences != null && (koboPreferences.managedCollection === collection.id
-            || (koboPreferences.syncCollections ?? []).includes(collection.id));
-        });
-        const content = isKoboSyncCollection
-          ? translate('toasts.confirm-delete-collections-kobo')
-          : translate('toasts.confirm-delete-collections')
-
-        return from(this.confirmService.confirm(content)).pipe(
-          filter(confirmed => confirmed),
+        return this.confirmDelete(sources => collections.some(c => sources.collectionIds.includes(c.id)),
+          'toasts.confirm-delete-collections-kobo', 'toasts.confirm-delete-collections').pipe(
           switchMap(() => this.collectionTagService.deleteMultipleCollections(collections.map(c => c.id))),
           tap(() => this.toastr.success(translate('toasts.collections-deleted'))),
           map(() => this.fromAction(action, collections, 'remove'))
@@ -1300,8 +1285,8 @@ export class ActionService {
         );
 
       case Action.Delete:
-        return from(this.confirmService.confirm(translate('toasts.confirm-delete-reading-list'))).pipe(
-          filter(confirmed => confirmed),
+        return this.confirmDelete(sources => readingLists.some(r => sources.readingListIds.includes(r.id)),
+          'toasts.confirm-delete-reading-lists-kobo', 'toasts.confirm-delete-reading-lists').pipe(
           switchMap(() => this.readingListService.deleteMultipleReadingLists(readingLists.map(r => r.id))),
           tap(() => this.toastr.success(translate('toasts.reading-lists-deleted'))),
           map(() => this.fromAction(action, readingLists, 'remove'))
@@ -1608,6 +1593,18 @@ export class ActionService {
     );
   }
 
+
+  /**
+   * Asks before deleting, with a stronger warning when what is deleted feeds the user's Kobo sync. Emits only on yes
+   */
+  private confirmDelete(isKoboSource: (sources: KoboSyncSources) => boolean, koboKey: string, key: string) {
+    return this.koboService.getSyncSources().pipe(
+      // The interceptor already toasted the failure; ask without the Kobo wording rather than block the delete
+      catchError(() => of<KoboSyncSources>({collectionIds: [], readingListIds: []})),
+      switchMap(sources => from(this.confirmService.confirm(translate(isKoboSource(sources) ? koboKey : key)))),
+      filter(confirmed => confirmed),
+    );
+  }
 
   private fromAction<T>(action: ActionItem<T>, data: T, effect: ActionEffect): ActionResult<T> {
     return { action: action.action, entity: data, effect: effect };
