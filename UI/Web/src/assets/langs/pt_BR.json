@@ -4024,16 +4024,18 @@
     },
     "audit-log-messages": {
         "rate-limit-hit": "Taxa Limite Alcançada",
-        "invalid-token": "Token AniList Inválido",
+        "invalid-token": "Token inválido",
         "unknown-series": "Séries Desconhecidas",
         "series-dont-match": "Séries Marcadas como Não Correspondidas",
         "scrobble-hold-active": "Série está Pausada",
         "library-scrobbling-disabled": "Scrobbling da Biblioteca Desabilitada",
-        "token-expired": "O Token do AniList Expirou",
+        "token-expired": "O token expirou",
         "no-matches": "Nenhuma correspondência com certeza suficiente encontrada para selecionar automaticamente",
         "too-many-matches": "Mais de uma correspondência com alta certeza encontrada; intervenção manual necessária",
         "series-missing-required-ids": "Não é possível registrar o scrobble pois esta série não possui os IDs externos necessários",
-        "chapter-missing-required-ids": "Não é possível registrar o scrobble pois este capítulo não possui os IDs externos necessários"
+        "chapter-missing-required-ids": "Não é possível registrar o scrobble pois este capítulo não possui os IDs externos necessários",
+        "api-unavailable": "Kavita+ ou o provedor não está disponível",
+        "missing-provider-id": "Não é possível fazer scrobble porque esta série não possui o ID externo deste provedor"
     },
     "scrobble-provider-tag-badge": {
         "view-on": "Exbir no {{ provider }}"
@@ -4580,7 +4582,8 @@
         "scan-series-progress": "Verificando {{seriesName}}",
         "scan-series-done": "{{seriesName}} Verificado",
         "debug-export-progress": "Gerando exportação de depuração",
-        "convert-media-progress": "Convertendo mídia"
+        "convert-media-progress": "Convertendo mídia",
+        "scrobble-sync-completed": "Scrobbling concluído: {{sent}} enviado, {{failed}} falhou"
     },
     "event-message-pipe": {
         "root-folders-inaccessible-label": "Não é possível acessar as pastas da biblioteca",
@@ -4652,7 +4655,8 @@
         "scan-now": "Verificar agora",
         "details": "Detalhes",
         "open-media-issues": "Abrir Mídia com Problemas",
-        "download": "Baixar"
+        "download": "Baixar",
+        "open-scrobble-failures": "Exibir falhas"
     },
     "activity-age-pipe": {
         "now": "agora",
