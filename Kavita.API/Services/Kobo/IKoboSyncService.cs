@@ -39,6 +39,7 @@ public interface IKoboSyncService
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     Task<KoboBookDetailsDto?> GetKoboBookDetailsAsync(int chapterId, CancellationToken cancellationToken);
+    Task<KoboRecommendationResponseDto> GetKoboRecommendationsAsync(int userId, int chapterId, CancellationToken cancellationToken);
 
     Task<IList<KoboAnnotationDto>> GetKoboAnnotationsAsync(int userId, IEnumerable<int> chapterIds, CancellationToken cancellationToken);
     /// <summary>

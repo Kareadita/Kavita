@@ -1172,6 +1172,31 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
     }
 
     [Fact]
+    public async Task BuildBookMetadata_VolumeFile_TitledByVolumeNotPlaceholder()
+    {
+        var (unitOfWork, ctx, mapper) = await CreateDatabase();
+        var koboSyncService = SetupSyncService(unitOfWork, mapper);
+
+        var series = new SeriesBuilder("Triage X")
+            .WithLibraryId(1)
+            .WithFormat(MangaFormat.Archive)
+            .WithVolume(new VolumeBuilder("22")
+                .WithChapter(new ChapterBuilder(ParserConstants.DefaultChapter).WithSortOrder(0).Build())
+                .Build())
+            .Build();
+
+        ctx.Series.Add(series);
+        await ctx.SaveChangesAsync();
+
+        var chapter = series.Volumes.Single().Chapters.Single();
+        Assert.Equal(ParserConstants.DefaultChapter, chapter.Title);
+
+        var metadata = await koboSyncService.BuildBookMetadata([chapter.Id], CancellationToken.None);
+
+        Assert.Equal("Volume 22", metadata[chapter.Id].Title);
+    }
+
+    [Fact]
     public async Task BuildBookMetadata_NoSeriesForSingleBooks()
     {
         var (unitOfWork, ctx, mapper) = await CreateDatabase();

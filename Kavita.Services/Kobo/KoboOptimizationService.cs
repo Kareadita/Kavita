@@ -85,7 +85,7 @@ public class KoboOptimizationService(ILocalizationService localizationService,
         var volumeDto = await unitOfWork.VolumeRepository.GetVolumeDtoAsync(volumeId, userId, ct);
 
         var namingCtx = await LocalizedNamingContext.CreateAsync(namingService, localizationService, userId, libraryType!.Value);
-        var title = namingCtx.BuildChapterTitle(volumeDto!, chapter);
+        var title = namingCtx.BuildStandaloneTitle(volumeDto!, chapter);
 
         var profile = await unitOfWork.KoboDeviceProfileRepository.GetDeviceProfile(userId, koboDeviceId, ct);
         var readingDirection = await GetReadingDirectionFromProfileAsync(profile, libraryId, seriesId, ct);

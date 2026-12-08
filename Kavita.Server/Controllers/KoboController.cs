@@ -512,7 +512,7 @@ public class KoboController(
             return await koboSyncService.ProxyRequestIfEnabled();
         }
 
-        var rec = await unitOfWork.ChapterRepository.GetKoboRecommendationAsync(UserId, kavitaId, ct);
+        var rec = await koboSyncService.GetKoboRecommendationsAsync(UserId, kavitaId, ct);
 
         return Ok(rec);
     }
