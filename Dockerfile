@@ -28,7 +28,6 @@ RUN apt-get update \
   && rm -rf /var/lib/apt/lists/*
 
 COPY --from=copytask /Kavita /kavita
-COPY Kavita.Server/config/appsettings.json /tmp/config/appsettings.json
 
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh

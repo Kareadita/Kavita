@@ -2,12 +2,12 @@
   "openapi": "3.0.4",
   "info": {
     "title": "Kavita",
-    "description": "Kavita provides a set of APIs authenticated via an Auth Key passed in the `x-api-key` header. Generate an Auth Key under User Settings → Manage Auth Keys, paste it into the Authorize panel, and all Try It requests will include it. Assume all fields of a payload are required unless marked optional. Built against v0.9.1.27",
+    "description": "Kavita provides a set of APIs authenticated via an Auth Key passed in the `x-api-key` header. Generate an Auth Key under User Settings → Manage Auth Keys, paste it into the Authorize panel, and all Try It requests will include it. Assume all fields of a payload are required unless marked optional. Built against v0.9.1.28",
     "license": {
       "name": "GPL-3.0",
       "url": "https://github.com/Kareadita/Kavita/blob/develop/LICENSE"
     },
-    "version": "0.9.1.27"
+    "version": "0.9.1.28"
   },
   "servers": [
     {
@@ -7148,27 +7148,28 @@
         }
       }
     },
-    "/api/Library/has-files-at-root": {
+    "/api/Library/check-folders": {
       "post": {
         "tags": [
           "Library"
         ],
-        "summary": "For each root, checks if there are any supported files at root to warn the user during library creation about an invalid setup",
+        "summary": "For each root, what the server sees there: missing, unreadable, empty, files at the root, and files per type,\nso the admin can be warned before saving a library that would scan nothing",
+        "description": "This is built just for the Kavita UI",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CheckForFilesInFolderRootsDto"
+                "$ref": "#/components/schemas/CheckFoldersDto"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/CheckForFilesInFolderRootsDto"
+                "$ref": "#/components/schemas/CheckFoldersDto"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/CheckForFilesInFolderRootsDto"
+                "$ref": "#/components/schemas/CheckFoldersDto"
               }
             }
           }
@@ -7181,7 +7182,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "string"
+                    "$ref": "#/components/schemas/FolderCheckDto"
                   }
                 }
               },
@@ -7189,7 +7190,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "string"
+                    "$ref": "#/components/schemas/FolderCheckDto"
                   }
                 }
               },
@@ -7197,8 +7198,39 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "string"
+                    "$ref": "#/components/schemas/FolderCheckDto"
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Library/empty-state": {
+      "get": {
+        "tags": [
+          "Library"
+        ],
+        "summary": "Whether the user can see any series. When they can't and are an admin, also each library's last scan outcome,\nwith folder checks for libraries that scanned fine but found nothing",
+        "description": "This is built just for the Kavita UI",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryEmptyStateDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryEmptyStateDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryEmptyStateDto"
                 }
               }
             }
@@ -17957,7 +17989,7 @@
         "tags": [
           "Server"
         ],
-        "summary": "Pull the Changelog for Kavita from Github and display",
+        "summary": "Pull the Changelog for Kavita from GitHub and display",
         "parameters": [
           {
             "name": "count",
@@ -25893,15 +25925,28 @@
           "Background"
         ]
       },
-      "CheckForFilesInFolderRootsDto": {
+      "CheckFoldersDto": {
+        "required": [
+          "roots"
+        ],
         "type": "object",
         "properties": {
           "roots": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "excludePatterns": {
             "type": "array",
             "items": {
               "type": "string"
             },
             "nullable": true
+          },
+          "libraryType": {
+            "$ref": "#/components/schemas/LibraryType"
           }
         },
         "additionalProperties": false
@@ -26789,6 +26834,40 @@
         },
         "additionalProperties": false
       },
+      "EmptyLibraryDto": {
+        "type": "object",
+        "properties": {
+          "libraryId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "libraryName": {
+            "type": "string",
+            "nullable": true
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/ScanOutcome"
+          },
+          "fileTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FileTypeGroup"
+            },
+            "nullable": true
+          },
+          "folderChecks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FolderCheckDto"
+            },
+            "nullable": true
+          },
+          "isScanning": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
       "EncodeFormat": {
         "enum": [
           0,
@@ -27462,6 +27541,23 @@
         },
         "additionalProperties": false
       },
+      "FileTypeCountDto": {
+        "type": "object",
+        "properties": {
+          "fileTypeGroup": {
+            "$ref": "#/components/schemas/FileTypeGroup"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "excluded": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
       "FileTypeGroup": {
         "enum": [
           1,
@@ -27589,6 +27685,48 @@
           "Person",
           "Annotation"
         ]
+      },
+      "FolderCheckDto": {
+        "required": [
+          "path"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "nullable": true
+          },
+          "exists": {
+            "type": "boolean"
+          },
+          "readable": {
+            "type": "boolean"
+          },
+          "isEmpty": {
+            "type": "boolean"
+          },
+          "hasFilesAtRoot": {
+            "type": "boolean"
+          },
+          "fileCounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FileTypeCountDto"
+            },
+            "nullable": true
+          },
+          "countCapped": {
+            "type": "boolean"
+          },
+          "timedOut": {
+            "type": "boolean"
+          },
+          "unreadableFolderCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
       },
       "FolderWatchFallbackReason": {
         "enum": [
@@ -29427,6 +29565,22 @@
         },
         "additionalProperties": false
       },
+      "LibraryEmptyStateDto": {
+        "type": "object",
+        "properties": {
+          "hasSeries": {
+            "type": "boolean"
+          },
+          "libraries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmptyLibraryDto"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "LibraryScanEndedEventBodyDto": {
         "type": "object",
         "properties": {
@@ -29486,6 +29640,9 @@
               "type": "string"
             },
             "nullable": true
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/ScanOutcome"
           }
         },
         "additionalProperties": false
@@ -33073,6 +33230,35 @@
           }
         },
         "additionalProperties": false
+      },
+      "ScanOutcome": {
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "type": "integer",
+        "description": "Members:\n- `0` — Completed\n- `1` — Completed Empty (CompletedEmpty)\n- `2` — Root Empty (RootEmpty)\n- `3` — Root Unreadable (RootUnreadable)\n- `4` — Root Missing (RootMissing)\n- `5` — Failed",
+        "format": "int32",
+        "x-enum-varnames": [
+          "Completed",
+          "CompletedEmpty",
+          "RootEmpty",
+          "RootUnreadable",
+          "RootMissing",
+          "Failed"
+        ],
+        "x-enum-descriptions": [
+          "Completed",
+          "Completed Empty",
+          "Root Empty",
+          "Root Unreadable",
+          "Root Missing",
+          "Failed"
+        ]
       },
       "ScheduledFolderScanDto": {
         "required": [

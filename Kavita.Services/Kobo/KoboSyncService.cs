@@ -443,7 +443,7 @@ public class KoboSyncService(
                     Id = $"col:{collection.Id.ToString()}",
                     Created = collection.CreatedUtc,
                     LastModified = collection.LastModifiedUtc,
-                    Name = CreateTagName(collection.Title),
+                    Name = collection.Title,
                     Items = collectionChapters.Select(id => new KoboTagItemDto
                     {
                         RevisionId = id.ToString(),
@@ -544,7 +544,7 @@ public class KoboSyncService(
                     Id = $"rl:{readingList.Id.ToString()}",
                     Created = readingList.CreatedUtc,
                     LastModified = readingList.LastModifiedUtc,
-                    Name = CreateTagName(readingList.Title),
+                    Name = readingList.Title,
                     Items = readingList.Items.Select(item => new KoboTagItemDto
                     {
                         RevisionId = item.ChapterId.ToString(),
@@ -647,7 +647,7 @@ public class KoboSyncService(
                 Id = onDeckId,
                 Created = chapters.Min(c => c.CreatedUtc),
                 LastModified = chapters.Max(c => c.LastModifiedUtc),
-                Name = CreateTagName(await localizationService.TranslateAsync(userId, "kobo-sync-on-deck-tag")),
+                Name = await localizationService.TranslateAsync(userId, "kobo-sync-on-deck-tag"),
                 Items = chapters.Select(item => new KoboTagItemDto
                 {
                     RevisionId = item.Id.ToString(),
@@ -673,11 +673,6 @@ public class KoboSyncService(
             .FilterByKoboSyncSettings(syncPreferences, userId)
             .Where(c => !syncPoint.RemovedChapterIds.Select(rc => rc.ChapterId).Contains(c.Id))
             .Includes(ChapterIncludes.Files);
-    }
-
-    private static string CreateTagName(string name)
-    {
-        return $"Kavita: {name}";
     }
 
     #endregion
@@ -1603,7 +1598,15 @@ public class KoboSyncService(
             upstreamRequest.Headers.TryAddWithoutValidation(KoboHeaders.KoboSyncToken, syncPoint.KoboStoreSyncToken);
         }
 
+#if DEBUG
+        await logger.LogProxyRequest(upstreamRequest, ct);
+#endif
+
         using var upstreamResponse = await client.SendAsync(upstreamRequest, HttpCompletionOption.ResponseHeadersRead, ct);
+
+#if DEBUG
+        await logger.LogProxyResponse(upstreamResponse, ct);
+#endif
 
         logger.LogTrace("Proxied {Method} {Url} returned {StatusCode} {ContentType}",
             request.Method.Sanitize(), safeTargetUrl, (int) upstreamResponse.StatusCode, upstreamResponse.Content.Headers.ContentType?.MediaType?.Sanitize());
