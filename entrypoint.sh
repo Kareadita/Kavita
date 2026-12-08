@@ -23,8 +23,18 @@ else
     echo "jemalloc not found, using default allocator. This may cause increased memory usage"
 fi
 
+# If /kavita/config is mounted, the copied init file is gone. Copy back from temp
+if [ ! -f "/kavita/config/appsettings.json" ]; then
+    echo "Kavita configuration file does not exist, copying from temp..."
+    mkdir -p /kavita/config
+    if ! cp /tmp/config/appsettings.json /kavita/config/appsettings.json; then
+        echo "Copy failed, check folder permissions. Exiting..."
+        exit 1
+    fi
+    echo "Copy completed successfully"
+fi
+
 echo "Starting Kavita"
-echo ls -l "/kavita/config/appsettings.json"
 
 exec ./Kavita
 
