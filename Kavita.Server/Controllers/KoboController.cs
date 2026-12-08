@@ -15,6 +15,7 @@ using Kavita.Common;
 using Kavita.Common.Extensions;
 using Kavita.Models.Builders;
 using Kavita.Models.Constants;
+using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.Kobo;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
@@ -46,6 +47,7 @@ public class KoboController(
     IClientInfoAccessor clientInfoAccessor,
     IClientDeviceService clientDeviceService,
     IKoboOptimizationService koboOptimizationService,
+    IRatingService ratingService,
     IMapper mapper): BaseApiController
 {
 
@@ -491,6 +493,32 @@ public class KoboController(
                 }),
             TotalPageCount = 1
         });
+    }
+
+    [HttpPost("v1/products/{bookId}/rating/{rating:int}")]
+    public async Task<ActionResult> UpdateRating(string bookId, int rating)
+    {
+        if (!int.TryParse(bookId, out var kavitaId))
+        {
+            return await koboSyncService.ProxyRequestIfEnabled();
+        }
+
+        var ct = HttpContext.RequestAborted;
+        var user = await unitOfWork.UserRepository.GetUserByIdAsync(UserId, AppUserIncludes.Ratings, ct);
+        var seriesId = await unitOfWork.ChapterRepository.GetSeriesIdForChapter(kavitaId, ct);
+        if (user is null || seriesId is null)
+        {
+            return NotFound();
+        }
+
+        await ratingService.UpdateChapterRating(user, new UpdateRatingDto
+        {
+            SeriesId = seriesId.Value,
+            ChapterId = kavitaId,
+            UserRating = Math.Clamp(rating, 0, 5)
+        }, ct);
+
+        return Ok();
     }
 
     /// <summary>
