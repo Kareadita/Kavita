@@ -20,6 +20,7 @@ import {DelayedScanCodes} from '../_models/activity/delayed-scan-codes';
 import {ActivitySnapshotService} from './activity-snapshot.service';
 import {RecentJob} from '../_models/activity/recent-job';
 import {LibraryScanSummary} from '../_models/activity/library-scan-summary';
+import {ScanOutcome} from '../_models/library/scan-outcome';
 import {ScanRescheduledBody} from '../_models/events/bodies/scan-rescheduled-body';
 import {isDelayedEntryFor} from '../_helpers/delayed-scan';
 
@@ -51,7 +52,7 @@ export class ActivityStoreService {
 
   private _rows = signal<ActivityRow[]>([]);
   private _announcement = signal<ActivityEntry | null>(null);
-  private _problemFilesAnnouncement = signal<LibraryScanSummary | null>(null);
+  private _scanEndAnnouncement = signal<LibraryScanSummary | null>(null);
   private dismissed: DismissedActivity[] = [];
   private storageKey: string | null = null;
   private writeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -71,9 +72,9 @@ export class ActivityStoreService {
    */
   readonly announcement = this._announcement.asReadonly();
   /**
-   * Latest live scan end that found new problem files. Only one of this and announcement is set at a time
+   * Latest live scan end that found new problem files or no series. Only one of this and announcement is set at a time
    */
-  readonly problemFilesAnnouncement = this._problemFilesAnnouncement.asReadonly();
+  readonly scanEndAnnouncement = this._scanEndAnnouncement.asReadonly();
 
   constructor() {
     effect(() => {
@@ -241,9 +242,10 @@ export class ActivityStoreService {
     const previous = job?.steps[message.name];
     const isEnded = message.eventType === 'ended';
     const summary = isEnded ? scanSummaryOf(message) : null;
-    if (live && summary && summary.newProblemFiles > 0) {
+
+    if (live && summary && (summary.newProblemFiles > 0 || summary.outcome === ScanOutcome.CompletedEmpty)) {
       this._announcement.set(null);
-      this._problemFilesAnnouncement.set(summary);
+      this._scanEndAnnouncement.set(summary);
     }
 
     // An ended never creates or reopens a job (a scan with no changes sends ScanProgress ended with no prior step)
@@ -360,7 +362,7 @@ export class ActivityStoreService {
     this._rows.update(rows => [...rows, entry]);
     this.scheduleWrite();
     if (announce && (entry.priority >= MessageEventPriority.Action || AnnouncedInfoCodes.includes(entry.code))) {
-      this._problemFilesAnnouncement.set(null);
+      this._scanEndAnnouncement.set(null);
       this._announcement.set(entry);
     }
   }
@@ -428,6 +430,11 @@ export class ActivityStoreService {
 
     const steps: Record<string, ActivityStep> = {};
     let libraryIds = job?.libraryIds ?? [];
+
+    for (const summary of recent.scanSummaries) {
+      libraryIds = withLibrary(libraryIds, summary.libraryId);
+    }
+
     for (const message of recent.steps) {
       const step = stepOf(message, job?.steps[message.name]);
       steps[message.name] = recent.completed ? {...step, eventType: 'ended'} : step;
@@ -508,7 +515,7 @@ export class ActivityStoreService {
     this.dismissed = pruneDismissed(persisted?.dismissed ?? []);
     this._rows.set(pruneRows((persisted?.rows ?? []).map(restoreRow)));
     this._announcement.set(null);
-    this._problemFilesAnnouncement.set(null);
+    this._scanEndAnnouncement.set(null);
   }
 
   private cancelTimers() {
@@ -672,7 +679,8 @@ function restoreRow(row: ActivityRow): ActivityRow {
   const job: ActivityJob = {
     ...row,
     libraryIds: row.libraryIds ?? (row.libraryId === null ? [] : [row.libraryId]),
-    scanSummaries: (row.scanSummaries ?? []).map(s => ({...s, recentProblemFiles: s.recentProblemFiles ?? [], missingRoots: s.missingRoots ?? []})),
+    scanSummaries: (row.scanSummaries ?? []).map(s => ({...s, recentProblemFiles: s.recentProblemFiles ?? [], missingRoots: s.missingRoots ?? [],
+      outcome: s.outcome ?? ScanOutcome.Completed})),
     endReason: row.endReason ?? null,
     seenFromStart: row.endedUtc !== null && (row.seenFromStart ?? false),
   };
@@ -717,6 +725,27 @@ export function isFinished(row: ActivityRow): boolean {
 export function isStopped(row: ActivityRow): row is ActivityJob {
   return row.kind === ActivityRowKind.Job
     && (row.endReason === ActivityEndReason.Restart || row.endReason === ActivityEndReason.Failed);
+}
+
+/**
+ * Ids of the jobs holding each library's latest finished scan, when that scan found no series. A rescan that
+ * finds series, or another empty one, replaces the library's entry
+ */
+export function latestEmptyScanJobIds(rows: ActivityRow[]): Set<string> {
+  const latest = new Map<number, {jobId: string; endedMs: number; outcome: ScanOutcome}>();
+  for (const row of rows) {
+    if (row.kind !== ActivityRowKind.Job || row.endedUtc === null) continue;
+
+    const endedMs = Date.parse(row.endedUtc);
+    for (const summary of row.scanSummaries) {
+      const current = latest.get(summary.libraryId);
+      if (current === undefined || current.endedMs < endedMs) {
+        latest.set(summary.libraryId, {jobId: row.id, endedMs, outcome: summary.outcome});
+      }
+    }
+  }
+
+  return new Set([...latest.values()].filter(l => l.outcome === ScanOutcome.CompletedEmpty).map(l => l.jobId));
 }
 
 function isRunning(row: ActivityRow) {

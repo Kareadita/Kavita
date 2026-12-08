@@ -156,7 +156,7 @@ public class KoboSyncService(
         var alreadySeenChapters = syncPoint.ChapterIds.ToHashSet();
 
         var eligible = await KoboEligibleChapters(userId, ageRestriction, syncPreferences, syncPoint)
-            .Select(c => new { c.Id, c.LastModifiedUtc }) // Reduce memory
+            .Select(c => new { c.Id, c.LastModifiedUtc })
             .ToDictionaryAsync(c => c.Id, c => c.LastModifiedUtc, cancellationToken);
 
         var changes = new List<KoboSyncItem>();
@@ -215,7 +215,7 @@ public class KoboSyncService(
         }
 
         syncPoint.ChapterIndex += chapters.Count;
-        logger.LogTrace("Adding {Count} book changes.", chapters.Count);
+        logger.LogTrace("Adding {Count} book changes", chapters.Count);
 
         var sentPositions = await unitOfWork.DataContext.Chapter.GetSeriesPositionsAsync(idsToFetch, cancellationToken);
         foreach (var (chapterId, position) in sentPositions)

@@ -14,24 +14,24 @@ import {
   catchError,
   debounceTime,
   distinctUntilChanged,
+  EMPTY,
   filter,
   map,
   merge,
   Observable,
-  of,
   OperatorFunction,
   Subject,
   switchMap,
   tap
 } from 'rxjs';
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {takeUntilDestroyed, toObservable, toSignal} from '@angular/core/rxjs-interop';
 import {LibraryService} from '../../../_services/library.service';
+import {ServerService} from '../../../_services/server.service';
 import {NgClass} from '@angular/common';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {TranslocoDirective} from "@jsverse/transloco";
 import {WikiLink} from "../../../_models/wiki";
 import {DirectoryDto} from "../../../_models/system/directory-dto";
-import {Stack} from "../../../shared/data-structures/stack";
 import {FormFieldDirective} from "../../../_directives/form-field.directive";
 
 
@@ -50,7 +50,10 @@ export interface DirectoryPickerResult {
 export class DirectoryPickerModalComponent implements OnInit {
   protected readonly modal = inject(NgbActiveModal);
   private readonly libraryService = inject(LibraryService);
+  private readonly serverService = inject(ServerService);
   private readonly destroyRef = inject(DestroyRef);
+
+  protected readonly isWindowsServer = toSignal(this.serverService.getServerInfo().pipe(map(info => info.isWindows)), {initialValue: false});
 
   startingFolder = input<string>('');
   /** Url to give more information about selecting directories. Passing nothing will suppress. */
@@ -58,113 +61,88 @@ export class DirectoryPickerModalComponent implements OnInit {
   protected readonly instance = viewChild<NgbTypeahead>('instance');
 
 
-  currentRoot = signal('');
   folders = signal<DirectoryDto[]>([]);
-  searching = signal(false);
-  searchFailed = signal(false);
-  routeItems = signal<string[]>([]);
-  routeStackPeek = computed(() => {
-    const items = this.routeItems();
-    return items.length > 0 ? items[items.length - 1] : undefined;
-  });
+  protected route = signal<RouteItem[]>([]);
+  protected readonly routeEnd = computed(() => this.route().at(-1));
 
-  routeStack = new Stack<string>();
   pathControl = new FormControl('', {nonNullable: true});
   focus$ = new Subject<string>();
   click$ = new Subject<string>();
+  private readonly load$ = new Subject<{path: string; typed: boolean}>();
+  /**
+   * The folder whose children are listed, offered first so a drive root like M:\ can be picked too
+   */
+  private readonly loadedPath = signal('');
+  private readonly folderPaths$ = toObservable(computed(() => {
+    const children = this.folders().map(f => f.fullPath);
+    const loaded = this.loadedPath();
+    return loaded === '' ? children : [loaded, ...children];
+  }));
 
   search: OperatorFunction<string, readonly string[]> = (text$: Observable<string>) => {
-    const debouncedText$ = text$.pipe(debounceTime(200), distinctUntilChanged());
     const clicksWithClosedPopup$ = this.click$.pipe(filter(() => !this.instance()!.isPopupOpen()));
-    const inputFocus$ = this.focus$;
-
-    return merge(debouncedText$, inputFocus$, clicksWithClosedPopup$, text$).pipe(
-      debounceTime(300),
-      distinctUntilChanged(),
-      tap(() => this.searching.set(true)),
-      switchMap(term =>
-        this.libraryService.listDirectories(this.pathControl.value).pipe(
-          tap(() => this.searchFailed.set(false)),
-          tap((folders) => this.folders.set(folders)),
-          map(folders => folders.map(f => f.fullPath)),
-          catchError(() => {
-            this.searchFailed.set(true);
-            return of([]);
-          }))
-      ),
-      tap(() => this.searching.set(false))
-    )
+    return merge(text$, this.focus$, clicksWithClosedPopup$).pipe(switchMap(() => this.folderPaths$));
   }
 
   ngOnInit(): void {
-    this.pathControl.valueChanges.pipe(
+    this.load$.pipe(
+      switchMap(({path, typed}) => this.libraryService.listDirectories(path).pipe(
+        tap(folders => {
+          this.folders.set(folders);
+          this.loadedPath.set(path);
+        }),
+        catchError(() => {
+          const loaded = this.loadedPath();
+          this.route.set(this.routeFor(loaded));
+          if (!typed) {
+            this.pathControl.setValue(loaded, {emitEvent: false});
+          }
+          this.folders.update(current => current.map(f => f.fullPath === path ? {...f, disabled: true} : f));
+          return EMPTY;
+        }))),
       takeUntilDestroyed(this.destroyRef)
-    ).subscribe(() => this.updateTable());
+    ).subscribe();
 
-    if (this.startingFolder() && this.startingFolder().length > 0) {
-      let folders = this.startingFolder().split('/');
-      let folders2 = this.startingFolder().split('\\');
-      if (folders.length === 1 && folders2.length > 1) {
-        folders = folders2;
-      }
-      if (!folders[0].endsWith('/')) {
-        folders[0] = folders[0] + '/';
-      }
-      folders.forEach(folder => this.routeStack.push(folder));
-      this.syncRouteItems();
+    this.pathControl.valueChanges.pipe(
+      debounceTime(300),
+      distinctUntilChanged(),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(path => {
+      this.route.set(this.routeFor(path));
+      this.load$.next({path, typed: true});
+    });
 
-      const fullPath = this.routeStack.items.join('/');
-      this.loadChildren(fullPath);
-    } else {
-      this.loadChildren(this.currentRoot());
-    }
-  }
-
-  updateTable() {
-    this.loadChildren(this.pathControl.value);
+    const start = this.startingFolder();
+    this.route.set(this.routeFor(start));
+    this.pathControl.setValue(start, {emitEvent: false});
+    this.loadChildren(start);
   }
 
   selectNode(folder: DirectoryDto) {
     if (folder.disabled) return;
-    this.currentRoot.set(folder.name);
-    this.routeStack.push(folder.name);
-    this.syncRouteItems();
-    this.pathControl.setValue(folder.fullPath, {emitEvent: false});
-    this.loadChildren(this.pathControl.value);
+    this.route.update(route => [...route, {name: folder.name, fullPath: folder.fullPath}]);
+    this.openFolder(folder.fullPath);
   }
 
   goBack() {
-    this.routeStack.pop();
-    this.syncRouteItems();
-    const stackPeek = this.routeStack.peek();
-    if (stackPeek !== undefined) {
-      this.currentRoot.set(stackPeek);
-      const fullPath = this.routeStack.items.join('/');
-      this.loadChildren(fullPath);
-    } else {
-      this.currentRoot.set('');
-      this.loadChildren(this.currentRoot());
-    }
+    this.route.update(route => route.slice(0, -1));
+    this.openFolder(this.routeEnd()?.fullPath ?? '');
   }
 
   loadChildren(path: string) {
-    this.libraryService.listDirectories(path).subscribe({
-      next: folders => {
-        this.folders.set(folders);
-      },
-      error: err => {
-        // If there was an error, pop off last directory added to stack
-        this.routeStack.pop();
-        this.syncRouteItems();
-        this.folders.update(current => {
-          return current.map(f => f.fullPath === path ? {...f, disabled: true} : f);
-        });
-      }
-    });
+    this.load$.next({path, typed: false});
   }
 
-  share() {
+  select() {
     this.modal.close({success: true, folderPath: this.pathControl.value});
+  }
+
+  // ngbTypeahead marks Enter as handled when it picks a highlighted suggestion, and may run after this listener
+  protected selectTypedPath(event: Event) {
+    setTimeout(() => {
+      if (event.defaultPrevented || !this.pathControl.value.trim()) return;
+      this.select();
+    });
   }
 
   close() {
@@ -172,17 +150,29 @@ export class DirectoryPickerModalComponent implements OnInit {
   }
 
   navigateTo(index: number) {
-    while(this.routeStack.items.length - 1 > index) {
-      this.routeStack.pop();
-    }
-    this.syncRouteItems();
-
-    const fullPath = this.routeStack.items.join('/');
-    this.pathControl.setValue(fullPath, {emitEvent: false});
-    this.loadChildren(fullPath);
+    this.route.update(route => route.slice(0, index + 1));
+    this.openFolder(this.routeEnd()?.fullPath ?? '');
   }
 
-  private syncRouteItems() {
-    this.routeItems.set([...this.routeStack.items]);
+  private openFolder(path: string) {
+    this.pathControl.setValue(path, {emitEvent: false});
+    this.loadChildren(path);
   }
+
+  /**
+   * One entry per folder in a typed path, each holding the path up to that folder: "G:/Books/Manga" gives
+   * "G:/", "G:/Books" and "G:/Books/Manga"
+   */
+  private routeFor(path: string): RouteItem[] {
+    return [...path.matchAll(/[^\\/]+/g)].map((segment, i) => {
+      const end = segment.index + segment[0].length;
+      // A drive needs its separator, on Windows "G:" alone means the current folder on G
+      return {name: segment[0], fullPath: path.slice(0, i === 0 ? end + 1 : end)};
+    });
+  }
+}
+
+interface RouteItem {
+  name: string;
+  fullPath: string;
 }

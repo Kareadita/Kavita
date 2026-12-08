@@ -7,12 +7,16 @@ using System.IO;
 using System.IO.Abstractions;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using Kavita.API.Services;
 using Kavita.Common.Extensions;
 using Kavita.Common.Helpers;
+using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.System;
+using Kavita.Models.Entities.Enums;
 using Kavita.Models.Parser;
+using Kavita.Services.Extensions;
 using Kavita.Services.Scanner;
 using Microsoft.Extensions.Logging;
 
@@ -46,6 +50,9 @@ public class DirectoryService : IDirectoryService
     private static readonly Regex FileCopyAppend = new Regex(@"\(\d+\)",
         MatchOptions, Parser.RegexTimeout);
     private static readonly ConcurrentDictionary<string, Regex> ExtensionPatternCache = new();
+
+    private const int MaxCheckedFiles = 500;
+    private static readonly TimeSpan MaxCheckTime = TimeSpan.FromSeconds(2);
 
     public DirectoryService(ILogger<DirectoryService> logger, IFileSystem fileSystem)
     {
@@ -742,6 +749,116 @@ public class DirectoryService : IDirectoryService
         {
             pending.Push((subfolders[i], parent));
         }
+    }
+
+    public FolderCheckDto CheckFolder(string path, IEnumerable<string> excludePatterns, LibraryType libraryType,
+        CancellationToken ct = default)
+    {
+        var watch = Stopwatch.StartNew();
+        if (string.IsNullOrWhiteSpace(path) || !Exists(path)) return new FolderCheckDto { Path = path };
+
+        var matcher = new GlobMatcher();
+        foreach (var pattern in excludePatterns.Where(p => !string.IsNullOrWhiteSpace(p)))
+        {
+            matcher.AddExclude(pattern);
+        }
+
+        var groups = Enum.GetValues<FileTypeGroup>()
+            .Select(g => (Group: g, Pattern: GetExtensionPattern(g.GetRegex())))
+            .ToList();
+
+        var counts = new Dictionary<FileTypeGroup, (int Count, int Excluded)>();
+        var total = 0;
+        var capped = false;
+        var unreadableFolders = 0;
+        var rootHasEntries = false;
+        var hasFilesAtRoot = false;
+
+        var root = FileSystem.DirectoryInfo.New(path);
+        var pending = new Stack<(IDirectoryInfo Folder, bool Excluded)>();
+        pending.Push((root, false));
+
+        while (!capped && pending.TryPop(out var item))
+        {
+            var isRoot = item.Folder == root;
+            try
+            {
+                foreach (var entry in item.Folder.EnumerateFileSystemInfos("*", SearchOption.TopDirectoryOnly))
+                {
+                    if (total >= MaxCheckedFiles || watch.Elapsed > MaxCheckTime || ct.IsCancellationRequested)
+                    {
+                        capped = true;
+                        break;
+                    }
+
+                    rootHasEntries |= isRoot;
+                    if (entry is not IFileInfo file)
+                    {
+                        PushFolder(entry, item.Excluded);
+                        continue;
+                    }
+
+                    if (GroupOf(file) is not { } group) continue;
+                    if (isRoot)
+                    {
+                        hasFilesAtRoot = true;
+                        continue;
+                    }
+
+                    var (count, excludedCount) = counts.GetValueOrDefault(group);
+                    var isExcluded = item.Excluded || matcher.ExcludeMatches(file.Name);
+                    counts[group] = (count + 1, excludedCount + (isExcluded ? 1 : 0));
+                    total++;
+                }
+            }
+            catch (Exception ex) when (isRoot && ex is UnauthorizedAccessException or IOException)
+            {
+                // The exception message carries the path, which comes from the request
+#pragma warning disable S6667
+                _logger.LogDebug("Could not list a root for the folder check: {Error}", ex.GetType().Name);
+#pragma warning restore S6667
+                return new FolderCheckDto { Path = path, Exists = true };
+            }
+            catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
+            {
+#pragma warning disable S6667
+                _logger.LogDebug("Could not list a folder for the folder check: {Error}", ex.GetType().Name);
+#pragma warning restore S6667
+                unreadableFolders++;
+            }
+        }
+
+        if (!rootHasEntries && !capped) return new FolderCheckDto { Path = path, Exists = true, Readable = true, IsEmpty = true };
+
+        return new FolderCheckDto
+        {
+            Path = path,
+            Exists = true,
+            Readable = true,
+            HasFilesAtRoot = hasFilesAtRoot,
+            FileCounts = counts
+                .OrderBy(c => c.Key)
+                .Select(c => new FolderCheckDto.FileTypeCountDto(c.Key, c.Value.Count, c.Value.Excluded))
+                .ToList(),
+            CountCapped = capped,
+            TimedOut = capped && total < MaxCheckedFiles,
+            UnreadableFolderCount = unreadableFolders,
+        };
+
+        void PushFolder(IFileSystemInfo entry, bool parentExcluded)
+        {
+            if (entry is not IDirectoryInfo folder || Parser.IsExcludedFolderName(folder.Name)) return;
+            var excluded = parentExcluded || matcher.ExcludeMatches($"{folder.Name}{FileSystem.Path.AltDirectorySeparatorChar}");
+            pending.Push((folder, excluded));
+        }
+
+        // The scanner drops cover.jpg and folder.jpg outside Image libraries, counting them would ask the admin to turn on Images for nothing
+        FileTypeGroup? GroupOf(IFileInfo file) => Parser.IsSkippedCoverImage(file.Name, libraryType)
+            ? null
+            : groups
+                .Where(g => HasWantedExtension(file.Name, file.Extension, g.Pattern))
+                .Select(g => (FileTypeGroup?) g.Group)
+                .FirstOrDefault();
     }
 
     private FolderListing ListFolder(string folder, Regex pattern, GlobMatcher? matcher, bool withFiles, ListingTimings timings)

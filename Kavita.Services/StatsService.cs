@@ -292,6 +292,17 @@ public class StatsService : IStatsService
         return KoboModelPattern.IsMatch(model) ? model : RedactedKoboModel;
     }
 
+    /// <summary>
+    /// Null when unconfirmed or when off
+    /// </summary>
+    /// <param name="isWatched">Mounts are only detected while folder watching is on, so with it off they may be stale</param>
+    internal static bool? OnNetworkMountForStats(LibraryFolderWatchState state, bool isWatched)
+    {
+        if (!isWatched || state.Mounts.Count == 0) return null;
+
+        return state.Mounts.Any(m => m.Result is LibraryFolderWatchState.MountResult.Network);
+    }
+
     private async Task<Dictionary<int, int>> CountMultiFileEpubChaptersByLibrary()
     {
         var sw = Stopwatch.StartNew();
@@ -422,6 +433,11 @@ public class StatsService : IStatsService
             })
             .ToListAsync();
 
+        dto.ImageOrigins = await _context.ImageFile
+            .GroupBy(f => f.Origin)
+            .Select(g => new ImageOriginStat { Origin = g.Key, Count = g.Count() })
+            .ToListAsync();
+
         dto.KepubifyEnabled = serverSettings.EnableKepubify;
         var kepubifyStatus = _kepubifyConverterService.Status;
         if (kepubifyStatus.Status != KepubifyCheckStatus.Checking)
@@ -471,6 +487,9 @@ public class StatsService : IStatsService
             libDto.LastScanListMs = library.ScanInfo.Normal?.ListMs;
             libDto.LastScanWalkMs = library.ScanInfo.Normal?.WalkMs;
             libDto.LastScanParseMs = library.ScanInfo.Normal?.ParseMs;
+            libDto.LastScanOutcome = library.ScanInfo.LastOutcome;
+            libDto.OnNetworkMount = OnNetworkMountForStats(library.FolderWatchState,
+                serverSettings.EnableFolderWatching && library.FolderWatchMode != FolderWatchMode.Off);
             libDto.MultiFileEpubChapterCount = multiFileEpubChapters.GetValueOrDefault(library.Id);
 
             dto.Libraries.Add(libDto);

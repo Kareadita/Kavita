@@ -6,4 +6,5 @@
   @if (descriptionKey()) {
     <div class="empty-state-desc">{{ t(descriptionKey(), descriptionParams()) }}</div>
   }
+  <ng-content select="[actions]" />
 </div>

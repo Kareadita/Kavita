@@ -575,7 +575,7 @@ public static class MessageFactory
             LibraryId = libraryId,
             SeriesId = seriesId,
             SeriesName = seriesName,
-        });
+        }, MessageEventPriority.Action);
     }
 
     public static SignalRMessageDto ScanSeriesNotNestedEvent(int libraryId, int seriesId, string seriesName)
@@ -639,7 +639,7 @@ public static class MessageFactory
             LibraryId = libraryId,
             SeriesId = seriesId,
             SeriesName = seriesName,
-        });
+        }, MessageEventPriority.Action);
     }
 
     public static SignalRMessageDto ScanSeriesFailedEvent(int libraryId, string libraryName, int seriesId, string seriesName, string error)

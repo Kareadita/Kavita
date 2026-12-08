@@ -10,9 +10,9 @@ import {
   viewChild
 } from '@angular/core';
 import {Router, RouterLink} from '@angular/router';
-import {asyncScheduler, filter, Observable, Subject, switchMap} from 'rxjs';
-import {map, shareReplay, take, tap, throttleTime} from 'rxjs/operators';
-import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
+import {asyncScheduler, filter, Subject, switchMap} from 'rxjs';
+import {map, shareReplay, tap, throttleTime} from 'rxjs/operators';
+import {rxResource, takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {CarouselReelComponent, NextPageLoader} from '../../carousel/_components/carousel-reel/carousel-reel.component';
 import {AsyncPipe, NgTemplateOutlet} from '@angular/common';
 import {
@@ -51,8 +51,9 @@ import {ImageService} from "../../_services/image.service";
 import {EVENTS, MessageHubService} from "../../_services/message-hub.service";
 import {RecentlyAddedItem} from "../../_models/recently-added-item";
 import {SeriesSortField} from "../../_models/metadata/series-filter";
-import {Library} from "../../_models/library/library";
 import {PaginatedResult} from "../../_models/pagination";
+import {DashboardEmptyStateComponent} from "./dashboard-empty-state/dashboard-empty-state.component";
+import {EmptyStateComponent} from "../../shared/_components/empty-state/empty-state.component";
 
 enum StreamId {
   OnDeck,
@@ -79,8 +80,9 @@ const dashboardReloadEvents: string[] = [EVENTS.DashboardUpdate, EVENTS.SeriesAd
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SideNavCompanionBarComponent, RouterLink, CarouselReelComponent, AsyncPipe, TranslocoDirective,
-    NgTemplateOutlet, LoadingComponent, EntityCardComponent, PromotedIconComponent]
+  imports: [SideNavCompanionBarComponent, CarouselReelComponent, AsyncPipe, TranslocoDirective,
+    NgTemplateOutlet, LoadingComponent, EntityCardComponent, PromotedIconComponent, DashboardEmptyStateComponent,
+    EmptyStateComponent, RouterLink]
 })
 export class DashboardComponent {
 
@@ -105,9 +107,20 @@ export class DashboardComponent {
   private readonly licenseService = inject(LicenseService);
   private readonly cardConfigFactory = inject(CardConfigFactory);
 
+  protected titleTemplateRef = viewChild<TemplateRef<{ $implicit: CardEntity }>>('title');
+
   private readonly scrobbleProviderNamePipe = new ScrobbleProviderNamePipe();
 
-  libraries$: Observable<Library[]> = this.libraryService.getLibraries().pipe(take(1), takeUntilDestroyed(this.destroyRef))
+  private readonly librariesResource = rxResource({stream: () => this.libraryService.getLibraries()});
+  protected readonly libraries = computed(() => this.librariesResource.value());
+  protected readonly emptyStateResource = this.libraryService.getEmptyStateResource(() => (this.libraries()?.length ?? 0) > 0);
+  // hasSeries is checked against false, so a pending fetch (undefined) doesn't flash the empty state
+  protected readonly showEmptyState = computed(() => {
+    const libraries = this.libraries();
+    if (libraries === undefined) return false;
+    return libraries.length === 0 || this.emptyStateResource.value()?.hasSeries === false;
+  });
+
   isLoadingDashboard = signal<boolean>(true);
 
   streams: Array<DashboardStream> = [];
@@ -124,7 +137,6 @@ export class DashboardComponent {
     }
   }));
 
-  protected titleTemplateRef = viewChild<TemplateRef<{ $implicit: CardEntity }>>('title');
   protected readonly readingListConfig = computed(() => this.cardConfigFactory.forReadingList({titleRef: this.titleTemplateRef(), overrides: {allowSelection: false, actionableFunc: () => []}}));
 
   protected readonly StreamType = StreamType;
@@ -137,7 +149,22 @@ export class DashboardComponent {
     this.refreshStreams$.pipe(
       throttleTime(10_000, asyncScheduler, {leading: true, trailing: true}),
       takeUntilDestroyed(this.destroyRef),
-    ).subscribe(() => this.loadDashboard());
+    ).subscribe(() => {
+      this.loadDashboard();
+      this.emptyStateResource.reload();
+    });
+
+    // A finished or failed library scan sends this once its outcome is saved; an aborted one sends LibraryModified instead
+    this.messageHub.messages$.pipe(
+      filter(res => res.event === EVENTS.NotificationProgress && res.meta?.name === EVENTS.ScanProgress
+        && res.meta?.eventType === 'ended'),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(() => this.emptyStateResource.reload());
+
+    this.messageHub.messages$.pipe(
+      filter(res => res.event === EVENTS.LibraryModified),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(() => this.reloadEmptyState());
 
     // TODO: Make the event have a stream Id so I can refresh just that stream
     this.messageHub.messages$.pipe(
@@ -256,6 +283,11 @@ export class DashboardComponent {
       this.isLoadingDashboard.set(false);
       this.cdRef.markForCheck();
     });
+  }
+
+  protected reloadEmptyState() {
+    this.librariesResource.reload();
+    this.emptyStateResource.reload();
   }
 
   increment() {

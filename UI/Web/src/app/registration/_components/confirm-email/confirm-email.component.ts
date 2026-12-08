@@ -12,12 +12,13 @@ import {FormFieldDirective} from "../../../_directives/form-field.directive";
 import {ValidationErrorsComponent} from "../../../shared/_components/validation-errors/validation-errors.component";
 import {email, form, FormField, maxLength, minLength, readonly, required} from "@angular/forms/signals";
 import {catchError, EMPTY, tap} from "rxjs";
+import {usernameValidator} from "../../../_validators/username.validator";
 
 @Component({
-    selector: 'app-confirm-email',
-    templateUrl: './confirm-email.component.html',
-    styleUrls: ['./confirm-email.component.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-confirm-email',
+  templateUrl: './confirm-email.component.html',
+  styleUrls: ['./confirm-email.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [SplashContainerComponent, NgbTooltip, NgTemplateOutlet, TranslocoDirective, FormFieldDirective, ValidationErrorsComponent, FormField]
 })
 export class ConfirmEmailComponent implements OnDestroy {
@@ -42,6 +43,7 @@ export class ConfirmEmailComponent implements OnDestroy {
     minLength(path.password, 6);
     maxLength(path.password, 256);
     readonly(path.email);
+    usernameValidator(path.username);
   });
 
   /**

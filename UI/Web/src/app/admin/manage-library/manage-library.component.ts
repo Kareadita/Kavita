@@ -52,6 +52,9 @@ import {
   LibrarySettingsModalComponent
 } from "../../sidenav/_modals/library-settings-modal/library-settings-modal.component";
 import {TimeDifferencePipe} from "../../_pipes/time-difference.pipe";
+import {
+  DashboardEmptyStateComponent
+} from "../../dashboard/_components/dashboard-empty-state/dashboard-empty-state.component";
 import {form, FormField} from "@angular/forms/signals";
 import {Tracker} from "../../shared/utils/Tracker";
 
@@ -63,7 +66,7 @@ import {Tracker} from "../../shared/utils/Tracker";
   imports: [RouterLink, NgbTooltip, LibraryTypePipe, SentenceCasePipe, TranslocoModule, DefaultDatePipe,
     LoadingComponent, CardActionablesComponent, NgTemplateOutlet,
     ResponsiveTableComponent, DatatableComponent, DataTableColumnHeaderDirective, DataTableColumnDirective,
-    DataTableColumnCellDirective, TimeDifferencePipe, FormField]
+    DataTableColumnCellDirective, TimeDifferencePipe, FormField, DashboardEmptyStateComponent]
 })
 export class ManageLibraryComponent implements OnInit {
 

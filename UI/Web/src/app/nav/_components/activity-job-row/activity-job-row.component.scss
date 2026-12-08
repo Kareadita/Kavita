@@ -61,6 +61,15 @@
   &.failed {
     background-color: var(--event-widget-error-dot-color);
   }
+
+  &.warning {
+    background-color: var(--event-widget-warning-dot-color);
+  }
+}
+
+.no-series .fa-triangle-exclamation {
+  padding-top: 0.125rem;
+  color: var(--event-widget-warning-dot-color);
 }
 
 .bars {

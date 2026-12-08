@@ -8,23 +8,24 @@
           <label for="username" class="form-label">{{t('username-label')}}</label>
           <input id="username" class="form-control custom-input" [formField]="formGroup.username" type="text" autocomplete="username"
                  [appFormField]="formGroup.username" aria-describedby="username-validations">
-          <app-validation-errors inputId="username" [control]="formGroup.username" />
+          <app-validation-errors inputId="username" [control]="formGroup.username" [messages]="{
+            pattern: t('username-pattern-validation')
+          }" />
         </div>
 
         <div class="mb-3 text-start">
-          <label for="email" class="form-label float-start">{{t('email-label')}}</label>
+          <label for="email" class="form-label">{{t('email-label')}}</label>
           <i class="fa fa-info-circle ms-1" placement="right" [ngbTooltip]="emailTooltip" role="button" tabindex="0"></i>
           <ng-template #emailTooltip>{{t('email-tooltip')}}</ng-template>
-          <span class="visually-hidden" id="email-help">
-              <ng-container [ngTemplateOutlet]="emailTooltip" />
-            </span>
+          <span class="visually-hidden" id="email-tooltip-text"><ng-container [ngTemplateOutlet]="emailTooltip" /></span>
           <input class="form-control custom-input" type="email" inputmode="email" id="email" autocomplete="email" [formField]="formGroup.email"
-                 [appFormField]="formGroup.email" aria-describedby="email-help email-validations">
+                 [appFormField]="formGroup.email" aria-describedby="email-help email-tooltip-text email-validations">
+          <div id="email-help" class="form-text">{{t('email-help')}}</div>
           <app-validation-errors inputId="email" [control]="formGroup.email" />
         </div>
 
         <div class="mb-3 text-start">
-          <label for="password" class="form-label">Password</label>
+          <label for="password" class="form-label">{{t('password-label')}}</label>
           <i class="fa fa-info-circle ms-1" placement="right" [ngbTooltip]="passwordTooltip" role="button" tabindex="0"></i>
           <ng-template #passwordTooltip>
             {{t('password-validation')}}

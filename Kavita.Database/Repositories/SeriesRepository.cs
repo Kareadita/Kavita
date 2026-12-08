@@ -51,6 +51,7 @@ namespace Kavita.Database.Repositories;
 public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepository
 {
     private readonly Regex _yearRegex = new(@"\d{4}", RegexOptions.Compiled, TimeSpan.FromMilliseconds(500));
+    private const int IdLookupBatchSize = 50;
 
     public void Add(Series series)
     {
@@ -104,6 +105,17 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
             .AnyAsync(ct);
     }
 
+    public async Task<bool> HasAnySeriesForUserAsync(int userId, CancellationToken ct = default)
+    {
+        var ageRestriction = await context.AppUser.GetUserAgeRestriction(userId, ct);
+        var libraryIds = context.Library.GetUserLibraries(userId);
+
+        return await context.Series
+            .Where(s => libraryIds.Contains(s.LibraryId))
+            .RestrictAgainstAgeRestriction(ageRestriction)
+            .AnyAsync(ct);
+    }
+
 
     public async Task<IEnumerable<Series>> GetSeriesForLibraryIdAsync(int libraryId,
         SeriesIncludes includes = SeriesIncludes.None, CancellationToken ct = default)
@@ -112,6 +124,14 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
             .Where(s => s.LibraryId == libraryId)
             .Includes(includes)
             .OrderBy(s => s.SortName.ToLower())
+            .ToListAsync(ct);
+    }
+
+    public async Task<IList<int>> GetSeriesIdsForLibraryIdAsync(int libraryId, CancellationToken ct = default)
+    {
+        return await context.Series
+            .Where(s => s.LibraryId == libraryId)
+            .Select(s => s.Id)
             .ToListAsync(ct);
     }
 
@@ -534,19 +554,13 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
 
     public async Task<int[]> GetChapterIdsForSeriesAsync(IList<int> seriesIds, CancellationToken ct = default)
     {
-        var volumes = await context.Volume
-            .Where(v => seriesIds.Contains(v.SeriesId))
-            .Include(v => v.Chapters)
-            .AsSplitQuery()
-            .ToListAsync(ct);
-
-        IList<int> chapterIds = new List<int>();
-        foreach (var v in volumes)
+        var chapterIds = new List<int>();
+        foreach (var batch in seriesIds.Chunk(IdLookupBatchSize))
         {
-            foreach (var c in v.Chapters)
-            {
-                chapterIds.Add(c.Id);
-            }
+            chapterIds.AddRange(await context.Chapter
+                .Where(c => batch.Contains(c.Volume.SeriesId))
+                .Select(c => c.Id)
+                .ToListAsync(ct));
         }
 
         return chapterIds.ToArray();
