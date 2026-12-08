@@ -111,8 +111,8 @@ public class KoboOptimizationServiceTests
 
         KoboBuildRequest? captured = null;
         var buildService = Substitute.For<IKoboBuildService>();
-        buildService.BuildAsync(Arg.Do<KoboBuildRequest>(r => captured = r), Arg.Any<int>(),
-            Arg.Any<LocalizedNamingContext>(), Arg.Any<CancellationToken>()).Returns(Task.CompletedTask);
+        buildService.BuildAsync(Arg.Do<KoboBuildRequest>(r => captured = r), Arg.Any<int>(), Arg.Any<CancellationToken>())
+            .Returns(Task.CompletedTask);
 
         var service = new KoboOptimizationService(Substitute.For<ILocalizationService>(),
             Substitute.For<IDirectoryService>(), Substitute.For<IKepubifyConverterService>(), new MockFileSystem(),

@@ -13,7 +13,7 @@ public static class KoboQueryExtensions
 
     private static readonly List<MangaFormat> SupportedFormats =
     [
-        MangaFormat.Epub, MangaFormat.Archive, MangaFormat.Image
+        MangaFormat.Epub, MangaFormat.Archive, MangaFormat.Image, MangaFormat.Pdf
     ];
 
     /// <param name="query"></param>

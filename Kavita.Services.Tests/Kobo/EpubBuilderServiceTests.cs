@@ -40,7 +40,7 @@ public class EpubBuilderServiceTests : IDisposable
             new ChapterDto { Id = 1, Pages = pages.Count, Language = "en", Files = [] }, outputPath,
             new KoboSpreadSettings(KoboSpreadMode.Split, 1264, 1680));
 
-        await CreateBuilder().BuildEpubAsync(options, 1, await CreateNaming());
+        await CreateBuilder().BuildEpubAsync(options, 1);
 
         using var epub = ZipFile.OpenRead(outputPath);
         Assert.Equal(["section1.html", "section2.html", "section2-2.html", "section3.html"], SpineFiles(epub));
@@ -66,11 +66,6 @@ public class EpubBuilderServiceTests : IDisposable
     {
         return new EpubBuilderService(Substitute.For<IUnitOfWork>(), Substitute.For<IDirectoryService>(),
             new ImagePipeline(Substitute.For<ILogger<ImagePipeline>>()), Localization(), Substitute.For<ILogger<EpubBuilderService>>());
-    }
-
-    private static Task<LocalizedNamingContext> CreateNaming()
-    {
-        return LocalizedNamingContext.CreateAsync(Substitute.For<IEntityNamingService>(), Localization(), 1, LibraryType.Manga);
     }
 
     private static ILocalizationService Localization()

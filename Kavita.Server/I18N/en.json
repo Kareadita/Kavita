@@ -215,7 +215,6 @@
     "issue-num": "Issue {0}{1}",
     "chapter-num": "Chapter {0}",
     "toc-page": "Page {0}",
-    "toc-pages": "Pages {0}-{1}",
     "check-updates": "Check Updates",
     "license-check": "License Check",
     "process-scrobbling-events": "Process Scrobbling Events",

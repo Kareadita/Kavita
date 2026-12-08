@@ -714,7 +714,7 @@ public class KoboSyncService(
         return metadata.ToDictionary(m => m.Id, m =>
         {
             var isEpub = m.Format == MangaFormat.Epub;
-            var canKepubify = !isEpub || (m.FileCount == 1 && kepubifyConverterService.KepubifySupported); // Archives always go thru epubification and get named with .kepub for correct layout engine
+            var canKepubify = !isEpub || (m.FileCount == 1 && kepubifyConverterService.KepubifySupported);
 
             return m with
             {
@@ -722,7 +722,7 @@ public class KoboSyncService(
                 [
                     new KoboDownloadUrlDto
                     {
-                        Format = canKepubify ? KoboFormat.Kepub : KoboFormat.Epub3,
+                        Format = m.Format.GetKoboFormat(canKepubify),
                         Size = m.FileSize,  // This isn't actually valid because we transform the source, gives an estimation
                         Url = $"{instanceUrl}kobo/{authKey}/v1/library/{m.WorkId}/file/epub?convert={canKepubify}{deviceQuery}"
                     }

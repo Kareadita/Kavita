@@ -73,7 +73,8 @@ public class KoboOptimizationService(ILocalizationService localizationService,
     /// <summary>
     /// Collects images from Archive/Image/PDF (pdf -> image) and bundles into a .kepub.epub file with full metadata.
     /// </summary>
-    /// <remarks>This does not run Kepubify but always writes as .kepub.epub to ensure Kobo loads the correct renderer</remarks>
+    /// <remarks>This does not run Kepubify but always writes as .kepub.epub, which a sideloaded file needs to open in the
+    /// right reader. A synced one gets its reader from the declared format instead, see MangaFormat.GetKoboFormat</remarks>
     private async Task<string> GetImageDownloadPath(int userId, ChapterDto chapter, string? koboDeviceId, CancellationToken ct)
     {
         var ids = await unitOfWork.ChapterRepository.GetParentIdsForChapter(chapter.Id, ct);
@@ -100,7 +101,7 @@ public class KoboOptimizationService(ILocalizationService localizationService,
         if (fileSystem.File.Exists(kepubPath)) return kepubPath;
 
         var request = new KoboBuildRequest(kepubPath, basePath, title, renderSettings, readingDirection, chapter, spreads);
-        await koboBuildService.BuildAsync(request, userId, namingCtx, ct);
+        await koboBuildService.BuildAsync(request, userId, ct);
 
         return kepubPath;
     }
@@ -154,6 +155,7 @@ public class KoboOptimizationService(ILocalizationService localizationService,
         IEnumerable<string> parts =
         [
             $"c{chapter.Id}",
+            $"v{EpubBuilderService.BuildVersion}",
             chapter.LastModifiedUtc.ToString("O"),
             title,
             readingDirection.ToString(),
