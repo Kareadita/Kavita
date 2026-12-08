@@ -98,7 +98,7 @@ export class ActivityJobRowComponent {
 
   protected readonly summaryParts = computed(() => summaryPartsOf(this.job().scanSummaries));
   protected readonly showSummary = computed(() => this.ended() && this.isScan() && this.job().scanSummaries.length > 0);
-  protected readonly hasFailedSeries = computed(() => this.job().scanSummaries.some(s => s.seriesFailed > 0));
+  protected readonly hasFailures = computed(() => this.job().scanSummaries.some(s => s.seriesFailed > 0 || s.outcome === ScanOutcome.Failed));
   protected readonly canOpen = computed(() => this.ended() && this.isScan() && !this.isMultiLibrary() && this.job().libraryId !== null);
   protected readonly problemSummaries = computed(() => this.showSummary()
     ? this.job().scanSummaries.filter(s => s.recentProblemFiles.length > 0)
@@ -181,8 +181,17 @@ function summaryPartsOf(summaries: LibraryScanSummary[]): SummaryPart[] {
     {key: 'scan-chapters-removed-label', params: {count: sum('chaptersRemoved')}},
   ].filter(p => p.params.count > 0);
 
+  const failedCount = summaries.filter(s => s.outcome === ScanOutcome.Failed).length;
   const allEmpty = summaries.every(s => s.outcome === ScanOutcome.CompletedEmpty);
-  const parts = changes.length > 0 ? changes : [{key: allEmpty ? 'scan-no-series-label' : 'scan-no-changes-label', params: {}}];
+  const parts: SummaryPart[] = changes.length > 0 || failedCount > 0
+    ? changes
+    : [{key: allEmpty ? 'scan-no-series-label' : 'scan-no-changes-label', params: {}}];
+
+  if (failedCount > 0) {
+    parts.unshift(summaries.length === 1
+      ? {key: 'scan-failed-label', params: {}}
+      : {key: 'scan-libraries-failed-label', params: {count: failedCount}});
+  }
 
   const problemFiles = sum('problemFiles');
   const newProblemFiles = sum('newProblemFiles');

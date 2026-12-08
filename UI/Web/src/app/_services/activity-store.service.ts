@@ -52,7 +52,7 @@ export class ActivityStoreService {
 
   private _rows = signal<ActivityRow[]>([]);
   private _announcement = signal<ActivityEntry | null>(null);
-  private _problemFilesAnnouncement = signal<LibraryScanSummary | null>(null);
+  private _scanEndAnnouncement = signal<LibraryScanSummary | null>(null);
   private dismissed: DismissedActivity[] = [];
   private storageKey: string | null = null;
   private writeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -72,9 +72,9 @@ export class ActivityStoreService {
    */
   readonly announcement = this._announcement.asReadonly();
   /**
-   * Latest live scan end that found new problem files. Only one of this and announcement is set at a time
+   * Latest live scan end that found new problem files or no series. Only one of this and announcement is set at a time
    */
-  readonly problemFilesAnnouncement = this._problemFilesAnnouncement.asReadonly();
+  readonly scanEndAnnouncement = this._scanEndAnnouncement.asReadonly();
 
   constructor() {
     effect(() => {
@@ -242,9 +242,10 @@ export class ActivityStoreService {
     const previous = job?.steps[message.name];
     const isEnded = message.eventType === 'ended';
     const summary = isEnded ? scanSummaryOf(message) : null;
-    if (live && summary && summary.newProblemFiles > 0) {
+
+    if (live && summary && (summary.newProblemFiles > 0 || summary.outcome === ScanOutcome.CompletedEmpty)) {
       this._announcement.set(null);
-      this._problemFilesAnnouncement.set(summary);
+      this._scanEndAnnouncement.set(summary);
     }
 
     // An ended never creates or reopens a job (a scan with no changes sends ScanProgress ended with no prior step)
@@ -361,7 +362,7 @@ export class ActivityStoreService {
     this._rows.update(rows => [...rows, entry]);
     this.scheduleWrite();
     if (announce && (entry.priority >= MessageEventPriority.Action || AnnouncedInfoCodes.includes(entry.code))) {
-      this._problemFilesAnnouncement.set(null);
+      this._scanEndAnnouncement.set(null);
       this._announcement.set(entry);
     }
   }
@@ -514,7 +515,7 @@ export class ActivityStoreService {
     this.dismissed = pruneDismissed(persisted?.dismissed ?? []);
     this._rows.set(pruneRows((persisted?.rows ?? []).map(restoreRow)));
     this._announcement.set(null);
-    this._problemFilesAnnouncement.set(null);
+    this._scanEndAnnouncement.set(null);
   }
 
   private cancelTimers() {

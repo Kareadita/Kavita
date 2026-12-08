@@ -3,7 +3,7 @@ import {TranslocoService} from "@jsverse/transloco";
 import {ScanOutcome} from "../_models/library/scan-outcome";
 
 /**
- * Why a library shows no series, from its last scan's outcome. Null means it hasn't finished a scan yet
+ * Why a library shows no series, from its last scan's outcome. Null means no outcome is recorded: no scan has finished since upgrading to 0.9.2, which includes a library scanned only before it
  */
 @Pipe({
   name: 'scanOutcomeMessage',

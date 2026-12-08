@@ -633,7 +633,6 @@ public class ScannerService(
         {
             var outcome = mounts.AbortOutcome ?? ScanOutcome.Failed;
             library.ScanInfo = library.ScanInfo.WithOutcome(outcome);
-            unitOfWork.LibraryRepository.Update(library);
             await unitOfWork.CommitAsync();
 
             // No scan-ended event here, an aborted scan must not show a scan summary next to its error
@@ -708,12 +707,13 @@ public class ScannerService(
         tally.MissingRoots = missingRoots;
 
         library.UpdateLastScanned(DateTime.Now);
+        library.UpdateLastModified();
+
         scanRun = scanRun with { AtUtc = DateTime.UtcNow, DurationMs = sw.ElapsedMilliseconds };
         library.ScanInfo = forceUpdate
             ? library.ScanInfo with { Forced = scanRun }
             : library.ScanInfo with { Normal = scanRun };
         library.ScanInfo = library.ScanInfo.WithOutcome(ScanOutcome.Completed);
-        unitOfWork.LibraryRepository.Update(library);
 
         logger.LogDebug("[ScannerService] Library {LibraryName} Step 3: Save Library", library.Name);
         if (await unitOfWork.CommitAsync())
@@ -727,7 +727,6 @@ public class ScannerService(
             if (!await unitOfWork.LibraryRepository.HasAnySeriesAsync(library.Id))
             {
                 library.ScanInfo = library.ScanInfo.WithOutcome(ScanOutcome.CompletedEmpty);
-                unitOfWork.LibraryRepository.Update(library);
                 await unitOfWork.CommitAsync();
             }
 

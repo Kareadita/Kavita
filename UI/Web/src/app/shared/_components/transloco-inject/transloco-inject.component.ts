@@ -74,7 +74,9 @@ export class TranslocoInjectComponent implements AfterContentInit {
 
   private buildParts(): void {
     // 1. Get the raw untranslated string before Transloco's interpolator runs.
-    const raw = this.resolveRawKey(this.transloco.getTranslation(this.transloco.getActiveLang()), this.key());
+    const fallbackLang = [this.transloco.config.fallbackLang ?? []].flat()[0];
+    const raw = this.resolveRawKey(this.transloco.getTranslation(this.transloco.getActiveLang()), this.key())
+      ?? (fallbackLang ? this.resolveRawKey(this.transloco.getTranslation(fallbackLang), this.key()) : null);
     if (!raw) {
       this.parts.set([{ type: 'text', value: this.transloco.translate(this.key()) }]);
       return;

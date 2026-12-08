@@ -142,7 +142,10 @@
         "on-deck-title": "On Deck",
         "recently-updated-title": "Recently Updated Series",
         "recently-added-title": "Newly Added Series",
-        "more-in-genre-title": "More In {{genre}}"
+        "more-in-genre-title": "More In {{genre}}",
+        "no-streams-title": "Your dashboard is empty",
+        "no-streams-description": "Every dashboard stream is hidden. Turn some back on to see your series here.",
+        "customize-dashboard": "Customize dashboard"
     },
 
     "dashboard-empty-state": {
@@ -156,6 +159,7 @@
         "edit-folders": "Edit folders",
         "open-settings": "Open library settings",
         "scan-again": "Scan again",
+        "scan-in-progress": "A scan of this library is queued or running. This updates when it finishes.",
         "docker-mapping-hint": "On Docker, check that the folder is mapped into the container.",
         "docker-guide-link": "Docker guide",
         "nothing-yet-title": "Nothing here yet",
@@ -3403,10 +3407,13 @@
         "scan-chapters-updated-label": "Chapters updated: {{count}}",
         "scan-chapters-removed-label": "Chapters removed: {{count}}",
         "scan-no-changes-label": "No changes",
+        "scan-failed-label": "Scan failed",
+        "scan-libraries-failed-label": "Libraries failed: {{count}}",
         "scan-no-series-label": "Found no series",
         "scan-problem-files-label": "Problem files: {{count}}",
         "scan-problem-files-new-label": "Problem files: {{count}} ({{new}} new)",
         "new-problem-files-alt": "Scan of {{library}} found new problem files: {{count}}",
+        "no-series-found-alt": "Scan of {{library}} found no series",
         "finished-while-away-label": "Finished while you were away",
         "finishing-up-label": "Finishing up",
         "refreshing-covers-label": "Refreshing covers",
@@ -5277,7 +5284,7 @@
     },
 
     "scan-outcome-message-pipe": {
-        "not-scanned": "This library hasn't finished its first scan yet. This updates on its own when it does.",
+        "not-scanned": "Kavita has no record of how this library's last scan went. Scan it to find out why it shows no series.",
         "completed": "This library has series, but your account doesn't have access to it.",
         "completed-empty": "The last scan found no series in this library.",
         "root-empty": "A folder in this library is empty on the server.",

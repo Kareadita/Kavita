@@ -68,7 +68,7 @@ export class DirectoryPickerModalComponent implements OnInit {
   pathControl = new FormControl('', {nonNullable: true});
   focus$ = new Subject<string>();
   click$ = new Subject<string>();
-  private readonly load$ = new Subject<string>();
+  private readonly load$ = new Subject<{path: string; typed: boolean}>();
   /**
    * The folder whose children are listed, offered first so a drive root like M:\ can be picked too
    */
@@ -86,13 +86,17 @@ export class DirectoryPickerModalComponent implements OnInit {
 
   ngOnInit(): void {
     this.load$.pipe(
-      switchMap(path => this.libraryService.listDirectories(path).pipe(
+      switchMap(({path, typed}) => this.libraryService.listDirectories(path).pipe(
         tap(folders => {
           this.folders.set(folders);
           this.loadedPath.set(path);
         }),
         catchError(() => {
-          this.route.update(route => route.slice(0, -1));
+          const loaded = this.loadedPath();
+          this.route.set(this.routeFor(loaded));
+          if (!typed) {
+            this.pathControl.setValue(loaded, {emitEvent: false});
+          }
           this.folders.update(current => current.map(f => f.fullPath === path ? {...f, disabled: true} : f));
           return EMPTY;
         }))),
@@ -105,7 +109,7 @@ export class DirectoryPickerModalComponent implements OnInit {
       takeUntilDestroyed(this.destroyRef)
     ).subscribe(path => {
       this.route.set(this.routeFor(path));
-      this.loadChildren(path);
+      this.load$.next({path, typed: true});
     });
 
     const start = this.startingFolder();
@@ -126,7 +130,7 @@ export class DirectoryPickerModalComponent implements OnInit {
   }
 
   loadChildren(path: string) {
-    this.load$.next(path);
+    this.load$.next({path, typed: false});
   }
 
   select() {

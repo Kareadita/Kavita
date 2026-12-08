@@ -25,7 +25,11 @@
         @for (library of libraries(); track library.libraryId) {
           <li class="library p-3">
             <div class="fw-medium">{{library.libraryName}}</div>
-            <div class="reason">{{library.outcome | scanOutcomeMessage}}</div>
+            @if (library.isScanning) {
+              <div class="reason">{{t('scan-in-progress')}}</div>
+            } @else {
+              <div class="reason">{{library.outcome | scanOutcomeMessage}}</div>
+            }
 
             @if (isRootProblem(library) && isDocker()) {
               <div class="reason">
@@ -50,7 +54,7 @@
                   {{t('edit-folders')}}
                 </button>
               </div>
-            } @else if (library.outcome === ScanOutcome.Failed) {
+            } @else if (!library.isScanning && (library.outcome === ScanOutcome.Failed || library.outcome === null)) {
               <div class="d-flex justify-content-end mt-2">
                 <button type="button" class="btn btn-primary btn-sm" (click)="scanAgain(library)">{{t('scan-again')}}</button>
               </div>

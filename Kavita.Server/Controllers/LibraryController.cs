@@ -139,9 +139,8 @@ public class LibraryController(
     /// <returns></returns>
     [HttpGet("list")]
     [Authorize(Policy = PolicyGroups.AdminPolicy)]
-    public ActionResult<IEnumerable<DirectoryDto>> GetDirectories(string? path)
+    public async Task<ActionResult<IEnumerable<DirectoryDto>>> GetDirectories(string? path)
     {
-        var ct = HttpContext.RequestAborted;
         if (string.IsNullOrEmpty(path))
         {
             return Ok(Directory.GetLogicalDrives().Select(d => new DirectoryDto()
@@ -153,9 +152,16 @@ public class LibraryController(
 
         if (path.Contains("..")) return BadRequest();
 
-        if (!Directory.Exists(path)) return Ok(directoryService.ListDirectory(Path.GetDirectoryName(path)!));
+        try
+        {
+            if (!Directory.Exists(path)) return Ok(directoryService.ListDirectory(Path.GetDirectoryName(path)!).ToList());
 
-        return Ok(directoryService.ListDirectory(path));
+            return Ok(directoryService.ListDirectory(path).ToList());
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return BadRequest(await localizationService.TranslateAsync(UserId, "folder-unreadable"));
+        }
     }
 
     /// <summary>
@@ -192,6 +198,7 @@ public class LibraryController(
 
         var libraries = await unitOfWork.LibraryRepository.GetLibrariesAsync(
             LibraryIncludes.Folders | LibraryIncludes.ExcludePatterns | LibraryIncludes.FileTypes, track: false, ct: ct);
+        var scanJobs = ScanJobQueue.Read().Jobs;
 
         return Ok(new LibraryEmptyStateDto
         {
@@ -201,7 +208,8 @@ public class LibraryController(
                     l.LibraryFileTypes.Select(t => t.FileTypeGroup).ToList(),
                     l.ScanInfo.LastOutcome == ScanOutcome.CompletedEmpty
                         ? CheckLibraryFolders(l, ct)
-                        : []))
+                        : [],
+                    scanJobs.HasLibraryScan(l.Id)))
                 .ToList(),
         });
     }

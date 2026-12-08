@@ -9,7 +9,7 @@ import {
   TemplateRef,
   viewChild
 } from '@angular/core';
-import {Router} from '@angular/router';
+import {Router, RouterLink} from '@angular/router';
 import {asyncScheduler, filter, Subject, switchMap} from 'rxjs';
 import {map, shareReplay, tap, throttleTime} from 'rxjs/operators';
 import {rxResource, takeUntilDestroyed} from "@angular/core/rxjs-interop";
@@ -53,6 +53,7 @@ import {RecentlyAddedItem} from "../../_models/recently-added-item";
 import {SeriesSortField} from "../../_models/metadata/series-filter";
 import {PaginatedResult} from "../../_models/pagination";
 import {DashboardEmptyStateComponent} from "./dashboard-empty-state/dashboard-empty-state.component";
+import {EmptyStateComponent} from "../../shared/_components/empty-state/empty-state.component";
 
 enum StreamId {
   OnDeck,
@@ -80,7 +81,8 @@ const dashboardReloadEvents: string[] = [EVENTS.DashboardUpdate, EVENTS.SeriesAd
   styleUrls: ['./dashboard.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [SideNavCompanionBarComponent, CarouselReelComponent, AsyncPipe, TranslocoDirective,
-    NgTemplateOutlet, LoadingComponent, EntityCardComponent, PromotedIconComponent, DashboardEmptyStateComponent]
+    NgTemplateOutlet, LoadingComponent, EntityCardComponent, PromotedIconComponent, DashboardEmptyStateComponent,
+    EmptyStateComponent, RouterLink]
 })
 export class DashboardComponent {
 

@@ -1066,6 +1066,37 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
         Assert.Null(scanInfo.Forced);
     }
 
+    [Fact]
+    public async Task ScanLibrary_SettingSavedDuringScan_IsKept()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
+        var library = await scannerHelper.GenerateScannerData("Setting During Scan - Manga", [.. TwoSeries]);
+
+        // Stands in for the admin saving library settings from another request while the scan runs
+        var eventHub = Substitute.For<IEventHub>();
+        eventHub
+            .When(h => h.SendMessageAsync(MessageFactory.NotificationProgress, Arg.Any<SignalRMessageDto>(),
+                Arg.Any<bool>(), Arg.Any<CancellationToken>()))
+            .Do(call =>
+            {
+                if (call.ArgAt<SignalRMessageDto>(1).Body is LibraryScanProgressEventBodyDto { LeftToProcess: 0, SeriesName: "" })
+                {
+                    context.Library.Where(l => l.Id == library.Id)
+                        .ExecuteUpdate(s => s.SetProperty(l => l.IncludeInSearch, false));
+                }
+            });
+
+        await scannerHelper.CreateServices(eventHub: eventHub).ScanLibrary(library.Id);
+
+        var includeInSearch = await context.Library.AsNoTracking()
+            .Where(l => l.Id == library.Id)
+            .Select(l => l.IncludeInSearch)
+            .SingleAsync();
+        Assert.False(includeInSearch);
+        Assert.Equal(ScanOutcome.Completed, await LastOutcome(context, library.Id));
+    }
+
     private static async Task<ScanOutcome?> LastOutcome(DataContext context, int libraryId)
     {
         var scanInfo = await context.Library.AsNoTracking()

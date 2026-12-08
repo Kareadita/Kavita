@@ -48,6 +48,7 @@ import {SettingsTabId} from "../../../sidenav/preference-nav/preference-nav.comp
 import {KeyBindTarget} from "../../../_models/preferences/preferences";
 import {KeyBindService} from "../../../_services/key-bind.service";
 import {AccountService} from "../../../_services/account.service";
+import {ScanOutcome} from "../../../_models/library/scan-outcome";
 
 const AgeTickMs = 30_000;
 
@@ -165,10 +166,13 @@ export class EventsWidgetComponent implements OnInit {
   protected readonly announcement = computed(() => {
     this.translation();
 
-    const problems = this.activityStore.problemFilesAnnouncement();
-    if (problems) {
+    const scanEnd = this.activityStore.scanEndAnnouncement();
+    if (scanEnd?.outcome === ScanOutcome.CompletedEmpty) {
+      return this.translocoService.translate('events-widget.no-series-found-alt', {library: scanEnd.libraryName});
+    }
+    if (scanEnd) {
       return this.translocoService.translate('events-widget.new-problem-files-alt',
-        {library: problems.libraryName, count: problems.newProblemFiles});
+        {library: scanEnd.libraryName, count: scanEnd.newProblemFiles});
     }
 
     const entry = this.activityStore.announcement();
