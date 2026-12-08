@@ -8,9 +8,6 @@
         "oidc": "OpenID Connect"
     },
     "dashboard": {
-        "no-libraries": "Non ci sono ancora librerie impostate. Creane alcune in",
-        "server-settings-link": "Impostazioni Server",
-        "not-granted": "Non ti è stato concesso l'accesso a nessuna libreria.",
         "on-deck-title": "In Primo Piano",
         "recently-updated-title": "Serie aggiornate di recente",
         "recently-added-title": "Serie appena aggiunte",
@@ -302,7 +299,6 @@
         "type-header": "Tipo",
         "name-header": "Nome",
         "cancel": "{{common.cancel}}",
-        "share": "Condividi",
         "help": "{{common.help}}"
     },
     "library-access-modal": {
@@ -675,17 +671,8 @@
         "last-scanned-label": "Ultima scansione:",
         "type-label": "Tipo",
         "type-tooltip": "Il tipo di libreria determina come vengono analizzati i nomi dei file e se l'interfaccia mostra Capitoli (Manga) o Numeri (Fumetti). Consulta la wiki per maggiori dettagli sulle differenze tra i tipi di libreria.",
-        "kavitaplus-eligible-label": "Idoneo a Kavita+",
-        "kavitaplus-eligible-tooltip": "Supporta le funzioni di metadati di Kavita+ e/o lo scrobbling",
         "folder-description": "Aggiungi cartelle alla tua libreria",
         "browse": "Sfoglia le cartelle multimediali",
-        "help-us-part-1": "Aiutaci seguendo ",
-        "help-us-part-2": "la nostra guida",
-        "help-us-part-3": "per nominare e organizzare i tuoi file multimediali.",
-        "naming-conventions-part-1": "Kavita ha ",
-        "naming-conventions-part-2": "requisiti per le cartelle.",
-        "naming-conventions-part-3": "Consulta questo link per assicurarti di rispettarle, altrimenti i file potrebbero non comparire nella scansione.",
-        "cover-description": "Le icone personalizzate della libreria sono facoltative",
         "cover-description-extra": "L'immagine della libreria non deve essere grande. Punta a un file piccolo, di dimensioni 32x32 pixel. Kavita non esegue la convalida delle dimensioni.",
         "manage-collection-label": "Gestisci Raccolte",
         "manage-collection-tooltip": "Indica se Kavita deve creare Raccolte dai tag SeriesGroup presenti nei file ComicInfo.xml/opf",
@@ -724,8 +711,7 @@
         "inherit-web-links-label": "Eredita i link web dal primo capitolo",
         "inherit-web-links-tooltip": "Indica se le serie devono ereditare i link web dal loro primo capitolo",
         "default-language-label": "Lingua predefinita",
-        "default-language-tooltip": "Lingua da assegnare alla serie se nessuno dei capitoli ha una lingua impostata nei metadati",
-        "files-at-root-warning": "Una o più cartelle contengono file nella radice. Kavita non lo supporta."
+        "default-language-tooltip": "Lingua da assegnare alla serie se nessuno dei capitoli ha una lingua impostata nei metadati"
     },
     "file-type-group-pipe": {
         "archive": "Archivio",

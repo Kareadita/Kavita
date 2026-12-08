@@ -8,9 +8,6 @@
         "oidc": "OpenID Bağlantısı"
     },
     "dashboard": {
-        "no-libraries": "Kurulmuş kütüphane yok. Bir tane oluştur",
-        "server-settings-link": "Sunucu ayarları",
-        "not-granted": "Herhangi bir kütüphaneye erişim izniniz yok.",
         "recently-updated-title": "Yakın zamanda güncellenmiş Seriler",
         "recently-added-title": "Yeni eklenmiş Seriler",
         "more-in-genre-title": "Daha fazlası {{genre}}'da"
@@ -231,7 +228,6 @@
         "path-label": "Yol",
         "type-header": "Tip",
         "name-header": "İsim",
-        "share": "Paylaş",
         "title": "Bir Klasör Seçin",
         "path-placeholder": "Yazmaya başlayın veya yolu seçin",
         "instructions": "Girmek istediğiniz klasörü seçin. Klasörünüzü göremiyor musunuz? Önce / işaretini kontrol edin."
@@ -425,7 +421,6 @@
         "folder-description": "Kütüphanenize klasörler ekleyin",
         "library-name-unique": "Kütüphane adı benzersiz olmalıdır",
         "next": "Sonraki",
-        "naming-conventions-part-2": "klasör gereksinimleri.",
         "default-language-label": "Varsayılan dil",
         "file-type-group-label": "Dosya Türleri"
     },

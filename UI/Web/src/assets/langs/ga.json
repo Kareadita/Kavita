@@ -8,9 +8,6 @@
         "oidc": "OpenID Connect"
     },
     "dashboard": {
-        "no-libraries": "Níl aon leabharlanna socraithe fós. Cruthaigh roinnt i",
-        "server-settings-link": "Socruithe freastalaí",
-        "not-granted": "Níor tugadh rochtain duit ar aon leabharlann.",
         "on-deck-title": "Ar Deic",
         "recently-updated-title": "Sraith Nuashonraithe le Déanaí",
         "recently-added-title": "Sraith Nua-Bhreise",
@@ -302,7 +299,6 @@
         "type-header": "Cineál",
         "name-header": "Ainm",
         "cancel": "{{common.cancel}}",
-        "share": "Roinn",
         "help": "{{common.help}}"
     },
     "library-access-modal": {
@@ -682,17 +678,8 @@
         "last-scanned-label": "An scanadh is déanaí:",
         "type-label": "Cineál",
         "type-tooltip": "Cinneann cineál leabharlainne conas a dhéantar comhaid a pharsáil agus má thaispeánann an Chomhéadain Caibidlí (Manga) vs Ceisteanna (Comics). Seiceáil an vicí le haghaidh tuilleadh sonraí ar na difríochtaí idir na cineálacha leabharlainne.",
-        "kavitaplus-eligible-label": "Kavita+ Incháilithe",
-        "kavitaplus-eligible-tooltip": "Tacaíonn sé le gnéithe meiteashonraí Kavita+ agus/nó Scrobbling",
         "folder-description": "Cuir fillteáin le do leabharlann",
         "browse": "Brabhsáil le haghaidh Fillteáin Meán",
-        "help-us-part-1": "Cabhraigh linn trí na nithe seo a leanas a leanúint ",
-        "help-us-part-2": "Ár dTreoir",
-        "help-us-part-3": "do mheáin a ainmniú agus a eagrú.",
-        "naming-conventions-part-1": "Tá Kavita tar éis ",
-        "naming-conventions-part-2": "riachtanais fillteáin.",
-        "naming-conventions-part-3": "Seiceáil an nasc seo lena chinntiú go bhfuil tú ag leanúint, nó ní fhéadfaidh comhaid a bheith le feiceáil sa scanadh.",
-        "cover-description": "Tá deilbhíní saincheaptha íomhá leabharlainne roghnach",
         "cover-description-extra": "Níor chóir go mbeadh íomhá na leabharlainne mór. Aidhm le haghaidh comhad beag, 32x32 picteilín i méid. Ní dhéanann Kavita bailíochtú ar mhéid.",
         "manage-collection-label": "Bainistigh Bailiúcháin",
         "manage-collection-tooltip": "Ar cheart do Kavita Bailiúcháin ó chlibeanna SeriesGroup a chruthú laistigh de chomhaid ComicInfo.xml/opf",
@@ -721,7 +708,6 @@
         "enable-metadata-label": "Cumasaigh Meiteashonraí (ComicInfo/Epub/PDF)",
         "remove-prefix-for-sortname-label": "Bain réimíreanna coitianta le haghaidh Ainm Sórtála",
         "remove-prefix-for-sortname-tooltip": "Bainfidh Kavita réimíreanna coitianta ar nós 'An', 'A', 'An' as teidil le haghaidh ainm sórtála. Ní sháraíonn sé meiteashonraí socraithe.",
-        "files-at-root-warning": "Tá comhaid ag an bhfréamh i bhfillteán amháin nó níos mó. Ní thacaíonn Kavita leis seo.",
         "inherit-web-links-label": "Oidhreacht a fháil ar naisc ghréasáin ón gcéad chaibidil",
         "inherit-web-links-tooltip": "Ar cheart do shraitheanna naisc ghréasáin a oidhreacht óna gcéad chaibidil",
         "default-language-label": "Teanga réamhshocraithe",

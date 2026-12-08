@@ -8,9 +8,6 @@
         "oidc": "OpenID Connect"
     },
     "dashboard": {
-        "no-libraries": "目前尚未設置任何書庫。請在這裡創建一些",
-        "server-settings-link": "伺服器設定",
-        "not-granted": "您沒有權限訪問書庫。",
         "on-deck-title": "繼續閱讀",
         "recently-updated-title": "最近更新系列",
         "recently-added-title": "最近新增系列",
@@ -290,7 +287,6 @@
         "type-header": "類型",
         "name-header": "名稱",
         "cancel": "{{common.cancel}}",
-        "share": "分享",
         "help": "{{common.help}}"
     },
     "library-access-modal": {
@@ -621,11 +617,6 @@
     },
     "library-settings-modal": {
         "close": "{{common.close}}",
-        "help-us-part-3": "來幫助我們整理並命名您的媒體。",
-        "naming-conventions-part-1": "Kvita 資料夾命名必須符合資料夾要求，請查看 ",
-        "naming-conventions-part-2": "資料夾規範。",
-        "naming-conventions-part-3": "請檢查此連結以確保符合規範，否則掃描時可能無法顯示檔案。",
-        "cover-description": "可自訂書庫縮圖",
         "cover-description-extra": "圖示不應過大。建議使用小文件，大小為 32x32 像素。Kavita 不對大小進行驗證。",
         "manage-collection-label": "管理收藏",
         "manage-collection-tooltip": "Kavita 可以用 ComicInfo.xml 或 opf 文件中的 SeriesGroup 標籤來創建收藏",
@@ -638,7 +629,6 @@
         "type-label": "類型",
         "library-name-unique": "書庫名稱必須唯一",
         "include-in-search-tooltip": "是否應在搜尋結果中包含來自此書庫的系列及其衍生資訊（類型、人物、檔案等）。",
-        "help-us-part-2": "我們的指南",
         "include-in-search-label": "在搜索中顯示",
         "force-scan-tooltip": "這將對書庫強制進行掃描，並將其視為全新掃描",
         "last-scanned-label": "最後掃描時間：",
@@ -649,7 +639,6 @@
         "name-label": "名稱",
         "type-tooltip": "書庫類型決定了檔案名的解析方式以及UI是否顯示章節（漫畫）或期數（美漫），查看wiki了解有關書庫類型之間的更多差異。",
         "folder-description": "將資料夾新增到您的書庫",
-        "help-us-part-1": "請依照 ",
         "manage-reading-list-tooltip": "Kavita 可以用 ComicInfo.xml 或 opf 文件中的 StoryArc、StoryArcNumber 和 AlternativeSeries、AlternativeCount 標籤來創建書單",
         "allow-scrobbling-label": "允許Scrobbling",
         "allow-scrobbling-tooltip": "是否允許Kavita將閱讀事件、想讀狀態、評分和評論記錄至已配置的Scrobble服務提供者？這僅在伺服器具有有效的 Kavita+ 訂閱時才會生效。",
@@ -658,8 +647,6 @@
         "next": "下一步",
         "file-type-group-label": "檔案類型",
         "file-type-group-tooltip": "Kavita 應掃描哪些類型的檔案。例如，“壓縮檔”會包含所有 cb*、zip、rar 等檔案。",
-        "kavitaplus-eligible-label": "Kavita+資格符合",
-        "kavitaplus-eligible-tooltip": "支援 Kavita+ 中繼資料功能與（或）閱讀紀錄自動同步 (Scrobbling)",
         "include-in-dashboard-label": "顯示在儀表板上",
         "allow-metadata-matching-label": "允許中繼資料匹配",
         "allow-metadata-matching-tooltip": "是否允許 Kavita 為此資料庫中的書籍系列下載中繼資料？此功能僅在伺服器擁有有效的 Kavita+ 訂閱時才會啟用。",
@@ -670,8 +657,7 @@
         "remove-prefix-for-sortname-label": "生成排序名稱時移除常用前綴",
         "inherit-web-links-label": "沿用第一章的網頁連結",
         "default-language-label": "預設語言",
-        "inherit-web-links-tooltip": "是否讓系列沿用第一章的網頁連結",
-        "files-at-root-warning": "一個或多個資料夾的根目錄中包含檔案。Kavita 不支援此結構。"
+        "inherit-web-links-tooltip": "是否讓系列沿用第一章的網頁連結"
     },
     "reader-settings": {
         "font-family-label": "{{manage-reading-profiles.font-family-label}}",

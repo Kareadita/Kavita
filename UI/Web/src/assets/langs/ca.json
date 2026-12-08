@@ -7,11 +7,8 @@
         "password": "{{common.password}}"
     },
     "dashboard": {
-        "no-libraries": "Encara no s'ha configurat cap biblioteca. Creeu-ne una de nova a",
-        "server-settings-link": "Paràmetres del servidor",
         "recently-updated-title": "Sèries actualitzades recentment",
         "recently-added-title": "Sèries afegides recentment",
-        "not-granted": "No se us ha atorgat cap accés a biblioteques.",
         "on-deck-title": "Continua llegint",
         "more-in-genre-title": "Més de {{genre}}"
     },
@@ -178,7 +175,6 @@
     "directory-picker": {
         "title": "Trieu una carpeta",
         "path-label": "Camí",
-        "share": "Comparteix",
         "close": "{{common.close}}",
         "path-placeholder": "Comenceu a escriure o seleccioneu un camí",
         "instructions": "Seleccioneu una carpeta per a entrar-hi. No veieu la vostra carpeta? Proveu de comprovar primer /.",
@@ -942,17 +938,8 @@
         "last-scanned-label": "Últim escaneig:",
         "type-label": "Tipus",
         "type-tooltip": "El tipus de biblioteca determina com s'analitzen els noms dels fitxers i si la IU mostra capítols (manga) o números (còmics). Consulteu la wiki per a més detalls sobre les diferències entre els tipus de biblioteca.",
-        "kavitaplus-eligible-label": "Apte per a Kavita+",
-        "kavitaplus-eligible-tooltip": "Admet les funcions de metadades i/o el scrobbling de Kavita+",
         "folder-description": "Afegiu carpetes a la vostra biblioteca",
         "browse": "Explora carpetes multimèdia",
-        "help-us-part-1": "Ajudeu-nos seguint ",
-        "help-us-part-2": "la nostra guia",
-        "help-us-part-3": "sobre com anomenar i organitzar el vostre contingut multimèdia.",
-        "naming-conventions-part-1": "Kavita té ",
-        "naming-conventions-part-2": "requisits de carpetes.",
-        "naming-conventions-part-3": "Consulteu aquest enllaç per assegurar-vos que els seguiu; altrament, és possible que els fitxers no apareguin a l'escaneig.",
-        "cover-description": "Les icones d'imatge personalitzades de la biblioteca són opcionals",
         "cover-description-extra": "La imatge de la biblioteca no hauria de ser gran. Intenteu que sigui un fitxer petit, de 32x32 píxels. Kavita no en valida la mida.",
         "manage-collection-label": "Gestiona les col·leccions",
         "manage-collection-tooltip": "Si Kavita ha de crear col·leccions a partir de les etiquetes SeriesGroup dels fitxers ComicInfo.xml/opf",

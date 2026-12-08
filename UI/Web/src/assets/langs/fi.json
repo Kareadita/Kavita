@@ -43,9 +43,6 @@
         "submit": "Kirjaudu sisään"
     },
     "dashboard": {
-        "no-libraries": "Kirjastoja ei ole vielä määritetty. Luo joitakin sisään",
-        "server-settings-link": "Palvelimen asetukset",
-        "not-granted": "Sinulle ei ole myönnetty pääsyä yhteenkään kirjastoon.",
         "on-deck-title": "Kannella",
         "recently-added-title": "Äskettäin lisätyt sarjat",
         "more-in-genre-title": "Lisää {{genre}}:ssa",

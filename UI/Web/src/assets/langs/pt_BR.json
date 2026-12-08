@@ -8,9 +8,6 @@
         "oidc": "OpenID Connect"
     },
     "dashboard": {
-        "no-libraries": "Nenhuma biblioteca foi configurada ainda. Crie algumas em",
-        "server-settings-link": "Configurações do servidor",
-        "not-granted": "Você não recebeu acesso a nenhuma biblioteca.",
         "on-deck-title": "Em Andamento",
         "recently-updated-title": "Séries Atualizadas Recentemente",
         "recently-added-title": "Séries Adicionadas Recentemente",
@@ -304,7 +301,6 @@
         "type-header": "Tipo",
         "name-header": "Nome",
         "cancel": "{{common.cancel}}",
-        "share": "Compartilhar",
         "help": "{{common.help}}"
     },
     "library-access-modal": {
@@ -685,17 +681,8 @@
         "last-scanned-label": "Último Escaneamento:",
         "type-label": "Tipo",
         "type-tooltip": "O tipo de biblioteca determina como os nomes dos arquivos são analisados e se a IU mostra Capítulos (mangá) versus Edições (quadrinhos). Verifique o wiki para obter mais detalhes sobre as diferenças entre os tipos de biblioteca.",
-        "kavitaplus-eligible-label": "Kavita+ Elegível",
-        "kavitaplus-eligible-tooltip": "Kavita+ suporta recursos de metadados e/ou Scrobbling",
         "folder-description": "Adicionar pastas à sua biblioteca",
         "browse": "Navegar por Pastas de Mídia",
-        "help-us-part-1": "Ajude-nos seguindo ",
-        "help-us-part-2": "nosso guia",
-        "help-us-part-3": "para nomear e organizar sua mídia.",
-        "naming-conventions-part-1": "Kavita tem ",
-        "naming-conventions-part-2": "requisitos para pastas.",
-        "naming-conventions-part-3": "Verifique este link para garantir que você está seguindo, caso contrário, os arquivos podem não aparecer na verificação.",
-        "cover-description": "Ícones de imagem de biblioteca personalizados são opcionais",
         "cover-description-extra": "A imagem da biblioteca não deve ser grande. Apontar para um arquivo pequeno, 32x32 pixels de tamanho. Kavita não executa validação de tamanho.",
         "manage-collection-label": "Gerenciar Coleções",
         "manage-collection-tooltip": "Kavita deve criar coleções a partir de tags SeriesGroup encontradas nos arquivos ComicInfo.xml/opf",
@@ -724,7 +711,6 @@
         "enable-metadata-tooltip": "Permitir que o Kavita leia arquivos de metadados que substituem a análise do nome do arquivo.",
         "remove-prefix-for-sortname-label": "Remover prefixos comuns para Organizar pelo Nome",
         "remove-prefix-for-sortname-tooltip": "O Kavita removerá prefixos comuns como 'The', 'A', 'An' dos títulos para organizar pelo nome. Não substitui os metadados definidos.",
-        "files-at-root-warning": "Uma ou mais pastas contém arquivos na raiz. Kavita não suporta isso.",
         "inherit-web-links-label": "Herdar links da web do primeiro capítulo",
         "inherit-web-links-tooltip": "As séries devem herdar links da web de seu primeiro capítulo",
         "default-language-label": "Idioma padrão",

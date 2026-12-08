@@ -8,9 +8,6 @@
         "oidc": "OpenID 连接"
     },
     "dashboard": {
-        "no-libraries": "尚未设置资料库。在以下位置创建一些资料库",
-        "server-settings-link": "服务器设置",
-        "not-granted": "您没有权限访问资料库。",
         "on-deck-title": "最近阅读",
         "recently-updated-title": "最近更新的系列",
         "recently-added-title": "新增系列",
@@ -302,7 +299,6 @@
         "type-header": "类型",
         "name-header": "名称",
         "cancel": "{{common.cancel}}",
-        "share": "共享",
         "help": "{{common.help}}"
     },
     "library-access-modal": {
@@ -682,17 +678,8 @@
         "last-scanned-label": "上次扫描：",
         "type-label": "类型",
         "type-tooltip": "资料库类型决定了文件名的解析方式以及 UI 是否显示章节 (日漫) 或期 (美漫)。查看 wiki 了解有关资料库类型之间差异的更多详细信息。",
-        "kavitaplus-eligible-label": "Kavita+ 符合条件",
-        "kavitaplus-eligible-tooltip": "支持 Kavita+ 元数据功能或 Scrobbling",
         "folder-description": "将文件夹添加到您的资料库中",
         "browse": "浏览媒体文件夹",
-        "help-us-part-1": "通过遵循我们的 ",
-        "help-us-part-2": "命名指南",
-        "help-us-part-3": "命名和组织您的媒体。",
-        "naming-conventions-part-1": "Kavita资料库的文件夹命名必须符合 ",
-        "naming-conventions-part-2": "文件夹要求。",
-        "naming-conventions-part-3": "请查看此链接确保您正在遵守要求，否则执行扫描后文件无法正确显示。",
-        "cover-description": "自定义资料库的图标是可选项",
         "cover-description-extra": "资料库图片不要过大，建议尺寸为32x32像素。Kavita不验证图片文件的尺寸。",
         "manage-collection-label": "管理合集",
         "manage-collection-tooltip": "是否允许Kavita根据ComicInfo.xml/opf文件中的SeriesGroup标签创建合集",
@@ -721,7 +708,6 @@
         "enable-metadata-tooltip": "允许 Kavita 读取覆盖文件名解析的元数据文件。",
         "remove-prefix-for-sortname-label": "删除排序名称的常见前缀",
         "remove-prefix-for-sortname-tooltip": "Kavita 将从排序名称的标题中删除常见前缀，例如“The”、“A”、“An”。不会覆盖已设置的元数据。",
-        "files-at-root-warning": "一个或多个文件夹的根目录下包含文件。Kavita 不支持这种情况。",
         "inherit-web-links-label": "继承第一章的网络链接",
         "inherit-web-links-tooltip": "系列是否应继承第一章的网络链接",
         "default-language-label": "默认语言",

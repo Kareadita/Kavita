@@ -8,9 +8,6 @@
         "oidc": "OpenID Connect"
     },
     "dashboard": {
-        "no-libraries": "ライブラリはまだ設定されていません。まずは作成してみましょう",
-        "server-settings-link": "サーバー設定",
-        "not-granted": "どのライブラリにもアクセス権限が与えられていません。",
         "on-deck-title": "最近読んでいる本",
         "recently-updated-title": "最近更新されたシリーズ",
         "recently-added-title": "最近追加されたシリーズ",
@@ -304,7 +301,6 @@
         "type-header": "入力",
         "name-header": "名前",
         "cancel": "{{common.cancel}}",
-        "share": "共有",
         "help": "{{common.help}}"
     },
     "library-access-modal": {
@@ -681,17 +677,8 @@
         "last-scanned-label": "最終スキャン:",
         "type-label": "タイプ",
         "type-tooltip": "ライブラリのタイプは、ファイル名の解析方法と、UI に「章（マンガ）」と「号（コミック）」のどちらを表示するかを決定します。ライブラリのタイプ間の違いについては、Wiki をご覧ください。",
-        "kavitaplus-eligible-label": "Kavita+ 対象",
-        "kavitaplus-eligible-tooltip": "Kavita+ メタデータ機能および / または Scrobbling をサポートします",
         "folder-description": "ライブラリにフォルダーを追加",
         "browse": "メディアフォルダーを参照",
-        "help-us-part-1": "メディアの命名と整理方法の ",
-        "help-us-part-2": "ガイド",
-        "help-us-part-3": "に従ってください。",
-        "naming-conventions-part-1": "Kavita には ",
-        "naming-conventions-part-2": "フォルダーの要件があります。",
-        "naming-conventions-part-3": "このリンクを確認して、正しく従っていることを確認してください。そうでない場合、スキャンでファイルが表示されない可能性があります。",
-        "cover-description": "カスタムライブラリ画像アイコンはオプションです",
         "cover-description-extra": "ライブラリ画像は大きくしすぎないようにしてください。32x32 ピクセル程度の小さなファイルが望ましいです。Kavita はサイズ検証を行いません。",
         "manage-collection-label": "コレクションの管理",
         "manage-collection-tooltip": "ComicInfo.xml/opf ファイル内の SeriesGroup タグからコレクションを作成します",
@@ -714,7 +701,6 @@
         "exclude-patterns-label": "除外パターン",
         "exclude-patterns-tooltip": "Kavita がディレクトリをスキャンする際に一致させるパターン (Glob 構文) のセットを設定し、スキャナーの結果から除外します。",
         "help": "{{common.help}}",
-        "files-at-root-warning": "1 つ以上のフォルダーの直下にファイルが存在します。Kavita はこれをサポートしていません。",
         "allow-metadata-matching-label": "メタデータのマッチングを許可",
         "allow-metadata-matching-tooltip": "Kavita+ サブスクリプションがアクティブな場合、このライブラリ内のシリーズのメタデータをダウンロードします。",
         "enable-metadata-label": "メタデータを有効にする (ComicInfo/EPUB/PDF)",

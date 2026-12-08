@@ -266,8 +266,7 @@
         "path-placeholder": "Bắt đầu nhập hoặc chọn đường dẫn",
         "instructions": "Chọn một thư mục để nhập. Không thấy thư mục của bạn? Hãy thử nhập / trước.",
         "type-header": "Thể Loại",
-        "name-header": "Tên",
-        "share": "Chia Sẻ"
+        "name-header": "Tên"
     },
     "library-access-modal": {
         "select-all": "{{common.select-all}}",
@@ -491,10 +490,7 @@
         "cancel": "{{common.cancel}}",
         "save": "{{common.save}}",
         "help": "{{common.help}}",
-        "help-us-part-2": "hướng dẫn của chúng tôi",
         "manage-collection-label": "Quản lý Bộ sưu tập",
-        "kavitaplus-eligible-label": "Đủ điều kiện tham gia Kavita+",
-        "kavitaplus-eligible-tooltip": "Kavita+ sẽ thu thập thông tin hay hỗ trợ Scrobbling",
         "cover-description-extra": "Ảnh thư viện không nên lớn. Hãy nhắm đến một tệp nhỏ, kích thước 32x32 pixel. Kavita không thực hiện xác thực về kích thước.",
         "manage-collection-tooltip": "Kavita có nên tạo Bộ sưu tập từ các tag SeriesGroup được tìm thấy trong các tệp ComicInfo.xml/opf không",
         "last-scanned-label": "Lần quét cuối cùng:",
@@ -502,12 +498,6 @@
         "type-tooltip": "Loại thư viện xác định cách phân tích cú pháp tên tệp và liệu UI có hiển thị Chương (Manga) hay Số (Comics) hay không. Kiểm tra wiki để biết thêm chi tiết về sự khác biệt giữa các loại thư viện.",
         "folder-description": "Thêm thư mục vào thư viện của bạn",
         "browse": "Duyệt thư mục Media",
-        "help-us-part-1": "Hãy giúp chúng tôi bằng cách theo dõi ",
-        "help-us-part-3": "để đặt tên và sắp xếp media của bạn.",
-        "naming-conventions-part-1": "Kavita có ",
-        "naming-conventions-part-2": "yêu cầu về thư mục.",
-        "naming-conventions-part-3": "Kiểm tra liên kết này để đảm bảo bạn đang theo dõi, nếu không, các tệp có thể không hiển thị khi quét.",
-        "cover-description": "icon thư viện tùy chỉnh là tùy chọn",
         "edit-title": "Sửa {{name}}",
         "add-title": "Thêm Thư Viện",
         "name-label": "Tên",
@@ -543,8 +533,7 @@
         "inherit-web-links-label": "Kế thừa liên kết web từ chương đầu tiên",
         "inherit-web-links-tooltip": "Series có nên kế thừa liên kết web từ chương đầu tiên không",
         "default-language-label": "Ngôn ngữ mặc định",
-        "default-language-tooltip": "Ngôn ngữ gán cho series, nếu không có chương nào được đặt ngôn ngữ trong siêu dữ liệu",
-        "files-at-root-warning": "Một hoặc nhiều thư mục chứa tệp ở thư mục gốc. Kavita không hỗ trợ điều này."
+        "default-language-tooltip": "Ngôn ngữ gán cho series, nếu không có chương nào được đặt ngôn ngữ trong siêu dữ liệu"
     },
     "reader-settings": {
         "font-family-label": "{{manage-reading-profiles.font-family-label}}",
@@ -1896,9 +1885,6 @@
         "filter-label": "{{common.filter}}"
     },
     "dashboard": {
-        "server-settings-link": "Cài đặt máy chủ",
-        "no-libraries": "Chưa có thư viện nào được thiết lập. Tạo một thư viện",
-        "not-granted": "Bạn chưa được cấp quyền truy cập vào bất kỳ thư viện nào.",
         "recently-updated-title": "Truyện Mới Cập Nhật",
         "on-deck-title": "Tiếp Tục Đọc",
         "recently-added-title": "Truyện Mới Thêm",
