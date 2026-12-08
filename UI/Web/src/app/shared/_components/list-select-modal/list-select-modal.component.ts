@@ -23,14 +23,16 @@ import {FormFieldDirective} from "../../../_directives/form-field.directive";
 import {ValidationErrorsComponent} from "../validation-errors/validation-errors.component";
 import {FilterFieldComponent} from "../filter-field/filter-field.component";
 import {filteredBy} from "../../../_helpers/filtered";
+import {TagBadgeComponent} from "../../tag-badge/tag-badge.component";
 
 /**
  * A single selectable item in the list.
- * `label` is displayed in the UI; `value` is what the modal emits on confirm.
+ * `label` is displayed in the UI; `value` is what the modal emits on confirm; badgeText renders a badge if set
  */
 export type ListSelectionItem<T> = {
   label: string,
   value: T,
+  badgeText?: string;
 }
 
 
@@ -42,7 +44,7 @@ export type ListSelectionItem<T> = {
     SentenceCasePipe,
     NgTemplateOutlet,
     LoadingComponent,
-    VirtualScrollerComponent, FormFieldDirective, ValidationErrorsComponent, FilterFieldComponent],
+    VirtualScrollerComponent, FormFieldDirective, ValidationErrorsComponent, FilterFieldComponent, TagBadgeComponent],
   templateUrl: './list-select-modal.component.html',
   styleUrl: './list-select-modal.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -134,6 +136,7 @@ export class ListSelectModalComponent<T> {
    * If null, the modal closes immediately with modalSaved(name).
    */
   interceptCreate = model<((name: string) => Observable<unknown>) | null>(null);
+  badgeHtml = signal<string | null>(null);
 
   protected readonly isCreating = signal(false);
   protected readonly createControl = new FormControl('', { nonNullable: true, validators: Validators.required });

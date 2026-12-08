@@ -5106,7 +5106,8 @@
         "add-to-dashboard": "Add to Dashboard",
         "add-to-dashboard-tooltip": "Adds the smart filter to the bottom of your Dashboard",
         "add-to-side-nav": "Add to Side Nav",
-        "add-to-side-nav-tooltip": "Adds the smart filter to the bottom of your Side Nav"
+        "add-to-side-nav-tooltip": "Adds the smart filter to the bottom of your Side Nav",
+        "kobo-sync": "Kobo Sync"
     },
 
     "preferences": {

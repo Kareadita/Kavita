@@ -252,12 +252,20 @@ export class ActionService {
         rlRef.setInput('loading', true);
         rlRef.setInput('createInitialValue', series.name);
 
+        if (this.koboService.getSyncSources())
+
         this.readingListService.getReadingLists(false, true).pipe(
           take(1),
           catchError(() => EMPTY),
           finalize(() => rlRef.setInput('loading', false))
         ).subscribe(result => {
-          rlRef.setInput('inputItems', result.result.map(l => ({ label: l.title, value: l })));
+          this.koboService.getSyncSources().subscribe(sources => {
+            const listItems = result.result.map(l => ({
+              label: l.title, value: l,
+              badgeText: sources.readingListIds.includes(l.id) ? translate('actionable.kobo-sync') : undefined
+            }));
+            rlRef.setInput('inputItems', listItems);
+          });
         });
 
         rlRef.setInput('interceptCreate', (name: string) =>
@@ -307,7 +315,13 @@ export class ActionService {
           finalize(() => colRef.setInput('loading', false))
         ).subscribe(tags => {
           const collections = tags.filter(t => t.source === ScrobbleProvider.Kavita);
-          colRef.setInput('inputItems', collections.map(c => ({ label: c.title, value: c })));
+          this.koboService.getSyncSources().subscribe(sources => {
+            const listItems = collections.map(c => ({
+              label: c.title, value: c,
+              badgeText: sources.collectionIds.includes(c.id) ? translate('actionable.kobo-sync') : undefined
+            }));
+            colRef.setInput('inputItems', listItems);
+          });
         });
 
         colRef.setInput('interceptCreate', (name: string) =>
