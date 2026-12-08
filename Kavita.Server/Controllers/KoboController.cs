@@ -498,6 +498,7 @@ public class KoboController(
     }
 
     [HttpPost("v1/products/{bookId}/rating/{rating:int}")]
+    [ChapterAccess(failOnMissing: false, chapterIdKey: "bookId")]
     public async Task<ActionResult> UpdateRating(string bookId, int rating)
     {
         if (!int.TryParse(bookId, out var kavitaId))
