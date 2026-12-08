@@ -288,8 +288,9 @@ public class TaskScheduler : ITaskScheduler
     {
         // Spread out license checks for the backend
         var randomKPlusLicenseCheck = Rnd.Next(0, 60);
+        var randomKPlusLicenseCheckHour = Rnd.Next(0, 9);
         RecurringJob.AddOrUpdate(LicenseCheckId, () => _licenseService.GetLicenseInfo(false, CancellationToken.None),
-            $"{randomKPlusLicenseCheck} */9 * * *", RecurringJobOptions);
+            $"{randomKPlusLicenseCheck} {randomKPlusLicenseCheckHour}/9 * * *", RecurringJobOptions);
 
         if (!await _licenseService.HasActiveLicense(false, cancellationToken))
         {
@@ -305,7 +306,7 @@ public class TaskScheduler : ITaskScheduler
         // Get the License Info (and cache it) on first load. This will internally cache the Github releases for the Version Service
         BackgroundJob.Enqueue(() => _licenseService.GetLicenseInfo(true, CancellationToken.None));  // Kick this off first to cache it then let it refresh every 9 hours (8 hour cache)
 
-        // KavitaPlus Scrobbling (every hour) - randomise minutes to spread requests out for K+
+        // KavitaPlus Scrobbling (every hour) - randomize minutes to spread requests out for K+
         var randomMinute = Rnd.Next(0, 60);
         _logger.LogDebug("Scheduling KavitaPlus Scrobbling Task every hour @ {Minute}m", randomMinute);
         RecurringJob.AddOrUpdate(ProcessScrobblingEventsId,
@@ -316,7 +317,7 @@ public class TaskScheduler : ITaskScheduler
             Cron.Daily, RecurringJobOptions);
 
         // Backfilling/Freshening Reviews/Rating/Recommendations
-        var randomKPlusBackfill = Rnd.Next(1, 5);
+        var randomKPlusBackfill = Rnd.Next(0, 24);
         var randomKPlusBackfillMinute = Rnd.Next(0, 60);
         _logger.LogTrace("Daily backfill will happen at {Hour} hour and {Minute} minute(s)", randomKPlusBackfill, randomKPlusBackfillMinute);
         RecurringJob.AddOrUpdate(KavitaPlusDataRefreshId,
@@ -324,7 +325,7 @@ public class TaskScheduler : ITaskScheduler
             Cron.Daily(randomKPlusBackfill, randomKPlusBackfillMinute), RecurringJobOptions);
 
         // This shouldn't be so close to fetching data due to Rate limit concerns
-        var randomKPlusStackSync = Rnd.Next(6, 10);
+        var randomKPlusStackSync = (randomKPlusBackfill + Rnd.Next(2, 9)) % 24;
         var randomKPlusStackSyncMinute = Rnd.Next(0, 60);
         _logger.LogTrace("Smart collection sync will happen at {Hour} hour and {Minute} minute(s)", randomKPlusStackSync, randomKPlusStackSyncMinute);
         RecurringJob.AddOrUpdate(KavitaPlusStackSyncId,
