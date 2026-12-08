@@ -39,7 +39,7 @@ import {DownloadEntityType} from '../shared/_models/download-queue-item';
 import {ReadingProfileService} from "./reading-profile.service";
 import {Action} from "../_models/actionables/action";
 import {ActionItem} from "../_models/actionables/action-item";
-import {EMPTY, filter, from, Observable, of, switchMap, tap} from "rxjs";
+import {EMPTY, filter, forkJoin, from, Observable, of, switchMap, tap} from "rxjs";
 import {ActionEffect, ActionResult} from "../_models/actionables/action-result";
 import {EditChapterModalComponent} from "../_single-module/edit-chapter-modal/edit-chapter-modal.component";
 import {PageBookmark} from "../_models/readers/page-bookmark";
@@ -252,20 +252,18 @@ export class ActionService {
         rlRef.setInput('loading', true);
         rlRef.setInput('createInitialValue', series.name);
 
-        if (this.koboService.getSyncSources())
-
-        this.readingListService.getReadingLists(false, true).pipe(
+        forkJoin({
+          lists: this.readingListService.getReadingLists(false, true),
+          sources: this.getSyncSourcesOrNone(),
+        }).pipe(
           take(1),
           catchError(() => EMPTY),
           finalize(() => rlRef.setInput('loading', false))
-        ).subscribe(result => {
-          this.koboService.getSyncSources().subscribe(sources => {
-            const listItems = result.result.map(l => ({
-              label: l.title, value: l,
-              badgeText: sources.readingListIds.includes(l.id) ? translate('actionable.kobo-sync') : undefined
-            }));
-            rlRef.setInput('inputItems', listItems);
-          });
+        ).subscribe(({lists, sources}) => {
+          rlRef.setInput('inputItems', lists.result.map(l => ({
+            label: l.title, value: l,
+            badgeText: sources.readingListIds.includes(l.id) ? translate('actionable.kobo-sync') : undefined
+          })));
         });
 
         rlRef.setInput('interceptCreate', (name: string) =>
@@ -309,19 +307,20 @@ export class ActionService {
         colRef.setInput('inputItems', []);
         colRef.setInput('loading', true);
 
-        this.collectionService.allCollections(true, true).pipe(
+        forkJoin({
+          tags: this.collectionService.allCollections(true, true),
+          sources: this.getSyncSourcesOrNone(),
+        }).pipe(
           take(1),
           catchError(() => EMPTY),
           finalize(() => colRef.setInput('loading', false))
-        ).subscribe(tags => {
-          const collections = tags.filter(t => t.source === ScrobbleProvider.Kavita);
-          this.koboService.getSyncSources().subscribe(sources => {
-            const listItems = collections.map(c => ({
+        ).subscribe(({tags, sources}) => {
+          colRef.setInput('inputItems', tags
+            .filter(t => t.source === ScrobbleProvider.Kavita)
+            .map(c => ({
               label: c.title, value: c,
               badgeText: sources.collectionIds.includes(c.id) ? translate('actionable.kobo-sync') : undefined
-            }));
-            colRef.setInput('inputItems', listItems);
-          });
+            })));
         });
 
         colRef.setInput('interceptCreate', (name: string) =>
@@ -1612,11 +1611,19 @@ export class ActionService {
    * Asks before deleting, with a stronger warning when what is deleted feeds the user's Kobo sync. Emits only on yes
    */
   private confirmDelete(isKoboSource: (sources: KoboSyncSources) => boolean, koboKey: string, key: string) {
-    return this.koboService.getSyncSources().pipe(
-      // The interceptor already toasted the failure; ask without the Kobo wording rather than block the delete
-      catchError(() => of<KoboSyncSources>({collectionIds: [], readingListIds: []})),
+    return this.getSyncSourcesOrNone().pipe(
       switchMap(sources => from(this.confirmService.confirm(translate(isKoboSource(sources) ? koboKey : key)))),
       filter(confirmed => confirmed),
+    );
+  }
+
+  /**
+   * The user's Kobo sync sources, or none when the request fails, so the caller carries on without Kobo hints
+   */
+  private getSyncSourcesOrNone() {
+    // The error interceptor already toasted the failure
+    return this.koboService.getSyncSources().pipe(
+      catchError(() => of<KoboSyncSources>({collectionIds: [], readingListIds: []})),
     );
   }
 
