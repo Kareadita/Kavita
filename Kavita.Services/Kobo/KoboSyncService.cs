@@ -1613,7 +1613,7 @@ public class KoboSyncService(
 
         if (!upstreamResponse.IsSuccessStatusCode && !writeResponseOnError)
         {
-            logger.LogWarning("Failed to proxy request to {Url}: {StatusCode} {ReasonPhrase}", safeTargetUrl, upstreamResponse.StatusCode, upstreamResponse.ReasonPhrase);
+            logger.LogWarning("Failed to proxy request to {Method} {Url}: {StatusCode} {ReasonPhrase}", request.Method, safeTargetUrl, upstreamResponse.StatusCode, upstreamResponse.ReasonPhrase);
             return (null, false);
         }
 
@@ -1645,7 +1645,7 @@ public class KoboSyncService(
         {
             if (!upstreamResponse.IsSuccessStatusCode)
             {
-                logger.LogWarning("Failed to proxy request to {Url}: {StatusCode} {ReasonPhrase}", safeTargetUrl, upstreamResponse.StatusCode, upstreamResponse.ReasonPhrase);
+                logger.LogWarning("Failed to proxy request to {Method} {Url}: {StatusCode} {ReasonPhrase}", request.Method, safeTargetUrl, upstreamResponse.StatusCode, upstreamResponse.ReasonPhrase);
             }
 
             response.Headers.XContentTypeOptions = "nosniff";

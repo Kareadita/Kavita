@@ -353,13 +353,15 @@ public class KoboController(
     }
 
     /// <summary>
-    /// Dummy implementation of the tag delete endpoint (may happen when switching kavita servers)
+    /// Dummy implementation of some tags endpoints (may happen when switching kavita servers)
     ///
     /// Not intended for use beyond Kobo devices
     /// </summary>
     /// <param name="tagId"></param>
     /// <returns></returns>
     [HttpPost("v1/library/tags/{tagId}/items/delete")]
+    [HttpGet("https://storeapi.kobo.com/v1/library/tags/{tagId}")]
+    [HttpPost("https://storeapi.kobo.com/v1/library/tags/{tagId}")]
     public async Task<ActionResult> DeleteTag(string tagId)
     {
         if (tagId.StartsWith("rl:") || tagId.StartsWith("col:"))
