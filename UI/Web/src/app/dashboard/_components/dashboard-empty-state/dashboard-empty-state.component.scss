@@ -1,0 +1,18 @@
+.libraries {
+  max-width: 40rem;
+}
+
+.library {
+  background-color: var(--elevation-layer2);
+  border-radius: 0.5rem;
+}
+
+.reason {
+  font-size: 0.875rem;
+  color: var(--text-muted-color);
+}
+
+.folder-path {
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}

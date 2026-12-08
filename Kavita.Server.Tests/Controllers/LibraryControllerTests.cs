@@ -54,6 +54,26 @@ public class LibraryControllerTests(ITestOutputHelper outputHelper) : AbstractDb
         Assert.True(await context.AppUserSideNavStream.AnyAsync(s => s.AppUserId == admin.Id && s.LibraryId == libraryId));
     }
 
+    [Fact]
+    public async Task GetEmptyState_NonAdmin_GetsNoLibraryDetails()
+    {
+        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var library = new LibraryBuilder("My Books", LibraryType.Book)
+            .WithFolderPath(new FolderPathBuilder(Root + "books/").Build())
+            .Build();
+        library.ScanInfo = library.ScanInfo.WithOutcome(ScanOutcome.RootMissing);
+        var user = new AppUserBuilder("mila", "mila@scrubbed.invalid").Build();
+        user.Libraries.Add(library);
+        context.AppUser.Add(user);
+        await context.SaveChangesAsync();
+
+        var result = await CreateController(unitOfWork, mapper, user.Id).GetEmptyState();
+
+        var emptyState = Assert.IsType<LibraryEmptyStateDto>(Assert.IsType<OkObjectResult>(result.Result).Value);
+        Assert.False(emptyState.HasSeries);
+        Assert.Empty(emptyState.Libraries);
+    }
+
     private static LibraryController CreateController(Kavita.API.Database.IUnitOfWork unitOfWork, IMapper mapper, int userId)
     {
         var userContext = Substitute.For<IUserContext>();

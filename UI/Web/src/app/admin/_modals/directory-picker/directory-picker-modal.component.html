@@ -10,6 +10,7 @@
       <label for="typeahead-focus" class="form-label">{{t('path-label')}}</label>
       <div class="input-group">
         <input id="typeahead-focus" type="text" class="form-control" style="width: 100%" [formControl]="formControl" [ngbTypeahead]="search"
+          [focusFirst]="false" (keydown.enter)="selectTypedPath($event)"
           (focus)="focus$.next($any($event).target.value)" (click)="click$.next($any($event).target.value)"
           #instance="ngbTypeahead" [placeholder]="t('path-placeholder')"
           [resultTemplate]="rt" [appFormField]="formControl" />
@@ -20,22 +21,20 @@
       </div>
 
       <nav aria-label="directory breadcrumb">
-        @if (routeStackPeek() !== undefined) {
+        @if (routeEnd() !== undefined) {
           <ol class="breadcrumb">
-            @for (route of routeItems(); track route; let index = $index; let last = $last) {
-              <li class="breadcrumb-item {{route === routeStackPeek() ? 'active' : ''}}"
-                >
+            @for (item of route(); track item.fullPath; let index = $index; let last = $last) {
+              <li class="breadcrumb-item" [class.active]="last">
                 @if (last) {
-                  {{route}}
+                  {{item.name}}
                 } @else {
-                  <a href="javascript:void(0);" (click)="navigateTo(index)">{{route}}</a>
+                  <a href="javascript:void(0);" (click)="navigateTo(index)">{{item.name}}</a>
                 }
               </li>
             }
           </ol>
         } @else {
-          <div class="breadcrumb">{{t('instructions')}}
-          </div>
+          <div class="breadcrumb">{{isWindowsServer() ? t('instructions-windows') : t('instructions')}}</div>
         }
       </nav>
 
@@ -67,7 +66,7 @@
         <a class="btn btn-icon" href="{{helpUrl()}}" target="_blank" rel="noopener noreferrer">{{t('help')}}</a>
       }
       <button type="button" class="btn btn-secondary" (click)="close()">{{t('cancel')}}</button>
-      <button type="button" class="btn btn-primary" (click)="share()">{{t('share')}}</button>
+      <button type="button" class="btn btn-primary" [disabled]="!pathControl.value.trim()" (click)="select()">{{t('select')}}</button>
     </div>
 
   </ng-container>

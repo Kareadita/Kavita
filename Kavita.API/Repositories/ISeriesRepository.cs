@@ -67,6 +67,10 @@ public interface ISeriesRepository
     void Remove(IEnumerable<Series> series);
     Task<bool> DoesSeriesNameExistInLibraryAsync(string name, int libraryId, MangaFormat format, CancellationToken ct = default);
     /// <summary>
+    /// Whether the user can see at least one series, through their library access and age restriction
+    /// </summary>
+    Task<bool> HasAnySeriesForUserAsync(int userId, CancellationToken ct = default);
+    /// <summary>
     /// Does not add user information like progress, ratings, etc.
     /// </summary>
     /// <param name="userId"></param>
@@ -78,6 +82,7 @@ public interface ISeriesRepository
     /// <returns></returns>
     Task<SearchResultGroupDto> SearchSeriesAsync(int userId, bool isAdmin, IList<int> libraryIds, SearchDto dto, CancellationToken ct = default);
     Task<IEnumerable<Series>> GetSeriesForLibraryIdAsync(int libraryId, SeriesIncludes includes = SeriesIncludes.None, CancellationToken ct = default);
+    Task<IList<int>> GetSeriesIdsForLibraryIdAsync(int libraryId, CancellationToken ct = default);
     Task<SeriesDto?> GetSeriesDtoByIdAsync(int seriesId, int userId, CancellationToken ct = default);
     Task<Series?> GetSeriesByIdAsync(int seriesId, SeriesIncludes includes = SeriesIncludes.Volumes | SeriesIncludes.Metadata, CancellationToken ct = default);
     Task<IList<SeriesDto>> GetSeriesDtoByIdsAsync(IEnumerable<int> seriesIds, AppUser user, CancellationToken ct = default);

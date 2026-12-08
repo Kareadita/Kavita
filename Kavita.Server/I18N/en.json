@@ -90,6 +90,7 @@
     "user-doesnt-exist": "User does not exist",
     "library-doesnt-exist": "Library does not exist",
     "invalid-path": "Invalid Path",
+    "folder-unreadable": "Kavita can't read this folder. Check its permissions.",
     "delete-library-while-scan": "You cannot delete a library while a scan is in progress. Please wait for scan to complete or restart Kavita then try to delete",
     "generic-library-update": "There was a critical issue updating the library.",
     "pdf-doesnt-exist": "PDF does not exist when it should",

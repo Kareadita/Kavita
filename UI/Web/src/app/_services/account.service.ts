@@ -311,10 +311,11 @@ export class AccountService {
    */
   register(model: {username: string, password: string, email: string}) {
     return this.httpClient.post<User>(this.baseUrl + 'account/register', model).pipe(
-      map((user: User) => {
-        return user;
-      }),
-      takeUntilDestroyed(this.destroyRef)
+      tap((user: User) => {
+        if (user) {
+          this.setCurrentUser(user);
+        }
+      })
     );
   }
 

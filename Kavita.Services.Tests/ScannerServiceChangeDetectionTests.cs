@@ -454,6 +454,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
         var body = Assert.Single(RootFoldersUnreadableBodies(eventHub));
         Assert.Equal([root], body.Folders);
         Assert.Empty(UnreadableFoldersBodies(eventHub));
+        Assert.Equal(ScanOutcome.RootUnreadable, await LastOutcome(context, libraryId));
     }
 
     [Fact]
@@ -863,6 +864,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
         var messages = eventHub.ReceivedCalls().Select(c => c.GetArguments()[1]).OfType<SignalRMessageDto>().ToList();
         Assert.Contains(messages, m => m.Code == MessageEventCode.RootFoldersInaccessible);
         Assert.DoesNotContain(messages, m => m.Body is LibraryScanEndedEventBodyDto);
+        Assert.Equal(ScanOutcome.RootMissing, await LastOutcome(context, library.Id));
     }
 
     [Fact]
@@ -966,6 +968,146 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
         Assert.Equal(2, paths.Count);
         Assert.Contains(paths, p => p.Contains(@"/\Superman-Birthright (2003)/"));
     }
+
+    #region Scan Outcome
+
+    [Fact]
+    public async Task ScanLibrary_NoFileMatchesLibraryTypes_RecordsCompletedEmpty()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
+        var library = await scannerHelper.GenerateScannerData("No Matching Types - Book", ["Accel World/Accel World Vol. 1.cbz"]);
+        context.Remove(library.LibraryFileTypes.Single(t => t.FileTypeGroup == FileTypeGroup.Archive));
+        await context.SaveChangesAsync();
+
+        var eventHub = Substitute.For<IEventHub>();
+        await scannerHelper.CreateServices(eventHub: eventHub).ScanLibrary(library.Id);
+
+        Assert.Empty(await SeriesNames(context, library.Id));
+        Assert.Equal(ScanOutcome.CompletedEmpty, await LastOutcome(context, library.Id));
+        var ended = eventHub.ReceivedCalls()
+            .Select(c => c.GetArguments()[1])
+            .OfType<SignalRMessageDto>()
+            .Select(m => m.Body)
+            .OfType<LibraryScanEndedEventBodyDto>()
+            .Single();
+        Assert.Equal(ScanOutcome.CompletedEmpty, ended.Outcome);
+    }
+
+    [Fact]
+    public async Task ScanLibrary_AllSeriesFilesGone_KeepsSeriesAndRecordsCompleted()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var (scanner, libraryId) = await ScanOnce(unitOfWork, "All Series Files Gone - Manga", TwoSeries);
+        Assert.Equal(ScanOutcome.Completed, await LastOutcome(context, libraryId));
+        var root = await LibraryRoot(context, libraryId);
+        Directory.Delete(Path.Join(root, "Accel World"), true);
+        Directory.Delete(Path.Join(root, "Berserk"), true);
+        // Keeps the root from reading as empty, which would abort before removal
+        Directory.CreateDirectory(Path.Join(root, "Not A Series"));
+
+        await scanner.ScanLibrary(libraryId);
+
+        // Removal deletes nothing when the scan saw no series at all
+        Assert.Equal(["Accel World", "Berserk"], await SeriesNames(context, libraryId));
+        Assert.Equal(ScanOutcome.Completed, await LastOutcome(context, libraryId));
+    }
+
+    [Fact]
+    public async Task ScanLibrary_MissingRootStillHoldsSeries_RecordsCompleted()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var (scannerHelper, library, testDirectory) = await ScanTwoRoots(unitOfWork, "Missing Root Keeps Series - Manga",
+        [
+            "Root A/Spice and Wolf/Spice and Wolf Vol. 1.cbz",
+            "Root B/Accel World/Accel World Vol. 1.cbz",
+        ]);
+        Directory.Delete(Path.Join(testDirectory, "Root A"), true);
+        Directory.Delete(Path.Join(testDirectory, "Root B", "Accel World"), true);
+        Directory.CreateDirectory(Path.Join(testDirectory, "Root B", "Not A Series"));
+
+        await scannerHelper.CreateServices().ScanLibrary(library.Id);
+
+        Assert.Contains("Spice and Wolf", await SeriesNames(context, library.Id));
+        Assert.Equal(ScanOutcome.Completed, await LastOutcome(context, library.Id));
+    }
+
+    [Fact]
+    public async Task ScanLibrary_CommitThrows_KeepsSavedRunAndRecordsFailed()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
+        var library = await scannerHelper.GenerateScannerData("Commit Throws - Manga", [.. TwoSeries]);
+        await scannerHelper.CreateServices().ScanLibrary(library.Id);
+
+        // Fires after every series is saved and before the library's own commit, the bad row makes that commit throw
+        var eventHub = Substitute.For<IEventHub>();
+        eventHub
+            .When(h => h.SendMessageAsync(MessageFactory.NotificationProgress, Arg.Any<SignalRMessageDto>(),
+                Arg.Any<bool>(), Arg.Any<CancellationToken>()))
+            .Do(call =>
+            {
+                if (call.ArgAt<SignalRMessageDto>(1).Body is LibraryScanProgressEventBodyDto { LeftToProcess: 0, SeriesName: "" })
+                {
+                    context.FolderPath.Add(new FolderPath { Path = "/missing-library", LibraryId = 999_999 });
+                }
+            });
+
+        await Assert.ThrowsAnyAsync<Exception>(() =>
+            scannerHelper.CreateServices(eventHub: eventHub).ScanLibrary(library.Id, forceUpdate: true));
+
+        // ReSharper disable once EntityFramework.NPlusOne.IncompleteDataQuery
+        var scanInfo = await context.Library
+            .AsNoTracking()
+            .Where(l => l.Id == library.Id)
+            .Select(l => l.ScanInfo)
+            .SingleAsync();
+        Assert.Equal(ScanOutcome.Failed, scanInfo.LastOutcome);
+        Assert.Null(scanInfo.Forced);
+    }
+
+    [Fact]
+    public async Task ScanLibrary_SettingSavedDuringScan_IsKept()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
+        var library = await scannerHelper.GenerateScannerData("Setting During Scan - Manga", [.. TwoSeries]);
+
+        // Stands in for the admin saving library settings from another request while the scan runs
+        var eventHub = Substitute.For<IEventHub>();
+        eventHub
+            .When(h => h.SendMessageAsync(MessageFactory.NotificationProgress, Arg.Any<SignalRMessageDto>(),
+                Arg.Any<bool>(), Arg.Any<CancellationToken>()))
+            .Do(call =>
+            {
+                if (call.ArgAt<SignalRMessageDto>(1).Body is LibraryScanProgressEventBodyDto { LeftToProcess: 0, SeriesName: "" })
+                {
+                    context.Library.Where(l => l.Id == library.Id)
+                        .ExecuteUpdate(s => s.SetProperty(l => l.IncludeInSearch, false));
+                }
+            });
+
+        await scannerHelper.CreateServices(eventHub: eventHub).ScanLibrary(library.Id);
+
+        var includeInSearch = await context.Library.AsNoTracking()
+            .Where(l => l.Id == library.Id)
+            .Select(l => l.IncludeInSearch)
+            .SingleAsync();
+        Assert.False(includeInSearch);
+        Assert.Equal(ScanOutcome.Completed, await LastOutcome(context, library.Id));
+    }
+
+    private static async Task<ScanOutcome?> LastOutcome(DataContext context, int libraryId)
+    {
+        var scanInfo = await context.Library.AsNoTracking()
+            .Where(l => l.Id == libraryId)
+            .Select(l => l.ScanInfo)
+            .SingleAsync();
+
+        return scanInfo.LastOutcome;
+    }
+
+    #endregion
 
     private async Task<(ScannerHelper Helper, Library Library, string TestDirectory)> ScanTwoRoots(IUnitOfWork unitOfWork,
         string testcase, string[] files, Dictionary<string, ComicInfo>? comicInfos = null)

@@ -129,6 +129,10 @@ public class BaseApiController : ControllerBase
         Response.Headers.ETag = etag;
         Response.Headers.CacheControl = $"private, max-age={maxAge}";
 
+        // TODO: We tested this, no issues. Holding for 1.0.0 release
+        //Response.Headers.CacheControl = "no-cache";
+
+
         return fileName is not null
             ? File(content, contentType, fileName)
             : File(content, contentType);

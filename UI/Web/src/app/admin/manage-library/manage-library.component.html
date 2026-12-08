@@ -27,6 +27,9 @@
     </div>
   }
 
+  @if (!loading() && libraries().length === 0) {
+    <app-dashboard-empty-state [libraryCount]="0" (changed)="getLibraries()" />
+  } @else {
   <app-responsive-table [rows]="libraries()" [trackByFn]="trackByLibrary">
     <ng-template #tableTemplate>
       <ngx-datatable
@@ -147,6 +150,7 @@
       </div>
     </ng-template>
   </app-responsive-table>
+  }
 
   <!-- Shared Actions Template -->
   <ng-template #actionsTemplate let-library>

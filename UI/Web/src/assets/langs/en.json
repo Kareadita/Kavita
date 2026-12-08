@@ -139,13 +139,31 @@
     },
 
     "dashboard": {
-        "no-libraries": "There are no libraries setup yet. Create some in",
-        "server-settings-link": "Server settings",
-        "not-granted": "You haven't been granted access to any libraries.",
         "on-deck-title": "On Deck",
         "recently-updated-title": "Recently Updated Series",
         "recently-added-title": "Newly Added Series",
-        "more-in-genre-title": "More In {{genre}}"
+        "more-in-genre-title": "More In {{genre}}",
+        "no-streams-title": "Your dashboard is empty",
+        "no-streams-description": "Every dashboard stream is hidden. Turn some back on to see your series here.",
+        "customize-dashboard": "Customize dashboard"
+    },
+
+    "dashboard-empty-state": {
+        "no-libraries-title": "No libraries yet",
+        "no-libraries-description": "Add a library pointing at a folder of your books, manga or comics, and Kavita will scan it.",
+        "add-library": "Add Library",
+        "not-granted-title": "No libraries to show",
+        "not-granted-description": "You haven't been granted access to any libraries.",
+        "no-series-title": "No series yet",
+        "no-series-description": "Your libraries haven't found anything to read yet. Here is what each one ran into.",
+        "edit-folders": "Edit folders",
+        "open-settings": "Open library settings",
+        "scan-again": "Scan again",
+        "scan-in-progress": "A scan of this library is queued or running. This updates when it finishes.",
+        "docker-mapping-hint": "On Docker, check that the folder is mapped into the container.",
+        "docker-guide-link": "Docker guide",
+        "nothing-yet-title": "Nothing here yet",
+        "nothing-yet-description": "There's nothing to read in your libraries yet."
     },
 
     "edit-user": {
@@ -165,7 +183,8 @@
         "identity-provider": "Identity provider",
         "identity-provider-tooltip": "Kavita users are never synced with OIDC accounts.",
         "libraries-label": "{{common.libraries}}",
-        "roles-label": "{{common.roles}}"
+        "roles-label": "{{common.roles}}",
+        "username-pattern-validation": "{{validation.username-pattern-validation}}"
     },
 
     "scrobble-event-type-pipe": {
@@ -614,10 +633,11 @@
         "path-label": "Path",
         "path-placeholder": "Start typing or select path",
         "instructions": "Select a folder to enter it. Don't see your folder? Try checking / first.",
+        "instructions-windows": "Select a folder to enter it.",
         "type-header": "Type",
         "name-header": "Name",
         "cancel": "{{common.cancel}}",
-        "share": "Share",
+        "select": "Select",
         "help": "{{common.help}}"
     },
 
@@ -1558,7 +1578,8 @@
         "email-label": "{{common.email}}",
         "password-validation": "{{validation.password-validation}}",
         "register": "Register",
-        "error-label": "Error:"
+        "error-label": "Error:",
+        "username-pattern-validation": "{{validation.username-pattern-validation}}"
     },
 
     "confirm-email-change": {
@@ -1580,11 +1601,13 @@
         "title": "Register",
         "description": "Complete the form to register an admin account",
         "username-label": "{{common.username}}",
-        "email-label": "{{common.email}}",
+        "email-label": "Email (optional)",
         "email-tooltip": "Email does not need to be a real address, but provides access to forgot password. It is not sent outside the server unless Kavita emails you.",
+        "email-help": "Provides Forgot Password and email functionality",
         "password-label": "{{common.password}}",
         "password-validation": "{{validation.password-validation}}",
-        "register": "Register"
+        "register": "Register",
+        "username-pattern-validation": "{{validation.username-pattern-validation}}"
     },
 
     "series-detail": {
@@ -2052,6 +2075,28 @@
         "no-info": "No information about this Person"
     },
 
+    "folder-check-warnings": {
+        "folder-missing": "This folder doesn't exist on the server.",
+        "folder-unreadable": "Kavita can't read this folder. Check its permissions.",
+        "folder-empty": "This folder is empty on the server.",
+        "folder-files-at-root": "Files sit directly in this root folder, where Kavita never looks. Kavita only scans folders from the root.",
+        "folder-no-supported-files": "No files Kavita can read were found in this folder. Kavita reads archives (.cbz, .cbr, .zip, .rar, .7z, .cb7, .cbt), EPUB, PDF and images (.png, .jpg, .webp, .gif, .avif).",
+        "folder-wrong-types": "Found {{found}}, but this library only reads {{reads}}.",
+        "folder-some-skipped": "{{read}} files will be read. {{skipped}} will be skipped.",
+        "folder-all-excluded": "All {{count}} files here match your exclude patterns.",
+        "folder-unreadable-subfolders": "Kavita can't open {{count}} of the folders inside this folder, so their files aren't counted. Check their permissions.",
+        "folder-timed-out": "This folder was too slow to read and timed out. Some files may not be counted.",
+        "file-type-count": "{{count}} {{type}} files",
+        "file-type-count-capped": "{{count}}+ {{type}} files",
+        "turn-on-file-type": "Turn on {{type}} in File Types",
+        "change-library-type": "Change the library type",
+        "edit-exclude-patterns": "Edit exclude patterns",
+        "folder-guide-link": "Folder guide",
+        "docker-mapping-hint": "Check that this folder is mapped into the container.",
+        "docker-permissions-hint": "Check the PUID and PGID the container runs as.",
+        "docker-guide-link": "Docker guide"
+    },
+
     "library-settings-modal": {
         "close": "{{common.close}}",
         "edit-title": "Edit {{name}}",
@@ -2061,17 +2106,19 @@
         "last-scanned-label": "Last Scanned:",
         "type-label": "Type",
         "type-tooltip": "Library type determines how filenames are parsed and if the UI shows Chapters (Manga) vs Issues (Comics). Check the wiki for more details on the differences between the library types.",
-        "kavitaplus-eligible-label": "Kavita+ Eligible",
-        "kavitaplus-eligible-tooltip": "Supports Kavita+ metadata features and/or Scrobbling",
-        "folder-description": "Add folders to your library",
+        "no-kavitaplus-metadata": "{{type}} libraries can't get metadata from Kavita+.",
+        "no-kavitaplus-scrobbling": "{{type}} libraries can't scrobble reading progress to Kavita+ providers.",
+        "folder-description": "Root folders that make up the library. Files placed directly in a root folder are skipped.",
         "browse": "Browse for Media Folders",
-        "help-us-part-1": "Help us out by following ",
-        "help-us-part-2": "our guide",
-        "help-us-part-3": "to naming and organizing your media.",
-        "naming-conventions-part-1": "Kavita has ",
-        "naming-conventions-part-2": "folder requirements.",
-        "naming-conventions-part-3": "Check this link to ensure you are following, else files may not show up in scan.",
-        "cover-description": "Custom library image icons are optional",
+        "no-folder-label": "No folder chosen yet. Pick the folder that holds your series folders.",
+        "choose-folder": "Choose a folder",
+        "remove-folder-alt": "Remove {{folder}}",
+        "folder-warnings-announcement": "Folders that need attention: {{count}}. The details are under each folder.",
+        "folder-guide": "Kavita works best with each series in its own folder, named a sane way. Read the {{guideLink}} first, or files may not show up after a scan.",
+        "folder-guide-link": "folder and naming guide",
+        "manage-reading-list-recommendation": "Recommended: leave this off and build reading lists with the {{managerLink}} instead.",
+        "reading-list-manager-link": "Reading List Manager",
+        "kavitaplus-section-title": "Kavita+",
         "cover-description-extra": "Library image should not be large. Aim for a small file, 32x32 pixels in size. Kavita does not perform validation on size.",
         "manage-collection-label": "Manage Collections",
         "manage-collection-tooltip": "Should Kavita create Collections from SeriesGroup tags found within ComicInfo.xml/opf files",
@@ -2091,9 +2138,9 @@
         "include-in-search-label": "Include in Search",
         "include-in-search-tooltip": "Should series and any derived information (genres, people, files) from the library be included in search results.",
         "enable-metadata-label": "Enable Metadata (ComicInfo/Epub/PDF)",
-        "enable-metadata-tooltip": "Allow Kavita to read metadata files which override filename parsing.",
+        "enable-metadata-tooltip": "Allow Kavita to read metadata files which override filename parsing. Disable this for pure PDF libraries when having grouping issues.",
         "metadata-provider-label": "Metadata Provider",
-        "metadata-provider-tooltip": "Select the source Kavita pulls metadata from.",
+        "metadata-provider-tooltip": "Select the source Kavita+ pulls metadata from.",
         "remove-prefix-for-sortname-label": "Remove common prefixes for Sort Name",
         "remove-prefix-for-sortname-tooltip": "Kavita will remove common prefixes like 'The', 'A', 'An' from titles for sort name. Does not override set metadata.",
         "inherit-web-links-label": "Inherit web links from first chapter",
@@ -2110,8 +2157,7 @@
         "file-type-group-tooltip": "What types of files should Kavita scan for. For example, Archive will include all cb*, zip, rar, etc files.",
         "exclude-patterns-label": "Exclude Patterns",
         "exclude-patterns-tooltip": "Configure a set of patterns (Glob syntax) that Kavita will match when scanning directories and exclude from Scanner results.",
-        "help": "{{common.help}}",
-        "files-at-root-warning": "One or more folders contains files at the root. Kavita does not support this."
+        "help": "{{common.help}}"
     },
 
     "file-type-group-pipe": {
@@ -3361,9 +3407,13 @@
         "scan-chapters-updated-label": "Chapters updated: {{count}}",
         "scan-chapters-removed-label": "Chapters removed: {{count}}",
         "scan-no-changes-label": "No changes",
+        "scan-failed-label": "Scan failed",
+        "scan-libraries-failed-label": "Libraries failed: {{count}}",
+        "scan-no-series-label": "Found no series",
         "scan-problem-files-label": "Problem files: {{count}}",
         "scan-problem-files-new-label": "Problem files: {{count}} ({{new}} new)",
         "new-problem-files-alt": "Scan of {{library}} found new problem files: {{count}}",
+        "no-series-found-alt": "Scan of {{library}} found no series",
         "finished-while-away-label": "Finished while you were away",
         "finishing-up-label": "Finishing up",
         "refreshing-covers-label": "Refreshing covers",
@@ -3403,7 +3453,10 @@
         "hide-label": "Hide",
         "show-problem-files-label": "Show problem files",
         "hide-problem-files-label": "Hide problem files",
-        "missing-roots-label": "Root folders not found, series only there were kept. Fix or remove them in library settings: {{folders}}"
+        "missing-roots-label": "Root folders not found, series only there were kept. Fix or remove them in library settings: {{folders}}",
+        "no-series-found-label": "The folders may hold file types this library doesn't read, files directly in the root, or files your exclude patterns skip.",
+        "library-no-series-found-label": "Found no series. The folders may hold file types this library doesn't read, files directly in the root, or files your exclude patterns skip.",
+        "open-library-settings": "Open library settings"
     },
 
     "event-title-pipe": {
@@ -3431,9 +3484,9 @@
 
     "event-message-pipe": {
         "root-folders-inaccessible-label": "Library folders can’t be reached",
-        "root-folders-inaccessible-description": "Check that these drives are connected, then rescan: {{folders}}",
+        "root-folders-inaccessible-description": "Check that these folders exist and their drives are connected. On Docker, check they are mapped into the container. Then rescan: {{folders}}",
         "root-folders-empty-label": "{{libraryName}} scan aborted",
-        "root-folders-empty-description": "Some root folders are empty. Check that your mount is connected or change the root folder, then rescan.",
+        "root-folders-empty-description": "Some root folders are empty. On Docker, check they are mapped into the container. Otherwise check your mount is connected or change the root folder then rescan.",
         "root-folders-unreadable-label": "{{libraryName}} scan aborted",
         "root-folders-unreadable-description": "Some root folders can’t be read. Check the folder permissions, then rescan: {{folders}}",
         "unreadable-folders-label": "Some folders in {{libraryName}} can’t be read",
@@ -5230,6 +5283,16 @@
         "kepubify": "Kepub conversion"
     },
 
+    "scan-outcome-message-pipe": {
+        "not-scanned": "Kavita has no record of how this library's last scan went. Scan it to find out why it shows no series.",
+        "completed": "This library has series, but your account doesn't have access to it.",
+        "completed-empty": "The last scan found no series in this library.",
+        "root-empty": "A folder in this library is empty on the server.",
+        "root-unreadable": "Kavita can't read a folder in this library. Check its permissions.",
+        "root-missing": "A folder in this library doesn't exist on the server.",
+        "failed": "The last scan of this library failed. Scan it again, and check the logs if it fails again."
+    },
+
     "media-error-reason-pipe": {
         "unknown": "Unknown error",
         "parse-failed": "Nothing could be parsed from the file name",
@@ -5259,7 +5322,8 @@
         "min": "Value must be greater than {{min}}",
         "max": "Value must be less than {{max}}",
         "invalid-amazon-code": "ASIN should start with B0 or BT",
-        "invalid-asin": "This isn't a valid ASIN"
+        "invalid-asin": "This isn't a valid ASIN",
+        "username-pattern-validation": "Username can only use letters A-Z, numbers, and - . _ @ + /"
     },
 
     "entity-type": {

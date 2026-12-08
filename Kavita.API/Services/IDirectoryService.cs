@@ -2,8 +2,10 @@
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Abstractions;
+using System.Threading;
 using System.Threading.Tasks;
 using Kavita.Common.Helpers;
+using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.System;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Parser;
@@ -98,6 +100,12 @@ public interface IDirectoryService
     /// <exception cref="IOException">The folder itself cannot be listed</exception>
     Task<FolderTree> ListFolderTreeAsync(string folderPath, string fileTypes, GlobMatcher? matcher, Func<string, Task> onFolderListed,
         bool withRootFiles = false);
+    /// <summary>
+    /// What a library root holds, with <paramref name="excludePatterns"/> applied and cover images skipped the way the scanner
+    /// does for <paramref name="libraryType"/>. Counting stops after a few hundred files or a couple of seconds
+    /// </summary>
+    FolderCheckDto CheckFolder(string path, IEnumerable<string> excludePatterns, LibraryType libraryType,
+        CancellationToken ct = default);
     string GetParentDirectoryName(string fileOrFolder);
     IList<FileStamp> ScanFiles(string folderPath, string fileTypes, GlobMatcher? matcher = null, SearchOption searchOption = SearchOption.AllDirectories);
 }

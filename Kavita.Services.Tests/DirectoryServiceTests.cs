@@ -5,6 +5,8 @@ using System.Runtime.InteropServices;
 using System.Text;
 using Kavita.Common.Helpers;
 using Kavita.Database.Tests;
+using Kavita.Models.DTOs;
+using Kavita.Models.Entities.Enums;
 using Kavita.Models.Parser;
 using Kavita.Services.Scanner;
 using Kavita.Services.Tests.Helpers;
@@ -1301,6 +1303,44 @@ public class DirectoryServiceTests: AbstractFsTest
         var ds = new DirectoryService(_logger, UnreadableFolders.Wrap(fileSystem, testDirectory));
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => ListTree(ds, testDirectory));
+    }
+
+    #endregion
+
+    #region CheckFolder
+
+    [Fact]
+    public void CheckFolder_ExcludePattern_CountsExcluded()
+    {
+        var fileSystem = new MockFileSystem();
+        // Two levels under the excluded folder, so the exclusion has to carry down to subfolders
+        fileSystem.AddFile(Root + "manga/Accel World/Extras/Art/Art Book.cbz", new MockFileData(string.Empty));
+        fileSystem.AddFile(Root + "manga/Accel World/Accel World v01.cbz", new MockFileData(string.Empty));
+        fileSystem.AddFile(Root + "manga/Berserk/Berserk v01 (Scan).cbz", new MockFileData(string.Empty));
+        var ds = new DirectoryService(_logger, fileSystem);
+
+        var check = ds.CheckFolder(Root + "manga", ["**/Extras/**", "*(Scan)*"], LibraryType.Manga);
+
+        Assert.Equal([new FolderCheckDto.FileTypeCountDto(FileTypeGroup.Archive, 3, 2)], check.FileCounts);
+        // The scan skips the same files, the counts must agree with it
+        var matcher = new GlobMatcher();
+        matcher.AddExclude("**/Extras/**");
+        matcher.AddExclude("*(Scan)*");
+        Assert.Single(ds.ScanFiles(Root + "manga", Parser.ArchiveFileExtensions, matcher));
+    }
+
+    [Fact]
+    public void CheckFolder_CoverImages_CountedOnlyForImageLibraries()
+    {
+        var fileSystem = new MockFileSystem();
+        fileSystem.AddFile(Root + "books/Author/Title (1)/Title.epub", new MockFileData(string.Empty));
+        fileSystem.AddFile(Root + "books/Author/Title (1)/cover.jpg", new MockFileData(string.Empty));
+        var ds = new DirectoryService(_logger, fileSystem);
+
+        Assert.Equal([new FolderCheckDto.FileTypeCountDto(FileTypeGroup.Epub, 1, 0)],
+            ds.CheckFolder(Root + "books", [], LibraryType.Book).FileCounts);
+        Assert.Contains(new FolderCheckDto.FileTypeCountDto(FileTypeGroup.Images, 1, 0),
+            ds.CheckFolder(Root + "books", [], LibraryType.Image).FileCounts);
     }
 
     #endregion

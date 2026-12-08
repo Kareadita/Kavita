@@ -62,6 +62,15 @@ public sealed record LibraryStatV3
     public long? LastScanWalkMs { get; set; }
     public long? LastScanParseMs { get; set; }
     /// <summary>
+    /// How the last library scan ended, null when there was none since the upgrade
+    /// </summary>
+    [EnumDataType(typeof(ScanOutcome))]
+    public ScanOutcome? LastScanOutcome { get; set; }
+    /// <summary>
+    /// Any root sits on network storage, null when the library's mounts were never detected (watching off)
+    /// </summary>
+    public bool? OnNetworkMount { get; set; }
+    /// <summary>
     /// Epub chapters made of more than one file
     /// </summary>
     /// <remarks>
