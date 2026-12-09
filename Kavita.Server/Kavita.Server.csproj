@@ -3,7 +3,7 @@
     <PropertyGroup>
       <OutputType>Exe</OutputType>
       <AnalysisMode>Default</AnalysisMode>
-      <TargetFramework>net11.0</TargetFramework>
+      <TargetFramework>net10.0</TargetFramework>
       <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
       <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
       <TieredPGO>true</TieredPGO>
@@ -159,7 +159,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1">
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>

@@ -1,9 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net11.0</TargetFramework>
+        <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>disable</ImplicitUsings>
-        <Nullable>disable</Nullable>
+        <Nullable>disable</Nullable> 
     </PropertyGroup>
 
     <ItemGroup>
@@ -12,10 +12,11 @@
 
     <ItemGroup>
       <PackageReference Include="CsvHelper" Version="33.1.0" />
-      <PackageReference Include="Microsoft.AspNetCore.Identity" Version="2.3.15" />
-      <PackageReference Include="Microsoft.EntityFrameworkCore.Abstractions" Version="11.0.1" />
-      <PackageReference Include="Microsoft.Extensions.Identity.Stores" Version="11.0.1" />
-      <PackageReference Include="YamlDotNet" Version="18.1.1" />
+      <PackageReference Include="Microsoft.AspNetCore.Identity" Version="2.3.13" />
+      <PackageReference Include="Microsoft.EntityFrameworkCore.Abstractions" Version="10.0.14" />
+      <PackageReference Include="Microsoft.Extensions.Identity.Stores" Version="10.0.14" />
+      <PackageReference Include="NetVips" Version="3.2.0" />
+      <PackageReference Include="YamlDotNet" Version="18.1.0" />
     </ItemGroup>
 
 </Project>
