@@ -201,13 +201,24 @@ public static class IdentityServiceExtensions
                 OnValidatePrincipal = async ctx =>
                 {
                     var oidcService = ctx.HttpContext.RequestServices.GetRequiredService<IOidcService>();
-                    var user = await oidcService.RefreshCookieToken(ctx);
 
-                    if (user != null)
+                    var user = await oidcService.RefreshCookieToken(ctx);
+                    if (user is null)
                     {
-                        var claims = await OidcService.ConstructNewClaimsList(ctx.HttpContext.RequestServices, ctx.Principal, user, false);
-                        ctx.ReplacePrincipal(new ClaimsPrincipal(new ClaimsIdentity(claims, ctx.Scheme.Name)));
+                        ctx.RejectPrincipal();
+                        await ctx.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                        return;
                     }
+
+                    var claims = await OidcService.ConstructNewClaimsList(ctx.HttpContext.RequestServices, ctx.Principal, user, false);
+                    if (!OidcService.CanLogin(claims.Where(c => c.Type == ClaimTypes.Role).Select(c => c.Value)))
+                    {
+                        ctx.RejectPrincipal();
+                        await ctx.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                        return;
+                    }
+
+                    ctx.ReplacePrincipal(new ClaimsPrincipal(new ClaimsIdentity(claims, ctx.Scheme.Name)));
                 },
                 OnRedirectToAccessDenied = ctx =>
                 {

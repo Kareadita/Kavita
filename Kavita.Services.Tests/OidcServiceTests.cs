@@ -649,6 +649,53 @@ public class OidcServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(ou
         Assert.NotNull(await oidcService.LoginOrCreate(null!, principal));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task LoginOrCreate_ExistingUserWithoutLoginRole_IsRefused(bool syncUserSettings)
+    {
+        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (oidcService, user, _, userManager) = await Setup(unitOfWork, context, mapper);
+
+        var settings = await unitOfWork.SettingsRepository.GetSettingsDtoAsync();
+        settings.OidcConfig.SyncUserSettings = syncUserSettings;
+        await CreateSettingsService(unitOfWork).UpdateSettings(settings);
+
+        // Linked user, with access to things but no Login role (disabled by an admin, or removed in the IdP)
+        user.OidcId = "123";
+        await userManager.UpdateAsync(user);
+        await userManager.AddToRoleAsync(user, PolicyConstants.DownloadRole);
+
+        var principal = BuildPrincipal([new Claim(ClaimTypes.Role, PolicyConstants.DownloadRole), .. BaseClaims]);
+
+        var ex = await Assert.ThrowsAsync<KavitaException>(() => oidcService.LoginOrCreate(null!, principal));
+        Assert.Equal("errors.oidc.disabled-account", ex.Message);
+    }
+
+    [Fact]
+    public async Task LoginOrCreate_ExistingUserWithLoginRole_Succeeds()
+    {
+        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (oidcService, user, _, userManager) = await Setup(unitOfWork, context, mapper);
+
+        user.OidcId = "123";
+        await userManager.UpdateAsync(user);
+        await userManager.AddToRoleAsync(user, PolicyConstants.LoginRole);
+
+        var result = await oidcService.LoginOrCreate(null!, BuildPrincipal(BaseClaims));
+        Assert.Equal(user.Id, result?.Id);
+    }
+
+    [Theory]
+    [InlineData(new[] { PolicyConstants.LoginRole }, true)]
+    [InlineData(new[] { PolicyConstants.AdminRole }, true)]
+    [InlineData(new[] { PolicyConstants.DownloadRole, PolicyConstants.BookmarkRole }, false)]
+    [InlineData(new string[0], false)]
+    public void CanLogin_RequiresLoginOrAdmin(string[] roles, bool expected)
+    {
+        Assert.Equal(expected, OidcService.CanLogin(roles));
+    }
+
     private static SettingsService CreateSettingsService(IUnitOfWork unitOfWork)
         => new(
             unitOfWork,
