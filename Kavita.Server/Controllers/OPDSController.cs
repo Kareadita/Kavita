@@ -698,7 +698,7 @@ public class OpdsController(
             // Save progress for the user (except Panels, they will use a direct connection)
             var userAgent = Request.Headers.UserAgent.ToString();
 
-            if (!userAgent.StartsWith("Panels", StringComparison.InvariantCultureIgnoreCase) || !saveProgress)
+            if (!userAgent.StartsWith("Panels", StringComparison.InvariantCultureIgnoreCase) && saveProgress)
             {
                 // Kavita expects 0-N for progress, KOReader doesn't respect the OPDS-PS spec and does some wierd stuff
                 // https://github.com/Kareadita/Kavita/pull/4014#issuecomment-3313677492
