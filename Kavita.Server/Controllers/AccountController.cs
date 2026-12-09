@@ -1160,7 +1160,11 @@ public class AccountController(UserManager<AppUser> userManager,
         unitOfWork.UserRepository.Update(user);
         await unitOfWork.CommitAsync(ct);
 
-        var emailLink = await emailService.GenerateEmailLink(Request, token, "confirm-email-update", user.Email);
+
+        // No password & Kavita created => is not yet setup
+        var isPendingInvite = string.IsNullOrEmpty(user.PasswordHash) && user.IdentityProvider == IdentityProvider.Kavita;
+        var emailLink = await emailService.GenerateEmailLink(Request, token, isPendingInvite ? "confirm-email" : "confirm-email-update", user.Email);
+
         logger.LogCritical("[Email Migration]: Email Link for {UserName}: {Link}", user.UserName!.Sanitize(), emailLink.Sanitize());
 
         if (!emailService.IsValidEmail(user.Email))
