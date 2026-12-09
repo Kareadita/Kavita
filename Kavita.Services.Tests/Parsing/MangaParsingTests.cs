@@ -371,6 +371,7 @@ public class MangaParsingTests
     [InlineData("Chap. 45.cbz", "")]
     [InlineData("Chapter 45.cbz", "")]
     [InlineData("c45.cbz", "")]
+    [InlineData("Ch. 45 - The Return.cbz", "")]
     public void ParseSeriesTest(string filename, string expected)
     {
         Assert.Equal(expected, Parser.ParseSeries(filename, LibraryType.Manga));
