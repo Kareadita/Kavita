@@ -205,7 +205,7 @@ public class DeviceTrackingServiceTests : AbstractDbTest
         cache.GetOrCreateAsync<(int, ClientInfoData, string?, IClientDeviceService), int>(
                 default,
                 default,
-                default!,
+                default(Func<(int, ClientInfoData, string?, IClientDeviceService), CancellationToken, ValueTask<int>>)!,
                 default,
                 default,
                 default)
@@ -279,7 +279,7 @@ public class DeviceTrackingServiceTests : AbstractDbTest
         // Setup cache to return null (no mapping found)
         cache.GetOrCreateAsync<string?>(
             default,
-            default!,
+            default(Func<CancellationToken, ValueTask<string?>>)!,
             default,
             default,
             default)
@@ -329,7 +329,7 @@ public class DeviceTrackingServiceTests : AbstractDbTest
 
         cache.GetOrCreateAsync<string?>(
             default,
-            default!,
+            default(Func<CancellationToken, ValueTask<string?>>)!,
             default,
             default,
             default)
@@ -361,7 +361,7 @@ public class DeviceTrackingServiceTests : AbstractDbTest
         // Setup cache to throw exception
         cache.GetOrCreateAsync<string?>(
             default,
-            default!,
+            default(Func<CancellationToken, ValueTask<string?>>)!,
             default,
             default,
             default)

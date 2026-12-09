@@ -19,6 +19,7 @@ using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Enums.User;
 using Kavita.Models.Entities.User;
+using MailKit;
 using MailKit.Security;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Hosting;
@@ -376,10 +377,8 @@ public class EmailService(
     private async Task SendEmail(EmailOptionsDto userEmailOptions)
     {
         var smtpConfig = (await unitOfWork.SettingsRepository.GetSettingsDtoAsync()).SmtpConfig;
-        var email = new MimeMessage()
-        {
-            Subject = userEmailOptions.Subject,
-        };
+        using var email = new MimeMessage();
+        email.Subject = userEmailOptions.Subject;
         email.From.Add(new MailboxAddress(smtpConfig.SenderDisplayName, smtpConfig.SenderAddress));
 
 
