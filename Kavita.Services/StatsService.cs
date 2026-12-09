@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Linq;
 using System.Net.Http;
 using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics.X86;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
@@ -361,6 +362,30 @@ public class StatsService : IStatsService
         };
     }
 
+    private static CpuArchitecture GetCpuArchitecture()
+    {
+        return RuntimeInformation.ProcessArchitecture switch
+        {
+            Architecture.X64 => CpuArchitecture.X64,
+            Architecture.X86 => CpuArchitecture.X86,
+            Architecture.Arm64 => CpuArchitecture.Arm64,
+            Architecture.Arm => CpuArchitecture.Arm,
+            _ => CpuArchitecture.Other
+        };
+    }
+
+    private static X64InstructionLevel? GetX64InstructionLevel()
+    {
+        if (RuntimeInformation.ProcessArchitecture is not (Architecture.X64 or Architecture.X86)) return null;
+
+        // .NET exposes no CMPXCHG16B check; every CPU with SSE4.2 has it
+        var isV2 = Sse3.IsSupported && Ssse3.IsSupported && Sse41.IsSupported && Sse42.IsSupported && Popcnt.IsSupported;
+        if (!isV2) return X64InstructionLevel.V1;
+
+        var isV3 = Avx2.IsSupported && Bmi1.IsSupported && Bmi2.IsSupported && Fma.IsSupported && Lzcnt.IsSupported;
+        return isV3 ? X64InstructionLevel.V3 : X64InstructionLevel.V2;
+    }
+
     private async Task<ServerInfoV3Dto> GetStatV3Payload()
     {
         var serverSettings = await _unitOfWork.SettingsRepository.GetSettingsDtoAsync();
@@ -374,6 +399,8 @@ public class StatsService : IStatsService
             IsDocker = OsInfo.IsDocker,
             Os = RuntimeInformation.OSDescription,
             NumOfCores = Math.Max(Environment.ProcessorCount, 1),
+            CpuArchitecture = GetCpuArchitecture(),
+            X64InstructionLevel = GetX64InstructionLevel(),
             DotnetVersion = Environment.Version.ToString(),
             OpdsEnabled = serverSettings.EnableOpds,
             EnableFolderWatching = serverSettings.EnableFolderWatching,
