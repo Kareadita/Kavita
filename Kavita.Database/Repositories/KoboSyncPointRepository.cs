@@ -62,6 +62,44 @@ public class KoboSyncPointRepository(DataContext context, IMapper mapper): IKobo
             .FirstOrDefaultAsync(cancellationToken);
     }
 
+    public async Task<KoboSyncSourcesDto> GetSyncSourcesAsync(int userId, CancellationToken cancellationToken)
+    {
+        if (!await context.KoboSyncPoints.AnyAsync(sp => sp.UserId == userId, cancellationToken)) return new KoboSyncSourcesDto();
+
+        var preferences = await context.AppUserPreferences
+            .Where(p => p.AppUserId == userId)
+            .Select(p => p.KoboSyncPreferences)
+            .FirstAsync(cancellationToken);
+
+        var collectionIds = new List<int>();
+        if (preferences.CollectionSyncEnabled)
+        {
+            var selected = preferences.SyncCollections;
+            var collections = selected.Count > 0
+                ? context.AppUserCollection.Where(c => selected.Contains(c.Id))
+                : context.AppUserCollection.Where(c => c.AppUserId == userId || c.Promoted);
+            collectionIds = await collections.Select(c => c.Id).ToListAsync(cancellationToken);
+        }
+
+        if (preferences.HasManagedCollection && !collectionIds.Contains(preferences.ManagedCollection)
+            && await context.AppUserCollection.AnyAsync(c => c.Id == preferences.ManagedCollection && c.AppUserId == userId, cancellationToken))
+        {
+            collectionIds.Add(preferences.ManagedCollection);
+        }
+
+        var readingListIds = new List<int>();
+        if (preferences.ReadingListSyncEnabled)
+        {
+            var selected = preferences.SyncReadingLists;
+            var readingLists = selected.Count > 0
+                ? context.ReadingList.Where(r => selected.Contains(r.Id))
+                : context.ReadingList.Where(r => r.AppUserId == userId);
+            readingListIds = await readingLists.Select(r => r.Id).ToListAsync(cancellationToken);
+        }
+
+        return new KoboSyncSourcesDto { CollectionIds = collectionIds, ReadingListIds = readingListIds };
+    }
+
     public async Task<List<KoboSyncPointDto>> GetSyncPoints(int userId, CancellationToken cancellationToken)
     {
         var syncPoints = await context.KoboSyncPoints

@@ -26,8 +26,9 @@ public class AutoMapperKoboProfile: Profile
             .ForMemberSimple(d => d.Id, c => c.Volume.SeriesId.ToString())
             .ForMemberSimple(d => d.Name, c => c.Volume.Series.Name);
 
+        // Title is set by KoboSyncService from the naming service
         CreateMap<Chapter, KoboBookMetadataDto>()
-            .ForMemberSimple(d => d.Title, c => string.IsNullOrEmpty(c.TitleName) ? c.Title : c.TitleName)
+            .ForMember(d => d.Title, opt => opt.Ignore())
             .ForMemberSimple(d => d.LibraryType, c => c.Volume.Series.Library.Type)
             .ForMemberSimple(d => d.WorkId, c => c.Id.ToString())
             .ForMemberSimple(d => d.CoverImageId, c => c.Id.ToString())
@@ -59,7 +60,7 @@ public class AutoMapperKoboProfile: Profile
             .ForMemberSimple(d => d.Id, c => c.Id.ToString())
             .ForMemberSimple(d => d.CrossRevisionId, c => c.Id.ToString())
             .ForMemberSimple(d => d.ImageId, c => c.Id.ToString())
-            .ForMemberSimple(d => d.Title, c => string.IsNullOrEmpty(c.TitleName) ? c.Title : c.TitleName)
+            .ForMember(d => d.Title, opt => opt.Ignore())
             .ForMemberSimple(d => d.Description, c => c.Summary)
             .ForMemberSimple(d => d.Language, c => c.Language ?? "en")
             .ForMember(d => d.Locale, opt => opt.MapFrom(c => new KoboLocaleDto

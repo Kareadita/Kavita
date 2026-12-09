@@ -274,7 +274,7 @@ public class CoverDbService : ICoverDbService
         // Download the file if it doesn't exist or was deleted due to age
         if (!File.Exists(tempFile))
         {
-            var masterPeopleFile = await $"{NewHost}people/people.yml"
+            var masterPeopleFile = await FlurlConfiguration.CreateSafeRequest($"{NewHost}people/people.yml")
                 .DownloadFileAsync(_directoryService.LongTermCacheDirectory, cancellationToken: ct);
 
             if (!File.Exists(tempFile) || string.IsNullOrEmpty(masterPeopleFile))
@@ -301,7 +301,7 @@ public class CoverDbService : ICoverDbService
         const string urlsFileName = "urls.txt";
         var correctSizeLink = string.Empty;
         var allOverrides = await GetCachedData(urlsFileName) ??
-                           await $"{NewHost}favicons/{urlsFileName}".GetStringAsync();
+                           await FlurlConfiguration.CreateSafeRequest($"{NewHost}favicons/{urlsFileName}").GetStringAsync();
 
         // Cache immediately
         await CacheDataAsync(urlsFileName, allOverrides);
@@ -330,7 +330,7 @@ public class CoverDbService : ICoverDbService
     {
         const string publisherFileName = "publishers.txt";
         var allOverrides = await GetCachedData(publisherFileName) ??
-                           await $"{NewHost}publishers/{publisherFileName}".GetStringAsync();
+                           await FlurlConfiguration.CreateSafeRequest($"{NewHost}publishers/{publisherFileName}").GetStringAsync();
 
         // Cache immediately
         await CacheDataAsync(publisherFileName, allOverrides);

@@ -78,4 +78,27 @@ public sealed record LibraryStatV3
     /// words when one file of such a chapter is deleted
     /// </remarks>
     public int? MultiFileEpubChapterCount { get; set; }
+    /// <summary>
+    /// Series with a Kavita+ match. The four match counts are null when the library does not allow matching
+    /// </summary>
+    public int? SeriesMatched { get; set; }
+    public int? SeriesNotMatched { get; set; }
+    /// <summary>
+    /// Kavita+ could not find a match
+    /// </summary>
+    public int? SeriesMatchFailed { get; set; }
+    /// <summary>
+    /// A user set the series to never match
+    /// </summary>
+    public int? SeriesMatchOptedOut { get; set; }
+    /// <summary>
+    /// Series whose chapters all sit in numbered volumes, the trade paperback style. Specials are ignored.
+    /// The three shape counts are null for libraries that are not Comic or ComicVine
+    /// </summary>
+    public int? ComicSeriesVolumesOnly { get; set; }
+    /// <summary>
+    /// Series whose chapters all sit outside a volume, the single issue style
+    /// </summary>
+    public int? ComicSeriesIssuesOnly { get; set; }
+    public int? ComicSeriesVolumesAndIssues { get; set; }
 }

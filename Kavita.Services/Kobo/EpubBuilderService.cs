@@ -41,9 +41,13 @@ public class EpubBuilderService(IUnitOfWork unitOfWork, IDirectoryService direct
                                 """;
     private const string XhtmlMediaType = "application/xhtml+xml";
     private const int MaxParallelRenders = 4;
+    /// <summary>
+    /// Part of the Kobo file cache key. Bump it when the built epub changes for the same chapter and settings, or the
+    /// files already cached in temp keep being served
+    /// </summary>
+    public const int BuildVersion = 2;
 
-    public async Task<string> BuildEpubAsync(BuildEpubOptions options, int userId, LocalizedNamingContext naming,
-        CancellationToken ct = default)
+    public async Task<string> BuildEpubAsync(BuildEpubOptions options, int userId, CancellationToken ct = default)
     {
         logger.LogDebug("Building kepub file");
         var chapterDto = options.Chapter;
@@ -78,7 +82,7 @@ public class EpubBuilderService(IUnitOfWork unitOfWork, IDirectoryService direct
         }
         logger.LogDebug("Took {Time}ms to add pages", sw.ElapsedMilliseconds);
 
-        var tableOfContents = await BuildTableOfContents(chapterDto, options.Pages.Count, userId, naming);
+        var tableOfContents = await BuildTableOfContents(options.Pages.Count, userId);
         publication.SetNavigation(tableOfContents, pageList);
 
         sw.Restart();
@@ -99,23 +103,14 @@ public class EpubBuilderService(IUnitOfWork unitOfWork, IDirectoryService direct
         return options.OutputPath;
     }
 
-    private async Task<List<EpubNavigationEntry>> BuildTableOfContents(ChapterDto chapter, int pageCount, int userId,
-        LocalizedNamingContext naming)
+    /// <remarks>The Kobo lists the ToC, not the page-list, so every page gets a ToC entry, as a native CBZ shows them</remarks>
+    private async Task<List<EpubNavigationEntry>> BuildTableOfContents(int pageCount, int userId)
     {
-        var groups = KoboEpubHelper.GroupPages(chapter.Files, pageCount, naming.LibraryType);
-
-        var entries = new List<EpubNavigationEntry>(groups.Count);
-        foreach (var group in groups)
+        var entries = new List<EpubNavigationEntry>(pageCount);
+        for (var page = 0; page < pageCount; page++)
         {
-            var label = group.Kind switch
-            {
-                EpubTocGroupKind.Chapter => naming.FormatChapterNumber(group.Number!),
-                EpubTocGroupKind.Page => await localizationService.TranslateAsync(userId, "toc-page", group.FirstPage + 1),
-                EpubTocGroupKind.Pages => await localizationService.TranslateAsync(userId, "toc-pages", group.FirstPage + 1, group.LastPage + 1),
-                _ => throw new ArgumentOutOfRangeException(nameof(group), group.Kind, null),
-            };
-
-            entries.Add(new EpubNavigationEntry(label, KoboEpubHelper.GetPath(group.FirstPage)));
+            var label = await localizationService.TranslateAsync(userId, "toc-page", page + 1);
+            entries.Add(new EpubNavigationEntry(label, KoboEpubHelper.GetPath(page)));
         }
 
         return entries;

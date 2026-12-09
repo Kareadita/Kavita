@@ -6,6 +6,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using Kavita.Services.Helpers.Kobo;
 using Microsoft.AspNetCore.Http;
+#if DEBUG
+using System.Net.Http.Headers;
+using System.Text;
+using Microsoft.Extensions.Logging;
+#endif
 
 namespace Kavita.Services.Extensions;
 
@@ -60,4 +65,54 @@ public static class KoboProxyExtensions
 
         await message.Content.CopyToAsync(response.Body, cancellationToken);
     }
+
+#if DEBUG
+    private static readonly bool ProxyDebugEnabled = Environment.GetEnvironmentVariable("KAVITA_KOBO_PROXY_DEBUG") == "true";
+
+    public static async Task LogProxyRequest(this ILogger logger, HttpRequestMessage message, CancellationToken cancellationToken)
+    {
+        if (!ProxyDebugEnabled) return;
+
+        var body = await ReadBodyForLog(message.Content, cancellationToken);
+        logger.LogInformation("[Kobo Proxy] Request {Method} {Url}\nHeaders:\n{Headers}\nBody:\n{Body}",
+            message.Method, message.RequestUri, FormatHeaders(message.Headers, message.Content), body);
+    }
+
+    public static async Task LogProxyResponse(this ILogger logger, HttpResponseMessage message, CancellationToken cancellationToken)
+    {
+        if (!ProxyDebugEnabled) return;
+
+        var body = await ReadBodyForLog(message.Content, cancellationToken);
+        logger.LogInformation("[Kobo Proxy] Response {StatusCode} for {Url}\nHeaders:\n{Headers}\nBody:\n{Body}",
+            (int)message.StatusCode, message.RequestMessage?.RequestUri, FormatHeaders(message.Headers, message.Content), body);
+    }
+
+    private static string FormatHeaders(HttpHeaders headers, HttpContent? content)
+    {
+        var sb = new StringBuilder();
+        var all = content == null ? headers : headers.Concat(content.Headers);
+        foreach (var header in all)
+        {
+            sb.Append("  ").Append(header.Key).Append(": ").AppendJoin(", ", header.Value).AppendLine();
+        }
+
+        return sb.ToString();
+    }
+
+    private static async Task<string> ReadBodyForLog(HttpContent? content, CancellationToken cancellationToken)
+    {
+        if (content == null) return "<none>";
+
+        // Buffer allows it to be reread later
+        await content.LoadIntoBufferAsync(cancellationToken);
+
+        if (content.Headers.ContentEncoding.Count > 0)
+        {
+            var bytes = await content.ReadAsByteArrayAsync(cancellationToken);
+            return $"<{bytes.Length} bytes, {string.Join(", ", content.Headers.ContentEncoding)} encoded>";
+        }
+
+        return await content.ReadAsStringAsync(cancellationToken);
+    }
+#endif
 }

@@ -189,6 +189,31 @@ public class IpBlocklistTests
 
     #endregion
 
+    #region IPv6 Transition Addresses
+
+    [Theory]
+    [InlineData("2002:c0a8:0001::")] // 6to4 -> 192.168.0.1
+    [InlineData("2002:a9fe:a9fe::")] // 6to4 -> 169.254.169.254
+    [InlineData("2002:0808:0808::")] // 6to4 -> 8.8.8.8, whole range is blocked
+    [InlineData("2001:0000:4136:e378:8000:63bf:3fff:fdd2")] // Teredo
+    [InlineData("64:ff9b::c0a8:0001")] // NAT64 -> 192.168.0.1
+    [InlineData("64:ff9b::a9fe:a9fe")] // NAT64 -> 169.254.169.254
+    [InlineData("64:ff9b::7f00:1")] // NAT64 -> 127.0.0.1
+    [InlineData("64:ff9b:1::1")] // local-use NAT64
+    public void IsBlockedAddress_IPv6Transition_ReturnsTrue(string ip)
+    {
+        Assert.True(IpBlocklist.IsBlockedAddress(IPAddress.Parse(ip)));
+    }
+
+    [Fact]
+    public void IsBlockedAddress_Nat64ToPublicIPv4_ReturnsFalse()
+    {
+        // 64:ff9b::808:808 -> 8.8.8.8, must keep working on IPv6-only hosts
+        Assert.False(IpBlocklist.IsBlockedAddress(IPAddress.Parse("64:ff9b::808:808")));
+    }
+
+    #endregion
+
     #region IPv4-Mapped IPv6
 
     [Theory]

@@ -103,7 +103,7 @@ public static partial class KoreaderHelper
         }
 
         var path = koreaderPosition.Split('/');
-        if (path.Length < 6)
+        if (path.Length < 5)
         {
             // Handle cases like: /body/DocFragment[10].0
             if (path.Length >= 3)
@@ -116,7 +116,7 @@ public static partial class KoreaderHelper
         progress.PageNum = GetPageNumber(path);
 
         var lastPart = koreaderPosition.Split("/body/")[^1];
-        var lastTag = path[5].ToUpper();
+        var lastTag = path[Math.Min(5, path.Length - 1)].ToUpper();
 
         // Remove trailing position indicators like .0, /text()[1].42
         lastPart = lastPart.Split("/text()")[0];

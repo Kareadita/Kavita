@@ -116,15 +116,12 @@ public class KoboArchiveKepubComparisonTest(ITestOutputHelper output)
 
         var localization = Substitute.For<ILocalizationService>();
         localization.TranslateAsync(Arg.Any<int>(), Arg.Any<string>(), Arg.Any<object[]>())
-            .Returns(ci => ci.ArgAt<string>(1) == "toc-pages"
-                ? $"Pages {ci.ArgAt<object[]>(2)[0]}-{ci.ArgAt<object[]>(2)[1]}"
-                : ci.ArgAt<string>(1));
+            .Returns(ci => ci.ArgAt<string>(1) == "toc-page" ? $"Page {ci.ArgAt<object[]>(2)[0]}" : ci.ArgAt<string>(1));
 
-        var naming = await LocalizedNamingContext.CreateAsync(Substitute.For<IEntityNamingService>(), localization, 1, LibraryType.Manga);
         var builder = new EpubBuilderService(unitOfWork, directoryService, new ImagePipeline(Substitute.For<ILogger<ImagePipeline>>()),
             localization, Substitute.For<ILogger<EpubBuilderService>>());
 
-        await builder.BuildEpubAsync(new BuildEpubOptions(name, pages, LibraRender(), Direction, chapter, outputPath), 1, naming);
+        await builder.BuildEpubAsync(new BuildEpubOptions(name, pages, LibraRender(), Direction, chapter, outputPath), 1);
     }
 
     /// <summary>

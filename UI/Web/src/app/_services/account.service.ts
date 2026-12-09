@@ -337,10 +337,6 @@ export class AccountService {
       .pipe(map(res => res == "true"));
   }
 
-  confirmMigrationEmail(model: {email: string, token: string}) {
-    return this.httpClient.post<User>(this.baseUrl + 'account/confirm-migration-email', model);
-  }
-
   resendConfirmationEmail(userId: number) {
     return this.httpClient.post<InviteUserResponse>(this.baseUrl + 'account/resend-confirmation-email?userId=' + userId, {});
   }

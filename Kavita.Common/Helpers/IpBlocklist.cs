@@ -18,6 +18,13 @@ public static class IpBlocklist
     {
         var ipToCheck = address;
 
+        // Drop any IPv6 zone/scope id (e.g. ::1%1). IPAddress equality, and thus IsLoopback, compares the scope id,
+        // so ::1%1 would otherwise not be seen as loopback while still connecting to it
+        if (ipToCheck.AddressFamily == AddressFamily.InterNetworkV6 && ipToCheck.ScopeId != 0)
+        {
+            ipToCheck = new IPAddress(ipToCheck.GetAddressBytes());
+        }
+
         // Unwrap IPv6-mapped IPv4 addresses (e.g. ::ffff:192.168.1.1)
         if (ipToCheck.IsIPv4MappedToIPv6)
         {
@@ -91,6 +98,23 @@ public static class IpBlocklist
 
             // 100::/64 — discard prefix
             if (IsInIPv6Prefix(ipToCheck, [0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00], 64)) return true;
+
+            // 2002::/16 — 6to4, embeds an IPv4 address. Deprecated, no legitimate use as a destination
+            if (IsInIPv6Prefix(ipToCheck, [0x20, 0x02], 16)) return true;
+
+            // 2001::/32 — Teredo, embeds an IPv4 address. No legitimate use as a destination
+            if (IsInIPv6Prefix(ipToCheck, [0x20, 0x01, 0x00, 0x00], 32)) return true;
+
+            // 64:ff9b:1::/48 — local-use NAT64. Where the IPv4 address sits depends on the operator's prefix length, block it
+            if (IsInIPv6Prefix(ipToCheck, [0x00, 0x64, 0xFF, 0x9B, 0x00, 0x01], 48)) return true;
+
+            // 64:ff9b::/96 — well-known NAT64, the last 4 bytes are the IPv4 destination.
+            // Legitimate on IPv6-only hosts, so check the embedded address instead of blocking the range
+            if (IsInIPv6Prefix(ipToCheck, [0x00, 0x64, 0xFF, 0x9B, 0, 0, 0, 0, 0, 0, 0, 0], 96))
+            {
+                var bytes = ipToCheck.GetAddressBytes();
+                return IsBlockedAddress(new IPAddress(bytes[12..16]));
+            }
         }
 
         return false;

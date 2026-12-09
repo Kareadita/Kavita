@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Flurl.Http;
 using HtmlAgilityPack;
 using Kavita.API.Database;
 using Kavita.API.Services;
@@ -51,6 +50,7 @@ public class ThemeService(
     private const string Branch = "main";
     private const string NativeThemesFolder = "Native Themes";
     private static readonly TimeSpan CacheTtl = TimeSpan.FromHours(4);
+    private const long MaxThemeFileSize = 2 * 1024 * 1024; // 2MB (Elegant is ~100KB)
 
     /// <summary>
     /// Given a themeId, return the content inside that file
@@ -177,61 +177,76 @@ public class ThemeService(
     }
 
 
-    private async Task<string> DownloadSiteTheme(DownloadableSiteThemeDto dto)
+    private async Task<string?> DownloadThemeFile(GithubTree.Entry cssFile, CancellationToken ct)
     {
-        if (string.IsNullOrEmpty(dto.Sha))
+        var fileName = directoryService.FileSystem.Path.GetFileName(cssFile.Name);
+        if (string.IsNullOrEmpty(fileName) || !fileName.EndsWith(".css", StringComparison.OrdinalIgnoreCase))
         {
-            throw new ArgumentException("SHA cannot be null or empty for already downloaded themes.");
+            logger.LogWarning("Refusing to download theme file {Path}, not a css file", cssFile.Path);
+            return null;
         }
 
+        if (cssFile.Size > MaxThemeFileSize)
+        {
+            logger.LogWarning("Refusing to download theme file {Path}, {Size} bytes exceeds the {Max} byte limit",
+                cssFile.Path, cssFile.Size, MaxThemeFileSize);
+            return null;
+        }
+
+        var content = await githubApiService.DownloadRawAsync(ThemesRepo, Branch, cssFile.Path, ct: ct);
+        if (!content.HasValue || content.Value.Length > MaxThemeFileSize) return null;
+
         directoryService.ExistOrCreate(directoryService.SiteThemeDirectory);
-        var existingTempFile = directoryService.FileSystem.Path.Join(directoryService.SiteThemeDirectory,
-            directoryService.FileSystem.FileInfo.New(dto.CssUrl).Name);
-        directoryService.DeleteFiles([existingTempFile]);
+        var finalLocation = directoryService.FileSystem.Path.Join(directoryService.SiteThemeDirectory, fileName);
+        await directoryService.FileSystem.File.WriteAllTextAsync(finalLocation, content.Value, ct);
 
-        var tempDownloadFile = await FlurlConfiguration.CreateSafeRequest(dto.CssUrl)
-            .DownloadFileAsync(directoryService.TempDirectory);
-
-        // Validate the hash on the downloaded file
-        // if (!_fileService.ValidateSha(tempDownloadFile, dto.Sha))
-        // {
-        //     throw new KavitaException("Cannot download theme, hash does not match");
-        // }
-
-        directoryService.CopyFileToDirectory(tempDownloadFile, directoryService.SiteThemeDirectory);
-        var finalLocation = directoryService.FileSystem.Path.Join(directoryService.SiteThemeDirectory, dto.CssFile);
-
-        return finalLocation;
+        return fileName;
     }
 
 
-    public async Task<SiteTheme> DownloadRepoTheme(DownloadableSiteThemeDto dto, CancellationToken ct = default)
+    public async Task<SiteTheme> DownloadRepoTheme(string themeName, CancellationToken ct = default)
     {
-
-        // Validate we don't have a collision with existing or existing doesn't already exist
-        var existingThemes = directoryService.ScanFiles(directoryService.SiteThemeDirectory, string.Empty).Select(f => f.Path).ToList();
-        if (existingThemes.Any(f => Path.GetFileName(f) == dto.CssFile))
+        themeName = themeName.Trim();
+        if (string.IsNullOrEmpty(themeName))
         {
-            // This can happen if you delete then immediately download (to refresh). We should just delete the old file and download. Users can always rollback their version with github directly
-            directoryService.DeleteFiles(existingThemes.Where(f => Path.GetFileName(f) == dto.CssFile));
+            throw new KavitaException("theme-doesnt-exist");
         }
 
-        var finalLocation = await DownloadSiteTheme(dto);
+        var downloadable = (await GetDownloadableThemes(ct))
+                           .FirstOrDefault(t => t.Name.Equals(themeName, StringComparison.OrdinalIgnoreCase));
+        if (downloadable == null)
+        {
+            throw new KavitaException("theme-doesnt-exist");
+        }
+
+        var tree = await githubApiService.GetTreeAsync(ThemesRepo, Branch, CacheTtl, ct);
+        if (!tree.HasValue) throw new KavitaException("github-unavailable");
+
+        var cssFile = tree.Value.Find($"{downloadable.Path}/{downloadable.CssFile}") ?? throw new KavitaException("theme-doesnt-exist");
+
+        var existingThemes = await unitOfWork.SiteThemeRepository.GetThemes();
+        if (existingThemes.Any(t => t.NormalizedName == downloadable.Name.ToNormalized() ||
+                                    string.Equals(t.FileName, cssFile.Name, StringComparison.OrdinalIgnoreCase)))
+        {
+            throw new KavitaException("theme-already-exists");
+        }
+
+        var fileName = await DownloadThemeFile(cssFile, ct) ?? throw new KavitaException("theme-download-failed");
 
         // Create a new entry and note that this is downloaded
         var theme = new SiteTheme()
         {
-            Name = dto.Name,
-            NormalizedName = dto.Name.ToNormalized(),
-            FileName = directoryService.FileSystem.Path.GetFileName(finalLocation),
+            Name = downloadable.Name,
+            NormalizedName = downloadable.Name.ToNormalized(),
+            FileName = fileName,
             Provider = ThemeProvider.Custom,
             IsDefault = false,
-            GitHubPath = dto.Path,
-            Description = dto.Description,
-            PreviewUrls = string.Join('|', dto.PreviewUrls),
-            Author = dto.Author,
-            ShaHash = dto.Sha,
-            CompatibleVersion = dto.LastCompatibleVersion,
+            GitHubPath = downloadable.Path,
+            Description = downloadable.Description,
+            PreviewUrls = string.Join('|', downloadable.PreviewUrls),
+            Author = downloadable.Author,
+            ShaHash = cssFile.Sha,
+            CompatibleVersion = downloadable.LastCompatibleVersion,
         };
         unitOfWork.SiteThemeRepository.Add(theme);
 
@@ -241,6 +256,7 @@ public class ThemeService(
         await eventHub.SendMessageAsync(MessageFactory.NotificationProgress,
             MessageFactory.SiteThemeProgressEvent(directoryService.FileSystem.Path.GetFileName(theme.FileName), theme.Name,
                 ProgressEventType.Ended), ct: ct);
+
         return theme;
     }
 
@@ -257,7 +273,7 @@ public class ThemeService(
         var themeMetadata = await GetReadme(ct);
         foreach (var theme in themes)
         {
-            await SyncTheme(theme, tree.Value, themeMetadata);
+            await SyncTheme(theme, tree.Value, themeMetadata, ct);
         }
         logger.LogInformation("Sync Themes complete");
     }
@@ -268,7 +284,9 @@ public class ThemeService(
     /// <param name="theme"></param>
     /// <param name="tree">The Theme repo tree</param>
     /// <param name="themeMetadata">The Readme information</param>
-    private async Task SyncTheme(SiteTheme? theme, GithubTree tree, IDictionary<string, ThemeMetadata> themeMetadata)
+    /// <param name="ct"></param>
+    private async Task SyncTheme(SiteTheme? theme, GithubTree tree, IDictionary<string, ThemeMetadata> themeMetadata,
+        CancellationToken ct = default)
     {
         // Given a theme, first validate that it is applicable
         if (theme == null || theme.Provider == ThemeProvider.System || string.IsNullOrEmpty(theme.GitHubPath))
@@ -302,15 +320,12 @@ public class ThemeService(
         if (hasUpdated)
         {
             logger.LogDebug("Theme {ThemeName} is out of date, updating", theme.Name);
-            var tempLocation = directoryService.FileSystem.Path.Join(directoryService.TempDirectory, theme.FileName);
 
-            directoryService.DeleteFiles([tempLocation]);
-
-            var location = await FlurlConfiguration.CreateSafeRequest(GetRawUrl(cssFile))
-                .DownloadFileAsync(directoryService.TempDirectory);
-            if (directoryService.FileSystem.File.Exists(location))
+            var fileName = await DownloadThemeFile(cssFile, ct);
+            if (fileName != null)
             {
-                directoryService.CopyFileToDirectory(location, directoryService.SiteThemeDirectory);
+                theme.FileName = fileName;
+                theme.ShaHash = cssFile.Sha;
                 logger.LogInformation("Updated Theme on disk for {ThemeName}", theme.Name);
             }
         }

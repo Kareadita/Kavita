@@ -989,12 +989,10 @@ public class SeriesService(
             ],
         };
 
-        foreach (var stmt in await GetProfilePrivacyStatements(userId, requestingUserId, ct))
-        {
-            filter.Statements.Add(stmt);
-        }
+        var privacyRestrictions = await GetProfilePrivacyStatements(userId, requestingUserId, ct);
 
-        return await unitOfWork.SeriesRepository.GetSeriesDtoForLibraryIdAsync(userId, userParams, filter, ct: ct);
+        return await unitOfWork.SeriesRepository
+            .GetSeriesDtoForLibraryIdAsync(userId, userParams, filter, restrictions: privacyRestrictions, ct: ct);
     }
 
     public async Task<List<SeriesFilterStatementDto>> GetProfilePrivacyStatements(int userId, int requestingUserId,

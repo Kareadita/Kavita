@@ -37,6 +37,20 @@ public class KoreaderHelperTests
     }
 
     [Theory]
+    [InlineData("/body/DocFragment[28]/body/p[99].0", 27, "//body/p[99]")] // Element directly under <body>, .N offset (#4932)
+    [InlineData("/body/DocFragment[27]/body/p[43]", 26, "//body/p[43]")]
+    public void UpdateProgressDto_ElementDirectlyUnderBody_ReplacesStaleScrollId(string koreaderPosition, int expectedPage, string expectedScrollId)
+    {
+        var actual = EmptyProgressDto();
+        actual.BookScrollId = "//body/p[27]"; // stale value from an earlier push
+
+        KoreaderHelper.UpdateProgressDto(actual, koreaderPosition);
+
+        Assert.Equal(expectedPage, actual.PageNum);
+        Assert.Equal(expectedScrollId, actual.BookScrollId);
+    }
+
+    [Theory]
     [InlineData("/body/DocFragment[10].0", 9, null)] // Short path - no scroll ID determinable
     [InlineData("/body/DocFragment[5]", 4, null)]
     [InlineData("/body/DocFragment[1]/body", 0, null)] // Too short for full path extraction

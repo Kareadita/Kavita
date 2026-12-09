@@ -284,7 +284,7 @@
               [ngbTooltip]="t('promote-tooltip')" container="body">
           <input class="form-check-input mt-0" type="checkbox"
                  id="promote-checkbox"
-                 [checked]="getPromoteForFile(currentFile().fileName)"
+                 [checked]="isCurrentFileUpdate() ? currentSummary()!.isPromoted : getPromoteForFile(currentFile().fileName)"
                  [disabled]="isCurrentFileUpdate()"
                  (change)="togglePromote(currentFile().fileName)">
           <label class="form-check-label" for="promote-checkbox">

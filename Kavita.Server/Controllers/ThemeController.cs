@@ -108,7 +108,7 @@ public class ThemeController(
     }
 
     /// <summary>
-    /// Downloads a SiteTheme from upstream
+    /// Downloads a SiteTheme from the theme repo
     /// </summary>
     /// <param name="dto"></param>
     /// <returns></returns>
@@ -117,7 +117,15 @@ public class ThemeController(
     public async Task<ActionResult<SiteThemeDto>> DownloadTheme(DownloadableSiteThemeDto dto)
     {
         var ct = HttpContext.RequestAborted;
-        return Ok(mapper.Map<SiteThemeDto>(await themeService.DownloadRepoTheme(dto, ct)));
+
+        try
+        {
+            return Ok(mapper.Map<SiteThemeDto>(await themeService.DownloadRepoTheme(dto.Name, ct)));
+        }
+        catch (KavitaException ex)
+        {
+            return BadRequest(await localizationService.TranslateAsync(UserId, ex.Message));
+        }
     }
 
     /// <summary>

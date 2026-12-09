@@ -122,11 +122,8 @@ export class UserLoginComponent implements OnInit {
       const error = params.get('error');
       if (!error) return;
 
-      if (error.startsWith('errors.')) {
-        this.toastr.error(translate(error));
-      } else {
-        this.toastr.error(error);
-      }
+      // Only show known translation keys, never raw text from the url
+      this.toastr.error(translate(error.startsWith('errors.oidc.') ? error : 'errors.oidc.generic'));
     });
   }
 

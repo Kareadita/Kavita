@@ -32,6 +32,7 @@ public class KoboQueryExtensionsTests(ITestOutputHelper testOutputHelper) : Abst
         AssertChapterIds([
             data.Library1EpubChapterId,
             data.Library1ArchiveChapterId,
+            data.Library1PdfChapterId,
             data.Library2EpubChapterId,
             data.ReadingListChapterId,
             data.CollectionChapterId,
@@ -55,6 +56,7 @@ public class KoboQueryExtensionsTests(ITestOutputHelper testOutputHelper) : Abst
         AssertChapterIds([
             data.Library1EpubChapterId,
             data.Library1ArchiveChapterId,
+            data.Library1PdfChapterId,
         ], chapters);
     }
 
@@ -150,6 +152,7 @@ public class KoboQueryExtensionsTests(ITestOutputHelper testOutputHelper) : Abst
         AssertChapterIds([
             data.Library1EpubChapterId,
             data.Library1ArchiveChapterId,
+            data.Library1PdfChapterId,
             data.ReadingListChapterId,
             data.CollectionChapterId,
             data.ManagedCollectionChapterId,
@@ -225,7 +228,8 @@ public class KoboQueryExtensionsTests(ITestOutputHelper testOutputHelper) : Abst
 
         var (library1Epub, library1EpubChapter) = CreateSeries("Library One EPUB", library1.Id, MangaFormat.Epub);
         var (library1Archive, library1ArchiveChapter) = CreateSeries("Library One Archive", library1.Id, MangaFormat.Archive);
-        var (library1Pdf, _) = CreateSeries("Library One PDF", library1.Id, MangaFormat.Pdf);
+        var (library1Pdf, library1PdfChapter) = CreateSeries("Library One PDF", library1.Id, MangaFormat.Pdf);
+        var (library1Unknown, _) = CreateSeries("Library One Unknown", library1.Id, MangaFormat.Unknown);
         var (library2Epub, library2EpubChapter) = CreateSeries("Library Two EPUB", library2.Id, MangaFormat.Epub);
         var (readingListSeries, readingListChapter) = CreateSeries("Reading List Series", library2.Id, MangaFormat.Epub);
         var (collectionSeries, collectionChapter) = CreateSeries("Collection Series", library2.Id, MangaFormat.Epub);
@@ -234,7 +238,7 @@ public class KoboQueryExtensionsTests(ITestOutputHelper testOutputHelper) : Abst
         var (unreferencedSeries, unreferencedChapter) =
             CreateSeries("Unreferenced Series", library2.Id, MangaFormat.Epub);
 
-        ctx.Series.AddRange(library1Epub, library1Archive, library1Pdf, library2Epub, readingListSeries,
+        ctx.Series.AddRange(library1Epub, library1Archive, library1Pdf, library1Unknown, library2Epub, readingListSeries,
             collectionSeries, managedCollectionSeries, unreferencedSeries);
         await ctx.SaveChangesAsync();
 
@@ -264,6 +268,7 @@ public class KoboQueryExtensionsTests(ITestOutputHelper testOutputHelper) : Abst
             Library1Id = library1.Id,
             Library1EpubChapterId = library1EpubChapter.Id,
             Library1ArchiveChapterId = library1ArchiveChapter.Id,
+            Library1PdfChapterId = library1PdfChapter.Id,
             Library2EpubChapterId = library2EpubChapter.Id,
             ReadingListChapterId = readingListChapter.Id,
             CollectionChapterId = collectionChapter.Id,
@@ -281,6 +286,7 @@ public class KoboQueryExtensionsTests(ITestOutputHelper testOutputHelper) : Abst
         public required int Library1Id { get; init; }
         public required int Library1EpubChapterId { get; init; }
         public required int Library1ArchiveChapterId { get; init; }
+        public required int Library1PdfChapterId { get; init; }
         public required int Library2EpubChapterId { get; init; }
         public required int ReadingListChapterId { get; init; }
         public required int CollectionChapterId { get; init; }

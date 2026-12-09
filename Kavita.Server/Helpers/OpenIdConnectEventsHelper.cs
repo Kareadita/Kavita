@@ -18,6 +18,8 @@ public class OpenIdConnectEventsHelper: OpenIdConnectEvents
 {
     private const string ApiPrefix = "/api";
     private const string HubsPrefix = "/hubs";
+    private const string GenericError = "errors.oidc.generic";
+    private const string OidcErrorPrefix = "errors.oidc.";
 
     private readonly string _baseUrl;
     private readonly bool _isDevelopment;
@@ -41,7 +43,7 @@ public class OpenIdConnectEventsHelper: OpenIdConnectEvents
             return Task.CompletedTask;
 
         Log.Error(ctx.Failure, "Encountered an exception while communicating with the idp");
-        ctx.Response.Redirect(_baseUrl + "login?skipAutoLogin=true&error=" + Uri.EscapeDataString(ctx.Failure.Message));
+        RedirectToLoginWithError(ctx.Response, GenericError);
         ctx.HandleResponse();
 
         return Task.CompletedTask;
@@ -78,7 +80,8 @@ public class OpenIdConnectEventsHelper: OpenIdConnectEvents
 
     private Task HandleAuthenticationFailure(AuthenticationFailedContext ctx)
     {
-        ctx.Response.Redirect(_baseUrl + "login?skipAutoLogin=true&error=" + Uri.EscapeDataString(ctx.Exception.Message));
+        Log.Error(ctx.Exception, "OIDC authentication failed");
+        RedirectToLoginWithError(ctx.Response, GenericError);
         ctx.HandleResponse();
 
         return Task.CompletedTask;
@@ -121,9 +124,14 @@ public class OpenIdConnectEventsHelper: OpenIdConnectEvents
         catch (KavitaException ex)
         {
             Log.Error(ex, "An exception occured during initial OIDC flow");
-            ctx.Response.Redirect(_baseUrl + "login?skipAutoLogin=true&error=" + Uri.EscapeDataString(ex.Message));
+            RedirectToLoginWithError(ctx.Response, ex.Message.StartsWith(OidcErrorPrefix) ? ex.Message : GenericError);
             ctx.HandleResponse();
         }
+    }
+
+    private void RedirectToLoginWithError(HttpResponse response, string errorKey)
+    {
+        response.Redirect(_baseUrl + "login?skipAutoLogin=true&error=" + Uri.EscapeDataString(errorKey));
     }
 
     /// <summary>

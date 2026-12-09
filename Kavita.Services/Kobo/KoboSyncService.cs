@@ -443,7 +443,7 @@ public class KoboSyncService(
                     Id = $"col:{collection.Id.ToString()}",
                     Created = collection.CreatedUtc,
                     LastModified = collection.LastModifiedUtc,
-                    Name = CreateTagName(collection.Title),
+                    Name = collection.Title,
                     Items = collectionChapters.Select(id => new KoboTagItemDto
                     {
                         RevisionId = id.ToString(),
@@ -544,7 +544,7 @@ public class KoboSyncService(
                     Id = $"rl:{readingList.Id.ToString()}",
                     Created = readingList.CreatedUtc,
                     LastModified = readingList.LastModifiedUtc,
-                    Name = CreateTagName(readingList.Title),
+                    Name = readingList.Title,
                     Items = readingList.Items.Select(item => new KoboTagItemDto
                     {
                         RevisionId = item.ChapterId.ToString(),
@@ -647,7 +647,7 @@ public class KoboSyncService(
                 Id = onDeckId,
                 Created = chapters.Min(c => c.CreatedUtc),
                 LastModified = chapters.Max(c => c.LastModifiedUtc),
-                Name = CreateTagName(await localizationService.TranslateAsync(userId, "kobo-sync-on-deck-tag")),
+                Name = await localizationService.TranslateAsync(userId, "kobo-sync-on-deck-tag"),
                 Items = chapters.Select(item => new KoboTagItemDto
                 {
                     RevisionId = item.Id.ToString(),
@@ -673,11 +673,6 @@ public class KoboSyncService(
             .FilterByKoboSyncSettings(syncPreferences, userId)
             .Where(c => !syncPoint.RemovedChapterIds.Select(rc => rc.ChapterId).Contains(c.Id))
             .Includes(ChapterIncludes.Files);
-    }
-
-    private static string CreateTagName(string name)
-    {
-        return $"Kavita: {name}";
     }
 
     #endregion
@@ -709,12 +704,12 @@ public class KoboSyncService(
         var deviceId = request.Headers[KoboHeaders.KoboDeviceId].FirstOrDefault();
         var deviceQuery = string.IsNullOrEmpty(deviceId) ? string.Empty : $"&{KoboHeaders.KoboDeviceIdQuery}={Uri.EscapeDataString(deviceId)}";
 
-        await ApplySeriesOrderingAsync(metadata, cancellationToken);
+        await ApplyTitlesAndSeriesOrderingAsync(metadata, cancellationToken);
 
         return metadata.ToDictionary(m => m.Id, m =>
         {
             var isEpub = m.Format == MangaFormat.Epub;
-            var canKepubify = !isEpub || (m.FileCount == 1 && kepubifyConverterService.KepubifySupported); // Archives always go thru epubification and get named with .kepub for correct layout engine
+            var canKepubify = !isEpub || (m.FileCount == 1 && kepubifyConverterService.KepubifySupported);
 
             return m with
             {
@@ -722,7 +717,7 @@ public class KoboSyncService(
                 [
                     new KoboDownloadUrlDto
                     {
-                        Format = canKepubify ? KoboFormat.Kepub : KoboFormat.Epub3,
+                        Format = m.Format.GetKoboFormat(canKepubify),
                         Size = m.FileSize,  // This isn't actually valid because we transform the source, gives an estimation
                         Url = $"{instanceUrl}kobo/{authKey}/v1/library/{m.WorkId}/file/epub?convert={canKepubify}{deviceQuery}"
                     }
@@ -737,22 +732,72 @@ public class KoboSyncService(
         return metadata.TryGetValue(chapterId, out var book) ? mapper.Map<KoboBookDetailsDto>(book) : null;
     }
 
-    private async Task ApplySeriesOrderingAsync(List<KoboBookMetadataDto> metadata, CancellationToken cancellationToken)
+    public async Task<KoboRecommendationResponseDto> GetKoboRecommendationsAsync(int userId, int chapterId,
+        CancellationToken cancellationToken)
+    {
+        var recommendations = await unitOfWork.ChapterRepository.GetKoboRecommendationAsync(userId, chapterId, cancellationToken);
+        if (recommendations.Items.Count == 0) return recommendations;
+
+        var chapterIds = recommendations.Items.Select(i => int.Parse(i.Book.Id)).ToList();
+        var naming = await LoadChapterNamingAsync(userId, chapterIds, cancellationToken);
+        foreach (var item in recommendations.Items)
+        {
+            if (naming.TryGetValue(int.Parse(item.Book.Id), out var chapter))
+            {
+                item.Book.Title = chapter.StandaloneTitle;
+            }
+        }
+
+        return recommendations;
+    }
+
+    private async Task ApplyTitlesAndSeriesOrderingAsync(List<KoboBookMetadataDto> metadata, CancellationToken cancellationToken)
     {
         if (metadata.Count == 0) return;
 
-        var userId = userContext.GetUserIdOrThrow();
         var chapterIds = metadata.Select(m => m.Id).ToList();
+        var naming = await LoadChapterNamingAsync(userContext.GetUserIdOrThrow(), chapterIds, cancellationToken);
+        if (naming.Count == 0) return;
 
-        var seriesIds = await unitOfWork.DataContext.Chapter
-            .Where(c => chapterIds.Contains(c.Id))
-            .Select(c => c.Volume.SeriesId)
-            .Distinct()
-            .ToListAsync(cancellationToken);
+        var seriesIds = naming.Values.Select(n => n.SeriesId).Distinct().ToList();
+        var chapterPositions = await unitOfWork.DataContext.Chapter
+            .GetSeriesPositionsAsync(chapterIds, cancellationToken);
 
-        if (seriesIds.Count == 0) return;
+        var seriesChapterCounts = await unitOfWork.DataContext.Chapter
+            .Where(c => seriesIds.Contains(c.Volume.SeriesId))
+            .GroupBy(c => c.Volume.SeriesId)
+            .ToDictionaryAsync(g => g.Key, g => g.Count(), cancellationToken);
 
-        // Only load full rows for the chapters actually being synced (batch is capped by SyncItemLimit)
+        foreach (var book in metadata)
+        {
+            if (!naming.TryGetValue(book.Id, out var chapter)) continue;
+
+            book.Title = chapter.StandaloneTitle;
+
+            // Null out series for single books
+            if (book.LibraryType is LibraryType.Book or LibraryType.LightNovel
+                && seriesChapterCounts.TryGetValue(chapter.SeriesId, out var seriesChapterCount)
+                && seriesChapterCount == 1
+                && chapter.Chapter.IsSpecial)
+            {
+                book.Series = null;
+                continue;
+            }
+
+            if (book.Series is null || !chapterPositions.TryGetValue(book.Id, out var position)) continue;
+
+            var chapterTitle = chapter.Naming.BuildChapterTitle(chapter.Volume, chapter.Chapter);
+            book.Series.Number = string.IsNullOrEmpty(chapterTitle) ? chapter.Naming.FormatChapterTitle(chapter.Chapter) : chapterTitle;
+            book.Series.NumberFloat = position;
+        }
+    }
+
+    /// <summary>
+    /// The volume, chapter and naming context each chapter needs for its display names, loaded in one pass
+    /// </summary>
+    private async Task<Dictionary<int, ChapterNaming>> LoadChapterNamingAsync(int userId, List<int> chapterIds,
+        CancellationToken cancellationToken)
+    {
         var chapters = await unitOfWork.DataContext.Chapter
             .Where(c => chapterIds.Contains(c.Id))
             .Select(c => new
@@ -762,6 +807,7 @@ public class KoboSyncService(
                 c.VolumeId,
                 VolumeName = c.Volume.Name,
                 VolumeMinNumber = c.Volume.MinNumber,
+                LibraryType = c.Volume.Series.Library.Type,
                 c.Range,
                 c.Title,
                 c.TitleName,
@@ -769,15 +815,7 @@ public class KoboSyncService(
             })
             .ToListAsync(cancellationToken);
 
-        if (chapters.Count == 0) return;
-
-        var chapterPositions = await unitOfWork.DataContext.Chapter
-            .GetSeriesPositionsAsync(chapterIds, cancellationToken);
-
-        var seriesChapterCounts = await unitOfWork.DataContext.Chapter
-            .Where(c => seriesIds.Contains(c.Volume.SeriesId))
-            .GroupBy(c => c.Volume.SeriesId)
-            .ToDictionaryAsync(g => g.Key, g => g.Count(), cancellationToken);
+        if (chapters.Count == 0) return [];
 
         var volumeIds = chapters.Select(c => c.VolumeId).Distinct().ToList();
         var volumeChapterCounts = await unitOfWork.DataContext.Chapter
@@ -785,15 +823,7 @@ public class KoboSyncService(
             .GroupBy(c => c.VolumeId)
             .ToDictionaryAsync(g => g.Key, g => g.Count(), cancellationToken);
 
-        // Create fake dtos for naming
-        var chapterDtos = chapters.ToDictionary(c => c.Id, c => new ChapterDto
-        {
-            Id = c.Id,
-            Range = c.Range,
-            Title = c.Title,
-            TitleName = c.TitleName,
-            IsSpecial = c.IsSpecial,
-        });
+        // The naming service reads only these fields and a volume's chapter count
         var volumes = chapters
             .GroupBy(c => c.VolumeId)
             .ToDictionary(g => g.Key, g => new VolumeDto
@@ -802,43 +832,26 @@ public class KoboSyncService(
                 Name = g.First().VolumeName,
                 MinNumber = g.First().VolumeMinNumber,
                 MaxNumber = g.First().VolumeMinNumber,
-                Chapters = [.. Enumerable.Repeat(new ChapterDto(), volumeChapterCounts.TryGetValue(g.Key, out var count) ? count : 0)],
+                Chapters = [.. Enumerable.Repeat(new ChapterDto(), volumeChapterCounts.GetValueOrDefault(g.Key))],
             });
 
-        var chaptersById = chapters.ToDictionary(c => c.Id);
-
         var namingContexts = await LocalizedNamingContext
-            .CreateAsync(entityNamingService, localizationService, userId,
-                metadata.Select(m => m.LibraryType));
+            .CreateAsync(entityNamingService, localizationService, userId, chapters.Select(c => c.LibraryType));
 
-        foreach (var book in metadata)
-        {
-            if (!chaptersById.TryGetValue(book.Id, out var chapter)) continue;
-
-            // Null out series for single books
-            if (book.LibraryType is LibraryType.Book or LibraryType.LightNovel
-                && seriesChapterCounts.TryGetValue(chapter.SeriesId, out var seriesChapterCount)
-                && seriesChapterCount == 1
-                && chapter.IsSpecial)
+        return chapters.ToDictionary(c => c.Id, c => new ChapterNaming(
+            c.SeriesId,
+            volumes[c.VolumeId],
+            new ChapterDto
             {
-                book.Series = null;
-                continue;
-            }
-
-            if (book.Series is null
-                || !chapterPositions.TryGetValue(book.Id, out var position)
-                || !namingContexts.TryGetValue(book.LibraryType, out var namingContext))
-            {
-                continue;
-            }
-
-            var chapterDto = chapterDtos[chapter.Id];
-            var number = namingContext.BuildChapterTitle(volumes[chapter.VolumeId], chapterDto);
-
-            book.Series.Number = string.IsNullOrEmpty(number) ? namingContext.FormatChapterTitle(chapterDto) : number;
-            book.Series.NumberFloat = position;
-        }
+                Id = c.Id,
+                Range = c.Range,
+                Title = c.Title,
+                TitleName = c.TitleName,
+                IsSpecial = c.IsSpecial,
+            },
+            namingContexts[c.LibraryType]));
     }
+
 
     #endregion
 
@@ -1585,14 +1598,22 @@ public class KoboSyncService(
             upstreamRequest.Headers.TryAddWithoutValidation(KoboHeaders.KoboSyncToken, syncPoint.KoboStoreSyncToken);
         }
 
+#if DEBUG
+        await logger.LogProxyRequest(upstreamRequest, ct);
+#endif
+
         using var upstreamResponse = await client.SendAsync(upstreamRequest, HttpCompletionOption.ResponseHeadersRead, ct);
+
+#if DEBUG
+        await logger.LogProxyResponse(upstreamResponse, ct);
+#endif
 
         logger.LogTrace("Proxied {Method} {Url} returned {StatusCode} {ContentType}",
             request.Method.Sanitize(), safeTargetUrl, (int) upstreamResponse.StatusCode, upstreamResponse.Content.Headers.ContentType?.MediaType?.Sanitize());
 
         if (!upstreamResponse.IsSuccessStatusCode && !writeResponseOnError)
         {
-            logger.LogWarning("Failed to proxy request to {Url}: {StatusCode} {ReasonPhrase}", safeTargetUrl, upstreamResponse.StatusCode, upstreamResponse.ReasonPhrase);
+            logger.LogWarning("Failed to proxy request to {Method} {Url}: {StatusCode} {ReasonPhrase}", request.Method, safeTargetUrl, upstreamResponse.StatusCode, upstreamResponse.ReasonPhrase);
             return (null, false);
         }
 
@@ -1624,7 +1645,7 @@ public class KoboSyncService(
         {
             if (!upstreamResponse.IsSuccessStatusCode)
             {
-                logger.LogWarning("Failed to proxy request to {Url}: {StatusCode} {ReasonPhrase}", safeTargetUrl, upstreamResponse.StatusCode, upstreamResponse.ReasonPhrase);
+                logger.LogWarning("Failed to proxy request to {Method} {Url}: {StatusCode} {ReasonPhrase}", request.Method, safeTargetUrl, upstreamResponse.StatusCode, upstreamResponse.ReasonPhrase);
             }
 
             response.Headers.XContentTypeOptions = "nosniff";
@@ -1697,4 +1718,9 @@ public class KoboSyncService(
     }
 
     #endregion
+
+    private sealed record ChapterNaming(int SeriesId, VolumeDto Volume, ChapterDto Chapter, LocalizedNamingContext Naming)
+    {
+        public string StandaloneTitle => Naming.BuildStandaloneTitle(Volume, Chapter);
+    }
 }

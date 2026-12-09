@@ -197,7 +197,8 @@
     },
 
     "spoiler": {
-        "click-to-show": "Spoiler, click to show"
+        "click-to-show": "Spoiler, click to show",
+        "labelled-click-to-show": "Spoiler: {{label}}, click to show"
     },
     "reviews": {
         "user-reviews-local": "Local Reviews",
@@ -2629,9 +2630,9 @@
         "port-label": "Port",
         "port-tooltip": "Port the server listens on. This is fixed if you are running on Docker. Requires restart to take effect.",
         "backup-label": "Days of Backups",
-        "backup-tooltip": "The number of backups to maintain. Default is 30, minimum is 1, maximum is 30.",
+        "backup-tooltip": "Max age in days of a backup. Default is 30, minimum is 1, maximum is 50.",
         "log-label": "Days of Logs",
-        "log-tooltip": "The number of logs to maintain. Default is 30, minimum is 1, maximum is 30.",
+        "log-tooltip": "Max age in days of a log file. Default is 30, minimum is 1, maximum is 50.",
         "logging-level-label": "Logging Level",
         "logging-level-tooltip": "Use debug to help identify issues. Debug can eat up a lot of disk space.",
         "cache-size-label": "Cache Size",
@@ -3039,8 +3040,8 @@
         "hostname-tooltip": "This tells Kobo how to reach the Kavita server.",
         "sync-item-limit-label": "Sync Item Limit",
         "sync-item-limit-tooltip": "Maximum number of items sent to the device per sync request. Between 25 and 100.",
-        "forward-to-kobo-store-label": "Forward to Kobo Store",
-        "forward-to-kobo-store-tooltip": "Forward requests for books outside your Kavita library to the official Kobo store. Disable to stop the device from talking to Kobo's servers.",
+        "forward-to-kobo-store-label": "Forward to Kobo",
+        "forward-to-kobo-store-tooltip": "Enable Kobo Store features on your eReader, including buying books, Discover, and seeing your Kobo purchases next to your Kavita library. Disable to keep your device from contacting Kobo's servers.",
         "create-on-deck-collection-label": "On Deck Tag",
         "create-on-deck-collection-tooltip": "Sync your On Deck to Kobo as a Tag",
         "sync-sources-title": "Sync Sources",
@@ -4587,7 +4588,8 @@
             "failed-to-update-email": "Failed to update email",
             "failed-to-update-username": "Failed to update username",
             "email-in-use": "Email already in use by another account",
-            "syncing-user": "Failed to sync your account from OIDC, please contact an administrator"
+            "syncing-user": "Failed to sync your account from OIDC, please contact an administrator",
+            "generic": "Something went wrong signing in with OIDC, please try again or contact an administrator"
         }
     },
 
@@ -4849,6 +4851,9 @@
         "reading-lists-deleted": "Reading lists deleted",
         "reading-list-updated": "Reading list updated",
         "confirm-delete-reading-list": "Are you sure you want to delete the reading list? This cannot be undone.",
+        "confirm-delete-kobo-reading-list": "Are you sure you want to delete the reading list? It is being used to sync media to your Kobo.",
+        "confirm-delete-reading-lists": "Are you sure you want to delete multiple reading lists?",
+        "confirm-delete-reading-lists-kobo": "Are you sure you want to delete multiple reading lists? One of these is used to sync your media to your Kobo.",
         "item-removed": "Item removed",
         "nothing-to-remove": "Nothing to remove",
         "series-added-to-reading-list": "Series added to reading list",
@@ -4888,7 +4893,6 @@
         "reading-profile-switched-series": "Using your settings for {{seriesName}}",
         "reading-profile-switch-failed": "The reading profile for {{seriesName}} failed to load, settings will not save",
         "account-registration-complete": "Account registration complete",
-        "account-migration-complete": "Account migration complete",
         "password-reset": "Password reset",
         "password-updated": "Password has been updated",
         "forced-scan-queued": "A forced scan has been started for {{name}}",
@@ -5103,7 +5107,8 @@
         "add-to-dashboard": "Add to Dashboard",
         "add-to-dashboard-tooltip": "Adds the smart filter to the bottom of your Dashboard",
         "add-to-side-nav": "Add to Side Nav",
-        "add-to-side-nav-tooltip": "Adds the smart filter to the bottom of your Side Nav"
+        "add-to-side-nav-tooltip": "Adds the smart filter to the bottom of your Side Nav",
+        "kobo-sync": "Kobo Sync"
     },
 
     "preferences": {

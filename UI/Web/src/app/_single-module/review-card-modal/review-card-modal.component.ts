@@ -2,13 +2,14 @@ import {
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   inject,
   input,
   viewChild,
   ViewContainerRef,
   ViewEncapsulation
 } from '@angular/core';
-import {DOCUMENT, NgOptimizedImage} from '@angular/common';
+import {NgOptimizedImage} from '@angular/common';
 import {NgbActiveModal} from "@ng-bootstrap/ng-bootstrap";
 import {UserReview} from "../../_models/user-review";
 import {SpoilerComponent} from "../spoiler/spoiler.component";
@@ -26,15 +27,15 @@ import {ProviderImagePipe} from "../../_pipes/provider-image.pipe";
 })
 export class ReviewCardModalComponent {
 
-  private readonly document = inject<Document>(DOCUMENT);
   private readonly modal = inject(NgbActiveModal);
 
   review = input.required<UserReview>();
   container = viewChild.required('container', { read: ViewContainerRef });
+  private readonly body = viewChild.required('container', { read: ElementRef });
 
   constructor() {
     afterNextRender(() => {
-      const spoilers = this.document.querySelectorAll('span.spoiler');
+      const spoilers = (this.body().nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.spoiler');
 
       for (let i = 0; i < spoilers.length; i++) {
         const spoiler = spoilers[i];
@@ -42,6 +43,7 @@ export class ReviewCardModalComponent {
           projectableNodes: [[document.createTextNode('')]]
         });
         componentRef.setInput('html', spoiler.innerHTML);
+        componentRef.setInput('label', spoiler.title);
         if (spoiler.parentNode != null) {
           spoiler.parentNode.replaceChild(componentRef.location.nativeElement, spoiler);
         }

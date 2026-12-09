@@ -1134,28 +1134,6 @@ public class AccountController(UserManager<AppUser> userManager,
         return Ok(user.EmailConfirmed);
     }
 
-    [AllowAnonymous]
-    [HttpPost("confirm-migration-email")]
-    public async Task<ActionResult<UserDto>> ConfirmMigrationEmail(ConfirmMigrationEmailDto dto)
-    {
-        var ct = HttpContext.RequestAborted;
-        var user = await unitOfWork.UserRepository.GetUserByEmailAsync(dto.Email, ct: ct);
-        if (user == null) return BadRequest(BadCredentialsMessage);
-
-        if (!await ConfirmEmailToken(dto.Token, user))
-        {
-            logger.LogInformation("confirm-migration-email email token is invalid");
-            return BadRequest(BadCredentialsMessage);
-        }
-
-        await unitOfWork.CommitAsync(ct);
-
-        user = await unitOfWork.UserRepository.GetUserByUsernameAsync(user.UserName!,
-            AppUserIncludes.UserPreferences | AppUserIncludes.AuthKeys, ct);
-
-        return Ok(await ConstructUserDto(user!, await userManager.GetRolesAsync(user!), ct: HttpContext.RequestAborted));
-    }
-
     /// <summary>
     /// Resend an invite to a user already invited
     /// </summary>
@@ -1182,7 +1160,11 @@ public class AccountController(UserManager<AppUser> userManager,
         unitOfWork.UserRepository.Update(user);
         await unitOfWork.CommitAsync(ct);
 
-        var emailLink = await emailService.GenerateEmailLink(Request, token, "confirm-email-update", user.Email);
+
+        // No password & Kavita created => is not yet setup
+        var isPendingInvite = string.IsNullOrEmpty(user.PasswordHash) && user.IdentityProvider == IdentityProvider.Kavita;
+        var emailLink = await emailService.GenerateEmailLink(Request, token, isPendingInvite ? "confirm-email" : "confirm-email-update", user.Email);
+
         logger.LogCritical("[Email Migration]: Email Link for {UserName}: {Link}", user.UserName!.Sanitize(), emailLink.Sanitize());
 
         if (!emailService.IsValidEmail(user.Email))

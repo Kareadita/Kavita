@@ -19,11 +19,13 @@ using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Enums.User;
 using Kavita.Models.Entities.User;
+using MailKit;
 using MailKit.Security;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using MimeKit;
+using MimeKit.Utils;
 using MimeTypes;
 
 namespace Kavita.Services;
@@ -361,14 +363,30 @@ public class EmailService(
         return true;
     }
 
+    private static string GetAttachmentMimeType(string path)
+    {
+        if (Path.GetExtension(path).Equals(".epub", StringComparison.OrdinalIgnoreCase))
+        {
+            return "application/epub+zip";
+        }
+
+        var mimeType = MimeTypeMap.GetMimeType(path);
+        return string.IsNullOrEmpty(mimeType) || !mimeType.Contains('/') ? "application/octet-stream" : mimeType;
+    }
+
     private async Task SendEmail(EmailOptionsDto userEmailOptions)
     {
         var smtpConfig = (await unitOfWork.SettingsRepository.GetSettingsDtoAsync()).SmtpConfig;
-        var email = new MimeMessage()
-        {
-            Subject = userEmailOptions.Subject,
-        };
+        using var email = new MimeMessage();
+        email.Subject = userEmailOptions.Subject;
         email.From.Add(new MailboxAddress(smtpConfig.SenderDisplayName, smtpConfig.SenderAddress));
+
+
+        // See https://github.com/Kareadita/Kavita/issues/5056
+        if (MailboxAddress.TryParse(smtpConfig.SenderAddress, out var senderMailbox) && !string.IsNullOrWhiteSpace(senderMailbox.Domain))
+        {
+            email.MessageId = MimeUtils.GenerateMessageId(senderMailbox.Domain);
+        }
 
         // Inject the body into the base template
         var fullBody = UpdatePlaceHolders(await GetEmailBody("base"), new List<KeyValuePair<string, string>>()
@@ -386,7 +404,7 @@ public class EmailService(
         {
             foreach (var attachmentPath in userEmailOptions.Attachments)
             {
-                var mimeType = MimeTypeMap.GetMimeType(attachmentPath) ?? "application/octet-stream";
+                var mimeType = GetAttachmentMimeType(attachmentPath);
                 var mediaType = mimeType.Split('/')[0];
                 var mediaSubtype = mimeType.Split('/')[1];
 

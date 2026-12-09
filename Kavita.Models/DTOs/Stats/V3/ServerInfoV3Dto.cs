@@ -41,6 +41,16 @@ public sealed record ServerInfoV3Dto
     /// </summary>
     public int NumOfCores { get; set; }
     /// <summary>
+    /// Architecture of the Kavita process, which can differ from the host under emulation
+    /// </summary>
+    [EnumDataType(typeof(CpuArchitecture))]
+    public CpuArchitecture CpuArchitecture { get; set; }
+    /// <summary>
+    /// Highest x86-64 microarchitecture level the CPU supports. Null when not x86/x64
+    /// </summary>
+    [EnumDataType(typeof(X64InstructionLevel))]
+    public X64InstructionLevel? X64InstructionLevel { get; set; }
+    /// <summary>
     /// OS locale on the instance
     /// </summary>
     public string OsLocale { get; set; }
@@ -163,6 +173,22 @@ public sealed record ServerInfoV3Dto
     /// Active client devices per type, seen in the last 30 days
     /// </summary>
     public IList<ClientDeviceTypeStatV3> ClientDeviceTypes { get; set; }
+    /// <summary>
+    /// Series with an id per Kavita+ metadata provider
+    /// </summary>
+    public IList<MatchProviderStatV3> MatchProviders { get; set; }
+    /// <summary>
+    /// Failed Kavita+ audit log entries per category, last 30 days
+    /// </summary>
+    public IList<KavitaPlusFailureStatV3> KavitaPlusFailures { get; set; }
+    /// <summary>
+    /// Unprocessed scrobble events
+    /// </summary>
+    public int ScrobbleBacklogCount { get; set; }
+    /// <summary>
+    /// Age in days of the oldest unprocessed scrobble event, null when there is none
+    /// </summary>
+    public int? ScrobbleBacklogOldestDays { get; set; }
     /// <summary>
     /// The encoding the server is using to save media
     /// </summary>

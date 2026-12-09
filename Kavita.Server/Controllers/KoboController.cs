@@ -15,6 +15,7 @@ using Kavita.Common;
 using Kavita.Common.Extensions;
 using Kavita.Models.Builders;
 using Kavita.Models.Constants;
+using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.Kobo;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
@@ -46,6 +47,7 @@ public class KoboController(
     IClientInfoAccessor clientInfoAccessor,
     IClientDeviceService clientDeviceService,
     IKoboOptimizationService koboOptimizationService,
+    IRatingService ratingService,
     IMapper mapper): BaseApiController
 {
 
@@ -351,13 +353,15 @@ public class KoboController(
     }
 
     /// <summary>
-    /// Dummy implementation of the tag delete endpoint (may happen when switching kavita servers)
+    /// Dummy implementation of some tags endpoints (may happen when switching kavita servers)
     ///
     /// Not intended for use beyond Kobo devices
     /// </summary>
     /// <param name="tagId"></param>
     /// <returns></returns>
     [HttpPost("v1/library/tags/{tagId}/items/delete")]
+    [HttpGet("v1/library/tags/{tagId}")]
+    [HttpPost("v1/library/tags/{tagId}")]
     public async Task<ActionResult> DeleteTag(string tagId)
     {
         if (tagId.StartsWith("rl:") || tagId.StartsWith("col:"))
@@ -493,6 +497,33 @@ public class KoboController(
         });
     }
 
+    [HttpPost("v1/products/{bookId}/rating/{rating:int}")]
+    [ChapterAccess(failOnMissing: false, chapterIdKey: "bookId")]
+    public async Task<ActionResult> UpdateRating(string bookId, int rating)
+    {
+        if (!int.TryParse(bookId, out var kavitaId))
+        {
+            return await koboSyncService.ProxyRequestIfEnabled();
+        }
+
+        var ct = HttpContext.RequestAborted;
+        var user = await unitOfWork.UserRepository.GetUserByIdAsync(UserId, AppUserIncludes.Ratings, ct);
+        var seriesId = await unitOfWork.ChapterRepository.GetSeriesIdForChapter(kavitaId, ct);
+        if (user is null || seriesId is null)
+        {
+            return NotFound();
+        }
+
+        await ratingService.UpdateChapterRating(user, new UpdateRatingDto
+        {
+            SeriesId = seriesId.Value,
+            ChapterId = kavitaId,
+            UserRating = Math.Clamp(rating, 0, 5)
+        }, ct);
+
+        return Ok();
+    }
+
     /// <summary>
     /// Returns the first books in a series that's recommended to the series the book belongs to
     /// Requires Kavita+ and Collection Sync
@@ -512,7 +543,7 @@ public class KoboController(
             return await koboSyncService.ProxyRequestIfEnabled();
         }
 
-        var rec = await unitOfWork.ChapterRepository.GetKoboRecommendationAsync(UserId, kavitaId, ct);
+        var rec = await koboSyncService.GetKoboRecommendationsAsync(UserId, kavitaId, ct);
 
         return Ok(rec);
     }

@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Linq;
 using System.Net.Http;
 using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics.X86;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
@@ -19,13 +20,17 @@ using Kavita.Common.EnvironmentInfo;
 using Kavita.Common.Extensions;
 using Kavita.Common.Helpers;
 using Kavita.Database;
+using Kavita.Database.Extensions;
+using Kavita.Models.Constants;
 using Kavita.Models.DTOs.KavitaPlus.License;
+using Kavita.Models.DTOs.KavitaPlus.Manage;
 using Kavita.Models.DTOs.Kobo;
 using Kavita.Models.DTOs.Settings;
 using Kavita.Models.DTOs.Stats;
 using Kavita.Models.DTOs.Stats.V3;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
+using Kavita.Models.Entities.Enums.Audit;
 using Kavita.Models.Entities.User;
 using Kavita.Services.Scanner;
 using Microsoft.AspNetCore.Http;
@@ -319,6 +324,57 @@ public class StatsService : IStatsService
             .ToDictionary(g => g.Key, g => g.Count());
     }
 
+    private async Task<Dictionary<int, int>> CountSeriesInMatchStateByLibrary(MatchStateOption state)
+    {
+        return await _context.Series
+            .Where(s => s.Library.AllowMetadataMatching)
+            .FilterMatchState(state)
+            .GroupBy(s => s.LibraryId)
+            .Select(g => new { LibraryId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.LibraryId, x => x.Count);
+    }
+
+    private async Task<Dictionary<int, SeriesShapeCounts>> CountSeriesShapesByLibrary()
+    {
+        var shapes = await _context.Series
+            .Where(s => s.Library.Type == LibraryType.Comic || s.Library.Type == LibraryType.ComicVine)
+            .Select(s => new
+            {
+                s.LibraryId,
+                HasVolumes = s.Volumes.Any(v => v.MinNumber != ParserConstants.LooseLeafVolumeNumber
+                                                && v.MinNumber != ParserConstants.SpecialVolumeNumber),
+                HasIssues = s.Volumes.Any(v => v.MinNumber == ParserConstants.LooseLeafVolumeNumber)
+            })
+            .ToListAsync();
+
+        return shapes
+            .GroupBy(s => s.LibraryId)
+            .ToDictionary(g => g.Key, g => new SeriesShapeCounts(
+                g.Count(s => s.HasVolumes && !s.HasIssues),
+                g.Count(s => !s.HasVolumes && s.HasIssues),
+                g.Count(s => s.HasVolumes && s.HasIssues)));
+    }
+
+    private async Task<List<MatchProviderStatV3>> GetMatchProviderStats()
+    {
+        var ids = _context.ExternalSeriesMetadata;
+        return
+        [
+            new() { Provider = ScrobbleProvider.AniList, Count = await ids.CountAsync(e => e.AniListId > 0) },
+            new() { Provider = ScrobbleProvider.Mal, Count = await ids.CountAsync(e => e.MalId > 0) },
+            new() { Provider = ScrobbleProvider.MangaBaka, Count = await ids.CountAsync(e => e.MangabakaId > 0) },
+            new() { Provider = ScrobbleProvider.Hardcover, Count = await ids.CountAsync(e => e.HardcoverId > 0) },
+            new() { Provider = ScrobbleProvider.Cbr, Count = await ids.CountAsync(e => e.CbrId > 0) },
+        ];
+    }
+
+    private static int CountMissingSeries(string? missingSeriesFromSource)
+    {
+        if (string.IsNullOrEmpty(missingSeriesFromSource)) return 0;
+
+        return missingSeriesFromSource.Split("<br/>", StringSplitOptions.RemoveEmptyEntries).Length;
+    }
+
     private async Task SetKavitaPlusState(ServerInfoV3Dto dto)
     {
         var licenseKey = (await _unitOfWork.SettingsRepository.GetSettingAsync(ServerSettingKey.LicenseKey)).Value;
@@ -361,6 +417,30 @@ public class StatsService : IStatsService
         };
     }
 
+    private static CpuArchitecture GetCpuArchitecture()
+    {
+        return RuntimeInformation.ProcessArchitecture switch
+        {
+            Architecture.X64 => CpuArchitecture.X64,
+            Architecture.X86 => CpuArchitecture.X86,
+            Architecture.Arm64 => CpuArchitecture.Arm64,
+            Architecture.Arm => CpuArchitecture.Arm,
+            _ => CpuArchitecture.Other
+        };
+    }
+
+    private static X64InstructionLevel? GetX64InstructionLevel()
+    {
+        if (RuntimeInformation.ProcessArchitecture is not (Architecture.X64 or Architecture.X86)) return null;
+
+        // .NET exposes no CMPXCHG16B check; every CPU with SSE4.2 has it
+        var isV2 = Sse3.IsSupported && Ssse3.IsSupported && Sse41.IsSupported && Sse42.IsSupported && Popcnt.IsSupported;
+        if (!isV2) return X64InstructionLevel.V1;
+
+        var isV3 = Avx2.IsSupported && Bmi1.IsSupported && Bmi2.IsSupported && Fma.IsSupported && Lzcnt.IsSupported;
+        return isV3 ? X64InstructionLevel.V3 : X64InstructionLevel.V2;
+    }
+
     private async Task<ServerInfoV3Dto> GetStatV3Payload()
     {
         var serverSettings = await _unitOfWork.SettingsRepository.GetSettingsDtoAsync();
@@ -374,6 +454,8 @@ public class StatsService : IStatsService
             IsDocker = OsInfo.IsDocker,
             Os = RuntimeInformation.OSDescription,
             NumOfCores = Math.Max(Environment.ProcessorCount, 1),
+            CpuArchitecture = GetCpuArchitecture(),
+            X64InstructionLevel = GetX64InstructionLevel(),
             DotnetVersion = Environment.Version.ToString(),
             OpdsEnabled = serverSettings.EnableOpds,
             EnableFolderWatching = serverSettings.EnableFolderWatching,
@@ -460,6 +542,24 @@ public class StatsService : IStatsService
 
         var multiFileEpubChapters = await CountMultiFileEpubChaptersByLibrary();
 
+        dto.MatchProviders = await GetMatchProviderStats();
+        dto.KavitaPlusFailures = await _context.KavitaPlusAuditLogs
+            .Where(a => a.Status == AuditStatus.Failure && a.CreatedUtc >= DateTime.UtcNow.AddDays(-30))
+            .GroupBy(a => a.Category)
+            .Select(g => new KavitaPlusFailureStatV3 { Category = g.Key, Count = g.Count() })
+            .ToListAsync();
+
+        var scrobbleBacklog = _context.ScrobbleEvent.Where(e => !e.IsProcessed && !e.IsErrored);
+        dto.ScrobbleBacklogCount = await scrobbleBacklog.CountAsync();
+        var oldestBacklogUtc = await scrobbleBacklog.MinAsync(e => (DateTime?) e.CreatedUtc);
+        dto.ScrobbleBacklogOldestDays = oldestBacklogUtc == null ? null : (int) (DateTime.UtcNow - oldestBacklogUtc.Value).TotalDays;
+
+        var matchedByLibrary = await CountSeriesInMatchStateByLibrary(MatchStateOption.Matched);
+        var notMatchedByLibrary = await CountSeriesInMatchStateByLibrary(MatchStateOption.NotMatched);
+        var matchFailedByLibrary = await CountSeriesInMatchStateByLibrary(MatchStateOption.Error);
+        var matchOptedOutByLibrary = await CountSeriesInMatchStateByLibrary(MatchStateOption.DontMatch);
+        var seriesShapesByLibrary = await CountSeriesShapesByLibrary();
+
         #region Libraries
         var allLibraries = (await _unitOfWork.LibraryRepository.GetLibrariesAsync(LibraryIncludes.Folders |
             LibraryIncludes.FileTypes | LibraryIncludes.ExcludePatterns | LibraryIncludes.AppUser)).ToList();
@@ -491,6 +591,22 @@ public class StatsService : IStatsService
             libDto.OnNetworkMount = OnNetworkMountForStats(library.FolderWatchState,
                 serverSettings.EnableFolderWatching && library.FolderWatchMode != FolderWatchMode.Off);
             libDto.MultiFileEpubChapterCount = multiFileEpubChapters.GetValueOrDefault(library.Id);
+
+            if (library.AllowMetadataMatching)
+            {
+                libDto.SeriesMatched = matchedByLibrary.GetValueOrDefault(library.Id);
+                libDto.SeriesNotMatched = notMatchedByLibrary.GetValueOrDefault(library.Id);
+                libDto.SeriesMatchFailed = matchFailedByLibrary.GetValueOrDefault(library.Id);
+                libDto.SeriesMatchOptedOut = matchOptedOutByLibrary.GetValueOrDefault(library.Id);
+            }
+
+            if (library.Type is LibraryType.Comic or LibraryType.ComicVine)
+            {
+                var seriesShapes = seriesShapesByLibrary.GetValueOrDefault(library.Id, new SeriesShapeCounts(0, 0, 0));
+                libDto.ComicSeriesVolumesOnly = seriesShapes.VolumesOnly;
+                libDto.ComicSeriesIssuesOnly = seriesShapes.IssuesOnly;
+                libDto.ComicSeriesVolumesAndIssues = seriesShapes.VolumesAndIssues;
+            }
 
             dto.Libraries.Add(libDto);
         }
@@ -541,7 +657,20 @@ public class StatsService : IStatsService
                 IsSharingAnnotations = user.UserPreferences.SocialPreferences.ShareAnnotations,
                 WantToReadSeriesCount = user.WantToRead.Count,
                 IdentityProvider = user.IdentityProvider,
-                KoboDevices = koboDevicesByUser.GetValueOrDefault(user.Id, [])
+                KoboDevices = koboDevicesByUser.GetValueOrDefault(user.Id, []),
+                CollectionSources = user.Collections
+                    .GroupBy(c => c.Source)
+                    .Select(g => new CollectionSourceStatV3
+                    {
+                        Source = g.Key,
+                        Count = g.Count(),
+                        MissingSeriesCount = g.Sum(c => CountMissingSeries(c.MissingSeriesFromSource))
+                    })
+                    .ToList(),
+                ReadingListProviders = user.ReadingLists
+                    .GroupBy(r => r.Provider)
+                    .Select(g => new ReadingListProviderStatV3 { Provider = g.Key, Count = g.Count() })
+                    .ToList()
             };
 
             if (userDto.KoboDevices.Count > 0)
@@ -635,4 +764,6 @@ public class StatsService : IStatsService
         dto.TimeToOpeCbzMs = time;
         dto.TimeToOpenCbzPages = randomFile.Pages;
     }
+
+    private sealed record SeriesShapeCounts(int VolumesOnly, int IssuesOnly, int VolumesAndIssues);
 }

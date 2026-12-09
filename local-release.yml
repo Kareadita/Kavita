@@ -27,7 +27,7 @@ BuildServer:
   CopyFiles:
     - { From: "INSTALL.txt", To: "README.txt" }
     - { From: "LICENSE", To: "LICENSE.txt" }
-    - { From: "Kavita.Server/config/appsettings.json", To: "config/appsettings-init.json"}
+    - { From: "Kavita.Server/config/appsettings.json", To: "appsettings-init.json"}
   DeletePaths: ["BuildHost-net472", "BuildHost-netcore", "bin", "config/cache-long"]
   IncludeExternalFiles:
     "linux-x64": [{ From: "https://github.com/pgaskin/kepubify/releases/download/v5.0.0/kepubify-linux-64bit", To: "kepubify", "Sha256": "cb77fe364f780feea8de4586600f7160c7516586c21d9a80b1504c6630389069" }]

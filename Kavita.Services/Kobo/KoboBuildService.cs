@@ -22,16 +22,16 @@ public class KoboBuildService(IServiceScopeFactory scopeFactory, IHostApplicatio
     private readonly ConcurrentDictionary<string, Lazy<Task>> _builds = new();
     private readonly SemaphoreSlim _slots = new(MaxConcurrentBuilds, MaxConcurrentBuilds);
 
-    public Task BuildAsync(KoboBuildRequest request, int userId, LocalizedNamingContext naming, CancellationToken requestCt)
+    public Task BuildAsync(KoboBuildRequest request, int userId, CancellationToken requestCt)
     {
         // Lazy so GetOrAdd's factory racing on two threads can't start two builds for one path
         var build = _builds.GetOrAdd(request.KepubPath,
-            _ => new Lazy<Task>(() => RunBuild(request, userId, naming)));
+            _ => new Lazy<Task>(() => RunBuild(request, userId)));
 
         return build.Value.WaitAsync(requestCt);
     }
 
-    private async Task RunBuild(KoboBuildRequest request, int userId, LocalizedNamingContext naming)
+    private async Task RunBuild(KoboBuildRequest request, int userId)
     {
         try
         {
@@ -40,7 +40,7 @@ public class KoboBuildService(IServiceScopeFactory scopeFactory, IHostApplicatio
 
             try
             {
-                await BuildKepub(request, userId, naming, ct);
+                await BuildKepub(request, userId, ct);
             }
             finally
             {
@@ -53,7 +53,7 @@ public class KoboBuildService(IServiceScopeFactory scopeFactory, IHostApplicatio
         }
     }
 
-    private async Task BuildKepub(KoboBuildRequest request, int userId, LocalizedNamingContext naming, CancellationToken ct)
+    private async Task BuildKepub(KoboBuildRequest request, int userId, CancellationToken ct)
     {
         using var scope = scopeFactory.CreateScope();
         var cacheService = scope.ServiceProvider.GetRequiredService<ICacheService>();
@@ -75,7 +75,7 @@ public class KoboBuildService(IServiceScopeFactory scopeFactory, IHostApplicatio
 
         try
         {
-            await epubBuilderService.BuildEpubAsync(options, userId, naming, ct);
+            await epubBuilderService.BuildEpubAsync(options, userId, ct);
             fileSystem.File.Move(buildPath, request.KepubPath, true);
         }
         catch

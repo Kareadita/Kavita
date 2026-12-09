@@ -243,6 +243,15 @@ public class UsersController(
     }
 
     /// <summary>
+    /// The collections and reading lists the current user's Kobo sync sends to their devices. Empty without a Kobo
+    /// </summary>
+    [HttpGet("kobo-sync-sources")]
+    public async Task<KoboSyncSourcesDto> GetKoboSyncSources()
+    {
+        return await unitOfWork.KoboSyncPointRepository.GetSyncSourcesAsync(UserId, HttpContext.RequestAborted);
+    }
+
+    /// <summary>
     /// Delete a kobo sync point by id
     /// </summary>
     /// <param name="syncPointId"></param>

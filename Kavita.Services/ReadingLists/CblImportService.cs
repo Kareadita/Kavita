@@ -33,7 +33,8 @@ public class CblImportService(IUnitOfWork unitOfWork, ICblGithubService cblGithu
     ICoverDbService coverDbService, ICompositeCoverService compositeCoverService,
     ILogger<CblImportService> logger) : ICblImportService
 {
-    public async Task<CblImportSummaryDto> ValidateList(int userId, string filePath)
+    public async Task<CblImportSummaryDto> ValidateList(int userId, string filePath, ReadingListProvider provider = ReadingListProvider.None,
+        string? repoPath = null, string? downloadUrl = null)
     {
         ParsedCblReadingList cbl;
         try
@@ -68,19 +69,37 @@ public class CblImportService(IUnitOfWork unitOfWork, ICblGithubService cblGithu
         var matchResults = await RunMatchingPipeline(userId, cbl);
         var summary = BuildSummary(cbl, filePath, matchResults);
 
-        var existingList = await unitOfWork.ReadingListRepository
-            .GetReadingListByTitleAsync(cbl.Name, userId);
-
-        // Users may rename the underlying list causing a title lookup to fail, we fall back to lookup with the filename
-        var sourcePathStem = new FileInfo(filePath).Name;
-        existingList ??= await unitOfWork.ReadingListRepository.GetReadingListBySourcePathStemAsync(sourcePathStem, userId);
+        var existingList = await FindExistingList(userId, cbl.Name, filePath, provider, repoPath, downloadUrl, ReadingListIncludes.Items);
 
         summary.IsUpdate = existingList != null;
+        summary.IsPromoted = existingList?.Promoted ?? false;
 
         return summary;
     }
 
-    public async Task<CblImportSummaryDto> UpsertReadingList(int userId, string filePath, CblImportDecisions decisions, bool promote = false)
+    /// <summary>
+    /// Finds the list this CBL updates: by title, or by where it was imported from when the user renamed the list
+    /// </summary>
+    private async Task<ReadingList?> FindExistingList(int userId, string cblName, string filePath, ReadingListProvider provider,
+        string? repoPath, string? downloadUrl, ReadingListIncludes includes)
+    {
+        var repository = unitOfWork.ReadingListRepository;
+
+        if (provider == ReadingListProvider.Url)
+        {
+            // Source first: CBL repo files in different folders share titles, so a title match takes over the other folder's list
+            return await repository.GetRemoteReadingListBySourceAsync(repoPath, downloadUrl, userId, includes)
+                   ?? await repository.GetReadingListByTitleAsync(cblName, userId, includes);
+        }
+
+        var byTitle = await repository.GetReadingListByTitleAsync(cblName, userId, includes);
+        if (byTitle != null || provider != ReadingListProvider.File) return byTitle;
+
+        return await repository.GetReadingListBySourcePathStemAsync(new FileInfo(filePath).Name, userId, provider, includes);
+    }
+
+    public async Task<CblImportSummaryDto> UpsertReadingList(int userId, string filePath, CblImportDecisions decisions, bool promote = false,
+        ReadingListProvider provider = ReadingListProvider.None, string? repoPath = null, string? downloadUrl = null)
     {
         ParsedCblReadingList cbl;
         try
@@ -136,9 +155,8 @@ public class CblImportService(IUnitOfWork unitOfWork, ICblGithubService cblGithu
         }
 
         // Find or create reading list
-        var readingList = await unitOfWork.ReadingListRepository
-            .GetReadingListByTitleAsync(cbl.Name, userId,
-                ReadingListIncludes.Tags | ReadingListIncludes.Items | ReadingListIncludes.CoverImageFile);
+        const ReadingListIncludes includes = ReadingListIncludes.Tags | ReadingListIncludes.Items | ReadingListIncludes.CoverImageFile;
+        var readingList = await FindExistingList(userId, cbl.Name, filePath, provider, repoPath, downloadUrl, includes);
         var isUpdate = readingList != null;
 
         if (readingList == null)
@@ -151,8 +169,6 @@ public class CblImportService(IUnitOfWork unitOfWork, ICblGithubService cblGithu
 
             unitOfWork.ReadingListRepository.Add(readingList);
         }
-
-
 
         // Set metadata from CBL
         await SetMetadataFromParsedCblAsync(cbl, readingList);

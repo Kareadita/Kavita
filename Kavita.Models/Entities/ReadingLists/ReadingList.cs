@@ -52,6 +52,7 @@ public class ReadingList : IEntityDate, IHasTags<ReadingListTag>, IHasLockableCo
     /// <summary>
     /// The repo-relative path used as the stable sync key (e.g. "Marvel/Spider-Man.cbl").
     /// This is the primary identifier for re-fetching — more stable than DownloadUrl.
+    /// For <see cref="ReadingListProvider.File"/> lists this is only the uploaded file name, used to match a re-upload after the list is renamed (never synced).
     /// </summary>
     public string? SourcePath { get; set; }
 

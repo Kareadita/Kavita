@@ -185,7 +185,7 @@ export class ImportCblModalComponent implements OnInit {
 
     this.isProcessing.set(true);
     this.cancelResolve();
-    this.cblService.reValidate(file.fileName).subscribe({
+    this.cblService.reValidate(file.fileName, file.provider, file.repoPath, file.downloadUrl).subscribe({
       next: (summary) => {
         this.currentSummary.set(summary);
         this.buildAllRows(summary);

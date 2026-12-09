@@ -1,7 +1,11 @@
 <ng-container *transloco="let t; prefix:'spoiler'">
   <div (click)="toggle()" [attr.aria-expanded]="!isCollapsed()" class="btn spoiler" tabindex="0">
     @if (isCollapsed()) {
-      <span>{{t('click-to-show')}}</span>
+      @if (label()) {
+        <span>{{t('labelled-click-to-show', {label: label()})}}</span>
+      } @else {
+        <span>{{t('click-to-show')}}</span>
+      }
     } @else {
       <div [innerHTML]="html() | safeHtml"></div>
     }

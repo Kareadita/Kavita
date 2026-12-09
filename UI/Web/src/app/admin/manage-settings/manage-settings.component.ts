@@ -111,12 +111,12 @@ export class ManageSettingsComponent implements OnInit {
     pattern(path.baseUrl, /^(\/[\w-]+)*\/$/);
     required(path.totalBackups);
     min(path.totalBackups, 1);
-    max(path.totalBackups, 30);
+    max(path.totalBackups, 50);
     required(path.cacheSize);
     min(path.cacheSize, 50);
     required(path.totalLogs);
     min(path.totalLogs, 1);
-    max(path.totalLogs, 30);
+    max(path.totalLogs, 50);
     url(path.hostName, { requireTls: false });
   });
 

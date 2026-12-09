@@ -127,14 +127,6 @@ public sealed class LocalizedNamingContext
         return _namingService.FormatChapterTitle(LibraryType, chapter, ChapterLabel, IssueLabel, BookLabel);
     }
 
-    /// <summary>
-    /// Formats a bare chapter number or range, e.g. "10.5" -> "Chapter 10.5" or "Issue #10.5"
-    /// </summary>
-    public string FormatChapterNumber(string range)
-    {
-        return _namingService.FormatChapterTitle(LibraryType, false, range, null, ChapterLabel, IssueLabel, BookLabel);
-    }
-
     public string? FormatVolumeName(VolumeDto volume)
     {
         return _namingService.FormatVolumeName(LibraryType, volume, VolumeLabel);
@@ -150,6 +142,19 @@ public sealed class LocalizedNamingContext
     {
         return _namingService.BuildChapterTitle(LibraryType, volume, chapter,
             VolumeLabel, ChapterLabel, IssueLabel, BookLabel);
+    }
+
+    /// <summary>
+    /// A chapter's title where it stands on its own, without the series or volume around it (a Kobo book title).
+    /// Never empty, and never an internal encoding such as "-100000"
+    /// </summary>
+    /// <example>"The Beginning" (title name), "Volume 22" (a volume file), "Volume 1 - Chapter 5", "Chapter 5"</example>
+    public string BuildStandaloneTitle(VolumeDto volume, ChapterDto chapter)
+    {
+        if (!string.IsNullOrEmpty(chapter.TitleName)) return chapter.TitleName;
+
+        var title = BuildChapterTitle(volume, chapter);
+        return string.IsNullOrEmpty(title) ? FormatChapterTitle(chapter) : title;
     }
 
     /// <summary>

@@ -174,7 +174,8 @@ function handleAuthError(
     localStorage.setItem(AUTH_URL_KEY, path);
   }
 
-  if (error.error && error.error !== 'Unauthorized') {
+  const hadSession = !!accountService.currentUser();
+  if (hadSession && error.error && error.error !== 'Unauthorized') {
     toast(translate(error.error), toastr);
   }
 

@@ -364,6 +364,18 @@ public class MangaParsingTests
     // GH #1534: ripper tag "c1fi7" must not interfere with reading the series name either
     [InlineData("No. 6 v1 (2015) (Digital) (c1fi7).cbz", "No. 6")]
     [InlineData("Some Manga v01 (2015) (Digital) (Mr. Kimiko-c1fi7).cbz", "Some Manga")]
+    [InlineData("Ch. 45.cbz", "")]
+    [InlineData("Ch 45.cbz", "")]
+    [InlineData("Ch.45.cbz", "")]
+    [InlineData("Ch. 45.5.cbz", "")]
+    [InlineData("Chap. 45.cbz", "")]
+    [InlineData("Chapter 45.cbz", "")]
+    [InlineData("c45.cbz", "")]
+    [InlineData("Ch. 45 - The Return.cbz", "")]
+    [InlineData("Episode 162.cbz", "")]
+    [InlineData("Ep. 162.cbz", "")]
+    [InlineData("Ep 162.cbz", "")]
+    [InlineData("Episode 162 - The Return.cbz", "")]
     public void ParseSeriesTest(string filename, string expected)
     {
         Assert.Equal(expected, Parser.ParseSeries(filename, LibraryType.Manga));

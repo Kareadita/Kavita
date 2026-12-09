@@ -7,7 +7,7 @@ public enum ReadingListProvider
     /// <summary>
     /// Default, List created within Kavita. No Sync capabilities
     /// </summary>
-    [Description("File")]
+    [Description("Kavita")]
     None = 0,
     /// <summary>
     /// Created by File upload. No Sync capabilities
