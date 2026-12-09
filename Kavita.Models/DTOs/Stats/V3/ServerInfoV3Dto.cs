@@ -174,6 +174,22 @@ public sealed record ServerInfoV3Dto
     /// </summary>
     public IList<ClientDeviceTypeStatV3> ClientDeviceTypes { get; set; }
     /// <summary>
+    /// Series with an id per Kavita+ metadata provider
+    /// </summary>
+    public IList<MatchProviderStatV3> MatchProviders { get; set; }
+    /// <summary>
+    /// Failed Kavita+ audit log entries per category, last 30 days
+    /// </summary>
+    public IList<KavitaPlusFailureStatV3> KavitaPlusFailures { get; set; }
+    /// <summary>
+    /// Unprocessed scrobble events
+    /// </summary>
+    public int ScrobbleBacklogCount { get; set; }
+    /// <summary>
+    /// Age in days of the oldest unprocessed scrobble event, null when there is none
+    /// </summary>
+    public int? ScrobbleBacklogOldestDays { get; set; }
+    /// <summary>
     /// The encoding the server is using to save media
     /// </summary>
     [EnumDataType(typeof(EncodeFormat))]

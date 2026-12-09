@@ -124,4 +124,12 @@ public sealed record UserStatV3
     /// Forward unknown requests to the Kobo store. Null for users without a Kobo
     /// </summary>
     public bool? KoboForwardToStore { get; set; }
+    /// <summary>
+    /// The user's collections per source
+    /// </summary>
+    public IList<CollectionSourceStatV3> CollectionSources { get; set; }
+    /// <summary>
+    /// The user's reading lists per provider
+    /// </summary>
+    public IList<ReadingListProviderStatV3> ReadingListProviders { get; set; }
 }
