@@ -7,5 +7,6 @@ export interface CblImportSummary {
     results: Array<CblBookResult>;
     success: CblImportResult;
     isUpdate: boolean;
+    isPromoted: boolean;
     successfulInserts: Array<CblBookResult>;
 }

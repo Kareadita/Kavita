@@ -241,8 +241,27 @@ public class CblImportServiceTests : AbstractDbTest
         var svc = helper.CreateImportService();
 
         Assert.True((await svc.ValidateList(userId, filePath, ReadingListProvider.File)).IsUpdate);
+        Assert.False((await svc.ValidateList(userId, filePath, ReadingListProvider.File)).IsPromoted);
         Assert.False((await svc.ValidateList(userId, filePath, ReadingListProvider.Url)).IsUpdate);
         Assert.False((await svc.ValidateList(userId, filePath)).IsUpdate); // Provider unknown: no file name lookup
+    }
+
+    [Fact]
+    public async Task ValidateList_ExistingPromotedList_ReportsPromoted()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        using var helper = new CblTestHelper(unitOfWork);
+        var seed = await helper.SeedLibrary("simple-comic.json");
+
+        var rl = new ReadingListBuilder("Test").WithAppUserId(seed.User.Id).WithPromoted(true).Build();
+        unitOfWork.ReadingListRepository.Add(rl);
+        await unitOfWork.CommitAsync();
+
+        var cbl = CblFileBuilder.Create("Test").AddBook("Fables", volume: "1", number: "1").Build();
+        var summary = await helper.CreateImportService().ValidateList(seed.User.Id, helper.WriteCblToDisk(cbl));
+
+        Assert.True(summary.IsUpdate);
+        Assert.True(summary.IsPromoted);
     }
 
     [Fact]

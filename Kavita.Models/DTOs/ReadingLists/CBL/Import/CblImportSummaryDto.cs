@@ -22,6 +22,10 @@ public sealed record CblImportSummaryDto
     /// </summary>
     public bool IsUpdate { get; set; }
     /// <summary>
+    /// Whether the pre-existing list is promoted. Only meaningful when <see cref="IsUpdate"/> is true; an update never changes it
+    /// </summary>
+    public bool IsPromoted { get; set; }
+    /// <summary>
     /// Id of the reading list
     /// </summary>
     public int ReadingListId { get; set; }

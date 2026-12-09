@@ -79,6 +79,7 @@ public class CblImportService(IUnitOfWork unitOfWork, ICblGithubService cblGithu
         }
 
         summary.IsUpdate = existingList != null;
+        summary.IsPromoted = existingList?.Promoted ?? false;
 
         return summary;
     }
