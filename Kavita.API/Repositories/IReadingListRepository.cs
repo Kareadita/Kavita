@@ -73,5 +73,9 @@ public interface IReadingListRepository
     Task<List<ReadingListTagDto>> GetAllReadingListTagDtosAsync(int userId, CancellationToken ct = default);
     Task<PagedList<ReadingListDto>> GetBrowseReadingListDtos(int userId, ReadingListFilterDto filter, UserParams userParams, CancellationToken ct = default);
     Task<ReadingList?> GetReadingListBySourcePathStemAsync(string sourcePathStem, int userId, ReadingListProvider provider, ReadingListIncludes includes = ReadingListIncludes.Items, CancellationToken ct = default);
+    /// <summary>
+    /// Finds a remote (Url provider) list by its full source: the repo path when given, otherwise the download URL
+    /// </summary>
+    Task<ReadingList?> GetRemoteReadingListBySourceAsync(string? repoPath, string? downloadUrl, int userId, ReadingListIncludes includes = ReadingListIncludes.Items, CancellationToken ct = default);
     Task<ColorScapeDto?> GetColorScapeAsync(int readingListId, CancellationToken ct = default);
 }

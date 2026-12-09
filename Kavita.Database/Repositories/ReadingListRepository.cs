@@ -572,6 +572,26 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
                                       && (x.SourcePath == sourcePathStem || x.SourcePath.EndsWith(suffix)), ct);
     }
 
+    public async Task<ReadingList?> GetRemoteReadingListBySourceAsync(string? repoPath, string? downloadUrl, int userId,
+        ReadingListIncludes includes = ReadingListIncludes.Items, CancellationToken ct = default)
+    {
+        var query = context.ReadingList
+            .Includes(includes)
+            .Where(x => x.AppUserId == userId && x.Provider == ReadingListProvider.Url);
+
+        if (!string.IsNullOrEmpty(repoPath))
+        {
+            return await query.FirstOrDefaultAsync(x => x.SourcePath == repoPath, ct);
+        }
+
+        if (!string.IsNullOrEmpty(downloadUrl))
+        {
+            return await query.FirstOrDefaultAsync(x => x.DownloadUrl == downloadUrl, ct);
+        }
+
+        return null;
+    }
+
     private IQueryable<ReadingListDto> CreateFilteredReadingListQueryable(int userId, ReadingListFilterDto filter,
         AgeRestriction ageRating, CancellationToken ct = default)
     {

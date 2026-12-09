@@ -200,7 +200,7 @@ public class CblController(IReadingListService readingListService, IDirectorySer
             return BadRequest(await localizationService.TranslateAsync("file-doesnt-exist"));
         }
 
-        var summary = await cblImporterService.ValidateList(userId, fullPath, dto.Provider);
+        var summary = await cblImporterService.ValidateList(userId, fullPath, dto.Provider, dto.RepoPath, dto.DownloadUrl);
         summary.FileName = dto.FileName;
         return Ok(summary);
     }
@@ -226,7 +226,7 @@ public class CblController(IReadingListService readingListService, IDirectorySer
         try
         {
             var summary = await cblImporterService.UpsertReadingList(
-                userId, fullPath, dto.Decisions, dto.Promote, dto.Provider);
+                userId, fullPath, dto.Decisions, dto.Promote, dto.Provider, dto.RepoPath, dto.DownloadUrl);
             summary.FileName = dto.FileName;
 
 

@@ -192,19 +192,79 @@ public class CblImportServiceTests : AbstractDbTest
         return (helper, seed.User.Id, rl, filePath, context);
     }
 
-    [Theory]
-    [InlineData(ReadingListProvider.File, "")]
-    [InlineData(ReadingListProvider.Url, "repo/lists/")]
-    public async Task UpsertReadingList_RenamedList_UpdatesExistingViaSourcePath_InsteadOfCreatingCopy(ReadingListProvider provider, string prefix)
+    [Fact]
+    public async Task UpsertReadingList_RenamedFileList_UpdatesExistingViaFileName_InsteadOfCreatingCopy()
     {
-        var (helper, userId, rl, filePath, context) = await SeedRenamedList(provider, name => prefix + name);
+        var (helper, userId, rl, filePath, context) = await SeedRenamedList(ReadingListProvider.File, name => name);
         using var _ = helper;
 
-        var summary = await helper.CreateImportService().UpsertReadingList(userId, filePath, NoDecisions, provider: provider);
+        var summary = await helper.CreateImportService().UpsertReadingList(userId, filePath, NoDecisions, provider: ReadingListProvider.File);
 
         Assert.True(summary.IsUpdate);
         Assert.Equal(rl.Id, summary.ReadingListId);
         Assert.Equal(1, context.ReadingList.Count());
+    }
+
+    [Fact]
+    public async Task UpsertReadingList_RenamedRepoList_UpdatesExistingViaRepoPath_InsteadOfCreatingCopy()
+    {
+        var (helper, userId, rl, filePath, context) = await SeedRenamedList(ReadingListProvider.Url, name => "repo/lists/" + name);
+        using var _ = helper;
+
+        var summary = await helper.CreateImportService().UpsertReadingList(userId, filePath, NoDecisions,
+            provider: ReadingListProvider.Url, repoPath: rl.SourcePath);
+
+        Assert.True(summary.IsUpdate);
+        Assert.Equal(rl.Id, summary.ReadingListId);
+        Assert.Equal(1, context.ReadingList.Count());
+    }
+
+    [Fact]
+    public async Task UpsertReadingList_RenamedUrlOnlyList_UpdatesExistingViaDownloadUrl_InsteadOfCreatingCopy()
+    {
+        var (helper, userId, rl, filePath, context) = await SeedRenamedList(ReadingListProvider.Url, _ => null!);
+        using var _ = helper;
+        rl.DownloadUrl = "https://example.com/lists/list.cbl";
+        await context.SaveChangesAsync();
+
+        var summary = await helper.CreateImportService().UpsertReadingList(userId, filePath, NoDecisions,
+            provider: ReadingListProvider.Url, downloadUrl: rl.DownloadUrl);
+
+        Assert.True(summary.IsUpdate);
+        Assert.Equal(rl.Id, summary.ReadingListId);
+        Assert.Equal(1, context.ReadingList.Count());
+    }
+
+    [Fact]
+    public async Task UpsertReadingList_RemoteSourceMatch_WinsOverOtherListWithSameTitle()
+    {
+        var (helper, userId, rl, filePath, context) = await SeedRenamedList(ReadingListProvider.Url, name => "repo/events/" + name);
+        using var _ = helper;
+        var sameTitle = new ReadingListBuilder("Original Name").WithAppUserId(userId).Build();
+        sameTitle.Provider = ReadingListProvider.Url;
+        sameTitle.SourcePath = "repo/plain/" + new FileInfo(filePath).Name;
+        context.ReadingList.Add(sameTitle);
+        await context.SaveChangesAsync();
+
+        var summary = await helper.CreateImportService().UpsertReadingList(userId, filePath, NoDecisions,
+            provider: ReadingListProvider.Url, repoPath: rl.SourcePath);
+
+        Assert.True(summary.IsUpdate);
+        Assert.Equal(rl.Id, summary.ReadingListId);
+    }
+
+    [Fact]
+    public async Task UpsertReadingList_RemoteSameFileNameInOtherRepoFolder_CreatesNewList()
+    {
+        var (helper, userId, rl, filePath, context) = await SeedRenamedList(ReadingListProvider.Url, name => "repo/other/" + name);
+        using var _ = helper;
+
+        var summary = await helper.CreateImportService().UpsertReadingList(userId, filePath, NoDecisions,
+            provider: ReadingListProvider.Url, repoPath: "repo/lists/" + new FileInfo(filePath).Name);
+
+        Assert.False(summary.IsUpdate);
+        Assert.NotEqual(rl.Id, summary.ReadingListId);
+        Assert.Equal(2, context.ReadingList.Count());
     }
 
     [Fact]
