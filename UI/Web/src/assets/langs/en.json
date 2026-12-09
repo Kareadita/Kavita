@@ -4587,7 +4587,8 @@
             "failed-to-update-email": "Failed to update email",
             "failed-to-update-username": "Failed to update username",
             "email-in-use": "Email already in use by another account",
-            "syncing-user": "Failed to sync your account from OIDC, please contact an administrator"
+            "syncing-user": "Failed to sync your account from OIDC, please contact an administrator",
+            "generic": "Something went wrong signing in with OIDC, please try again or contact an administrator"
         }
     },
 
