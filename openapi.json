@@ -2,12 +2,12 @@
   "openapi": "3.0.4",
   "info": {
     "title": "Kavita",
-    "description": "Kavita provides a set of APIs authenticated via an Auth Key passed in the `x-api-key` header. Generate an Auth Key under User Settings → Manage Auth Keys, paste it into the Authorize panel, and all Try It requests will include it. Assume all fields of a payload are required unless marked optional. Built against v0.9.1.28",
+    "description": "Kavita provides a set of APIs authenticated via an Auth Key passed in the `x-api-key` header. Generate an Auth Key under User Settings → Manage Auth Keys, paste it into the Authorize panel, and all Try It requests will include it. Assume all fields of a payload are required unless marked optional. Built against v0.9.1.29",
     "license": {
       "name": "GPL-3.0",
       "url": "https://github.com/Kareadita/Kavita/blob/develop/LICENSE"
     },
-    "version": "0.9.1.28"
+    "version": "0.9.1.29"
   },
   "servers": [
     {
@@ -831,54 +831,6 @@
               "text/json": {
                 "schema": {
                   "type": "boolean"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/Account/confirm-migration-email": {
-      "post": {
-        "tags": [
-          "Account"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ConfirmMigrationEmailDto"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ConfirmMigrationEmailDto"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/ConfirmMigrationEmailDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserDto"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserDto"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserDto"
                 }
               }
             }
@@ -6491,7 +6443,69 @@
         "tags": [
           "Kobo"
         ],
-        "summary": "Dummy implementation of the tag delete endpoint (may happen when switching kavita servers)\n            \nNot intended for use beyond Kobo devices",
+        "summary": "Dummy implementation of some tags endpoints (may happen when switching kavita servers)\n            \nNot intended for use beyond Kobo devices",
+        "parameters": [
+          {
+            "name": "tagId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "apiKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/Kobo/{apiKey}/v1/library/tags/{tagId}": {
+      "get": {
+        "tags": [
+          "Kobo"
+        ],
+        "summary": "Dummy implementation of some tags endpoints (may happen when switching kavita servers)\n            \nNot intended for use beyond Kobo devices",
+        "parameters": [
+          {
+            "name": "tagId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "apiKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Kobo"
+        ],
+        "summary": "Dummy implementation of some tags endpoints (may happen when switching kavita servers)\n            \nNot intended for use beyond Kobo devices",
         "parameters": [
           {
             "name": "tagId",
@@ -6562,6 +6576,45 @@
             "required": true,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "apiKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/Kobo/{apiKey}/v1/products/{bookId}/rating/{rating}": {
+      "post": {
+        "tags": [
+          "Kobo"
+        ],
+        "parameters": [
+          {
+            "name": "bookId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rating",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
             }
           },
           {
@@ -22141,7 +22194,7 @@
         "tags": [
           "Theme"
         ],
-        "summary": "Downloads a SiteTheme from upstream",
+        "summary": "Downloads a SiteTheme from the theme repo",
         "requestBody": {
           "description": "",
           "content": {
@@ -23070,6 +23123,36 @@
                   "items": {
                     "$ref": "#/components/schemas/KoboSyncPointDto"
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Users/kobo-sync-sources": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "The collections and reading lists the current user's Kobo sync sends to their devices. Empty without a Kobo",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/KoboSyncSourcesDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KoboSyncSourcesDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KoboSyncSourcesDto"
                 }
               }
             }
@@ -25192,6 +25275,9 @@
           "isUpdate": {
             "type": "boolean"
           },
+          "isPromoted": {
+            "type": "boolean"
+          },
           "readingListId": {
             "type": "integer",
             "format": "int32"
@@ -25259,6 +25345,17 @@
         "type": "object",
         "properties": {
           "fileName": {
+            "type": "string",
+            "nullable": true
+          },
+          "provider": {
+            "$ref": "#/components/schemas/ReadingListProvider"
+          },
+          "repoPath": {
+            "type": "string",
+            "nullable": true
+          },
+          "downloadUrl": {
             "type": "string",
             "nullable": true
           }
@@ -26200,20 +26297,6 @@
           "token": {
             "minLength": 1,
             "type": "string"
-          }
-        },
-        "additionalProperties": false
-      },
-      "ConfirmMigrationEmailDto": {
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string",
-            "nullable": true
-          },
-          "token": {
-            "type": "string",
-            "nullable": true
           }
         },
         "additionalProperties": false
@@ -29382,6 +29465,28 @@
         },
         "additionalProperties": false
       },
+      "KoboSyncSourcesDto": {
+        "type": "object",
+        "properties": {
+          "collectionIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          },
+          "readingListIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "KoreaderBookDto": {
         "type": "object",
         "properties": {
@@ -32423,7 +32528,7 @@
           2
         ],
         "type": "integer",
-        "description": "Members:\n- `0` — File (None)\n- `1` — File\n- `2` — Url",
+        "description": "Members:\n- `0` — Kavita (None)\n- `1` — File\n- `2` — Url",
         "format": "int32",
         "x-enum-varnames": [
           "None",
@@ -32431,7 +32536,7 @@
           "Url"
         ],
         "x-enum-descriptions": [
-          "File",
+          "Kavita",
           "File",
           "Url"
         ]
@@ -34736,6 +34841,8 @@
             "$ref": "#/components/schemas/EncodeFormat"
           },
           "totalBackups": {
+            "maximum": 50,
+            "minimum": 1,
             "type": "integer",
             "format": "int32"
           },
@@ -34743,6 +34850,8 @@
             "type": "boolean"
           },
           "totalLogs": {
+            "maximum": 50,
+            "minimum": 1,
             "type": "integer",
             "format": "int32"
           },
