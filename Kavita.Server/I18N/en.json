@@ -194,6 +194,8 @@
     "anilist-cred-expired": "AniList Credentials have expired or not set",
     "scrobble-bad-payload": "Bad payload from Scrobble Provider",
     "theme-doesnt-exist": "Theme file missing or invalid",
+    "theme-already-exists": "This theme is already installed",
+    "theme-download-failed": "Unable to download the theme, please try again later",
     "bad-copy-files-for-download": "Unable to copy files to temp directory archive download.",
     "generic-create-temp-archive": "There was an issue creating temp archive",
     "epub-malformed": "The file is malformed! Cannot read.",

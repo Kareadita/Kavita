@@ -18,7 +18,7 @@ public interface IThemeService
     /// <returns></returns>
     Task<List<DownloadableSiteThemeDto>> GetDownloadableThemes(CancellationToken ct = default);
 
-    Task<SiteTheme> DownloadRepoTheme(DownloadableSiteThemeDto dto, CancellationToken ct = default);
+    Task<SiteTheme> DownloadRepoTheme(string themeName, CancellationToken ct = default);
     Task DeleteTheme(int siteThemeId, CancellationToken ct = default);
     Task<SiteTheme> CreateThemeFromFile(string tempFile, string username, CancellationToken ct = default);
     Task SyncThemes(CancellationToken ct = default);
