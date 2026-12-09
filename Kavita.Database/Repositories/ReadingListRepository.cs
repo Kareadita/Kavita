@@ -550,21 +550,26 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
     }
 
     /// <summary>
-    /// Attempts to match the SourcePath.EndsWith(sourcePathStem) to do the matching
+    /// Matches a list by its source file name: SourcePath is the stem itself, or a path ending in "/stem".
     /// </summary>
     /// <param name="sourcePathStem"></param>
     /// <param name="userId"></param>
+    /// <param name="provider"></param>
+    /// <param name="includes"></param>
+    /// <param name="ct"></param>
     /// <returns></returns>
-    public async Task<ReadingList?> GetReadingListBySourcePathStemAsync(string sourcePathStem, int userId,
+    public async Task<ReadingList?> GetReadingListBySourcePathStemAsync(string sourcePathStem, int userId, ReadingListProvider provider,
         ReadingListIncludes includes = ReadingListIncludes.Items, CancellationToken ct = default)
     {
         if (string.IsNullOrEmpty(sourcePathStem)) return null;
 
+        var suffix = "/" + sourcePathStem;
         return await context.ReadingList
             .Includes(includes)
-            .FirstOrDefaultAsync(x => x.SourcePath != null &&
-                                      x.SourcePath.EndsWith(sourcePathStem) &&
-                                      x.AppUserId == userId, ct);
+            .FirstOrDefaultAsync(x => x.SourcePath != null
+                                      && x.AppUserId == userId
+                                      && x.Provider == provider
+                                      && (x.SourcePath == sourcePathStem || x.SourcePath.EndsWith(suffix)), ct);
     }
 
     private IQueryable<ReadingListDto> CreateFilteredReadingListQueryable(int userId, ReadingListFilterDto filter,

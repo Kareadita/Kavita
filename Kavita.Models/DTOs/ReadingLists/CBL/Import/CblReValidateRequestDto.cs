@@ -1,3 +1,5 @@
+using Kavita.Models.Entities.Enums.ReadingList;
+
 namespace Kavita.Models.DTOs.ReadingLists.CBL.Import;
 
 /// <summary>
@@ -6,4 +8,5 @@ namespace Kavita.Models.DTOs.ReadingLists.CBL.Import;
 public record CblReValidateRequestDto
 {
     public string FileName { get; set; } = string.Empty;
+    public ReadingListProvider Provider { get; set; } = ReadingListProvider.None;
 }

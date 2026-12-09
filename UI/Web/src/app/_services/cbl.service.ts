@@ -41,8 +41,8 @@ export class CblService {
     return this.httpClient.post<CblSavedFile>(this.baseUrl + 'cbl/file-import', formData);
   }
 
-  reValidate(fileName: string) {
-    return this.httpClient.post<CblImportSummary>(this.baseUrl + 'cbl/re-validate', {fileName});
+  reValidate(fileName: string, provider: ReadingListProvider) {
+    return this.httpClient.post<CblImportSummary>(this.baseUrl + 'cbl/re-validate', {fileName, provider});
   }
 
   finalizeImport(fileName: string, decisions: CblImportDecisions, provider: ReadingListProvider, promote: boolean = false,

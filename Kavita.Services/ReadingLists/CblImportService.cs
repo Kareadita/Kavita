@@ -33,7 +33,7 @@ public class CblImportService(IUnitOfWork unitOfWork, ICblGithubService cblGithu
     ICoverDbService coverDbService, ICompositeCoverService compositeCoverService,
     ILogger<CblImportService> logger) : ICblImportService
 {
-    public async Task<CblImportSummaryDto> ValidateList(int userId, string filePath)
+    public async Task<CblImportSummaryDto> ValidateList(int userId, string filePath, ReadingListProvider provider = ReadingListProvider.None)
     {
         ParsedCblReadingList cbl;
         try
@@ -72,15 +72,18 @@ public class CblImportService(IUnitOfWork unitOfWork, ICblGithubService cblGithu
             .GetReadingListByTitleAsync(cbl.Name, userId);
 
         // Users may rename the underlying list causing a title lookup to fail, we fall back to lookup with the filename
-        var sourcePathStem = new FileInfo(filePath).Name;
-        existingList ??= await unitOfWork.ReadingListRepository.GetReadingListBySourcePathStemAsync(sourcePathStem, userId);
+        if (existingList == null && provider != ReadingListProvider.None)
+        {
+            existingList = await unitOfWork.ReadingListRepository
+                .GetReadingListBySourcePathStemAsync(new FileInfo(filePath).Name, userId, provider);
+        }
 
         summary.IsUpdate = existingList != null;
 
         return summary;
     }
 
-    public async Task<CblImportSummaryDto> UpsertReadingList(int userId, string filePath, CblImportDecisions decisions, bool promote = false)
+    public async Task<CblImportSummaryDto> UpsertReadingList(int userId, string filePath, CblImportDecisions decisions, bool promote = false, ReadingListProvider provider = ReadingListProvider.None)
     {
         ParsedCblReadingList cbl;
         try
@@ -136,9 +139,15 @@ public class CblImportService(IUnitOfWork unitOfWork, ICblGithubService cblGithu
         }
 
         // Find or create reading list
-        var readingList = await unitOfWork.ReadingListRepository
-            .GetReadingListByTitleAsync(cbl.Name, userId,
-                ReadingListIncludes.Tags | ReadingListIncludes.Items | ReadingListIncludes.CoverImageFile);
+        const ReadingListIncludes includes = ReadingListIncludes.Tags | ReadingListIncludes.Items | ReadingListIncludes.CoverImageFile;
+        var readingList = await unitOfWork.ReadingListRepository.GetReadingListByTitleAsync(cbl.Name, userId, includes);
+
+        // Users may rename the underlying list causing a title lookup to fail, fall back to the source file name (same provider only)
+        if (readingList == null && provider != ReadingListProvider.None)
+        {
+            readingList = await unitOfWork.ReadingListRepository
+                .GetReadingListBySourcePathStemAsync(new FileInfo(filePath).Name, userId, provider, includes);
+        }
         var isUpdate = readingList != null;
 
         if (readingList == null)
@@ -151,8 +160,6 @@ public class CblImportService(IUnitOfWork unitOfWork, ICblGithubService cblGithu
 
             unitOfWork.ReadingListRepository.Add(readingList);
         }
-
-
 
         // Set metadata from CBL
         await SetMetadataFromParsedCblAsync(cbl, readingList);

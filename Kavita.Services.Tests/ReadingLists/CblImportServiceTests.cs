@@ -2,6 +2,7 @@ using Kavita.API.Repositories;
 using Kavita.API.Services;
 using Kavita.API.Services.ReadingLists;
 using Kavita.Common.Extensions;
+using Kavita.Database;
 using Kavita.Database.Tests;
 using Kavita.Models.Builders;
 using Kavita.Models.DTOs.ReadingLists.CBL;
@@ -164,6 +165,84 @@ public class CblImportServiceTests : AbstractDbTest
         var summary = await svc.ValidateList(seed.User.Id, filePath);
 
         Assert.True(summary.IsUpdate);
+    }
+
+    private static readonly CblImportDecisions NoDecisions = new()
+    {
+        ItemResolutions = new Dictionary<int, CblItemDecision>(),
+        SaveAsRemapRules = false
+    };
+
+    private async Task<(CblTestHelper helper, int userId, ReadingList list, string filePath, DataContext context)> SeedRenamedList(
+        ReadingListProvider provider, Func<string, string> sourcePathForFile)
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var helper = new CblTestHelper(unitOfWork);
+        var seed = await helper.SeedLibrary("simple-comic.json");
+
+        var cbl = CblFileBuilder.Create("Original Name").AddBook("Fables", volume: "1", number: "1").Build();
+        var filePath = helper.WriteCblToDisk(cbl);
+
+        var rl = new ReadingListBuilder("My Renamed List").WithAppUserId(seed.User.Id).Build();
+        rl.Provider = provider;
+        rl.SourcePath = sourcePathForFile(new FileInfo(filePath).Name);
+        unitOfWork.ReadingListRepository.Add(rl);
+        await unitOfWork.CommitAsync();
+
+        return (helper, seed.User.Id, rl, filePath, context);
+    }
+
+    [Theory]
+    [InlineData(ReadingListProvider.File, "")]
+    [InlineData(ReadingListProvider.Url, "repo/lists/")]
+    public async Task UpsertReadingList_RenamedList_UpdatesExistingViaSourcePath_InsteadOfCreatingCopy(ReadingListProvider provider, string prefix)
+    {
+        var (helper, userId, rl, filePath, context) = await SeedRenamedList(provider, name => prefix + name);
+        using var _ = helper;
+
+        var summary = await helper.CreateImportService().UpsertReadingList(userId, filePath, NoDecisions, provider: provider);
+
+        Assert.True(summary.IsUpdate);
+        Assert.Equal(rl.Id, summary.ReadingListId);
+        Assert.Equal(1, context.ReadingList.Count());
+    }
+
+    [Fact]
+    public async Task UpsertReadingList_SameFileNameDifferentProvider()
+    {
+        var (helper, userId, rl, filePath, context) = await SeedRenamedList(ReadingListProvider.Url, name => "repo/lists/" + name);
+        using var _ = helper;
+
+        var summary = await helper.CreateImportService().UpsertReadingList(userId, filePath, NoDecisions, provider: ReadingListProvider.File);
+
+        Assert.False(summary.IsUpdate);
+        Assert.NotEqual(rl.Id, summary.ReadingListId);
+        Assert.Equal(2, context.ReadingList.Count());
+    }
+
+    [Fact]
+    public async Task UpsertReadingList_FileNameOnlySuffixOfOtherName_DoesNotMatch()
+    {
+        // "<stem>" must not match "something-<stem>"
+        var (helper, userId, _, filePath, context) = await SeedRenamedList(ReadingListProvider.File, name => "prefix-" + name);
+        using var _ = helper;
+
+        var summary = await helper.CreateImportService().UpsertReadingList(userId, filePath, NoDecisions, provider: ReadingListProvider.File);
+
+        Assert.False(summary.IsUpdate);
+        Assert.Equal(2, context.ReadingList.Count());
+    }
+
+    [Fact]
+    public async Task ValidateList_RenamedList_IsUpdateOnlyForSameProvider()
+    {
+        var (helper, userId, _, filePath, _) = await SeedRenamedList(ReadingListProvider.File, name => name);
+        using var h = helper;
+        var svc = helper.CreateImportService();
+
+        Assert.True((await svc.ValidateList(userId, filePath, ReadingListProvider.File)).IsUpdate);
+        Assert.False((await svc.ValidateList(userId, filePath, ReadingListProvider.Url)).IsUpdate);
+        Assert.False((await svc.ValidateList(userId, filePath)).IsUpdate); // Provider unknown: no file name lookup
     }
 
     [Fact]

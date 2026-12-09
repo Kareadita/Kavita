@@ -200,7 +200,7 @@ public class CblController(IReadingListService readingListService, IDirectorySer
             return BadRequest(await localizationService.TranslateAsync("file-doesnt-exist"));
         }
 
-        var summary = await cblImporterService.ValidateList(userId, fullPath);
+        var summary = await cblImporterService.ValidateList(userId, fullPath, dto.Provider);
         summary.FileName = dto.FileName;
         return Ok(summary);
     }
@@ -226,7 +226,7 @@ public class CblController(IReadingListService readingListService, IDirectorySer
         try
         {
             var summary = await cblImporterService.UpsertReadingList(
-                userId, fullPath, dto.Decisions, dto.Promote);
+                userId, fullPath, dto.Decisions, dto.Promote, dto.Provider);
             summary.FileName = dto.FileName;
 
 
@@ -248,6 +248,11 @@ public class CblController(IReadingListService readingListService, IDirectorySer
                         readingList.ShaHash = dto.Sha;
                         readingList.LastSyncedUtc = DateTime.UtcNow;
                         readingList.LastSyncCheckUtc = DateTime.UtcNow;
+                    }
+                    else if (dto.Provider == ReadingListProvider.File && string.IsNullOrEmpty(readingList.SourcePath))
+                    {
+                        // Allow syncing on re-upload when name changes
+                        readingList.SourcePath = Path.GetFileName(dto.FileName);
                     }
                     else if (!string.IsNullOrEmpty(dto.DownloadUrl))
                     {
