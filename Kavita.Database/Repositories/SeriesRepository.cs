@@ -1431,7 +1431,8 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
     {
         List<Series> matches = [];
 
-        var libraryIds = context.AppUser.GetLibraryIdsForUser(userId);
+        // Needs to be in memory as GetLibraryIdsForUser has AsNoTracking (#5005)
+        var libraryIds = await context.AppUser.GetLibraryIdsForUser(userId).ToListAsync(ct);
 
         // Prioritize direct id matches
         var aniListId = dto?.AniListId ?? 0;
