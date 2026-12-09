@@ -75,6 +75,20 @@ public class BasicParserTests : AbstractFsTest
         Assert.False(actual.IsSpecial);
     }
 
+    [Fact]
+    public void Parse_MangaLibrary_ChapterDotOnlyFilename_FallsBackToFolder()
+    {
+        var actual = _parser.Parse($"{_rootDirectory}Boku no Suki na Hito ga Suki na Hito/Ch. 45.cbz",
+            $"{_rootDirectory}Boku no Suki na Hito ga Suki na Hito/",
+            _rootDirectory, LibraryType.Manga).Info;
+        Assert.NotNull(actual);
+
+        Assert.Equal("Boku no Suki na Hito ga Suki na Hito", actual.Series);
+        Assert.Equal(Parser.LooseLeafVolume, actual.Volumes);
+        Assert.Equal("45", actual.Chapters);
+        Assert.False(actual.IsSpecial);
+    }
+
     /// <summary>
     /// Tests that when there is a volume in filename, it appropriately parses
     /// </summary>
