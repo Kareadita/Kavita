@@ -324,13 +324,13 @@ public static partial class Parser
         new Regex(
             @"^(?!Vol)(?!Chapter)(?<Series>.+?)(-|_|\s|#)\d+(-\d+)?(권|화|話)",
             MatchOptions, RegexTimeout),
-        // [BAA]_Darker_than_Black_Omake-1, Bleach 001-002, Kodoja #001 (March 2016)
+        // [BAA]_Darker_than_Black_Omake-1, Bleach 001-002, Kodoja #001 (March 2016), Episode 20.cbz (no match)
         new Regex(
-            @"^(?!Vol)(?!Chapter)(?!Ch(ap)?\.?\s*\d)(?<Series>.+?)(-|_|\s|#)\d+(-\d+)?",
+            @"^(?!Vol)(?!Chapter)(?!(Ch(ap)?|Ep(isode)?)\.?\s*\d)(?<Series>.+?)(-|_|\s|#)\d+(-\d+)?",
             MatchOptions, RegexTimeout),
-        // Baketeriya ch01-05.zip, Akiiro Bousou Biyori - 01.jpg, Beelzebub_172_RHS.zip, Cynthia the Mission 29.rar, A Compendium of Ghosts - 031 - The Third Story_ Part 12 (Digital) (Cobalt001)
+        // Baketeriya ch01-05.zip, Akiiro Bousou Biyori - 01.jpg, Beelzebub_172_RHS.zip, Cynthia the Mission 29.rar, A Compendium of Ghosts - 031 - The Third Story_ Part 12 (Digital) (Cobalt001), Ch. 45.cbz (no match)
         new Regex(
-            @"^(?!Vol\.?)(?!Chapter)(?!Ch(ap)?\.?\s*\d)(?<Series>.+?)(\s|_|-)(?<!-)(ch|chapter)?\.?\d+-?\d*",
+            @"^(?!Vol\.?)(?!Chapter)(?!(Ch(ap)?|Ep(isode)?)\.?\s*\d)(?<Series>.+?)(\s|_|-)(?<!-)(ch|chapter)?\.?\d+-?\d*",
             MatchOptions, RegexTimeout),
         // [BAA]_Darker_than_Black_c1 (This is very greedy, make sure it's close to last)
         new Regex(

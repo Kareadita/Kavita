@@ -89,6 +89,20 @@ public class BasicParserTests : AbstractFsTest
         Assert.False(actual.IsSpecial);
     }
 
+    [Fact]
+    public void Parse_MangaLibrary_EpisodeOnlyFilename_FallsBackToFolder()
+    {
+        var actual = _parser.Parse($"{_rootDirectory}SSS-Class Revival Hunter/Episode 162.cbz",
+            $"{_rootDirectory}SSS-Class Revival Hunter/",
+            _rootDirectory, LibraryType.Manga).Info;
+        Assert.NotNull(actual);
+
+        Assert.Equal("SSS-Class Revival Hunter", actual.Series);
+        Assert.Equal(Parser.LooseLeafVolume, actual.Volumes);
+        Assert.Equal("162", actual.Chapters);
+        Assert.False(actual.IsSpecial);
+    }
+
     /// <summary>
     /// Tests that when there is a volume in filename, it appropriately parses
     /// </summary>
