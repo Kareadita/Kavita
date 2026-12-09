@@ -244,7 +244,7 @@ public class FontService(IDirectoryService directoryService, IUnitOfWork unitOfW
         // The error this produces is ugly and not user-friendly, so we catch it here
         try
         {
-            content = await url
+            content = await FlurlConfiguration.CreateSafeRequest(url)
                 .WithHeader(HeaderNames.Accept, "application/json")
                 .WithHeader(HeaderNames.UserAgent, "Kavita")
                 .GetStringAsync();
