@@ -197,7 +197,8 @@
     },
 
     "spoiler": {
-        "click-to-show": "Spoiler, click to show"
+        "click-to-show": "Spoiler, click to show",
+        "labelled-click-to-show": "Spoiler: {{label}}, click to show"
     },
     "reviews": {
         "user-reviews-local": "Local Reviews",

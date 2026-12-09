@@ -12,7 +12,8 @@ import {TranslocoDirective} from "@jsverse/transloco";
 })
 export class SpoilerComponent {
 
-  html = input.required<string>();
+  readonly html = input.required<string>();
+  readonly label = input<string>('');
   isCollapsed = signal<boolean>(true);
 
   toggle() {
