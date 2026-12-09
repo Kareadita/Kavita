@@ -43,13 +43,11 @@ public class WantToReadController(
         var wantToReadForUser = userId ?? UserId;
         userParams ??= new UserParams();
 
-        // Add profile privacy filter
-        foreach (var stmt in await seriesService.GetProfilePrivacyStatements(wantToReadForUser, UserId, ct))
-        {
-            seriesFilterDto.Statements.Add(stmt);
-        }
+        var privacyRestrictions = await seriesService.GetProfilePrivacyStatements(wantToReadForUser, UserId, ct);
 
-        var pagedList = await unitOfWork.SeriesRepository.GetWantToReadDtosForUserAsync(wantToReadForUser, userParams, seriesFilterDto, ct);
+        var pagedList = await unitOfWork.SeriesRepository
+            .GetWantToReadDtosForUserAsync(wantToReadForUser, userParams, seriesFilterDto, privacyRestrictions, ct);
+
         Response.AddPaginationHeader(pagedList.CurrentPage, pagedList.PageSize, pagedList.TotalCount, pagedList.TotalPages);
 
         return Ok(pagedList);

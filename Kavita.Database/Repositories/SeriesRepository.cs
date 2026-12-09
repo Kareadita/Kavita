@@ -648,9 +648,10 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
     }
 
     public async Task<PagedList<SeriesDto>> GetSeriesDtoForLibraryIdAsync(int userId, UserParams userParams,
-        SeriesFilterV2Dto seriesFilterDto, QueryContext queryContext = QueryContext.None, CancellationToken ct = default)
+        SeriesFilterV2Dto seriesFilterDto, QueryContext queryContext = QueryContext.None,
+        IList<SeriesFilterStatementDto>? restrictions = null, CancellationToken ct = default)
     {
-        var query = await CreateFilteredSearchQueryableV2(userId, seriesFilterDto, queryContext, ct: ct);
+        var query = await CreateFilteredSearchQueryableV2(userId, seriesFilterDto, queryContext, restrictions: restrictions, ct: ct);
 
         var retSeries = query.ProjectToWithProgress<Series, SeriesDto>(mapper, userId);
 
@@ -773,7 +774,8 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
     }
 
     private async Task<IQueryable<Series>> CreateFilteredSearchQueryableV2(int userId, SeriesFilterV2Dto seriesFilter,
-        QueryContext queryContext, IQueryable<Series>? query = null, CancellationToken ct = default)
+        QueryContext queryContext, IQueryable<Series>? query = null, IList<SeriesFilterStatementDto>? restrictions = null,
+        CancellationToken ct = default)
     {
         var userLibraries = await GetUserLibrariesForFilteredQuery(0, userId, queryContext, ct);
         var allLibraryCount = await context.Library.CountAsync(ct);
@@ -800,6 +802,8 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
         query = FilterQueryBuilder.Apply(seriesFilter, query,
             (stmt, q) => BuildFilterGroup(userId, stmt, q));
 
+        query = ApplyRestrictions(userId, restrictions, query);
+
         query = query
             .WhereIf(allLibraryCount != userLibraries.Count && userLibraries.Count > 0, s => userLibraries.Contains(s.LibraryId))
             .RestrictAgainstAgeRestriction(userRating);
@@ -808,6 +812,22 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
                 .Sort(userId, seriesFilter.SortOptions)
                 .AsSplitQuery()
                 .ApplyLimit(seriesFilter.LimitTo);
+    }
+
+   private static IQueryable<Series> ApplyRestrictions(int userId, IList<SeriesFilterStatementDto>? restrictions, IQueryable<Series> query)
+    {
+        if (restrictions is not { Count: > 0 }) return query;
+
+        var restrictionFilter = new SeriesFilterV2Dto
+        {
+            Combination = FilterCombination.And,
+            Statements = [.. restrictions],
+        };
+
+        query = ApplyLibraryFilter(restrictionFilter, query);
+
+        return restrictionFilter.Statements
+            .Aggregate(query, (q, stmt) => BuildFilterGroup(userId, stmt, q));
     }
 
     private async Task<IQueryable<Series>> ApplyCollectionFilter(SeriesFilterV2Dto seriesFilter, IQueryable<Series> query,
@@ -1643,7 +1663,7 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
     }
 
     public async Task<PagedList<SeriesDto>> GetWantToReadDtosForUserAsync(int userId, UserParams userParams,
-        SeriesFilterV2Dto seriesFilter, CancellationToken ct = default)
+        SeriesFilterV2Dto seriesFilter, IList<SeriesFilterStatementDto>? restrictions = null, CancellationToken ct = default)
     {
         var libraryIds = await context.Library.GetUserLibraries(userId).ToListAsync(ct);
         var seriesIds = await context.AppUser
@@ -1654,7 +1674,7 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
             .Distinct()
             .ToListAsync(ct);
 
-        var query = await CreateFilteredSearchQueryableV2(userId, seriesFilter, QueryContext.None, ct: ct);
+        var query = await CreateFilteredSearchQueryableV2(userId, seriesFilter, QueryContext.None, restrictions: restrictions, ct: ct);
 
         // Apply the Want to Read filtering
         query = query.Where(s => seriesIds.Contains(s.Id));

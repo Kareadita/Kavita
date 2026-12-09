@@ -332,12 +332,10 @@ public class SeriesController(
         var ct = HttpContext.RequestAborted;
         var seriesForUser = userId ?? UserId;
 
-        foreach (var stmt in await seriesService.GetProfilePrivacyStatements(seriesForUser, UserId, ct))
-        {
-            seriesFilterDto.Statements.Add(stmt);
-        }
+        var privacyRestrictions = await seriesService.GetProfilePrivacyStatements(seriesForUser, UserId, ct);
 
-        var series = await unitOfWork.SeriesRepository.GetSeriesDtoForLibraryIdAsync(seriesForUser, userParams, seriesFilterDto, context, ct);
+        var series = await unitOfWork.SeriesRepository.GetSeriesDtoForLibraryIdAsync(seriesForUser, userParams, seriesFilterDto, context,
+            privacyRestrictions, ct);
 
         Response.AddPaginationHeader(series.CurrentPage, series.PageSize, series.TotalCount, series.TotalPages);
 
