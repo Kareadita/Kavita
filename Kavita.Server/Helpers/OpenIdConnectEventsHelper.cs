@@ -9,6 +9,7 @@ using Kavita.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Http;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
 
@@ -20,6 +21,8 @@ public class OpenIdConnectEventsHelper: OpenIdConnectEvents
     private const string HubsPrefix = "/hubs";
     private const string GenericError = "errors.oidc.generic";
     private const string OidcErrorPrefix = "errors.oidc.";
+    private const string InvalidTokenError = "errors.oidc.invalid-token";
+    private const string SigningKeyInvalidError = "errors.oidc.signing-key-invalid";
 
     private readonly string _baseUrl;
     private readonly bool _isDevelopment;
@@ -80,11 +83,38 @@ public class OpenIdConnectEventsHelper: OpenIdConnectEvents
 
     private Task HandleAuthenticationFailure(AuthenticationFailedContext ctx)
     {
+        var errorKey = TranslateException(ctx.Exception);
+
         Log.Error(ctx.Exception, "OIDC authentication failed");
-        RedirectToLoginWithError(ctx.Response, GenericError);
+        RedirectToLoginWithError(ctx.Response, errorKey ?? GenericError);
+
         ctx.HandleResponse();
 
         return Task.CompletedTask;
+    }
+
+    private static string? TranslateException(Exception? exception)
+    {
+        string? key = null;
+        for (var ex = exception; ex != null; ex = ex.InnerException)
+        {
+            if (ex is SecurityTokenInvalidSigningKeyException)
+            {
+                return SigningKeyInvalidError;
+            }
+
+            if (ex is SecurityTokenException)
+            {
+                // Don't return as SecurityTokenInvalidSigningKeyException is SecurityTokenException
+                key = InvalidTokenError;
+            }
+            else if (ex is KavitaException)
+            {
+                return ex.Message.StartsWith(OidcErrorPrefix) ? ex.Message : key;
+            }
+        }
+
+        return key;
     }
 
     private static Task HandleUserInformationReceived(UserInformationReceivedContext ctx)

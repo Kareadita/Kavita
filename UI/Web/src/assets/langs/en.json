@@ -4609,6 +4609,8 @@
             "failed-to-update-username": "Failed to update username",
             "email-in-use": "Email already in use by another account",
             "syncing-user": "Failed to sync your account from OIDC, please contact an administrator",
+            "invalid-token": "Your identity provider returned a token that could not be validated, please contact an administrator",
+            "signing-key-invalid": "Your identity provider's signing certificate is invalid or expired, please contact an administrator",
             "generic": "Something went wrong signing in with OIDC, please try again or contact an administrator"
         }
     },

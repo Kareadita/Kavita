@@ -405,6 +405,11 @@ public class OidcService(ILogger<OidcService> logger, UserManager<AppUser> userM
             logger.LogError(ex, "OIDC rejected user {UserId} while syncing after token refresh, ending session", user.Id);
             return false;
         }
+        catch (SecurityTokenException ex)
+        {
+            logger.LogError(ex, "Id token for user {UserId} failed validation after token refresh, ending session. This is most likely an issue with your idp", user.Id);
+            return false;
+        }
         catch (Exception ex)
         {
             logger.LogWarning(ex, "Failed to sync user {UserId} after token refresh, keeping the session and retrying on next refresh", user.Id);
@@ -712,6 +717,22 @@ public class OidcService(ILogger<OidcService> logger, UserManager<AppUser> userM
 
         var discoveryDocument = await configurationManager.GetConfigurationAsync();
 
+        try
+        {
+            return ValidateIdToken(dto, idToken, discoveryDocument);
+        }
+        catch (SecurityTokenSignatureKeyNotFoundException)
+        {
+            // Retry once in case of key rotations
+            configurationManager.RequestRefresh();
+            discoveryDocument = await configurationManager.GetConfigurationAsync();
+
+            return ValidateIdToken(dto, idToken, discoveryDocument);
+        }
+    }
+
+    private static ClaimsPrincipal ValidateIdToken(OidcConfigDto dto, string idToken, OpenIdConnectConfiguration discoveryDocument)
+    {
         var tokenValidationParameters = new TokenValidationParameters
         {
             ValidIssuer = discoveryDocument.Issuer,
