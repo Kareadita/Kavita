@@ -16,7 +16,7 @@
           @case (SettingsTabId.Activity) {
             @if (accountService.hasAdminRole()) {
               @defer {
-                <div class="col-xxl-6 col-12">
+                <div class="col-xxl-6 col-12 mb-4">
                   <app-server-activity />
                 </div>
               }
@@ -26,7 +26,7 @@
           @case (SettingsTabId.AdminDevices) {
             @if (accountService.hasAdminRole()) {
               @defer {
-                <div class="col-xxl-12 col-12">
+                <div class="col-xxl-12 col-12 mb-4">
                   <app-server-devices />
                 </div>
               }
@@ -36,7 +36,7 @@
           @case (SettingsTabId.General) {
             @if (accountService.hasAdminRole()) {
               @defer {
-                <div class="col-xxl-6 col-12">
+                <div class="col-xxl-6 col-12 mb-4">
                   <app-manage-settings />
                 </div>
               }
@@ -46,7 +46,7 @@
           @case (SettingsTabId.OpenIDConnect) {
             @if (accountService.hasAdminRole()) {
               @defer {
-                <div class="col-xxl-6 col-12">
+                <div class="col-xxl-6 col-12 mb-4">
                   <app-manage-open-idconnect />
                 </div>
               }
@@ -56,7 +56,7 @@
           @case (SettingsTabId.Email) {
             @if (accountService.hasAdminRole()) {
               @defer {
-                <div class="col-xxl-6 col-12">
+                <div class="col-xxl-6 col-12 mb-4">
                   <app-manage-email-settings />
                 </div>
               }
@@ -66,7 +66,7 @@
           @case (SettingsTabId.Media) {
             @if (accountService.hasAdminRole()) {
               @defer {
-                <div class="col-xxl-6 col-12">
+                <div class="col-xxl-6 col-12 mb-4">
                   <app-manage-media-settings />
                 </div>
               }
@@ -76,7 +76,7 @@
           @case (SettingsTabId.Users) {
             @if (accountService.hasAdminRole()) {
               @defer {
-                <div class="scale col-md-12">
+                <div class="scale col-md-12 mb-4">
                   <app-manage-users />
                 </div>
               }
@@ -86,7 +86,7 @@
           @case (SettingsTabId.Libraries) {
             @if (accountService.hasAdminRole()) {
               @defer {
-                <div class="scale col-md-12">
+                <div class="scale col-md-12 mb-4">
                   <app-manage-library />
                 </div>
               }
@@ -95,7 +95,7 @@
 
           @case (SettingsTabId.RemapRules) {
             @defer {
-              <div class="scale col-md-12">
+              <div class="scale col-md-12 mb-4">
                 <app-manage-remap-rules />
               </div>
             }
@@ -104,7 +104,7 @@
           @case (SettingsTabId.ManageMetadata) {
             @if (accountService.hasAdminRole()) {
               @defer {
-                <div class="scale col-md-12">
+                <div class="scale col-md-12 mb-4">
                   <app-manage-public-metadata-settings />
                 </div>
               }
@@ -114,7 +114,7 @@
           @case (SettingsTabId.MediaIssues) {
             @if (accountService.hasAdminRole()) {
               @defer {
-                <div class="scale col-md-12">
+                <div class="scale col-md-12 mb-4">
                   <app-manage-media-issues />
                 </div>
               }
@@ -124,7 +124,7 @@
           @case (SettingsTabId.EmailHistory) {
             @if (accountService.hasAdminRole()) {
               @defer {
-                <div class="scale col-md-12">
+                <div class="scale col-md-12 mb-4">
                   <app-email-history />
                 </div>
               }
@@ -134,7 +134,7 @@
           @case (SettingsTabId.System) {
             @if (accountService.hasAdminRole()) {
               @defer {
-                <div class="scale col-md-12">
+                <div class="scale col-md-12 mb-4">
                   <app-manage-system />
                 </div>
               }
@@ -144,7 +144,7 @@
           @case (SettingsTabId.Statistics) {
             @if (accountService.hasAdminRole()) {
               @defer {
-                <div class="scale col-md-12">
+                <div class="scale col-md-12 mb-4">
                   <app-server-stats />
                 </div>
               }
@@ -154,7 +154,7 @@
           @case (SettingsTabId.Tasks) {
             @if (accountService.hasAdminRole()) {
               @defer {
-                <div class="scale col-md-12">
+                <div class="scale col-md-12 mb-4">
                   <app-manage-tasks-settings />
                 </div>
               }
@@ -164,7 +164,7 @@
           @case (SettingsTabId.KavitaPlusLicense) {
             @if (accountService.hasAdminRole()) {
               @defer {
-                <div class="scale col-md-12">
+                <div class="scale col-md-12 mb-4">
                   <app-license />
                 </div>
               }
@@ -174,7 +174,7 @@
           @case (SettingsTabId.ManageKavitaPlusActivity) {
             @if (hasActiveLicense() && accountService.hasAdminRole()) {
               @defer {
-                <div class="scale col-md-12">
+                <div class="scale col-md-12 mb-4">
                   <app-manage-kavitaplus-activity />
                 </div>
               }
@@ -184,7 +184,7 @@
           @case (SettingsTabId.MatchedMetadata) {
             @if (accountService.hasAdminRole() && licenseService.hasActiveLicense()) {
               @defer {
-                <div class="scale col-md-12">
+                <div class="scale col-md-12 mb-4">
                   <app-manage-matched-metadata />
                 </div>
               }
@@ -194,7 +194,7 @@
           @case (SettingsTabId.ManageUserTokens) {
             @if (accountService.hasAdminRole()) {
               @defer {
-                <div class="scale col-md-12">
+                <div class="scale col-md-12 mb-4">
                   <app-manage-user-tokens />
                 </div>
               }
@@ -204,7 +204,7 @@
           @case (SettingsTabId.MappingsImport) {
             @if (accountService.hasAdminRole()) {
               @defer {
-                <div class="scale col-md-12">
+                <div class="scale col-md-12 mb-4">
                   <app-import-mappings />
                 </div>
               }
@@ -215,7 +215,7 @@
           @case (SettingsTabId.Scrobbling) {
             @if (hasActiveLicense()) {
               @defer {
-                <div class="scale col-md-12">
+                <div class="scale col-md-12 mb-4">
                   <app-manage-scrobling />
                 </div>
               }
@@ -225,7 +225,7 @@
           @case (SettingsTabId.Metadata) {
             @if (hasActiveLicense()) {
               @defer {
-                <div class="scale col-md-12">
+                <div class="scale col-md-12 mb-4">
                   <app-manage-metadata-settings />
                 </div>
               }
@@ -235,7 +235,7 @@
           @case (SettingsTabId.ScrobblingHolds) {
             @if (hasActiveLicense()) {
               @defer {
-                <div class="scale col-md-12">
+                <div class="scale col-md-12 mb-4">
                   <app-user-holds />
                 </div>
               }
@@ -245,7 +245,7 @@
           @case (SettingsTabId.MyActivity) {
             @if (hasActiveLicense()) {
               @defer {
-                <div class="scale col-md-12">
+                <div class="scale col-md-12 mb-4">
                   <app-kavitaplus-activity />
                 </div>
               }
@@ -255,7 +255,7 @@
           @case (SettingsTabId.MALStackImport) {
             @if (hasActiveLicense()) {
               @defer {
-                <div class="scale col-md-12">
+                <div class="scale col-md-12 mb-4">
                   <app-import-mal-collection />
                 </div>
               }
@@ -265,7 +265,7 @@
           <!-- User Tabs -->
           @case (SettingsTabId.Account) {
             @defer {
-              <div class="col-xxl-6 col-12">
+              <div class="col-xxl-6 col-12 mb-4">
                 <app-account-settings />
               </div>
             }
@@ -273,14 +273,14 @@
 
           @case (SettingsTabId.Preferences) {
             @defer {
-              <div class="col-xxl-6 col-12">
+              <div class="col-xxl-6 col-12 mb-4">
                 <app-manga-user-preferences />
               </div>
             }
           }
           @case (SettingsTabId.Connections) {
             @defer {
-              <div>
+              <div class="mb-4">
                 <app-manage-scrobble-providers />
               </div>
             }
@@ -288,7 +288,7 @@
 
           @case (SettingsTabId.CustomKeyBinds) {
             @defer {
-              <div class="col-xxl-6 col-12">
+              <div class="col-xxl-6 col-12 mb-4">
                 <app-manage-custom-key-binds />
               </div>
             }
@@ -296,7 +296,7 @@
 
           @case (SettingsTabId.Customize) {
             @defer {
-              <div class="scale col-md-12">
+              <div class="scale col-md-12 mb-4">
                 <app-manage-customization />
               </div>
             }
@@ -304,7 +304,7 @@
 
           @case (SettingsTabId.Clients) {
             @defer {
-              <div class="scale col-md-12">
+              <div class="scale col-md-12 mb-4">
                 <app-manage-auth-keys />
               </div>
             }
@@ -315,7 +315,7 @@
               <div class="col-12">
                 <app-manage-kobo />
               </div>
-              <div class="col-12">
+              <div class="col-12 mb-4">
                 <app-manage-kobo-sync-points />
               </div>
             }
@@ -323,7 +323,7 @@
 
           @case (SettingsTabId.Theme) {
             @defer {
-              <div class="scale col-md-12">
+              <div class="scale col-md-12 mb-4">
                 <app-theme-manager />
               </div>
             }
@@ -331,7 +331,7 @@
 
           @case (SettingsTabId.Font) {
             @defer {
-              <div class="scale col-md-12">
+              <div class="scale col-md-12 mb-4">
                 <app-font-manager />
               </div>
             }
@@ -339,7 +339,7 @@
 
           @case (SettingsTabId.Devices) {
             @defer {
-              <div class="scale col-md-12">
+              <div class="scale col-md-12 mb-4">
                 <app-manage-devices />
               </div>
             }
@@ -347,7 +347,7 @@
 
           @case (SettingsTabId.CBLImport) {
             @defer {
-              <div class="scale col-md-12">
+              <div class="scale col-md-12 mb-4">
                 <app-cbl-manager />
               </div>
             }
@@ -356,7 +356,7 @@
 
           @case (SettingsTabId.ReadingProfiles) {
             @defer {
-              <div class="scale col-md-12">
+              <div class="scale col-md-12 mb-4">
                 <app-manage-reading-profiles />
               </div>
             }
