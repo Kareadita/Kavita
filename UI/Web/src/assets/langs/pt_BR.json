@@ -11,7 +11,10 @@
         "on-deck-title": "Em Andamento",
         "recently-updated-title": "Séries Atualizadas Recentemente",
         "recently-added-title": "Séries Adicionadas Recentemente",
-        "more-in-genre-title": "Mais em {{genre}}"
+        "more-in-genre-title": "Mais em {{genre}}",
+        "no-streams-title": "Seu painel está vazio",
+        "no-streams-description": "Todos os fluxos do painel estão ocultos. Ative alguns novamente para ver suas séries aqui.",
+        "customize-dashboard": "Personalizar painel"
     },
     "edit-user": {
         "edit": "{{common.edit}}",
@@ -30,7 +33,8 @@
         "identity-provider-tooltip": "Os usuários do Kavita nunca são sincronizados com contas OIDC.",
         "libraries-label": "{{common.libraries}}",
         "roles-label": "{{common.roles}}",
-        "warning-read-only": "Contas somente leitura possuem permissões limitadas"
+        "warning-read-only": "Contas somente leitura possuem permissões limitadas",
+        "username-pattern-validation": "{{validation.username-pattern-validation}}"
     },
     "scrobble-event-type-pipe": {
         "chapter-read": "Progresso de Leitura",
@@ -41,7 +45,8 @@
         "read-status-update": "Atualização de Status de Leitura"
     },
     "spoiler": {
-        "click-to-show": "Spoiler, clique para exibir"
+        "click-to-show": "Spoiler, clique para exibir",
+        "labelled-click-to-show": "Spoiler: {{label}}, clique para mostrar"
     },
     "review-card-modal": {
         "close": "{{common.close}}",
@@ -301,7 +306,9 @@
         "type-header": "Tipo",
         "name-header": "Nome",
         "cancel": "{{common.cancel}}",
-        "help": "{{common.help}}"
+        "help": "{{common.help}}",
+        "instructions-windows": "Selecione uma pasta para entrar nela.",
+        "select": "Selecionar"
     },
     "library-access-modal": {
         "select-all": "{{common.select-all}}",
@@ -545,7 +552,8 @@
         "email-label": "{{common.email}}",
         "password-validation": "{{validation.password-validation}}",
         "register": "Registrar",
-        "error-label": "Erro:"
+        "error-label": "Erro:",
+        "username-pattern-validation": "{{validation.username-pattern-validation}}"
     },
     "confirm-email-change": {
         "title": "Validar alteração de e-mail",
@@ -564,11 +572,13 @@
         "title": "Registrar",
         "description": "Preencha o formulário para registrar uma conta de administrador",
         "username-label": "{{common.username}}",
-        "email-label": "{{common.email}}",
+        "email-label": "Email (optional)",
         "email-tooltip": "O e-mail não precisa ser um endereço real, mas fornece acesso à senha esquecida. Ele não é enviado para fora do servidor, a menos que Kavita lhe envie um e-mail.",
         "password-label": "{{common.password}}",
         "password-validation": "{{validation.password-validation}}",
-        "register": "Registrar"
+        "register": "Registrar",
+        "email-help": "Fornece funcionalidade de Esqueci a Senha e de e-mail",
+        "username-pattern-validation": "{{validation.username-pattern-validation}}"
     },
     "series-detail": {
         "page-settings-title": "Configurações da Página",
@@ -681,7 +691,7 @@
         "last-scanned-label": "Último Escaneamento:",
         "type-label": "Tipo",
         "type-tooltip": "O tipo de biblioteca determina como os nomes dos arquivos são analisados e se a IU mostra Capítulos (mangá) versus Edições (quadrinhos). Verifique o wiki para obter mais detalhes sobre as diferenças entre os tipos de biblioteca.",
-        "folder-description": "Adicionar pastas à sua biblioteca",
+        "folder-description": "Pastas raiz que compõem a biblioteca. Arquivos colocados diretamente em uma pasta raiz são ignorados.",
         "browse": "Navegar por Pastas de Mídia",
         "cover-description-extra": "A imagem da biblioteca não deve ser grande. Apontar para um arquivo pequeno, 32x32 pixels de tamanho. Kavita não executa validação de tamanho.",
         "manage-collection-label": "Gerenciar Coleções",
@@ -708,7 +718,7 @@
         "allow-metadata-matching-label": "Permitir Correspondência de Metadados",
         "allow-metadata-matching-tooltip": "Deve o Kavita baixar os metadados para Séries nesta Biblioteca. Isso só ocorrerá se o servidor tiver uma Assinatura Kavita+ ativa.",
         "enable-metadata-label": "Habilitar metadados (ComicInfo/Epub/PDF)",
-        "enable-metadata-tooltip": "Permitir que o Kavita leia arquivos de metadados que substituem a análise do nome do arquivo.",
+        "enable-metadata-tooltip": "Permitir que Kavita leia arquivos de metadados que substituem a análise de nomes de arquivos. Desative isso para bibliotecas de PDF puras quando houver problemas de agrupamento.",
         "remove-prefix-for-sortname-label": "Remover prefixos comuns para Organizar pelo Nome",
         "remove-prefix-for-sortname-tooltip": "O Kavita removerá prefixos comuns como 'The', 'A', 'An' dos títulos para organizar pelo nome. Não substitui os metadados definidos.",
         "inherit-web-links-label": "Herdar links da web do primeiro capítulo",
@@ -716,12 +726,23 @@
         "default-language-label": "Idioma padrão",
         "default-language-tooltip": "Idioma a ser atribuído à série, caso nenhum dos capítulos tenha um idioma definido em seus metadados",
         "metadata-provider-label": "Provedor de Metadados",
-        "metadata-provider-tooltip": "Selecione a fonte da qual o Kavita obtém metadados.",
+        "metadata-provider-tooltip": "Selecione a fonte de onde o Kavita+ baixa os metadados.",
         "folder-watch-mode-label": "Monitoramento de Pastas",
         "watch-status-label": "Status",
         "watch-status-retry": "Tentar novamente",
         "watch-status-retried": "{{name}} está monitorando mudanças novamente",
-        "watch-status-replace-caveat": "Arquivos substituídos no local aparecem na próxima verificação programada."
+        "watch-status-replace-caveat": "Arquivos substituídos no local aparecem na próxima verificação programada.",
+        "no-kavitaplus-metadata": "Bibliotecas {{type}} não podem obter metadados do Kavita+.",
+        "no-kavitaplus-scrobbling": "Bibliotecas {{type}} não podem registrar o progresso de leitura em provedores Kavita+.",
+        "no-folder-label": "Nenhuma pasta escolhida ainda. Escolha a pasta que contém suas pastas de séries.",
+        "choose-folder": "Escolha uma pasta",
+        "remove-folder-alt": "Remover {{folder}}",
+        "folder-warnings-announcement": "Pastas que precisam de atenção: {{count}}. Os detalhes estão em cada pasta.",
+        "folder-guide": "O Kavita funciona melhor com cada série em sua própria pasta, nomeada de forma sensata. Leia o {{guideLink}} primeiro, ou os arquivos podem não aparecer após uma verificação.",
+        "folder-guide-link": "guia de pastas e nomenclatura",
+        "manage-reading-list-recommendation": "Recomendado: deixe isto desligado e crie listas de leitura com o {{managerLink}} em vez disso.",
+        "reading-list-manager-link": "Gerenciador de Lista de Leitura",
+        "kavitaplus-section-title": "Kavita+"
     },
     "file-type-group-pipe": {
         "archive": "Arquivo",
@@ -1061,9 +1082,9 @@
         "port-label": "Porta",
         "port-tooltip": "Porta em que o servidor escuta. Esta é fixa se você estiver usando Docker. Requer reinicialização para entrar em vigor.",
         "backup-label": "Dias de Backups",
-        "backup-tooltip": "O número de backups a manter. O padrão é 30, o mínimo é 1 e o máximo é 30.",
+        "backup-tooltip": "Idade máxima em dias de um backup. O padrão é 30, o mínimo é 1, o máximo é 50.",
         "log-label": "Dias de Logs",
-        "log-tooltip": "O número de logs a manter. O padrão é 30, o mínimo é 1 e o máximo é 30.",
+        "log-tooltip": "Idade máxima em dias de um arquivo de log. O padrão é 30, o mínimo é 1, o máximo é 50.",
         "logging-level-label": "Nível de Log",
         "logging-level-tooltip": "Use depuração para ajudar a identificar problemas. A depuração pode consumir muito espaço em disco.",
         "cache-size-label": "Tamanho do Cache",
@@ -1410,7 +1431,14 @@
         "show-problem-files-label": "Mostrar arquivos problemáticos",
         "hide-problem-files-label": "Ocultar arquivos problemáticos",
         "scan-series-failed-label": "Séries que falharam: {{count}}",
-        "missing-roots-label": "Pastas raiz não encontradas; as séries que existiam somente nelas foram mantidas. Corrija ou remova essas pastas nas configurações da biblioteca: {{folders}}"
+        "missing-roots-label": "Pastas raiz não encontradas; as séries que existiam somente nelas foram mantidas. Corrija ou remova essas pastas nas configurações da biblioteca: {{folders}}",
+        "scan-failed-label": "Falha na verificação",
+        "scan-libraries-failed-label": "Falha nas bibliotecas: {{count}}",
+        "scan-no-series-label": "Não foi encontrada nenhuma série",
+        "no-series-found-alt": "A varredura de {{library}} não encontrou nenhuma série",
+        "no-series-found-label": "As pastas podem conter tipos de arquivo que esta biblioteca não lê, arquivos diretamente na raiz ou arquivos que seus padrões de exclusão ignoram.",
+        "library-no-series-found-label": "Nenhuma série encontrada. As pastas podem conter tipos de arquivo que esta biblioteca não lê, arquivos diretamente na raiz ou arquivos que seus padrões de exclusão ignoram.",
+        "open-library-settings": "Abrir configurações da biblioteca"
     },
     "shortcuts-modal": {
         "title": "Atalhos de Teclado",
@@ -1956,7 +1984,8 @@
             "failed-to-update-email": "Falha ao atualizar o e-mail",
             "failed-to-update-username": "Falha ao atualizar o nome de usuário",
             "email-in-use": "E-mail já em uso por outra conta",
-            "syncing-user": "Falha ao sincronizar sua conta pelo OIDC; entre em contato com um administrador"
+            "syncing-user": "Falha ao sincronizar sua conta pelo OIDC; entre em contato com um administrador",
+            "generic": "Algo deu errado ao entrar com OIDC, por favor tente novamente ou contate um administrador"
         },
         "delete-font-in-use": "A fonte está em uso por pelo menos um usuário e não pode ser excluída",
         "font-manual-upload": "Ocorreu um problema ao criar a fonte a partir do upload manual",
@@ -2252,7 +2281,10 @@
             "deleted": "Dispositivo esquecido",
             "restored": "Capítulos restaurados",
             "copied": "ID do dispositivo copiado para sua área de transferência"
-        }
+        },
+        "confirm-delete-kobo-reading-list": "Tem certeza de que deseja excluir a lista de leitura? Ela está sendo usada para sincronizar mídia com o seu Kobo.",
+        "confirm-delete-reading-lists": "Você tem certeza de que deseja excluir várias listas de leitura?",
+        "confirm-delete-reading-lists-kobo": "Você tem certeza de que deseja excluir várias listas de leitura? Uma delas é usada para sincronizar sua mídia com seu Kobo."
     },
     "read-time-pipe": {
         "less-than-hour": "<1 Hora",
@@ -2352,7 +2384,8 @@
         "add-to-dashboard": "Adicionar ao Painel",
         "add-to-dashboard-tooltip": "Adiciona o filtro inteligente à parte inferior do seu painel",
         "add-to-side-nav": "Adicionar à Barra Lateral",
-        "add-to-side-nav-tooltip": "Adiciona o filtro inteligente à parte inferior da barra lateral"
+        "add-to-side-nav-tooltip": "Adiciona o filtro inteligente à parte inferior da barra lateral",
+        "kobo-sync": "Kobo Sync"
     },
     "preferences": {
         "left-to-right": "Esquerda para Direita",
@@ -2401,7 +2434,8 @@
         "min": "O valor deve ser maior que {{min}}",
         "max": "O valor deve ser menor que {{max}}",
         "invalid-amazon-code": "ASIN deve começar com B0 ou BT",
-        "invalid-asin": "Este não é um ASIN válido"
+        "invalid-asin": "Este não é um ASIN válido",
+        "username-pattern-validation": "O nome de usuário só pode usar letras de A-Z, números e - . _ @ + /"
     },
     "entity-type": {
         "volume": "volume",
@@ -4572,9 +4606,9 @@
     },
     "event-message-pipe": {
         "root-folders-inaccessible-label": "Não é possível acessar as pastas da biblioteca",
-        "root-folders-inaccessible-description": "Verifique se essas unidades estão conectadas e, em seguida, faça uma nova verificação: {{folders}}",
+        "root-folders-inaccessible-description": "Verifique se essas pastas existem e se seus drives estão conectados. No Docker, verifique se eles estão mapeados no contêiner. Então, reescanear: {{folders}}",
         "root-folders-empty-label": "Verificação de {{libraryName}} abortada",
-        "root-folders-empty-description": "Algumas pastas raiz estão vazias. Verifique se sua montagem está conectada ou altere a pasta raiz e, em seguida, faça uma nova verificação.",
+        "root-folders-empty-description": "Algumas pastas raiz estão vazias. No Docker, verifique se elas estão mapeadas para o contêiner. Caso contrário, verifique se o seu mount está conectado ou altere a pasta raiz e depois faça uma nova varredura.",
         "series-collision-label": "Conflito de série em \"{{seriesName}}\" em {{libraryName}}",
         "series-collision-description": "Duas pastas correspondem à mesma série. Abra os detalhes para ver os arquivos.",
         "files-outside-folder-label": "{{seriesName}} tem arquivos fora de sua pasta",
@@ -4763,8 +4797,8 @@
         "kobo-sync-no-download-role": "O Kobo Sync requer a função de Download. Peça ajuda ao seu administrador.",
         "sync-item-limit-label": "Limite de Itens de Sincronização",
         "sync-item-limit-tooltip": "Número máximo de itens enviados ao dispositivo por solicitação de sincronização. Entre 25 e 100.",
-        "forward-to-kobo-store-label": "Encaminhar para a Kobo Store",
-        "forward-to-kobo-store-tooltip": "Encaminha solicitações de livros fora da sua biblioteca do Kavita para a loja oficial da Kobo. Desative para impedir que o dispositivo se comunique com os servidores da Kobo.",
+        "forward-to-kobo-store-label": "Encaminhar para o Kobo",
+        "forward-to-kobo-store-tooltip": "Ative os recursos da Kobo Store no seu eReader, incluindo comprar livros, Descobrir e ver suas compras da Kobo ao lado da sua biblioteca Kavita. Desative para impedir que seu dispositivo entre em contato com os servidores da Kobo.",
         "sync-sources-title": "Fontes de Sincronização",
         "sync-libraries-label": "Bibliotecas",
         "sync-libraries-tooltip": "Ative para sincronizar os capítulos das suas bibliotecas.",
@@ -4930,5 +4964,52 @@
         "processing-off-body": "Um administrador desativou o processamento de imagens neste servidor, então essas configurações de imagem não são usadas e não podem ser alteradas por enquanto.",
         "spreads-label": "Páginas Duplas",
         "spreads-tooltip": "Dividir corta uma página dupla em duas páginas na ordem de leitura. Girar vira a página de lado para preencher a tela. Páginas muito largas são giradas em vez de divididas."
+    },
+    "dashboard-empty-state": {
+        "no-libraries-title": "Ainda não há bibliotecas",
+        "no-libraries-description": "Adicione uma biblioteca apontando para uma pasta com seus livros, mangás ou quadrinhos, e o Kavita fará a verificação dela.",
+        "add-library": "Adicionar Biblioteca",
+        "not-granted-title": "Nenhuma biblioteca para exibir",
+        "not-granted-description": "Você não recebeu acesso a nenhuma biblioteca.",
+        "no-series-title": "Ainda não há séries",
+        "no-series-description": "Suas bibliotecas ainda não encontraram nada para ler. Veja o que cada uma encontrou de problema.",
+        "edit-folders": "Editar pastas",
+        "open-settings": "Abrir configurações da biblioteca",
+        "scan-again": "Escanear novamente",
+        "scan-in-progress": "Uma verificação desta biblioteca está na fila ou em execução. Isso será atualizado quando terminar.",
+        "docker-mapping-hint": "No Docker, verifique se a pasta está mapeada para dentro do contêiner.",
+        "docker-guide-link": "Guia do Docker",
+        "nothing-yet-title": "Nada aqui ainda",
+        "nothing-yet-description": "Ainda não há nada para ler em suas bibliotecas."
+    },
+    "folder-check-warnings": {
+        "docker-mapping-hint": "Verifique se esta pasta está mapeada no contêiner.",
+        "docker-permissions-hint": "Verifique o PUID e o PGID com os quais o contêiner está sendo executado.",
+        "docker-guide-link": "Guia do Docker",
+        "folder-missing": "Esta pasta não existe no servidor.",
+        "folder-unreadable": "Kavita não pode ler esta pasta. Verifique suas permissões.",
+        "folder-empty": "Esta pasta está vazia no servidor.",
+        "folder-files-at-root": "Os arquivos ficam diretamente nesta pasta raiz, onde o Kavita nunca olha. O Kavita só escaneia pastas a partir da raiz.",
+        "folder-no-supported-files": "Não foram encontrados arquivos que Kavita possa ler nesta pasta. Kavita lê arquivos compactados (.cbz, .cbr, .zip, .rar, .7z, .cb7, .cbt), EPUB, PDF e imagens (.png, .jpg, .webp, .gif, .avif).",
+        "folder-wrong-types": "Encontrado {{found}}, mas esta biblioteca só lê {{reads}}.",
+        "folder-some-skipped": "Arquivos {{read}} serão lidos. {{skipped}} serão ignorados.",
+        "folder-all-excluded": "Todos os {{count}} arquivos aqui correspondem aos seus padrões de exclusão.",
+        "folder-unreadable-subfolders": "Kavita não consegue abrir {{count}} das pastas dentro desta pasta, então os arquivos delas não são contabilizados. Verifique as permissões delas.",
+        "folder-timed-out": "Esta pasta estava muito lenta para ler e expirou o tempo limite. Alguns arquivos podem não ter sido contados.",
+        "file-type-count": "{{count}} arquivos {{type}}",
+        "turn-on-file-type": "Ativar {{type}} em Tipos de Arquivo",
+        "change-library-type": "Alterar o tipo de biblioteca",
+        "edit-exclude-patterns": "Edita padrões de exclusão",
+        "folder-guide-link": "Guia de pasta",
+        "file-type-count-capped": "{{count}}+ arquivos {{type}}"
+    },
+    "scan-outcome-message-pipe": {
+        "not-scanned": "Kavita não tem registro de como foi a última varredura desta biblioteca. Faça a varredura para descobrir por que não mostra nenhuma série.",
+        "completed": "Esta biblioteca tem séries, mas sua conta não tem acesso a elas.",
+        "completed-empty": "A última verificação não encontrou nenhuma série nesta biblioteca.",
+        "root-empty": "Uma pasta nesta biblioteca está vazia no servidor.",
+        "root-unreadable": "Kavita não consegue ler uma pasta nesta biblioteca. Verifique suas permissões.",
+        "root-missing": "Uma pasta nesta biblioteca não existe no servidor.",
+        "failed": "A última verificação desta biblioteca falhou. Verifique-a novamente e confira os logs se falhar novamente."
     }
 }
