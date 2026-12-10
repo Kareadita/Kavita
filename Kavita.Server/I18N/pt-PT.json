@@ -300,7 +300,6 @@
     "kobo-device-profile-doesnt-exist": "Perfil do dispositivo Kobo não existe",
     "kobo-image-processing-disabled": "O processamento de imagens está desligado neste servidor, por isso as definições de imagem não podem ser alteradas",
     "toc-page": "Página {0}",
-    "toc-pages": "Páginas {0}-{1}",
     "kobo-sync-on-deck-tag": "Continuar a Ler",
     "folder-unreadable": "O Kavita não consegue ler esta pasta. Verifique as permissões."
 }

@@ -290,7 +290,6 @@
     "kobo-device-profile-doesnt-exist": "Das Kobo-Geräteprofil existiert nicht",
     "kobo-image-processing-disabled": "Die Bildverarbeitung ist auf diesem Server deaktiviert, daher können die Bildeinstellungen nicht geändert werden",
     "toc-page": "Seite {0}",
-    "toc-pages": "Seiten {0}-{1}",
     "download-over-size-limit": "Die Datei unter dieser URL ist größer als 30 MB",
     "cbl-repo-path-not-found": "{0} wurde im CBL-Repository nicht gefunden",
     "cbl-repo-download-failed": "{0} konnte nicht aus dem CBL-Repository heruntergeladen werden",

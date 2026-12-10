@@ -300,6 +300,5 @@
     "kobo-device-profile-doesnt-exist": "Kobo デバイスのプロファイルが存在しません",
     "kobo-image-processing-disabled": "このサーバーでは画像処理が無効になっているため、画像設定を変更できません",
     "toc-page": "ページ {0}",
-    "toc-pages": "ページ {0}-{1}",
     "kobo-sync-on-deck-tag": "最近読んでいる本"
 }

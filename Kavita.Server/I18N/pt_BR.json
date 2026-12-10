@@ -300,6 +300,5 @@
     "kobo-device-profile-doesnt-exist": "O perfil do dispositivo Kobo não existe",
     "kobo-image-processing-disabled": "O processamento de imagens está desativado neste servidor, então as configurações de imagem não podem ser alteradas",
     "toc-page": "Página {0}",
-    "toc-pages": "Páginas {0}-{1}",
     "kobo-sync-on-deck-tag": "Em Andamento"
 }
