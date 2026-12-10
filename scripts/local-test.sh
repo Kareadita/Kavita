@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Usage: ./local-test.sh [rid]   (default: osx-arm64)
+# Usage: ./scripts/local-test.sh [rid]   (default: osx-arm64)
 set -euo pipefail
 
 RID="${1:-osx-arm64}"
 ARCHIVE="kavita-${RID}.tar.gz"
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 cleanup() {
