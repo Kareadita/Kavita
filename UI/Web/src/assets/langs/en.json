@@ -145,6 +145,8 @@
         "more-in-genre-title": "More In {{genre}}",
         "no-streams-title": "Your dashboard is empty",
         "no-streams-description": "Every dashboard stream is hidden. Turn some back on to see your series here.",
+        "all-streams-empty-title": "Nothing to show right now",
+        "all-streams-empty-description": "Your dashboard sections are empty. Start reading something or change which sections show.",
         "customize-dashboard": "Customize dashboard"
     },
 

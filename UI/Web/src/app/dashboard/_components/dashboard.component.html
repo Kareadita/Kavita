@@ -133,7 +133,18 @@
       </app-empty-state>
     }
 
-    <app-loading [loading]="isLoadingDashboard() || (streamCount !== streamsLoaded)" />
+    @if (allStreamsEmpty() && !showEmptyState()) {
+      <app-empty-state [titleKey]="'all-streams-empty-title'" [descriptionKey]="'all-streams-empty-description'" [i18nPrefix]="'dashboard'">
+        <i icon class="fa-solid fa-table-columns" aria-hidden="true"></i>
+        @if (!accountService.hasReadOnlyRole()) {
+          <div actions class="mt-3">
+            <a class="btn btn-primary" routerLink="/settings" [fragment]="SettingsTabId.Customize">{{t('customize-dashboard')}}</a>
+          </div>
+        }
+      </app-empty-state>
+    }
+
+    <app-loading [loading]="isLoadingDashboard() || isLoadingStreams()" />
   </ng-container>
 </div>
 
