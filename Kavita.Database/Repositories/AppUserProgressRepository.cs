@@ -178,7 +178,7 @@ public class AppUserProgressRepository(DataContext context, IMapper mapper) : IA
 
     public async Task<DateTime?> GetLatestProgressForVolume(int volumeId, int userId, CancellationToken ct = default)
     {
-        var list = await context.AppUserProgresses.Where(p => p.AppUserId == userId && p.VolumeId == volumeId)
+        var list = await context.AppUserProgresses.Where(p => p.AppUserId == userId && p.Chapter.VolumeId == volumeId)
             .Select(p => p.LastModifiedUtc)
             .ToListAsync(ct);
         return list.Count == 0 ? null : list.DefaultIfEmpty().Max();
