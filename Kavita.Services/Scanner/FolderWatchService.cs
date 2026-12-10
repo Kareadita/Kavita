@@ -280,7 +280,7 @@ public class FolderWatchService(IUnitOfWork unitOfWork, ILogger<FolderWatchServi
             .ToList();
         foreach (var audit in audits)
         {
-            logger.LogDebug("[FolderWatchService] {Library}: audit of {Folder} is {Outcome}", library.Name, audit.Folder, audit.Outcome);
+            logger.LogTrace("[FolderWatchService] {Library}: audit of {Folder} is {Outcome}", library.Name, audit.Folder, audit.Outcome);
         }
 
         return audits;
