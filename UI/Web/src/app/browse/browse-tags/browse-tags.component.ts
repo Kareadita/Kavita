@@ -18,6 +18,8 @@ import {FilterComparison} from "../../_models/metadata/v2/filter-comparison";
 import {BrowseTag} from "../../_models/metadata/browse/browse-tag";
 import {CompactNumberPipe} from "../../_pipes/compact-number.pipe";
 
+import {TruncatedTooltipDirective} from "../../_directives/truncated-tooltip.directive";
+
 @Component({
   selector: 'app-browse-tags',
   imports: [
@@ -27,7 +29,8 @@ import {CompactNumberPipe} from "../../_pipes/compact-number.pipe";
     SideNavCompanionBarComponent,
     TranslocoDirective,
     CompactNumberPipe,
-    NgClass
+    NgClass,
+    TruncatedTooltipDirective
   ],
   templateUrl: './browse-tags.component.html',
   styleUrl: './browse-tags.component.scss',

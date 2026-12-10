@@ -16,6 +16,7 @@ import {SeriesFilterField} from "../../_models/metadata/v2/series-filter-field";
 import {FilterComparison} from "../../_models/metadata/v2/filter-comparison";
 import {FilterUtilitiesService} from "../../shared/_services/filter-utilities.service";
 import {CompactNumberPipe} from "../../_pipes/compact-number.pipe";
+import {TruncatedTooltipDirective} from "../../_directives/truncated-tooltip.directive";
 
 @Component({
   selector: 'app-browse-genres',
@@ -26,7 +27,8 @@ import {CompactNumberPipe} from "../../_pipes/compact-number.pipe";
     SideNavCompanionBarComponent,
     TranslocoDirective,
     CompactNumberPipe,
-    NgClass
+    NgClass,
+    TruncatedTooltipDirective
   ],
   templateUrl: './browse-genres.component.html',
   styleUrl: './browse-genres.component.scss',
