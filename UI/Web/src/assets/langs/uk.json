@@ -2428,7 +2428,6 @@
         "load-next-chapter": "Наступний {{entity}} завантажено",
         "load-prev-chapter": "Попередній {{entity}} завантажено",
         "account-registration-complete": "Реєстрацію облікового запису завершено",
-        "account-migration-complete": "Міграцію облікового запису завершено",
         "password-reset": "Скидання пароля'",
         "password-updated": "Пароль вже оновлено",
         "forced-scan-queued": "Розпочато примусове сканування для {{name}}",

@@ -2354,7 +2354,6 @@
     "toasts": {
         "no-next-chapter": "Žádné další {{entity}}",
         "file-send-to": "Soubor(y) zaslaný(é) e-mailem na adresu {{name}}",
-        "account-migration-complete": "Migrace účtu dokončena",
         "reset-ip-address": "Reset IP adres",
         "password-reset": "Heslo obnoveno",
         "forced-scan-queued": "Bylo zahájeno nucené skenování pro {{name}}",

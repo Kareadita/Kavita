@@ -2094,7 +2094,6 @@
         "mark-read": "Markerad som Läst",
         "email-not-sent": "E-postadressen som finns i filen är inte giltig och kan inte användas för att skicka. En länk har sparats i loggarna. Administratören kan tillhandahålla denna länk för att slutföra processen.",
         "account-registration-complete": "Kontoregistrering slutförd",
-        "account-migration-complete": "Kontomigrering slutförd",
         "collection-tag-deleted": "Samlingstagg raderat",
         "reading-list-promoted": "Läslista rekommenderat",
         "confirm-delete-collections": "Är du säker att du vill radera flera samlingar?",

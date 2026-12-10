@@ -2143,7 +2143,6 @@
         "load-next-chapter": "Next {{entity}} luchtaithe",
         "load-prev-chapter": "Roimhe seo {{entity}} luchtaithe",
         "account-registration-complete": "Clárú cuntais curtha i gcrích",
-        "account-migration-complete": "Ascnamh cuntais curtha i gcrích",
         "password-reset": "Athshocrú pasfhocail",
         "password-updated": "Nuashonraíodh an pasfhocal",
         "forced-scan-queued": "Tá scanadh éigeantach tosaithe le haghaidh {{name}}",

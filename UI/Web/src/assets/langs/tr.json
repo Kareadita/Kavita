@@ -1186,7 +1186,6 @@
     },
     "toasts": {
         "account-registration-complete": "Hesap kaydı tamamlandı",
-        "account-migration-complete": "Hesap taşıma tamamlandı",
         "reset-ip-address": "IP adresleri sıfırla",
         "password-reset": "Parolayı sıfırla",
         "age-restriction-updated": "Yaş kısıtlaması güncellendi",

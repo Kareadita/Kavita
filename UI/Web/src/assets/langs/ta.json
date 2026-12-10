@@ -807,7 +807,6 @@
         "load-next-chapter": "அடுத்து {{entity}} ஏற்றப்பட்டது",
         "load-prev-chapter": "முந்தைய {{entity}} ஏற்றப்பட்டது",
         "account-registration-complete": "கணக்கு பதிவு முடிந்தது",
-        "account-migration-complete": "கணக்கு இடம்பெயர்வு முடிந்தது",
         "password-reset": "கடவுச்சொல் மீட்டமைப்பு",
         "password-updated": "கடவுச்சொல் புதுப்பிக்கப்பட்டுள்ளது",
         "forced-scan-queued": "{{name} க்கு க்கு கட்டாய ச்கேன் தொடங்கப்பட்டுள்ளது",

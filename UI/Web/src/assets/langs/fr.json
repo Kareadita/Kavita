@@ -2028,7 +2028,6 @@
         "load-next-chapter": "Prochain(e) {{entity}} chargé(e)",
         "load-prev-chapter": "Précédent(e) {{entity}} chargé(e)",
         "account-registration-complete": "Enregistrement du compte terminé",
-        "account-migration-complete": "Migration des comptes terminée",
         "password-reset": "Réinitialiser le mot de passe",
         "password-updated": "Le mot de passe a été mis à jour",
         "forced-scan-queued": "Une recherche forcée a été lancée pour {{name}}",

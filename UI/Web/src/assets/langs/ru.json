@@ -1987,7 +1987,6 @@
         "load-next-chapter": "Следующая {{entity}} загружена",
         "load-prev-chapter": "Предыдущая {{entity}} загружена",
         "account-registration-complete": "Регистрация аккаунта завершена",
-        "account-migration-complete": "Перенос аккаунта завершен",
         "password-reset": "Сбросить пароль",
         "password-updated": "Пароль обновлен",
         "change-email-no-email": "Email обновлен",

@@ -1071,7 +1071,6 @@
         "load-next-chapter": "Próximo {{entity}} carregado",
         "load-prev-chapter": "Anterior {{entity}} carregado",
         "account-registration-complete": "Registo concluído",
-        "account-migration-complete": "Migração de conta concluída",
         "password-reset": "Repor palavra-passe",
         "password-updated": "A palavra-passe foi atualizada",
         "forced-scan-queued": "Uma análise forçada foi iniciada para {{name}}",

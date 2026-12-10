@@ -1841,7 +1841,6 @@
         "smart-filter-updated": "已創建/更新智慧篩選器",
         "no-next-chapter": "找不到下一個{{entity}}",
         "refresh-covers-queued": "{{name}}的封面更新正在佇列中",
-        "account-migration-complete": "帳戶遷移完成",
         "entity-unread": "{{name}}已標記為未讀",
         "mark-unread": "標記為未讀",
         "series-removed-want-to-read": "已將系列移出“想讀”",

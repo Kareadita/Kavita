@@ -2146,7 +2146,6 @@
         "load-next-chapter": "已加载下一个{{entity}}",
         "load-prev-chapter": "已加载上一个{{entity}}",
         "account-registration-complete": "账户注册完成",
-        "account-migration-complete": "账户迁移完成",
         "password-reset": "密码重置",
         "password-updated": "密码已更新",
         "forced-scan-queued": "已开始强制扫描{{name}}",

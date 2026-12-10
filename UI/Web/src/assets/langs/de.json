@@ -2024,7 +2024,6 @@
         "load-next-chapter": "Nächste {{entity}} geladen",
         "load-prev-chapter": "Vorherige {{entity}} geladen",
         "account-registration-complete": "Kontoregistrierung abgeschlossen",
-        "account-migration-complete": "Konto-Migration abgeschlossen",
         "password-reset": "Passwort zurücksetzen",
         "password-updated": "Das Passwort wurde aktualisiert",
         "forced-scan-queued": "Ein erzwungener Scan wurde für {{name}} gestartet",

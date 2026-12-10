@@ -1992,7 +1992,6 @@
         "load-next-chapter": "Następny {{entity}} załadowany",
         "load-prev-chapter": "Poprzedni {{entity}} załadowany",
         "account-registration-complete": "Rejestracja konta została ukończona",
-        "account-migration-complete": "Migracja konta zakończona",
         "password-reset": "Resetowanie hasła",
         "password-updated": "Hasło zostało zaktualizowane",
         "forced-scan-queued": "Rozpoczęto wymuszone skanowanie dla {{name}}",

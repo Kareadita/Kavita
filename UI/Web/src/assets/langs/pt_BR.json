@@ -2153,7 +2153,6 @@
         "load-next-chapter": "Próximo {{entity}} carregado",
         "load-prev-chapter": "{{entity}} anterior carregado",
         "account-registration-complete": "Registro de conta concluído",
-        "account-migration-complete": "Migração de conta concluída",
         "password-reset": "Senha redefinida",
         "password-updated": "A senha foi atualizada",
         "forced-scan-queued": "Uma varredura forçada foi iniciada para {{name}}",

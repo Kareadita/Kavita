@@ -1825,7 +1825,6 @@
         "load-next-chapter": "Načítala sa ďalšia {{entity}}",
         "load-prev-chapter": "Predchádzajúci {{entity}} bol načítaný",
         "account-registration-complete": "Registrácia účtu dokončená",
-        "account-migration-complete": "Migrácia účtu je dokončená",
         "password-reset": "Obnovenie Hesla",
         "password-updated": "Heslo bolo aktualizované",
         "forced-scan-queued": "Bola spustený vynútený sken pre {{name}}",

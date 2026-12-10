@@ -2043,7 +2043,6 @@
         "load-next-chapter": "다음 {{entity}} 로드됨",
         "load-prev-chapter": "이전 {{entity}} 로드됨",
         "account-registration-complete": "계정 등록 완료",
-        "account-migration-complete": "계정 마이그레이션 완료",
         "password-reset": "비밀번호 초기화",
         "password-updated": "비밀번호가 업데이트되었습니다",
         "forced-scan-queued": "{{name}}에 대한 강제 스캔이 시작되었습니다",

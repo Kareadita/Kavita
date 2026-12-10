@@ -2185,7 +2185,6 @@
         "mark-read": "Đánh dấu là Đã Đọc",
         "email-sent": "Email đã được gửi đến {{email}}",
         "email-not-sent": "Email trong hồ sơ không phải là email hợp lệ và không thể gửi được. Một liên kết đã được ghi vào log. Người quản trị có thể cung cấp liên kết này để hoàn tất luồng.",
-        "account-migration-complete": "Di chuyển tài khoản hoàn tất",
         "account-registration-complete": "Đăng ký tài khoản hoàn tất",
         "age-restriction-updated": "Giới hạn độ tuổi đã được cập nhật",
         "confirm-delete-multiple-series": "Bạn có chắc chắn muốn xóa {{count}} series không? Việc này sẽ không xóa các tệp tin trên ổ đĩa.",

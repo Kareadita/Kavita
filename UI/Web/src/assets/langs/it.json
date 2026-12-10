@@ -2116,7 +2116,6 @@
         "load-next-chapter": "Caricato elemento successivo: {{entity}}",
         "load-prev-chapter": "Caricato elemento precedente: {{entity}}",
         "account-registration-complete": "Registrazione dell'account completata",
-        "account-migration-complete": "Migrazione dell'account completata",
         "password-reset": "Reimpostazione della password",
         "password-updated": "La password è stata aggiornata",
         "forced-scan-queued": "È stata avviata una scansione forzata per {{name}}",

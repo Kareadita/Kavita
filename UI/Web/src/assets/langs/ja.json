@@ -2044,7 +2044,6 @@
         "load-next-chapter": "次の {{entity}} が読み込まれました",
         "load-prev-chapter": "前の {{entity}} が読み込まれました",
         "account-registration-complete": "アカウント登録が完了しました",
-        "account-migration-complete": "アカウント移行が完了しました",
         "password-reset": "パスワードがリセットされました",
         "password-updated": "パスワードが更新されました",
         "forced-scan-queued": "{{name}} の強制スキャンが開始されました",
