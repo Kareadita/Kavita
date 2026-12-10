@@ -92,6 +92,15 @@ export class EditExternalSourceItemComponent {
     ).subscribe();
   }
 
+  cancel() {
+    if (this.source().id === 0) {
+      this.sourceDelete.emit(this.source());
+      return;
+    }
+
+    this.toggleViewMode();
+  }
+
   toggleViewMode() {
     this.isViewMode.update(x => !x);
     if (!this.isViewMode()) {

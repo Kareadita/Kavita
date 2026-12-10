@@ -4626,7 +4626,11 @@
     },
 
     "customize-dashboard-streams": {
-        "no-data": "All Smart filters added to Dashboard or none created yet.",
+        "no-smart-filters-title": "No smart filters yet",
+        "no-smart-filters-description": "Save a filtered view as a smart filter, then add it here to show it on your dashboard.",
+        "go-to-smart-filters": "Go to Smart Filters",
+        "all-smart-filters-added": "Every smart filter is already on your dashboard.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
@@ -4634,8 +4638,15 @@
     },
 
     "customize-sidenav-streams": {
-        "no-data": "All Smart filters added to Side Nav or none created yet.",
-        "no-data-external-source": "All External Sources added to Side Nav or none created yet.",
+        "no-smart-filters-title": "No smart filters yet",
+        "no-smart-filters-description": "Save a filtered view as a smart filter, then add it here to show it in your side nav.",
+        "go-to-smart-filters": "Go to Smart Filters",
+        "all-smart-filters-added": "Every smart filter is already in your side nav.",
+        "no-external-sources-title": "No external sources yet",
+        "no-external-sources-description": "Add another Kavita server then add it here to jump to it from your side nav.",
+        "go-to-external-sources": "Go to External Sources",
+        "all-external-sources-added": "Every external source is already in your side nav.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
@@ -4652,12 +4663,20 @@
         "description": "Enhance your experience by adding external servers and conveniently include them in your Side Nav for quick access to both your server and your friend's server.",
         "clear": "{{common.clear}}",
         "filter": "{{common.filter}}",
-        "no-data": "No External Sources exist"
+        "no-data": "No external sources yet",
+        "no-data-description": "Add another Kavita server here, then put it in your side nav to jump to it in one click.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "Change or clear the filter to see more."
     },
 
     "manage-smart-filters": {
         "delete": "{{common.delete}}",
-        "no-data": "No Smart Filters created",
+        "no-data": "No smart filters yet",
+        "no-data-description": "Open All Series (or Reading Lists, Browse People, Annotations), set up a filter, give it a name and press Save.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "Change or clear the filter to see more.",
+        "go-to-all-series": "Go to All Series",
+        "all-types": "All",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
         "errored": "There is an encoding error in the filter. You need to recreate it.",

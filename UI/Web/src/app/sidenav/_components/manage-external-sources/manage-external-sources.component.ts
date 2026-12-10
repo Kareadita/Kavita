@@ -36,23 +36,25 @@ export class ManageExternalSourcesComponent {
   }
 
   addNewExternalSource() {
+    this.resetFilter();
+    if (this.externalSources().some(s => s.id === 0)) return;
+
     this.externalSources.update(sources => [
       {id: 0, name: '', host: '', apiKey: ''},
       ...sources
     ]);
   }
 
-  updateSource(index: number, updatedSource: ExternalSource) {
+  updateSource(original: ExternalSource, updatedSource: ExternalSource) {
     this.externalSources.update(sources =>
-      sources.map((source, i) => i === index ? updatedSource : source)
+      sources.map(source => source === original ? updatedSource : source)
     );
   }
 
-  deleteSource(index: number, updatedSource: ExternalSource) {
+  deleteSource(original: ExternalSource) {
     this.externalSources.update(sources =>
-      sources.filter((_, i) => i !== index)
+      sources.filter(source => source !== original)
     );
-    this.resetFilter();
   }
 
   protected readonly WikiLink = WikiLink;

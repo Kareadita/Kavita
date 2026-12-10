@@ -14,15 +14,21 @@
     </div>
   </div>
 
-  @for(externalSource of filteredExternalSources(); track externalSource; let idx = $index) {
+  @for(externalSource of filteredExternalSources(); track externalSource) {
     <app-edit-external-source-item [source]="externalSource"
-                                   (sourceUpdate)="updateSource(idx, $event)"
-                                   (sourceDelete)="deleteSource(idx, $event)"
+                                   (sourceUpdate)="updateSource(externalSource, $event)"
+                                   (sourceDelete)="deleteSource(externalSource)"
                                    [isViewMode]="externalSource.id !== 0" />
   } @empty {
-    <app-empty-state titleKey="no-data"  [i18nPrefix]="'manage-external-sources'">
-      <i icon class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-    </app-empty-state>
+    @if (externalSources().length > 0) {
+      <app-empty-state titleKey="no-data-filtered" descriptionKey="no-data-filtered-description" i18nPrefix="manage-external-sources">
+        <i icon class="fa-solid fa-filter" aria-hidden="true"></i>
+      </app-empty-state>
+    } @else {
+      <app-empty-state titleKey="no-data" descriptionKey="no-data-description" i18nPrefix="manage-external-sources">
+        <i icon class="fa-solid fa-link" aria-hidden="true"></i>
+      </app-empty-state>
+    }
   }
 
 </ng-container>

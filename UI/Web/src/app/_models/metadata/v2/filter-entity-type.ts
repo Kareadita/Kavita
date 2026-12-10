@@ -5,4 +5,4 @@ export enum FilterEntityType {
   Annotation = 3
 }
 
-export const allFilterEntityTypes = [FilterEntityType.Series, FilterEntityType.ReadingList];
+export const allFilterEntityTypes = [FilterEntityType.Series, FilterEntityType.ReadingList, FilterEntityType.Person, FilterEntityType.Annotation];

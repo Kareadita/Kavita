@@ -1,4 +1,6 @@
-import {ChangeDetectionStrategy, Component, computed, effect, inject, OnDestroy, signal} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, effect, inject, OnDestroy, output, signal} from '@angular/core';
+import {EmptyStateComponent} from "../../../shared/_components/empty-state/empty-state.component";
+import {Tabs} from "../../../_models/tabs";
 import {SmartFilter} from "../../../_models/metadata/v2/smart-filter";
 import {FilterService} from "../../../_services/filter.service";
 import {forkJoin} from "rxjs";
@@ -29,7 +31,7 @@ interface FormModel {
 @Component({
   selector: 'app-customize-sidenav-streams',
   imports: [DraggableOrderedListComponent, TranslocoDirective, SidenavStreamListItemComponent,
-    BulkOperationsComponent, FilterFieldComponent, FormField],
+    BulkOperationsComponent, FilterFieldComponent, FormField, EmptyStateComponent],
   templateUrl: './customize-sidenav-streams.component.html',
   styleUrls: ['./customize-sidenav-streams.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -43,6 +45,9 @@ export class CustomizeSidenavStreamsComponent implements OnDestroy {
   private readonly breakpointService = inject(BreakpointService);
 
   protected readonly virtualizeAfter = 100;
+  protected readonly Tabs = Tabs;
+
+  readonly openTab = output<Tabs>();
 
   items = signal<SideNavStream[]>([]);
   allSmartFilters = signal<SmartFilter[]>([]);

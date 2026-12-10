@@ -1,4 +1,6 @@
-import {ChangeDetectionStrategy, Component, computed, inject, signal} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, inject, output, signal} from '@angular/core';
+import {EmptyStateComponent} from "../../../shared/_components/empty-state/empty-state.component";
+import {Tabs} from "../../../_models/tabs";
 import {
   DraggableOrderedListComponent,
   IndexUpdateEvent
@@ -16,7 +18,7 @@ import {filteredBy} from "../../../_helpers/filtered";
 
 @Component({
     selector: 'app-customize-dashboard-streams',
-    imports: [DraggableOrderedListComponent, DashboardStreamListItemComponent, TranslocoDirective, FilterFieldComponent],
+    imports: [DraggableOrderedListComponent, DashboardStreamListItemComponent, TranslocoDirective, FilterFieldComponent, EmptyStateComponent],
     templateUrl: './customize-dashboard-streams.component.html',
     styleUrls: ['./customize-dashboard-streams.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush
@@ -28,8 +30,11 @@ export class CustomizeDashboardStreamsComponent {
   private readonly breakpointService = inject(BreakpointService);
 
   protected readonly virtualizeAfter = 100;
+  protected readonly Tabs = Tabs;
 
-  private readonly allSmartFilters = signal<SmartFilter[]>([]);
+  readonly openTab = output<Tabs>();
+
+  protected allSmartFilters = signal<SmartFilter[]>([]);
   items = signal<DashboardStream[]>([]);
   accessibilityMode = signal(false);
   filterQuery = signal('');
