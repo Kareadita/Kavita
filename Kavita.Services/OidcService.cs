@@ -202,7 +202,11 @@ public class OidcService(ILogger<OidcService> logger, UserManager<AppUser> userM
                 return user;
             }
 
-            await SyncUserSettings(ctx, settings, tokenResponse.IdToken, user);
+            if (!await SyncUserSettings(ctx, settings, tokenResponse.IdToken, user))
+            {
+                return null;
+            }
+
             logger.LogTrace("Automatically refreshed token for user {UserId}", ctx.Principal?.GetUserId());
         }
         finally
@@ -380,10 +384,9 @@ public class OidcService(ILogger<OidcService> logger, UserManager<AppUser> userM
     /// <param name="settings"></param>
     /// <param name="idToken"></param>
     /// <param name="user"></param>
-    /// <exception cref="UnauthorizedAccessException">If syncing fails</exception>
-    private async Task SyncUserSettings(CookieValidatePrincipalContext ctx, OidcConfigDto settings, string idToken, AppUser user)
+    private async Task<bool> SyncUserSettings(CookieValidatePrincipalContext ctx, OidcConfigDto settings, string idToken, AppUser user)
     {
-        if (!settings.SyncUserSettings || user.IdentityProvider != IdentityProvider.OpenIdConnect) return;
+        if (!settings.SyncUserSettings || user.IdentityProvider != IdentityProvider.OpenIdConnect) return true;
 
         try
         {
@@ -392,12 +395,20 @@ public class OidcService(ILogger<OidcService> logger, UserManager<AppUser> userM
             {
                 throw new KavitaException("errors.oidc.no-account");
             }
+
             await SyncUserSettings(ctx.HttpContext.Request, settings, newPrincipal, user);
+
+            return true;
         }
         catch (KavitaException ex)
         {
-            logger.LogError(ex, "Failed to sync user after token refresh");
-            throw new UnauthorizedAccessException(ex.Message);
+            logger.LogError(ex, "OIDC rejected user {UserId} while syncing after token refresh, ending session", user.Id);
+            return false;
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Failed to sync user {UserId} after token refresh, keeping the session and retrying on next refresh", user.Id);
+            return true;
         }
     }
 
