@@ -18,6 +18,10 @@ export function requiredIf<TValue, TValueOther, TPathKind extends PathKind = Pat
     const otherValue = ctx.valueOf(pathOther);
     const otherState = ctx.stateOf(pathOther);
 
+    if (otherState.pending()) {
+      return null;
+    }
+
     if (!otherState.valid()) {
       if (!environment.production && !otherState.fieldTree().hasMetadata(REQUIRED_IF_NAME)) {
         throw new Error("The metadata REQUIRED_IF_NAME must be set when using requiredIf for proper error messages");
