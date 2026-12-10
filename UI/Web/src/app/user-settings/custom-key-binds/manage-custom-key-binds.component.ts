@@ -33,6 +33,10 @@ import {
 
 const MAX_KEYBINDS_PER_TARGET = 5;
 
+function isConfiguredKeyBind(keybind: KeyBind): boolean {
+  return keybind.key.length > 0 || !!keybind.controllerSequence;
+}
+
 type FormModel = {
   [K in KeyBindTarget]: KeyBind[];
 };
@@ -171,9 +175,14 @@ export class ManageCustomKeyBindsComponent implements OnInit {
   }
 
   private extractCustomKeyBinds(formValue: Partial<Record<KeyBindTarget, KeyBind[]>>): Partial<Record<KeyBindTarget, KeyBind[]>> {
+    const configuredEntries = Object.entries(formValue).map(([target, keybinds]) => [
+      target,
+      keybinds.filter(isConfiguredKeyBind),
+    ]);
+
     return Object.fromEntries(
-      Object.entries(formValue).filter(([target, keybinds]) =>
-        !this.keyBindService.isDefaultKeyBinds(target as KeyBindTarget, keybinds)
+      configuredEntries.filter(([target, keybinds]) =>
+        !this.keyBindService.isDefaultKeyBinds(target as KeyBindTarget, keybinds as KeyBind[])
       )
     ) as Partial<Record<KeyBindTarget, KeyBind[]>>;
   }
@@ -248,10 +257,8 @@ export class ManageCustomKeyBindsComponent implements OnInit {
   private validateKeybind(path: SchemaPathTree<KeyBind, PathKind.Item>) {
     validate(path, ctx => {
       const keybind = ctx.value();
-      if (keybind.key.length === 0 && !keybind.controllerSequence) {
-        return {
-          kind: 'need-at-least-one-key',
-        }
+      if (!isConfiguredKeyBind(keybind)) {
+        return null;
       }
 
       if (this.keyBindService.isReservedKeyBind(keybind)) {
@@ -266,7 +273,7 @@ export class ManageCustomKeyBindsComponent implements OnInit {
 
   private validateKeybinds(path: SchemaPath<KeyBind[]>) {
     validate(path, ctx => {
-      const keybinds = ctx.value();
+      const keybinds = ctx.value().filter(isConfiguredKeyBind);
 
       const anyOverlap = keybinds.some((c, i) => keybinds.some((c2, i2) => {
         return i !== i2 && this.keyBindService.areKeyBindsEqual(c, c2);
