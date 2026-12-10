@@ -36,7 +36,15 @@
     <div class="content-container">
       <div class="card-container">
         @if (items().length === 0 && !isLoading()) {
-          <p><ng-container [ngTemplateOutlet]="noDataTemplate()" /></p>
+          <div class="mb-3">
+            @if (noDataTemplate(); as noData) {
+              <ng-container [ngTemplateOutlet]="noData" />
+            } @else {
+              <app-empty-state titleKey="no-data" i18nPrefix="card-detail-layout">
+                <i icon class="fa-solid fa-inbox" aria-hidden="true"></i>
+              </app-empty-state>
+            }
+          </div>
         }
 
         <virtual-scroller [ngClass]="{'empty': items().length === 0 && !isLoading()}" #scroll [items]="items()" [bufferAmount]="bufferAmount" [parentScroll]="parentScroll()!">
@@ -59,33 +67,6 @@
       <ng-container [ngTemplateOutlet]="jumpBar" [ngTemplateOutletContext]="{ id: 'jumpbar' }" />
     }
   </div>
-
-  <ng-template #cardTemplate>
-    <virtual-scroller #scroll [items]="items()" [bufferAmount]="bufferAmount">
-      <div class="grid row g-0" #container>
-
-        @for (item of scroll.viewPortItems; track trackItem(i, item); let i = $index) {
-          <div class="card col-auto mt-2 mb-2" (click)="tryToSaveJumpKey(item)" id="jumpbar-index--{{i}}" [attr.jumpbar-index]="i">
-            <ng-container [ngTemplateOutlet]="itemTemplate()" [ngTemplateOutletContext]="{ $implicit: item, idx: i }" />
-          </div>
-        }
-
-      </div>
-    </virtual-scroller>
-
-    @if (items().length === 0 && !isLoading()) {
-      <div class="mx-auto" style="width: 12.5rem;">
-        <p>
-          @if (noDataTemplate()) {
-            <ng-container [ngTemplateOutlet]="noDataTemplate()" />
-          } @else {
-            {{t('no-data')}}
-          }
-        </p>
-      </div>
-    }
-
-  </ng-template>
 
   <ng-template #jumpBar>
     <div class="jump-bar">

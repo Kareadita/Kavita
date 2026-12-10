@@ -28,6 +28,12 @@
         </div>
 
       </ng-template>
+
+      <ng-template #noData>
+        <app-empty-state titleKey="no-data" descriptionKey="no-data-description" i18nPrefix="browse-tags">
+          <i icon class="fa-solid fa-tags" aria-hidden="true"></i>
+        </app-empty-state>
+      </ng-template>
     </app-card-detail-layout>
 
   </ng-container>

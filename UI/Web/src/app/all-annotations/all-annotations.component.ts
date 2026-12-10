@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   effect,
   EventEmitter,
@@ -39,6 +40,8 @@ import {User} from "../_models/user/user";
 import {ActionItem} from "../_models/actionables/action-item";
 import {Action} from "../_models/actionables/action";
 import {ActionResult} from "../_models/actionables/action-result";
+import {UtilityService} from "../shared/_services/utility.service";
+import {EmptyStateComponent} from "../shared/_components/empty-state/empty-state.component";
 
 @Component({
   selector: 'app-all-annotations',
@@ -48,7 +51,8 @@ import {ActionResult} from "../_models/actionables/action-result";
     DecimalPipe,
     CardDetailLayoutComponent,
     AnnotationCardComponent,
-    BulkOperationsComponent
+    BulkOperationsComponent,
+    EmptyStateComponent
   ],
   templateUrl: './all-annotations.component.html',
   styleUrl: './all-annotations.component.scss',
@@ -61,6 +65,7 @@ export class AllAnnotationsComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly filterUtilityService = inject(FilterUtilitiesService);
   private readonly metadataService = inject(MetadataService);
+  private readonly utilityService = inject(UtilityService);
   public readonly bulkSelectionService = inject(BulkSelectionService);
 
   isLoading = signal(true);
@@ -71,8 +76,11 @@ export class AllAnnotationsComponent implements OnInit {
     totalItems: 0,
     totalPages: 0
   });
-  filterActive = signal(false);
   filter = signal<AnnotationsFilter | undefined>(undefined);
+  protected readonly filterActive = computed(() => {
+    const filter = this.filter();
+    return filter !== undefined && !this.utilityService.deepEqual(filter, this.createDefaultFilter());
+  });
 
   filterSettings: AnnotationFilterSettings = new AnnotationFilterSettings();
   trackByIdentity = (idx: number, item: Annotation) => `${item.id}`;
@@ -102,10 +110,9 @@ export class AllAnnotationsComponent implements OnInit {
       const updatedEntities = result.entity;
       if (updatedEntities == null || updatedEntities.length === 0) return;
 
-      let updatedItems: Annotation[] = [];
       switch (result.effect) {
         case "update":
-          updatedItems = this.annotations().map(item => {
+          const updatedItems = this.annotations().map(item => {
             const updated = updatedEntities.find(u => u.id === item.id);
             return updated ? { ...updated } : item;
           });
@@ -132,10 +139,7 @@ export class AllAnnotationsComponent implements OnInit {
       takeUntilDestroyed(this.destroyRef),
       map(data => data['filter'] as AnnotationsFilter | null | undefined),
       tap(filter => {
-        if (!filter) {
-          filter = this.metadataService.createDefaultFilterDto('annotation');
-          filter.statements.push(this.metadataService.createDefaultFilterStatement('annotation') as FilterStatement<AnnotationsFilterField>);
-        }
+        filter ??= this.createDefaultFilter();
 
         this.filter.set(filter);
         this.filterSettings.presetsV2 = this.filter();
@@ -163,11 +167,14 @@ export class AllAnnotationsComponent implements OnInit {
     return true;
   }
 
+  private createDefaultFilter(): AnnotationsFilter {
+    const filter = this.metadataService.createDefaultFilterDto<AnnotationsFilterField, AnnotationsSortField>('annotation');
+    filter.statements.push(this.metadataService.createDefaultFilterStatement('annotation') as FilterStatement<AnnotationsFilterField>);
+    return filter;
+  }
+
   private loadData(filter?: AnnotationsFilter) {
-    if (!filter) {
-      filter = this.metadataService.createDefaultFilterDto('annotation');
-      filter.statements.push(this.metadataService.createDefaultFilterStatement('annotation') as FilterStatement<AnnotationsFilterField>);
-    }
+    filter ??= this.createDefaultFilter();
 
     this.annotationsService.getAllAnnotationsFiltered(filter).pipe(
       tap(a => {

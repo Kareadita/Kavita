@@ -238,7 +238,7 @@
         "title": "Want To Read",
         "series-count": "{{common.series-count}}",
         "no-items": "There are no items. Try adding a series.",
-        "no-items-filtered": "No items match your current filter."
+        "no-items-filtered": "{{common.no-data-filtered}}"
     },
 
     "user-preferences": {
@@ -2043,27 +2043,39 @@
         "sort-label": "Sort",
         "name-label": "Name",
         "issue-count-label": "Issue Count",
-        "series-count-label": "Series Count"
+        "series-count-label": "Series Count",
+        "no-data": "{{common.no-data}}",
+        "no-data-description": "People show up here once a scanned file names a writer, artist or other role in its metadata.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "Change or clear the filter to see more."
     },
 
     "browse-genres": {
         "title": "Browse Genres",
         "genre-count": "{{num}} Genres",
         "issue-count": "{{common.issue-count}}",
-        "series-count": "{{common.series-count}}"
+        "series-count": "{{common.series-count}}",
+        "no-data": "{{common.no-data}}",
+        "no-data-description": "Genres show up here once a scanned series has one in its metadata or Kavita+ adds one."
     },
 
     "browse-tags": {
         "title": "Browse Tags",
         "genre-count": "{{num}} Tags",
         "issue-count": "{{common.issue-count}}",
-        "series-count": "{{common.series-count}}"
+        "series-count": "{{common.series-count}}",
+        "no-data": "{{common.no-data}}",
+        "no-data-description": "Tags show up here once a scanned series has one in its metadata, or Kavita+ adds one."
     },
 
     "all-annotations": {
         "title": "All Annotations",
         "annotations-count": "{{num}} Annotations",
-        "export": "Export"
+        "export": "Export",
+        "no-data": "{{common.no-data}}",
+        "no-data-description": "Highlight text in the book reader to add an annotation.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "Change or clear the filter to see more."
     },
 
     "person-detail": {
@@ -3310,7 +3322,7 @@
 
     "collection-detail": {
         "no-data": "There are no items. Try adding a series.",
-        "no-data-filtered": "No items match your current filter.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
         "sync-progress": "Series Collected: {{title}}",
         "last-sync": "Last Sync: {{date}}",
         "item-count": "{{common.item-count}}"
@@ -5423,6 +5435,7 @@
         "chapter-count": "{{num}} Chapters",
         "issue-count": "{{num}} Issues",
         "no-data": "No Data",
+        "no-data-filtered": "No items match your current filter.",
         "confirm": "Confirm",
         "selected": "Selected",
 
