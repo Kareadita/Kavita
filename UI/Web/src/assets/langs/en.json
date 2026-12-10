@@ -644,6 +644,13 @@
         "help": "{{common.help}}"
     },
 
+    "library-detail": {
+        "no-data": "No series in this library yet",
+        "no-data-description": "Nothing has been found here. Scan the library or check its folders if you expected to see something.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}"
+    },
+
     "library-access-modal": {
         "select-all": "{{common.select-all}}",
         "deselect-all": "{{common.deselect-all}}",
@@ -2049,7 +2056,7 @@
         "no-data": "{{common.no-data}}",
         "no-data-description": "People show up here once a scanned file names a writer, artist or other role in its metadata.",
         "no-data-filtered": "{{common.no-data-filtered}}",
-        "no-data-filtered-description": "Change or clear the filter to see more."
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}"
     },
 
     "browse-genres": {
@@ -2077,7 +2084,7 @@
         "no-data": "{{common.no-data}}",
         "no-data-description": "Highlight text in the book reader to add an annotation.",
         "no-data-filtered": "{{common.no-data-filtered}}",
-        "no-data-filtered-description": "Change or clear the filter to see more."
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}"
     },
 
     "person-detail": {
@@ -4353,7 +4360,7 @@
         "no-data-title": "No reviews to show",
         "no-data-description": "There are no reviews yet or this user isn't sharing them.",
         "no-data-filtered": "{{common.no-data-filtered}}",
-        "no-data-filtered-description": "Change or clear the filter to see more.",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}",
         "filter-label": "Filter by Series",
         "clear-rating-alt": "Clear Rating Filter"
     },
@@ -4668,7 +4675,7 @@
         "no-data": "No external sources yet",
         "no-data-description": "Add another Kavita server here, then put it in your side nav to jump to it in one click.",
         "no-data-filtered": "{{common.no-data-filtered}}",
-        "no-data-filtered-description": "Change or clear the filter to see more.",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}",
         "in-side-nav": "In side nav",
         "edit-alt": "Edit {{name}}",
         "delete-alt": "Delete {{name}}",
@@ -4681,7 +4688,7 @@
         "no-data": "No smart filters yet",
         "no-data-description": "Open All Series (or Reading Lists, Browse People, Annotations), set up a filter, give it a name and press Save.",
         "no-data-filtered": "{{common.no-data-filtered}}",
-        "no-data-filtered-description": "Change or clear the filter to see more.",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}",
         "go-to-all-series": "Go to All Series",
         "all-types": "All",
         "filter": "{{common.filter}}",
@@ -5470,6 +5477,7 @@
         "issue-count": "{{num}} Issues",
         "no-data": "No Data",
         "no-data-filtered": "No items match your current filter.",
+        "no-data-filtered-description": "Change or clear the filter to see more.",
         "confirm": "Confirm",
         "selected": "Selected",
 

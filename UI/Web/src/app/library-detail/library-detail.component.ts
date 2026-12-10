@@ -48,6 +48,7 @@ import {KavitaTitleStrategy} from "../_services/kavita-title.strategy";
 import {getWritableResolvedData} from "../../libs/route-util";
 import {JumpbarService} from "../_services/jumpbar.service";
 import {NotificationProgressEvent} from "../_models/events/notification-progress-event";
+import {EmptyStateComponent} from "../shared/_components/empty-state/empty-state.component";
 
 @Component({
     selector: 'app-library-detail',
@@ -55,7 +56,7 @@ import {NotificationProgressEvent} from "../_models/events/notification-progress
     styleUrls: ['./library-detail.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [SideNavCompanionBarComponent, CardActionablesComponent,
-        CardDetailLayoutComponent, SeriesCardComponent, BulkOperationsComponent, DecimalPipe, TranslocoDirective, LoadingComponent]
+        CardDetailLayoutComponent, SeriesCardComponent, BulkOperationsComponent, DecimalPipe, TranslocoDirective, LoadingComponent, EmptyStateComponent]
 })
 export class LibraryDetailComponent implements OnInit {
 
