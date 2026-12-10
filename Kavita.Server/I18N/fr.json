@@ -295,5 +295,10 @@
     "cbl-repo-path-not-found": "{0} n'a pas de correspondance dans le dépôt CBL",
     "cbl-repo-download-failed": "Impossible de télécharger {0} du dépôt CBL",
     "github-unavailable": "Github est injoignable, merci de réessayer plus tard",
-    "kobo-sync-disabled": "Kobosync n'est pas activé sur ce serveur"
+    "kobo-sync-disabled": "Kobosync n'est pas activé sur ce serveur",
+    "client-device-name-exists": "Un autre de vos appareils utilise déjà ce nom",
+    "kobo-device-profile-doesnt-exist": "Le profil de périphérique Kobo n'existe pas",
+    "kobo-image-processing-disabled": "Le traitement d'image est désactivé sur ce serveur, de sorte que les paramètres de l'image ne peuvent pas être modifiés",
+    "toc-page": "Page {0}",
+    "kobo-sync-on-deck-tag": "À suivre"
 }

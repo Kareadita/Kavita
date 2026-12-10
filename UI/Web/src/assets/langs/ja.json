@@ -8,9 +8,6 @@
         "oidc": "OpenID Connect"
     },
     "dashboard": {
-        "no-libraries": "ライブラリはまだ設定されていません。まずは作成してみましょう",
-        "server-settings-link": "サーバー設定",
-        "not-granted": "どのライブラリにもアクセス権限が与えられていません。",
         "on-deck-title": "最近読んでいる本",
         "recently-updated-title": "最近更新されたシリーズ",
         "recently-added-title": "最近追加されたシリーズ",
@@ -195,7 +192,8 @@
         "warning": "警告",
         "client-devices-header": "クライアントデバイス",
         "sendto-device-header": "メールベースのデバイス",
-        "no-data-description": "メールアドレス経由で登録されたデバイスはまだ設定されていません。"
+        "no-data-description": "メールアドレス経由で登録されたデバイスはまだ設定されていません。",
+        "client-devices-description": "Kavita に接続するその他の方法としては、ウェブアプリやブラウザー、Kobo などの電子書籍リーダー、OPDS や KOReader 同期を利用した読書アプリ、認証キーを使用するスクリプトやツールがあります。これらはいずれも、初回接続後にここに表示されます。"
     },
     "edit-device-modal": {
         "title": "メールデバイスの編集",
@@ -215,7 +213,8 @@
         "reset": "{{common.reset}}",
         "save": "{{common.save}}",
         "passwords-must-match": "パスワードは一致している必要があります",
-        "permission-error": "パスワードを変更する権限がありません。サーバーの管理者にお問い合わせください。"
+        "permission-error": "パスワードを変更する権限がありません。サーバーの管理者にお問い合わせください。",
+        "logout-other-devices-label": "他のデバイスからログアウト"
     },
     "change-email": {
         "email-title": "メール",
@@ -302,7 +301,6 @@
         "type-header": "入力",
         "name-header": "名前",
         "cancel": "{{common.cancel}}",
-        "share": "共有",
         "help": "{{common.help}}"
     },
     "library-access-modal": {
@@ -457,7 +455,8 @@
         "error-label": "エラー: ",
         "close": "{{common.close}}",
         "cancel": "{{common.cancel}}",
-        "save": "{{common.save}}"
+        "save": "{{common.save}}",
+        "logout-other-devices-label": "すべてのデバイスから強制ログアウト"
     },
     "all-series": {
         "title": "すべてのシリーズ",
@@ -678,17 +677,8 @@
         "last-scanned-label": "最終スキャン:",
         "type-label": "タイプ",
         "type-tooltip": "ライブラリのタイプは、ファイル名の解析方法と、UI に「章（マンガ）」と「号（コミック）」のどちらを表示するかを決定します。ライブラリのタイプ間の違いについては、Wiki をご覧ください。",
-        "kavitaplus-eligible-label": "Kavita+ 対象",
-        "kavitaplus-eligible-tooltip": "Kavita+ メタデータ機能および / または Scrobbling をサポートします",
         "folder-description": "ライブラリにフォルダーを追加",
         "browse": "メディアフォルダーを参照",
-        "help-us-part-1": "メディアの命名と整理方法の ",
-        "help-us-part-2": "ガイド",
-        "help-us-part-3": "に従ってください。",
-        "naming-conventions-part-1": "Kavita には ",
-        "naming-conventions-part-2": "フォルダーの要件があります。",
-        "naming-conventions-part-3": "このリンクを確認して、正しく従っていることを確認してください。そうでない場合、スキャンでファイルが表示されない可能性があります。",
-        "cover-description": "カスタムライブラリ画像アイコンはオプションです",
         "cover-description-extra": "ライブラリ画像は大きくしすぎないようにしてください。32x32 ピクセル程度の小さなファイルが望ましいです。Kavita はサイズ検証を行いません。",
         "manage-collection-label": "コレクションの管理",
         "manage-collection-tooltip": "ComicInfo.xml/opf ファイル内の SeriesGroup タグからコレクションを作成します",
@@ -711,7 +701,6 @@
         "exclude-patterns-label": "除外パターン",
         "exclude-patterns-tooltip": "Kavita がディレクトリをスキャンする際に一致させるパターン (Glob 構文) のセットを設定し、スキャナーの結果から除外します。",
         "help": "{{common.help}}",
-        "files-at-root-warning": "1 つ以上のフォルダーの直下にファイルが存在します。Kavita はこれをサポートしていません。",
         "allow-metadata-matching-label": "メタデータのマッチングを許可",
         "allow-metadata-matching-tooltip": "Kavita+ サブスクリプションがアクティブな場合、このライブラリ内のシリーズのメタデータをダウンロードします。",
         "enable-metadata-label": "メタデータを有効にする (ComicInfo/EPUB/PDF)",
@@ -2055,7 +2044,6 @@
         "load-next-chapter": "次の {{entity}} が読み込まれました",
         "load-prev-chapter": "前の {{entity}} が読み込まれました",
         "account-registration-complete": "アカウント登録が完了しました",
-        "account-migration-complete": "アカウント移行が完了しました",
         "password-reset": "パスワードがリセットされました",
         "password-updated": "パスワードが更新されました",
         "forced-scan-queued": "{{name}} の強制スキャンが開始されました",
@@ -2753,7 +2741,9 @@
         "change-provider-help": "このシリーズの検索には別のプロバイダーを選択してください",
         "is-standalone-label": "スタンドアロン",
         "is-standalone-tooltip": "このシリーズが単一の書籍を表しており、かつハードカバー版にシリーズ登録がない場合は、このチェックボックスをオンにしてください",
-        "provider-switch-help": "結果は {{provider}} からのものです。「一致」を適用すると、このシリーズは {{provider}} に切り替わります"
+        "provider-switch-help": "結果は {{provider}} からのものです。「一致」を適用すると、このシリーズは {{provider}} に切り替わります",
+        "bad-match": "不一致",
+        "bad-match-tooltip": "すべての外部 ID をクリアして、再度検索してください"
     },
     "match-series-result-item": {
         "volume-count": "{{num}} 巻",
@@ -3017,7 +3007,9 @@
         "add-auth-key": "追加",
         "clients-opds-error": "キーの OPDS URL の読み込みに失敗しました: {{key}}",
         "no-data": "{{common.no-data}}",
-        "no-data-description": "まだ認証キーがありません。"
+        "no-data-description": "まだ認証キーがありません。",
+        "rotate-all": "すべてローテーション",
+        "confirm-rotate-all": "すべての認証キーをローテーションしてもよろしいですか？"
     },
     "reread-modal": {
         "cancel": "{{common.cancel}}",
@@ -3070,19 +3062,8 @@
         "client-devices-header": "{{manage-devices.client-devices-header}}",
         "no-data": "{{common.no-data}}",
         "client-devices-this-month-header": "今月のクライアントデバイス",
-        "client-devices-mobile-vs-pc-header": "今月のモバイル端末 vs PC"
-    },
-    "client-device-card": {
-        "platform-label": "{{manage-devices.platform-label}}",
-        "save": "{{common.save}}",
-        "auth-type-label": "認証タイプ",
-        "browser-label": "ブラウザー",
-        "screen-label": "画面",
-        "version-label": "アプリのバージョン",
-        "first-seen-label": "初めて閲覧",
-        "last-seen-label": "最終閲覧",
-        "active": "アクテイブ",
-        "local": "ローカル"
+        "client-devices-mobile-vs-pc-header": "今月のモバイル端末 vs PC",
+        "client-devices-description": "{{manage-devices.client-devices-description}}"
     },
     "active-user-card": {
         "total-hours": "合計 {{duration}}",
@@ -4470,5 +4451,29 @@
     "folder-watch-fallback-reason-pipe": {
         "errors": "監視エラー",
         "missed-change": "変更を見逃しました"
+    },
+    "client-device-item": {
+        "auth-type-label": "認証方式",
+        "app-version": "v{{version}}",
+        "first-seen-tooltip": "初回接続 {{date}}",
+        "active": "アクティブ",
+        "name-alt": "デバイス名",
+        "save": "{{common.save}}",
+        "configure": "設定",
+        "configure-alt": "{{device}} の設定",
+        "actions-alt": "{{device}} 向けの操作"
+    },
+    "client-device-groups": {
+        "count-alt": "デバイス数：{{count}}",
+        "e-readers-title": "電子書籍リーダー",
+        "e-readers-hint": "Kobo",
+        "browsers-title": "ブラウザー",
+        "browsers-hint": "ウェブアプリと標準ブラウザー",
+        "reading-apps-title": "読書アプリ",
+        "reading-apps-hint": "KOReader, Panels, Librera, OPDS",
+        "tooling-title": "ツール",
+        "tooling-hint": "Postman、curl、Python、PowerShell などのスクリプトや API ツール",
+        "unknown-title": "不明",
+        "unknown-hint": "Kavita が認識するユーザー エージェントには何も含まれていません"
     }
 }

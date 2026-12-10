@@ -8,9 +8,6 @@
         "oidc": "OpenID Connect"
     },
     "dashboard": {
-        "no-libraries": "Er zijn nog geen bibliotheken ingesteld. Creëer wat in",
-        "server-settings-link": "Serverinstellingen",
-        "not-granted": "U heeft geen toegang gekregen tot bibliotheken.",
         "on-deck-title": "Aan het lezen",
         "recently-updated-title": "Onlangs bijgewerkte reeksen",
         "recently-added-title": "Nieuw toegevoegde reeksen",
@@ -247,7 +244,6 @@
         "type-header": "Type",
         "name-header": "Naam",
         "cancel": "{{common.cancel}}",
-        "share": "Deel",
         "help": "{{common.help}}"
     },
     "library-access-modal": {
@@ -584,13 +580,6 @@
         "type-tooltip": "Het bibliotheektype bepaalt hoe bestandsnamen worden geparseerd en of de gebruikersinterface hoofdstukken (manga) versus oplagen (strips) weergeeft. Boek werkt op dezelfde manier als Manga, maar heeft een andere naamgeving in de gebruikersinterface.",
         "folder-description": "Voeg mappen toe aan uw bibliotheek",
         "browse": "Blader naar mediamappen",
-        "help-us-part-1": "Help ons door te volgen ",
-        "help-us-part-2": "onze gids",
-        "help-us-part-3": "om uw media een naam te geven en te organiseren.",
-        "naming-conventions-part-1": "Kavita heeft ",
-        "naming-conventions-part-2": "map vereisten.",
-        "naming-conventions-part-3": "Controleer deze link om er zeker van te zijn dat u deze volgt, anders verschijnen de bestanden niet in de scan.",
-        "cover-description": "Pictogrammen voor aangepaste bibliotheekafbeeldingen zijn optioneel",
         "cover-description-extra": "Bibliotheekafbeelding mag niet groot zijn. Streef naar een klein bestand, 32x32 pixels groot. Kavita voert geen validatie uit op maat.",
         "manage-collection-label": "Collecties beheren",
         "manage-collection-tooltip": "Moet Kavita collecties maken van SeriesGroup-tags gevonden in ComicInfo.xml/opf-bestanden",
@@ -1629,7 +1618,8 @@
         "collections": "Collecties",
         "all-series": "Alle reeksen",
         "reading-lists": "Leeslijsten",
-        "settings": "Instellingen"
+        "settings": "Instellingen",
+        "profile": "{{username}}'s gebruikers profiel"
     },
     "view-bookmark-drawer": {
         "title": "Bladwijzers",
@@ -1676,5 +1666,8 @@
     },
     "generic-filter-field-pipe": {
         "person-name": "Naam"
+    },
+    "authority-validation-result-pipe": {
+        "not-applicable": "De authoriteit kan niet gevalideerd worden door Kavita, omdat het niet is op gezet"
     }
 }

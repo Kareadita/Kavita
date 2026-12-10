@@ -8,9 +8,6 @@
         "oidc": "OpenID 연결"
     },
     "dashboard": {
-        "no-libraries": "아직 라이브러리 설정이 없습니다. 다음에서 몇 가지를 만들어 보세요",
-        "server-settings-link": "서버 설정",
-        "not-granted": "라이브러리에 대한 접근 권한이 없습니다.",
         "on-deck-title": "계속 읽기",
         "recently-updated-title": "최근 업데이트 시리즈",
         "recently-added-title": "신규 시리즈",
@@ -302,7 +299,6 @@
         "type-header": "유형",
         "name-header": "이름",
         "cancel": "{{common.cancel}}",
-        "share": "공유",
         "help": "{{common.help}}"
     },
     "library-access-modal": {
@@ -679,17 +675,8 @@
         "last-scanned-label": "마지막 스캔:",
         "type-label": "유형",
         "type-tooltip": "라이브러리 유형에 따라 파일 이름이 구문 분석되는 방식과 UI에 화(만화)와 호(코믹)가 표시되는지 여부가 결정됩니다. 라이브러리 유형 간의 차이점에 대한 자세한 내용은 Wiki를 확인하세요.",
-        "kavitaplus-eligible-label": "Kavita+ 적격",
-        "kavitaplus-eligible-tooltip": "Kavita+ 메타데이터 기능 및 자동 추천 지원",
         "folder-description": "라이브러리에 폴더 추가",
         "browse": "미디어 폴더 찾아보기",
-        "help-us-part-1": "Kavita가 미디어를 올바르게 인식하도록 ",
-        "help-us-part-2": "이름 지정 및 정리 가이드를",
-        "help-us-part-3": "따라 주세요.",
-        "naming-conventions-part-1": "Kavita에는 ",
-        "naming-conventions-part-2": "폴더 구성 요구 사항이",
-        "naming-conventions-part-3": "있습니다. 링크된 문서에서 요구 사항을 지키고 있는지 확인하세요. 그렇지 않으면 스캔 시 파일이 표시되지 않을 수 있습니다.",
-        "cover-description": "사용자 지정 라이브러리 이미지 아이콘은 선택 사항입니다",
         "cover-description-extra": "아이콘 이미지는 크지 않아야 합니다. 32x32픽셀 크기의 작은 파일을 목표로 합니다. Kavita는 크기에 대한 유효성 검사를 수행하지 않습니다.",
         "manage-collection-label": "컬렉션 관리",
         "manage-collection-tooltip": "Kavita는 ComicInfo.xml/opf 파일에 있는 SeriesGroup 태그에서 컬렉션을 생성합니다",
@@ -718,7 +705,6 @@
         "enable-metadata-tooltip": "Kavita가 파일명 파싱을 덮어쓰는 메타데이터 파일을 읽을 수 있도록 허용합니다.",
         "remove-prefix-for-sortname-label": "정렬되는 이름에서 공통된 접두사를 제거합니다",
         "remove-prefix-for-sortname-tooltip": "Kavita는 제목에서 'The', 'A', 'An'과 같은 일반적인 접두사를 제거하여 정렬 이름을 생성합니다. 메타데이터 설정을 덮어쓰지 않습니다.",
-        "files-at-root-warning": "하나 또는 그 이상의 폴더의 루트 경로에 파일이 있습니다. Kavita는 이를 지원하지 않습니다.",
         "inherit-web-links-label": "첫 번째 챕터의 웹 링크 상속",
         "inherit-web-links-tooltip": "시리즈가 첫 번째 챕터에 등록된 웹 링크를 자동으로 가져옵니다",
         "default-language-label": "기본 언어",
@@ -2057,7 +2043,6 @@
         "load-next-chapter": "다음 {{entity}} 로드됨",
         "load-prev-chapter": "이전 {{entity}} 로드됨",
         "account-registration-complete": "계정 등록 완료",
-        "account-migration-complete": "계정 마이그레이션 완료",
         "password-reset": "비밀번호 초기화",
         "password-updated": "비밀번호가 업데이트되었습니다",
         "forced-scan-queued": "{{name}}에 대한 강제 스캔이 시작되었습니다",
@@ -3176,18 +3161,6 @@
         "client-devices-this-month-header": "이번 달 인증된 기기",
         "client-devices-mobile-vs-pc-header": "이번 달 모바일 vs PC 비율",
         "no-data": "{{common.no-data}}"
-    },
-    "client-device-card": {
-        "auth-type-label": "인증 유형",
-        "browser-label": "브라우저",
-        "platform-label": "{{manage-devices.platform-label}}",
-        "screen-label": "스크린",
-        "version-label": "Kavita 버전",
-        "first-seen-label": "최초 등록일",
-        "last-seen-label": "마지막 접속",
-        "save": "{{common.save}}",
-        "active": "활성",
-        "local": "로컬"
     },
     "duration-pipe": {
         "seconds": "{{num}} 초",

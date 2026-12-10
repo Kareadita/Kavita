@@ -295,5 +295,11 @@
     "email.username-change.subject": "O seu nome de utilizador foi alterado no servidor de {{InvitingUser}}",
     "email.username-change.title": "Alteração do Nome de Utilizador",
     "email.username-change.description": "O nome de utilizador da sua conta foi atualizado na instância do Kavita de {{InvitingUser}}. Não precisa de fazer nada.",
-    "kobo-sync-disabled": "A sincronização com o Kobo não está ativada neste servidor"
+    "kobo-sync-disabled": "A sincronização com o Kobo não está ativada neste servidor",
+    "client-device-name-exists": "Este nome já está em uso por um dos seus dispositivos",
+    "kobo-device-profile-doesnt-exist": "Perfil do dispositivo Kobo não existe",
+    "kobo-image-processing-disabled": "O processamento de imagens está desligado neste servidor, por isso as definições de imagem não podem ser alteradas",
+    "toc-page": "Página {0}",
+    "kobo-sync-on-deck-tag": "Continuar a Ler",
+    "folder-unreadable": "O Kavita não consegue ler esta pasta. Verifique as permissões."
 }

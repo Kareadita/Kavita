@@ -8,9 +8,6 @@
         "oidc": "OpenID Connect"
     },
     "dashboard": {
-        "no-libraries": "Még nincs könyvtár beálltva. \nÁllíts be egyet a",
-        "server-settings-link": "Szerver beállítások",
-        "not-granted": "Nincs hozzáférésed semmilyen könyvtárhoz.",
         "on-deck-title": "A fedélzeten",
         "recently-updated-title": "Nemrég frissített sorozatok",
         "recently-added-title": "Újonnan hozzáadott sorozatok",
@@ -279,8 +276,7 @@
         "path-placeholder": "Kezdjen el gépelni, vagy válasszon elérési utat",
         "instructions": "Válasszon ki egy mappát a belépéshez. Nem látja a mappáját? Először próbálja meg ellenőrizni a / jelet.",
         "type-header": "Típus",
-        "name-header": "Név",
-        "share": "Megosztás"
+        "name-header": "Név"
     },
     "library-access-modal": {
         "select-all": "{{common.select-all}}",
@@ -467,16 +463,8 @@
         "last-scanned-label": "Utolsó beolvasás:",
         "type-label": "Típus",
         "type-tooltip": "A könyvtártípus határozza meg, hogyan elemzik a fájlneveket, és hogy a felhasználói felület fejezeteket (Manga) vagy kiadásokat (Képregények) jelenít-e meg. A könyvtártípusok közötti különbségekről további részleteket a wikin talál.",
-        "kavitaplus-eligible-label": "Kavita+ jogosult",
-        "kavitaplus-eligible-tooltip": "Támogatja a Kavita+ metaadat-funkciókat és/vagy a Scrobblingot",
         "folder-description": "Mappák hozzáadása a könyvtárhoz",
         "browse": "Médiamappák böngészése",
-        "help-us-part-1": "Segíts nekünk azzal, hogy követsz minket ",
-        "help-us-part-2": "az útmutatónk",
-        "help-us-part-3": "a médiatartalmak elnevezéséhez és rendszerezéséhez.",
-        "naming-conventions-part-2": "mappakövetelmények.",
-        "naming-conventions-part-3": "Ellenőrizd ezt a linket, hogy biztosan követed-e az utasításokat, különben előfordulhat, hogy a fájlok nem jelennek meg a vizsgálat során.",
-        "cover-description": "Az egyéni könyvtárkép ikonok opcionálisak",
         "cover-description-extra": "A könyvtári kép ne legyen nagy. Törekedjen egy kis, 32x32 pixeles fájlra. A Kavita nem végez méretellenőrzést.",
         "manage-collection-label": "Gyűjtemények kezelése",
         "manage-collection-tooltip": "Kavitának gyűjteményeket kellene létrehoznia a ComicInfo.xml/opf fájlokban található SeriesGroup címkékből?",
@@ -504,8 +492,7 @@
         "file-type-group-label": "Fájltípusok",
         "file-type-group-tooltip": "Milyen típusú fájlokat kell a Kavitának beolvasnia? Például az Archívum az összes cb*, zip, rar stb. fájlt tartalmazza.",
         "exclude-patterns-label": "Minták kizárása",
-        "exclude-patterns-tooltip": "Konfiguráljon egy olyan minták halmazát (Glob szintaxis), amelyeket a Kavita egyeztetni fog a könyvtárak szkennelésekor, és amelyeket kizár a szkennelési eredményekből.",
-        "files-at-root-warning": "Egy vagy több mappa gyökérmappájában vannak fájlok. A Kavita ezt nem támogatja."
+        "exclude-patterns-tooltip": "Konfiguráljon egy olyan minták halmazát (Glob szintaxis), amelyeket a Kavita egyeztetni fog a könyvtárak szkennelésekor, és amelyeket kizár a szkennelési eredményekből."
     },
     "reader-settings": {
         "font-family-label": "{{user-preferences.font-family-label}}",
@@ -1250,18 +1237,6 @@
         "client-devices-this-month-header": "Klienseszközök ebben a hónapban",
         "client-devices-mobile-vs-pc-header": "Mobil vs. PC ebben a hónapban",
         "no-data": "{{common.no-data}}"
-    },
-    "client-device-card": {
-        "auth-type-label": "Hitelesítési típus",
-        "browser-label": "Böngésző",
-        "platform-label": "{{manage-devices.platform-label}}",
-        "screen-label": "Képernyő",
-        "version-label": "Alkalmazás verziója",
-        "first-seen-label": "Első megtekintés",
-        "last-seen-label": "Utolsó megtekintés",
-        "active": "Aktív",
-        "save": "{{common.save}}",
-        "local": "Helyi"
     },
     "announcements": {
         "title": "Közlemények"

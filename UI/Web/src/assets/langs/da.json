@@ -253,8 +253,7 @@
         "path-placeholder": "Begynd at skrive eller vælg sti",
         "instructions": "Vælg en mappe for at åbne den. Kan du ikke se din mappe? Prøv at tjekke / først.",
         "type-header": "Type",
-        "name-header": "Navn",
-        "share": "Del"
+        "name-header": "Navn"
     },
     "library-access-modal": {
         "select-all": "{{common.select-all}}",
@@ -798,9 +797,6 @@
         "oidc": "OpenID Connect"
     },
     "dashboard": {
-        "no-libraries": "Der er endnu ikke oprettet nogen biblioteker. Opret nogle i",
-        "server-settings-link": "Serverindstillinger",
-        "not-granted": "Du har ikke fået adgang til nogen biblioteker.",
         "on-deck-title": "På dækket",
         "recently-updated-title": "Nyligt opdaterede serier",
         "recently-added-title": "Nyligt tilføjede serier",
@@ -876,18 +872,6 @@
         "client-devices-this-month-header": "Klient-enheder denne måned",
         "client-devices-mobile-vs-pc-header": "Mobil vs. pc denne måned",
         "no-data": "{{common.no-data}}"
-    },
-    "client-device-card": {
-        "auth-type-label": "Autentificeringstype",
-        "browser-label": "Browser",
-        "platform-label": "{{manage-devices.platform-label}}",
-        "screen-label": "Skærm",
-        "version-label": "App-version",
-        "first-seen-label": "Første gang set",
-        "last-seen-label": "Sidst set",
-        "active": "Aktiv",
-        "save": "{{common.save}}",
-        "local": "Lokalt"
     },
     "api-key": {
         "copy": "{{book-line-overlay.copy}}"

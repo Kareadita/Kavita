@@ -6,9 +6,6 @@
         "forgot-password": "Unustasid parooli?"
     },
     "dashboard": {
-        "no-libraries": "Siin pole veel ühtegi raamatukogumit üles seatud. Seadista mõned",
-        "server-settings-link": "Serveri seaded",
-        "not-granted": "Sulle ei ole antud juurdepääsu ühelegi kogule.",
         "on-deck-title": "Laual",
         "recently-updated-title": "Hiljuti uuendatud sarjad",
         "recently-added-title": "Viimati lisatud sarjad",

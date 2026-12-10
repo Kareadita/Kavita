@@ -7,9 +7,6 @@
         "submit": "เข้าสู่ระบบ"
     },
     "dashboard": {
-        "no-libraries": "ยังไม่ได้ตั้งค่าห้องสมุด สร้างใหม่เพิ่มใน",
-        "server-settings-link": "ตั้งค่าเซิร์ฟเวอร์",
-        "not-granted": "คุณไม่ได้มีสิทธิ์ในการเข้าถึงห้องสมุด",
         "on-deck-title": "กำลังอ่าน",
         "recently-updated-title": "เรื่องที่อัพเดทล่าสุด",
         "recently-added-title": "เรื่องที่เพิ่มใหม่",
@@ -210,7 +207,6 @@
         "type-header": "ประเภท",
         "name-header": "ชื่อ",
         "cancel": "{{common.cancel}}",
-        "share": "แบ่งปัน",
         "help": "{{common.help}}"
     },
     "library-access-modal": {

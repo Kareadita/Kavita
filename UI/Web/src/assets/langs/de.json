@@ -8,9 +8,6 @@
         "oidc": "OpenID Connect"
     },
     "dashboard": {
-        "no-libraries": "Es gibt noch keine Bibliotheken. Erstellen Sie welche unter",
-        "server-settings-link": "Servereinstellungen",
-        "not-granted": "Ihnen wurde noch kein Zugang zu Bibliotheken gewährt.",
         "on-deck-title": "Weiterlesen",
         "recently-updated-title": "Kürzlich aktualisierte Serien",
         "recently-added-title": "Neu hinzugefügte Serien",
@@ -291,7 +288,6 @@
         "type-header": "Typ",
         "name-header": "Name",
         "cancel": "{{common.cancel}}",
-        "share": "Freigeben",
         "help": "{{common.help}}"
     },
     "library-access-modal": {
@@ -666,17 +662,8 @@
         "last-scanned-label": "Zuletzt gescannt:",
         "type-label": "Typ",
         "type-tooltip": "Der Bibliothekstyp bestimmt, wie die Dateinamen geparst werden und ob die Benutzeroberfläche Kapitel (Manga) oder Ausgaben (Comics) anzeigt. Im Wiki finden Sie weitere Details zu den Unterschieden zwischen den Bibliothekstypen.",
-        "kavitaplus-eligible-label": "Kavita+-fähig",
-        "kavitaplus-eligible-tooltip": "Unterstützt Kavita+-Metadatenfunktionen und/oder Scrobbeln",
         "folder-description": "Ordner zur Bibliothek hinzufügen",
         "browse": "Nach Medienordnern suchen",
-        "help-us-part-1": "Helfen Sie uns, indem Sie ",
-        "help-us-part-2": "unserem Leitfaden",
-        "help-us-part-3": "zum Benennen und Organisieren Ihrer Medien.",
-        "naming-conventions-part-1": "Kavita hat ",
-        "naming-conventions-part-2": "Anforderungen an Ordner.",
-        "naming-conventions-part-3": "Prüfen Sie diesen Link, sonst erscheinen Dateien möglicherweise nicht im Scan.",
-        "cover-description": "Benutzerdefinierte Bibliothekssymbole sind optional",
         "cover-description-extra": "Das Bibliotheksbild sollte nicht groß sein. Streben Sie eine kleine Datei an, 32x32 Pixel groß. Kavita führt keine Überprüfung der Größe durch.",
         "manage-collection-label": "Sammlungen verwalten",
         "manage-collection-tooltip": "Ob Kavita Sammlungen aus SeriesGroup-Tags in ComicInfo.xml-/OPF-Dateien anlegen soll",
@@ -705,7 +692,6 @@
         "enable-metadata-tooltip": "Erlauben Sie Kavita, Metadaten-Dateien zu lesen, die Dateinamenanalyse überschreiben.",
         "remove-prefix-for-sortname-label": "Häufige Präfixe aus dem Sortiernamen entfernen",
         "remove-prefix-for-sortname-tooltip": "Kavita entfernt häufige Präfixe wie „The“, „A“ und „An“ aus Titeln, um Namen zu sortieren. Überschreibt keine festgelegten Metadaten.",
-        "files-at-root-warning": "Ein oder mehrere Ordner enthalten Dateien im Stammverzeichnis. Kavita unterstützt dies nicht.",
         "inherit-web-links-label": "Weblinks aus dem ersten Kapitel übernehmen",
         "inherit-web-links-tooltip": "Sollten Serien Weblinks aus ihrem ersten Kapitel übernehmen",
         "default-language-label": "Standardsprache",
@@ -2038,7 +2024,6 @@
         "load-next-chapter": "Nächste {{entity}} geladen",
         "load-prev-chapter": "Vorherige {{entity}} geladen",
         "account-registration-complete": "Kontoregistrierung abgeschlossen",
-        "account-migration-complete": "Konto-Migration abgeschlossen",
         "password-reset": "Passwort zurücksetzen",
         "password-updated": "Das Passwort wurde aktualisiert",
         "forced-scan-queued": "Ein erzwungener Scan wurde für {{name}} gestartet",
@@ -3154,18 +3139,6 @@
         "client-devices-mobile-vs-pc-header": "Mobilgeräte vs. PCs in diesem Monat",
         "client-devices-header": "{{manage-devices.client-devices-header}}",
         "no-data": "{{common.no-data}}"
-    },
-    "client-device-card": {
-        "auth-type-label": "Authentifizierungstyp",
-        "browser-label": "Browser",
-        "platform-label": "{{manage-devices.platform-label}}",
-        "screen-label": "Bildschirm",
-        "version-label": "App-Version",
-        "first-seen-label": "Erstmals erkannt",
-        "last-seen-label": "Zuletzt gesehen",
-        "active": "Aktiv",
-        "local": "Lokal",
-        "save": "{{common.save}}"
     },
     "most-active-users": {
         "title": "Aktivste Leser",

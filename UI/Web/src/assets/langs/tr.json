@@ -8,9 +8,6 @@
         "oidc": "OpenID Bağlantısı"
     },
     "dashboard": {
-        "no-libraries": "Kurulmuş kütüphane yok. Bir tane oluştur",
-        "server-settings-link": "Sunucu ayarları",
-        "not-granted": "Herhangi bir kütüphaneye erişim izniniz yok.",
         "recently-updated-title": "Yakın zamanda güncellenmiş Seriler",
         "recently-added-title": "Yeni eklenmiş Seriler",
         "more-in-genre-title": "Daha fazlası {{genre}}'da"
@@ -231,7 +228,6 @@
         "path-label": "Yol",
         "type-header": "Tip",
         "name-header": "İsim",
-        "share": "Paylaş",
         "title": "Bir Klasör Seçin",
         "path-placeholder": "Yazmaya başlayın veya yolu seçin",
         "instructions": "Girmek istediğiniz klasörü seçin. Klasörünüzü göremiyor musunuz? Önce / işaretini kontrol edin."
@@ -425,7 +421,6 @@
         "folder-description": "Kütüphanenize klasörler ekleyin",
         "library-name-unique": "Kütüphane adı benzersiz olmalıdır",
         "next": "Sonraki",
-        "naming-conventions-part-2": "klasör gereksinimleri.",
         "default-language-label": "Varsayılan dil",
         "file-type-group-label": "Dosya Türleri"
     },
@@ -1191,7 +1186,6 @@
     },
     "toasts": {
         "account-registration-complete": "Hesap kaydı tamamlandı",
-        "account-migration-complete": "Hesap taşıma tamamlandı",
         "reset-ip-address": "IP adresleri sıfırla",
         "password-reset": "Parolayı sıfırla",
         "age-restriction-updated": "Yaş kısıtlaması güncellendi",
@@ -1623,17 +1617,6 @@
         "wednesday-short": "Çar",
         "thursday": "Perşembe",
         "thursday-short": "Per"
-    },
-    "client-device-card": {
-        "local": "Yerel",
-        "browser-label": "Tarayıcı",
-        "first-seen-label": "İlk Görülme",
-        "last-seen-label": "Son Görülme",
-        "screen-label": "Ekran",
-        "platform-label": "Platform",
-        "auth-type-label": "Kimlik Doğrulama Türü",
-        "active": "Aktif",
-        "save": "{{common.save}}"
     },
     "read-more": {
         "read-more": "Devamını Oku",

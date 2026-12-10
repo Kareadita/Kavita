@@ -7,9 +7,6 @@
         "submit": "{{common.submit}}"
     },
     "dashboard": {
-        "no-libraries": "Pustaka belum dibuat. Harap buat terlebih dahulu",
-        "server-settings-link": "Pengaturan server",
-        "not-granted": "Kamu belum diberikan akses ke pustaka apa pun.",
         "on-deck-title": "Terakhir Dibaca",
         "recently-updated-title": "Seri yang Baru Diubah",
         "recently-added-title": "Seri yang Baru Ditambahkan",

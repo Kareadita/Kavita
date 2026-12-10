@@ -8,9 +8,6 @@
         "oidc": "Connexion OpenID"
     },
     "dashboard": {
-        "no-libraries": "Aucune bibliothèque n'est encore configurée. Créez-en dans",
-        "server-settings-link": "Paramètres du serveur",
-        "not-granted": "Vous n'avez accès à aucune bibliothèque.",
         "on-deck-title": "Continuer à lire",
         "recently-updated-title": "Séries récemment mises à jour",
         "recently-added-title": "Séries récemment ajoutées",
@@ -293,7 +290,6 @@
         "type-header": "Type",
         "name-header": "Nom",
         "cancel": "{{common.cancel}}",
-        "share": "Partager",
         "help": "{{common.help}}"
     },
     "library-access-modal": {
@@ -341,7 +337,7 @@
         "volume-missing": "{{series}} : Volume {{volume}} est manquant dans Kavita ou votre compte n'a pas les permissions nécessaires. Tous les éléments ayant ce numéro de volume seront ignorés.",
         "all-chapter-missing": "Il n'est pas possible de faire correspondre tous les chapitres à ceux de Kavita.",
         "invalid-file": "Le fichier est corrompu ou ne correspond pas aux étiquettes/spécifications attendues.",
-        "success": "{{series} volume {{volume} chapitre {{chapter}} recensé avec succès."
+        "success": "{{series}} volume {{volume}}chapitre {{chapter}} associé avec succès."
     },
     "time-duration-pipe": {
         "hours": "{{value}} heures",
@@ -668,17 +664,8 @@
         "last-scanned-label": "Dernière analyse :",
         "type-label": "Type",
         "type-tooltip": "Le type de bibliothèque détermine la manière dont les noms de fichiers sont analysés et si l'interface utilisateur affiche des chapitres (Manga) ou des numéros (Bandes dessinées). Consultez le wiki pour plus de détails sur les différences entre les types de bibliothèques.",
-        "kavitaplus-eligible-label": "Eligible à Kavita+",
-        "kavitaplus-eligible-tooltip": "Prise en charge des fonctions de métadonnées ou de scrobbling de Kavita+",
         "folder-description": "Ajouter des dossier dans votre bibliothèque",
         "browse": "Rechercher des dossiers multimédias",
-        "help-us-part-1": "Aidez-nous en suivant ",
-        "help-us-part-2": "notre guide",
-        "help-us-part-3": "pour nommer et organiser vos médias.",
-        "naming-conventions-part-1": "Kavita a ",
-        "naming-conventions-part-2": "dossier requis.",
-        "naming-conventions-part-3": "Vérifiez ce lien pour vous assurer que vous suivez, sinon les fichiers risquent de ne pas apparaître dans l'analyse.",
-        "cover-description": "Les icônes des bibliothèques personnalisées sont optionnelles",
         "cover-description-extra": "L'image de la librairie ne doit pas être trop grande. Utilisez une petit image de 32x32 pixels. Kavita ne vérifie pas la taille.",
         "manage-collection-label": "Gérer les collections",
         "manage-collection-tooltip": "Est-ce que Kavita doit créer des collections à partir des étiquettes SeriesGroup trouvés à l'intérieur des fichiers ComicInfo.xml",
@@ -707,7 +694,6 @@
         "enable-metadata-tooltip": "Permet à Kavita de lire les fichiers de métadonnées. Ceux-ci remplacent l'analyse des noms de fichiers.",
         "remove-prefix-for-sortname-label": "Supprimer les préfixes communs pour le tri des noms",
         "remove-prefix-for-sortname-tooltip": "Kavita supprimera les préfixes courants tels que \"Le\" et \"Un\" des titres pour le tri des noms. Ne remplace pas les métadonnées définies.",
-        "files-at-root-warning": "Un ou plusieurs dossiers contiennent des fichiers à la racine. Kavita ne supporte pas cela.",
         "inherit-web-links-label": "Hériter des liens Web du premier chapitre",
         "inherit-web-links-tooltip": "Les séries doivent-elles hériter des liens Web de leur premier chapitre",
         "default-language-label": "Langage par défaut",
@@ -2042,7 +2028,6 @@
         "load-next-chapter": "Prochain(e) {{entity}} chargé(e)",
         "load-prev-chapter": "Précédent(e) {{entity}} chargé(e)",
         "account-registration-complete": "Enregistrement du compte terminé",
-        "account-migration-complete": "Migration des comptes terminée",
         "password-reset": "Réinitialiser le mot de passe",
         "password-updated": "Le mot de passe a été mis à jour",
         "forced-scan-queued": "Une recherche forcée a été lancée pour {{name}}",
@@ -3112,7 +3097,7 @@
         "k+-badge": "K+ Abonné"
     },
     "reread-modal": {
-        "title": "Relecture",
+        "title": "Relire",
         "description-full-read": "Vous avez déjà terminé {{name}} ! Souhaitez-vous recommencer ?",
         "description-time-passed": "Cela fait {{days}} jours que vous n'avez pas lu {{name}}, besoin d'un rappel ?",
         "continue": "Reprenez là où vous vous étiez arrêté",
@@ -3147,18 +3132,6 @@
         "ratings-label": "Notes",
         "ratings-tooltip": "Notes : {{count}}"
     },
-    "client-device-card": {
-        "auth-type-label": "Type d'Authentification",
-        "browser-label": "Navigateur",
-        "platform-label": "{{manage-devices.platform-label}}",
-        "screen-label": "Ecran",
-        "version-label": "Version de l'application",
-        "first-seen-label": "Première fois",
-        "last-seen-label": "Dernière fois",
-        "active": "Actif",
-        "save": "{{common.save}}",
-        "local": "Local"
-    },
     "most-active-users": {
         "title": "Lecteurs les plus actifs",
         "no-data": "Pas d'activité de lecture pour cette période"
@@ -3179,7 +3152,7 @@
         "no-progress-incognito": "Lecture incognito",
         "progress": "Continuer",
         "progress-incognito": "Continuer incognito",
-        "full-read": "(Re)Lecture",
+        "full-read": "Relire",
         "full-read-incognito": "Lu incognito"
     },
     "profile-image": {
