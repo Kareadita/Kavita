@@ -655,10 +655,12 @@ public class UserRepository(DataContext context, UserManager<AppUser> userManage
             }
         }
 
+        var libraryIds = context.AppUser.GetLibraryIdsForUser(requestingUserId);
         var userRating = await context.AppUser.GetUserAgeRestriction(requestingUserId, ct: ct);
 
         // Get series-level reviews
         var seriesReviews = await context.AppUserRating
+            .Where(r => libraryIds.Contains(r.Series.LibraryId))
             .WhereIf(ratingFilter is > 0, r => r.HasBeenRated && r.Rating >= ratingFilter!.Value)
             .Include(r => r.AppUser)
             .Include(r => r.Series)
@@ -675,6 +677,7 @@ public class UserRepository(DataContext context, UserManager<AppUser> userManage
 
         // Get chapter-level reviews
         var chapterReviews = await context.AppUserChapterRating
+            .Where(r => libraryIds.Contains(r.Series.LibraryId))
             .Include(r => r.AppUser)
             .Include(r => r.Series)
             .Include(r => r.Chapter)
