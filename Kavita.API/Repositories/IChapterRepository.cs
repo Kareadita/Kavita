@@ -34,6 +34,12 @@ public interface IChapterRepository
     void Update(Chapter chapter);
     void Remove(Chapter chapter);
     void Remove(IList<Chapter> chapters);
+    /// <summary>
+    /// Moves every user's progress, rating, bookmarks, reading list items, annotations, table of contents entries and
+    /// reading history from one chapter to another, before the first is deleted. Where a user has progress or a rating on
+    /// both, the one with more pages read or the newer rating is kept. Runs immediately, outside the unit of work
+    /// </summary>
+    Task MoveUserDataAsync(int fromChapterId, int toChapterId, int toVolumeId, CancellationToken ct = default);
     Task<IList<Chapter>> GetChaptersByIdsAsync(IList<int> chapterIds, ChapterIncludes includes = ChapterIncludes.None, CancellationToken ct = default);
     Task<IChapterInfoDto?> GetChapterInfoDtoAsync(int chapterId, CancellationToken ct = default);
     Task<int> GetChapterTotalPagesAsync(int chapterId, CancellationToken ct = default);
