@@ -4350,7 +4350,10 @@
     },
 
     "profile-review-list": {
-        "no-data": "No Reviews or Reviews aren't being shared",
+        "no-data-title": "No reviews to show",
+        "no-data-description": "There are no reviews yet or this user isn't sharing them.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "Change or clear the filter to see more.",
         "filter-label": "Filter by Series",
         "clear-rating-alt": "Clear Rating Filter"
     },
@@ -4382,6 +4385,7 @@
         "pages-count": "{{series-detail.pages-count}}",
         "words-count": "{{series-detail.words-count}}",
         "no-data": "{{common.no-data}}",
+        "no-data-description": "Reading sessions show up here once something is read.",
         "duration": "Duration",
         "pages-read": "{{reading-pace.pages-read}}",
         "words-read": "{{reading-pace.words-read}}",
@@ -4462,7 +4466,9 @@
     "profile-overview": {
         "currently-reading": "Currently Reading",
         "want-to-read": "{{side-nav.want-to-read}}",
-        "just-finished-reading": "Just Finished Reading"
+        "just-finished-reading": "Just Finished Reading",
+        "no-data": "Nothing here yet",
+        "no-data-description": "Series show up here once they're being read, finished or added to Want to Read."
     },
 
     "activity-graph": {

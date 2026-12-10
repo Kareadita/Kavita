@@ -383,7 +383,7 @@ public class StatsController(
     [ProfilePrivacy]
     [HttpGet("favorite-authors")]
     [ResponseCache(CacheProfileName = ResponseCacheProfiles.FiveMinute)]
-    public async Task<ActionResult<MostReadAuthorsDto>> GetMostReadAuthors([FromQuery] StatsFilterDto filter, int userId)
+    public async Task<ActionResult<IList<MostReadAuthorsDto>>> GetMostReadAuthors([FromQuery] StatsFilterDto filter, int userId)
     {
         await CleanStatsFilter(filter, UserId);
 

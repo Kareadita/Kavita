@@ -1810,21 +1810,18 @@ public class StatisticService(ILogger<StatisticService> logger, IDataContext con
         var requestingUser = await unitOfWork.UserRepository.GetUserByIdAsync(requestingUserId, ct: ct);
         if (requestingUser == null) return [];
 
+        var activity = context.AppUserReadingSessionActivityData.ApplyStatsFilter(filter, userId, socialPreferences, requestingUser);
+
         var res = await context.ChapterPeople
             .Where(cp => cp.Role == PersonRole.Writer)
-            .Join(
-                context.AppUserReadingSessionActivityData.ApplyStatsFilter(filter, userId, socialPreferences, requestingUser),
-                cp => cp.ChapterId,
-                d => d.ChapterId,
-                (cp, data) => new { cp.PersonId, cp.ChapterId, cp.Person.Name }
-            )
+            .Join(activity, cp => cp.ChapterId, d => d.ChapterId,
+                (cp, data) => new { cp.PersonId, cp.ChapterId, cp.Person.Name })
             .GroupBy(x => new { x.PersonId, x.Name })
             .Select(g => new
             {
                 g.Key.PersonId,
                 AuthorName = g.Key.Name,
                 TotalChaptersRead = g.Select(x => x.ChapterId).Distinct().Count(),
-                ChapterIds = g.Select(x => x.ChapterId).OrderBy(x => EF.Functions.Random()).Take(5).ToList(),
             })
             .OrderByDescending(x => x.TotalChaptersRead)
             .Take(5)
@@ -1834,8 +1831,16 @@ public class StatisticService(ILogger<StatisticService> logger, IDataContext con
 
         foreach (var m in res)
         {
+            var chapterIds = await context.ChapterPeople
+                .Where(cp => cp.PersonId == m.PersonId && cp.Role == PersonRole.Writer)
+                .Join(activity, cp => cp.ChapterId, d => d.ChapterId, (cp, data) => cp.ChapterId)
+                .Distinct()
+                .OrderBy(_ => EF.Functions.Random())
+                .Take(5)
+                .ToListAsync(ct);
+
             var randomChapters = await context.Chapter
-                .Where(c => m.ChapterIds.Contains(c.Id))
+                .Where(c => chapterIds.Contains(c.Id))
                 .Select(c => new
                 {
                     Chapter = c,
