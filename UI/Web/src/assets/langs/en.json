@@ -4668,7 +4668,12 @@
         "no-data": "No external sources yet",
         "no-data-description": "Add another Kavita server here, then put it in your side nav to jump to it in one click.",
         "no-data-filtered": "{{common.no-data-filtered}}",
-        "no-data-filtered-description": "Change or clear the filter to see more."
+        "no-data-filtered-description": "Change or clear the filter to see more.",
+        "in-side-nav": "In side nav",
+        "edit-alt": "Edit {{name}}",
+        "delete-alt": "Delete {{name}}",
+        "confirm-delete": "Delete {{name}}?",
+        "confirm-delete-in-side-nav": "Delete {{name}}? It is also removed from your side nav."
     },
 
     "manage-smart-filters": {
@@ -4693,18 +4698,18 @@
         "no-content": "This smart filter has no results on the dashboard"
     },
 
-    "edit-external-source-item": {
-        "not-unique": "External source exists with this host. Ensure you don't have duplicates",
-        "title": "New External Source",
-        "host-label": "Host",
+    "edit-external-source-modal": {
+        "add-title": "Add External Source",
+        "edit-title": "Edit {{name}}",
         "name-label": "Name",
+        "host-label": "Host",
         "api-key-label": "API Key",
-        "api-key-tooltip": "Not required to auto login when the host uses OIDC",
+        "api-key-help": "Not required to auto login when the host uses OIDC",
+        "name-not-unique": "You already have an external source with this name",
+        "host-not-unique": "You already have an external source with this host",
         "save": "{{common.save}}",
-        "edit": "{{common.edit}}",
         "cancel": "{{common.cancel}}",
-        "delete": "{{common.delete}}",
-        "confirm-delete": "Are you sure you want to delete {{name}} as external source?"
+        "close": "{{common.close}}"
     },
 
     "stream-pipe": {

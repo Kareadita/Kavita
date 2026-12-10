@@ -76,8 +76,8 @@ export class CustomizeSidenavStreamsComponent implements OnDestroy {
   protected readonly externalSources = computed(() => {
     const streamed = new Set(this.items()
       .filter(d => !d.isProvided && d.streamType === SideNavStreamType.ExternalSource)
-      .map(d => d.name));
-    return this.allExternalSources().filter(d => !streamed.has(d.name));
+      .map(d => d.externalSource?.id));
+    return this.allExternalSources().filter(d => !streamed.has(d.id));
   });
 
   protected readonly filteredItems = filteredBy(this.items, this.sideNavStreamQuery, 'name');
