@@ -797,9 +797,18 @@ public class ScannerService(
         {
             logger.LogDebug("[ScannerService] Removing series that were not found during the scan");
 
-            var removedSeries = await unitOfWork.SeriesRepository.RemoveSeriesNotInListAsync(parsedSeries.Keys.ToList(), library.Id);
-            logger.LogDebug("[ScannerService] Found {Count} series to remove: {SeriesList}",
-                removedSeries.Count, string.Join(", ", removedSeries.Select(s => s.Name)));
+            IList<Series> removedSeries = [];
+            var parserInfos = parsedSeries.Keys.ToList();
+            if (parserInfos.Count == 0)
+            {
+                logger.LogWarning("[ScannerService] This scan found no files on disk. Series will not be deleted as a precaution, if this is intentional delete them via the UI.");
+            }
+            else
+            {
+                removedSeries = await unitOfWork.SeriesRepository.RemoveSeriesNotInListAsync(parserInfos, library.Id);
+                logger.LogDebug("[ScannerService] Found {Count} series to remove: {SeriesList}",
+                    removedSeries.Count, string.Join(", ", removedSeries.Select(s => s.Name)));
+            }
 
             // Commit the changes
             await unitOfWork.CommitAsync();
