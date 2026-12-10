@@ -113,6 +113,9 @@ button {
 
   --bs-btn-active-bg: var(--btn-primary-hover-bg-color);
   --bs-btn-active-border-color: var(--btn-primary-hover-border-color);
+  --bs-btn-hover-bg: var(--btn-primary-hover-bg-color);
+  --bs-btn-hover-border-color: var(--btn-primary-hover-border-color);
+  --bs-btn-hover-color: var(--btn-primary-hover-text-color);
 
   i {
     color: var(--btn-outline-primary-text-color);
