@@ -4292,6 +4292,9 @@
 
     "server-stats": {
         "stats-title": "Explore",
+        "stats-loading": "Crunching the numbers. This can take a while on large libraries.",
+        "stats-load-error-title": "Could not load server totals",
+        "stats-load-error-description": "Very large libraries or slow disks can make this time out. Refresh the page to try again.",
 
         "total-series-label": "Total Series",
         "total-series-tooltip": "Total Series: {{count}}",

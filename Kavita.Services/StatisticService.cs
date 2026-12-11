@@ -437,25 +437,23 @@ public class StatisticService(ILogger<StatisticService> logger, IDataContext con
 
     public async Task<FileExtensionBreakdownDto> GetFileBreakdown(CancellationToken ct = default)
     {
-        return new FileExtensionBreakdownDto()
+        var breakdown = await context.MangaFile
+            .AsNoTracking()
+            .GroupBy(f => f.Extension)
+            .Select(g => new FileExtensionDto
+            {
+                Extension = g.Key,
+                Format = g.Min(f => f.Format),
+                TotalSize = g.Sum(f => f.Bytes),
+                TotalFiles = g.Count()
+            })
+            .OrderBy(d => d.TotalFiles)
+            .ToListAsync(ct);
+
+        return new FileExtensionBreakdownDto
         {
-            FileBreakdown = await context.MangaFile
-                .AsSplitQuery()
-                .AsNoTracking()
-                .GroupBy(sm => sm.Extension)
-                .Select(mf => new FileExtensionDto()
-                {
-                    Extension = mf.Key,
-                    Format =context.MangaFile.Where(mf2 => mf2.Extension == mf.Key).Select(mf2 => mf2.Format).Single(),
-                    TotalSize = context.MangaFile.Where(mf2 => mf2.Extension == mf.Key).Distinct().Sum(mf2 => mf2.Bytes),
-                    TotalFiles = context.MangaFile.Where(mf2 => mf2.Extension == mf.Key).Distinct().Count()
-                })
-                .OrderBy(d => d.TotalFiles)
-                .ToListAsync(ct),
-            TotalFileSize = await context.MangaFile
-                .AsNoTracking()
-                .AsSplitQuery()
-                .SumAsync(f => f.Bytes, cancellationToken: ct)
+            FileBreakdown = breakdown,
+            TotalFileSize = breakdown.Sum(d => d.TotalSize)
         };
     }
 
