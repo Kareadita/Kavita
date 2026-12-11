@@ -78,15 +78,19 @@ public class ScannerHelper
     {
         var (publisher, type) = SplitPublisherAndLibraryType(testCase);
 
+        // Admin is needed for generating collections/reading lists
+        var admin = await _unitOfWork.UserRepository.GetUserByUsernameAsync("admin");
+        if (admin == null)
+        {
+            admin = new AppUserBuilder("admin", "admin@kavita.com", Defaults.DefaultThemes[0]).Build();
+            _unitOfWork.UserRepository.Add(admin);
+        }
+
         var library = new LibraryBuilder(publisher, type)
             .WithFolders([new FolderPath() {Path = testPath}])
+            .WithAppUser(admin)
             .Build();
 
-        var admin = new AppUserBuilder("admin", "admin@kavita.com", Defaults.DefaultThemes[0])
-            .WithLibrary(library)
-            .Build();
-
-        _unitOfWork.UserRepository.Add(admin); // Admin is needed for generating collections/reading lists
         _unitOfWork.LibraryRepository.Add(library);
         await _unitOfWork.CommitAsync();
 
