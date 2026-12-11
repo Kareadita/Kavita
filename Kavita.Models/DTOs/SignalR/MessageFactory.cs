@@ -330,7 +330,8 @@ public static class MessageFactory
         };
     }
 
-    public static SignalRMessageDto CoverUpdateProgressEvent(int libraryId, float progress, string eventType, string subtitle = "")
+    public static SignalRMessageDto CoverUpdateProgressEvent(int libraryId, float progress, string eventType, string subtitle = "",
+        string? seriesName = null)
     {
         // TODO: Validate if this can be Utc
         return new SignalRMessageDto()
@@ -341,7 +342,7 @@ public static class MessageFactory
             SubTitle = subtitle,
             EventType = eventType,
             Progress = ProgressType.Determinate,
-            Body = new CoverUpdateProgressEventBodyDto(libraryId, progress, DateTime.Now)
+            Body = new CoverUpdateProgressEventBodyDto(libraryId, progress, DateTime.Now, seriesName)
         };
     }
 

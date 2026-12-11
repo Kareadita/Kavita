@@ -3491,6 +3491,7 @@
         "debug-export-progress": "Building debug export",
         "cleanup-progress": "Cleaning up",
         "cover-update-progress": "Refreshing covers: {{libraryName}}",
+        "cover-update-series-progress": "Refreshing covers: {{seriesName}}",
         "word-count-analyzer-progress": "Counting words: {{libraryName}}",
         "convert-media-progress": "Converting media",
         "smart-collection-sync": "Syncing {{collectionName}}",
