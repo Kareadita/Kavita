@@ -978,9 +978,9 @@ public static partial class Parser
     }
 
     /// <summary>
-    /// ½ -> 0.5, 1½ -> 1.5
+    /// ½ -> 0.5, 1½ -> 1.5. Anything else is returned unchanged
     /// </summary>
-    private static string ExpandHalf(string value)
+    public static string ExpandHalf(string value)
     {
         if (!value.EndsWith('½')) return value;
 

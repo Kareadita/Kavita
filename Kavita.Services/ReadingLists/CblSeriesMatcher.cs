@@ -494,31 +494,15 @@ internal static class CblSeriesMatcher
 
         if (!string.IsNullOrEmpty(item.Number))
         {
-            // Exact range match in target volume
             if (targetVolume?.Chapters != null)
             {
-                chapter = targetVolume.Chapters.FirstOrDefault(c =>
-                    string.Equals(c.Range, item.Number, StringComparison.OrdinalIgnoreCase));
-
-                // Numeric match
-                if (chapter == null && float.TryParse(item.Number, NumberStyles.Any, CultureInfo.InvariantCulture, out var chNum))
-                {
-                    chapter = targetVolume.Chapters.FirstOrDefault(c =>
-                        c.MinNumber <= chNum && c.MaxNumber >= chNum);
-                }
+                chapter = FindChapterByNumber(targetVolume.Chapters, item.Number);
             }
 
             // Try fallback volume (specials) — only when no specific volume was requested
             if (chapter == null && !volumeWasRequested && fallbackVolume?.Chapters != null && fallbackVolume != targetVolume)
             {
-                chapter = fallbackVolume.Chapters.FirstOrDefault(c =>
-                    string.Equals(c.Range, item.Number, StringComparison.OrdinalIgnoreCase));
-
-                if (chapter == null && float.TryParse(item.Number, NumberStyles.Any, CultureInfo.InvariantCulture, out var chNum2))
-                {
-                    chapter = fallbackVolume.Chapters.FirstOrDefault(c =>
-                        c.MinNumber <= chNum2 && c.MaxNumber >= chNum2);
-                }
+                chapter = FindChapterByNumber(fallbackVolume.Chapters, item.Number);
 
                 if (chapter != null) targetVolume = fallbackVolume;
             }
@@ -529,14 +513,7 @@ internal static class CblSeriesMatcher
                 foreach (var vol in volumes.Where(v => v != targetVolume && v != fallbackVolume))
                 {
                     if (vol.Chapters == null) continue;
-                    chapter = vol.Chapters.FirstOrDefault(c =>
-                        string.Equals(c.Range, item.Number, StringComparison.OrdinalIgnoreCase));
-
-                    if (chapter == null && float.TryParse(item.Number, NumberStyles.Any, CultureInfo.InvariantCulture, out var chNum3))
-                    {
-                        chapter = vol.Chapters.FirstOrDefault(c =>
-                            c.MinNumber <= chNum3 && c.MaxNumber >= chNum3);
-                    }
+                    chapter = FindChapterByNumber(vol.Chapters, item.Number);
 
                     if (chapter != null)
                     {
@@ -595,13 +572,7 @@ internal static class CblSeriesMatcher
         // Try to find matching chapter by number
         if (!string.IsNullOrEmpty(item.Number))
         {
-            var found = chapters.FirstOrDefault(c =>
-                string.Equals(c.Range, item.Number, StringComparison.OrdinalIgnoreCase));
-
-            if (found == null && float.TryParse(item.Number, NumberStyles.Any, CultureInfo.InvariantCulture, out var chNum))
-            {
-                found = chapters.FirstOrDefault(c => c.MinNumber <= chNum && c.MaxNumber >= chNum);
-            }
+            var found = FindChapterByNumber(chapters, item.Number);
 
             if (found != null)
             {
@@ -621,6 +592,20 @@ internal static class CblSeriesMatcher
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// Exact match on Range first, then the chapter whose number range holds the CBL number. "½" counts as 0.5
+    /// </summary>
+    private static Chapter? FindChapterByNumber(IList<Chapter> chapters, string number)
+    {
+        var exact = chapters.FirstOrDefault(c => string.Equals(c.Range, number, StringComparison.OrdinalIgnoreCase));
+        if (exact != null) return exact;
+
+        if (!float.TryParse(Parser.ExpandHalf(number), NumberStyles.Any, CultureInfo.InvariantCulture, out var value)) return null;
+
+        // Chapters like 5AU or ∞ store MinNumber 0, so only numeric ranges may match or a CBL #0 would pick them
+        return chapters.FirstOrDefault(c => Parser.IsRange(c.Range) && c.MinNumber <= value && c.MaxNumber >= value);
     }
 
     private static void AddVariants(Dictionary<string, (string, CblMatchTier)> variants,
