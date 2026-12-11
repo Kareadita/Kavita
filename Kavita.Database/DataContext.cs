@@ -348,6 +348,11 @@ public sealed class DataContext : IdentityDbContext<AppUser, AppRole, int,
             .Property(user => user.IdentityProvider)
             .HasDefaultValue(IdentityProvider.Kavita);
 
+        // EF otherwise writes IdentityUser's backing field and skips AppUser's computed override
+        builder.Entity<AppUser>()
+            .Property(user => user.NormalizedUserName)
+            .UsePropertyAccessMode(PropertyAccessMode.Property);
+
         builder.Entity<AppUserPreferences>()
             .Property(a => a.SocialPreferences)
             .HasJsonConversion(new AppUserSocialPreferences())
