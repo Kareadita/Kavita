@@ -324,6 +324,10 @@ public static partial class Parser
         new Regex(
             @"^(?!Vol)(?!Chapter)(?<Series>.+?)(-|_|\s|#)\d+(-\d+)?(권|화|話)",
             MatchOptions, RegexTimeout),
+        // Series Title Max 100- #1 (#4836), Kodoja #001 (March 2016)
+        new Regex(
+            @"^(?!Vol)(?!Chapter)(?<Series>.+?)(\s|_)*-?\s*#\d+",
+            MatchOptions, RegexTimeout),
         // [BAA]_Darker_than_Black_Omake-1, Bleach 001-002, Kodoja #001 (March 2016), Episode 20.cbz (no match)
         new Regex(
             @"^(?!Vol)(?!Chapter)(?!(Ch(ap)?|Ep(isode)?)\.?\s*\d)(?<Series>.+?)(-|_|\s|#)\d+(-\d+)?",
@@ -369,9 +373,9 @@ public static partial class Parser
         new Regex(
             @"(?<Series>.+?)\s?(\b|_|-)\s?((vol|tome|t)\.?)(?<Volume>\d+(-\d+)?)",
             MatchOptions, RegexTimeout),
-        // Invincible Vol 01 Family matters (2005) (Digital)
+        // Invincible Vol 01 Family matters (2005) (Digital), Mob Psycho 100 Volume 1
         new Regex(
-            @"(?<Series>.+?)(\b|_)((vol|tome|t)\.?)(\s|_)(?<Volume>\d+(-\d+)?)",
+            @"(?<Series>.+?)(\b|_)((vol(ume)?|tome|t)\.?)(\s|_)(?<Volume>\d+(-\d+)?)",
             MatchOptions, RegexTimeout),
         // Batman Beyond 2.0 001 (2013)
         new Regex(
@@ -393,9 +397,9 @@ public static partial class Parser
         new Regex(
             @"^(?<Series>.+?)(?: |_|-)(v|t)\d+",
             MatchOptions, RegexTimeout),
-        // Amazing Man Comics chapter 25
+        // Amazing Man Comics chapter 25, Mob Psycho 100 Ch 1
         new Regex(
-            @"^(?<Series>.+?)(?: |_)c(hapter) \d+",
+            @"^(?<Series>.+?)(?: |_)ch(apter)?\.? ?\d+",
             MatchOptions, RegexTimeout),
         // Amazing Man Comics issue #25, Amazing Man Comics issue #-1
         new Regex(
@@ -601,7 +605,7 @@ public static partial class Parser
             MatchOptions, RegexTimeout),
         // Batman & Catwoman - Trail of the Gun 01, Batman & Grendel (1996) 01 - Devil's Bones, Teen Titans v1 001 (1966-02) (digital) (OkC.O.M.P.U.T.O.-Novus)
         new Regex(
-            @"^(?<Series>.+?)(?<!Vol)(?<!Vol.)(?<!Volume)(?<!Tome)(?: (?<Chapter>\d+))(?!\d)(?![\s_]*-?[\s_]*(?:vol(?:ume)?|tome)(?![a-zA-Z]))",
+            @"^(?<Series>.+?)(?<!Vol)(?<!Vol.)(?<!Volume)(?<!Tome)(?: (?<Chapter>\d+))(?!\d)(?![\s_]*-?[\s_]*(?:(?:vol(?:ume)?|tome)(?![a-zA-Z])|v\d))",
             MatchOptions, RegexTimeout),
         // Saga 001 (2012) (Digital) (Empire-Zone)
         new Regex(

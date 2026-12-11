@@ -68,6 +68,8 @@ public class ComicParsingTests
     [InlineData("The Incredible Hulk #-1 (1997)", "The Incredible Hulk")]
     [InlineData("Amazing Man Comics issue #-1", "Amazing Man Comics")]
     [InlineData("Batman #-1 (of 3)", "Batman")]
+    [InlineData("Mob Psycho 100 Volume 1.pdf", "Mob Psycho 100")]
+    [InlineData("Mob Psycho 100 Ch 1.cbz", "Mob Psycho 100")]
     public void ParseComicSeriesTest(string filename, string expected)
     {
         Assert.Equal(expected, Parser.ParseComicSeries(filename));
@@ -191,6 +193,7 @@ public class ComicParsingTests
     [InlineData("The Incredible Hulk #-1 (1997)", "-1")]
     [InlineData("Amazing Man Comics issue #-1", "-1")]
     [InlineData("Batman #-1 (of 3)", "-1")]
+    [InlineData("Mob Psycho 100 v01.cbz", Parser.DefaultChapter)]
     public void ParseComicChapterTest(string filename, string expected)
     {
         Assert.Equal(expected, Parser.ParseChapter(filename, LibraryType.Comic));
