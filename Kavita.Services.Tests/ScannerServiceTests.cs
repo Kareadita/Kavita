@@ -6,7 +6,11 @@ using Kavita.Database.Tests;
 using Kavita.Models.Entities;
 using Kavita.Models.Builders;
 using Kavita.Models.Entities.Enums;
+using Kavita.Models.Entities.Enums.KavitaPlus;
+using Kavita.Models.Entities.History;
 using Kavita.Models.Entities.Progress;
+using Kavita.Models.Entities.ReadingLists;
+using Kavita.Models.Entities.Scrobble;
 using Kavita.Models.Entities.User;
 using Kavita.Models.Metadata;
 using Kavita.Models.Parser;
@@ -1924,6 +1928,40 @@ public class ScannerServiceTests: AbstractDbTest
         {
             AppUserId = user.Id, SeriesId = series.Id, VolumeId = duplicateVolume.Id, ChapterId = duplicateChapter.Id, Page = 3,
         });
+        context.AppUserBookmark.Add(new AppUserBookmark
+        {
+            AppUserId = user.Id, SeriesId = series.Id, VolumeId = duplicateVolume.Id, ChapterId = duplicateChapter.Id, Page = 4, ImageOffset = 1,
+        });
+        context.AppUserBookmark.Add(new AppUserBookmark
+        {
+            AppUserId = user.Id, SeriesId = series.Id, VolumeId = keptVolume.Id, ChapterId = keptChapter.Id, Page = 4, ImageOffset = 0,
+        });
+        context.ScrobbleEvent.Add(new ScrobbleEvent
+        {
+            ScrobbleEventType = ScrobbleEventType.ChapterRead, ScrobbleProvider = ScrobbleProvider.AniList,
+            Format = PlusMediaFormat.Manga, SeriesId = series.Id, LibraryId = library.Id, AppUserId = user.Id,
+            ChapterId = duplicateChapter.Id,
+        });
+        context.ScrobbleRuleHistory.Add(new ScrobbleRuleHistory
+        {
+            AppUserId = user.Id, Provider = ScrobbleProvider.AniList, RuleKind = TransitionRuleKind.Inactive,
+            SeriesId = series.Id, ChapterId = duplicateChapter.Id, RuleHash = "dup",
+        });
+        context.ScrobbleRuleHistory.Add(new ScrobbleRuleHistory
+        {
+            AppUserId = user.Id, Provider = ScrobbleProvider.AniList, RuleKind = TransitionRuleKind.Inactive,
+            SeriesId = series.Id, ChapterId = keptChapter.Id, RuleHash = "kept",
+        });
+        context.ScrobbleRuleHistory.Add(new ScrobbleRuleHistory
+        {
+            AppUserId = user.Id, Provider = ScrobbleProvider.MangaBaka, RuleKind = TransitionRuleKind.Inactive,
+            SeriesId = series.Id, ChapterId = duplicateChapter.Id, RuleHash = "moved",
+        });
+        context.ReadingListRemapRule.Add(new ReadingListRemapRule
+        {
+            NormalizedCblSeriesName = "witchhatatelier", CblNumber = "99", SeriesId = series.Id,
+            VolumeId = duplicateVolume.Id, ChapterId = duplicateChapter.Id, AppUserId = user.Id,
+        });
         context.ReadingList.Add(new ReadingListBuilder("List")
             .WithAppUserId(user.Id)
             .WithItem(new ReadingListItemBuilder(0, series.Id, duplicateVolume.Id, duplicateChapter.Id).Build())
@@ -1946,9 +1984,21 @@ public class ScannerServiceTests: AbstractDbTest
         Assert.Equal(keptChapter.Id, progress.ChapterId);
         Assert.Equal(5, progress.PagesRead);
 
-        var bookmark = await context.AppUserBookmark.AsNoTracking().SingleAsync();
-        Assert.Equal(keptChapter.Id, bookmark.ChapterId);
-        Assert.Equal(keptVolume.Id, bookmark.VolumeId);
+        var bookmarks = await context.AppUserBookmark.AsNoTracking().OrderBy(b => b.Page).ThenBy(b => b.ImageOffset).ToListAsync();
+        Assert.Equal([(3, 0), (4, 0), (4, 1)], bookmarks.Select(b => (b.Page, b.ImageOffset)));
+        Assert.All(bookmarks, b => Assert.Equal(keptChapter.Id, b.ChapterId));
+        Assert.All(bookmarks, b => Assert.Equal(keptVolume.Id, b.VolumeId));
+
+        var scrobbleEvent = await context.ScrobbleEvent.AsNoTracking().SingleAsync();
+        Assert.Equal(keptChapter.Id, scrobbleEvent.ChapterId);
+
+        var ruleHistory = await context.ScrobbleRuleHistory.AsNoTracking().OrderBy(h => h.RuleHash).ToListAsync();
+        Assert.Equal(["kept", "moved"], ruleHistory.Select(h => h.RuleHash));
+        Assert.All(ruleHistory, h => Assert.Equal(keptChapter.Id, h.ChapterId));
+
+        var remapRule = await context.ReadingListRemapRule.AsNoTracking().SingleAsync();
+        Assert.Equal(keptChapter.Id, remapRule.ChapterId);
+        Assert.Equal(keptVolume.Id, remapRule.VolumeId);
 
         var items = await context.ReadingListItem.AsNoTracking().OrderBy(i => i.Order).ToListAsync();
         Assert.Equal([keptChapter.Id, chapter100.Id], items.Select(i => i.ChapterId));

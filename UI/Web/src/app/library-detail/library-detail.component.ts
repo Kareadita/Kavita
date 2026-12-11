@@ -12,7 +12,6 @@ import {
 } from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
 import {BulkSelectionService} from '../cards/bulk-selection.service';
-import {UtilityService} from '../shared/_services/utility.service';
 import {SeriesAddedEvent} from '../_models/events/series-added-event';
 import {Library} from '../_models/library/library';
 import {Pagination} from '../_models/pagination';
@@ -69,7 +68,6 @@ export class LibraryDetailComponent implements OnInit {
   private readonly kavitaTitleStrategy = inject(KavitaTitleStrategy);
   private readonly actionFactoryService = inject(ActionFactoryService);
   private readonly hubService = inject(MessageHubService);
-  private readonly utilityService = inject(UtilityService);
   private readonly filterUtilityService = inject(FilterUtilitiesService);
   public readonly navService = inject(NavService);
   public readonly bulkSelectionService = inject(BulkSelectionService);
@@ -138,7 +136,7 @@ export class LibraryDetailComponent implements OnInit {
       if (event.event === EVENTS.SeriesAdded) {
         const seriesAdded = event.payload as SeriesAddedEvent;
         if (seriesAdded.libraryId !== this.libraryId()) return;
-        if (!this.utilityService.deepEqual(this.filter, this.filterActiveCheck)) {
+        if (this.filterUtilityService.isFilterActive(this.filter, this.filterActiveCheck)) {
           this.loadPageSource.next(true);
           return;
         }
@@ -158,7 +156,7 @@ export class LibraryDetailComponent implements OnInit {
       } else if (event.event === EVENTS.SeriesRemoved) {
         const seriesRemoved = event.payload as SeriesRemovedEvent;
         if (seriesRemoved.libraryId !== this.libraryId()) return;
-        if (!this.utilityService.deepEqual(this.filter, this.filterActiveCheck)) {
+        if (this.filterUtilityService.isFilterActive(this.filter, this.filterActiveCheck)) {
           this.loadPageSource.next(true);
           return;
         }
@@ -193,7 +191,7 @@ export class LibraryDetailComponent implements OnInit {
 
   loadPage() {
     this.loadingSeries = true;
-    this.filterActive = !this.utilityService.deepEqual(this.filter, this.filterActiveCheck);
+    this.filterActive = this.filterUtilityService.isFilterActive(this.filter, this.filterActiveCheck);
     this.cdRef.markForCheck();
 
     this.seriesService.getSeriesForLibraryV2(undefined, undefined, this.filter)

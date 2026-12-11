@@ -40,7 +40,6 @@ import {User} from "../_models/user/user";
 import {ActionItem} from "../_models/actionables/action-item";
 import {Action} from "../_models/actionables/action";
 import {ActionResult} from "../_models/actionables/action-result";
-import {UtilityService} from "../shared/_services/utility.service";
 import {EmptyStateComponent} from "../shared/_components/empty-state/empty-state.component";
 
 @Component({
@@ -65,7 +64,6 @@ export class AllAnnotationsComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly filterUtilityService = inject(FilterUtilitiesService);
   private readonly metadataService = inject(MetadataService);
-  private readonly utilityService = inject(UtilityService);
   public readonly bulkSelectionService = inject(BulkSelectionService);
 
   isLoading = signal(true);
@@ -79,7 +77,7 @@ export class AllAnnotationsComponent implements OnInit {
   filter = signal<AnnotationsFilter | undefined>(undefined);
   protected readonly filterActive = computed(() => {
     const filter = this.filter();
-    return filter !== undefined && !this.utilityService.deepEqual(filter, this.createDefaultFilter());
+    return filter !== undefined && this.filterUtilityService.isFilterActive(filter, this.createDefaultFilter());
   });
 
   filterSettings: AnnotationFilterSettings = new AnnotationFilterSettings();

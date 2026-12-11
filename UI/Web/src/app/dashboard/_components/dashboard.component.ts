@@ -38,7 +38,7 @@ import {EntityCardComponent} from "../../cards/entity-card/entity-card.component
 import {CardConfigFactory} from "../../_services/card-config-factory.service";
 import {CardEntity, CardEntityFactory, SeriesCardEntity} from "../../_models/card/card-entity";
 import {PromotedIconComponent} from "../../shared/_components/promoted-icon/promoted-icon.component";
-import {FilterEntityType} from "../../_models/metadata/v2/filter-entity-type";
+import {FilterEntityType, renderableFilterEntityTypes} from "../../_models/metadata/v2/filter-entity-type";
 import {ReadingListService} from "../../_services/reading-list.service";
 import {PersonService} from "../../_services/person.service";
 import {AnnotationService} from "../../_services/annotation.service";
@@ -219,7 +219,9 @@ export class DashboardComponent {
     this.streamCount.set(0);
     this.cdRef.markForCheck();
 
-    this.dashboardService.getDashboardStreams().subscribe(streams => {
+    this.dashboardService.getDashboardStreams().subscribe(allStreams => {
+      const streams = allStreams.filter(s => s.streamType !== StreamType.SmartFilter
+        || renderableFilterEntityTypes.includes(s.entityType));
       this.streams = streams;
       this.streamCount.set(streams.length);
       this.streams.forEach(s => {

@@ -869,7 +869,17 @@ public static partial class Parser
 
         if (!value.Contains('-'))
         {
-            return RemoveLeadingZeroes(hasPart ? AddChapterPart(value) : value);
+            var trimmed = RemoveLeadingZeroes(hasPart ? AddChapterPart(value) : value);
+
+            var startedWithNumber = value.Length > 0 && char.IsDigit(value[0]);
+            var numberWasRemoved = char.IsLetter(trimmed[0]);
+            if (startedWithNumber && numberWasRemoved)
+            {
+                // "0AU" trims to "AU": the zero is the issue number, not padding
+                return "0" + trimmed;
+            }
+
+            return trimmed;
         }
 
         var tokens = value.Split("-");

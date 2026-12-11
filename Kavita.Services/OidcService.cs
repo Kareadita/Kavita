@@ -400,7 +400,7 @@ public class OidcService(ILogger<OidcService> logger, UserManager<AppUser> userM
 
             return true;
         }
-        catch (KavitaException ex)
+        catch (KavitaException ex) when (IsSyncRejection(ex))
         {
             logger.LogError(ex, "OIDC rejected user {UserId} while syncing after token refresh, ending session", user.Id);
             return false;
@@ -415,6 +415,15 @@ public class OidcService(ILogger<OidcService> logger, UserManager<AppUser> userM
             logger.LogWarning(ex, "Failed to sync user {UserId} after token refresh, keeping the session and retrying on next refresh", user.Id);
             return true;
         }
+    }
+
+    /// <summary>
+    /// The public <see cref="SyncUserSettings(HttpRequest, OidcConfigDto, ClaimsPrincipal, AppUser)"/> wraps every failure in
+    /// <c>errors.oidc.syncing-user</c>. Only a wrapped <see cref="KavitaException"/>, or one thrown directly, is a rejection
+    /// </summary>
+    internal static bool IsSyncRejection(KavitaException ex)
+    {
+        return ex.InnerException is null or KavitaException;
     }
 
     /// <summary>

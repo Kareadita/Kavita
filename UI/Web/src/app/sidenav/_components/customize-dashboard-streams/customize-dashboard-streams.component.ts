@@ -15,6 +15,7 @@ import {TranslocoDirective} from "@jsverse/transloco";
 import {BreakpointService} from "../../../_services/breakpoint.service";
 import {FilterFieldComponent} from "../../../shared/_components/filter-field/filter-field.component";
 import {filteredBy} from "../../../_helpers/filtered";
+import {renderableFilterEntityTypes} from "../../../_models/metadata/v2/filter-entity-type";
 
 @Component({
     selector: 'app-customize-dashboard-streams',
@@ -56,7 +57,7 @@ export class CustomizeDashboardStreamsComponent {
         this.accessibilityMode.set(true);
       }
 
-      this.allSmartFilters.set(results[1]);
+      this.allSmartFilters.set(results[1].filter(f => renderableFilterEntityTypes.includes(f.entityType)));
     });
   }
 

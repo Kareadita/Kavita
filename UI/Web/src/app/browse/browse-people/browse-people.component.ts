@@ -21,7 +21,6 @@ import {FilterUtilitiesService} from "../../shared/_services/filter-utilities.se
 import {FilterV2} from "../../_models/metadata/v2/filter-v2";
 import {PersonFilterSettings} from "../../metadata-filter/filter-settings";
 import {FilterEvent} from "../../_models/metadata/series-filter";
-import {UtilityService} from "../../shared/_services/utility.service";
 import {EmptyStateComponent} from "../../shared/_components/empty-state/empty-state.component";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {MetadataService} from "../../_services/metadata.service";
@@ -54,7 +53,6 @@ export class BrowsePeopleComponent {
   private readonly jumpbarService = inject(JumpbarService);
   private readonly route = inject(ActivatedRoute);
   private readonly filterUtilityService = inject(FilterUtilitiesService);
-  private readonly utilityService = inject(UtilityService);
   protected readonly imageService = inject(ImageService);
   protected readonly metadataService = inject(MetadataService);
 
@@ -91,7 +89,7 @@ export class BrowsePeopleComponent {
       this.filter = this.createDefaultFilter();
     }
 
-    this.filterActive = !this.utilityService.deepEqual(this.filter, this.filterActiveCheck);
+    this.filterActive = this.filterUtilityService.isFilterActive(this.filter, this.filterActiveCheck);
     this.cdRef.markForCheck();
 
     this.personService.getAuthorsToBrowse(this.filter!).subscribe(d => {

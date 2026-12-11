@@ -26,7 +26,7 @@ import {map, shareReplay} from "rxjs/operators";
 import {FilterUtilitiesService} from "../../../shared/_services/filter-utilities.service";
 import {ActionFactoryService} from "../../../_services/action-factory.service";
 import {ActionResult} from "../../../_models/actionables/action-result";
-import {allFilterEntityTypes, FilterEntityType} from "../../../_models/metadata/v2/filter-entity-type";
+import {FilterEntityType, renderableFilterEntityTypes} from "../../../_models/metadata/v2/filter-entity-type";
 import {ReadingListService} from "../../../_services/reading-list.service";
 import {PersonService} from "../../../_services/person.service";
 import {AnnotationService} from "../../../_services/annotation.service";
@@ -93,7 +93,7 @@ export class ManageSmartFiltersComponent implements OnInit {
   });
   protected readonly groupedItems = computed(() => {
     const items = this.filteredItems();
-    return allFilterEntityTypes
+    return renderableFilterEntityTypes
       .map(entityType => ({entityType, items: items.filter(item => item.entityType === entityType)}))
       .filter(group => group.items.length > 0);
   });
@@ -155,8 +155,9 @@ export class ManageSmartFiltersComponent implements OnInit {
   }
 
   loadData() {
-    this.filterService.getAllFilters().subscribe(filters => {
-      this.filters.set([...filters]);
+    this.filterService.getAllFilters().subscribe(allFilters => {
+      const filters = allFilters.filter(f => renderableFilterEntityTypes.includes(f.entityType));
+      this.filters.set(filters);
 
       const newApiMap: { [key: number]: Observable<any> } = {};
       this.filterApiMap.set({});
@@ -202,7 +203,7 @@ export class ManageSmartFiltersComponent implements OnInit {
     }
   }
 
-  protected readonly entityTypeOptions = [AllTypes, ...allFilterEntityTypes];
+  protected readonly entityTypeOptions = [AllTypes, ...renderableFilterEntityTypes];
   protected readonly AllTypes = AllTypes;
   protected readonly FilterEntityType = FilterEntityType;
 }

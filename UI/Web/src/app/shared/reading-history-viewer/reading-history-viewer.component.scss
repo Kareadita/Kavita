@@ -47,6 +47,10 @@
 
   // Bigger touch targets on the pagination
   ::ng-deep .pagination {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0.25rem;
+
     .page-link {
       padding: 0.5rem 0.75rem;
       min-width: 2.75rem;

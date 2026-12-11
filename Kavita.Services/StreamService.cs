@@ -347,11 +347,18 @@ public class StreamService(
 
         unitOfWork.AppUserExternalSourceRepository.Update(source);
 
-        foreach (var sideNavStream in await unitOfWork.UserRepository.GetSideNavStreamWithExternalSource(source.Id, ct))
+        var sideNavStreams = await unitOfWork.UserRepository.GetSideNavStreamWithExternalSource(source.Id, ct);
+        foreach (var sideNavStream in sideNavStreams)
         {
             sideNavStream.Name = source.Name;
         }
         await unitOfWork.CommitAsync(ct);
+
+        if (sideNavStreams.Count > 0)
+        {
+            await eventHub.SendMessageToAsync(MessageFactory.SideNavUpdate, MessageFactory.SideNavUpdateEvent(userId),
+                userId, ct);
+        }
 
         dto.Host = source.Host;
         return dto;

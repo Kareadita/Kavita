@@ -21,6 +21,7 @@ import {
   ValidFilterEntity
 } from "../../metadata-filter/filter-settings";
 import {SortFieldPipe} from "../../_pipes/sort-field.pipe";
+import {UtilityService} from "./utility.service";
 import {GenericFilterFieldPipe} from "../../_pipes/generic-filter-field.pipe";
 import {
   allAnnotationsFilterFields,
@@ -45,11 +46,24 @@ export class FilterUtilitiesService {
   private readonly router = inject(Router);
   private readonly metadataService = inject(MetadataService);
   private readonly http = inject(HttpClient);
+  private readonly utilityService = inject(UtilityService);
 
   private readonly sortFieldPipe = new SortFieldPipe();
   private readonly genericFilterFieldPipe = new GenericFilterFieldPipe();
 
   private readonly apiUrl = environment.apiUrl;
+
+  /**
+   * Whether the filter differs from the page's default. Ignores the name, which the filter panel adds as '' on Apply
+   */
+  isFilterActive<TFilter extends number, TSort extends number>(filter: FilterV2<TFilter, TSort> | undefined,
+                                                               defaultFilter: FilterV2<TFilter, TSort> | undefined) {
+    if (filter === undefined) return true;
+
+    const {name: _, ...criteria} = filter;
+    const {name: __, ...defaultCriteria} = defaultFilter ?? {};
+    return !this.utilityService.deepEqual(criteria, defaultCriteria);
+  }
 
   encodeFilter(filter: FilterV2 | undefined) {
     if (filter === undefined) { return of(''); }

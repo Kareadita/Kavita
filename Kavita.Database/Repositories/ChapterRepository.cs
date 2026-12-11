@@ -75,7 +75,7 @@ public class ChapterRepository(DataContext context, IMapper mapper) : IChapterRe
 
         await context.AppUserBookmark
             .Where(b => b.ChapterId == fromChapterId && context.AppUserBookmark
-                .Any(o => o.ChapterId == toChapterId && o.AppUserId == b.AppUserId && o.Page == b.Page))
+                .Any(o => o.ChapterId == toChapterId && o.AppUserId == b.AppUserId && o.Page == b.Page && o.ImageOffset == b.ImageOffset))
             .ExecuteDeleteAsync(ct);
         await context.AppUserBookmark.Where(b => b.ChapterId == fromChapterId)
             .ExecuteUpdateAsync(s => s.SetProperty(b => b.ChapterId, toChapterId).SetProperty(b => b.VolumeId, toVolumeId), ct);
@@ -93,6 +93,22 @@ public class ChapterRepository(DataContext context, IMapper mapper) : IChapterRe
             .ExecuteUpdateAsync(s => s.SetProperty(t => t.ChapterId, toChapterId).SetProperty(t => t.VolumeId, toVolumeId), ct);
         await context.AppUserReadingSessionActivityData.Where(d => d.ChapterId == fromChapterId)
             .ExecuteUpdateAsync(s => s.SetProperty(d => d.ChapterId, toChapterId).SetProperty(d => d.VolumeId, toVolumeId), ct);
+
+        await context.ReadingListRemapRule.Where(r => r.ChapterId == fromChapterId)
+            .ExecuteUpdateAsync(s => s.SetProperty(r => r.ChapterId, toChapterId).SetProperty(r => r.VolumeId, toVolumeId), ct);
+
+        await context.ScrobbleEvent.Where(e => e.ChapterId == fromChapterId)
+            .ExecuteUpdateAsync(s => s.SetProperty(e => e.ChapterId, toChapterId), ct);
+        await context.ScrobbleError.Where(e => e.ChapterId == fromChapterId)
+            .ExecuteUpdateAsync(s => s.SetProperty(e => e.ChapterId, toChapterId), ct);
+
+        await context.ScrobbleRuleHistory
+            .Where(h => h.ChapterId == fromChapterId && context.ScrobbleRuleHistory
+                .Any(o => o.ChapterId == toChapterId && o.AppUserId == h.AppUserId && o.Provider == h.Provider
+                          && o.RuleKind == h.RuleKind && o.SeriesId == h.SeriesId))
+            .ExecuteDeleteAsync(ct);
+        await context.ScrobbleRuleHistory.Where(h => h.ChapterId == fromChapterId)
+            .ExecuteUpdateAsync(s => s.SetProperty(h => h.ChapterId, toChapterId), ct);
     }
 
     public async Task<IList<Chapter>> GetChaptersByIdsAsync(IList<int> chapterIds,
