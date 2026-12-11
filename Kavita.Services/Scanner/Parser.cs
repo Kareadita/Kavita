@@ -56,6 +56,10 @@ public static partial class Parser
 
     private const string Number = @"\d+(\.\d)?";
     private const string NumberRange = Number + @"(-" + Number + @")?";
+    // #19, #-1, #19.5, #19.HU, #5AU, #PR-10, #½, #∞. The dotted suffix skips a trailing file extension, so #04.cbz stays 04.
+    // A suffix without a dot needs 2+ letters, so variant covers like #1A stay with #1
+    private const string IssueNumber =
+        @"(?:\d*½|∞|-?(?:[a-z]+-)?\d+(?:\.\d+|(?!(?:" + SupportedExtensions + @")$)\.[a-z]+|[a-z]{2,})?)";
 
     /// <summary>
     /// non-greedy matching of a string where parenthesis are balanced
@@ -413,9 +417,9 @@ public static partial class Parser
         new Regex(
             @"^(?<Series>.+?)Vol\.?\s?#?(?:\d+)",
             MatchOptions, RegexTimeout),
-        // Batman & Robin the Teen Wonder #0, The Incredible Hulk #-1 (1997)
+        // Batman & Robin the Teen Wonder #0, The Incredible Hulk #-1 (1997), Book and Record Set #PR-10 (1974)
         new Regex(
-            @"^(?<Series>.*)(?: |_)#-?\d+",
+            @"^(?<Series>.*)(?: |_)#" + IssueNumber,
             MatchOptions, RegexTimeout),
         // Batman & Catwoman - Trail of the Gun 01, Batman & Grendel (1996) 01 - Devil's Bones, Teen Titans v1 001 (1966-02) (digital) (OkC.O.M.P.U.T.O.-Novus)
         new Regex(
@@ -578,9 +582,9 @@ public static partial class Parser
         new Regex(
             @"^(?<Series>.+?)(?: |_)v(?<Volume>\d+)(?: |_)(c? ?)(?<Chapter>(\d+(\.\d)?)-?(\d+(\.\d)?)?)(c? ?)",
             MatchOptions, RegexTimeout),
-        // Batman & Robin the Teen Wonder #0, The Incredible Hulk #-1 (1997)
+        // Batman & Robin the Teen Wonder #0, The Incredible Hulk #-1 (1997), The Amazing Spider-Man #19.HU (2019)
         new Regex(
-            @"^(?<Series>.+?)(?:\s|_)#(?<Chapter>-?\d+)",
+            @"^(?<Series>.+?)(?:\s|_)#(?<Chapter>" + IssueNumber + ")",
             MatchOptions, RegexTimeout),
         // Batman 2016 - Chapter 01, Batman 2016 - Issue 01, Batman 2016 - Issue #01, Blade Runner 2019 - Ch. 01
         new Regex(
@@ -963,7 +967,7 @@ public static partial class Parser
             foreach (var groups in matches.Select(match => match.Groups))
             {
                 if (!groups["Chapter"].Success || groups["Chapter"] == Match.Empty) continue;
-                var value = groups["Chapter"].Value;
+                var value = ExpandHalf(groups["Chapter"].Value);
                 var hasPart = groups["Part"].Success;
                 return FormatValue(value, hasPart);
 
@@ -971,6 +975,17 @@ public static partial class Parser
         }
 
         return DefaultChapter;
+    }
+
+    /// <summary>
+    /// ½ -> 0.5, 1½ -> 1.5
+    /// </summary>
+    private static string ExpandHalf(string value)
+    {
+        if (!value.EndsWith('½')) return value;
+
+        var whole = value[..^1];
+        return $"{(whole.Length == 0 ? "0" : whole)}.5";
     }
 
     private static string RemoveEditionTagHolders(string title)
@@ -1040,7 +1055,9 @@ public static partial class Parser
     public static string RemoveLeadingZeroes(string title)
     {
         var ret = title.TrimStart(LeadingZeroesTrimChars);
-        return string.IsNullOrEmpty(ret) ? "0" : ret;
+        if (string.IsNullOrEmpty(ret)) return "0";
+
+        return ret.StartsWith('.') ? $"0{ret}" : ret;
     }
 
     public static bool IsArchive(string filePath)
