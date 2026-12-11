@@ -298,7 +298,7 @@ public class ProcessSeries(
             MessageFactory.ScanSeriesEvent(series.LibraryId, series.Id, series.Name), false);
 
         return new ProcessSeriesResult(series.Id, seriesAdded,
-            chapterChanges.Added, chapterChanges.Updated, chapterChanges.Removed);
+            chapterChanges.Added, chapterChanges.Updated, chapterChanges.Removed, Pages: series.Pages);
     }
 
     private async Task ReportDuplicateSeriesLookup(Library library, ParserInfo firstInfo, Exception ex)

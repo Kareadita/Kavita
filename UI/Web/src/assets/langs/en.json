@@ -3438,6 +3438,7 @@
         "no-series-found-alt": "Scan of {{library}} found no series",
         "finished-while-away-label": "Finished while you were away",
         "finishing-up-label": "Finishing up",
+        "finishing-up-count-label": "Finishing up: {{current}} of {{total}} series",
         "refreshing-covers-label": "Refreshing covers",
         "counting-words-label": "Counting words",
         "interrupted-label": "Stopped by a server restart",

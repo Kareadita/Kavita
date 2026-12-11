@@ -905,11 +905,12 @@ public class ScannerService(
     private async Task<ScanTally> ProcessParserInfo(MetadataSettingsDto settings, IList<IList<ParserInfo>> toProcess, Library library,
         IReadOnlyList<string> missingRoots, bool forceUpdate, DateTime scanStarted)
     {
-        var channel = Channel.CreateUnbounded<int>();
+        var channel = Channel.CreateUnbounded<FinishingWork>();
+        var finishing = new ScanFinishingTally();
 
         var serverSettings = await unitOfWork.SettingsRepository.GetSettingsDtoAsync();
 
-        var dbTask = Task.Run(async () => await DbMetadataTask(channel, settings, toProcess, library.Id, library.Name, missingRoots, forceUpdate, scanStarted));
+        var dbTask = Task.Run(async () => await DbMetadataTask(channel, finishing, settings, toProcess, library.Id, library.Name, missingRoots, forceUpdate, scanStarted));
 
         var amountOfProcessors = Environment.ProcessorCount;
         var usingCount = Math.Max(1, amountOfProcessors / 2);
@@ -919,7 +920,7 @@ public class ScannerService(
         IList<Task<long>> tasks = [];
         for (var i = 0; i < usingCount; i++)
         {
-            tasks.Add(Task.Run(async () => await ExtraWorkTask(channel, serverSettings, library.Id, forceUpdate)));
+            tasks.Add(Task.Run(async () => await ExtraWorkTask(channel, finishing, serverSettings, library.Id, library.Name, forceUpdate)));
         }
 
         await Task.WhenAll(tasks.Append<Task>(dbTask));
@@ -935,39 +936,57 @@ public class ScannerService(
     /// <summary>
     /// A thread handling cover generation and word count. Completes when the channel completes
     /// </summary>
-    /// <param name="channel"></param>
-    /// <param name="serverSettings"></param>
-    /// <param name="libraryId"></param>
-    /// <param name="forceUpdate"></param>
-    /// <returns></returns>
-    private async Task<long> ExtraWorkTask(Channel<int> channel, ServerSettingDto serverSettings, int libraryId, bool forceUpdate)
+    private async Task<long> ExtraWorkTask(Channel<FinishingWork> channel, ScanFinishingTally finishing, ServerSettingDto serverSettings,
+        int libraryId, string libraryName, bool forceUpdate)
     {
         var sw = Stopwatch.StartNew();
 
-        await foreach (var seriesId in channel.Reader.ReadAllAsync())
+        await foreach (var work in channel.Reader.ReadAllAsync())
         {
             using var scope = scopeFactory.CreateScope();
             var metadataServiceScoped = scope.ServiceProvider.GetRequiredService<IMetadataService>();
             var wordCountAnalyzerServiceScoped = scope.ServiceProvider.GetRequiredService<IWordCountAnalyzerService>();
 
-            await metadataServiceScoped.GenerateCoversForSeries(serverSettings, libraryId, seriesId, false, false);
-            await wordCountAnalyzerServiceScoped.ScanSeries(libraryId, seriesId, forceUpdate);
+            try
+            {
+                await metadataServiceScoped.GenerateCoversForSeries(serverSettings, libraryId, work.SeriesId, false, false);
+                await wordCountAnalyzerServiceScoped.ScanSeries(libraryId, work.SeriesId, forceUpdate);
+            }
+            finally
+            {
+                finishing.Finish(work);
+            }
+
+            // Finishing frames share the ScanProgress step with processing, so they wait until processing is done
+            if (finishing.ProcessingDone)
+            {
+                await SendFinishingProgressAsync(finishing, libraryId, libraryName);
+            }
         }
 
         return sw.ElapsedMilliseconds;
     }
 
+    private async Task SendFinishingProgressAsync(ScanFinishingTally finishing, int libraryId, string libraryName)
+    {
+        // Without the gate two threads can send their counts out of order, and the row's "x of y" steps back
+        await finishing.SendGate.WaitAsync();
+        try
+        {
+            var snapshot = finishing.Snapshot();
+            await eventHub.SendMessageAsync(MessageFactory.NotificationProgress,
+                MessageFactory.LibraryScanFinishingEvent(libraryId, libraryName, snapshot.SeriesFinished, snapshot.SeriesQueued, snapshot.Progress));
+        }
+        finally
+        {
+            finishing.SendGate.Release();
+        }
+    }
+
     /// <summary>
     /// Processes all founds series sequentially, and writes the seriesIds to the channel afterwards
     /// </summary>
-    /// <param name="channel"></param>
-    /// <param name="settings"></param>
-    /// <param name="toProcess"></param>
-    /// <param name="libraryId"></param>
-    /// <param name="libraryName"></param>
-    /// <param name="forceUpdate"></param>
-    /// <param name="scanStarted"></param>
-    private async Task<ScanTally> DbMetadataTask(Channel<int> channel, MetadataSettingsDto settings,
+    private async Task<ScanTally> DbMetadataTask(Channel<FinishingWork> channel, ScanFinishingTally finishing, MetadataSettingsDto settings,
         IList<IList<ParserInfo>> toProcess, int libraryId, string libraryName, IReadOnlyList<string> missingRoots, bool forceUpdate,
         DateTime scanStarted)
     {
@@ -984,11 +1003,11 @@ public class ScannerService(
                 tally.TotalFiles += pSeries.Count(info => !info.IsPlaceholder);
 
                 using var scope = scopeFactory.CreateScope();
-                var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+                var scopedUnitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
                 var processSeries = scope.ServiceProvider.GetRequiredService<IProcessSeries>();
 
                 // Library needs to be returned from the used UnitOfWork
-                var library = (await unitOfWork.LibraryRepository.GetLibraryForIdAsync(libraryId,
+                var library = (await scopedUnitOfWork.LibraryRepository.GetLibraryForIdAsync(libraryId,
                     LibraryIncludes.Folders | LibraryIncludes.FileTypes | LibraryIncludes.ExcludePatterns))!;
 
                 var result = await processSeries.ProcessSeriesAsync(settings, pSeries, new ProcessSeriesArgs
@@ -1004,7 +1023,9 @@ public class ScannerService(
 
                 if (result.SeriesId != null)
                 {
-                    await channel.Writer.WriteAsync(result.SeriesId.Value);
+                    var work = new FinishingWork(result.SeriesId.Value, Math.Max(1, result.Pages));
+                    finishing.Queue(work);
+                    await channel.Writer.WriteAsync(work);
                 }
 
                 seriesLeftToProcess--;
@@ -1020,6 +1041,13 @@ public class ScannerService(
         {
             await eventHub.SendMessageAsync(MessageFactory.NotificationProgress,
                 MessageFactory.LibraryScanProgressEvent(libraryId, libraryName, ProgressEventType.Updated, string.Empty, 0, totalSeriesToProcess));
+        }
+
+        finishing.ProcessingDone = true;
+        if (finishing.HasWork)
+        {
+            // Covers the series finished before the flag was set, and a scan whose finishing all ended first
+            await SendFinishingProgressAsync(finishing, libraryId, libraryName);
         }
 
         logger.LogDebug("[ScannerService] Finished writing metadata for {Count} series in {Elapsed}ms", toProcess.Count, sw.ElapsedMilliseconds);
@@ -1335,5 +1363,49 @@ public class ScannerService(
     private sealed record MountCheck(bool CanScan, IReadOnlyList<string> MissingRoots, ScanOutcome? AbortOutcome = null)
     {
         public static MountCheck Abort(ScanOutcome outcome) => new(false, [], outcome);
+    }
+
+    /// <param name="Pages">At least 1, so a series with no pages still moves the bar</param>
+    private readonly record struct FinishingWork(int SeriesId, int Pages);
+
+    private readonly record struct FinishingSnapshot(int SeriesQueued, int SeriesFinished, float Progress);
+
+    private sealed class ScanFinishingTally
+    {
+        private int _seriesQueued;
+        private int _seriesFinished;
+        private long _pagesQueued;
+        private long _pagesFinished;
+        private volatile bool _processingDone;
+
+        public SemaphoreSlim SendGate { get; } = new(1, 1);
+
+        public bool ProcessingDone
+        {
+            get => _processingDone;
+            set => _processingDone = value;
+        }
+
+        public bool HasWork => Volatile.Read(ref _seriesQueued) > 0;
+
+        public void Queue(FinishingWork work)
+        {
+            Interlocked.Increment(ref _seriesQueued);
+            Interlocked.Add(ref _pagesQueued, work.Pages);
+        }
+
+        public void Finish(FinishingWork work)
+        {
+            Interlocked.Increment(ref _seriesFinished);
+            Interlocked.Add(ref _pagesFinished, work.Pages);
+        }
+
+        public FinishingSnapshot Snapshot()
+        {
+            var pagesQueued = Interlocked.Read(ref _pagesQueued);
+            var pagesFinished = Interlocked.Read(ref _pagesFinished);
+            var progress = pagesQueued == 0 ? 0f : Math.Min(1f, pagesFinished / (float) pagesQueued);
+            return new FinishingSnapshot(Volatile.Read(ref _seriesQueued), Volatile.Read(ref _seriesFinished), progress);
+        }
     }
 }

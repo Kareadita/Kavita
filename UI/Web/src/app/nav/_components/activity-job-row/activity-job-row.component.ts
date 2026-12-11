@@ -6,7 +6,7 @@ import {ToastrService} from '@openng/ngx-toastr';
 import {Observable} from 'rxjs';
 import {ActivityJob} from '../../../_models/activity/activity-job';
 import {ActivityStep} from '../../../_models/activity/activity-step';
-import {currentStep, isFinishingStep, isMultiLibraryJob, isProcessingDone, isScanJob, jobProgress, titleStep} from '../../../_helpers/activity-job-progress';
+import {currentStep, isFinishingStep, isMultiLibraryJob, isProcessingDone, isScanFinishing, isScanJob, jobProgress, titleStep} from '../../../_helpers/activity-job-progress';
 import {EventTitlePipe} from '../../../_pipes/event-title.pipe';
 import {EventActionPipe} from '../../../_pipes/event-action.pipe';
 import {ActivityAgePipe} from '../../../_pipes/activity-age.pipe';
@@ -66,7 +66,11 @@ export class ActivityJobRowComponent {
   protected readonly progress = computed(() => jobProgress(this.job(), this.libraryCount()));
   protected readonly titleStep = computed(() => titleStep(this.job()));
   protected readonly step = computed(() => currentStep(this.job()));
-  protected readonly counter = computed(() => counterOf(this.step()));
+  protected readonly scanFinishing = computed(() => {
+    const step = this.job().steps[EVENTS.ScanProgress];
+    return isScanFinishing(step) ? counterOf(step) : null;
+  });
+  protected readonly counter = computed(() => this.scanFinishing() ? null : counterOf(this.step()));
   protected readonly seriesScan = computed(() => {
     if (this.job().scanSummaries.some(s => s.seriesRemoved > 0)) return null;
     return seriesScanOf(this.titleStep());
