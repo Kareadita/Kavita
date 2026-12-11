@@ -70,7 +70,7 @@ public class ReadingProfileService(IUnitOfWork unitOfWork, ILocalizationService 
         CancellationToken ct = default)
     {
         var user = await unitOfWork.UserRepository.GetUserByIdAsync(userId, AppUserIncludes.UserPreferences, ct);
-        if (user == null) throw new UnauthorizedAccessException();
+        if (user == null) throw new KavitaUnauthenticatedUserException();
 
         if (await unitOfWork.AppUserReadingProfileRepository.IsProfileNameInUse(userId, dto.Name, ct)) throw new KavitaException("name-already-in-use");
 
@@ -141,7 +141,7 @@ public class ReadingProfileService(IUnitOfWork unitOfWork, ILocalizationService 
         UserReadingProfileDto dto, int? activeDeviceId, CancellationToken ct = default)
     {
         var user = await unitOfWork.UserRepository.GetUserByIdAsync(userId, AppUserIncludes.UserPreferences, ct);
-        if (user == null) throw new UnauthorizedAccessException();
+        if (user == null) throw new KavitaUnauthenticatedUserException();
 
         var existingProfile = await unitOfWork.AppUserReadingProfileRepository
             .GetProfileForSeries(userId, libraryId, seriesId, activeDeviceId, ct: ct);

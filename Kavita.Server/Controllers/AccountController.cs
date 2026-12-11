@@ -96,14 +96,14 @@ public class AccountController(UserManager<AppUser> userManager,
     /// Returns the current user, as it would from login
     /// </summary>
     /// <returns></returns>
-    /// <exception cref="UnauthorizedAccessException"></exception>
+    /// <exception cref="KavitaUnauthenticatedUserException"></exception>
     /// <remarks>Does not return tokens for the user</remarks>
     [HttpGet]
     public async Task<ActionResult<UserDto>> GetCurrentUserAsync()
     {
         var ct = HttpContext.RequestAborted;
         var user = await unitOfWork.UserRepository.GetUserByIdAsync(UserId, AppUserIncludes.UserPreferences | AppUserIncludes.SideNavStreams | AppUserIncludes.AuthKeys, ct);
-        if (user == null) throw new UnauthorizedAccessException();
+        if (user == null) throw new KavitaUnauthenticatedUserException();
 
         var roles = await userManager.GetRolesAsync(user);
         if (!roles.Contains(PolicyConstants.LoginRole) && !roles.Contains(PolicyConstants.AdminRole)) return Unauthorized(await localizationService.TranslateAsync(user.Id, "disabled-account"));

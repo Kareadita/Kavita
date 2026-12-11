@@ -259,7 +259,7 @@ public class StreamService(
             throw new KavitaException(await localizationService.TranslateAsync(userId, "sidenav-stream-doesnt-exist"));
 
         if (stream.AppUserId != userId)
-            throw new UnauthorizedAccessException();
+            throw new KavitaUnauthenticatedUserException();
 
         stream.Visible = dto.Visible;
 
