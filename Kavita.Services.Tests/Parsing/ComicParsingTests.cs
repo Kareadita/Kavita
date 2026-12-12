@@ -75,6 +75,7 @@ public class ComicParsingTests
     [InlineData("Fantastic Four #5AU (2013).cbz", "Fantastic Four")]
     [InlineData("Wizard #½ (1993).cbz", "Wizard")]
     [InlineData("Infinity #∞ (2013).cbz", "Infinity")]
+    [InlineData("Universe X #X (2001).cbz", "Universe X")]
     public void ParseComicSeriesTest(string filename, string expected)
     {
         Assert.Equal(expected, Parser.ParseComicSeries(filename));
@@ -215,6 +216,8 @@ public class ComicParsingTests
     [InlineData("Sandman #1½ (1990).cbz", "1.5")]
     [InlineData("Wizard #0.5 (1993).cbz", "0.5")]
     [InlineData("Infinity #∞ (2013).cbz", "∞")]
+    [InlineData("Universe X #X (2001).cbz", "X")]
+    [InlineData("Earth X #X.cbz", "X")]
     public void ParseComicChapterTest(string filename, string expected)
     {
         Assert.Equal(expected, Parser.ParseChapter(filename, LibraryType.Comic));

@@ -56,10 +56,10 @@ public static partial class Parser
 
     private const string Number = @"\d+(\.\d)?";
     private const string NumberRange = Number + @"(-" + Number + @")?";
-    // #19, #-1, #19.5, #19.HU, #5AU, #PR-10, #½, #∞. The dotted suffix skips a trailing file extension, so #04.cbz stays 04.
+    // #19, #-1, #19.5, #19.HU, #5AU, #PR-10, #½, #∞, #X. The dotted suffix skips a trailing file extension, so #04.cbz stays 04.
     // A suffix without a dot needs 2+ letters, so variant covers like #1A stay with #1
     private const string IssueNumber =
-        @"(?:\d*½|∞|-?(?:[a-z]+-)?\d+(?:\.\d+|(?!(?:" + SupportedExtensions + @")$)\.[a-z]+|[a-z]{2,})?)";
+        @"(?:\d*½|∞|-?(?:[a-z]+-)?\d+(?:\.\d+|(?!(?:" + SupportedExtensions + @")$)\.[a-z]+|[a-z]{2,})?|[a-z]+(?![a-z\d]))";
 
     /// <summary>
     /// non-greedy matching of a string where parenthesis are balanced
