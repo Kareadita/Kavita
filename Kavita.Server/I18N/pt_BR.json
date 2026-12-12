@@ -300,5 +300,8 @@
     "kobo-device-profile-doesnt-exist": "O perfil do dispositivo Kobo não existe",
     "kobo-image-processing-disabled": "O processamento de imagens está desativado neste servidor, então as configurações de imagem não podem ser alteradas",
     "toc-page": "Página {0}",
-    "kobo-sync-on-deck-tag": "Em Andamento"
+    "kobo-sync-on-deck-tag": "Em Andamento",
+    "folder-unreadable": "O Kavita não consegue ler esta pasta. Verifique as permissões dela.",
+    "theme-already-exists": "Este tema já está instalado",
+    "theme-download-failed": "Não foi possível baixar o tema, tente novamente mais tarde"
 }
