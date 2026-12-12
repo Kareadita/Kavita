@@ -80,6 +80,10 @@ If you want to see Kavita in your language, please help us localize. Drop by the
 If you want to take a stab at self-hosting, but don't have a PC, you can use either [Zenith](https://zenith.hosting/host/kavita) or [PikaPods](https://www.pikapods.com/pods?run=kavita). 
 Both these companies offer a simple interface to self-hosting and contribute back to Kavita via OpenCollective.
 
+[CoreHost](https://corehost.io/p/kavita?utm_source=github&utm_medium=readme) also runs Kavita for you as a managed app, with automatic updates and nightly backups, in Australia, the US and Poland.
+
+<a href="https://corehost.io/p/kavita?utm_source=github&utm_medium=readme"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.corehost.io/public/v1/apps/kavita/badge/price?theme=dark"><img alt="Kavita on CoreHost: from US$2.30/mo" src="https://api.corehost.io/public/v1/apps/kavita/badge/price?theme=light"></picture></a>
+
 ## Contributors
 
 This project exists thanks to all the people who contribute and upstream library maintainers. [Contribute](CONTRIBUTING.md).
