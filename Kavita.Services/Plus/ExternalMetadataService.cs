@@ -946,7 +946,8 @@ public class ExternalMetadataService : IExternalMetadataService
             return review;
         }).ToList();
 
-        externalSeriesMetadata.ExternalRatings = result.Ratings.Select(r =>
+        // Kavita+ sends 0 when the provider has no score (CBR series with no user reviews)
+        externalSeriesMetadata.ExternalRatings = result.Ratings.Where(r => r.AverageScore > 0).Select(r =>
         {
             var rating = _mapper.Map<ExternalRating>(r);
             rating.SeriesId = externalSeriesMetadata.SeriesId;
@@ -965,10 +966,6 @@ public class ExternalMetadataService : IExternalMetadataService
         recs.ExternalSeries = [.. recs.ExternalSeries, .. similarRecs.ExternalSeries];
         recs.OwnedSeries = [.. recs.OwnedSeries, .. similarRecs.OwnedSeries];
 
-        var extRatings = externalSeriesMetadata.ExternalRatings
-            .Where(r => r.AverageScore > 0)
-            .ToList();
-
         var applyMetadata = result.Series != null && series.Library != null &&  (series.Library.AllowMetadataMatching || fromMatchFlow);
         // A page visit returns here; the metadata write and cover downloads run later in ApplyExternalMetadataForSeries
         var deferApply = applyMetadata && trigger == MetadataFetchTrigger.OnDemand;
@@ -978,8 +975,9 @@ public class ExternalMetadataService : IExternalMetadataService
         {
             externalSeriesMetadata.ValidUntilUtc = DateTime.UtcNow.Add(_externalSeriesMetadataCache);
         }
-        externalSeriesMetadata.AverageExternalRating = extRatings.Count != 0 ? (int) extRatings
-            .Average(r => r.AverageScore) : 0;
+        externalSeriesMetadata.AverageExternalRating = externalSeriesMetadata.ExternalRatings.Count != 0
+            ? (int) externalSeriesMetadata.ExternalRatings.Average(r => r.AverageScore)
+            : 0;
 
         // prefer what was passed in (manual match), fall back to what K+ returned
         var beforeIds = new AuditLogMatchExternalIdsParamsDto { AniListId = series.AniListId, MalId = series.MalId,
