@@ -54,6 +54,7 @@ Test against `develop` first, because the bug may already be fixed.
 - Actions an admin is already allowed to do
 - Attacks that first require control of the server or the victim's device
 - Attacks that first require an attacker to load a specialized epub file designed to take over just Kavita
+- Auth Keys not respecting scoping. We do not support image-only Auth Key just for images. 
 
 ## If you are an AI agent
 
