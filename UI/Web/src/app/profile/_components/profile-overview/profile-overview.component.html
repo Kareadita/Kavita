@@ -13,4 +13,10 @@
       </app-carousel-reel>
     }
   }
+
+  @if (allStreamsEmpty()) {
+    <app-empty-state titleKey="no-data" descriptionKey="no-data-description" i18nPrefix="profile-overview">
+      <i icon class="fa-solid fa-book-open" aria-hidden="true"></i>
+    </app-empty-state>
+  }
 </ng-container>

@@ -10,8 +10,8 @@ import {
   viewChild
 } from '@angular/core';
 import {Router, RouterLink} from '@angular/router';
-import {asyncScheduler, filter, Subject, switchMap} from 'rxjs';
-import {map, shareReplay, tap, throttleTime} from 'rxjs/operators';
+import {asyncScheduler, filter, Observable, of, Subject, switchMap} from 'rxjs';
+import {catchError, map, shareReplay, tap, throttleTime} from 'rxjs/operators';
 import {rxResource, takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {CarouselReelComponent, NextPageLoader} from '../../carousel/_components/carousel-reel/carousel-reel.component';
 import {AsyncPipe, NgTemplateOutlet} from '@angular/common';
@@ -38,7 +38,7 @@ import {EntityCardComponent} from "../../cards/entity-card/entity-card.component
 import {CardConfigFactory} from "../../_services/card-config-factory.service";
 import {CardEntity, CardEntityFactory, SeriesCardEntity} from "../../_models/card/card-entity";
 import {PromotedIconComponent} from "../../shared/_components/promoted-icon/promoted-icon.component";
-import {FilterEntityType} from "../../_models/metadata/v2/filter-entity-type";
+import {FilterEntityType, renderableFilterEntityTypes} from "../../_models/metadata/v2/filter-entity-type";
 import {ReadingListService} from "../../_services/reading-list.service";
 import {PersonService} from "../../_services/person.service";
 import {AnnotationService} from "../../_services/annotation.service";
@@ -72,6 +72,8 @@ function mapPaginatedResult<T, U>(fn: (t: T) => U) {
     return result;
   });
 }
+
+type StreamResult = 'has-items' | 'empty' | 'error';
 
 const dashboardReloadEvents: string[] = [EVENTS.DashboardUpdate, EVENTS.SeriesAdded, EVENTS.SeriesRemoved, EVENTS.ScanSeries];
 
@@ -127,8 +129,13 @@ export class DashboardComponent {
   genre: Genre | undefined;
   refreshStreams$ = new Subject<void>();
 
-  streamCount: number = 0;
-  streamsLoaded: number = 0;
+  private streamCount = signal(0);
+  private streamResults = signal<Record<number, StreamResult>>({});
+  protected readonly isLoadingStreams = computed(() => Object.keys(this.streamResults()).length < this.streamCount());
+  protected readonly allStreamsEmpty = computed(() => {
+    const results = Object.values(this.streamResults());
+    return this.streamCount() > 0 && !this.isLoadingStreams() && !results.includes('has-items');
+  });
 
   seriesConfig = computed(() => this.cardConfigFactory.forSeries(undefined, true));
   recentlyUpdatedConfig = computed(() => this.cardConfigFactory.forRecentlyUpdated({
@@ -208,20 +215,22 @@ export class DashboardComponent {
 
   loadDashboard() {
     this.isLoadingDashboard.set(true);
-    this.streamsLoaded = 0;
-    this.streamCount = 0;
+    this.streamResults.set({});
+    this.streamCount.set(0);
     this.cdRef.markForCheck();
 
-    this.dashboardService.getDashboardStreams().subscribe(streams => {
+    this.dashboardService.getDashboardStreams().subscribe(allStreams => {
+      const streams = allStreams.filter(s => s.streamType !== StreamType.SmartFilter
+        || renderableFilterEntityTypes.includes(s.entityType));
       this.streams = streams;
-      this.streamCount = streams.length;
+      this.streamCount.set(streams.length);
       this.streams.forEach(s => {
         switch (s.streamType) {
           case StreamType.OnDeck:
             s.api = this.seriesService.getOnDeck(1, 20)
                 .pipe(
                   map(d => d.result.map(series => CardEntityFactory.series(series, { isOnDeck: true }))),
-                  tap(() => this.increment()),
+                  this.trackStream(s.id),
                   takeUntilDestroyed(this.destroyRef),
                   shareReplay({bufferSize: 1, refCount: true})
                 );
@@ -230,7 +239,7 @@ export class DashboardComponent {
             s.api = this.seriesService.getRecentlyAdded(1, 20)
                 .pipe(
                   map(d => d.result.map(series => CardEntityFactory.series(series))),
-                  tap(() => this.increment()),
+                  this.trackStream(s.id),
                   takeUntilDestroyed(this.destroyRef),
                   shareReplay({bufferSize: 1, refCount: true})
                 );
@@ -239,7 +248,7 @@ export class DashboardComponent {
             s.api = this.seriesService.getRecentlyUpdatedSeries(1, 20)
               .pipe(
                 map(d => d.map(series => CardEntityFactory.recentlyUpdatedSeries(series))),
-                tap(() => this.increment()),
+                this.trackStream(s.id),
                 takeUntilDestroyed(this.destroyRef),
                 shareReplay({bufferSize: 1, refCount: true})
               );
@@ -260,20 +269,21 @@ export class DashboardComponent {
                 }
               }))
               .pipe(
-                tap(() => this.increment()),
+                this.trackStream(s.id),
                 takeUntilDestroyed(this.destroyRef),
                 shareReplay({bufferSize: 1, refCount: true})
               );
             break;
           case StreamType.MoreInGenre:
             s.api = this.metadataService.getAllGenres([], QueryContext.Dashboard).pipe(
-                map(genres => {
+                switchMap(genres => {
+                  if (genres.length === 0) return of([]);
+
                   this.genre = genres[Math.floor(Math.random() * genres.length)];
-                  return this.genre;
+                  return this.recommendationService.getMoreIn(0, this.genre.id, 0, 30)
+                    .pipe(map(d => d.result.map(series => CardEntityFactory.series(series))));
                 }),
-                switchMap(genre => this.recommendationService.getMoreIn(0, genre.id, 0, 30)),
-                map(d => d.result.map(series => CardEntityFactory.series(series))),
-                tap(() => this.increment()),
+                this.trackStream(s.id),
                 takeUntilDestroyed(this.destroyRef),
                 shareReplay({bufferSize: 1, refCount: true})
             );
@@ -290,9 +300,18 @@ export class DashboardComponent {
     this.emptyStateResource.reload();
   }
 
-  increment() {
-    this.streamsLoaded++;
-    this.cdRef.markForCheck();
+  private trackStream<T extends readonly unknown[]>(streamId: number) {
+    return (source: Observable<T>): Observable<T | never[]> => source.pipe(
+      tap(items => this.setStreamResult(streamId, items.length > 0 ? 'has-items' : 'empty')),
+      catchError(() => {
+        this.setStreamResult(streamId, 'error');
+        return of([]);
+      }),
+    );
+  }
+
+  private setStreamResult(streamId: number, result: StreamResult) {
+    this.streamResults.update(results => ({...results, [streamId]: result}));
   }
 
   reloadStream(streamId: number, onDeck = false) {

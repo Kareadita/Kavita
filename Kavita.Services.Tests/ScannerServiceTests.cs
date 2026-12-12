@@ -4,11 +4,20 @@ using Kavita.Common.Extensions;
 using Kavita.Database;
 using Kavita.Database.Tests;
 using Kavita.Models.Entities;
+using Kavita.Models.Builders;
 using Kavita.Models.Entities.Enums;
+using Kavita.Models.Entities.Enums.KavitaPlus;
+using Kavita.Models.Entities.History;
+using Kavita.Models.Entities.Progress;
+using Kavita.Models.Entities.ReadingLists;
+using Kavita.Models.Entities.Scrobble;
+using Kavita.Models.Entities.User;
 using Kavita.Models.Metadata;
 using Kavita.Models.Parser;
+using Kavita.Services.Builders;
 using Kavita.Services.Scanner;
 using Kavita.Services.Tests.Helpers;
+using Microsoft.EntityFrameworkCore;
 using Xunit.Abstractions;
 
 namespace Kavita.Services.Tests;
@@ -1874,5 +1883,125 @@ public class ScannerServiceTests: AbstractDbTest
         Assert.NotNull(postLib);
         Assert.Single(postLib.Series);
         Assert.Single(postLib.Series.First().Volumes);
+    }
+
+    [Fact]
+    public async Task ScanLibrary_DuplicateVolumeRows_MergeAndKeepUserData()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
+        var library = await scannerHelper.GenerateScannerData("Duplicate Volumes User Data - Manga",
+            ["Witch Hat Atelier/Witch Hat Atelier v01.cbz", "Witch Hat Atelier/Witch Hat Atelier v12.cbz",
+             "Witch Hat Atelier/Witch Hat Atelier v12 c100.cbz"]);
+        var scanner = scannerHelper.CreateServices();
+        await scanner.ScanLibrary(library.Id);
+
+        var user = await context.AppUser.SingleAsync();
+        var series = await context.Series
+            .Include(s => s.Volumes).ThenInclude(v => v.Chapters).ThenInclude(c => c.Files)
+            .SingleAsync();
+        var keptVolume = series.Volumes.Single(v => v.LookupName == "12");
+        var keptChapter = keptVolume.Chapters.Single(c => c.Range != "100");
+        var chapter100 = keptVolume.Chapters.Single(c => c.Range == "100");
+        var file = keptChapter.Files.Single();
+
+        // The 2024 shape: a second volume 12 holding a duplicate of the volume's chapter, plus chapter 100 moved into it
+        var duplicateChapter = new ChapterBuilder(keptChapter.Range, keptChapter.Range)
+            .WithFile(new MangaFileBuilder(file.FilePath, file.Format, file.Pages).Build())
+            .Build();
+        var duplicateVolume = new VolumeBuilder("12").WithSeriesId(series.Id).WithChapter(duplicateChapter).Build();
+        context.Volume.Add(duplicateVolume);
+        await context.SaveChangesAsync();
+        chapter100.VolumeId = duplicateVolume.Id;
+
+        context.AppUserProgresses.Add(new AppUserProgress
+        {
+            AppUserId = user.Id, SeriesId = series.Id, LibraryId = library.Id, VolumeId = duplicateVolume.Id,
+            ChapterId = duplicateChapter.Id, PagesRead = 5,
+        });
+        context.AppUserProgresses.Add(new AppUserProgress
+        {
+            AppUserId = user.Id, SeriesId = series.Id, LibraryId = library.Id, VolumeId = keptVolume.Id,
+            ChapterId = keptChapter.Id, PagesRead = 2,
+        });
+        context.AppUserBookmark.Add(new AppUserBookmark
+        {
+            AppUserId = user.Id, SeriesId = series.Id, VolumeId = duplicateVolume.Id, ChapterId = duplicateChapter.Id, Page = 3,
+        });
+        context.AppUserBookmark.Add(new AppUserBookmark
+        {
+            AppUserId = user.Id, SeriesId = series.Id, VolumeId = duplicateVolume.Id, ChapterId = duplicateChapter.Id, Page = 4, ImageOffset = 1,
+        });
+        context.AppUserBookmark.Add(new AppUserBookmark
+        {
+            AppUserId = user.Id, SeriesId = series.Id, VolumeId = keptVolume.Id, ChapterId = keptChapter.Id, Page = 4, ImageOffset = 0,
+        });
+        context.ScrobbleEvent.Add(new ScrobbleEvent
+        {
+            ScrobbleEventType = ScrobbleEventType.ChapterRead, ScrobbleProvider = ScrobbleProvider.AniList,
+            Format = PlusMediaFormat.Manga, SeriesId = series.Id, LibraryId = library.Id, AppUserId = user.Id,
+            ChapterId = duplicateChapter.Id,
+        });
+        context.ScrobbleRuleHistory.Add(new ScrobbleRuleHistory
+        {
+            AppUserId = user.Id, Provider = ScrobbleProvider.AniList, RuleKind = TransitionRuleKind.Inactive,
+            SeriesId = series.Id, ChapterId = duplicateChapter.Id, RuleHash = "dup",
+        });
+        context.ScrobbleRuleHistory.Add(new ScrobbleRuleHistory
+        {
+            AppUserId = user.Id, Provider = ScrobbleProvider.AniList, RuleKind = TransitionRuleKind.Inactive,
+            SeriesId = series.Id, ChapterId = keptChapter.Id, RuleHash = "kept",
+        });
+        context.ScrobbleRuleHistory.Add(new ScrobbleRuleHistory
+        {
+            AppUserId = user.Id, Provider = ScrobbleProvider.MangaBaka, RuleKind = TransitionRuleKind.Inactive,
+            SeriesId = series.Id, ChapterId = duplicateChapter.Id, RuleHash = "moved",
+        });
+        context.ReadingListRemapRule.Add(new ReadingListRemapRule
+        {
+            NormalizedCblSeriesName = "witchhatatelier", CblNumber = "99", SeriesId = series.Id,
+            VolumeId = duplicateVolume.Id, ChapterId = duplicateChapter.Id, AppUserId = user.Id,
+        });
+        context.ReadingList.Add(new ReadingListBuilder("List")
+            .WithAppUserId(user.Id)
+            .WithItem(new ReadingListItemBuilder(0, series.Id, duplicateVolume.Id, duplicateChapter.Id).Build())
+            .WithItem(new ReadingListItemBuilder(1, series.Id, duplicateVolume.Id, chapter100.Id).Build())
+            .Build());
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        await scanner.ScanLibrary(library.Id, forceUpdate: true);
+        context.ChangeTracker.Clear();
+
+        var volumes = await context.Volume.AsNoTracking()
+            .Where(v => v.SeriesId == series.Id)
+            .Include(v => v.Chapters)
+            .ToListAsync();
+        Assert.Equal(2, volumes.Count);
+        Assert.Equal(2, volumes.Single(v => v.LookupName == "12").Chapters.Count);
+
+        var progress = await context.AppUserProgresses.AsNoTracking().SingleAsync(p => p.AppUserId == user.Id);
+        Assert.Equal(keptChapter.Id, progress.ChapterId);
+        Assert.Equal(5, progress.PagesRead);
+
+        var bookmarks = await context.AppUserBookmark.AsNoTracking().OrderBy(b => b.Page).ThenBy(b => b.ImageOffset).ToListAsync();
+        Assert.Equal([(3, 0), (4, 0), (4, 1)], bookmarks.Select(b => (b.Page, b.ImageOffset)));
+        Assert.All(bookmarks, b => Assert.Equal(keptChapter.Id, b.ChapterId));
+        Assert.All(bookmarks, b => Assert.Equal(keptVolume.Id, b.VolumeId));
+
+        var scrobbleEvent = await context.ScrobbleEvent.AsNoTracking().SingleAsync();
+        Assert.Equal(keptChapter.Id, scrobbleEvent.ChapterId);
+
+        var ruleHistory = await context.ScrobbleRuleHistory.AsNoTracking().OrderBy(h => h.RuleHash).ToListAsync();
+        Assert.Equal(["kept", "moved"], ruleHistory.Select(h => h.RuleHash));
+        Assert.All(ruleHistory, h => Assert.Equal(keptChapter.Id, h.ChapterId));
+
+        var remapRule = await context.ReadingListRemapRule.AsNoTracking().SingleAsync();
+        Assert.Equal(keptChapter.Id, remapRule.ChapterId);
+        Assert.Equal(keptVolume.Id, remapRule.VolumeId);
+
+        var items = await context.ReadingListItem.AsNoTracking().OrderBy(i => i.Order).ToListAsync();
+        Assert.Equal([keptChapter.Id, chapter100.Id], items.Select(i => i.ChapterId));
+        Assert.All(items, i => Assert.Equal(keptVolume.Id, i.VolumeId));
     }
 }

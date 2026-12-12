@@ -11,6 +11,7 @@ public static class MessageEventCode
     public const string ScanReadingFiles = "scan-reading-files";
     public const string ScanGroupingSeries = "scan-grouping-series";
     public const string ScanProcessingSeries = "scan-processing-series";
+    public const string ScanFinishing = "scan-finishing";
 
     #endregion
 

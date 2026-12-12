@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   input,
   OnInit,
@@ -20,6 +21,7 @@ import {toObservable} from "@angular/core/rxjs-interop";
 import {debounceTime, distinctUntilChanged, switchMap, tap} from "rxjs";
 import {LoadingComponent} from "../../../shared/loading/loading.component";
 import {form, FormField} from "@angular/forms/signals";
+import {EmptyStateComponent} from "../../../shared/_components/empty-state/empty-state.component";
 
 @Component({
   selector: 'app-profile-review-list',
@@ -29,7 +31,8 @@ import {form, FormField} from "@angular/forms/signals";
     ReviewListItemComponent,
     VirtualScrollerComponent,
     LoadingComponent,
-    FormField
+    FormField,
+    EmptyStateComponent
   ],
   templateUrl: './profile-review-list.component.html',
   styleUrl: './profile-review-list.component.scss',
@@ -57,6 +60,10 @@ export class ProfileReviewListComponent implements OnInit {
     rating: 0
   });
   formGroup = form(this.formModel);
+  protected readonly isFiltered = computed(() => {
+    const model = this.formModel();
+    return model.query.trim() !== '' || model.rating > 0;
+  });
 
   trackByReview = (_index: number, review: UserReviewExtended): string => {
     return `${review.id}-${review.seriesId}-${review.chapterId || review.createdUtc}`;

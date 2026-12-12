@@ -5,7 +5,6 @@ using System.Threading.Tasks;
 using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using Kavita.API.Repositories;
-using Kavita.Common.Helpers;
 using Kavita.Models.DTOs.SideNav;
 using Kavita.Models.Entities.User;
 using Microsoft.EntityFrameworkCore;
@@ -49,17 +48,13 @@ public class AppUserExternalSourceRepository(DataContext context, IMapper mapper
     /// <param name="apiKey"></param>
     /// <param name="ct"></param>
     /// <returns></returns>
-    public async Task<bool> ExternalSourceExists(int userId, string name, string host, string apiKey,
+    public async Task<bool> ExternalSourceExists(int userId, string name, string normalizedHost, int excludeId = 0,
         CancellationToken ct = default)
     {
-        host = host.Trim();
-        if (string.IsNullOrEmpty(host) || string.IsNullOrEmpty(name) || string.IsNullOrEmpty(apiKey)) return false;
-        var hostWithEndingSlash = UrlHelper.EnsureEndsWithSlash(host)!;
+        var upperHost = normalizedHost.ToUpper();
+        var upperName = name.Trim().ToUpper();
         return await context.AppUserExternalSource
-            .Where(s => s.AppUserId == userId )
-            .Where(s => s.Host.ToUpper().Equals(hostWithEndingSlash.ToUpper())
-                        && s.Name.ToUpper().Equals(name.ToUpper())
-                        && s.ApiKey.Equals(apiKey))
-            .AnyAsync(ct);
+            .Where(s => s.AppUserId == userId && s.Id != excludeId)
+            .AnyAsync(s => s.Host.ToUpper() == upperHost || s.Name.ToUpper() == upperName, ct);
     }
 }

@@ -29,6 +29,11 @@ public interface IVolumeRepository
     void Update(Volume volume);
     void Remove(Volume volume);
     void Remove(IList<Volume> volumes);
+    /// <summary>
+    /// Points reading list items, bookmarks, reading history, remap rules, annotations and table of contents entries
+    /// at another volume, so deleting the first one doesn't cascade them away. Runs immediately, outside the unit of work
+    /// </summary>
+    Task MoveDependentsAsync(int fromVolumeId, int toVolumeId, CancellationToken ct = default);
     Task<IList<MangaFile>> GetFilesForVolume(int volumeId, CancellationToken ct = default);
     Task<string?> GetVolumeCoverImageAsync(int volumeId, CancellationToken ct = default);
     Task<List<int>> GetChapterIdsByVolumeIds(int seriesId, IReadOnlyList<int> volumeIds, CancellationToken ct = default);

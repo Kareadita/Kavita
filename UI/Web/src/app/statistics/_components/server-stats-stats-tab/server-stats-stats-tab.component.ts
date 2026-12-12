@@ -25,6 +25,8 @@ import {forkJoin, tap} from "rxjs";
 import {ReadingList} from "../../../_models/reading-list/reading-list";
 import {PersonRolePipe} from "../../../_pipes/person-role.pipe";
 import {FilterEntityType} from "../../../_models/metadata/v2/filter-entity-type";
+import {LoadingComponent} from "../../../shared/loading/loading.component";
+import {EmptyStateComponent} from "../../../shared/_components/empty-state/empty-state.component";
 
 @Component({
   selector: 'app-server-stats-stats-tab',
@@ -39,7 +41,9 @@ import {FilterEntityType} from "../../../_models/metadata/v2/filter-entity-type"
     ReadingActivityComponent,
     StatListComponent,
     TimeDurationPipe,
-    PersonRolePipe
+    PersonRolePipe,
+    LoadingComponent,
+    EmptyStateComponent
   ],
   templateUrl: './server-stats-stats-tab.component.html',
   styleUrl: './server-stats-stats-tab.component.scss',

@@ -77,6 +77,28 @@ public class OidcServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(ou
     }
 
     [Fact]
+    public async Task UserSync_DatabaseFailure_IsNotARejection()
+    {
+        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (oidcService, _, _, userManager) = await Setup(unitOfWork, context, mapper);
+
+        var user = new AppUserBuilder("holo", "holo@localhost")
+            .WithIdentityProvider(IdentityProvider.OpenIdConnect)
+            .Build();
+        Assert.True((await userManager.CreateAsync(user)).Succeeded);
+
+        await context.Database.ExecuteSqlRawAsync(
+            "CREATE TRIGGER fail_user_update BEFORE UPDATE ON AspNetUsers BEGIN SELECT RAISE(ABORT, 'database is locked'); END;");
+
+        var principal = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.GivenName, "Lawrence")]));
+        var settings = new OidcConfigDto { SyncUserSettings = true };
+
+        var ex = await Assert.ThrowsAsync<KavitaException>(() => oidcService.SyncUserSettings(null!, settings, principal, user));
+        Assert.False(OidcService.IsSyncRejection(ex));
+        Assert.True(OidcService.IsSyncRejection(new KavitaException("errors.oidc.syncing-user", new KavitaException("errors.oidc.email-in-use"))));
+    }
+
+    [Fact]
     public async Task UserSync_CustomClaim()
     {
         var (unitOfWork, context, mapper) = await CreateDatabase();

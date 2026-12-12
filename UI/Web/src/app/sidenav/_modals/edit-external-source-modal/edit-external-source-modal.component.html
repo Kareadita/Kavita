@@ -1,0 +1,42 @@
+<ng-container *transloco="let t; prefix:'edit-external-source-modal'">
+
+  <div class="modal-header">
+    <h4 class="modal-title">
+      @if (isNew()) {
+        {{t('add-title')}}
+      } @else {
+        {{t('edit-title', {name: source()?.name})}}
+      }
+    </h4>
+    <button type="button" class="btn-close" [attr.aria-label]="t('close')" (click)="close()"></button>
+  </div>
+
+  <div class="modal-body">
+    <div class="mb-3">
+      <label for="external-source-name" class="form-label">{{t('name-label')}}</label>
+      <input id="external-source-name" class="form-control" [formField]="formGroup.name" type="text"
+             [appFormField]="formGroup.name" aria-describedby="external-source-name-validations">
+      <app-validation-errors inputId="external-source-name" [control]="formGroup.name" [messages]="{notUnique: t('name-not-unique')}" />
+    </div>
+
+    <div class="mb-3">
+      <label for="external-source-host" class="form-label">{{t('host-label')}}</label>
+      <input id="external-source-host" class="form-control" [formField]="formGroup.host" type="url"
+             [appFormField]="formGroup.host" aria-describedby="external-source-host-validations">
+      <app-validation-errors inputId="external-source-host" [control]="formGroup.host" [messages]="{notUnique: t('host-not-unique')}" />
+    </div>
+
+    <div>
+      <label for="external-source-api-key" class="form-label">{{t('api-key-label')}}</label>
+      <input id="external-source-api-key" class="form-control" [formField]="formGroup.apiKey" type="text"
+             [appFormField]="formGroup.apiKey" aria-describedby="external-source-api-key-help">
+      <div id="external-source-api-key-help" class="form-text">{{t('api-key-help')}}</div>
+    </div>
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="close()">{{t('cancel')}}</button>
+    <button type="button" class="btn btn-primary" [disabled]="formGroup().invalid() || isSaving()" (click)="save()">{{t('save')}}</button>
+  </div>
+
+</ng-container>

@@ -10,7 +10,7 @@
   @if (mostUsedValue) {
     <h6 class="stats-subtitle">{{t('sub-title', {name: userName(), mostUsed: mostUsedValue.value})}}</h6>
   } @else if (!breakDown().isLoading())  {
-    <h6 class="stats-subtitle">{{t('no-data')}}</h6>
+    <app-stats-no-data [message]="t('no-data')" />
   }
 
   <app-loading [loading]="breakDown().isLoading()" />

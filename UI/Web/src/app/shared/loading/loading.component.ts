@@ -1,5 +1,6 @@
 import {ChangeDetectionStrategy, Component, input} from '@angular/core';
 
+import {NgTemplateOutlet} from "@angular/common";
 import {TranslocoDirective} from "@jsverse/transloco";
 
 /**
@@ -7,7 +8,7 @@ import {TranslocoDirective} from "@jsverse/transloco";
  */
 @Component({
   selector: 'app-loading',
-  imports: [TranslocoDirective],
+  imports: [TranslocoDirective, NgTemplateOutlet],
   templateUrl: './loading.component.html',
   styleUrls: ['./loading.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush

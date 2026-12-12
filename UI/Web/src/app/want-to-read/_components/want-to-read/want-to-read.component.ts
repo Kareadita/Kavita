@@ -35,7 +35,6 @@ import {ImageService} from "../../../_services/image.service";
 import {SeriesService} from "../../../_services/series.service";
 import {EVENTS, MessageHubService} from "../../../_services/message-hub.service";
 import {FilterUtilitiesService} from "../../../shared/_services/filter-utilities.service";
-import {UtilityService} from "../../../shared/_services/utility.service";
 import {ScrollService} from "../../../_services/scroll.service";
 import {Pagination} from "../../../_models/pagination";
 import {FilterEvent, SeriesSortField} from "../../../_models/metadata/series-filter";
@@ -58,7 +57,6 @@ export class WantToReadComponent implements OnInit, AfterContentChecked {
   protected bulkSelectionService = inject(BulkSelectionService);
   private messageHub = inject(MessageHubService);
   private filterUtilityService = inject(FilterUtilitiesService);
-  private utilityService = inject(UtilityService);
   private document = inject<Document>(DOCUMENT);
   private readonly cdRef = inject(ChangeDetectorRef);
   private scrollService = inject(ScrollService);
@@ -130,7 +128,7 @@ export class WantToReadComponent implements OnInit, AfterContentChecked {
       this.hubService.messages$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event) => {
         if (event.event === EVENTS.SeriesRemoved) {
           const seriesRemoved = event.payload as SeriesRemovedEvent;
-          if (!this.utilityService.deepEqual(this.filter, this.filterActiveCheck)) {
+          if (this.filterUtilityService.isFilterActive(this.filter, this.filterActiveCheck)) {
             this.loadPage();
             return;
           }
@@ -164,7 +162,7 @@ export class WantToReadComponent implements OnInit, AfterContentChecked {
   }
 
   loadPage() {
-    this.filterActive = !this.utilityService.deepEqual(this.filter, this.filterActiveCheck);
+    this.filterActive = this.filterUtilityService.isFilterActive(this.filter, this.filterActiveCheck);
     this.isLoading = true;
     this.cdRef.markForCheck();
 

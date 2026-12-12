@@ -842,7 +842,7 @@ public partial class BookService(
         if (count == null || count.Content == "0")
         {
             // Treat this as a Collection
-            info.SeriesGroup += (string.IsNullOrEmpty(info.StoryArc) ? string.Empty : ",") +
+            info.SeriesGroup += (string.IsNullOrEmpty(info.SeriesGroup) ? string.Empty : ",") +
                                 readingListElem.Title.Replace(',', '_');
         }
         else

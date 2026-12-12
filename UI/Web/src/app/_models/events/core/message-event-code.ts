@@ -6,6 +6,7 @@ export enum MessageEventCode {
   ScanReadingFiles = 'scan-reading-files',
   ScanGroupingSeries = 'scan-grouping-series',
   ScanProcessingSeries = 'scan-processing-series',
+  ScanFinishing = 'scan-finishing',
 
   RootFoldersInaccessible = 'root-folders-inaccessible',
   RootFoldersEmpty = 'root-folders-empty',

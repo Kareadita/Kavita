@@ -156,11 +156,13 @@ export class ThemeManagerComponent implements OnInit {
     }
   }
 
+  trackByPreviewUrl = (index: number, url: string) => `${url}_${index}`;
+
   previewImage(imgUrl: string) {
     if (imgUrl === '') return;
 
     const ref = this.modalService.open(PreviewImageModalComponent);
-    ref.setInput('title', this.selectedTheme!.name);
+    ref.setInput('title', this.selectedTheme()?.name ?? '');
     ref.setInput('image', imgUrl);
   }
 }

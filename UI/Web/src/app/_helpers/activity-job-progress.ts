@@ -42,7 +42,14 @@ export function isFinishingStep(step: ActivityStep) {
  * ScanProgress only ends after the commit. The update sent after the last series carries 1, per-series updates stop at (N-1)/N
  */
 export function isProcessingDone(step: ActivityStep | undefined) {
-  return step?.name === EVENTS.ScanProgress && (step.eventType === 'ended' || step.progress === 1);
+  return step?.name === EVENTS.ScanProgress && (step.eventType === 'ended' || step.progress === 1 || isScanFinishing(step));
+}
+
+/**
+ * Library scans only. A series scan keeps the per-series cover and word count steps
+ */
+export function isScanFinishing(step: ActivityStep | undefined): step is ActivityStep {
+  return step?.name === EVENTS.ScanProgress && step.eventType !== 'ended' && step.code === MessageEventCode.ScanFinishing;
 }
 
 export function isMultiLibraryJob(job: ActivityJob) {
@@ -111,6 +118,10 @@ function scanSegments(job: ActivityJob): JobSegment[] {
     fill: processingDone ? 1 : (scan?.progress ?? 0),
     indeterminate: !processingDone && scan !== undefined && scan.progress === null,
   };
+
+  if (isScanFinishing(scan)) {
+    return [find, process, {weight: 1, fill: scan.progress ?? 0, indeterminate: false}];
+  }
 
   // CoverUpdateProgress reports 0 for every series, so finishing usually has no fill until the job ends
   const finishers = processingDone ? steps.filter(s => isFinishingStep(s) && s.eventType !== 'ended') : [];

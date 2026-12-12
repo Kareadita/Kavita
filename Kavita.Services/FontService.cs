@@ -227,9 +227,7 @@ public class FontService(IDirectoryService directoryService, IUnitOfWork unitOfW
             // Copy the font file to temp for nightly removal (to give user time to reclaim if made a mistake)
             var existingLocation =
                 directoryService.FileSystem.Path.Join(directoryService.EpubFontDirectory, font.FileName);
-            var newLocation =
-                directoryService.FileSystem.Path.Join(directoryService.TempDirectory, font.FileName);
-            directoryService.CopyFileToDirectory(existingLocation, newLocation);
+            directoryService.CopyFileToDirectory(existingLocation, directoryService.TempDirectory);
             directoryService.DeleteFiles([existingLocation]);
         }
         catch (Exception) { /* Swallow */ }

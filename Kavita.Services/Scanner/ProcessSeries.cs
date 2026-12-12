@@ -298,7 +298,7 @@ public class ProcessSeries(
             MessageFactory.ScanSeriesEvent(series.LibraryId, series.Id, series.Name), false);
 
         return new ProcessSeriesResult(series.Id, seriesAdded,
-            chapterChanges.Added, chapterChanges.Updated, chapterChanges.Removed);
+            chapterChanges.Added, chapterChanges.Updated, chapterChanges.Removed, Pages: series.Pages);
     }
 
     private async Task ReportDuplicateSeriesLookup(Library library, ParserInfo firstInfo, Exception ex)
@@ -789,7 +789,7 @@ public class ProcessSeries(
 
         foreach (var parsedInfo in args.ParsedInfos)
         {
-            var volume = FindOrCreateVolume(args, ranges, parsedInfo);
+            var volume = await FindOrCreateVolume(args, ranges, parsedInfo);
             var chapter = FindOrCreateChapter(args, ranges, notReadFileIds, parsedInfo);
 
             if (chapter.Id == 0)
@@ -923,21 +923,15 @@ public class ProcessSeries(
             .Where(f => kept.Contains(f.FilePath));
     }
 
-    private Volume FindOrCreateVolume(ProcessParserInfosArgs args, RangeIndex ranges, ParserInfo info)
+    private async Task<Volume> FindOrCreateVolume(ProcessParserInfosArgs args, RangeIndex ranges, ParserInfo info)
     {
         var volumeNumber = ranges.VolumeLookupName(info.Volumes);
 
-        Volume? volume;
-        try
+        var matches = args.Series.Volumes.Where(v => v.LookupName == volumeNumber).OrderBy(v => v.Id).ToList();
+        var volume = matches.FirstOrDefault();
+        if (matches.Count > 1)
         {
-            volume = args.Series.Volumes.SingleOrDefault(v => v.LookupName == volumeNumber);
-        }
-        catch (InvalidOperationException ex)
-        {
-            if (!ex.Message.Equals("Sequence contains more than one matching element")) throw;
-
-            logger.LogCritical(ex, "[ScannerService] Kavita found corrupted volume entries on {SeriesName}. Please delete the series from Kavita via UI and rescan", args.Series.Name);
-            throw new KavitaException($"Kavita found corrupted volume entries on {args.Series.Name}. Please delete the series from Kavita via UI and rescan");
+            await MergeDuplicateVolumes(args.Series, volume!, matches.Skip(1).ToList());
         }
 
         if (volume == null)
@@ -952,6 +946,50 @@ public class ProcessSeries(
         volume.Name = volume.GetNumberTitle();
 
         return volume;
+    }
+
+    /// <summary>
+    /// Folds volumes that share a LookupName into one. A chapter with the same range as one already on the kept volume
+    /// hands its files and user data to that chapter and is deleted; any other chapter moves across as is
+    /// </summary>
+    private async Task MergeDuplicateVolumes(Series series, Volume keep, IList<Volume> duplicates)
+    {
+        logger.LogWarning("[ScannerService] {SeriesName} ({SeriesId}) has {Count} extra volume rows for volume {VolumeName}, merging volumes {VolumeIds} into {KeptId}",
+            series.Name, series.Id, duplicates.Count, keep.Name, string.Join(", ", duplicates.Select(v => v.Id)), keep.Id);
+
+        foreach (var duplicate in duplicates)
+        {
+            // Deleting the volume cascades to rows that point at it by VolumeId, even for chapters that move across
+            await unitOfWork.VolumeRepository.MoveDependentsAsync(duplicate.Id, keep.Id);
+
+            foreach (var chapter in duplicate.Chapters.ToList())
+            {
+                var match = keep.Chapters.FirstOrDefault(c => c.Range == chapter.Range && c.IsSpecial == chapter.IsSpecial);
+                if (match == null)
+                {
+                    chapter.Volume = keep;
+                    chapter.VolumeId = keep.Id;
+                    keep.Chapters.Add(chapter);
+                    continue;
+                }
+
+                await unitOfWork.ChapterRepository.MoveUserDataAsync(chapter.Id, match.Id, keep.Id);
+                foreach (var file in chapter.Files.Where(f => match.Files.All(m => m.FilePath != f.FilePath)).ToList())
+                {
+                    file.Chapter = match;
+                    file.ChapterId = match.Id;
+                    match.Files.Add(file);
+                }
+
+                logger.LogDebug("[ScannerService] Merged chapter {ChapterId} into {MatchId} for {SeriesName}", chapter.Id, match.Id, series.Name);
+                unitOfWork.ChapterRepository.Remove(chapter);
+            }
+
+            duplicate.Chapters.Clear();
+            unitOfWork.VolumeRepository.Remove(duplicate);
+        }
+
+        series.Volumes = [.. series.Volumes.Where(v => !duplicates.Contains(v))];
     }
 
     private Chapter FindOrCreateChapter(ProcessParserInfosArgs args, RangeIndex ranges, HashSet<int> unverifiedFileIds,

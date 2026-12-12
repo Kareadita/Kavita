@@ -31,8 +31,9 @@ public sealed record ProcessSeriesArgs
 
 /// <param name="SeriesId">Null when nothing was saved</param>
 /// <param name="Failed">The update threw or could not be saved, as opposed to having nothing to process</param>
+/// <param name="Pages">The saved series' page count</param>
 public sealed record ProcessSeriesResult(int? SeriesId, bool SeriesAdded, int ChaptersAdded, int ChaptersUpdated, int ChaptersRemoved,
-    bool Failed = false)
+    bool Failed = false, int Pages = 0)
 {
     public static readonly ProcessSeriesResult NotSaved = new(null, false, 0, 0, 0);
     public static readonly ProcessSeriesResult UpdateFailed = new(null, false, 0, 0, 0, Failed: true);

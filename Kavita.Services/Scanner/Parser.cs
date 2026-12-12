@@ -56,6 +56,10 @@ public static partial class Parser
 
     private const string Number = @"\d+(\.\d)?";
     private const string NumberRange = Number + @"(-" + Number + @")?";
+    // #19, #-1, #19.5, #19.HU, #5AU, #PR-10, #½, #∞. The dotted suffix skips a trailing file extension, so #04.cbz stays 04.
+    // A suffix without a dot needs 2+ letters, so variant covers like #1A stay with #1
+    private const string IssueNumber =
+        @"(?:\d*½|∞|-?(?:[a-z]+-)?\d+(?:\.\d+|(?!(?:" + SupportedExtensions + @")$)\.[a-z]+|[a-z]{2,})?)";
 
     /// <summary>
     /// non-greedy matching of a string where parenthesis are balanced
@@ -324,6 +328,10 @@ public static partial class Parser
         new Regex(
             @"^(?!Vol)(?!Chapter)(?<Series>.+?)(-|_|\s|#)\d+(-\d+)?(권|화|話)",
             MatchOptions, RegexTimeout),
+        // Series Title Max 100- #1 (#4836), Kodoja #001 (March 2016)
+        new Regex(
+            @"^(?!Vol)(?!Chapter)(?<Series>.+?)(\s|_)*-?\s*#\d+",
+            MatchOptions, RegexTimeout),
         // [BAA]_Darker_than_Black_Omake-1, Bleach 001-002, Kodoja #001 (March 2016), Episode 20.cbz (no match)
         new Regex(
             @"^(?!Vol)(?!Chapter)(?!(Ch(ap)?|Ep(isode)?)\.?\s*\d)(?<Series>.+?)(-|_|\s|#)\d+(-\d+)?",
@@ -369,9 +377,9 @@ public static partial class Parser
         new Regex(
             @"(?<Series>.+?)\s?(\b|_|-)\s?((vol|tome|t)\.?)(?<Volume>\d+(-\d+)?)",
             MatchOptions, RegexTimeout),
-        // Invincible Vol 01 Family matters (2005) (Digital)
+        // Invincible Vol 01 Family matters (2005) (Digital), Mob Psycho 100 Volume 1
         new Regex(
-            @"(?<Series>.+?)(\b|_)((vol|tome|t)\.?)(\s|_)(?<Volume>\d+(-\d+)?)",
+            @"(?<Series>.+?)(\b|_)((vol(ume)?|tome|t)\.?)(\s|_)(?<Volume>\d+(-\d+)?)",
             MatchOptions, RegexTimeout),
         // Batman Beyond 2.0 001 (2013)
         new Regex(
@@ -393,9 +401,9 @@ public static partial class Parser
         new Regex(
             @"^(?<Series>.+?)(?: |_|-)(v|t)\d+",
             MatchOptions, RegexTimeout),
-        // Amazing Man Comics chapter 25
+        // Amazing Man Comics chapter 25, Mob Psycho 100 Ch 1
         new Regex(
-            @"^(?<Series>.+?)(?: |_)c(hapter) \d+",
+            @"^(?<Series>.+?)(?: |_)ch(apter)?\.? ?\d+",
             MatchOptions, RegexTimeout),
         // Amazing Man Comics issue #25, Amazing Man Comics issue #-1
         new Regex(
@@ -409,9 +417,9 @@ public static partial class Parser
         new Regex(
             @"^(?<Series>.+?)Vol\.?\s?#?(?:\d+)",
             MatchOptions, RegexTimeout),
-        // Batman & Robin the Teen Wonder #0, The Incredible Hulk #-1 (1997)
+        // Batman & Robin the Teen Wonder #0, The Incredible Hulk #-1 (1997), Book and Record Set #PR-10 (1974)
         new Regex(
-            @"^(?<Series>.*)(?: |_)#-?\d+",
+            @"^(?<Series>.*)(?: |_)#" + IssueNumber,
             MatchOptions, RegexTimeout),
         // Batman & Catwoman - Trail of the Gun 01, Batman & Grendel (1996) 01 - Devil's Bones, Teen Titans v1 001 (1966-02) (digital) (OkC.O.M.P.U.T.O.-Novus)
         new Regex(
@@ -574,9 +582,9 @@ public static partial class Parser
         new Regex(
             @"^(?<Series>.+?)(?: |_)v(?<Volume>\d+)(?: |_)(c? ?)(?<Chapter>(\d+(\.\d)?)-?(\d+(\.\d)?)?)(c? ?)",
             MatchOptions, RegexTimeout),
-        // Batman & Robin the Teen Wonder #0, The Incredible Hulk #-1 (1997)
+        // Batman & Robin the Teen Wonder #0, The Incredible Hulk #-1 (1997), The Amazing Spider-Man #19.HU (2019)
         new Regex(
-            @"^(?<Series>.+?)(?:\s|_)#(?<Chapter>-?\d+)",
+            @"^(?<Series>.+?)(?:\s|_)#(?<Chapter>" + IssueNumber + ")",
             MatchOptions, RegexTimeout),
         // Batman 2016 - Chapter 01, Batman 2016 - Issue 01, Batman 2016 - Issue #01, Blade Runner 2019 - Ch. 01
         new Regex(
@@ -601,7 +609,7 @@ public static partial class Parser
             MatchOptions, RegexTimeout),
         // Batman & Catwoman - Trail of the Gun 01, Batman & Grendel (1996) 01 - Devil's Bones, Teen Titans v1 001 (1966-02) (digital) (OkC.O.M.P.U.T.O.-Novus)
         new Regex(
-            @"^(?<Series>.+?)(?<!Vol)(?<!Vol.)(?<!Volume)(?<!Tome)(?: (?<Chapter>\d+))(?!\d)(?![\s_]*-?[\s_]*(?:vol(?:ume)?|tome)(?![a-zA-Z]))",
+            @"^(?<Series>.+?)(?<!Vol)(?<!Vol.)(?<!Volume)(?<!Tome)(?: (?<Chapter>\d+))(?!\d)(?![\s_]*-?[\s_]*(?:(?:vol(?:ume)?|tome)(?![a-zA-Z])|v\d))",
             MatchOptions, RegexTimeout),
         // Saga 001 (2012) (Digital) (Empire-Zone)
         new Regex(
@@ -861,7 +869,17 @@ public static partial class Parser
 
         if (!value.Contains('-'))
         {
-            return RemoveLeadingZeroes(hasPart ? AddChapterPart(value) : value);
+            var trimmed = RemoveLeadingZeroes(hasPart ? AddChapterPart(value) : value);
+
+            var startedWithNumber = value.Length > 0 && char.IsDigit(value[0]);
+            var numberWasRemoved = char.IsLetter(trimmed[0]);
+            if (startedWithNumber && numberWasRemoved)
+            {
+                // "0AU" trims to "AU": the zero is the issue number, not padding
+                return "0" + trimmed;
+            }
+
+            return trimmed;
         }
 
         var tokens = value.Split("-");
@@ -959,7 +977,7 @@ public static partial class Parser
             foreach (var groups in matches.Select(match => match.Groups))
             {
                 if (!groups["Chapter"].Success || groups["Chapter"] == Match.Empty) continue;
-                var value = groups["Chapter"].Value;
+                var value = ExpandHalf(groups["Chapter"].Value);
                 var hasPart = groups["Part"].Success;
                 return FormatValue(value, hasPart);
 
@@ -967,6 +985,17 @@ public static partial class Parser
         }
 
         return DefaultChapter;
+    }
+
+    /// <summary>
+    /// ½ -> 0.5, 1½ -> 1.5. Anything else is returned unchanged
+    /// </summary>
+    public static string ExpandHalf(string value)
+    {
+        if (!value.EndsWith('½')) return value;
+
+        var whole = value[..^1];
+        return $"{(whole.Length == 0 ? "0" : whole)}.5";
     }
 
     private static string RemoveEditionTagHolders(string title)
@@ -1036,7 +1065,9 @@ public static partial class Parser
     public static string RemoveLeadingZeroes(string title)
     {
         var ret = title.TrimStart(LeadingZeroesTrimChars);
-        return string.IsNullOrEmpty(ret) ? "0" : ret;
+        if (string.IsNullOrEmpty(ret)) return "0";
+
+        return ret.StartsWith('.') ? $"0{ret}" : ret;
     }
 
     public static bool IsArchive(string filePath)

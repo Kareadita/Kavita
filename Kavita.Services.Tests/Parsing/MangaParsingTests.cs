@@ -376,6 +376,7 @@ public class MangaParsingTests
     [InlineData("Ep. 162.cbz", "")]
     [InlineData("Ep 162.cbz", "")]
     [InlineData("Episode 162 - The Return.cbz", "")]
+    [InlineData("Series Title Max 100- #1.cbz", "Series Title Max 100")]
     public void ParseSeriesTest(string filename, string expected)
     {
         Assert.Equal(expected, Parser.ParseSeries(filename, LibraryType.Manga));

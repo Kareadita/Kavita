@@ -447,7 +447,7 @@ public class ThemeService(
             if (!directoryService.FileSystem.File.Exists(newLocation))
             {
                 logger.LogInformation("Copying Deleted theme file ({FileName}) to config/temp, it will be removed at midnight", theme.FileName);
-                directoryService.CopyFileToDirectory(existingLocation, newLocation);
+                directoryService.CopyFileToDirectory(existingLocation, directoryService.TempDirectory);
             }
 
             directoryService.DeleteFiles([existingLocation]);

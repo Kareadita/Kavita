@@ -170,7 +170,7 @@ public class ReadingProfileController(ILogger<ReadingProfileController> logger, 
     /// <param name="profileId"></param>
     /// <returns></returns>
     /// <exception cref="KavitaException"></exception>
-    /// <exception cref="UnauthorizedAccessException"></exception>
+    /// <exception cref="KavitaUnauthenticatedUserException"></exception>
     [HttpDelete]
     [DisallowRole(PolicyConstants.ReadOnlyRole)]
     public async Task<IActionResult> DeleteReadingProfile([FromQuery] int profileId)

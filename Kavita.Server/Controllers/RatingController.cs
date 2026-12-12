@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Kavita.API.Database;
 using Kavita.API.Repositories;
 using Kavita.API.Services;
+using Kavita.Common;
 using Kavita.Models.DTOs;
 using Kavita.Models.Entities.Enums;
 using Kavita.Server.Attributes;
@@ -24,13 +25,13 @@ public class RatingController(
     /// </summary>
     /// <param name="updateRating"></param>
     /// <returns></returns>
-    /// <exception cref="UnauthorizedAccessException"></exception>
+    /// <exception cref="KavitaUnauthenticatedUserException"></exception>
     [HttpPost("series")]
     public async Task<ActionResult> UpdateSeriesRating(UpdateRatingDto updateRating)
     {
         var ct = HttpContext.RequestAborted;
         var user = await unitOfWork.UserRepository.GetUserByIdAsync(UserId, AppUserIncludes.Ratings | AppUserIncludes.ChapterRatings, ct);
-        if (user == null) throw new UnauthorizedAccessException();
+        if (user == null) throw new KavitaUnauthenticatedUserException();
 
         if (!await unitOfWork.UserRepository.HasAccessToSeries(UserId, updateRating.SeriesId, ct))
             return NotFound();
@@ -48,13 +49,13 @@ public class RatingController(
     /// </summary>
     /// <param name="updateRating">chapterId must be set</param>
     /// <returns></returns>
-    /// <exception cref="UnauthorizedAccessException"></exception>
+    /// <exception cref="KavitaUnauthenticatedUserException"></exception>
     [HttpPost("chapter")]
     public async Task<ActionResult> UpdateChapterRating(UpdateRatingDto updateRating)
     {
         var ct = HttpContext.RequestAborted;
         var user = await unitOfWork.UserRepository.GetUserByIdAsync(UserId, AppUserIncludes.Ratings | AppUserIncludes.ChapterRatings, ct);
-        if (user == null) throw new UnauthorizedAccessException();
+        if (user == null) throw new KavitaUnauthenticatedUserException();
 
         if (!await unitOfWork.UserRepository.HasAccessToSeries(UserId, updateRating.SeriesId, ct))
             return NotFound();

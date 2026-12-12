@@ -13,146 +13,101 @@ import {from} from "rxjs";
 export class ConfirmService {
   private modalService = inject(ModalService);
 
-
-  defaultConfirm = new ConfirmConfig();
-  defaultAlert = new ConfirmConfig();
-  defaultInfo = new ConfirmConfig();
-  defaultPrompt = new ConfirmConfig();
-
-  constructor() {
-    this.defaultConfirm.buttons = [
+  readonly defaultConfirm: Readonly<ConfirmConfig> = {
+    ...new ConfirmConfig(),
+    header: 'confirm.confirm',
+    buttons: [
       {text: 'confirm.cancel', type: 'secondary'},
       {text: 'confirm.confirm', type: 'primary'},
-    ];
+    ],
+  };
 
-    this.defaultAlert._type = 'alert';
-    this.defaultAlert.header = 'confirm.alert';
-    this.defaultAlert.buttons = [
+  readonly defaultAlert: Readonly<ConfirmConfig> = {
+    ...new ConfirmConfig(),
+    _type: 'alert',
+    header: 'confirm.alert',
+    buttons: [
       {text: 'confirm.ok', type: 'primary'}
-    ];
+    ],
+  };
 
-    this.defaultInfo.buttons = [
+  readonly defaultInfo: Readonly<ConfirmConfig> = {
+    ...new ConfirmConfig(),
+    _type: 'info',
+    header: 'confirm.info',
+    buttons: [
       {text: 'confirm.ok', type: 'primary'}
-    ];
-    this.defaultInfo.header = 'confirm.info';
-    this.defaultInfo._type = 'info';
+    ],
+  };
 
-    this.defaultPrompt.buttons = [
+  readonly defaultPrompt: Readonly<ConfirmConfig> = {
+    ...new ConfirmConfig(),
+    _type: 'prompt',
+    header: 'confirm.prompt',
+    buttons: [
       {text: 'confirm.cancel', type: 'secondary'},
       {text: 'confirm.ok', type: 'primary'}
-    ];
-    this.defaultPrompt.header = 'confirm.prompt';
-    this.defaultPrompt._type = 'prompt';
-  }
+    ],
+  };
 
   public confirm$(content?: string, config?: ConfirmConfig) {
     return from(this.confirm(content, config));
   }
 
   public async confirm(content?: string, config?: ConfirmConfig): Promise<boolean> {
-    return new Promise((resolve, reject) => {
-      if (content === undefined && config === undefined) {
-        console.error('Confirm must have either text or a config object passed');
-        return reject(false);
-      }
+    if (content === undefined && config === undefined) {
+      console.error('Confirm must have either text or a config object passed');
+      throw false;
+    }
 
-      if (content !== undefined && config === undefined) {
-        config = this.defaultConfirm;
-        config.header = 'confirm.confirm';
-        config.content = content;
-      }
-      if (content !== undefined && content !== '' && config!.content === '') {
-        config!.content = content;
-      }
+    const resolved = {...(config ?? this.defaultConfirm)};
+    if (content && resolved.content === '') {
+      resolved.content = content;
+    }
 
-      const modalRef = this.modalService.open(ConfirmDialogComponent, confirmModal());
-      modalRef.setInput('config', config ?? new ConfirmConfig());
-      modalRef.closed.pipe(take(1)).subscribe(result => {
-        return resolve(result);
-      });
-      modalRef.dismissed.subscribe(() => {
-        return resolve(false);
-      });
-    });
-
+    return this.open(resolved, false);
   }
 
   public async info(content: string, header?: string, config?: ConfirmConfig): Promise<boolean> {
-    return new Promise((resolve, reject) => {
-      if (content === undefined && config === undefined) {
-        console.error('Alert must have either text or a config object passed');
-        return reject(false);
-      }
+    if (content === undefined && config === undefined) {
+      console.error('Alert must have either text or a config object passed');
+      throw false;
+    }
 
-      if (content !== undefined && config === undefined) {
-        config = this.defaultInfo;
-        config.content = content;
-
-        if (header != undefined) {
-          config.header = header;
-        }
-      }
-
-      const modalRef = this.modalService.open(ConfirmDialogComponent, confirmModal());
-      modalRef.setInput('config', config ?? new ConfirmConfig());
-      modalRef.closed.pipe(take(1)).subscribe(result => {
-        return resolve(result);
-      });
-      modalRef.dismissed.subscribe(() => {
-        return resolve(false);
-      });
-    });
+    const resolved = config ?? {...this.defaultInfo, content, header: header ?? this.defaultInfo.header};
+    return this.open(resolved, false);
   }
 
   public async alert(content?: string, config?: ConfirmConfig): Promise<boolean> {
-    return new Promise((resolve, reject) => {
-      if (content === undefined && config === undefined) {
-        console.error('Alert must have either text or a config object passed');
-        return reject(false);
-      }
+    if (content === undefined && config === undefined) {
+      console.error('Alert must have either text or a config object passed');
+      throw false;
+    }
 
-      if (content !== undefined && config === undefined) {
-        config = this.defaultAlert;
-        config.header = 'confirm.alert';
-        config.content = content;
-      }
-
-      const modalRef = this.modalService.open(ConfirmDialogComponent, confirmModal());
-      modalRef.setInput('config', config ?? new ConfirmConfig());
-      modalRef.closed.pipe(take(1)).subscribe(result => {
-        return resolve(result);
-      });
-      modalRef.dismissed.subscribe(() => {
-        return resolve(false);
-      });
-    });
+    const resolved = config ?? {...this.defaultAlert, content: content!};
+    return this.open(resolved, false);
   }
 
   public async prompt(title: string | undefined = undefined, config: ConfirmConfig | undefined = undefined): Promise<string> {
+    if (title === undefined && config === undefined) {
+      console.error('Confirm must have either text or a config object passed');
+      throw false;
+    }
 
-    return new Promise((resolve, reject) => {
-      if (title === undefined && config === undefined) {
-        console.error('Confirm must have either text or a config object passed');
-        return reject(false);
-      }
+    const resolved = {...(config ?? this.defaultPrompt)};
+    if (title && (config === undefined || resolved.header === '')) {
+      resolved.header = title;
+    }
 
-      if (title !== undefined && config === undefined) {
-        config = this.defaultPrompt;
-        config.header = title;
-      }
-      if (title !== undefined && title !== '' && config!.header === '') {
-        config!.header = title;
-      }
+    return this.open(resolved, '');
+  }
 
+  private open<T>(config: ConfirmConfig, dismissedValue: T): Promise<T> {
+    return new Promise(resolve => {
       const modalRef = this.modalService.open(ConfirmDialogComponent, confirmModal());
-      modalRef.setInput('config', config ?? new ConfirmConfig());
-      modalRef.closed.pipe(take(1)).subscribe(result => {
-        return resolve(result);
-      });
-      modalRef.dismissed.subscribe(() => {
-        return resolve('');
-      });
+      modalRef.setInput('config', config);
+      modalRef.closed.pipe(take(1)).subscribe(result => resolve(result));
+      modalRef.dismissed.pipe(take(1)).subscribe(() => resolve(dismissedValue));
     });
-
   }
 }

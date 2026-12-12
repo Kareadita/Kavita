@@ -247,6 +247,8 @@ public static class IdentityServiceExtensions
             options.ResponseMode = supportsFormPost ? OpenIdConnectResponseMode.FormPost : OpenIdConnectResponseMode.Query;
             options.CallbackPath = OidcCallback;
             options.SignedOutCallbackPath = OidcLogoutCallback;
+            // Keys must always be valid
+            options.TokenValidationParameters.ValidateIssuerSigningKey = true;
 
             options.SaveTokens = true;
             options.GetClaimsFromUserInfoEndpoint = true;

@@ -1,10 +1,12 @@
 <ng-container *transloco="let t; prefix: 'profile-activity'">
   @if (isLoading()) {
-    <div class="loading-container py-5">
+    <div class="loading-container d-flex justify-content-center align-items-center py-5">
       <app-loading [loading]="true"></app-loading>
     </div>
   } @else if (pagination()?.totalItems === 0) {
-    <app-stats-no-data [message]="t('no-data')"/>
+    <app-empty-state titleKey="no-data" descriptionKey="no-data-description" i18nPrefix="profile-activity">
+      <i icon class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+    </app-empty-state>
   } @else {
     @if (totalPages() > 1) {
       <nav [attr.aria-label]="t('pagination-label')" class="d-flex justify-content-center my-3">
@@ -145,8 +147,8 @@
     </span>
 
     @if (showInfo) {
-      <button class="btn btn-icon flex-shrink-0" (click)="displayInfo(entry)" aria-labelledby="label-{{entry.id}}">
-        <i class="fa fa-info" aria-hidden="true"></i>
+      <button class="btn btn-icon flex-shrink-0" (click)="displayInfo(entry)">
+        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
         <span class="visually-hidden">{{t('info-alt')}}</span>
       </button>
     }

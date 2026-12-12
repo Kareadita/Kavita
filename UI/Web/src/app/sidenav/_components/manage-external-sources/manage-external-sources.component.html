@@ -4,26 +4,48 @@
     <a [href]="WikiLink.CustomizeExternalSource" target="_blank" rel="noopener noreferrer">{{t('help-link')}}</a>
   </p>
 
-
-  <div class="row g-0 justify-content-between align-items-end mb-3">
-    <div class="col-9">
+  <div class="d-flex justify-content-between align-items-end gap-2 mb-3">
+    <div class="flex-grow-1">
       <app-filter-field [(query)]="filterQuery" [label]="t('filter')" />
     </div>
-    <div class="col-auto ms-2">
-      <button class="btn btn-primary" (click)="addNewExternalSource()">{{t('add-source')}}</button>
-    </div>
+    <button type="button" class="btn btn-primary" (click)="addSource()">
+      <i class="fa-solid fa-plus me-1" aria-hidden="true"></i>{{t('add-source')}}
+    </button>
   </div>
 
-  @for(externalSource of filteredExternalSources(); track externalSource; let idx = $index) {
-    <app-edit-external-source-item [source]="externalSource"
-                                   (sourceUpdate)="updateSource(idx, $event)"
-                                   (sourceDelete)="deleteSource(idx, $event)"
-                                   [isViewMode]="externalSource.id !== 0" />
-  } @empty {
-    <app-empty-state titleKey="no-data"  [i18nPrefix]="'manage-external-sources'">
-      <i icon class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+  @if (filteredExternalSources().length > 0) {
+    <ul class="list-group">
+      @for (source of filteredExternalSources(); track source.id) {
+        <li class="list-group-item d-flex align-items-center gap-3">
+          <div class="flex-grow-1 text-truncate">
+            <div class="fw-medium text-truncate">{{source.name}}</div>
+            <div class="host text-muted text-truncate">{{source.host}}</div>
+          </div>
+
+          @if (inSideNavIds().has(source.id)) {
+            <span class="badge rounded-pill bg-secondary flex-shrink-0">{{t('in-side-nav')}}</span>
+          }
+
+          <div class="d-flex gap-1 flex-shrink-0">
+            <button type="button" class="btn btn-icon" (click)="editSource(source)">
+              <i class="fa-solid fa-pen" aria-hidden="true"></i>
+              <span class="visually-hidden">{{t('edit-alt', {name: source.name})}}</span>
+            </button>
+            <button type="button" class="btn btn-icon" (click)="deleteSource(source)">
+              <i class="fa-solid fa-trash" aria-hidden="true"></i>
+              <span class="visually-hidden">{{t('delete-alt', {name: source.name})}}</span>
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else if (externalSources().length > 0) {
+    <app-empty-state titleKey="no-data-filtered" descriptionKey="no-data-filtered-description" i18nPrefix="manage-external-sources">
+      <i icon class="fa-solid fa-filter" aria-hidden="true"></i>
+    </app-empty-state>
+  } @else {
+    <app-empty-state titleKey="no-data" descriptionKey="no-data-description" i18nPrefix="manage-external-sources">
+      <i icon class="fa-solid fa-link" aria-hidden="true"></i>
     </app-empty-state>
   }
-
 </ng-container>
-

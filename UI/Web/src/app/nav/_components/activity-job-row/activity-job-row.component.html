@@ -91,6 +91,8 @@
             }
             @if (seriesFinishingLabel(); as label) {
               {{label}}
+            } @else if (scanFinishing(); as count) {
+              {{t('finishing-up-count-label', count)}}
             } @else if (finishingStep(); as finishing) {
               {{finishing | eventTitle : false : libraryNames()}}
             } @else if (finishingUp()) {

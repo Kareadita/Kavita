@@ -113,12 +113,15 @@ button {
 
   --bs-btn-active-bg: var(--btn-primary-hover-bg-color);
   --bs-btn-active-border-color: var(--btn-primary-hover-border-color);
+  --bs-btn-hover-bg: var(--btn-primary-hover-bg-color);
+  --bs-btn-hover-border-color: var(--btn-primary-hover-border-color);
+  --bs-btn-hover-color: var(--btn-primary-hover-text-color);
 
   i {
     color: var(--btn-outline-primary-text-color);
   }
 
-  &:hover, &:focus-visible {
+  &:hover, &:focus-visible, .btn-check + &:hover {
     color: var(--btn-primary-hover-text-color);
     background-color: var(--btn-primary-hover-bg-color);
     border-color: var(--btn-primary-hover-border-color);
@@ -138,7 +141,7 @@ button {
     color: var(--btn-outline-secondary-text-color);
   }
 
-  &:hover, &:focus-visible {
+  &:hover, &:focus-visible, .btn-check + &:hover {
     color: var(--btn-secondary-text-color);
     background-color: var(--btn-secondary-bg-color);
     border-color: var(--btn-secondary-border-color);
@@ -158,7 +161,7 @@ button {
     color: var(--btn-outline-warning-text-color);
   }
 
-  &:hover, &:focus-visible {
+  &:hover, &:focus-visible, .btn-check + &:hover {
     color: var(--btn-warning-text-color);
     background-color: var(--btn-warning-bg-color);
     border-color: var(--btn-warning-border-color);
@@ -178,7 +181,7 @@ button {
     color: var(--btn-outline-danger-text-color);
   }
 
-  &:hover, &:focus-visible {
+  &:hover, &:focus-visible, .btn-check + &:hover {
     color: var(--btn-outline-danger-hover-text-color);
     background-color: var(--error-color);
     border-color: var(--error-color);

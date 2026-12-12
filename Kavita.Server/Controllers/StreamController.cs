@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Kavita.API.Attributes;
 using Kavita.API.Database;
 using Kavita.API.Services;
+using Kavita.Common;
 using Kavita.Models.Constants;
 using Kavita.Models.DTOs.Dashboard;
 using Kavita.Models.DTOs.SideNav;
@@ -15,7 +16,8 @@ namespace Kavita.Server.Controllers;
 /// </summary>
 public class StreamController(
     IStreamService streamService,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    ILocalizationService localizationService)
     : BaseApiController
 {
     /// <summary>
@@ -55,11 +57,18 @@ public class StreamController(
     /// <param name="dto"></param>
     /// <returns></returns>
     [HttpPost("create-external-source")]
+    [DisallowRole(PolicyConstants.ReadOnlyRole)]
     public async Task<ActionResult<ExternalSourceDto>> CreateExternalSource(ExternalSourceDto dto)
     {
-        // Check if a host and api key exists for the current user
         var ct = HttpContext.RequestAborted;
-        return Ok(await streamService.CreateExternalSource(UserId, dto, ct));
+        try
+        {
+            return Ok(await streamService.CreateExternalSource(UserId, dto, ct));
+        }
+        catch (KavitaException ex)
+        {
+            return BadRequest(await localizationService.TranslateAsync(UserId, ex.Message));
+        }
     }
 
     /// <summary>
@@ -71,22 +80,28 @@ public class StreamController(
     [DisallowRole(PolicyConstants.ReadOnlyRole)]
     public async Task<ActionResult<ExternalSourceDto>> UpdateExternalSource(ExternalSourceDto dto)
     {
-        // Check if a host and api key exists for the current user
         var ct = HttpContext.RequestAborted;
-        return Ok(await streamService.UpdateExternalSource(UserId, dto, ct));
+        try
+        {
+            return Ok(await streamService.UpdateExternalSource(UserId, dto, ct));
+        }
+        catch (KavitaException ex)
+        {
+            return BadRequest(await localizationService.TranslateAsync(UserId, ex.Message));
+        }
     }
 
     /// <summary>
-    /// Validates the external source by host is unique (for this user)
+    /// True when another of this user's external sources has the same name or host. Create and update enforce the same rule
     /// </summary>
-    /// <param name="dto"></param>
+    /// <param name="dto">Id is the source being edited, 0 for a new one</param>
     /// <returns></returns>
     [HttpPost("external-source-exists")]
     [DisallowRole(PolicyConstants.ReadOnlyRole)]
     public async Task<ActionResult<bool>> ExternalSourceExists(ExternalSourceDto dto)
     {
         var ct = HttpContext.RequestAborted;
-        return Ok(await unitOfWork.AppUserExternalSourceRepository.ExternalSourceExists(UserId, dto.Name, dto.Host, dto.ApiKey, ct));
+        return Ok(await streamService.ExternalSourceExists(UserId, dto, ct));
     }
 
     /// <summary>
@@ -96,7 +111,7 @@ public class StreamController(
     /// <returns></returns>
     [HttpDelete("delete-external-source")]
     [DisallowRole(PolicyConstants.ReadOnlyRole)]
-    public async Task<ActionResult> ExternalSourceExists(int externalSourceId)
+    public async Task<ActionResult> DeleteExternalSource(int externalSourceId)
     {
         var ct = HttpContext.RequestAborted;
         await streamService.DeleteExternalSource(UserId, externalSourceId, ct);

@@ -51,7 +51,10 @@ export class PersonalTableOfContentsComponent implements OnInit {
 
   async removeBookmark(bookmark: PersonalToC) {
 
-    if (!await this.confirmService.confirm(translate('toasts.confirm-delete-bookmark'))) return;
+    if (!await this.confirmService.confirm(translate('toasts.confirm-delete-bookmark'), {
+      ...this.confirmService.defaultConfirm,
+      bookReader: true,
+    })) return;
 
     this.readerService.removePersonalToc(bookmark.chapterId, bookmark.pageNumber, bookmark.title).subscribe(() => {
       this.ptocBookmarks.set(this.ptocBookmarks().filter(t => t.title !== bookmark.title));

@@ -145,6 +145,8 @@
         "more-in-genre-title": "More In {{genre}}",
         "no-streams-title": "Your dashboard is empty",
         "no-streams-description": "Every dashboard stream is hidden. Turn some back on to see your series here.",
+        "all-streams-empty-title": "Nothing to show right now",
+        "all-streams-empty-description": "Your dashboard sections are empty. Start reading something or change which sections show.",
         "customize-dashboard": "Customize dashboard"
     },
 
@@ -238,7 +240,7 @@
         "title": "Want To Read",
         "series-count": "{{common.series-count}}",
         "no-items": "There are no items. Try adding a series.",
-        "no-items-filtered": "No items match your current filter."
+        "no-items-filtered": "{{common.no-data-filtered}}"
     },
 
     "user-preferences": {
@@ -640,6 +642,13 @@
         "cancel": "{{common.cancel}}",
         "select": "Select",
         "help": "{{common.help}}"
+    },
+
+    "library-detail": {
+        "no-data": "No series in this library yet",
+        "no-data-description": "Nothing has been found here. Scan the library or check its folders if you expected to see something.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}"
     },
 
     "library-access-modal": {
@@ -2043,27 +2052,39 @@
         "sort-label": "Sort",
         "name-label": "Name",
         "issue-count-label": "Issue Count",
-        "series-count-label": "Series Count"
+        "series-count-label": "Series Count",
+        "no-data": "{{common.no-data}}",
+        "no-data-description": "People show up here once a scanned file names a writer, artist or other role in its metadata.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}"
     },
 
     "browse-genres": {
         "title": "Browse Genres",
         "genre-count": "{{num}} Genres",
         "issue-count": "{{common.issue-count}}",
-        "series-count": "{{common.series-count}}"
+        "series-count": "{{common.series-count}}",
+        "no-data": "{{common.no-data}}",
+        "no-data-description": "Genres show up here once a scanned series has one in its metadata or Kavita+ adds one."
     },
 
     "browse-tags": {
         "title": "Browse Tags",
         "genre-count": "{{num}} Tags",
         "issue-count": "{{common.issue-count}}",
-        "series-count": "{{common.series-count}}"
+        "series-count": "{{common.series-count}}",
+        "no-data": "{{common.no-data}}",
+        "no-data-description": "Tags show up here once a scanned series has one in its metadata, or Kavita+ adds one."
     },
 
     "all-annotations": {
         "title": "All Annotations",
         "annotations-count": "{{num}} Annotations",
-        "export": "Export"
+        "export": "Export",
+        "no-data": "{{common.no-data}}",
+        "no-data-description": "Highlight text in the book reader to add an annotation.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}"
     },
 
     "person-detail": {
@@ -3310,7 +3331,7 @@
 
     "collection-detail": {
         "no-data": "There are no items. Try adding a series.",
-        "no-data-filtered": "No items match your current filter.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
         "sync-progress": "Series Collected: {{title}}",
         "last-sync": "Last Sync: {{date}}",
         "item-count": "{{common.item-count}}"
@@ -3417,6 +3438,7 @@
         "no-series-found-alt": "Scan of {{library}} found no series",
         "finished-while-away-label": "Finished while you were away",
         "finishing-up-label": "Finishing up",
+        "finishing-up-count-label": "Finishing up: {{current}} of {{total}} series",
         "refreshing-covers-label": "Refreshing covers",
         "counting-words-label": "Counting words",
         "interrupted-label": "Stopped by a server restart",
@@ -3469,6 +3491,7 @@
         "debug-export-progress": "Building debug export",
         "cleanup-progress": "Cleaning up",
         "cover-update-progress": "Refreshing covers: {{libraryName}}",
+        "cover-update-series-progress": "Refreshing covers: {{seriesName}}",
         "word-count-analyzer-progress": "Counting words: {{libraryName}}",
         "convert-media-progress": "Converting media",
         "smart-collection-sync": "Syncing {{collectionName}}",
@@ -4270,6 +4293,9 @@
 
     "server-stats": {
         "stats-title": "Explore",
+        "stats-loading": "Crunching the numbers. This can take a while on large libraries.",
+        "stats-load-error-title": "Could not load server totals",
+        "stats-load-error-description": "Very large libraries or slow disks can make this time out. Refresh the page to try again.",
 
         "total-series-label": "Total Series",
         "total-series-tooltip": "Total Series: {{count}}",
@@ -4336,7 +4362,10 @@
     },
 
     "profile-review-list": {
-        "no-data": "No Reviews or Reviews aren't being shared",
+        "no-data-title": "No reviews to show",
+        "no-data-description": "There are no reviews yet or this user isn't sharing them.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}",
         "filter-label": "Filter by Series",
         "clear-rating-alt": "Clear Rating Filter"
     },
@@ -4368,6 +4397,7 @@
         "pages-count": "{{series-detail.pages-count}}",
         "words-count": "{{series-detail.words-count}}",
         "no-data": "{{common.no-data}}",
+        "no-data-description": "Reading sessions show up here once something is read.",
         "duration": "Duration",
         "pages-read": "{{reading-pace.pages-read}}",
         "words-read": "{{reading-pace.words-read}}",
@@ -4448,7 +4478,9 @@
     "profile-overview": {
         "currently-reading": "Currently Reading",
         "want-to-read": "{{side-nav.want-to-read}}",
-        "just-finished-reading": "Just Finished Reading"
+        "just-finished-reading": "Just Finished Reading",
+        "no-data": "Nothing here yet",
+        "no-data-description": "Series show up here once they're being read, finished or added to Want to Read."
     },
 
     "activity-graph": {
@@ -4589,6 +4621,8 @@
             "failed-to-update-username": "Failed to update username",
             "email-in-use": "Email already in use by another account",
             "syncing-user": "Failed to sync your account from OIDC, please contact an administrator",
+            "invalid-token": "Your identity provider returned a token that could not be validated, please contact an administrator",
+            "signing-key-invalid": "Your identity provider's signing certificate is invalid or expired, please contact an administrator",
             "generic": "Something went wrong signing in with OIDC, please try again or contact an administrator"
         }
     },
@@ -4606,7 +4640,11 @@
     },
 
     "customize-dashboard-streams": {
-        "no-data": "All Smart filters added to Dashboard or none created yet.",
+        "no-smart-filters-title": "No smart filters yet",
+        "no-smart-filters-description": "Save a filtered view as a smart filter, then add it here to show it on your dashboard.",
+        "go-to-smart-filters": "Go to Smart Filters",
+        "all-smart-filters-added": "Every smart filter is already on your dashboard.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
@@ -4614,8 +4652,15 @@
     },
 
     "customize-sidenav-streams": {
-        "no-data": "All Smart filters added to Side Nav or none created yet.",
-        "no-data-external-source": "All External Sources added to Side Nav or none created yet.",
+        "no-smart-filters-title": "No smart filters yet",
+        "no-smart-filters-description": "Save a filtered view as a smart filter, then add it here to show it in your side nav.",
+        "go-to-smart-filters": "Go to Smart Filters",
+        "all-smart-filters-added": "Every smart filter is already in your side nav.",
+        "no-external-sources-title": "No external sources yet",
+        "no-external-sources-description": "Add another Kavita server then add it here to jump to it from your side nav.",
+        "go-to-external-sources": "Go to External Sources",
+        "all-external-sources-added": "Every external source is already in your side nav.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
@@ -4632,12 +4677,25 @@
         "description": "Enhance your experience by adding external servers and conveniently include them in your Side Nav for quick access to both your server and your friend's server.",
         "clear": "{{common.clear}}",
         "filter": "{{common.filter}}",
-        "no-data": "No External Sources exist"
+        "no-data": "No external sources yet",
+        "no-data-description": "Add another Kavita server here, then put it in your side nav to jump to it in one click.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}",
+        "in-side-nav": "In side nav",
+        "edit-alt": "Edit {{name}}",
+        "delete-alt": "Delete {{name}}",
+        "confirm-delete": "Delete {{name}}?",
+        "confirm-delete-in-side-nav": "Delete {{name}}? It is also removed from your side nav."
     },
 
     "manage-smart-filters": {
         "delete": "{{common.delete}}",
-        "no-data": "No Smart Filters created",
+        "no-data": "No smart filters yet",
+        "no-data-description": "Open All Series (or Reading Lists, Browse People, Annotations), set up a filter, give it a name and press Save.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}",
+        "go-to-all-series": "Go to All Series",
+        "all-types": "All",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
         "errored": "There is an encoding error in the filter. You need to recreate it.",
@@ -4652,18 +4710,18 @@
         "no-content": "This smart filter has no results on the dashboard"
     },
 
-    "edit-external-source-item": {
-        "not-unique": "External source exists with this host. Ensure you don't have duplicates",
-        "title": "New External Source",
-        "host-label": "Host",
+    "edit-external-source-modal": {
+        "add-title": "Add External Source",
+        "edit-title": "Edit {{name}}",
         "name-label": "Name",
+        "host-label": "Host",
         "api-key-label": "API Key",
-        "api-key-tooltip": "Not required to auto login when the host uses OIDC",
+        "api-key-help": "Not required to auto login when the host uses OIDC",
+        "name-not-unique": "You already have an external source with this name",
+        "host-not-unique": "You already have an external source with this host",
         "save": "{{common.save}}",
-        "edit": "{{common.edit}}",
         "cancel": "{{common.cancel}}",
-        "delete": "{{common.delete}}",
-        "confirm-delete": "Are you sure you want to delete {{name}} as external source?"
+        "close": "{{common.close}}"
     },
 
     "stream-pipe": {
@@ -5423,6 +5481,8 @@
         "chapter-count": "{{num}} Chapters",
         "issue-count": "{{num}} Issues",
         "no-data": "No Data",
+        "no-data-filtered": "No items match your current filter.",
+        "no-data-filtered-description": "Change or clear the filter to see more.",
         "confirm": "Confirm",
         "selected": "Selected",
 

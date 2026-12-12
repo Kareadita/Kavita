@@ -5,6 +5,7 @@ import {
   SideNavCompanionBarComponent
 } from "../../sidenav/_components/side-nav-companion-bar/side-nav-companion-bar.component";
 import {TranslocoDirective} from "@jsverse/transloco";
+import {EmptyStateComponent} from "../../shared/_components/empty-state/empty-state.component";
 import {JumpbarService} from "../../_services/jumpbar.service";
 import {BrowsePerson} from "../../_models/metadata/browse/browse-person";
 import {Pagination} from "../../_models/pagination";
@@ -15,16 +16,19 @@ import {SeriesFilterField} from "../../_models/metadata/v2/series-filter-field";
 import {FilterComparison} from "../../_models/metadata/v2/filter-comparison";
 import {FilterUtilitiesService} from "../../shared/_services/filter-utilities.service";
 import {CompactNumberPipe} from "../../_pipes/compact-number.pipe";
+import {TruncatedTooltipDirective} from "../../_directives/truncated-tooltip.directive";
 
 @Component({
   selector: 'app-browse-genres',
   imports: [
     CardDetailLayoutComponent,
+    EmptyStateComponent,
     DecimalPipe,
     SideNavCompanionBarComponent,
     TranslocoDirective,
     CompactNumberPipe,
-    NgClass
+    NgClass,
+    TruncatedTooltipDirective
   ],
   templateUrl: './browse-genres.component.html',
   styleUrl: './browse-genres.component.scss',

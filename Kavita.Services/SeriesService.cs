@@ -541,14 +541,14 @@ public class SeriesService(
 
         var libraryIds = await unitOfWork.LibraryRepository.GetLibraryIdsForUserIdAsync(userId, ct: ct);
         if (!libraryIds.Contains(series.LibraryId))
-            throw new UnauthorizedAccessException("user-no-access-library-from-series");
+            throw new KavitaUnauthenticatedUserException("user-no-access-library-from-series");
 
         var user = await unitOfWork.UserRepository.GetUserByIdAsync(userId, ct: ct);
         if (user!.AgeRestriction != AgeRating.NotApplicable)
         {
             var seriesMetadata = await unitOfWork.SeriesRepository.GetSeriesMetadataAsync(seriesId, ct);
             if (seriesMetadata!.AgeRating > user.AgeRestriction)
-                throw new UnauthorizedAccessException("series-restricted-age-restriction");
+                throw new KavitaUnauthenticatedUserException("series-restricted-age-restriction");
         }
 
 
@@ -795,7 +795,7 @@ public class SeriesService(
         if (series == null) throw new KavitaException(await localizationService.TranslateAsync(userId, "series-doesnt-exist"));
         if (!(await unitOfWork.UserRepository.HasAccessToSeries(userId, seriesId, ct)))
         {
-            throw new UnauthorizedAccessException("user-no-access-library-from-series");
+            throw new KavitaUnauthenticatedUserException("user-no-access-library-from-series");
         }
 
         // Estimation only makes sense for ongoing/ended manga/comics - books and light novels

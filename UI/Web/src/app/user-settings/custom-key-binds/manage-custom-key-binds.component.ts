@@ -105,15 +105,15 @@ export class ManageCustomKeyBindsComponent implements OnInit {
     const roles = this.accountService.currentUser()!.roles;
     const hasKPlus = this.licenseService.hasActiveLicense();
 
-    return KeyBindGroups.map(g => {
-      g.elements = g.elements.filter(e => {
+    return KeyBindGroups.map(g => ({
+      ...g,
+      elements: g.elements.filter(e => {
         if (e.roles && !e.roles.some(r => roles.includes(r))) return false;
         if (e.restrictedRoles && e.restrictedRoles.some(r => roles.includes(r))) return false;
 
         return hasKPlus || !e.kavitaPlus;
-      })
-      return g;
-    }).filter(g => g.elements.length > 0);
+      }),
+    })).filter(g => g.elements.length > 0);
   });
 
   constructor() {
@@ -128,8 +128,8 @@ export class ManageCustomKeyBindsComponent implements OnInit {
       takeUntilDestroyed(this.destroyRef),
       debounceTime(250),
       distinctUntilChanged(),
-      filter(() => this.formGroup().valid()),
       map(formValue => this.extractCustomKeyBinds(formValue)),
+      filter(customKeyBinds => !this.matchesSaved(customKeyBinds)),
       map(customKeyBinds => this.combinePreferences(customKeyBinds)),
       switchMap(p => this.accountService.updatePreferences(p)),
       catchError(err => {
@@ -170,12 +170,28 @@ export class ManageCustomKeyBindsComponent implements OnInit {
     ) as Partial<Record<KeyBindTarget, number[]>>;
   }
 
+  /**
+   * Custom keybinds to save. An invalid target keeps its last saved value, so one bad row does not block the others
+   */
   private extractCustomKeyBinds(formValue: Partial<Record<KeyBindTarget, KeyBind[]>>): Partial<Record<KeyBindTarget, KeyBind[]>> {
-    return Object.fromEntries(
-      Object.entries(formValue).filter(([target, keybinds]) =>
-        !this.keyBindService.isDefaultKeyBinds(target as KeyBindTarget, keybinds)
-      )
-    ) as Partial<Record<KeyBindTarget, KeyBind[]>>;
+    const saved = this.savedCustomKeyBinds();
+
+    const entries = (Object.entries(formValue) as [KeyBindTarget, KeyBind[]][])
+      .map(([target, keyBinds]) => [target, this.formGroup[target]().valid() ? keyBinds : saved[target]] as const)
+      .filter(([target, keyBinds]) => keyBinds !== undefined && !this.keyBindService.isDefaultKeyBinds(target, keyBinds));
+
+    return Object.fromEntries(entries) as Partial<Record<KeyBindTarget, KeyBind[]>>;
+  }
+
+  private savedCustomKeyBinds(): Partial<Record<KeyBindTarget, KeyBind[]>> {
+    return this.accountService.currentUser()?.preferences.customKeyBinds ?? {};
+  }
+
+  private matchesSaved(customKeyBinds: Partial<Record<KeyBindTarget, KeyBind[]>>) {
+    const saved = this.savedCustomKeyBinds();
+    const targets = new Set([...Object.keys(saved), ...Object.keys(customKeyBinds)]) as Set<KeyBindTarget>;
+
+    return [...targets].every(target => JSON.stringify(saved[target]) === JSON.stringify(customKeyBinds[target]));
   }
 
   private combinePreferences(customKeyBinds: Partial<Record<KeyBindTarget, KeyBind[]>>): Preferences {

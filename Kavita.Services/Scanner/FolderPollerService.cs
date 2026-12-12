@@ -148,7 +148,7 @@ public class FolderPollerService(IFileSystem fileSystem, ILogger<FolderPollerSer
                 if (!loggedWait)
                 {
                     loggedWait = true;
-                    logger.LogDebug(
+                    logger.LogTrace(
                         "[FolderPollerService] {Folders}: each pass reads {Count} folder times ({PassSeconds:F1} s), then waits {WaitSeconds:F0} s. " +
                         "New, removed or renamed files are seen within about {DetectSeconds:F0} s, and scanned once validation finds them complete. " +
                         "Files replaced in place are seen at the next scheduled library scan",

@@ -36,7 +36,6 @@ import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {FilterStatement} from "../../../_models/metadata/v2/filter-statement";
 import {ActivatedRoute} from "@angular/router";
 import {MetadataService} from "../../../_services/metadata.service";
-import {UtilityService} from "../../../shared/_services/utility.service";
 import {ReadingListComponent} from "../reading-list/reading-list.component";
 import {ReadingListService} from "../../../_services/reading-list.service";
 import {AccountService} from "../../../_services/account.service";
@@ -62,7 +61,6 @@ export class ReadingListsComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly cardConfigFactory = inject(CardConfigFactory);
   private readonly filterUtilityService = inject(FilterUtilitiesService);
-  private readonly utilityService = inject(UtilityService);
   protected readonly bulkSelectionService = inject(BulkSelectionService);
   protected readonly actionService = inject(ActionService);
   protected readonly metadataService = inject(MetadataService);
@@ -133,7 +131,7 @@ export class ReadingListsComponent implements OnInit {
   }
 
   loadPage() {
-    this.filterActive.set(!this.utilityService.deepEqual(this.filter, this.filterActiveCheck));
+    this.filterActive.set(this.filterUtilityService.isFilterActive(this.filter, this.filterActiveCheck));
     this.isLoadingLists.set(true);
 
     this.readingListService.getAllReadingLists(this.filter!).subscribe((readingLists: PaginatedResult<ReadingList[]>) => {

@@ -82,22 +82,17 @@
               }
             </div>
           </h4>
-          @if(!selected.isSiteTheme) {
-            <p>{{selected.downloadable!.description | defaultValue}}</p>
+          @let previewUrls = (selected.isSiteTheme ? selected.site?.previewUrls : selected.downloadable?.previewUrls) ?? [];
+          <p>{{(selected.isSiteTheme ? selected.site!.description : selected.downloadable!.description) | defaultValue}}</p>
 
-            <app-carousel-reel [items]="selected.downloadable!.previewUrls" [title]="t('preview-title')">
-              <ng-template #carouselItem let-item>
-                <app-image [imageUrl]="item" height="108px" width="260px" (click)="previewImage(item)" />
-              </ng-template>
-            </app-carousel-reel>
-          } @else {
-            <p>{{selected.site!.description | defaultValue}}</p>
-
-            <app-carousel-reel [items]="selected.site!.previewUrls" [title]="t('preview-title')">
-              <ng-template #carouselItem let-item>
-                <app-image [imageUrl]="item" height="108px" width="260px" (click)="previewImage(item)" />
-              </ng-template>
-            </app-carousel-reel>
+          @for (themeName of [selected.name]; track themeName) {
+            @if (previewUrls.length > 0) {
+              <app-carousel-reel [items]="previewUrls" [title]="t('preview-title')" [trackByIdentity]="trackByPreviewUrl">
+                <ng-template #carouselItem let-item>
+                  <app-image [imageUrl]="item" height="108px" width="260px" (click)="previewImage(item)" />
+                </ng-template>
+              </app-carousel-reel>
+            }
           }
         }
       </div>

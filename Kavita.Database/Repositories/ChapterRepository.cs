@@ -43,6 +43,74 @@ public class ChapterRepository(DataContext context, IMapper mapper) : IChapterRe
         context.Chapter.RemoveRange(chapters);
     }
 
+    public async Task MoveUserDataAsync(int fromChapterId, int toChapterId, int toVolumeId, CancellationToken ct = default)
+    {
+        var progress = await context.AppUserProgresses.AsNoTracking()
+            .Where(p => p.ChapterId == fromChapterId || p.ChapterId == toChapterId)
+            .Select(p => new { p.Id, p.AppUserId, p.ChapterId, p.PagesRead })
+            .ToListAsync(ct);
+        var progressLosers = progress
+            .GroupBy(p => p.AppUserId)
+            .Where(g => g.Count() > 1)
+            .SelectMany(g => g.OrderByDescending(p => p.PagesRead).ThenBy(p => p.ChapterId == fromChapterId).Skip(1))
+            .Select(p => p.Id)
+            .ToList();
+        await context.AppUserProgresses.Where(p => progressLosers.Contains(p.Id)).ExecuteDeleteAsync(ct);
+        await context.AppUserProgresses.Where(p => p.ChapterId == fromChapterId)
+            .ExecuteUpdateAsync(s => s.SetProperty(p => p.ChapterId, toChapterId), ct);
+
+        var ratings = await context.AppUserChapterRating.AsNoTracking()
+            .Where(r => r.ChapterId == fromChapterId || r.ChapterId == toChapterId)
+            .Select(r => new { r.Id, r.AppUserId, r.LastModifiedUtc })
+            .ToListAsync(ct);
+        var ratingLosers = ratings
+            .GroupBy(r => r.AppUserId)
+            .Where(g => g.Count() > 1)
+            .SelectMany(g => g.OrderByDescending(r => r.LastModifiedUtc).Skip(1))
+            .Select(r => r.Id)
+            .ToList();
+        await context.AppUserChapterRating.Where(r => ratingLosers.Contains(r.Id)).ExecuteDeleteAsync(ct);
+        await context.AppUserChapterRating.Where(r => r.ChapterId == fromChapterId)
+            .ExecuteUpdateAsync(s => s.SetProperty(r => r.ChapterId, toChapterId), ct);
+
+        await context.AppUserBookmark
+            .Where(b => b.ChapterId == fromChapterId && context.AppUserBookmark
+                .Any(o => o.ChapterId == toChapterId && o.AppUserId == b.AppUserId && o.Page == b.Page && o.ImageOffset == b.ImageOffset))
+            .ExecuteDeleteAsync(ct);
+        await context.AppUserBookmark.Where(b => b.ChapterId == fromChapterId)
+            .ExecuteUpdateAsync(s => s.SetProperty(b => b.ChapterId, toChapterId).SetProperty(b => b.VolumeId, toVolumeId), ct);
+
+        await context.ReadingListItem
+            .Where(i => i.ChapterId == fromChapterId && context.ReadingListItem
+                .Any(o => o.ChapterId == toChapterId && o.ReadingListId == i.ReadingListId))
+            .ExecuteDeleteAsync(ct);
+        await context.ReadingListItem.Where(i => i.ChapterId == fromChapterId)
+            .ExecuteUpdateAsync(s => s.SetProperty(i => i.ChapterId, toChapterId).SetProperty(i => i.VolumeId, toVolumeId), ct);
+
+        await context.AppUserAnnotation.Where(a => a.ChapterId == fromChapterId)
+            .ExecuteUpdateAsync(s => s.SetProperty(a => a.ChapterId, toChapterId).SetProperty(a => a.VolumeId, toVolumeId), ct);
+        await context.AppUserTableOfContent.Where(t => t.ChapterId == fromChapterId)
+            .ExecuteUpdateAsync(s => s.SetProperty(t => t.ChapterId, toChapterId).SetProperty(t => t.VolumeId, toVolumeId), ct);
+        await context.AppUserReadingSessionActivityData.Where(d => d.ChapterId == fromChapterId)
+            .ExecuteUpdateAsync(s => s.SetProperty(d => d.ChapterId, toChapterId).SetProperty(d => d.VolumeId, toVolumeId), ct);
+
+        await context.ReadingListRemapRule.Where(r => r.ChapterId == fromChapterId)
+            .ExecuteUpdateAsync(s => s.SetProperty(r => r.ChapterId, toChapterId).SetProperty(r => r.VolumeId, toVolumeId), ct);
+
+        await context.ScrobbleEvent.Where(e => e.ChapterId == fromChapterId)
+            .ExecuteUpdateAsync(s => s.SetProperty(e => e.ChapterId, toChapterId), ct);
+        await context.ScrobbleError.Where(e => e.ChapterId == fromChapterId)
+            .ExecuteUpdateAsync(s => s.SetProperty(e => e.ChapterId, toChapterId), ct);
+
+        await context.ScrobbleRuleHistory
+            .Where(h => h.ChapterId == fromChapterId && context.ScrobbleRuleHistory
+                .Any(o => o.ChapterId == toChapterId && o.AppUserId == h.AppUserId && o.Provider == h.Provider
+                          && o.RuleKind == h.RuleKind && o.SeriesId == h.SeriesId))
+            .ExecuteDeleteAsync(ct);
+        await context.ScrobbleRuleHistory.Where(h => h.ChapterId == fromChapterId)
+            .ExecuteUpdateAsync(s => s.SetProperty(h => h.ChapterId, toChapterId), ct);
+    }
+
     public async Task<IList<Chapter>> GetChaptersByIdsAsync(IList<int> chapterIds,
         ChapterIncludes includes = ChapterIncludes.None, CancellationToken ct = default)
     {

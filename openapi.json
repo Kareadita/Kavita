@@ -2,12 +2,12 @@
   "openapi": "3.0.4",
   "info": {
     "title": "Kavita",
-    "description": "Kavita provides a set of APIs authenticated via an Auth Key passed in the `x-api-key` header. Generate an Auth Key under User Settings → Manage Auth Keys, paste it into the Authorize panel, and all Try It requests will include it. Assume all fields of a payload are required unless marked optional. Built against v0.9.1.29",
+    "description": "Kavita provides a set of APIs authenticated via an Auth Key passed in the `x-api-key` header. Generate an Auth Key under User Settings → Manage Auth Keys, paste it into the Authorize panel, and all Try It requests will include it. Assume all fields of a payload are required unless marked optional. Built against v0.9.1.30",
     "license": {
       "name": "GPL-3.0",
       "url": "https://github.com/Kareadita/Kavita/blob/develop/LICENSE"
     },
-    "version": "0.9.1.29"
+    "version": "0.9.1.30"
   },
   "servers": [
     {
@@ -10563,6 +10563,7 @@
           "Person"
         ],
         "summary": "Find a person by name or alias against a query string",
+        "description": "Non-admins should use /all",
         "parameters": [
           {
             "name": "queryString",
@@ -20752,17 +20753,26 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/MostReadAuthorsDto"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MostReadAuthorsDto"
+                  }
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MostReadAuthorsDto"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MostReadAuthorsDto"
+                  }
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MostReadAuthorsDto"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MostReadAuthorsDto"
+                  }
                 }
               }
             }
@@ -21491,9 +21501,9 @@
         "tags": [
           "Stream"
         ],
-        "summary": "Validates the external source by host is unique (for this user)",
+        "summary": "True when another of this user's external sources has the same name or host. Create and update enforce the same rule",
         "requestBody": {
-          "description": "",
+          "description": "Id is the source being edited, 0 for a new one",
           "content": {
             "application/json": {
               "schema": {

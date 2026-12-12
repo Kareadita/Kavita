@@ -20,15 +20,17 @@
       <app-loading [loading]="true" />
     }
 
-    <app-bar-chart
-      [axisLabels]="axisLabels()"
-      [data]="data()"
-      [yAxisMax]="60"
-      [showLabels]="false"
-      [toolTipFormatter]="labelFormatter"
-      [showToolTips]="true"
-      labelPosition="insideTop"
-    />
+    @if (mostTimeSpendReadingValue !== null) {
+      <app-bar-chart
+        [axisLabels]="axisLabels()"
+        [data]="data()"
+        [yAxisMax]="60"
+        [showLabels]="false"
+        [toolTipFormatter]="labelFormatter"
+        [showToolTips]="true"
+        labelPosition="insideTop"
+      />
+    }
 
     <span class="stats-note text-muted">{{t('data-since', {date: dataSince() | utcToLocalTime:'shortDate' })}}</span>
   </div>

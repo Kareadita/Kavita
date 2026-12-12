@@ -36,6 +36,22 @@ public class VolumeRepository(DataContext context, IMapper mapper) : IVolumeRepo
         context.Volume.RemoveRange(volumes);
     }
 
+    public async Task MoveDependentsAsync(int fromVolumeId, int toVolumeId, CancellationToken ct = default)
+    {
+        await context.ReadingListItem.Where(i => i.VolumeId == fromVolumeId)
+            .ExecuteUpdateAsync(s => s.SetProperty(i => i.VolumeId, toVolumeId), ct);
+        await context.AppUserBookmark.Where(b => b.VolumeId == fromVolumeId)
+            .ExecuteUpdateAsync(s => s.SetProperty(b => b.VolumeId, toVolumeId), ct);
+        await context.AppUserReadingSessionActivityData.Where(d => d.VolumeId == fromVolumeId)
+            .ExecuteUpdateAsync(s => s.SetProperty(d => d.VolumeId, toVolumeId), ct);
+        await context.ReadingListRemapRule.Where(r => r.VolumeId == fromVolumeId)
+            .ExecuteUpdateAsync(s => s.SetProperty(r => r.VolumeId, toVolumeId), ct);
+        await context.AppUserAnnotation.Where(a => a.VolumeId == fromVolumeId)
+            .ExecuteUpdateAsync(s => s.SetProperty(a => a.VolumeId, toVolumeId), ct);
+        await context.AppUserTableOfContent.Where(t => t.VolumeId == fromVolumeId)
+            .ExecuteUpdateAsync(s => s.SetProperty(t => t.VolumeId, toVolumeId), ct);
+    }
+
     /// <summary>
     /// Returns a list of non-tracked files for a given volume.
     /// </summary>

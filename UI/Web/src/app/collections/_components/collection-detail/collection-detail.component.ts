@@ -57,7 +57,6 @@ import {CollectionTagService} from "../../../_services/collection-tag.service";
 import {SeriesService} from "../../../_services/series.service";
 import {EVENTS, MessageHubService} from "../../../_services/message-hub.service";
 import {FilterUtilitiesService} from "../../../shared/_services/filter-utilities.service";
-import {UtilityService} from "../../../shared/_services/utility.service";
 import {ScrollService} from "../../../_services/scroll.service";
 import {FilterEvent, SeriesSortField} from "../../../_models/metadata/series-filter";
 import {SeriesAddedToCollectionEvent} from "../../../_models/events/series-added-to-collection-event";
@@ -91,7 +90,6 @@ export class CollectionDetailComponent implements AfterContentChecked {
   private readonly jumpbarService = inject(JumpbarService);
   private readonly messageHub = inject(MessageHubService);
   private readonly filterUtilityService = inject(FilterUtilitiesService);
-  protected readonly utilityService = inject(UtilityService);
   protected readonly breakpointService = inject(BreakpointService);
   private readonly scrollService = inject(ScrollService);
   private readonly metadataService = inject(MetadataService);
@@ -218,7 +216,7 @@ export class CollectionDetailComponent implements AfterContentChecked {
   }
 
   loadPage() {
-    this.filterActive.set(!this.utilityService.deepEqual(this.filter(), this.filterActiveCheck()));
+    this.filterActive.set(this.filterUtilityService.isFilterActive(this.filter(), this.filterActiveCheck()));
     this.isLoading.set(true);
 
     const collectionId = this.collectionId();

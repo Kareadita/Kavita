@@ -85,7 +85,7 @@ public interface IReadingProfileService
     /// <param name="profileId"></param>
     /// <param name="ct"></param>
     /// <returns></returns>
-    /// <exception cref="UnauthorizedAccessException"></exception>
+    /// <exception cref="KavitaUnauthenticatedUserException"></exception>
     /// <exception cref="KavitaException">The default profile for the user cannot be deleted</exception>
     Task DeleteReadingProfile(int userId, int profileId, CancellationToken ct = default);
 

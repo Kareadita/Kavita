@@ -1,7 +1,12 @@
 .tag-card {
   background-color: var(--bs-card-color, #2c2c2c);
-  padding: 1rem;
-  border-radius: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 4.5rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.5rem;
   box-shadow: 0 0.125rem 0.3125rem rgba(0,0,0,0.2);
   transition: transform 0.2s ease, background 0.3s ease;
   cursor: pointer;
@@ -21,17 +26,15 @@
 }
 
 .tag-name {
-  font-size: 1.1rem;
+  font-size: 1rem;
   font-weight: 600;
-  margin-bottom: 0.5rem;
-  max-height: 8rem;
-  height: 8rem;
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .tag-meta {
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   display: flex;
   justify-content: space-between;
   color: var(--text-muted-color, #bbb);

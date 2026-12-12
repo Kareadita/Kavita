@@ -53,7 +53,7 @@ export class ValidationErrorsComponent {
     if (!(this.view.dirty() || this.view.touched())) return []; // Required and touched should show a message
 
 
-    return this.view.errors().map(e => {
+    const errors = this.view.errors().map(e => {
       let title = e.kind;
 
       if (overrides.hasOwnProperty(e.kind)) {
@@ -70,6 +70,8 @@ export class ValidationErrorsComponent {
       }
     });
 
+    // Dedupe on title so the same message only appears once
+    return [...new Map(errors.map(e => [e.title, e])).values()];
   });
 
 
