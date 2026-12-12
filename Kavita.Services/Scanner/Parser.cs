@@ -629,6 +629,14 @@ public static partial class Parser
             MatchOptions, RegexTimeout),
     ];
 
+    private static readonly Regex[] ImageChapterRegex =
+    [
+        // #1, # 10, #10.5, #1 Noir Edition. From #3410 (/Series/#1/002.jpg)
+        new Regex(
+            @"^\s*#\s*(?<Chapter>\d+(?:\.\d+)?)",
+            MatchOptions, RegexTimeout),
+    ];
+
     private static readonly Regex[] MangaChapterRegex =
     [
         // Thai Chapter: บทที่ n -> Chapter n, ตอนที่ n -> Chapter n, เล่ม n -> Volume n, เล่มที่ n -> Volume n
@@ -931,11 +939,33 @@ public static partial class Parser
             LibraryType.Manga => ParseMangaChapter(filename),
             LibraryType.Comic => ParseComicChapter(filename),
             LibraryType.Book => ParseMangaChapter(filename),
-            LibraryType.Image => ParseMangaChapter(filename),
+            LibraryType.Image => ParseImageChapter(filename),
             LibraryType.LightNovel => ParseMangaChapter(filename),
             LibraryType.ComicVine => ParseComicChapter(filename),
             _ => DefaultChapter
         };
+    }
+
+    /// <summary>
+    /// <see cref="ParseMangaChapter"/> then <see cref="ImageChapterRegex"/> if it returns <see cref="DefaultChapter"/>
+    /// </summary>
+    private static string ParseImageChapter(string filename)
+    {
+        var chapter = ParseMangaChapter(filename);
+        if (!IsDefaultChapter(chapter)) return chapter;
+
+        foreach (var regex in ImageChapterRegex)
+        {
+            var matches = regex.Matches(filename);
+            foreach (var groups in matches.Select(match => match.Groups))
+            {
+                if (!groups["Chapter"].Success || groups["Chapter"] == Match.Empty) continue;
+
+                return FormatValue(groups["Chapter"].Value, groups["Part"].Success);
+            }
+        }
+
+        return DefaultChapter;
     }
 
     private static string ParseMangaChapter(string filename)
