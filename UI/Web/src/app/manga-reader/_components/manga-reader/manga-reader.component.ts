@@ -1633,9 +1633,8 @@ export class MangaReaderComponent implements OnInit, AfterViewInit, OnDestroy {
 
       this.isLoading.set(false);
 
-      // Open a Modal to ask for a review then close out the reader when they haven't rated it
       if (this.bookmarkMode()) {
-        this.router.navigate(['library', this.libraryId, 'series', this.seriesId], {fragment: 'review-tab'});
+        this.toastr.info(translate('manga-reader.no-next-chapter'));
         return;
       }
 
