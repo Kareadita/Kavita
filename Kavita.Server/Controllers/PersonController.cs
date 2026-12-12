@@ -84,7 +84,9 @@ public class PersonController(
     /// </summary>
     /// <param name="queryString"></param>
     /// <returns></returns>
+    /// <remarks>Non-admins should use /all</remarks>
     [HttpGet("search")]
+    [Authorize(PolicyGroups.AdminPolicy)]
     public async Task<ActionResult<List<PersonDto>>> SearchPeople([FromQuery] string queryString)
     {
         var ct = HttpContext.RequestAborted;

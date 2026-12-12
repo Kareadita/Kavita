@@ -247,6 +247,7 @@ public class StatsController(
     }
 
     [HttpGet("files-added-over-time")]
+    [Authorize(PolicyGroups.AdminPolicy)]
     [ResponseCache(CacheProfileName = ResponseCacheProfiles.TenMinute)]
     public async Task<ActionResult<IList<StatCountWithFormat<DateTime>>>> GetFilesAddedOverTime()
     {

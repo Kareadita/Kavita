@@ -308,7 +308,10 @@ public class UserRepository(DataContext context, UserManager<AppUser> userManage
     public async Task<bool> HasAccessToPerson(int userId, int personId, CancellationToken ct = default)
     {
         var userRating = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
+        var libraryIds = context.AppUser.GetLibraryIdsForUser(userId);
+
         return await context.Person
+            .RestrictByLibrary(libraryIds)
             .RestrictAgainstAgeRestriction(userRating)
             .AnyAsync(p => p.Id == personId, ct);
     }
