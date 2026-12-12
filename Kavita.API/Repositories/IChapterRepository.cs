@@ -12,6 +12,7 @@ using Kavita.Models.DTOs.Theme;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Metadata;
+using Kavita.Models.Reading;
 
 namespace Kavita.API.Repositories;
 
@@ -59,7 +60,10 @@ public interface IChapterRepository
     Task<IList<ExternalReview>> GetExternalChapterReview(int chapterId, CancellationToken ct = default);
     Task<IList<RatingDto>> GetExternalChapterRatingDtos(int chapterId, CancellationToken ct = default);
     Task<IList<ExternalRating>> GetExternalChapterRatings(int chapterId, CancellationToken ct = default);
-    Task<ChapterDto?> GetCurrentlyReadingChapterAsync(int seriesId, int userId, CancellationToken ct = default);
+    /// <summary>
+    /// Every chapter of the series in reading order (volumes, loose chapters, specials) with the user's progress
+    /// </summary>
+    Task<IList<ReadingOrderChapter>> GetReadingOrderAsync(int seriesId, int userId, CancellationToken ct = default);
     /// <summary>
     /// Chapter ids referenced by currently active reading sessions. These chapters are
     /// being read right now, so their page cache must not be wiped by maintenance jobs.

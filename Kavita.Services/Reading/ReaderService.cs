@@ -23,7 +23,6 @@ using Kavita.Models.Entities.Progress;
 using Kavita.Models.Entities.User;
 using Kavita.Models.Extensions;
 using Kavita.Models.Images;
-using Kavita.Services.Comparators;
 using Kavita.Services.Extensions;
 using Kavita.Services.Metadata;
 using Kavita.Services.Scanner;
@@ -39,9 +38,6 @@ public class ReaderService(IUnitOfWork unitOfWork, ILogger<ReaderService> logger
     ILocalizationService localizationService, IBookService bookService)
     : IReaderService
 {
-    private readonly ChapterSortComparerDefaultLast _chapterSortComparerDefaultLast = ChapterSortComparerDefaultLast.Default;
-    private readonly ChapterSortComparerDefaultFirst _chapterSortComparerForInChapterSorting = ChapterSortComparerDefaultFirst.Default;
-
     private const float MinWordsPerHour = IReaderService.MinWordsPerHour;
     private const float MaxWordsPerHour = IReaderService.MaxWordsPerHour;
     private const float MinPagesPerMinute = IReaderService.MinPagesPerMinute;
@@ -361,275 +357,44 @@ public class ReaderService(IUnitOfWork unitOfWork, ILogger<ReaderService> logger
         return page;
     }
 
-    private static int GetNextSpecialChapter(VolumeDto volume, ChapterDto currentChapter)
-    {
-        if (volume.IsSpecial())
-        {
-            // Handle specials by sorting on their Filename aka Range
-            return GetNextChapterId(volume.Chapters.OrderBy(x => x.SortOrder), currentChapter.SortOrder, dto => dto.SortOrder);
-        }
-
-        return -1;
-    }
-
-
     /// <summary>
-    /// Tries to find the next logical Chapter
+    /// The chapter after this one in reading order: volumes, then loose chapters, then specials
     /// </summary>
-    /// <example>
-    /// V1 → V2 → V3 chapter 0 → V3 chapter 10 → V0 chapter 1 -> V0 chapter 2 -> (Annual 1 -> Annual 2) -> (SP 01 → SP 02)
-    /// </example>
-    /// <param name="seriesId"></param>
-    /// <param name="volumeId"></param>
-    /// <param name="currentChapterId"></param>
-    /// <param name="userId"></param>
+    /// <param name="volumeId">Not used, the chapter id is enough</param>
     /// <returns>-1 if nothing can be found</returns>
     public async Task<int> GetNextChapterIdAsync(int seriesId, int volumeId, int currentChapterId, int userId, CancellationToken ct = default)
     {
-        var volumes = await unitOfWork.VolumeRepository.GetVolumesDtoAsync(seriesId, userId, ct: ct);
-
-        var currentVolume = volumes.FirstOrDefault(v => v.Id == volumeId);
-        if (currentVolume == null)
-        {
-            // Handle the case where the current volume is not found
-            return -1;
-        }
-
-        var currentChapter = currentVolume.Chapters.FirstOrDefault(c => c.Id == currentChapterId);
-        if (currentChapter == null)
-        {
-            // Handle the case where the current chapter is not found
-            return -1;
-        }
-
-        var currentVolumeIndex = volumes.IndexOf(currentVolume);
-        var chapterId = -1;
-
-        if (currentVolume.IsSpecial())
-        {
-            // Handle specials by sorting on their Range
-            chapterId = GetNextSpecialChapter(currentVolume, currentChapter);
-            return chapterId;
-        }
-
-        if (currentVolume.IsLooseLeaf())
-        {
-            // Handle loose-leaf chapters
-            chapterId = GetNextChapterId(currentVolume.Chapters.OrderBy(x => x.SortOrder),
-                currentChapter.SortOrder,
-                dto => dto.SortOrder);
-            if (chapterId > 0) return chapterId;
-
-            // Check specials next, as that is the order
-            if (currentVolumeIndex + 1 >= volumes.Count) return -1; // There are no special volumes, so there is nothing
-
-            var specialVolume = volumes[currentVolumeIndex + 1];
-            if (!specialVolume.IsSpecial()) return -1;
-            return specialVolume.Chapters.OrderByNatural(c => c.Range).FirstOrDefault()?.Id ?? -1;
-        }
-
-        // Check within the current volume if the next chapter within it can be next
-        var chapters = currentVolume.Chapters.OrderBy(c => c.MinNumber).ToList();
-        var currentChapterIndex = chapters.IndexOf(currentChapter);
-        if (currentChapterIndex < chapters.Count - 1)
-        {
-            return chapters[currentChapterIndex + 1].Id;
-        }
-
-        // Check within the current Volume
-        chapterId = GetNextChapterId(chapters, currentChapter.SortOrder, dto => dto.SortOrder);
-        if (chapterId > 0) return chapterId;
-
-        // Now check the next volume
-        var nextVolumeIndex = currentVolumeIndex + 1;
-        if (nextVolumeIndex < volumes.Count)
-        {
-            // Get the first chapter from the next volume
-            chapterId = volumes[nextVolumeIndex].Chapters.MinBy(c => c.MinNumber, _chapterSortComparerForInChapterSorting)?.Id ?? -1;
-            return chapterId;
-        }
-
-        // We are the last volume, so we need to check loose leaf
-        if (currentVolumeIndex == volumes.Count - 1)
-        {
-            // Try to find the first loose-leaf chapter in this volume
-            var firstLooseLeafChapter = volumes.WhereLooseLeaf().FirstOrDefault()?.Chapters.MinBy(c => c.MinNumber, _chapterSortComparerForInChapterSorting);
-            if (firstLooseLeafChapter != null)
-            {
-                return firstLooseLeafChapter.Id;
-            }
-        }
-
-        return -1;
+        var chapters = await unitOfWork.ChapterRepository.GetReadingOrderAsync(seriesId, userId, ct);
+        return ReadingOrder.Next(chapters, currentChapterId);
     }
 
     /// <summary>
-    /// Tries to find the prev logical Chapter
+    /// The chapter before this one in reading order: volumes, then loose chapters, then specials
     /// </summary>
-    /// <example>
-    /// V1 ← V2 ← V3 chapter 0 ← V3 chapter 10 ← (V0 chapter 1 ← V0 chapter 2 ← SP 01 ← SP 02)
-    /// </example>
-    /// <param name="seriesId"></param>
-    /// <param name="volumeId"></param>
-    /// <param name="currentChapterId"></param>
-    /// <param name="userId"></param>
-    /// <param name="ct"></param>
+    /// <param name="volumeId">Not used, the chapter id is enough</param>
     /// <returns>-1 if nothing can be found</returns>
     public async Task<int> GetPrevChapterIdAsync(int seriesId, int volumeId, int currentChapterId, int userId,
         CancellationToken ct = default)
     {
-        var volumes = (await unitOfWork.VolumeRepository.GetVolumesDtoAsync(seriesId, userId, ct: ct)).ToList();
-        var currentVolume = volumes.Single(v => v.Id == volumeId);
-        var currentChapter = currentVolume.Chapters.Single(c => c.Id == currentChapterId);
-
-        var chapterId = -1;
-
-        if (currentVolume.IsSpecial())
-        {
-            // Check within Specials, if not set the currentVolume to Loose Leaf
-            chapterId = GetNextChapterId(currentVolume.Chapters.OrderBy(x => x.SortOrder).Reverse(),
-                currentChapter.SortOrder,
-                dto => dto.SortOrder);
-            if (chapterId > 0) return chapterId;
-            currentVolume = volumes.Find(v => v.IsLooseLeaf());
-        }
-
-        if (currentVolume != null && currentVolume.IsLooseLeaf())
-        {
-            // If loose leaf, handle within the loose leaf. If not there, then set currentVolume to volumes.Last() where not LooseLeaf or Special
-            var currentVolumeChapters = currentVolume.Chapters.OrderBy(x => x.SortOrder).ToList();
-            chapterId = GetPrevChapterId(currentVolumeChapters,
-                currentChapter.SortOrder, dto => dto.SortOrder, c => c.Id);
-            if (chapterId > 0) return chapterId;
-            currentVolume = volumes.FindLast(v => !v.IsLooseLeaf() && !v.IsSpecial());
-            if (currentVolume != null) return currentVolume.Chapters.OrderBy(x => x.SortOrder).Last()?.Id ?? -1;
-        }
-
-        // When we started as a special and there was no loose leafs, reset the currentVolume
-        if (currentVolume == null)
-        {
-            currentVolume = volumes.Find(v => !v.IsLooseLeaf() && !v.IsSpecial());
-            if (currentVolume == null) return -1;
-            return currentVolume.Chapters.OrderBy(x => x.SortOrder).Last()?.Id ?? -1;
-        }
-
-        // At this point, only need to check within the current Volume else move 1 level back
-
-        // Check current volume
-        chapterId = GetPrevChapterId(currentVolume.Chapters.OrderBy(x => x.SortOrder),
-            currentChapter.SortOrder, dto => dto.SortOrder, c => c.Id);
-        if (chapterId > 0) return chapterId;
-
-
-        var currentVolumeIndex = volumes.IndexOf(currentVolume);
-        if (currentVolumeIndex == 0) return -1;
-        currentVolume = volumes[currentVolumeIndex - 1];
-        if (currentVolume.IsLooseLeaf() || currentVolume.IsSpecial()) return -1;
-        chapterId = currentVolume.Chapters.OrderBy(x => x.SortOrder).Last().Id;
-        if (chapterId > 0) return chapterId;
-
-        return -1;
-    }
-
-    private static int GetPrevChapterId<T>(IEnumerable<T> source, float currentValue, Func<T, float> selector, Func<T, int> idSelector)
-    {
-        var sortedSource = source.OrderBy(selector).ToList();
-        var currentChapterIndex = sortedSource.FindIndex(x => selector(x).Is(currentValue));
-
-        if (currentChapterIndex > 0)
-        {
-            return idSelector(sortedSource[currentChapterIndex - 1]);
-        }
-
-        // There is no previous chapter
-        return -1;
+        var chapters = await unitOfWork.ChapterRepository.GetReadingOrderAsync(seriesId, userId, ct);
+        return ReadingOrder.Prev(chapters, currentChapterId);
     }
 
     /// <summary>
-    /// Finds the chapter to continue reading from. If a chapter has progress and not complete, return that. If not, progress in the
-    /// ordering (Volumes -> Loose Chapters -> Annuals -> Special) to find next chapter. If all are read, return first in order for series.
+    /// The chapter to continue reading from, see <see cref="ReadingOrder.ContinuePoint"/>
     /// </summary>
-    /// <param name="seriesId"></param>
-    /// <param name="userId"></param>
-    /// <param name="ct"></param>
-    /// <returns></returns>
     public async Task<ChapterDto> GetContinuePoint(int seriesId, int userId, CancellationToken ct = default)
     {
-        // Since the first chapter has progress already on it, we can check if there is any progress and if not, return that chapter
-        var firstChapter = await unitOfWork.ChapterRepository.GetFirstChapterForSeriesAsync(seriesId, userId, ct);
-        if (firstChapter is { PagesRead: 0 }) return firstChapter;
-
-        var currentlyReading = await unitOfWork.ChapterRepository.GetCurrentlyReadingChapterAsync(seriesId, userId, ct);
-        if (currentlyReading != null) return currentlyReading;
-
-        var volumes = (await unitOfWork.VolumeRepository.GetVolumesDtoAsync(seriesId, userId, VolumeIncludes.Files, ct)).ToList();
-
-        var allChapters = volumes
-            .OrderBy(v => v.MinNumber, _chapterSortComparerDefaultLast)
-            .SelectMany(v => v.Chapters.OrderBy(c => c.SortOrder))
-            .ToList();
-
-        return FindNextReadingChapter(allChapters);
+        var chapters = await unitOfWork.ChapterRepository.GetReadingOrderAsync(seriesId, userId, ct);
+        return await GetChapterDtoOrThrow(ReadingOrder.ContinuePoint(chapters), userId, ct);
     }
 
-    private static ChapterDto FindNextReadingChapter(IList<ChapterDto> volumeChapters)
+    private async Task<ChapterDto> GetChapterDtoOrThrow(int chapterId, int userId, CancellationToken ct)
     {
-        if (volumeChapters.Count <= 0)
-        {
-            throw new KavitaNotFoundException();
-        }
+        if (chapterId == -1) throw new KavitaNotFoundException();
 
-        var chaptersWithProgress = volumeChapters.Where(c => c.PagesRead > 0).ToList();
-        if (chaptersWithProgress.Count <= 0) return volumeChapters[0];
-
-
-        var last = chaptersWithProgress.FindLastIndex(c => c.PagesRead > 0);
-        if (last + 1 < chaptersWithProgress.Count)
-        {
-            return chaptersWithProgress[last + 1];
-        }
-
-        var lastChapter = chaptersWithProgress[last];
-        if (lastChapter.PagesRead < lastChapter.Pages)
-        {
-            return lastChapter;
-        }
-
-        // If the last chapter didn't fit, then we need the next chapter without full progress
-        var firstChapterWithoutProgress = volumeChapters.FirstOrDefault(c => c.PagesRead < c.Pages && !c.IsSpecial);
-        if (firstChapterWithoutProgress != null)
-        {
-            return firstChapterWithoutProgress;
-        }
-
-
-        // chaptersWithProgress are all read, then we need to get the next chapter that doesn't have progress
-        var lastIndexWithProgress = volumeChapters.IndexOf(lastChapter);
-        if (lastIndexWithProgress + 1 < volumeChapters.Count)
-        {
-            return volumeChapters[lastIndexWithProgress + 1];
-        }
-
-        return volumeChapters[0];
-    }
-
-
-    private static int GetNextChapterId(IEnumerable<ChapterDto> chapters, float currentChapterNumber, Func<ChapterDto, float> accessor)
-    {
-        var next = false;
-        var chaptersList = chapters.ToList();
-        foreach (var chapter in chaptersList)
-        {
-            if (next)
-            {
-                return chapter.Id;
-            }
-
-            var chapterNum = accessor(chapter);
-            if (currentChapterNumber.Is(chapterNum)) next = true;
-        }
-
-        return -1;
+        return await unitOfWork.ChapterRepository.GetChapterDtoAsync(chapterId, userId, ct)
+               ?? throw new KavitaNotFoundException();
     }
 
     public async Task<HourEstimateRangeDto> GetEstimateToCompletionForChapter(int userId, int seriesId, int chapterId,
@@ -878,7 +643,10 @@ public class ReaderService(IUnitOfWork unitOfWork, ILogger<ReaderService> logger
 
         var namingContext = await CreateNamingContext(userId, libraryId);
 
-        var continuePoint = FindNextReadingChapter([.. volume.Chapters]);
+        var volumeChapters = (await unitOfWork.ChapterRepository.GetReadingOrderAsync(seriesId, userId, ct))
+            .Where(c => c.VolumeId == volumeId)
+            .ToList();
+        var continuePoint = await GetChapterDtoOrThrow(ReadingOrder.ContinuePoint(volumeChapters), userId, ct);
         var continuePointLabel = await FormatReReadLabel(userId, namingContext, continuePoint);
 
         var lastProgress = await unitOfWork.AppUserProgressRepository.GetLatestProgressForVolume(volumeId, userId, ct);

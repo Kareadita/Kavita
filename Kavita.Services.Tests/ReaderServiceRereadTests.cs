@@ -8,6 +8,7 @@ using Kavita.API.Services.SignalR;
 using Kavita.Models.DTOs;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.User;
+using Kavita.Models.Reading;
 using Kavita.Services.Reading;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
@@ -87,7 +88,7 @@ public class ReaderServiceRereadTests
 
         _seriesRepo.GetSeriesDtoByIdAsync(seriesId, userId).Returns(seriesDto);
         _libraryRepo.GetLibraryTypeAsync(libraryId).Returns(LibraryType.Manga);
-        _chapterRepo.GetFirstChapterForSeriesAsync(seriesId, userId).Returns(continuePoint);
+        StubReadingOrder(seriesId, userId, continuePoint);
         _progressRepo.AnyUserProgressForSeriesAsync(seriesId, userId).Returns(false);
         _progressRepo.GetLatestProgressForSeries(seriesId, userId).Returns((DateTime?)null);
 
@@ -141,7 +142,7 @@ public class ReaderServiceRereadTests
 
         // Mock GetContinuePoint internals
         _progressRepo.AnyUserProgressForSeriesAsync(seriesId, userId).Returns(true);
-        _chapterRepo.GetCurrentlyReadingChapterAsync(seriesId, userId).Returns(continuePoint);
+        StubReadingOrder(seriesId, userId, continuePoint);
 
         // Act
         var result = await _readerService.CheckSeriesForReRead(userId, seriesId, libraryId);
@@ -190,7 +191,7 @@ public class ReaderServiceRereadTests
         _userRepo.GetPreferencesForUser(userId).Returns(userPrefs);
         _progressRepo.AnyUserProgressForSeriesAsync(seriesId, userId).Returns(true);
         _progressRepo.GetLatestProgressForSeries(seriesId, userId).Returns(DateTime.UtcNow.AddDays(-1));
-        _chapterRepo.GetCurrentlyReadingChapterAsync(seriesId, userId).Returns(continuePoint);
+        StubReadingOrder(seriesId, userId, continuePoint);
 
         // Act
         var result = await _readerService.CheckSeriesForReRead(userId, seriesId, libraryId);
@@ -236,7 +237,7 @@ public class ReaderServiceRereadTests
         _userRepo.GetPreferencesForUser(userId).Returns(userPrefs);
         _progressRepo.AnyUserProgressForSeriesAsync(seriesId, userId).Returns(true);
         _progressRepo.GetLatestProgressForSeries(seriesId, userId).Returns(DateTime.UtcNow.AddDays(-1));
-        _chapterRepo.GetCurrentlyReadingChapterAsync(seriesId, userId).Returns(continuePoint);
+        StubReadingOrder(seriesId, userId, continuePoint);
 
         // Act
         var result = await _readerService.CheckSeriesForReRead(userId, seriesId, libraryId);
@@ -284,7 +285,7 @@ public class ReaderServiceRereadTests
         _userRepo.GetPreferencesForUser(userId).Returns(userPrefs);
         _progressRepo.AnyUserProgressForSeriesAsync(seriesId, userId).Returns(true);
         _progressRepo.GetLatestProgressForSeries(seriesId, userId).Returns(DateTime.UtcNow.AddDays(-daysSinceRead));
-        _chapterRepo.GetCurrentlyReadingChapterAsync(seriesId, userId).Returns(continuePoint);
+        StubReadingOrder(seriesId, userId, continuePoint);
 
         // Act
         var result = await _readerService.CheckSeriesForReRead(userId, seriesId, libraryId);
@@ -343,24 +344,7 @@ public class ReaderServiceRereadTests
         _userRepo.GetPreferencesForUser(userId).Returns(userPrefs);
         _progressRepo.AnyUserProgressForSeriesAsync(seriesId, userId).Returns(true);
         _progressRepo.GetLatestProgressForSeries(seriesId, userId).Returns(DateTime.UtcNow.AddDays(-daysSinceRead));
-        _chapterRepo.GetCurrentlyReadingChapterAsync(seriesId, userId).Returns(continuePoint);
-        _chapterRepo.GetChapterDtoAsync(4, userId).Returns(prevChapter);
-
-        // Mock GetPrevChapterIdAsync to return chapter 4
-        var volumes = new List<VolumeDto>
-        {
-            new VolumeDto
-            {
-                Id = 2,
-                MinNumber = 2,
-                Chapters = new List<ChapterDto>
-                {
-                    prevChapter,
-                    continuePoint
-                }
-            }
-        };
-        _volumeRepo.GetVolumesDtoAsync(seriesId, userId).Returns(volumes);
+        StubReadingOrder(seriesId, userId, prevChapter, continuePoint);
 
         // Act
         var result = await _readerService.CheckSeriesForReRead(userId, seriesId, libraryId);
@@ -428,6 +412,7 @@ public class ReaderServiceRereadTests
 
         _userRepo.GetPreferencesForUser(userId).Returns(userPrefs);
         _volumeRepo.GetVolumeDtoAsync(volumeId, userId).Returns(volumeDto);
+        StubReadingOrder(seriesId, userId, [.. volumeDto.Chapters]);
         _libraryRepo.GetLibraryTypeAsync(libraryId).Returns(LibraryType.Manga);
         _progressRepo.GetLatestProgressForVolume(volumeId, userId).Returns((DateTime?)null);
 
@@ -483,6 +468,7 @@ public class ReaderServiceRereadTests
 
         _userRepo.GetPreferencesForUser(userId).Returns(userPrefs);
         _volumeRepo.GetVolumeDtoAsync(volumeId, userId).Returns(volumeDto);
+        StubReadingOrder(seriesId, userId, [.. volumeDto.Chapters]);
         _libraryRepo.GetLibraryTypeAsync(libraryId).Returns(LibraryType.Manga);
         _progressRepo.GetLatestProgressForVolume(volumeId, userId).Returns(DateTime.UtcNow.AddDays(-1));
         _chapterRepo.GetFirstChapterForVolumeAsync(volumeId, userId).Returns(firstChapter);
@@ -542,7 +528,7 @@ public class ReaderServiceRereadTests
 
         _userRepo.GetPreferencesForUser(userId).Returns(userPrefs);
         _volumeRepo.GetVolumeDtoAsync(volumeId, userId).Returns(volumeDto);
-        _volumeRepo.GetVolumesDtoAsync(seriesId, userId).Returns([volumeDto]);
+        StubReadingOrder(seriesId, userId, [.. volumeDto.Chapters]);
         _libraryRepo.GetLibraryTypeAsync(libraryId).Returns(LibraryType.Manga);
         _progressRepo.GetLatestProgressForVolume(volumeId, userId).Returns(DateTime.UtcNow.AddDays(-daysSinceRead));
 
@@ -759,4 +745,16 @@ public class ReaderServiceRereadTests
 
     #endregion
 
+    private void StubReadingOrder(int seriesId, int userId, params ChapterDto[] chapters)
+    {
+        IList<ReadingOrderChapter> order = chapters
+            .Select(c => new ReadingOrderChapter(c.Id, c.VolumeId, c.IsSpecial, c.Pages, c.PagesRead, c.LastReadingProgressUtc))
+            .ToList();
+        _chapterRepo.GetReadingOrderAsync(seriesId, userId).Returns(order);
+
+        foreach (var chapter in chapters)
+        {
+            _chapterRepo.GetChapterDtoAsync(chapter.Id, userId).Returns(chapter);
+        }
+    }
 }
