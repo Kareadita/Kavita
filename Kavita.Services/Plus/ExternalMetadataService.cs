@@ -69,6 +69,7 @@ public class ExternalMetadataService : IExternalMetadataService
 
     private const int SeriesPerRefresh = 40; // 50 - overhead for scans
     private readonly TimeSpan _externalSeriesMetadataCache = TimeSpan.FromDays(30);
+    private static readonly TimeSpan SeriesDetailCacheTime = TimeSpan.FromHours(1);
     private readonly string[] _artistRoleStrings = [
         "Art", "Story & Art",  // AniList
         "Artist", // MangaBaka, Hardcover
@@ -713,6 +714,7 @@ public class ExternalMetadataService : IExternalMetadataService
         series.DontMatch = false;
         _unitOfWork.SeriesRepository.Update(series);
         _fileCacheService.InvalidatePrefix(GetCoversCacheKey(seriesId), FileCacheService.KavitaPlusCacheDirectory);
+        _fileCacheService.InvalidatePrefix(GetSeriesDetailCachePrefix(seriesId), FileCacheService.KavitaPlusCacheDirectory);
 
         // Refetch metadata with a Direct lookup
         try
@@ -894,13 +896,13 @@ public class ExternalMetadataService : IExternalMetadataService
             },
             ct: ct);
 
-        var kPlusResult = await _kavitaPlusApiService.GetSeriesDetailV3Async(data, ct);
+        var kPlusResult = await GetSeriesDetailAsync(seriesId, data, ct);
         if (!kPlusResult.IsSuccess && (kPlusResult.ErrorMessage ?? string.Empty).Contains("Too many Requests"))
         {
             _logger.LogDebug("Hit the rate limit while fetching Kavita+ Series Detail data for {SeriesId}. Retrying in 3s", series.Id);
-            await Task.Delay(3000, ct);
+            await Task.Delay(3000, ct); // TODO: Port this to a similar setup as Scanner, ie: DelayedScanRetime.Plan()
 
-            kPlusResult = await _kavitaPlusApiService.GetSeriesDetailV3Async(data, ct);
+            kPlusResult = await GetSeriesDetailAsync(seriesId, data, ct);
         }
 
         if (kPlusResult.ErrorMessage.IsUnknownSeriesError())
@@ -960,14 +962,22 @@ public class ExternalMetadataService : IExternalMetadataService
             RecommendationSource.UserBased, series.GetEffectiveMetadataProvider(), metadataSettings, seenRecommendations);
         var similarRecs = await ProcessRecommendations(libraryType, result.SimilarSeries, externalSeriesMetadata,
             RecommendationSource.Similar, series.GetEffectiveMetadataProvider(), metadataSettings, seenRecommendations);
-        recs.ExternalSeries = recs.ExternalSeries.Concat(similarRecs.ExternalSeries).ToList();
-        recs.OwnedSeries = recs.OwnedSeries.Concat(similarRecs.OwnedSeries).ToList();
+        recs.ExternalSeries = [.. recs.ExternalSeries, .. similarRecs.ExternalSeries];
+        recs.OwnedSeries = [.. recs.OwnedSeries, .. similarRecs.OwnedSeries];
 
         var extRatings = externalSeriesMetadata.ExternalRatings
             .Where(r => r.AverageScore > 0)
             .ToList();
 
-        externalSeriesMetadata.ValidUntilUtc = DateTime.UtcNow.Add(_externalSeriesMetadataCache);
+        var applyMetadata = result.Series != null && series.Library != null &&  (series.Library.AllowMetadataMatching || fromMatchFlow);
+        // A page visit returns here; the metadata write and cover downloads run later in ApplyExternalMetadataForSeries
+        var deferApply = applyMetadata && trigger == MetadataFetchTrigger.OnDemand;
+
+        // A queued Apply can be lost on restart (in-memory Hangfire), so only Apply marks the data fresh
+        if (!deferApply)
+        {
+            externalSeriesMetadata.ValidUntilUtc = DateTime.UtcNow.Add(_externalSeriesMetadataCache);
+        }
         externalSeriesMetadata.AverageExternalRating = extRatings.Count != 0 ? (int) extRatings
             .Average(r => r.AverageScore) : 0;
 
@@ -1006,26 +1016,9 @@ public class ExternalMetadataService : IExternalMetadataService
                 MatchedName = result.Series?.Name
             }, ct: ct);
 
-        // If there is metadata and the user has metadata download turned on
-        var madeMetadataModification = false;
-        if (result.Series != null && (series.Library!.AllowMetadataMatching || fromMatchFlow))
+        if (applyMetadata)
         {
             externalSeriesMetadata.Series = await _unitOfWork.SeriesRepository.GetSeriesByIdAsync(seriesId, ct: ct);
-
-            try
-            {
-                madeMetadataModification = await WriteExternalMetadataToSeries(result.Series, seriesId, trigger, ct);
-                if (madeMetadataModification)
-                {
-                    _unitOfWork.SeriesRepository.Update(series);
-                    _unitOfWork.SeriesRepository.Update(series.Metadata);
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "There was an exception when trying to write Series metadata from Kavita+");
-            }
-
         }
 
         if (_unitOfWork.HasChanges())
@@ -1033,23 +1026,13 @@ public class ExternalMetadataService : IExternalMetadataService
             await _unitOfWork.CommitAsync(ct);
         }
 
-        if (madeMetadataModification)
+        if (deferApply)
         {
-            // Inform the UI of the update
-            await _eventHub.SendMessageAsync(MessageFactory.ExternalMetadataUpdate, MessageFactory.ExternalMetadataUpdateEvent(series.Id), false, ct);
+            QueueApply(seriesId);
         }
-
-        // Volume and MangaBaka chapter covers are not returned inline in the Series detail response, so fetch and apply them separately
-        if (result.Series is not null)
+        else if (applyMetadata && await ApplyFetchedMetadata(series, result.Series!, metadataSettings, trigger, ct))
         {
-            try
-            {
-                await ApplyExternalCovers(series, metadataSettings, result.Series, ct);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "[Covers] Failed to apply external covers for Series {SeriesId}", series.Id);
-            }
+            await _eventHub.SendMessageAsync(MessageFactory.ExternalMetadataUpdate, MessageFactory.ExternalMetadataUpdateEvent(series.Id), false, ct);
         }
 
         return new SeriesDetailPlusDto
@@ -1060,6 +1043,107 @@ public class ExternalMetadataService : IExternalMetadataService
             Series = result.Series
         };
     }
+
+    public async Task ApplyExternalMetadataForSeries(int seriesId, CancellationToken ct = default)
+    {
+        var series = await _unitOfWork.SeriesRepository.GetSeriesByIdAsync(seriesId, SeriesIncludes.Library | SeriesIncludes.Metadata, ct);
+        if (series?.Library == null) return;
+
+        var data = await _unitOfWork.SeriesRepository.GetKavitaPlusSeriesDetailRequestV3Dto(seriesId, ct);
+        if (data == null) return;
+
+        var kPlusResult = await GetSeriesDetailAsync(seriesId, data, ct);
+        if (kPlusResult.Data?.Series == null)
+        {
+            _logger.LogWarning("Kavita+ Series Detail data for {SeriesId} was gone before it could be written: {ErrorMessage}",
+                seriesId, kPlusResult.ErrorMessage);
+            return;
+        }
+
+        var metadataSettings = await _unitOfWork.SettingsRepository.GetMetadataSettingDto(ct);
+        var madeMetadataModification = await ApplyFetchedMetadata(series, kPlusResult.Data.Series, metadataSettings, MetadataFetchTrigger.OnDemand, ct);
+
+        var externalSeriesMetadata = await GetOrCreateExternalSeriesMetadataForSeries(seriesId, series);
+        externalSeriesMetadata.ValidUntilUtc = DateTime.UtcNow.Add(_externalSeriesMetadataCache);
+        await _unitOfWork.CommitAsync(ct);
+
+        if (madeMetadataModification)
+        {
+            await _eventHub.SendMessageAsync(MessageFactory.ExternalMetadataUpdate, MessageFactory.ExternalMetadataUpdateEvent(series.Id), false, ct);
+        }
+    }
+
+    /// <summary>
+    /// Writes the fetched metadata, then the Kavita+ covers, and commits
+    /// </summary>
+    /// <returns>True when the series metadata changed</returns>
+    private async Task<bool> ApplyFetchedMetadata(Series series, ExternalSeriesDetailDto externalSeries, MetadataSettingsDto metadataSettings,
+        MetadataFetchTrigger trigger, CancellationToken ct)
+    {
+        var madeMetadataModification = false;
+        try
+        {
+            madeMetadataModification = await WriteExternalMetadataToSeries(externalSeries, series.Id, trigger, ct);
+            if (madeMetadataModification)
+            {
+                _unitOfWork.SeriesRepository.Update(series);
+                _unitOfWork.SeriesRepository.Update(series.Metadata);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "There was an exception when trying to write Series metadata from Kavita+");
+        }
+
+        if (_unitOfWork.HasChanges())
+        {
+            await _unitOfWork.CommitAsync(ct);
+        }
+
+        // Volume and MangaBaka chapter covers are not returned inline in the Series detail response, so fetch and apply them separately
+        try
+        {
+            await ApplyExternalCovers(series, metadataSettings, externalSeries, ct);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "[Covers] Failed to apply external covers for Series {SeriesId}", series.Id);
+        }
+
+        return madeMetadataModification;
+    }
+
+    private static void QueueApply(int seriesId)
+    {
+        if (TaskScheduler.HasAlreadyEnqueuedTask<IExternalMetadataService>(
+                s => s.ApplyExternalMetadataForSeries(seriesId, CancellationToken.None), checkRunningJobs: true)) return;
+
+        BackgroundJob.Enqueue<IExternalMetadataService>(s => s.ApplyExternalMetadataForSeries(seriesId, CancellationToken.None));
+    }
+
+    private async Task<KPlusResult<SeriesDetailPlusApiDto?>> GetSeriesDetailAsync(int seriesId, SeriesDetailRequestV3Dto data, CancellationToken ct)
+    {
+        var result = await _fileCacheService.GetOrFetchAsync<KPlusResult<SeriesDetailPlusApiDto?>>(
+            GetSeriesDetailCacheKey(seriesId, data),
+            FileCacheService.KavitaPlusCacheDirectory,
+            SeriesDetailCacheTime,
+            async _ => await _kavitaPlusApiService.GetSeriesDetailV3Async(data, ct),
+            shouldCache: r => r?.IsSuccess == true && r.Data != null,
+            ct: ct);
+
+        return result ?? KPlusResult<SeriesDetailPlusApiDto?>.Failure("No response from Kavita+");
+    }
+
+    /// <summary>
+    /// The ids are part of the key, so a response fetched for other ids is never read back
+    /// </summary>
+    private static string GetSeriesDetailCacheKey(int seriesId, SeriesDetailRequestV3Dto data)
+    {
+        return $"{GetSeriesDetailCachePrefix(seriesId)}{data.Provider}-{data.MangabakaId}-{data.MangaBakaEditionId}-{data.AniListId}-{data.MalId}" +
+               $"-{data.HardcoverId}-{data.CbrId}-{data.MetronId}-{data.ComicVineId}";
+    }
+
+    private static string GetSeriesDetailCachePrefix(int seriesId) => $"series-detail-{seriesId}-";
 
     public async Task<bool> WriteExternalMetadataToSeries(ExternalSeriesDetailDto externalMetadata, int seriesId, MetadataFetchTrigger trigger = MetadataFetchTrigger.OnDemand, CancellationToken ct = default)
     {
