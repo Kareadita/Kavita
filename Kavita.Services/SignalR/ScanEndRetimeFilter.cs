@@ -2,14 +2,13 @@ using System;
 using Hangfire;
 using Hangfire.Server;
 using Kavita.API.Services;
-using Kavita.API.Services.Scanner;
 using Kavita.Services.Scanner;
 using Microsoft.Extensions.Logging;
 
 namespace Kavita.Services.SignalR;
 
 /// <summary>
-/// When a scanner job ends, pulls the delayed scan asked for first forward. See <see cref="ITaskScheduler.RetimeDelayedScans"/>
+/// When a scanner job or a scan request ends, pulls the delayed scan asked for first forward. See <see cref="ITaskScheduler.RetimeDelayedScans"/>
 /// </summary>
 public class ScanEndRetimeFilter(ILogger<ScanEndRetimeFilter> logger) : IServerFilter
 {
@@ -23,7 +22,8 @@ public class ScanEndRetimeFilter(ILogger<ScanEndRetimeFilter> logger) : IServerF
     public void OnPerformed(PerformedContext context)
     {
         var job = context.BackgroundJob.Job;
-        if (!job.Type.IsAssignableTo(typeof(IScannerService))) return;
+        // A request can end without queuing a scan (covered, or its series deleted), and then no scan end would retime
+        if (!ScanJobQueue.IsScanOrRequest(job)) return;
 
         try
         {

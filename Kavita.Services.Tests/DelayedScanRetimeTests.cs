@@ -74,6 +74,71 @@ public class DelayedScanRetimeTests
     }
 
     [Fact]
+    public void SeriesCoveredByLaterLibraryRequest_IsDeletedAndLibraryRunsFirst()
+    {
+        var jobs = new[]
+        {
+            Job("20", ScanTarget.Series(2, 5), false, 30, TimeSpan.FromHours(2.5)),
+            Job("21", ScanTarget.Library(2), false, 25, TimeSpan.FromHours(2.6)),
+        };
+
+        var plan = DelayedScanRetime.Plan(jobs, Now);
+
+        Assert.Equal(["20"], plan.Deletes);
+        Assert.Equal([new RetimeMove("21", Now.AddMinutes(1))], plan.Moves);
+    }
+
+    [Fact]
+    public void UnforcedCoveredByLaterForcedRequest_IsDeleted()
+    {
+        var jobs = new[]
+        {
+            Job("30", ScanTarget.Library(2), false, 30, TimeSpan.FromHours(2.5)),
+            Job("31", ScanTarget.Library(2), true, 25, TimeSpan.FromHours(2.6)),
+        };
+
+        var plan = DelayedScanRetime.Plan(jobs, Now);
+
+        Assert.Equal(["30"], plan.Deletes);
+        Assert.Equal([new RetimeMove("31", Now.AddMinutes(1))], plan.Moves);
+    }
+
+    [Fact]
+    public void ForcedNotCoveredByUnforced_BothKept()
+    {
+        var jobs = new[]
+        {
+            Job("32", ScanTarget.Series(2, 5), true, 30, TimeSpan.FromHours(2.5)),
+            Job("33", ScanTarget.Library(2), false, 25, TimeSpan.FromHours(2.6)),
+        };
+
+        var plan = DelayedScanRetime.Plan(jobs, Now);
+
+        Assert.Empty(plan.Deletes);
+        Assert.Equal(
+            [new RetimeMove("32", Now.AddMinutes(1)), new RetimeMove("33", Now.AddMinutes(1).AddHours(3))],
+            plan.Moves);
+    }
+
+    [Fact]
+    public void CoveringRequest_TakesEarliestAskOfWhatItCovers()
+    {
+        var jobs = new[]
+        {
+            Job("50", ScanTarget.Series(2, 5), false, 30, TimeSpan.FromHours(2.5)),
+            Job("51", ScanTarget.Series(3, 9), false, 28, TimeSpan.FromHours(2.6)),
+            Job("52", ScanTarget.Library(2), false, 25, TimeSpan.FromHours(2.7)),
+        };
+
+        var plan = DelayedScanRetime.Plan(jobs, Now);
+
+        Assert.Equal(["50"], plan.Deletes);
+        Assert.Equal(
+            [new RetimeMove("52", Now.AddMinutes(1)), new RetimeMove("51", Now.AddMinutes(1).AddHours(3))],
+            plan.Moves.OrderBy(m => m.RunAtUtc));
+    }
+
+    [Fact]
     public void NoJobs_EmptyPlan()
     {
         Assert.True(DelayedScanRetime.Plan([], Now).IsEmpty);
