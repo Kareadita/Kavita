@@ -9,8 +9,6 @@
     @let mostReadAuthorValue = mostReadAuthor();
     @if (mostReadAuthorValue) {
       <h6 class="stats-subtitle">{{t('sub-title', {name: userName(), author: mostReadAuthor()?.authorName, count: mostReadCount()})}}</h6>
-    } @else if (!favoriteAuthors.isLoading())  {
-      <h6 class="stats-subtitle">{{t('no-data')}}</h6>
     }
 
 

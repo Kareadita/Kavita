@@ -56,7 +56,7 @@ public class MigrateProgressToReadingSessions : ManualMigration
         return new AppUserReadingSessionActivityData
         {
             ChapterId = progress.ChapterId,
-            VolumeId = progress.VolumeId,
+            VolumeId = chapter.VolumeId,
             SeriesId = progress.SeriesId,
             LibraryId = progress.LibraryId,
             StartPage = 0,

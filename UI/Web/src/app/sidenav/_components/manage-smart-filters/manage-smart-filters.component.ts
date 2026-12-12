@@ -13,7 +13,9 @@ import {
 import {FilterService} from "../../../_services/filter.service";
 import {SmartFilter} from "../../../_models/metadata/v2/smart-filter";
 import {TranslocoDirective} from "@jsverse/transloco";
-import {APP_BASE_HREF, AsyncPipe} from "@angular/common";
+import {APP_BASE_HREF, AsyncPipe, NgTemplateOutlet} from "@angular/common";
+import {RouterLink} from "@angular/router";
+import {EmptyStateComponent} from "../../../shared/_components/empty-state/empty-state.component";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {CarouselReelComponent} from "../../../carousel/_components/carousel-reel/carousel-reel.component";
 import {SeriesCardComponent} from "../../../cards/series-card/series-card.component";
@@ -24,7 +26,7 @@ import {map, shareReplay} from "rxjs/operators";
 import {FilterUtilitiesService} from "../../../shared/_services/filter-utilities.service";
 import {ActionFactoryService} from "../../../_services/action-factory.service";
 import {ActionResult} from "../../../_models/actionables/action-result";
-import {allFilterEntityTypes, FilterEntityType} from "../../../_models/metadata/v2/filter-entity-type";
+import {FilterEntityType, renderableFilterEntityTypes} from "../../../_models/metadata/v2/filter-entity-type";
 import {ReadingListService} from "../../../_services/reading-list.service";
 import {PersonService} from "../../../_services/person.service";
 import {AnnotationService} from "../../../_services/annotation.service";
@@ -44,14 +46,17 @@ import {FilterFieldComponent} from "../../../shared/_components/filter-field/fil
 import {SettingSelectComponent} from "../../../settings/_components/setting-enum-select/setting-select.component";
 import {form, FormField} from "@angular/forms/signals";
 
+const AllTypes = -1;
+
 interface FormModel {
-  entityType: FilterEntityType;
+  entityType: FilterEntityType | typeof AllTypes;
 }
 
 @Component({
   selector: 'app-manage-smart-filters',
   imports: [FormField, TranslocoDirective, CarouselReelComponent, SeriesCardComponent, AsyncPipe, CardActionablesComponent,
-    FilterEntityTypePipe, EntityCardComponent, PromotedIconComponent, FilterFieldComponent, SettingSelectComponent],
+    FilterEntityTypePipe, EntityCardComponent, PromotedIconComponent, FilterFieldComponent, SettingSelectComponent,
+    NgTemplateOutlet, RouterLink, EmptyStateComponent],
   templateUrl: './manage-smart-filters.component.html',
   styleUrls: ['./manage-smart-filters.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -79,20 +84,22 @@ export class ManageSmartFiltersComponent implements OnInit {
   protected readonly filters = signal<SmartFilter[]>([]);
   protected readonly hasFilterControl = computed(() => this.filters().length >= 1);
   protected readonly filteredItems = computed(() => {
-    const items = this.filters();
     const filterVal = this.filterQuery().toLowerCase();
     const entityType = this.formModel().entityType;
 
-    if (!filterVal) {
-      return items.filter(item => item.entityType === entityType);
-    }
-
-    return items.filter(item => item.entityType === entityType)
-      .filter(item => item.name.toLowerCase().includes(filterVal));
+    return this.filters()
+      .filter(item => entityType === AllTypes || item.entityType === entityType)
+      .filter(item => !filterVal || item.name.toLowerCase().includes(filterVal));
+  });
+  protected readonly groupedItems = computed(() => {
+    const items = this.filteredItems();
+    return renderableFilterEntityTypes
+      .map(entityType => ({entityType, items: items.filter(item => item.entityType === entityType)}))
+      .filter(group => group.items.length > 0);
   });
 
-  private readonly formModel = signal<FormModel>({
-    entityType: FilterEntityType.Series
+  protected readonly formModel = signal<FormModel>({
+    entityType: AllTypes
   });
   protected readonly formGroup = form(this.formModel);
   filterApiMap = signal<{ [key: number]: Observable<any> }>({});
@@ -111,14 +118,15 @@ export class ManageSmartFiltersComponent implements OnInit {
       tap(msg => {
         if (msg.event === EVENTS.SideNavUpdate) {
           this.sideNavService.getSideNavStreams(true).subscribe(streams => {
-            this.sideNavFilters.set(new Set(streams.map(stream => stream.id)));
+            this.sideNavFilters.set(new Set(streams.map(stream => stream.smartFilterId)));
           });
         } else if (msg.event === EVENTS.DashboardUpdate) {
           this.dashboardService.getDashboardStreams(true).subscribe(streams => {
-            this.dashboardFilters.set(new Set(streams.map(stream => stream.id)));
+            this.dashboardFilters.set(new Set(streams.map(stream => stream.smartFilterId)));
           });
         }
       }),
+      takeUntilDestroyed(this.destroyRef),
     ).subscribe();
   }
 
@@ -147,12 +155,13 @@ export class ManageSmartFiltersComponent implements OnInit {
   }
 
   loadData() {
-    this.filterService.getAllFilters().subscribe(filters => {
-      this.filters.set([...filters]);
+    this.filterService.getAllFilters().subscribe(allFilters => {
+      const filters = allFilters.filter(f => renderableFilterEntityTypes.includes(f.entityType));
+      this.filters.set(filters);
 
       const newApiMap: { [key: number]: Observable<any> } = {};
       this.filterApiMap.set({});
-      for(let filter of filters) {
+      for (const filter of filters) {
         newApiMap[filter.id] = this.filterUtilityService.decodeFilter(filter.filter).pipe(
           switchMap(filter => {
             switch (filter.entityType) {
@@ -194,6 +203,7 @@ export class ManageSmartFiltersComponent implements OnInit {
     }
   }
 
-  protected readonly allFilterEntityTypes = allFilterEntityTypes;
+  protected readonly entityTypeOptions = [AllTypes, ...renderableFilterEntityTypes];
+  protected readonly AllTypes = AllTypes;
   protected readonly FilterEntityType = FilterEntityType;
 }

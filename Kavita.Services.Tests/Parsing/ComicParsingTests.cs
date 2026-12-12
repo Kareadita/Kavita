@@ -68,6 +68,13 @@ public class ComicParsingTests
     [InlineData("The Incredible Hulk #-1 (1997)", "The Incredible Hulk")]
     [InlineData("Amazing Man Comics issue #-1", "Amazing Man Comics")]
     [InlineData("Batman #-1 (of 3)", "Batman")]
+    [InlineData("Mob Psycho 100 Volume 1.pdf", "Mob Psycho 100")]
+    [InlineData("Mob Psycho 100 Ch 1.cbz", "Mob Psycho 100")]
+    [InlineData("The Amazing Spider-Man #19.HU (2019).cbz", "The Amazing Spider-Man")]
+    [InlineData("Book and Record Set #PR-10 (1974).cbz", "Book and Record Set")]
+    [InlineData("Fantastic Four #5AU (2013).cbz", "Fantastic Four")]
+    [InlineData("Wizard #½ (1993).cbz", "Wizard")]
+    [InlineData("Infinity #∞ (2013).cbz", "Infinity")]
     public void ParseComicSeriesTest(string filename, string expected)
     {
         Assert.Equal(expected, Parser.ParseComicSeries(filename));
@@ -191,6 +198,23 @@ public class ComicParsingTests
     [InlineData("The Incredible Hulk #-1 (1997)", "-1")]
     [InlineData("Amazing Man Comics issue #-1", "-1")]
     [InlineData("Batman #-1 (of 3)", "-1")]
+    [InlineData("Mob Psycho 100 v01.cbz", Parser.DefaultChapter)]
+    [InlineData("The Amazing Spider-Man #19 (2019).cbz", "19")]
+    [InlineData("The Amazing Spider-Man #19.HU (2019).cbz", "19.HU")]
+    [InlineData("The Amazing Spider-Man #019.HU.cbz", "19.HU")]
+    [InlineData("The Amazing Spider-Man #19.5 (2019).cbz", "19.5")]
+    [InlineData("Book and Record Set #PR-10 (1974).cbz", "PR-10")]
+    [InlineData("Book and Record Set #PR-010.cbz", "PR-10")]
+    [InlineData("Fantastic Four #5AU (2013).cbz", "5AU")]
+    [InlineData("Fantastic Four #0AU (2013).cbz", "0AU")]
+    [InlineData("Fantastic Four #005AU (2013).cbz", "5AU")]
+    [InlineData("Fantastic Four #000.HU (2013).cbz", "0.HU")]
+    [InlineData("Fantastic Four #000 (2013).cbz", "0")]
+    [InlineData("Batman #1A (2016).cbz", "1")]
+    [InlineData("Wizard #½ (1993).cbz", "0.5")]
+    [InlineData("Sandman #1½ (1990).cbz", "1.5")]
+    [InlineData("Wizard #0.5 (1993).cbz", "0.5")]
+    [InlineData("Infinity #∞ (2013).cbz", "∞")]
     public void ParseComicChapterTest(string filename, string expected)
     {
         Assert.Equal(expected, Parser.ParseChapter(filename, LibraryType.Comic));

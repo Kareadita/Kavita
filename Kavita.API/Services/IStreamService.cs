@@ -26,6 +26,7 @@ public interface IStreamService
     Task<ExternalSourceDto> CreateExternalSource(int userId, ExternalSourceDto dto, CancellationToken ct = default);
     Task<ExternalSourceDto> UpdateExternalSource(int userId, ExternalSourceDto dto, CancellationToken ct = default);
     Task DeleteExternalSource(int userId, int externalSourceId, CancellationToken ct = default);
+    Task<bool> ExternalSourceExists(int userId, ExternalSourceDto dto, CancellationToken ct = default);
     Task DeleteSideNavSmartFilterStream(int userId, int sideNavStreamId, CancellationToken ct = default);
     Task DeleteDashboardSmartFilterStream(int userId, int dashboardStreamId, CancellationToken ct = default);
     Task RenameSmartFilterStreams(AppUserSmartFilter smartFilter, CancellationToken ct = default);

@@ -107,7 +107,7 @@ public class ScrobbleRuleHistoryTests(ITestOutputHelper outputHelper) : Abstract
         // User reads the series now (LastModifiedUtc set to now by the tracker) -> newer than delivery
         context.AppUserProgresses.Add(new AppUserProgress
         {
-            AppUserId = userId, SeriesId = seriesId, ChapterId = chapterId, VolumeId = volumeId,
+            AppUserId = userId, SeriesId = seriesId, ChapterId = chapterId,
             LibraryId = libraryId, PagesRead = 50,
         });
         await context.SaveChangesAsync();

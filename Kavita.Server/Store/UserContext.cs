@@ -20,7 +20,7 @@ public class UserContext : IUserContext
 
     public int GetUserIdOrThrow()
     {
-        return _userId ?? throw new UnauthorizedAccessException();
+        return _userId ?? throw new KavitaUnauthenticatedUserException();
     }
 
     public string? GetUsername() => _username;

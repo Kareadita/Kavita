@@ -122,9 +122,7 @@ export class ProfileComponent {
     this.route.fragment.pipe(tap(frag => {
       const fragId = frag as Tabs;
       if (frag !== null && this.activeTabId !== fragId) {
-        this.updateUrl(fragId);
-        this.activeTabId = fragId;
-        this.cdRef.markForCheck();
+        this.selectTab(fragId);
       }
     }), takeUntilDestroyed(this.destroyRef)).subscribe();
 
@@ -134,6 +132,27 @@ export class ProfileComponent {
         this.kavitaTitleStrategy.setTranslatedTitle('title.profile', {username: info.username});
       }
     });
+
+    effect(() => {
+      if (!this.visibleTabs().includes(this.activeTabId)) {
+        this.selectTab(Tabs.Overview);
+      }
+    });
+  }
+
+  private readonly visibleTabs = computed(() => {
+    const tabs = [Tabs.Overview, Tabs.Stats, Tabs.Reviews];
+    if (this.accountService.userId() === this.memberInfo().id) {
+      tabs.push(Tabs.Activity);
+    }
+    return tabs;
+  });
+
+  private selectTab(tab: Tabs) {
+    const visible = this.visibleTabs().includes(tab) ? tab : Tabs.Overview;
+    this.updateUrl(visible);
+    this.activeTabId = visible;
+    this.cdRef.markForCheck();
   }
 
 

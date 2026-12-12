@@ -1,5 +1,6 @@
-import {inject, OnDestroy, Pipe, PipeTransform, signal} from '@angular/core';
+import {inject, Pipe, PipeTransform} from '@angular/core';
 import {TranslocoService} from "@jsverse/transloco";
+import {ClockService} from '../_services/clock.service';
 
 /**
  * Like the TimeAgoPipe but allowing future values too
@@ -10,30 +11,21 @@ import {TranslocoService} from "@jsverse/transloco";
   pure: false,
   standalone: true
 })
-export class TimeDifferencePipe implements PipeTransform, OnDestroy {
+export class TimeDifferencePipe implements PipeTransform {
   private readonly translocoService = inject(TranslocoService);
-
-  private tick = signal(0);
-  private timer: number | null = null;
+  private readonly clock = inject(ClockService);
 
   transform(value: string | Date | number | null) {
     if (value === '' || value === null || value === undefined || (typeof value === 'string' && value.split('T')[0] === '0001-01-01')) {
       return this.translocoService.translate('time-difference-pipe.never');
     }
 
-    this.tick(); // Read looks unused: it is what registers this pipe's timer with the view, so the timeout below re-renders it
-
-    this.removeTimer();
+    // Don't use new Date(), it will throw ExpressionChanged exceptions.
+    const now = this.clock.now();
     const d = new Date(value);
-    const now = new Date();
-    const diffMs = d.getTime() - now.getTime();
+    const diffMs = d.getTime() - now;
     const seconds = Math.round(Math.abs(diffMs / 1000));
     const isFuture = diffMs > 0;
-    const timeToUpdate = Number.isNaN(seconds) ? 1000 : this.getSecondsUntilUpdate(seconds) * 1000;
-
-    if (typeof window !== 'undefined') {
-      this.timer = window.setTimeout(() => this.tick.update(v => v + 1), timeToUpdate);
-    }
 
     const minutes = Math.round(Math.abs(seconds / 60));
     const hours = Math.round(Math.abs(minutes / 60));
@@ -78,31 +70,5 @@ export class TimeDifferencePipe implements PipeTransform, OnDestroy {
       return this.translocoService.translate(`time-difference-pipe.year.${suffix}`);
     }
     return this.translocoService.translate(`time-difference-pipe.years.${suffix}`, {value: years});
-  }
-
-  ngOnDestroy(): void {
-    this.removeTimer();
-  }
-
-  private removeTimer() {
-    if (this.timer) {
-      window.clearTimeout(this.timer);
-      this.timer = null;
-    }
-  }
-
-  private getSecondsUntilUpdate(seconds: number) {
-    const min = 60;
-    const hr = min * 60;
-    const day = hr * 24;
-    if (seconds < min) {
-      return 2;
-    } else if (seconds < hr) {
-      return 30;
-    } else if (seconds < day) {
-      return 300;
-    } else {
-      return 3600;
-    }
   }
 }

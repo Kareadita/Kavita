@@ -255,7 +255,8 @@ public class MetadataService(
     }
 
 
-    private async Task ProcessSeriesCoverGen(Series series, bool forceUpdate, bool forceColorScape, CancellationToken ct)
+    /// <param name="titleSeriesName">Only for a job that refreshes this one series. A library job keeps the library in the row title</param>
+    private async Task ProcessSeriesCoverGen(Series series, bool forceUpdate, bool forceColorScape, string? titleSeriesName, CancellationToken ct)
     {
         logger.LogDebug("[MetadataService] Processing cover image generation for series: {SeriesName}", series.OriginalName);
         try
@@ -275,7 +276,7 @@ public class MetadataService(
                 anyVolumeUpdated |= await UpdateVolumeCoverImageAsync(volume, anyChapterUpdated || forceUpdate, forceColorScape, ct);
 
                 await eventHub.SendMessageAsync(MessageFactory.NotificationProgress,
-                    MessageFactory.CoverUpdateProgressEvent(series.LibraryId, volumeIndex / (float) totalVolumes, ProgressEventType.Started, series.Name), ct: ct);
+                    MessageFactory.CoverUpdateProgressEvent(series.LibraryId, volumeIndex / (float) totalVolumes, ProgressEventType.Started, series.Name, titleSeriesName), ct: ct);
 
                 volumeIndex++;
             }
@@ -344,7 +345,7 @@ public class MetadataService(
 
                 try
                 {
-                    await ProcessSeriesCoverGen(series, forceUpdate, forceColorScape, ct);
+                    await ProcessSeriesCoverGen(series, forceUpdate, forceColorScape, null, ct);
                 }
                 catch (Exception ex)
                 {
@@ -607,9 +608,9 @@ public class MetadataService(
     {
         var sw = Stopwatch.StartNew();
         await eventHub.SendMessageAsync(MessageFactory.NotificationProgress,
-            MessageFactory.CoverUpdateProgressEvent(series.LibraryId, 0F, ProgressEventType.Started, series.Name), ct: ct);
+            MessageFactory.CoverUpdateProgressEvent(series.LibraryId, 0F, ProgressEventType.Started, series.Name, series.Name), ct: ct);
 
-        await ProcessSeriesCoverGen(series, forceUpdate, forceColorScape, ct);
+        await ProcessSeriesCoverGen(series, forceUpdate, forceColorScape, series.Name, ct);
 
 
         if (unitOfWork.HasChanges())
@@ -621,7 +622,7 @@ public class MetadataService(
         imageFileService.DeleteReplacedFiles();
 
         await eventHub.SendMessageAsync(MessageFactory.NotificationProgress,
-            MessageFactory.CoverUpdateProgressEvent(series.LibraryId, 1F, ProgressEventType.Ended, series.Name), ct: ct);
+            MessageFactory.CoverUpdateProgressEvent(series.LibraryId, 1F, ProgressEventType.Ended, series.Name, series.Name), ct: ct);
 
         await eventHub.SendMessageAsync(MessageFactory.CoverUpdate, MessageFactory.CoverUpdateEvent(series.Id, MessageFactoryEntityTypes.Series), false, ct);
         await FlushEvents();

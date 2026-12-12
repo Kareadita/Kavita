@@ -20,7 +20,15 @@
     @if (isLoading()) {
       <app-loading />
     } @else if (data.length === 0) {
-      {{t('no-data')}}
+      @if (isFiltered()) {
+        <app-empty-state titleKey="no-data-filtered" descriptionKey="no-data-filtered-description" i18nPrefix="profile-review-list">
+          <i icon class="fa-solid fa-filter" aria-hidden="true"></i>
+        </app-empty-state>
+      } @else {
+        <app-empty-state titleKey="no-data-title" descriptionKey="no-data-description" i18nPrefix="profile-review-list">
+          <i icon class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+        </app-empty-state>
+      }
     } @else {
       <virtual-scroller #scroll [items]="data" [enableUnequalChildrenSizes]="true"
                         [modifyOverflowStyleOfParentScroll]="false" [parentScroll]="companionBar" [bufferAmount]="10" [compareItems]="compareReviews">

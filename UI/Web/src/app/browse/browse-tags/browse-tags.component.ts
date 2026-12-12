@@ -5,6 +5,7 @@ import {
   SideNavCompanionBarComponent
 } from "../../sidenav/_components/side-nav-companion-bar/side-nav-companion-bar.component";
 import {TranslocoDirective} from "@jsverse/transloco";
+import {EmptyStateComponent} from "../../shared/_components/empty-state/empty-state.component";
 import {MetadataService} from "../../_services/metadata.service";
 import {JumpbarService} from "../../_services/jumpbar.service";
 import {FilterUtilitiesService} from "../../shared/_services/filter-utilities.service";
@@ -17,15 +18,19 @@ import {FilterComparison} from "../../_models/metadata/v2/filter-comparison";
 import {BrowseTag} from "../../_models/metadata/browse/browse-tag";
 import {CompactNumberPipe} from "../../_pipes/compact-number.pipe";
 
+import {TruncatedTooltipDirective} from "../../_directives/truncated-tooltip.directive";
+
 @Component({
   selector: 'app-browse-tags',
   imports: [
     CardDetailLayoutComponent,
+    EmptyStateComponent,
     DecimalPipe,
     SideNavCompanionBarComponent,
     TranslocoDirective,
     CompactNumberPipe,
-    NgClass
+    NgClass,
+    TruncatedTooltipDirective
   ],
   templateUrl: './browse-tags.component.html',
   styleUrl: './browse-tags.component.scss',

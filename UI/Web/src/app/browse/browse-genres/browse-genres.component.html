@@ -20,13 +20,19 @@
       <ng-template #cardItem let-item let-position="idx">
 
         <div class="tag-card" [ngClass]="{'not-selectable': item.seriesCount === 0}" (click)="openFilter(FilterField.Genres, item)">
-          <div class="tag-name">{{ item.title }}</div>
+          <div class="tag-name" [appTruncatedTooltip]="item.title">{{ item.title }}</div>
           <div class="tag-meta">
             <span>{{t('series-count', {num: item.seriesCount | compactNumber})}}</span>
             <span>{{t('issue-count', {num: item.chapterCount | compactNumber})}}</span>
           </div>
         </div>
 
+      </ng-template>
+
+      <ng-template #noData>
+        <app-empty-state titleKey="no-data" descriptionKey="no-data-description" i18nPrefix="browse-genres">
+          <i icon class="fa-solid fa-masks-theater" aria-hidden="true"></i>
+        </app-empty-state>
       </ng-template>
     </app-card-detail-layout>
 

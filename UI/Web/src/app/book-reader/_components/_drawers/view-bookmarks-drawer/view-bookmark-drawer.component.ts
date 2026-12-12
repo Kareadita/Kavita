@@ -1,4 +1,13 @@
-import {ChangeDetectionStrategy, Component, effect, EventEmitter, inject, model, signal} from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  effect,
+  EventEmitter,
+  inject,
+  model,
+  signal
+} from '@angular/core';
 import {TranslocoDirective} from "@jsverse/transloco";
 import {
   NgbActiveOffcanvas,
@@ -43,9 +52,11 @@ export interface LoadPageEvent {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ViewBookmarkDrawerComponent {
+
   private readonly activeOffcanvas = inject(NgbActiveOffcanvas);
   private readonly readerService = inject(ReaderService);
   protected readonly imageService = inject(ImageService);
+  private readonly cdRef = inject(ChangeDetectorRef);
 
 
   chapterId = model.required<number>();
@@ -75,6 +86,11 @@ export class ViewBookmarkDrawerComponent {
 
       this.readerService.getBookmarks(id).subscribe(bookmarks => {
         this.bookmarks.set(bookmarks.sort((a, b) => a.page - b.page));
+
+        if (this.bookmarks().length === 0) {
+          this.tocId = Tabs.BookmarkTextTab;
+          this.cdRef.markForCheck();
+        }
       });
     });
   }

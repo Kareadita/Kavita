@@ -437,7 +437,6 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
         ctx.AppUserProgresses.Add(new AppUserProgress
         {
             PagesRead = 2,
-            VolumeId = series1.Volumes.First().Id,
             SeriesId = series1.Id,
             LibraryId = 1,
             ChapterId = series1.Volumes.First().Chapters.First().Id,
@@ -446,7 +445,6 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
         ctx.AppUserProgresses.Add(new AppUserProgress
         {
             PagesRead = 2,
-            VolumeId = series2.Volumes.First().Id,
             SeriesId = series2.Id,
             LibraryId = 1,
             ChapterId = series2.Volumes.First().Chapters.First().Id,
@@ -599,7 +597,6 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
             ctx.AppUserProgresses.Add(new AppUserProgress
             {
                 PagesRead = 1,
-                VolumeId = chapter.VolumeId,
                 SeriesId = chapter.Volume.SeriesId,
                 LibraryId = 1,
                 ChapterId = chapter.Id,
@@ -694,7 +691,6 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
         ctx.AppUserProgresses.Add(new AppUserProgress
         {
             PagesRead = 1,
-            VolumeId = series.Volumes.First().Id,
             SeriesId = series.Id,
             LibraryId = 1,
             ChapterId = series.Volumes.First().Chapters.First().Id,
@@ -890,7 +886,6 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
         ctx.AppUserProgresses.Add(new AppUserProgress
         {
             PagesRead = pagesRead,
-            VolumeId = volume.Id,
             SeriesId = series.Id,
             LibraryId = series.LibraryId,
             ChapterId = volume.Chapters.Single().Id,
@@ -1062,7 +1057,6 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
         ctx.AppUserProgresses.Add(new AppUserProgress
         {
             PagesRead = 1,
-            VolumeId = series.Volumes.First().Id,
             SeriesId = series.Id,
             LibraryId = 1,
             ChapterId = chapter.Id,

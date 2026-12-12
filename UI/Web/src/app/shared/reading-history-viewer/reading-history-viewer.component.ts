@@ -15,7 +15,7 @@ import {NgbPagination, NgbTooltip} from "@ng-bootstrap/ng-bootstrap";
 import {ListSelectModalComponent} from "../_components/list-select-modal/list-select-modal.component";
 import {LoadingComponent} from "../loading/loading.component";
 import {MangaFormatPipe} from "../../_pipes/manga-format.pipe";
-import {StatsNoDataComponent} from "../../common/stats-no-data/stats-no-data.component";
+import {EmptyStateComponent} from "../_components/empty-state/empty-state.component";
 import {TagBadgeComponent} from "../tag-badge/tag-badge.component";
 import {ImageService} from "../../_services/image.service";
 import {ModalService} from "../../_services/modal.service";
@@ -40,7 +40,7 @@ import {UtcToLocalTimePipe} from "../../_pipes/utc-to-local-time.pipe";
     MangaFormatPipe,
     NgbPagination,
     NgbTooltip,
-    StatsNoDataComponent,
+    EmptyStateComponent,
     TagBadgeComponent
   ],
   templateUrl: './reading-history-viewer.component.html',

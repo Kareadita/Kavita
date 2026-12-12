@@ -22,6 +22,7 @@ type TitleBody = Partial<{
   updateVersion: string;
   provider: ScrobbleProvider;
   seriesScan: SeriesScanTarget | null;
+  seriesName: string | null;
   sentCount: number;
   failedCount: number;
 }>;
@@ -60,6 +61,9 @@ export class EventTitlePipe implements PipeTransform {
           : this.translocoService.translate(`${PREFIX}.scan-progress`, {libraryName});
       }
       case EVENTS.CoverUpdateProgress:
+        if (body.seriesName) {
+          return this.translocoService.translate(`${PREFIX}.cover-update-series-progress`, {seriesName: body.seriesName});
+        }
         if (!libraryName) return source.title;
         return this.translocoService.translate(`${PREFIX}.cover-update-progress`, {libraryName});
       case EVENTS.WordCountAnalyzerProgress:

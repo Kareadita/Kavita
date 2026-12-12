@@ -259,7 +259,7 @@ public class StreamService(
             throw new KavitaException(await localizationService.TranslateAsync(userId, "sidenav-stream-doesnt-exist"));
 
         if (stream.AppUserId != userId)
-            throw new UnauthorizedAccessException();
+            throw new KavitaUnauthenticatedUserException();
 
         stream.Visible = dto.Visible;
 
@@ -307,19 +307,16 @@ public class StreamService(
             AppUserIncludes.ExternalSources, ct);
         if (user == null) throw new KavitaException("not-authenticated");
 
-        if (user.ExternalSources.Any(s => s.Host == dto.Host))
-        {
-            throw new KavitaException("external-source-already-exists");
-        }
-
         if (string.IsNullOrEmpty(dto.Name)) throw new KavitaException("external-source-required");
         if (!UrlHelper.StartsWithHttpOrHttps(dto.Host)) throw new KavitaException("external-source-host-format");
 
+        var host = NormalizeExternalHost(dto.Host);
+        await ThrowIfExternalSourceExists(userId, dto.Name, host, 0, ct);
 
         var newSource = new AppUserExternalSource()
         {
             Name = dto.Name,
-            Host = UrlHelper.EnsureEndsWithSlash(UrlHelper.EnsureStartsWithHttpOrHttps(dto.Host)),
+            Host = host,
             ApiKey = dto.ApiKey
         };
         user.ExternalSources.Add(newSource);
@@ -341,16 +338,52 @@ public class StreamService(
 
         if (string.IsNullOrEmpty(dto.Host) || string.IsNullOrEmpty(dto.Name)) throw new KavitaException("external-source-required");
 
-        source.Host = UrlHelper.EnsureEndsWithSlash(
-            UrlHelper.EnsureStartsWithHttpOrHttps(dto.Host));
+        var host = NormalizeExternalHost(dto.Host);
+        await ThrowIfExternalSourceExists(userId, dto.Name, host, source.Id, ct);
+
+        source.Host = host;
         source.ApiKey = dto.ApiKey;
         source.Name = dto.Name;
 
         unitOfWork.AppUserExternalSourceRepository.Update(source);
+
+        var sideNavStreams = await unitOfWork.UserRepository.GetSideNavStreamWithExternalSource(source.Id, ct);
+        foreach (var sideNavStream in sideNavStreams)
+        {
+            sideNavStream.Name = source.Name;
+        }
         await unitOfWork.CommitAsync(ct);
+
+        if (sideNavStreams.Count > 0)
+        {
+            await eventHub.SendMessageToAsync(MessageFactory.SideNavUpdate, MessageFactory.SideNavUpdateEvent(userId),
+                userId, ct);
+        }
 
         dto.Host = source.Host;
         return dto;
+    }
+
+    public async Task<bool> ExternalSourceExists(int userId, ExternalSourceDto dto, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(dto.Name) || string.IsNullOrWhiteSpace(dto.Host)) return false;
+
+        return await unitOfWork.AppUserExternalSourceRepository.ExternalSourceExists(userId, dto.Name,
+            NormalizeExternalHost(dto.Host), dto.Id, ct);
+    }
+
+    private async Task ThrowIfExternalSourceExists(int userId, string name, string normalizedHost, int excludeId,
+        CancellationToken ct)
+    {
+        if (await unitOfWork.AppUserExternalSourceRepository.ExternalSourceExists(userId, name, normalizedHost, excludeId, ct))
+        {
+            throw new KavitaException("external-source-already-exists");
+        }
+    }
+
+    private static string NormalizeExternalHost(string host)
+    {
+        return UrlHelper.EnsureEndsWithSlash(UrlHelper.EnsureStartsWithHttpOrHttps(host.Trim()))!;
     }
 
     public async Task DeleteExternalSource(int userId, int externalSourceId, CancellationToken ct = default)

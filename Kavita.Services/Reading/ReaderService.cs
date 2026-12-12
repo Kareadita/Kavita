@@ -27,7 +27,8 @@ using Kavita.Services.Comparators;
 using Kavita.Services.Extensions;
 using Kavita.Services.Metadata;
 using Kavita.Services.Scanner;
-using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
+
 using Kavita.Services.Helpers;
 
 namespace Kavita.Services.Reading;
@@ -109,7 +110,6 @@ public class ReaderService(IUnitOfWork unitOfWork, ILogger<ReaderService> logger
                 unitOfWork.AppUserProgressRepository.Add(new AppUserProgress
                 {
                     PagesRead = chapter.Pages,
-                    VolumeId = chapter.VolumeId,
                     SeriesId = seriesId,
                     ChapterId = chapter.Id,
                     LibraryId = series.LibraryId,
@@ -120,7 +120,6 @@ public class ReaderService(IUnitOfWork unitOfWork, ILogger<ReaderService> logger
             {
                 userProgress.PagesRead = chapter.Pages;
                 userProgress.SeriesId = seriesId;
-                userProgress.VolumeId = chapter.VolumeId;
                 userProgress.TotalReads += 1;
             }
 
@@ -163,11 +162,10 @@ public class ReaderService(IUnitOfWork unitOfWork, ILogger<ReaderService> logger
 
             userProgress.PagesRead = 0;
             userProgress.SeriesId = seriesId;
-            userProgress.VolumeId = chapter.VolumeId;
             userProgress.MarkModified();
 
             await eventHub.SendMessageAsync(MessageFactory.UserProgressUpdate,
-                MessageFactory.UserProgressUpdateEvent(user.Id, userProgress.SeriesId, userProgress.VolumeId, userProgress.ChapterId, 0), ct: ct);
+                MessageFactory.UserProgressUpdateEvent(user.Id, userProgress.SeriesId, chapter.VolumeId, userProgress.ChapterId, 0), ct: ct);
 
             // Send out volume events for each distinct volume
             if (seenVolume.TryAdd(chapter.VolumeId, true))
@@ -256,7 +254,6 @@ public class ReaderService(IUnitOfWork unitOfWork, ILogger<ReaderService> logger
                 userProgress = new AppUserProgress
                 {
                     PagesRead = progressDto.PageNum,
-                    VolumeId = progressDto.VolumeId,
                     SeriesId = progressDto.SeriesId,
                     ChapterId = progressDto.ChapterId,
                     LibraryId = progressDto.LibraryId,
@@ -271,7 +268,6 @@ public class ReaderService(IUnitOfWork unitOfWork, ILogger<ReaderService> logger
             {
                 userProgress.PagesRead = progressDto.PageNum;
                 userProgress.SeriesId = progressDto.SeriesId;
-                userProgress.VolumeId = progressDto.VolumeId;
                 userProgress.LibraryId = progressDto.LibraryId;
                 userProgress.BookScrollId = progressDto.BookScrollId;
                 userProgress.KoboSpan = progressDto.KoboSpan;

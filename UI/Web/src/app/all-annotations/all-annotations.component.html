@@ -1,6 +1,6 @@
 <div class="main-container container-fluid">
   <ng-container *transloco="let t; prefix:'all-annotations'" >
-    <app-side-nav-companion-bar [hasFilter]="true" (filterOpen)="filterOpen.emit($event)">
+    <app-side-nav-companion-bar [hasFilter]="true" (filterOpen)="filterOpen.emit($event)" [filterActive]="filterActive()">
       <h2 title>
         <span>{{t('title')}}</span>
       </h2>
@@ -46,6 +46,18 @@
           [selected]="bulkSelectionService.isCardSelected('annotations', position)"
           (selection)="bulkSelectionService.handleCardSelection('annotations', position, annotations().length, $event)"
         />
+      </ng-template>
+
+      <ng-template #noData>
+        @if (filterActive()) {
+          <app-empty-state titleKey="no-data-filtered" descriptionKey="no-data-filtered-description" i18nPrefix="all-annotations">
+            <i icon class="fa-solid fa-filter" aria-hidden="true"></i>
+          </app-empty-state>
+        } @else {
+          <app-empty-state titleKey="no-data" descriptionKey="no-data-description" i18nPrefix="all-annotations">
+            <i icon class="fa-solid fa-highlighter" aria-hidden="true"></i>
+          </app-empty-state>
+        }
       </ng-template>
 
     </app-card-detail-layout>

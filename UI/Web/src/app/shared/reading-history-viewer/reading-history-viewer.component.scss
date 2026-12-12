@@ -1,0 +1,63 @@
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem 0;
+}
+
+.activity-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  background: var(--bs-body-bg);
+  border-radius: var(--bs-border-radius);
+  border: 1px solid var(--bs-border-color-translucent);
+
+  &.completed {
+    border-left: 0.1875rem solid var(--success-color);
+  }
+}
+
+.entry-date {
+  flex-shrink: 0;
+}
+
+.chapter-cover {
+  cursor: pointer;
+  transition: transform 0.15s ease;
+
+  &:hover {
+    transform: scale(1.05);
+  }
+
+  &:focus-visible {
+    outline: 0.125rem solid var(--primary-color);
+    outline-offset: 0.125rem;
+  }
+}
+
+.loading-container {
+  min-height: 12.5rem;
+}
+
+@media (max-width: 575.98px) {
+  .activity-entry {
+    padding: 0.5rem;
+  }
+
+  // Bigger touch targets on the pagination
+  ::ng-deep .pagination {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0.25rem;
+
+    .page-link {
+      padding: 0.5rem 0.75rem;
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+}

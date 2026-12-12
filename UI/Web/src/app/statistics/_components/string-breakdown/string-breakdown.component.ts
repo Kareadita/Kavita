@@ -4,13 +4,15 @@ import {StatCount} from "../../_models/stat-count";
 import {LoadingComponent} from "../../../shared/loading/loading.component";
 import {TranslocoDirective} from "@jsverse/transloco";
 import {BarChartComponent} from "../../../shared/_charts/bar-chart/bar-chart.component";
+import {StatsNoDataComponent} from "../../../common/stats-no-data/stats-no-data.component";
 
 @Component({
   selector: 'app-string-breakdown',
   imports: [
     BarChartComponent,
     LoadingComponent,
-    TranslocoDirective
+    TranslocoDirective,
+    StatsNoDataComponent
   ],
   templateUrl: './string-breakdown.component.html',
   styleUrl: './string-breakdown.component.scss',

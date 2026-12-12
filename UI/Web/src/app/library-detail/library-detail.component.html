@@ -34,7 +34,15 @@
         </ng-template>
 
         <ng-template #noData>
-          {{t('common.no-data')}}
+          @if (filterActive) {
+            <app-empty-state titleKey="no-data-filtered" descriptionKey="no-data-filtered-description" i18nPrefix="library-detail">
+              <i icon class="fa-solid fa-filter" aria-hidden="true"></i>
+            </app-empty-state>
+          } @else {
+            <app-empty-state titleKey="no-data" descriptionKey="no-data-description" i18nPrefix="library-detail">
+              <i icon class="fa-solid fa-book" aria-hidden="true"></i>
+            </app-empty-state>
+          }
         </ng-template>
       </app-card-detail-layout>
     }

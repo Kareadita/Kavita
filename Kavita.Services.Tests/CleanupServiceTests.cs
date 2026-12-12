@@ -463,7 +463,6 @@ public class CleanupServiceTests(ITestOutputHelper outputHelper): AbstractDbTest
         user.Progresses.Add(new AppUserProgress()
         {
             ChapterId = 1,
-            VolumeId = 1,
             SeriesId = 1,
             LibraryId = s.LibraryId,
             PagesRead = 1,
@@ -474,7 +473,6 @@ public class CleanupServiceTests(ITestOutputHelper outputHelper): AbstractDbTest
         user.Progresses.Add(new AppUserProgress()
         {
             ChapterId = 1,
-            VolumeId = 1,
             SeriesId = 1,
             LibraryId = s.LibraryId,
             PagesRead = 3,

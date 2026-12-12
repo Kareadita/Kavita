@@ -30,6 +30,18 @@
           </ng-template>
         </app-person-card>
       </ng-template>
+
+      <ng-template #noData>
+        @if (filterActive) {
+          <app-empty-state titleKey="no-data-filtered" descriptionKey="no-data-filtered-description" i18nPrefix="browse-people">
+            <i icon class="fa-solid fa-filter" aria-hidden="true"></i>
+          </app-empty-state>
+        } @else {
+          <app-empty-state titleKey="no-data" descriptionKey="no-data-description" i18nPrefix="browse-people">
+            <i icon class="fa-solid fa-users" aria-hidden="true"></i>
+          </app-empty-state>
+        }
+      </ng-template>
     </app-card-detail-layout>
 
   </ng-container>

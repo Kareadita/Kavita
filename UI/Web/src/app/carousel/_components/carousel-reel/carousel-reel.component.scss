@@ -32,6 +32,8 @@
 ::ng-deep swiper-slide {
   width: auto !important;
   margin: 0 .5rem;
+  // touch-start-prevent-default is off so outside-click popovers close, which lets a mouse drag select text
+  user-select: none;
 }
 
 ::ng-deep swiper-container {

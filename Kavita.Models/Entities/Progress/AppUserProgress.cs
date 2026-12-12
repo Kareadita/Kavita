@@ -20,6 +20,7 @@ public class AppUserProgress : IEntityDate
     /// <summary>
     /// Volume belonging to Chapter
     /// </summary>
+    [Obsolete("No longer guaranteed to be in sync. Use Chapter.VolumeId instead (Chapter moving makes this too complex)")]
     public int VolumeId { get; set; }
     /// <summary>
     /// Series belonging to Chapter
@@ -33,6 +34,7 @@ public class AppUserProgress : IEntityDate
     /// Chapter
     /// </summary>
     public int ChapterId { get; set; }
+    public Chapter Chapter { get; set; }
     /// <summary>
     /// For Book Reader, represents the nearest passed anchor on the screen that can be used to resume scroll point
     /// on next load

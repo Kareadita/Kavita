@@ -330,7 +330,8 @@ public static class MessageFactory
         };
     }
 
-    public static SignalRMessageDto CoverUpdateProgressEvent(int libraryId, float progress, string eventType, string subtitle = "")
+    public static SignalRMessageDto CoverUpdateProgressEvent(int libraryId, float progress, string eventType, string subtitle = "",
+        string? seriesName = null)
     {
         // TODO: Validate if this can be Utc
         return new SignalRMessageDto()
@@ -341,7 +342,7 @@ public static class MessageFactory
             SubTitle = subtitle,
             EventType = eventType,
             Progress = ProgressType.Determinate,
-            Body = new CoverUpdateProgressEventBodyDto(libraryId, progress, DateTime.Now)
+            Body = new CoverUpdateProgressEventBodyDto(libraryId, progress, DateTime.Now, seriesName)
         };
     }
 
@@ -1049,6 +1050,30 @@ public static class MessageFactory
                 SeriesName = seriesName,
                 LibraryName = libraryName,
                 SeriesScan = seriesScan,
+            }
+        };
+    }
+
+    /// <summary>
+    /// Covers and word count of a library scan, sent once processing is done. Counts are series, progress is weighted by pages
+    /// </summary>
+    /// <remarks>This allows for better progress on Event Widget for last phase, whereas WordCount Analysis sends per-page 0-1 progress</remarks>
+    public static SignalRMessageDto LibraryScanFinishingEvent(int libraryId, string libraryName, int seriesFinished, int seriesTotal,
+        float progress)
+    {
+        return new SignalRMessageDto()
+        {
+            Name = ScanProgress,
+            Priority = MessageEventPriority.Activity,
+            Code = MessageEventCode.ScanFinishing,
+            Title = "Finishing up",
+            SubTitle = string.Empty,
+            EventType = ProgressEventType.Updated,
+            Progress = ProgressType.Determinate,
+            Body = new LibraryScanProgressEventBodyDto(libraryId, progress, seriesTotal - seriesFinished, seriesTotal)
+            {
+                SeriesName = string.Empty,
+                LibraryName = libraryName,
             }
         };
     }

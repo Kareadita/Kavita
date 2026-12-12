@@ -46,21 +46,34 @@
     </div>
   }
 
-  <ul class="list-group filter-list">
-    @for (filter of filteredSmartFilters(); track filter.name) {
-      <li class="filter list-group-item">
-        {{filter.name}}
-        <button class="btn btn-icon" (click)="addFilterToStream(filter)">
-          <i class="fa fa-plus" aria-hidden="true"></i>
-          {{t('add')}}
-        </button>
-      </li>
-    } @empty {
-      <li class="list-group-item">
-        {{t('no-data')}}
-      </li>
-    }
-  </ul>
+  @if (allSmartFilters().length === 0) {
+    <app-empty-state titleKey="no-smart-filters-title" descriptionKey="no-smart-filters-description" i18nPrefix="customize-sidenav-streams">
+      <i icon class="fa-solid fa-sliders" aria-hidden="true"></i>
+      <div actions class="mt-3">
+        <button type="button" class="btn btn-primary" (click)="openTab.emit(Tabs.SmartFilters)">{{t('go-to-smart-filters')}}</button>
+      </div>
+    </app-empty-state>
+  } @else {
+    <ul class="list-group filter-list">
+      @for (filter of filteredSmartFilters(); track filter.name) {
+        <li class="filter list-group-item">
+          {{filter.name}}
+          <button class="btn btn-icon" (click)="addFilterToStream(filter)">
+            <i class="fa fa-plus" aria-hidden="true"></i>
+            {{t('add')}}
+          </button>
+        </li>
+      } @empty {
+        <li class="list-group-item">
+          @if (smartFilters().length === 0) {
+            {{t('all-smart-filters-added')}}
+          } @else {
+            {{t('no-data-filtered')}}
+          }
+        </li>
+      }
+    </ul>
+  }
 
   <h5 class="mt-4">{{t('external-sources-title')}}</h5>
   @if (externalSources().length >= 6) {
@@ -69,19 +82,32 @@
     </div>
   }
 
-  <ul class="list-group filter-list">
-    @for (source of filteredExternalSources(); track source.host) {
-      <li class="filter list-group-item" >
-        {{source.host}}
-        <button class="btn btn-icon" (click)="addExternalSourceToStream(source)">
-          <i class="fa fa-plus" aria-hidden="true"></i>
-          {{t('add')}}
-        </button>
-      </li>
-    } @empty {
-      <li class="list-group-item">
-        {{t('no-data-external-source')}}
-      </li>
-    }
-  </ul>
+  @if (allExternalSources().length === 0) {
+    <app-empty-state titleKey="no-external-sources-title" descriptionKey="no-external-sources-description" i18nPrefix="customize-sidenav-streams">
+      <i icon class="fa-solid fa-link" aria-hidden="true"></i>
+      <div actions class="mt-3">
+        <button type="button" class="btn btn-primary" (click)="openTab.emit(Tabs.ExternalSources)">{{t('go-to-external-sources')}}</button>
+      </div>
+    </app-empty-state>
+  } @else {
+    <ul class="list-group filter-list">
+      @for (source of filteredExternalSources(); track source.host) {
+        <li class="filter list-group-item" >
+          {{source.host}}
+          <button class="btn btn-icon" (click)="addExternalSourceToStream(source)">
+            <i class="fa fa-plus" aria-hidden="true"></i>
+            {{t('add')}}
+          </button>
+        </li>
+      } @empty {
+        <li class="list-group-item">
+          @if (externalSources().length === 0) {
+            {{t('all-external-sources-added')}}
+          } @else {
+            {{t('no-data-filtered')}}
+          }
+        </li>
+      }
+    </ul>
+  }
 </ng-container>

@@ -15,18 +15,18 @@
       <PackageReference Include="Flurl.Http" Version="4.0.2" />
       <PackageReference Include="Hangfire.Core" Version="1.8.25" />
       <PackageReference Include="HtmlAgilityPack" Version="1.13.1" />
-      <PackageReference Include="Microsoft.AspNetCore.StaticFiles" Version="2.3.13" />
-      <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.14" />
-      <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.14" />
-      <PackageReference Include="Microsoft.Net.Http.Headers" Version="10.0.14" />
+      <PackageReference Include="Microsoft.AspNetCore.StaticFiles" Version="2.3.15" />
+      <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.16" />
+      <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
+      <PackageReference Include="Microsoft.Net.Http.Headers" Version="10.0.16" />
       <PackageReference Include="NetVips" Version="3.2.0" />
-      <PackageReference Include="NetVips.Native" Version="8.18.7" />
+      <PackageReference Include="NetVips.Native" Version="8.18.8" />
       <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-      <PackageReference Include="SonarAnalyzer.CSharp" Version="10.35.0.4138">
+      <PackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364">
         <PrivateAssets>all</PrivateAssets>
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       </PackageReference>
-      <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.23.0" />
+      <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.25.0" />
       <PackageReference Include="xunit.assert" Version="2.9.3" />
     </ItemGroup>
 </Project>

@@ -1,20 +1,25 @@
 <ng-container *transloco="let t; prefix: 'common'">
   @if (loading()) {
     @if (absolute()) {
-      <div class="position-absolute top-50 start-50 translate-middle" style="z-index: 999">
-        <div class="spinner-border {{size()}} text-primary" role="status">
-          <span class="visually-hidden">{{t('loading')}}</span>
-        </div>
+      <div class="position-absolute top-50 start-50 translate-middle d-flex flex-column align-items-center" style="z-index: 999">
+        <ng-container [ngTemplateOutlet]="spinner" />
       </div>
     } @else {
-      <div class="d-flex justify-content-center">
-        <div class="spinner-border {{size()}} text-primary" role="status">
-          <span class="visually-hidden">{{t('loading')}}</span>
-        </div>
+      <div class="d-flex flex-column align-items-center">
+        <ng-container [ngTemplateOutlet]="spinner" />
       </div>
     }
   } @else {
     <ng-content />
   }
+
+  <ng-template #spinner>
+    <div class="spinner-border {{size()}} text-primary" role="status">
+      <span class="visually-hidden">{{t('loading')}}</span>
+    </div>
+    @if (message()) {
+      <p class="text-muted mt-2 mb-0 text-center">{{message()}}</p>
+    }
+  </ng-template>
 
 </ng-container>

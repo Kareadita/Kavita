@@ -1,5 +1,11 @@
 <ng-container *transloco="let t; prefix:'server-stats'">
-  @if (statsResource.hasValue()) {
+  @if (statsResource.isLoading()) {
+    <app-loading [loading]="true" [message]="t('stats-loading')" />
+  } @else if (statsResource.error()) {
+    <app-empty-state [isError]="true" [titleKey]="'stats-load-error-title'" [descriptionKey]="'stats-load-error-description'" [i18nPrefix]="'server-stats'">
+      <i icon class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+    </app-empty-state>
+  } @else if (statsResource.hasValue()) {
     @let stats = statsResource.value();
     <div class="row g-0 mt-4 mb-3 d-flex justify-content-around">
       <ng-container>

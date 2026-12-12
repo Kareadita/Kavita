@@ -4,14 +4,14 @@
     <li [ngbNavItem]="Tabs.Dashboard">
       <a ngbNavLink>{{Tabs.Dashboard | tabTitle}}</a>
       <ng-template ngbNavContent>
-        <app-customize-dashboard-streams />
+        <app-customize-dashboard-streams (openTab)="activeTab = $event" />
       </ng-template>
     </li>
 
     <li [ngbNavItem]="Tabs.SideNav">
       <a ngbNavLink>{{Tabs.SideNav | tabTitle}}</a>
       <ng-template ngbNavContent>
-        <app-customize-sidenav-streams />
+        <app-customize-sidenav-streams (openTab)="activeTab = $event" />
       </ng-template>
     </li>
     <li [ngbNavItem]="Tabs.SmartFilters">
@@ -27,5 +27,5 @@
       </ng-template>
     </li>
   </ul>
-  <div [ngbNavOutlet]="nav" class="tab-content mt-3 mb-3"></div>
+  <div [ngbNavOutlet]="nav" class="tab-content mt-3"></div>
 </ng-container>

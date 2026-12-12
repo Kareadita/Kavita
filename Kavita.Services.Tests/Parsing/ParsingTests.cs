@@ -202,6 +202,22 @@ public class ParsingTests
     }
 
     [Theory]
+    [InlineData("½", "0.5")]
+    [InlineData("0½", "0.5")]
+    [InlineData("1½", "1.5")]
+    [InlineData("12½", "12.5")]
+    [InlineData("-1½", "-1.5")]
+    [InlineData("1", "1")]
+    [InlineData("0.5", "0.5")]
+    [InlineData("19.HU", "19.HU")]
+    [InlineData("½A", "½A")]
+    [InlineData("", "")]
+    public void ExpandHalfTest(string input, string expected)
+    {
+        Assert.Equal(expected, ExpandHalf(input));
+    }
+
+    [Theory]
     [InlineData("12-14", 12)]
     [InlineData("24", 24)]
     [InlineData("18-04", 4)]

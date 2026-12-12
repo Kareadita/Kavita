@@ -5,7 +5,7 @@ using Kavita.Database.Tests;
 using Kavita.Models.DTOs.SignalR;
 using Kavita.Models.DTOs.SignalR.Bodies;
 using Kavita.Models.Metadata;
-using Kavita.Services.Builders;
+using Kavita.Models.Builders;
 using Kavita.Services.Scanner;
 using Kavita.Services.Tests.Helpers;
 using System.IO.Abstractions;
@@ -172,19 +172,19 @@ public class ScannerServiceScanSummaryTests(ITestOutputHelper testOutputHelper) 
     }
 
     [Fact]
-    public async Task ScanSeries_DuplicateVolumes_CountsSeriesFailed()
+    public async Task ScanSeries_DuplicateSeriesRows_CountsSeriesFailed()
     {
         var (unitOfWork, context, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
-        var library = await scannerHelper.GenerateScannerData($"{nameof(ScanSeries_DuplicateVolumes_CountsSeriesFailed)} - Manga", Files,
+        var library = await scannerHelper.GenerateScannerData($"{nameof(ScanSeries_DuplicateSeriesRows_CountsSeriesFailed)} - Manga", Files,
             new Dictionary<string, ComicInfo>());
         var scanner = scannerHelper.CreateServices(eventHub: _eventHub);
         await scanner.ScanLibrary(library.Id);
         var scanned = LastScannedSeries();
 
-        var duplicate = new VolumeBuilder("1").Build();
-        duplicate.SeriesId = scanned.SeriesId;
-        context.Volume.Add(duplicate);
+        // Duplicate volumes are merged by the scan, a second series with the same name still fails the lookup
+        var existing = await context.Series.SingleAsync(s => s.Id == scanned.SeriesId);
+        context.Series.Add(new SeriesBuilder(existing.Name).WithFormat(existing.Format).WithLibraryId(existing.LibraryId).Build());
         await context.SaveChangesAsync();
         _eventHub.ClearReceivedCalls();
 

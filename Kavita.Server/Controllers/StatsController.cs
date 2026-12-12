@@ -247,6 +247,7 @@ public class StatsController(
     }
 
     [HttpGet("files-added-over-time")]
+    [Authorize(PolicyGroups.AdminPolicy)]
     [ResponseCache(CacheProfileName = ResponseCacheProfiles.TenMinute)]
     public async Task<ActionResult<IList<StatCountWithFormat<DateTime>>>> GetFilesAddedOverTime()
     {
@@ -383,7 +384,7 @@ public class StatsController(
     [ProfilePrivacy]
     [HttpGet("favorite-authors")]
     [ResponseCache(CacheProfileName = ResponseCacheProfiles.FiveMinute)]
-    public async Task<ActionResult<MostReadAuthorsDto>> GetMostReadAuthors([FromQuery] StatsFilterDto filter, int userId)
+    public async Task<ActionResult<IList<MostReadAuthorsDto>>> GetMostReadAuthors([FromQuery] StatsFilterDto filter, int userId)
     {
         await CleanStatsFilter(filter, UserId);
 

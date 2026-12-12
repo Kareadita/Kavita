@@ -129,6 +129,9 @@ public class AutoMapperProfiles : Profile
                     opt.MapFrom(src => src.AppUser.UserName));
 
         CreateMap<AppUserProgress, ProgressDto>()
+            .ForMember(dest => dest.VolumeId,
+                opt =>
+                    opt.MapFrom(src => src.Chapter.VolumeId))
             .ForMember(dest => dest.PageNum,
                 opt =>
                     opt.MapFrom(

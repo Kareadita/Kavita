@@ -21,8 +21,7 @@ import {FilterUtilitiesService} from "../../shared/_services/filter-utilities.se
 import {FilterV2} from "../../_models/metadata/v2/filter-v2";
 import {PersonFilterSettings} from "../../metadata-filter/filter-settings";
 import {FilterEvent} from "../../_models/metadata/series-filter";
-import {PersonRole} from "../../_models/metadata/person";
-import {FilterComparison} from "../../_models/metadata/v2/filter-comparison";
+import {EmptyStateComponent} from "../../shared/_components/empty-state/empty-state.component";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {MetadataService} from "../../_services/metadata.service";
 import {FilterStatement} from "../../_models/metadata/v2/filter-statement";
@@ -38,7 +37,7 @@ import {FilterStatement} from "../../_models/metadata/v2/filter-statement";
     PersonCardComponent,
     CompactNumberPipe,
     ReactiveFormsModule,
-
+    EmptyStateComponent,
   ],
   templateUrl: './browse-people.component.html',
   styleUrl: './browse-people.component.scss',
@@ -75,15 +74,8 @@ export class BrowsePeopleComponent {
     this.cdRef.markForCheck();
 
     this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(data => {
-      this.filter = data['filter'] as FilterV2<PersonFilterField, PersonSortField>;
-
-      if (this.filter == null) {
-        this.filter = this.metadataService.createDefaultFilterDto('person');
-        this.filter.statements.push(this.metadataService.createDefaultFilterStatement('person') as FilterStatement<PersonFilterField>);
-      }
-
-      this.filterActiveCheck = this.filterUtilityService.createPersonV2Filter();
-      this.filterActiveCheck!.statements.push({value: `${PersonRole.Writer},${PersonRole.CoverArtist}`, field: PersonFilterField.Role, comparison: FilterComparison.Contains});
+      this.filter = (data['filter'] as FilterV2<PersonFilterField, PersonSortField> | null) ?? this.createDefaultFilter();
+      this.filterActiveCheck = this.createDefaultFilter();
       this.filterSettings.presetsV2 = this.filter;
 
       this.cdRef.markForCheck();
@@ -94,10 +86,11 @@ export class BrowsePeopleComponent {
 
   loadData() {
     if (!this.filter) {
-      this.filter = this.metadataService.createDefaultFilterDto('person');
-      this.filter.statements.push(this.metadataService.createDefaultFilterStatement('person') as FilterStatement<PersonFilterField>);
-      this.cdRef.markForCheck();
+      this.filter = this.createDefaultFilter();
     }
+
+    this.filterActive = this.filterUtilityService.isFilterActive(this.filter, this.filterActiveCheck);
+    this.cdRef.markForCheck();
 
     this.personService.getAuthorsToBrowse(this.filter!).subscribe(d => {
       this.authors = [...d.result];
@@ -106,6 +99,12 @@ export class BrowsePeopleComponent {
       this.isLoading = false;
       this.cdRef.markForCheck();
     });
+  }
+
+  private createDefaultFilter() {
+    const filter = this.metadataService.createDefaultFilterDto<PersonFilterField, PersonSortField>('person');
+    filter.statements.push(this.metadataService.createDefaultFilterStatement('person') as FilterStatement<PersonFilterField>);
+    return filter;
   }
 
   goToPerson(person: BrowsePerson) {
