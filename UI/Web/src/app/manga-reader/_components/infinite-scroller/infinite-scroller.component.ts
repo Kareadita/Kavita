@@ -182,6 +182,10 @@ export class InfiniteScrollerComponent implements OnInit {
    */
   private initialPositionPending = true;
   /**
+   * Scroll offset right after the jump to the initial page, null once the user has scrolled away from it
+   */
+  private initialScrollTop: number | null = null;
+  /**
    * Pages that have been queued for loading. If pruning is implemented, the page will be removed.
    */
   imagesLoaded = signal<Set<number>>(new Set());
@@ -447,6 +451,10 @@ export class InfiniteScrollerComponent implements OnInit {
 
     if (this.initialPositionPending) return;
 
+    // The jump's own scroll. A short last page can't reach the top, so the page before it would be saved
+    if (this.initialScrollTop === this.getVerticalOffset()) return;
+    this.initialScrollTop = null;
+
     if (!this.isScrolling()) {
 
       const closestImages = Array.from(document.querySelectorAll('img[id^="page-"]')) as HTMLImageElement[];
@@ -568,6 +576,7 @@ export class InfiniteScrollerComponent implements OnInit {
   initWebtoonReader() {
     // Reset positions on init. And mark as pending if we were on a different page before.
     this.initialPositionPending = this.pageNum() > 0;
+    this.initialScrollTop = null;
     this.scrollElement().scrollTop = 0;
     this.prevScrollPosition = 0;
 
@@ -584,6 +593,31 @@ export class InfiniteScrollerComponent implements OnInit {
     for(let i = startingIndex; i <= endingIndex; i++) {
       this.loadWebtoonImage(i);
     }
+
+    if (this.initialPositionPending) {
+      afterNextRender(() => this.jumpToInitialPage(), {injector: this.injector});
+    }
+  }
+
+  /**
+   * Page heights are reserved from their dimensions, so this doesn't wait for images: one that stalls would hold the position forever.
+   * Without dimensions, settlePage scrolls once the images are in.
+   */
+  private jumpToInitialPage() {
+    const pageNum = this.pageNum();
+    const pageElem = this.document.querySelector('img#page-' + pageNum);
+    if (!pageElem) return;
+
+    const hasUnknownHeight = this.webtoonImages().some(img => img.page <= pageNum && this.pageDimension(img.page) === null);
+    if (hasUnknownHeight) return;
+
+    this.currentPageElem = pageElem;
+
+    pageElem.scrollIntoView();
+
+    this.prevScrollPosition = this.getVerticalOffset();
+    this.initialScrollTop = this.prevScrollPosition;
+    this.initialPositionPending = false;
   }
 
   /**
