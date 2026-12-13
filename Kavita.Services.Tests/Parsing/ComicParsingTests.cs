@@ -164,6 +164,7 @@ public class ComicParsingTests
     [InlineData("Saga 001 (2012) (Digital) (Empire-Zone)", "1")]
     [InlineData("spawn-123", "123")]
     [InlineData("spawn-chapter-123", "123")]
+    [InlineData("W0rldtr33-001", "1")]
     [InlineData("Spawn 062 (1997) (digital) (TLK-EMPIRE-HD).cbr", "62")]
     [InlineData("Batman Beyond 04 (of 6) (1999)", "4")]
     [InlineData("Invincible 052 (c2c) (2008) (Minutemen-TheCouple)", "52")]

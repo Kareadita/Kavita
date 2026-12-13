@@ -142,6 +142,7 @@ public class MangaParsingTests
     [InlineData("No. 6 v1 (2015) (Digital) (c1fi7).cbz", "1")]
     [InlineData("Some Manga v01 (2015) (Digital) (Mr. Kimiko-c1fi7).cbz", "1")]
     [InlineData("On Mars - Volume #1", "1")]
+    [InlineData("Volume #1", "1")]
     public void ParseVolumeTest(string filename, string expected)
     {
         Assert.Equal(expected, Parser.ParseVolume(filename, LibraryType.Manga));

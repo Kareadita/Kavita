@@ -277,6 +277,12 @@ public class BasicParserTests : AbstractFsTest
     [InlineData("'Tis Time for Torture, Princess", "Torture 1", "'Tis Time for Torture, Princess")]
     [InlineData("Kaguya-sama - Love Is War", "Battle 55", "Kaguya-sama - Love Is War")]
     [InlineData("Yaiba/Volume 1", "Volume 01 Chapter 001 Meeting", "Yaiba")]
+    [InlineData("Btooom!/Btooom! Vol.1", "Chapter 1", "Btooom!")]
+    [InlineData("Persona 3/Persona 3 v01", "Chapter 1", "Persona 3")]
+    [InlineData("Tower of God", "Episode 5", "Tower of God")]
+    [InlineData("Tower of God/Season 1", "Episode 5", "Tower of God")]
+    [InlineData("Tower of God/Episode 5", "Part 1", "Tower of God")]
+    [InlineData("Webtoons/Seasons of Blossom", "Episode 1", "Seasons of Blossom")]
     public void Parse_MangaLibrary_LooseImagesInChapterFolder_UsesSeriesFolder(string seriesFolder, string chapterFolder, string expectedSeries)
     {
         var fileSystem = CreateFileSystem();
@@ -290,6 +296,31 @@ public class BasicParserTests : AbstractFsTest
 
         Assert.NotNull(actual);
         Assert.Equal(expectedSeries, actual.Series);
+    }
+
+    /// <summary>
+    /// Webtoons restart at episode 1 each season, without a volume the seasons merge into the same chapters
+    /// </summary>
+    [Theory]
+    [InlineData("Season 1/Episode 5", "1", "5")]
+    [InlineData("Season 02 (Webtoon)/Ep. 5", "2", "5")]
+    [InlineData("Season 1/Vol.3/Chapter 5", "3", "5")]
+    [InlineData("Episode 5", Parser.LooseLeafVolume, "5")]
+    public void Parse_MangaLibrary_LooseImagesInSeasonFolder_UsesSeasonAsVolume(string folders, string expectedVolume, string expectedChapter)
+    {
+        var fileSystem = CreateFileSystem();
+        var root = Path.Join(DataDirectory, "Manga/");
+        var filePath = $"{root}Tower of God/{folders}/01.jpg";
+        fileSystem.AddFile(filePath, new MockFileData(""));
+        var ds = new DirectoryService(_dsLogger, fileSystem);
+        var parser = new BasicParser(ds, new ImageParser(ds));
+
+        var actual = parser.Parse(filePath, $"{root}Tower of God/{folders}/", root, LibraryType.Manga).Info;
+
+        Assert.NotNull(actual);
+        Assert.Equal("Tower of God", actual.Series);
+        Assert.Equal(expectedVolume, actual.Volumes);
+        Assert.Equal(expectedChapter, actual.Chapters);
     }
 
     #endregion

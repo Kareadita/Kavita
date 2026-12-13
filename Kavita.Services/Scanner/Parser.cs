@@ -467,11 +467,11 @@ public static partial class Parser
             MatchOptions, RegexTimeout),
         // Killing Bites Vol. 0001 Ch. 0001 - Galactica Scanlations (gb)
         new Regex(
-            @"(vol\.? ?)(?<Volume>\d+(\.\d)?)",
+            @"(vol\.? ?#?)(?<Volume>\d+(\.\d)?)",
             MatchOptions, RegexTimeout),
-        // Tonikaku Cawaii [Volume 11].cbz
+        // Tonikaku Cawaii [Volume 11].cbz, Volume #1.cbz
         new Regex(
-            @"((volume|tome)\s)(?<Volume>\d+(\.\d)?)",
+            @"((volume|tome)\s#?)(?<Volume>\d+(\.\d)?)",
             MatchOptions, RegexTimeout),
             // Tower Of God S01 014 (CBT) (digital).cbz, Tower Of God T01 014 (CBT) (digital).cbz,
         new Regex(
@@ -623,9 +623,9 @@ public static partial class Parser
         new Regex(
             @"^(?!Vol)(?<Series>.+?)( |_)i(ssue)( |_) #(?<Chapter>\d*)",
             MatchOptions, RegexTimeout),
-        // spawn-123, spawn-chapter-123 (from https://github.com/Girbons/comics-downloader), Carthago Vol 1-5 (no match)
+        // spawn-123, spawn-chapter-123 (from https://github.com/Girbons/comics-downloader), W0rldtr33-001, Carthago Vol 1-5 (no match)
         new Regex(
-            @"^(?<Series>.+?)(?<!\d)-(chapter-)?(?<Chapter>\d+)",
+            @"^(?<Series>.+?)(?<!\b(?:v|vol|volume|tome|t)\.?[\s_]?\d+)-(chapter-)?(?<Chapter>\d+)",
             MatchOptions, RegexTimeout),
     ];
 
@@ -925,7 +925,7 @@ public static partial class Parser
             LibraryType.Manga => ParseMangaVolume(filename),
             LibraryType.Comic => ParseComicVolume(filename),
             LibraryType.Book => ParseMangaVolume(filename),
-            LibraryType.Image => ParseMangaVolume(filename),
+            LibraryType.Image => ParseImageVolume(filename),
             LibraryType.LightNovel => ParseMangaVolume(filename),
             LibraryType.ComicVine => ParseComicVolume(filename),
             _ => LooseLeafVolume
@@ -944,6 +944,18 @@ public static partial class Parser
             LibraryType.ComicVine => ParseComicChapter(filename),
             _ => DefaultChapter
         };
+    }
+
+    /// <summary>
+    /// <see cref="ParseMangaVolume"/> then the number of a Season folder if it returns <see cref="LooseLeafVolume"/>
+    /// </summary>
+    private static string ParseImageVolume(string filename)
+    {
+        var volume = ParseMangaVolume(filename);
+        if (!IsLooseLeafVolume(volume)) return volume;
+
+        var season = SeasonFolderRegex().Match(filename);
+        return season.Success ? FormatValue(season.Groups["Volume"].Value, false) : LooseLeafVolume;
     }
 
     /// <summary>
@@ -1471,6 +1483,14 @@ public static partial class Parser
     private static partial Regex SupportedExtensionsRegex();
     [GeneratedRegex(@"\d-{1}\d", MatchOptions,  RegexTimeoutMs)]
     private static partial Regex NumberRangeRegex();
+    // Season 1, Season_02, Season 1 (Webtoon). Not Seasons of Blossom or 4 Seasons
+    [GeneratedRegex(@"^season[\s_-]*(?<Volume>\d+)\b", MatchOptions,  RegexTimeoutMs)]
+    private static partial Regex SeasonFolderRegex();
+
+    public static bool IsSeasonFolder(string folder)
+    {
+        return SeasonFolderRegex().IsMatch(folder);
+    }
 
     public static bool IsDefaultChapter(string? chapterNumber)
     {

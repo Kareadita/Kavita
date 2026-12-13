@@ -46,7 +46,7 @@ public class ImageParser(IDirectoryService directoryService) : DefaultParser(dir
 
         // Take the first directory we believe is a series. Or the one closest to library root
         var seriesFolder = candidates.FirstOrDefault(IsSeriesFolder) ?? candidates.LastOrDefault();
-        ret.Series = Parser.CleanTitle(seriesFolder ?? directoryName);
+        ret.Series = GetSeriesName(seriesFolder ?? directoryName);
 
         FinalizeNumbers(ret);
 
@@ -60,10 +60,20 @@ public class ImageParser(IDirectoryService directoryService) : DefaultParser(dir
     /// <returns></returns>
     private static bool IsSeriesFolder(string folder)
     {
+        if (Parser.IsSeasonFolder(folder)) return false;
         if (!string.IsNullOrEmpty(Parser.ParseSeries(folder, LibraryType.Image))) return true;
 
         return Parser.IsDefaultChapter(Parser.ParseChapter(folder, LibraryType.Image))
                  && Parser.IsLooseLeafVolume(Parser.ParseVolume(folder, LibraryType.Image));
+    }
+
+    private static string GetSeriesName(string folder)
+    {
+        // Only a volume marker is safe to strip (Btooom! Vol.1), a bare number can be part of the name (Persona 3)
+        if (Parser.IsLooseLeafVolume(Parser.ParseVolume(folder, LibraryType.Image))) return Parser.CleanTitle(folder);
+
+        var series = Parser.ParseSeries(folder, LibraryType.Image);
+        return string.IsNullOrEmpty(series) ? Parser.CleanTitle(folder) : series;
     }
 
     /// <summary>

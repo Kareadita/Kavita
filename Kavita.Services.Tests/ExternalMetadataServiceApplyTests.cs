@@ -82,6 +82,22 @@ public class ExternalMetadataServiceApplyTests : AbstractDbTest
     }
 
     [Fact]
+    public async Task ApplyExternalMetadataForSeries_DontMatchSetWhileQueued_WritesNothing()
+    {
+        var (service, seriesId) = await Setup();
+
+        await service.TryMatchAndLoadMetadataForSeries(seriesId, LibraryType.Manga, MetadataFetchTrigger.OnDemand);
+        _context.ChangeTracker.Clear();
+        await service.UpdateSeriesDontMatch(seriesId, true);
+        _context.ChangeTracker.Clear();
+
+        await service.ApplyExternalMetadataForSeries(seriesId);
+
+        Assert.Empty(await Genres(seriesId));
+        Assert.False(await _context.ExternalSeriesMetadata.AnyAsync(m => m.SeriesId == seriesId));
+    }
+
+    [Fact]
     public async Task PageVisit_ApplyAlreadyQueued_DoesNotQueueAgain()
     {
         var (service, seriesId) = await Setup();
