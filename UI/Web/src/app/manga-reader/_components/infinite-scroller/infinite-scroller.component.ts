@@ -178,6 +178,10 @@ export class InfiniteScrollerComponent implements OnInit {
    */
   private scrollToCurrentPageWhenSettled = false;
   /**
+   * True until the initial position has been reached. I.e. last progress on chapter open (or prev/next movement)
+   */
+  private initialPositionPending = true;
+  /**
    * Pages that have been queued for loading. If pruning is implemented, the page will be removed.
    */
   imagesLoaded = signal<Set<number>>(new Set());
@@ -431,6 +435,7 @@ export class InfiniteScrollerComponent implements OnInit {
     if (this.isScrolling() && this.currentPageElem != null && this.isElementVisible(this.currentPageElem)) {
       this.debugLog('[Scroll] Image is visible from scroll, isScrolling is now false');
       this.isScrolling.set(false);
+      this.initialPositionPending = false;
     }
   }
 
@@ -439,6 +444,8 @@ export class InfiniteScrollerComponent implements OnInit {
       this.ignoreNextScrollEvent.set(false);
       return;
     }
+
+    if (this.initialPositionPending) return;
 
     if (!this.isScrolling()) {
 
@@ -559,6 +566,11 @@ export class InfiniteScrollerComponent implements OnInit {
 
 
   initWebtoonReader() {
+    // Reset positions on init
+    this.initialPositionPending = true;
+    this.scrollElement().scrollTop = 0;
+    this.prevScrollPosition = 0;
+
     this.recalculateImageWidth();
     this.imagesLoaded.set(new Set());
     this.pendingPages.set(new Set());
@@ -612,6 +624,10 @@ export class InfiniteScrollerComponent implements OnInit {
       return next;
     });
 
+    if (this.allImagesLoaded() && !this.scrollToCurrentPageWhenSettled) {
+      this.initialPositionPending = false;
+    }
+
     if (!this.allImagesLoaded() || !this.scrollToCurrentPageWhenSettled) return;
     this.scrollToCurrentPageWhenSettled = false;
 
@@ -620,6 +636,8 @@ export class InfiniteScrollerComponent implements OnInit {
     this.currentPageElem = this.document.querySelector('img#page-' + this.pageNum());
     if (this.currentPageElem && !this.isElementVisible(this.currentPageElem)) {
       this.scrollToCurrentPage();
+    } else {
+      this.initialPositionPending = false;
     }
   }
 
