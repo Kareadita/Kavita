@@ -8,12 +8,14 @@ using Kavita.API.Services.Plus;
 using Kavita.API.Services.Reading;
 using Kavita.API.Services.SignalR;
 using Kavita.Common.Extensions;
+using Kavita.Database;
 using Kavita.Database.Tests;
 using Kavita.Models.Builders;
 using Kavita.Models.DTOs.Progress;
 using Kavita.Models.DTOs.Reader;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
+using Kavita.Models.Entities.Progress;
 using Kavita.Models.Entities.User;
 using Kavita.Services.Builders;
 using Kavita.Services.Reading;
@@ -39,6 +41,34 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
          Substitute.For<IScrobblingService>(), Substitute.For<IReadingSessionService>(),
          Substitute.For<IClientInfoAccessor>(), Substitute.For<IEntityNamingService>(),
          Substitute.For<ILocalizationService>(), Substitute.For<IBookService>());
+    }
+
+    /// <summary>
+    /// A finished reading session on one chapter. Setup mocks the reading session service, so saving progress adds none
+    /// </summary>
+    private static async Task AddReadingSession(DataContext context, int userId, int chapterId, int seriesId, DateTime readAtUtc)
+    {
+        var chapter = await context.Chapter.Include(c => c.Volume).ThenInclude(v => v.Series).SingleAsync(c => c.Id == chapterId);
+        context.AppUserReadingSession.Add(new AppUserReadingSession
+        {
+            AppUserId = userId,
+            IsActive = false,
+            StartTimeUtc = readAtUtc,
+            EndTimeUtc = readAtUtc,
+            ActivityData =
+            [
+                new AppUserReadingSessionActivityData
+                {
+                    ChapterId = chapterId,
+                    VolumeId = chapter.VolumeId,
+                    SeriesId = seriesId,
+                    LibraryId = chapter.Volume.Series.LibraryId,
+                    StartTimeUtc = readAtUtc,
+                    EndTimeUtc = readAtUtc,
+                }
+            ],
+        });
+        await context.SaveChangesAsync();
     }
 
     #region FormatBookmarkFolderPath
@@ -917,9 +947,12 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
         // Everything read long ago, then volume 2 read again last night
         await readerService.MarkSeriesAsRead(user, 1);
         await unitOfWork.CommitAsync();
-        await context.AppUserProgresses.ExecuteUpdateAsync(s => s.SetProperty(p => p.LastModifiedUtc, new DateTime(2025, 8, 7, 0, 0, 0, DateTimeKind.Utc)));
-        await context.AppUserProgresses.Where(p => p.ChapterId == 4)
-            .ExecuteUpdateAsync(s => s.SetProperty(p => p.LastModifiedUtc, new DateTime(2026, 12, 11, 0, 0, 0, DateTimeKind.Utc)));
+        var longAgo = new DateTime(2025, 8, 7, 0, 0, 0, DateTimeKind.Utc);
+        await AddReadingSession(context, user.Id, 1, 1, longAgo);
+        await AddReadingSession(context, user.Id, 2, 1, longAgo);
+        await AddReadingSession(context, user.Id, 3, 1, longAgo);
+        await AddReadingSession(context, user.Id, 5, 1, longAgo);
+        await AddReadingSession(context, user.Id, 4, 1, new DateTime(2026, 12, 11, 0, 0, 0, DateTimeKind.Utc));
 
         var continuePoint = await readerService.GetContinuePoint(1, 1);
 
@@ -960,8 +993,9 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
                 ChapterId = chapterId, PageNum = page, VolumeId = chapterId, SeriesId = 1, LibraryId = 1,
             }, 1);
         }
-        await context.AppUserProgresses.Where(p => p.ChapterId != 3)
-            .ExecuteUpdateAsync(s => s.SetProperty(p => p.LastModifiedUtc, new DateTime(2024, 3, 10, 0, 0, 0, DateTimeKind.Utc)));
+        await AddReadingSession(context, 1, 1, 1, new DateTime(2024, 3, 10, 0, 0, 0, DateTimeKind.Utc));
+        await AddReadingSession(context, 1, 3, 1, new DateTime(2026, 12, 11, 0, 0, 0, DateTimeKind.Utc));
+        await AddReadingSession(context, 1, 2, 1, new DateTime(2024, 3, 10, 0, 0, 0, DateTimeKind.Utc));
 
         var continuePoint = await readerService.GetContinuePoint(1, 1);
 

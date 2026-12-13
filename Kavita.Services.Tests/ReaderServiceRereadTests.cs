@@ -21,6 +21,7 @@ public class ReaderServiceRereadTests
     private readonly IVolumeRepository _volumeRepo;
     private readonly IChapterRepository _chapterRepo;
     private readonly IAppUserProgressRepository _progressRepo;
+    private readonly IReadingSessionRepository _sessionRepo;
     private readonly IUserRepository _userRepo;
     private readonly ILibraryRepository _libraryRepo;
     private readonly ISeriesService _seriesService;
@@ -33,6 +34,7 @@ public class ReaderServiceRereadTests
         _volumeRepo = Substitute.For<IVolumeRepository>();
         _chapterRepo = Substitute.For<IChapterRepository>();
         _progressRepo = Substitute.For<IAppUserProgressRepository>();
+        _sessionRepo = Substitute.For<IReadingSessionRepository>();
         _userRepo = Substitute.For<IUserRepository>();
         _libraryRepo = Substitute.For<ILibraryRepository>();
         _seriesService = Substitute.For<ISeriesService>();
@@ -41,6 +43,7 @@ public class ReaderServiceRereadTests
         unitOfWork.VolumeRepository.Returns(_volumeRepo);
         unitOfWork.ChapterRepository.Returns(_chapterRepo);
         unitOfWork.AppUserProgressRepository.Returns(_progressRepo);
+        unitOfWork.ReadingSessionRepository.Returns(_sessionRepo);
         unitOfWork.UserRepository.Returns(_userRepo);
         unitOfWork.LibraryRepository.Returns(_libraryRepo);
 
@@ -748,9 +751,12 @@ public class ReaderServiceRereadTests
     private void StubReadingOrder(int seriesId, int userId, params ChapterDto[] chapters)
     {
         IList<ReadingOrderChapter> order = chapters
-            .Select(c => new ReadingOrderChapter(c.Id, c.VolumeId, c.IsSpecial, c.Pages, c.PagesRead, c.LastReadingProgressUtc))
+            .Select(c => new ReadingOrderChapter(c.Id, c.VolumeId, c.IsSpecial, c.Pages, c.PagesRead))
             .ToList();
         _chapterRepo.GetReadingOrderAsync(seriesId, userId).Returns(order);
+        _sessionRepo.GetLastReadByChapterAsync(seriesId, userId).Returns(chapters
+            .Where(c => c.PagesRead > 0)
+            .ToDictionary(c => c.Id, c => c.LastReadingProgressUtc));
 
         foreach (var chapter in chapters)
         {
