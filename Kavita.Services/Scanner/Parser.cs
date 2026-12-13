@@ -56,10 +56,10 @@ public static partial class Parser
 
     private const string Number = @"\d+(\.\d)?";
     private const string NumberRange = Number + @"(-" + Number + @")?";
-    // #19, #-1, #19.5, #19.HU, #5AU, #PR-10, #½, #∞. The dotted suffix skips a trailing file extension, so #04.cbz stays 04.
+    // #19, #-1, #19.5, #19.HU, #5AU, #PR-10, #½, #∞, #X. The dotted suffix skips a trailing file extension, so #04.cbz stays 04.
     // A suffix without a dot needs 2+ letters, so variant covers like #1A stay with #1
     private const string IssueNumber =
-        @"(?:\d*½|∞|-?(?:[a-z]+-)?\d+(?:\.\d+|(?!(?:" + SupportedExtensions + @")$)\.[a-z]+|[a-z]{2,})?)";
+        @"(?:\d*½|∞|-?(?:[a-z]+-)?\d+(?:\.\d+|(?!(?:" + SupportedExtensions + @")$)\.[a-z]+|[a-z]{2,})?|[a-z]+(?![a-z\d]))";
 
     /// <summary>
     /// non-greedy matching of a string where parenthesis are balanced
@@ -332,13 +332,13 @@ public static partial class Parser
         new Regex(
             @"^(?!Vol)(?!Chapter)(?<Series>.+?)(\s|_)*-?\s*#\d+",
             MatchOptions, RegexTimeout),
-        // [BAA]_Darker_than_Black_Omake-1, Bleach 001-002, Kodoja #001 (March 2016), Episode 20.cbz (no match)
+        // [BAA]_Darker_than_Black_Omake-1, Bleach 001-002, Kodoja #001 (March 2016), Episode 20.cbz (no match), 24-7 Magical Maiden Mimi - 01
         new Regex(
-            @"^(?!Vol)(?!Chapter)(?!(Ch(ap)?|Ep(isode)?)\.?\s*\d)(?<Series>.+?)(-|_|\s|#)\d+(-\d+)?",
+            @"^(?!Vol)(?!Chapter)(?!(Ch(ap)?|Ep(isode)?)\.?\s*\d)(?<Series>(?>(?:\d+-\d+\s)?).+?)(-|_|\s|#)\d+(-\d+)?",
             MatchOptions, RegexTimeout),
-        // Baketeriya ch01-05.zip, Akiiro Bousou Biyori - 01.jpg, Beelzebub_172_RHS.zip, Cynthia the Mission 29.rar, A Compendium of Ghosts - 031 - The Third Story_ Part 12 (Digital) (Cobalt001), Ch. 45.cbz (no match)
+        // Baketeriya ch01-05.zip, Akiiro Bousou Biyori - 01.jpg, Beelzebub_172_RHS.zip, Cynthia the Mission 29.rar, A Compendium of Ghosts - 031 - The Third Story_ Part 12 (Digital) (Cobalt001), Ch. 45.cbz (no match), 24-7 Magical Maiden Mimi - 01
         new Regex(
-            @"^(?!Vol\.?)(?!Chapter)(?!(Ch(ap)?|Ep(isode)?)\.?\s*\d)(?<Series>.+?)(\s|_|-)(?<!-)(ch|chapter)?\.?\d+-?\d*",
+            @"^(?!Vol\.?)(?!Chapter)(?!(Ch(ap)?|Ep(isode)?)\.?\s*\d)(?<Series>(?>(?:\d+-\d+\s)?).+?)(\s|_|-)(?<!-)(ch|chapter)?\.?\d+-?\d*",
             MatchOptions, RegexTimeout),
         // [BAA]_Darker_than_Black_c1 (This is very greedy, make sure it's close to last)
         new Regex(
@@ -453,9 +453,9 @@ public static partial class Parser
         new Regex(
             @"(?<Series>.*)(\b|_)(v|tome(\s|_)?|t)(?<Volume>\d+-?\d+)(\s|_)",
             MatchOptions, RegexTimeout),
-        // Nagasarete Airantou - Vol. 30 Ch. 187.5 - Vol.31 Omake
+        // Nagasarete Airantou - Vol. 30 Ch. 187.5 - Vol.31 Omake, On Mars - Volume #1
         new Regex(
-            @"^(?<Series>.+?)(\s*Chapter\s*\d+)?(\s|_|\-\s)+((Vol(ume)?|tome)\.?(\s|_)?)(?<Volume>\d+(\.\d+)?(\-\d+(\.\d+)?)?)(.+?|$)",
+            @"^(?<Series>.+?)(\s*Chapter\s*\d+)?(\s|_|\-\s)+((Vol(ume)?|tome)\.?(\s|_)?#?)(?<Volume>\d+(\.\d+)?(\-\d+(\.\d+)?)?)(.+?|$)",
             MatchOptions, RegexTimeout),
         // Historys Strongest Disciple Kenichi_v11_c90-98.zip or Dance in the Vampire Bund v16-17
         new Regex(
@@ -467,11 +467,11 @@ public static partial class Parser
             MatchOptions, RegexTimeout),
         // Killing Bites Vol. 0001 Ch. 0001 - Galactica Scanlations (gb)
         new Regex(
-            @"(vol\.? ?)(?<Volume>\d+(\.\d)?)",
+            @"(vol\.? ?#?)(?<Volume>\d+(\.\d)?)",
             MatchOptions, RegexTimeout),
-        // Tonikaku Cawaii [Volume 11].cbz
+        // Tonikaku Cawaii [Volume 11].cbz, Volume #1.cbz
         new Regex(
-            @"((volume|tome)\s)(?<Volume>\d+(\.\d)?)",
+            @"((volume|tome)\s#?)(?<Volume>\d+(\.\d)?)",
             MatchOptions, RegexTimeout),
             // Tower Of God S01 014 (CBT) (digital).cbz, Tower Of God T01 014 (CBT) (digital).cbz,
         new Regex(
@@ -532,7 +532,7 @@ public static partial class Parser
             MatchOptions, RegexTimeout),
         // Batgirl Vol.2000 #57 (December, 2004)
         new Regex(
-            @"^(?<Series>.+?)(?:\s|_)(v|vol|volume|tome|t)\.?(\s|_)?(?<Volume>\d+)",
+            @"^(?<Series>.+?)(?:\s|_)(v|vol|volume|tome|t)\.?(\s|_)?(?<Volume>" + NumberRange + @")",
             MatchOptions, RegexTimeout),
         // Chinese Volume: 第n卷 -> Volume n, 第n册 -> Volume n, 幽游白书完全版 第03卷 天下 or 阿衰online 第1册
         new Regex(
@@ -609,7 +609,7 @@ public static partial class Parser
             MatchOptions, RegexTimeout),
         // Batman & Catwoman - Trail of the Gun 01, Batman & Grendel (1996) 01 - Devil's Bones, Teen Titans v1 001 (1966-02) (digital) (OkC.O.M.P.U.T.O.-Novus)
         new Regex(
-            @"^(?<Series>.+?)(?<!Vol)(?<!Vol.)(?<!Volume)(?<!Tome)(?: (?<Chapter>\d+))(?!\d)(?![\s_]*-?[\s_]*(?:(?:vol(?:ume)?|tome)(?![a-zA-Z])|v\d))",
+            @"^(?<Series>.+?)(?<!Vol)(?<!Vol.)(?<!Volume)(?<!Tome)(?: (?<Chapter>\d+))(?!\d)(?![\s_]*-?[\s_]*(?:(?:vol(?:ume)?|tome)(?![a-zA-Z])|v\d))(?!.*\b(?:vol(?:ume)?|tome)\.?\s*\d)",
             MatchOptions, RegexTimeout),
         // Saga 001 (2012) (Digital) (Empire-Zone)
         new Regex(
@@ -623,9 +623,17 @@ public static partial class Parser
         new Regex(
             @"^(?!Vol)(?<Series>.+?)( |_)i(ssue)( |_) #(?<Chapter>\d*)",
             MatchOptions, RegexTimeout),
-        // spawn-123, spawn-chapter-123 (from https://github.com/Girbons/comics-downloader)
+        // spawn-123, spawn-chapter-123 (from https://github.com/Girbons/comics-downloader), W0rldtr33-001, Carthago Vol 1-5 (no match)
         new Regex(
-            @"^(?<Series>.+?)-(chapter-)?(?<Chapter>\d+)",
+            @"^(?<Series>.+?)(?<!\b(?:v|vol|volume|tome|t)\.?[\s_]?\d+)-(chapter-)?(?<Chapter>\d+)",
+            MatchOptions, RegexTimeout),
+    ];
+
+    private static readonly Regex[] ImageChapterRegex =
+    [
+        // #1, # 10, #10.5, #1 Noir Edition. From #3410 (/Series/#1/002.jpg)
+        new Regex(
+            @"^\s*#\s*(?<Chapter>\d+(?:\.\d+)?)",
             MatchOptions, RegexTimeout),
     ];
 
@@ -645,9 +653,9 @@ public static partial class Parser
         new Regex(
             @"v\d+\.(\s|_)(?<Chapter>\d+(?:.\d+|-\d+)?)",
             MatchOptions, RegexTimeout),
-        // Umineko no Naku Koro ni - Episode 3 - Banquet of the Golden Witch #02.cbz (Rare case, if causes issue remove)
+        // Umineko no Naku Koro ni - Episode 3 - Banquet of the Golden Witch #02.cbz (Rare case, if causes issue remove), On Mars - Volume #1 (no match)
         new Regex(
-            @"^(?<Series>.*)(?: |_)#(?<Chapter>\d+)",
+            @"^(?<Series>.*)(?<!Vol(ume)?\.?)(?: |_)#(?<Chapter>\d+)",
             MatchOptions, RegexTimeout),
         // Green Worldz - Chapter 027, Kimi no Koto ga Daidaidaidaidaisuki na 100-nin no Kanojo Chapter 11-10
         new Regex(
@@ -677,9 +685,9 @@ public static partial class Parser
         new Regex(
             @"^(?<Series>.+?)\schapter(?:s)?\s(?<Chapter>\d+-\d+)",
             MatchOptions, RegexTimeout),
-        // Hinowa ga CRUSH! 018 (2019) (Digital) (LuCaZ).cbz, Hinowa ga CRUSH! 018.5 (2019) (Digital) (LuCaZ).cbz
+        // Hinowa ga CRUSH! 018 (2019) (Digital) (LuCaZ).cbz, Hinowa ga CRUSH! 018.5 (2019) (Digital) (LuCaZ).cbz, Soulmate - 01. Time Travel
         new Regex(
-            @"^(?<Series>.+?)(?<!Vol)(?<!Vol.)(?<!Volume)(?<!Tome)\s(\d\s)?(?<Chapter>\d+(?:\.\d+|-\d+)?)(?![\d.권])(?:\s\(\d{4}\))?(?!\d)(?![\s_]*-?[\s_]*(?:vol(?:ume)?|tome)(?![a-zA-Z]))(?!.*\bv\.?\d)(?!.*\b(?:vol(?:ume)?|tome)\.?\s*\d)(?<!\bv\.?\d.*)(?<!\b(?:vol(?:ume)?|tome)\.?\s*\d.*)(\b|_|-)",
+            @"^(?<Series>.+?)(?<!Vol)(?<!Vol.)(?<!Volume)(?<!Tome)\s(\d\s)?(?<Chapter>\d+(?:\.\d+|-\d+)?)(?!\d|\.\d|권)(?:\s\(\d{4}\))?(?!\d)(?![\s_]*-?[\s_]*(?:vol(?:ume)?|tome)(?![a-zA-Z]))(?!.*\bv\.?\d)(?!.*\b(?:vol(?:ume)?|tome)\.?\s*\d)(?<!\bv\.?\d.*)(?<!\b(?:vol(?:ume)?|tome)\.?\s*\d.*)(\b|_|-)",
             MatchOptions, RegexTimeout),
         // Tower Of God S01 014 (CBT) (digital).cbz
         new Regex(
@@ -917,7 +925,7 @@ public static partial class Parser
             LibraryType.Manga => ParseMangaVolume(filename),
             LibraryType.Comic => ParseComicVolume(filename),
             LibraryType.Book => ParseMangaVolume(filename),
-            LibraryType.Image => ParseMangaVolume(filename),
+            LibraryType.Image => ParseImageVolume(filename),
             LibraryType.LightNovel => ParseMangaVolume(filename),
             LibraryType.ComicVine => ParseComicVolume(filename),
             _ => LooseLeafVolume
@@ -931,11 +939,45 @@ public static partial class Parser
             LibraryType.Manga => ParseMangaChapter(filename),
             LibraryType.Comic => ParseComicChapter(filename),
             LibraryType.Book => ParseMangaChapter(filename),
-            LibraryType.Image => ParseMangaChapter(filename),
+            LibraryType.Image => ParseImageChapter(filename),
             LibraryType.LightNovel => ParseMangaChapter(filename),
             LibraryType.ComicVine => ParseComicChapter(filename),
             _ => DefaultChapter
         };
+    }
+
+    /// <summary>
+    /// <see cref="ParseMangaVolume"/> then the number of a Season folder if it returns <see cref="LooseLeafVolume"/>
+    /// </summary>
+    private static string ParseImageVolume(string filename)
+    {
+        var volume = ParseMangaVolume(filename);
+        if (!IsLooseLeafVolume(volume)) return volume;
+
+        var season = SeasonFolderRegex().Match(filename);
+        return season.Success ? FormatValue(season.Groups["Volume"].Value, false) : LooseLeafVolume;
+    }
+
+    /// <summary>
+    /// <see cref="ParseMangaChapter"/> then <see cref="ImageChapterRegex"/> if it returns <see cref="DefaultChapter"/>
+    /// </summary>
+    private static string ParseImageChapter(string filename)
+    {
+        var chapter = ParseMangaChapter(filename);
+        if (!IsDefaultChapter(chapter)) return chapter;
+
+        foreach (var regex in ImageChapterRegex)
+        {
+            var matches = regex.Matches(filename);
+            foreach (var groups in matches.Select(match => match.Groups))
+            {
+                if (!groups["Chapter"].Success || groups["Chapter"] == Match.Empty) continue;
+
+                return FormatValue(groups["Chapter"].Value, groups["Part"].Success);
+            }
+        }
+
+        return DefaultChapter;
     }
 
     private static string ParseMangaChapter(string filename)
@@ -1441,6 +1483,14 @@ public static partial class Parser
     private static partial Regex SupportedExtensionsRegex();
     [GeneratedRegex(@"\d-{1}\d", MatchOptions,  RegexTimeoutMs)]
     private static partial Regex NumberRangeRegex();
+    // Season 1, Season_02, Season 1 (Webtoon). Not Seasons of Blossom or 4 Seasons
+    [GeneratedRegex(@"^season[\s_-]*(?<Volume>\d+)\b", MatchOptions,  RegexTimeoutMs)]
+    private static partial Regex SeasonFolderRegex();
+
+    public static bool IsSeasonFolder(string folder)
+    {
+        return SeasonFolderRegex().IsMatch(folder);
+    }
 
     public static bool IsDefaultChapter(string? chapterNumber)
     {

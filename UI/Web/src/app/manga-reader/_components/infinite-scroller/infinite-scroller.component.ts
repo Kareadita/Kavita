@@ -54,6 +54,11 @@ const MAX_FAILED_IMG_RETRIES = 3;
  */
 const IMAGE_RETRY_TIMEOUT_MS = 10_000;
 /**
+ * How far the page we jumped to can drift, as a fraction of the viewport height, before it counts as the user scrolling.
+ * Images loading shifts the layout, measured at up to 62px on a 945px viewport
+ */
+const JUMPED_PAGE_DRIFT_TOLERANCE = 0.1;
+/**
  * Bitwise enums for configuring how much debug information we want
  */
 const enum DEBUG_MODES {
@@ -174,9 +179,19 @@ export class InfiniteScrollerComponent implements OnInit {
    */
   allImagesLoaded = computed(() => this.pendingPages().size === 0);
   /**
-   * The current page's image loaded while other pages were still pending. Once they settle, we check if we need to scroll to it.
+   * A jump to the current page is waiting for the pending pages to settle. Only set for a requested jump, an image loading must never move the user.
    */
   private scrollToCurrentPageWhenSettled = false;
+  /**
+   * True until a jump to a page that wasn't rendered has landed. I.e. last progress on chapter open (or prev/next movement), or go to page.
+   * Scroll events are ignored until then: pages added above make the browser scroll by itself
+   */
+  private jumpPending = true;
+  /**
+   * Where the current page sat in the viewport right after the jump to it, null once the user has scrolled away.
+   * The scroll offset can't be used: it changes when earlier pages are added above
+   */
+  private jumpedPageTop: number | null = null;
   /**
    * Pages that have been queued for loading. If pruning is implemented, the page will be removed.
    */
@@ -252,7 +267,16 @@ export class InfiniteScrollerComponent implements OnInit {
 
     effect(() => {
       if (!this.showStartCap()) return;
-      afterNextRender(() => this.keepPagesBelowStartCap(), {injector: this.injector});
+
+      // Read before the cap renders, as it moves the pages. Scroll anchoring doesn't reliably hold the position here
+      const isAtJumpedPage = untracked(() => this.isAtJumpedPage());
+      afterNextRender(() => {
+        if (isAtJumpedPage) {
+          this.jumpToCurrentPage();
+        } else {
+          this.keepPagesBelowStartCap();
+        }
+      }, {injector: this.injector});
     });
 
 
@@ -431,6 +455,7 @@ export class InfiniteScrollerComponent implements OnInit {
     if (this.isScrolling() && this.currentPageElem != null && this.isElementVisible(this.currentPageElem)) {
       this.debugLog('[Scroll] Image is visible from scroll, isScrolling is now false');
       this.isScrolling.set(false);
+      this.jumpPending = false;
     }
   }
 
@@ -439,6 +464,12 @@ export class InfiniteScrollerComponent implements OnInit {
       this.ignoreNextScrollEvent.set(false);
       return;
     }
+
+    if (this.jumpPending) return;
+
+    // The jump's own scroll. A short last page can't reach the top, so the page before it would be saved
+    if (this.isAtJumpedPage()) return;
+    this.jumpedPageTop = null;
 
     if (!this.isScrolling()) {
 
@@ -559,6 +590,12 @@ export class InfiniteScrollerComponent implements OnInit {
 
 
   initWebtoonReader() {
+    // Reset positions on init. And mark as pending if we were on a different page before.
+    this.jumpPending = this.pageNum() > 0;
+    this.jumpedPageTop = null;
+    this.scrollElement().scrollTop = 0;
+    this.prevScrollPosition = 0;
+
     this.recalculateImageWidth();
     this.imagesLoaded.set(new Set());
     this.pendingPages.set(new Set());
@@ -572,11 +609,49 @@ export class InfiniteScrollerComponent implements OnInit {
     for(let i = startingIndex; i <= endingIndex; i++) {
       this.loadWebtoonImage(i);
     }
+
+    if (this.jumpPending) {
+      afterNextRender(() => this.jumpToCurrentPage(), {injector: this.injector});
+    }
+  }
+
+  /**
+   * Page heights are reserved from their dimensions, so this doesn't wait for images: one that stalls would hold the position forever.
+   * Without dimensions, settlePage scrolls once the images are in.
+   */
+  private jumpToCurrentPage() {
+    const pageNum = this.pageNum();
+    const pageElem = this.document.querySelector('img#page-' + pageNum);
+    if (!pageElem) return;
+
+    const hasUnknownHeight = this.webtoonImages().some(img => img.page <= pageNum && this.pageDimension(img.page) === null);
+    if (hasUnknownHeight) {
+      this.scrollToCurrentPageWhenSettled = true;
+      return;
+    }
+
+    this.currentPageElem = pageElem;
+
+    pageElem.scrollIntoView();
+
+    this.prevScrollPosition = this.getVerticalOffset();
+    this.jumpedPageTop = pageElem.getBoundingClientRect().top;
+    this.jumpPending = false;
+  }
+
+  private isAtJumpedPage() {
+    if (this.jumpedPageTop === null) return false;
+
+    const pageElem = this.document.querySelector('img#page-' + this.pageNum());
+    if (!pageElem) return false;
+
+    const [innerHeight] = this.getInnerDimensions();
+    const drift = Math.abs(pageElem.getBoundingClientRect().top - this.jumpedPageTop);
+    return drift < innerHeight * JUMPED_PAGE_DRIFT_TOLERANCE;
   }
 
   /**
    * Callback for an image onLoad. At this point the image is already rendered in DOM (may not be visible)
-   * This will be used to scroll to current page for initial load, and for jumps to a page that wasn't rendered yet
    * @param img The image that loaded
    */
   onImageLoad(img: HTMLImageElement) {
@@ -592,16 +667,12 @@ export class InfiniteScrollerComponent implements OnInit {
 
     this.attachIntersectionObserverElem(img);
 
-    if (imagePage === this.pageNum()) {
-      this.scrollToCurrentPageWhenSettled = true;
-    }
-
     this.settlePage(imagePage);
   }
 
   /**
    * Marks a page as no longer loading (loaded or errored). Once every pending page has settled, performs the
-   * deferred scroll to the current page if its image loaded in the meantime.
+   * deferred scroll to the current page if a jump is waiting for it.
    * @param page The page that fired load or error
    */
   private settlePage(page: number) {
@@ -612,6 +683,10 @@ export class InfiniteScrollerComponent implements OnInit {
       return next;
     });
 
+    if (this.allImagesLoaded() && !this.scrollToCurrentPageWhenSettled) {
+      this.jumpPending = false;
+    }
+
     if (!this.allImagesLoaded() || !this.scrollToCurrentPageWhenSettled) return;
     this.scrollToCurrentPageWhenSettled = false;
 
@@ -620,6 +695,8 @@ export class InfiniteScrollerComponent implements OnInit {
     this.currentPageElem = this.document.querySelector('img#page-' + this.pageNum());
     if (this.currentPageElem && !this.isElementVisible(this.currentPageElem)) {
       this.scrollToCurrentPage();
+    } else {
+      this.jumpPending = false;
     }
   }
 
@@ -638,8 +715,10 @@ export class InfiniteScrollerComponent implements OnInit {
       this.renderer.setStyle(img, 'border', '1px solid red');
     }
 
-    this.retryImages.enqueue({retryCount: 0, page: imagePage, src: img.src, chapterId: chapterId});
-    this.processImageRetry();
+    if (!img.src.includes('&retry=')) {
+      this.retryImages.enqueue({retryCount: 0, page: imagePage, src: img.src, chapterId: chapterId});
+      this.processImageRetry();
+    }
   }
 
   private async processImageRetry() {
@@ -756,7 +835,11 @@ export class InfiniteScrollerComponent implements OnInit {
    */
   scrollToCurrentPage() {
     this.currentPageElem = document.querySelector('img#page-' + this.pageNum());
-    if (!this.currentPageElem) { return; }
+    if (!this.currentPageElem) {
+      this.jumpPending = true;
+      afterNextRender(() => this.jumpToCurrentPage(), {injector: this.injector});
+      return;
+    }
     this.debugLog('[GoToPage] Scrolling to page', this.pageNum());
 
     // Update prevScrollPosition, so the next scroll event properly calculates direction

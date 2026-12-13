@@ -205,6 +205,17 @@ public static class ScanJobQueue
             : stored.RunAtUtc ?? DateTime.UtcNow;
     }
 
+    /// <summary>
+    /// Any scanner job, or a TaskScheduler EnqueueScan* scan request
+    /// </summary>
+    public static bool IsScanOrRequest(Job job)
+    {
+        if (IsScanner(job)) return true;
+
+        return IsRequest(job) && job.Method.Name is nameof(ITaskScheduler.EnqueueScanLibraries)
+            or nameof(ITaskScheduler.EnqueueScanLibrary) or nameof(ITaskScheduler.EnqueueScanSeries);
+    }
+
     private static bool IsScanner(Job job) => job.Type.IsAssignableTo(typeof(IScannerService));
     private static bool IsRequest(Job job) => job.Type.IsAssignableTo(typeof(ITaskScheduler));
 

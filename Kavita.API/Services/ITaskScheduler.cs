@@ -21,6 +21,7 @@ public interface ITaskScheduler
     Task EnqueueScanSeries(int libraryId, int seriesId, bool forceUpdate = false);
     /// <summary>
     /// Runs the delayed scan asked for first in a minute, moves the rest three hours after it, and drops duplicates
+    /// and requests another one covers
     /// </summary>
     Task RetimeDelayedScans();
     void AnalyzeFilesForSeries(int libraryId, int seriesId, bool forceUpdate = false);

@@ -141,6 +141,8 @@ public class MangaParsingTests
     // GH #1534: ripper tag "c1fi7" must not interfere with reading the volume either
     [InlineData("No. 6 v1 (2015) (Digital) (c1fi7).cbz", "1")]
     [InlineData("Some Manga v01 (2015) (Digital) (Mr. Kimiko-c1fi7).cbz", "1")]
+    [InlineData("On Mars - Volume #1", "1")]
+    [InlineData("Volume #1", "1")]
     public void ParseVolumeTest(string filename, string expected)
     {
         Assert.Equal(expected, Parser.ParseVolume(filename, LibraryType.Manga));
@@ -377,6 +379,9 @@ public class MangaParsingTests
     [InlineData("Ep 162.cbz", "")]
     [InlineData("Episode 162 - The Return.cbz", "")]
     [InlineData("Series Title Max 100- #1.cbz", "Series Title Max 100")]
+    [InlineData("24-7 Magical Maiden Mimi.pdf", "")]
+    [InlineData("24-7 Magical Maiden Mimi - 01.cbz", "24-7 Magical Maiden Mimi")]
+    [InlineData("24-7 Magical Maiden Mimi 01.cbz", "24-7 Magical Maiden Mimi")]
     public void ParseSeriesTest(string filename, string expected)
     {
         Assert.Equal(expected, Parser.ParseSeries(filename, LibraryType.Manga));
@@ -536,6 +541,9 @@ public class MangaParsingTests
     [InlineData("The Long Summer of August 31 Vol. 1.cbz", Parser.DefaultChapter)]
     [InlineData("BTOOOM! v03 (2013) (Digital) (c1fi7) (ED).cbz", Parser.DefaultChapter)]
     [InlineData("Series - c079x1 (2025) - Creator's Note.cbz", "79")]
+    [InlineData("On Mars - Volume #1", Parser.DefaultChapter)]
+    [InlineData("Soulmate - 01. Time Travel_! (Digital) (Cobalt001)", "1")]
+    [InlineData("Hinowa ga CRUSH! 018.5 (2019) (Digital) (LuCaZ).cbz", "18.5")]
     public void ParseChaptersTest(string filename, string expected)
     {
         Assert.Equal(expected, Parser.ParseChapter(filename, LibraryType.Manga));

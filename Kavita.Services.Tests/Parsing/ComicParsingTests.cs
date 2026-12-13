@@ -75,6 +75,7 @@ public class ComicParsingTests
     [InlineData("Fantastic Four #5AU (2013).cbz", "Fantastic Four")]
     [InlineData("Wizard #½ (1993).cbz", "Wizard")]
     [InlineData("Infinity #∞ (2013).cbz", "Infinity")]
+    [InlineData("Universe X #X (2001).cbz", "Universe X")]
     public void ParseComicSeriesTest(string filename, string expected)
     {
         Assert.Equal(expected, Parser.ParseComicSeries(filename));
@@ -135,6 +136,7 @@ public class ComicParsingTests
     // A bare year before an explicit Chapter marker (no volume marker present) should not leak into the volume either
     [InlineData("Blade Runner 2019 - Ch. 1.pdf", Parser.LooseLeafVolume)]
     [InlineData("Blade Runner 2019 - Chapter 1.pdf", Parser.LooseLeafVolume)]
+    [InlineData("Carthago Vol 1-5", "1-5")]
     public void ParseComicVolumeTest(string filename, string expected)
     {
         Assert.Equal(expected, Parser.ParseComicVolume(filename));
@@ -162,6 +164,7 @@ public class ComicParsingTests
     [InlineData("Saga 001 (2012) (Digital) (Empire-Zone)", "1")]
     [InlineData("spawn-123", "123")]
     [InlineData("spawn-chapter-123", "123")]
+    [InlineData("W0rldtr33-001", "1")]
     [InlineData("Spawn 062 (1997) (digital) (TLK-EMPIRE-HD).cbr", "62")]
     [InlineData("Batman Beyond 04 (of 6) (1999)", "4")]
     [InlineData("Invincible 052 (c2c) (2008) (Minutemen-TheCouple)", "52")]
@@ -215,6 +218,10 @@ public class ComicParsingTests
     [InlineData("Sandman #1½ (1990).cbz", "1.5")]
     [InlineData("Wizard #0.5 (1993).cbz", "0.5")]
     [InlineData("Infinity #∞ (2013).cbz", "∞")]
+    [InlineData("Universe X #X (2001).cbz", "X")]
+    [InlineData("Earth X #X.cbz", "X")]
+    [InlineData("Plan 9 From Outer Space Strikes Again Vol 1", Parser.DefaultChapter)]
+    [InlineData("Carthago Vol 1-5", Parser.DefaultChapter)]
     public void ParseComicChapterTest(string filename, string expected)
     {
         Assert.Equal(expected, Parser.ParseChapter(filename, LibraryType.Comic));

@@ -704,7 +704,7 @@ public class TaskScheduler : ITaskScheduler
             return;
         }
 
-        var runAt = DateTimeOffset.UtcNow.AddHours(3);
+        var runAt = DateTimeOffset.UtcNow.AddHours(ScanHourDelay);
         string delayedJobId;
 
         lock (ScanRequestLock)
@@ -766,7 +766,7 @@ public class TaskScheduler : ITaskScheduler
         var (scans, _) = GetScheduledScans(int.MaxValue);
         var next = scans.FirstOrDefault();
         _logger.LogInformation(
-            "Retimed {Moved} delayed scans, removed {Removed} duplicates, next: job {JobId} (library {LibraryId}, series {SeriesId}) at {RunAtUtc}",
+            "Retimed {Moved} delayed scans, removed {Removed} duplicate or covered, next: job {JobId} (library {LibraryId}, series {SeriesId}) at {RunAtUtc}",
             plan.Moves.Count, plan.Deletes.Count, next?.JobId, next?.LibraryId, next?.SeriesId, next?.RunAtUtc);
 
         await _eventHub.SendMessageAsync(MessageFactory.ScanRescheduled, MessageFactory.ScanRescheduledEvent(scans));

@@ -10,6 +10,7 @@ using Kavita.Database.Tests;
 using Kavita.Models.Builders;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
+using Kavita.Models.Entities.Progress;
 using Kavita.Models.Entities.User;
 using Kavita.Services.Builders;
 using Kavita.Services.Reading;
@@ -341,6 +342,52 @@ public class TachiyomiServiceTests(ITestOutputHelper outputHelper): AbstractDbTe
         Assert.Equal("0.2002", latestChapter.Number);
     }
 
+    /// <summary>
+    /// Mihon posts the number back to mark-chapter-until-as-read, so it can't be past an unread chapter
+    /// </summary>
+    [Theory]
+    [InlineData(5, 0, 0, null)]
+    [InlineData(0, 10, 0, null)]
+    [InlineData(10, 5, 10, "1")]
+    [InlineData(10, 10, 0, "2")]
+    [InlineData(10, 10, 10, "3")]
+    public async Task GetLatestChapter_StopsAtFirstUnreadChapter(int pagesRead1, int pagesRead2, int pagesRead3, string? expected)
+    {
+        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (_, tachiyomiService) = Setup(unitOfWork, mapper);
+
+        var series = new SeriesBuilder("Test")
+            .WithVolume(new VolumeBuilder(Parser.LooseLeafVolume)
+                .WithChapter(new ChapterBuilder("1").WithPages(10).Build())
+                .WithChapter(new ChapterBuilder("2").WithPages(10).Build())
+                .WithChapter(new ChapterBuilder("3").WithPages(10).Build())
+                .Build())
+            .WithPages(30)
+            .Build();
+        var library = new LibraryBuilder("Test Lib", LibraryType.Manga).WithSeries(series).Build();
+        var user = new AppUser { UserName = "majora2007", Libraries = [library] };
+        context.AppUser.Add(user);
+        await context.SaveChangesAsync();
+
+        var volume = series.Volumes[0];
+        int[] pagesRead = [pagesRead1, pagesRead2, pagesRead3];
+        for (var i = 0; i < pagesRead.Length; i++)
+        {
+            if (pagesRead[i] == 0) continue;
+
+            context.AppUserProgresses.Add(new AppUserProgress
+            {
+                AppUserId = user.Id, ChapterId = volume.Chapters[i].Id, SeriesId = series.Id,
+                LibraryId = library.Id, PagesRead = pagesRead[i]
+            });
+        }
+        await context.SaveChangesAsync();
+
+        var latestChapter = await tachiyomiService.GetLatestChapter(series.Id, user.Id);
+
+        Assert.Equal(expected, latestChapter?.Number);
+    }
+
     #endregion
 
 
@@ -539,6 +586,37 @@ public class TachiyomiServiceTests(ITestOutputHelper outputHelper): AbstractDbTe
 
         var latestChapter = await tachiyomiService.GetLatestChapter(1, 1);
         Assert.Equal("0.0001", latestChapter.Number);
+    }
+
+    [Theory]
+    [InlineData(0.0007f, new[] {"1", "1.5", "2", "7"})]
+    [InlineData(0.00015f, new[] {"1", "1.5"})]
+    public async Task MarkChaptersUntilAsRead_DecodesVolume_AndCountsARefreshOnce(float number, string[] expectedVolumes)
+    {
+        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (_, tachiyomiService) = Setup(unitOfWork, mapper);
+
+        var builder = new SeriesBuilder("Test").WithPages(5);
+        foreach (var volumeNumber in new[] {"1", "1.5", "2", "7", "8"})
+        {
+            builder.WithVolume(new VolumeBuilder(volumeNumber)
+                .WithChapter(new ChapterBuilder(Parser.DefaultChapter).WithPages(1).Build())
+                .Build());
+        }
+        var series = builder.Build();
+        var library = new LibraryBuilder("Test Lib", LibraryType.Manga).WithSeries(series).Build();
+        context.AppUser.Add(new AppUser { UserName = "majora2007", Libraries = [library] });
+        await context.SaveChangesAsync();
+
+        var user = await unitOfWork.UserRepository.GetUserByUsernameAsync("majora2007");
+        await tachiyomiService.MarkChaptersUntilAsRead(user!, series.Id, number, false);
+        var readsBefore = context.AppUserProgresses.Sum(p => p.TotalReads);
+
+        await tachiyomiService.MarkChaptersUntilAsRead(user!, series.Id, number, false);
+
+        var readChapterIds = context.AppUserProgresses.Select(p => p.ChapterId).ToList();
+        Assert.Equal(expectedVolumes, series.Volumes.Where(v => readChapterIds.Contains(v.Chapters[0].Id)).Select(v => v.Name));
+        Assert.Equal(readsBefore, context.AppUserProgresses.Sum(p => p.TotalReads));
     }
 
     #endregion

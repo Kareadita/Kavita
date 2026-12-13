@@ -167,7 +167,16 @@ public class CacheService(
             }
 
             var files = chapter?.Files.ToList();
-            await ExtractChapterFiles(extractPath, files, extractPdfToImages);
+            try
+            {
+                await ExtractChapterFiles(extractPath, files, extractPdfToImages);
+            }
+            catch
+            {
+                // Pages left behind would pass the check above on the next open, serving a partial chapter
+                directoryService.ClearAndDeleteDirectory(extractPath);
+                throw;
+            }
         } finally {
             extractLock.Release();
         }

@@ -20,6 +20,7 @@ using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Metadata;
 using Kavita.Models.Extensions;
+using Kavita.Models.Reading;
 using Kavita.Models.DTOs.Theme;
 using Microsoft.EntityFrameworkCore;
 
@@ -385,33 +386,13 @@ public class ChapterRepository(DataContext context, IMapper mapper) : IChapterRe
             .ToListAsync(ct);
     }
 
-    public async Task<ChapterDto?> GetCurrentlyReadingChapterAsync(int seriesId, int userId, CancellationToken ct = default)
+    public async Task<IList<ReadingOrderChapter>> GetReadingOrderAsync(int seriesId, int userId, CancellationToken ct = default)
     {
-        var chapterWithProgress = await context.AppUserProgresses
-            .Where(p => p.AppUserId == userId)
-            .Join(
-                context.Chapter
-                    .Include(c => c.Volume)
-                    .Include(c => c.Files),
-                p => p.ChapterId,
-                c => c.Id,
-                (p, c) => new { Chapter = c, p.PagesRead }
-            )
-            .Where(x => x.Chapter.Volume.SeriesId == seriesId)
-            .Where(x => x.Chapter.Volume.Number != ParserConstants.LooseLeafVolumeNumber)
-            .Where(x => x.PagesRead > 0 && x.PagesRead < x.Chapter.Pages)
-            .OrderBy(x => x.Chapter.Volume.Number)
-            .ThenBy(x => x.Chapter.SortOrder)
-            .AsNoTracking()
-            .FirstOrDefaultAsync(ct);
-
-        if (chapterWithProgress == null) return null;
-
-        // Map chapter to DTO
-        var dto = mapper.Map<ChapterDto>(chapterWithProgress.Chapter);
-        dto.PagesRead = chapterWithProgress.PagesRead;
-
-        return dto;
+        return await context.Chapter
+            .Where(c => c.Volume.SeriesId == seriesId)
+            .ApplyDefaultChapterOrdering()
+            .ProjectToWithProgress<Chapter, ReadingOrderChapter>(mapper, userId)
+            .ToListAsync(ct);
     }
 
     public async Task<ChapterDto?> GetFirstChapterForSeriesAsync(int seriesId, int userId, CancellationToken ct = default)

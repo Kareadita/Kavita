@@ -84,6 +84,12 @@ public interface IExternalMetadataService
         MetadataFetchTrigger trigger = MetadataFetchTrigger.OnDemand, CancellationToken ct = default);
 
     /// <summary>
+    /// The writes a series page visit leaves for later: metadata, Kavita+ covers, then marks the Kavita+ data fresh.
+    /// Reads the Kavita+ detail the visit cached
+    /// </summary>
+    Task ApplyExternalMetadataForSeries(int seriesId, CancellationToken ct = default);
+
+    /// <summary>
     /// Get cover images for a Series/Volume/Chapter
     /// </summary>
     /// <param name="seriesId"></param>
