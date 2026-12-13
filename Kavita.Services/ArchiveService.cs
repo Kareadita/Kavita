@@ -57,6 +57,8 @@ public class ArchiveService(
         try
         {
             using var a2 = ZipFile.OpenRead(archivePath);
+            // ZipFile decodes non-UTF-8 names as UTF-8 and ignores the Unicode Path field (0x7075), SharpCompress reads it
+            if (a2.Entries.Any(e => e.FullName.Contains('�'))) return ArchiveLibrary.SharpCompress;
             return ArchiveLibrary.Default;
         }
         catch (Exception ex)

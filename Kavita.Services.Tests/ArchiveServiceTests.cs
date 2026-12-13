@@ -106,6 +106,7 @@ public class ArchiveServiceTests
     [InlineData("file in folder in folder.zip", ArchiveLibrary.Default)]
     [InlineData("file in folder.zip", ArchiveLibrary.Default)]
     [InlineData("file in folder_alt.zip", ArchiveLibrary.Default)]
+    [InlineData("legacy encoded names.zip", ArchiveLibrary.SharpCompress)]
     public void CanOpenArchive(string archivePath, ArchiveLibrary expected)
     {
         var sw = Stopwatch.StartNew();
@@ -124,6 +125,7 @@ public class ArchiveServiceTests
     [InlineData("file in folder in folder.zip", 1)]
     [InlineData("file in folder.zip", 1)]
     [InlineData("file in folder_alt.zip", 1)]
+    [InlineData("legacy encoded names.zip", 40)]
     public void CanExtractArchive(string archivePath, int expectedFileCount)
     {
 
