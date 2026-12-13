@@ -40,9 +40,7 @@ public class ImageParser(IDirectoryService directoryService) : DefaultParser(dir
 
         // Note that series not directly under library root cannot have images in series root
         // /manga/publisher/series/file 001.jpg doesn't work. Parses to series publisher
-        var folders = directoryService.GetFoldersTillRoot(libraryRoot, filePath)
-            .Where(f => !Parser.IsSpecial(f, LibraryType.Image))
-            .ToList();
+        var folders = directoryService.GetFoldersTillRoot(libraryRoot, filePath).ToList();
         var candidates = folders.Count > 1 ? [.. folders.Skip(1)] : folders;
 
         // Take the first directory we believe is a series. Or the one closest to library root
@@ -62,7 +60,7 @@ public class ImageParser(IDirectoryService directoryService) : DefaultParser(dir
     private static bool IsSeriesFolder(string folder)
     {
         if (Parser.IsSeasonFolder(folder)) return false;
-        if (folder.Equals("Specials", StringComparison.OrdinalIgnoreCase)) return false;
+        if (Parser.IsSpecial(folder, LibraryType.Image) || folder.Equals("Specials", StringComparison.OrdinalIgnoreCase)) return false;
         if (!string.IsNullOrEmpty(Parser.ParseSeries(folder, LibraryType.Image))) return true;
 
         return Parser.IsDefaultChapter(Parser.ParseChapter(folder, LibraryType.Image))

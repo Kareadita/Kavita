@@ -76,6 +76,13 @@ public class ImageParserTests : AbstractFsTest
     [InlineData("Series Name/specials/Artbook/01.jpg")]
     [InlineData("Publisher/Series Name/Specials/01.jpg")]
     [InlineData("Publisher/Series Name/Chapter 3/01.jpg")]
+    [InlineData("Series Name/SP01/01.jpg")]
+    [InlineData("Series Name/sp01/01.jpg")]
+    [InlineData("Series Name/SP01/Artbook/01.jpg")]
+    [InlineData("Series Name/Series Name SP01/01.jpg")]
+    [InlineData("Series Name/Specials/SP01/01.jpg")]
+    [InlineData("Publisher/Series Name/SP01/01.jpg")]
+    [InlineData("Publisher/Series Name/Specials/SP01/01.jpg")]
     public void Parse_SpecialsFolderIsNeverTheSeries(string relativePath)
     {
         var actual = _parser.Parse(RootDirectory + relativePath, RootDirectory,
