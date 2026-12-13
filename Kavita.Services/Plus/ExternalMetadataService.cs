@@ -947,7 +947,10 @@ public class ExternalMetadataService : IExternalMetadataService
         }).ToList();
 
         // Kavita+ sends 0 when the provider has no score (CBR series with no user reviews)
-        externalSeriesMetadata.ExternalRatings = result.Ratings.Where(r => r.AverageScore > 0).Select(r =>
+        var ratings = result.Ratings
+            .Where(r => r.AverageScore > 0).ToList();
+
+        externalSeriesMetadata.ExternalRatings = ratings.Select(r =>
         {
             var rating = _mapper.Map<ExternalRating>(r);
             rating.SeriesId = externalSeriesMetadata.SeriesId;
@@ -1036,7 +1039,7 @@ public class ExternalMetadataService : IExternalMetadataService
         return new SeriesDetailPlusDto
         {
             Recommendations = recs,
-            Ratings = result.Ratings,
+            Ratings = ratings,
             Reviews = externalSeriesMetadata.ExternalReviews.Select(r => _mapper.Map<UserReviewDto>(r)),
             Series = result.Series
         };
@@ -1046,6 +1049,8 @@ public class ExternalMetadataService : IExternalMetadataService
     {
         var series = await _unitOfWork.SeriesRepository.GetSeriesByIdAsync(seriesId, SeriesIncludes.Library | SeriesIncludes.Metadata, ct);
         if (series?.Library == null) return;
+        // Matching can be turned off while this job waits in the queue
+        if (!series.WillScrobble() || !series.Library.AllowMetadataMatching) return;
 
         var data = await _unitOfWork.SeriesRepository.GetKavitaPlusSeriesDetailRequestV3Dto(seriesId, ct);
         if (data == null) return;
