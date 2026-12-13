@@ -143,6 +143,24 @@ public class ArchiveServiceTests
         _directoryService.ClearAndDeleteDirectory(extractDirectory);
     }
 
+    [Fact]
+    public void ExtractArchive_LegacyEncodedNames_KeepsUnicodeFilenames()
+    {
+        var archive = Path.Join(Directory.GetCurrentDirectory(), "../../../Test Data/ArchiveService/Archives/legacy encoded names.zip");
+        var extractDirectory = Path.Join(Path.GetTempPath(), Guid.NewGuid().ToString());
+
+        try
+        {
+            _archiveService.ExtractArchive(archive, extractDirectory);
+
+            Assert.True(File.Exists(Path.Join(extractDirectory, "겜발부1.png")));
+        }
+        finally
+        {
+            _directoryService.ClearAndDeleteDirectory(extractDirectory);
+        }
+    }
+
 
     [Theory]
     [InlineData(new [] {"folder.jpg"}, "folder.jpg")]
