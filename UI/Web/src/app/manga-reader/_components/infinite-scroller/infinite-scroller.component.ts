@@ -566,8 +566,8 @@ export class InfiniteScrollerComponent implements OnInit {
 
 
   initWebtoonReader() {
-    // Reset positions on init
-    this.initialPositionPending = true;
+    // Reset positions on init. And mark as pending if we were on a different page before.
+    this.initialPositionPending = this.pageNum() > 0;
     this.scrollElement().scrollTop = 0;
     this.prevScrollPosition = 0;
 
