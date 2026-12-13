@@ -1,6 +1,5 @@
 using System;
 using System.Threading.Tasks;
-using System.Collections.Immutable;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -10,14 +9,11 @@ using Hangfire;
 using Kavita.API.Database;
 using Kavita.API.Services;
 using Kavita.API.Services.Reading;
-using Kavita.Common.Extensions;
 using Kavita.Models.DTOs;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Progress;
 using Kavita.Models.Entities.User;
-using Kavita.Services.Comparators;
 using Kavita.Services.Extensions;
-using Kavita.Services.Scanner;
 using Microsoft.Extensions.Logging;
 
 namespace Kavita.Services;
@@ -37,52 +33,20 @@ public class TachiyomiService(
 
     public async Task<TachiyomiChapterDto?> GetLatestChapter(int seriesId, int userId, CancellationToken ct = default)
     {
-        var currentChapter = await readerService.GetContinuePoint(seriesId, userId, ct);
+        var chapters = await unitOfWork.ChapterRepository.GetReadingOrderAsync(seriesId, userId, ct);
 
-        var prevChapterId =
-            await readerService.GetPrevChapterIdAsync(seriesId, currentChapter.VolumeId, currentChapter.Id, userId, ct);
+        // Mihon posts this number back to mark-chapter-until-as-read, so an unread chapter before it would become read
+        var lastRead = chapters
+            .Where(c => !c.IsSpecial)
+            .TakeWhile(c => c.PagesRead >= c.Pages)
+            .LastOrDefault();
 
-        // If prevChapterId is -1, this means either nothing is read or everything is read.
-        if (prevChapterId == -1)
-        {
-            var series = await unitOfWork.SeriesRepository.GetSeriesDtoByIdAsync(seriesId, userId, ct);
-            if (series is null) return null;
+        // Null is sent as 204 (no content), which the app takes as nothing read
+        if (lastRead == null) return null;
 
-            var userHasProgress = series.PagesRead != 0 && series.PagesRead <= series.Pages;
+        var chapter = (await unitOfWork.ChapterRepository.GetChapterDtoAsync(lastRead.Id, userId, ct))!;
 
-            // If the user doesn't have progress, then return null, which the extension will catch as 204 (no content) and report nothing as read
-            if (!userHasProgress) return null;
-
-            // Else return the max chapter to Tachiyomi so it can consider everything read
-            var volumes = (await unitOfWork.VolumeRepository.GetVolumesForSeriesAsync(seriesId, ct: ct)).ToImmutableList();
-            var looseLeafChapterVolume = volumes.GetLooseLeafVolumeOrDefault();
-            if (looseLeafChapterVolume == null)
-            {
-                var volumeChapter = mapper.Map<ChapterDto>(volumes
-                    [^1].Chapters
-                    .OrderBy(c => c.MinNumber, ChapterSortComparerDefaultFirst.Default)
-                    .Last());
-
-                if (volumeChapter.MinNumber.Is(Parser.LooseLeafVolumeNumber))
-                {
-                    var volume = volumes.First(v => v.Id == volumeChapter.VolumeId);
-                    return CreateTachiyomiChapterDto(volume.MinNumber);
-                }
-
-                return CreateTachiyomiChapterDto(volumeChapter.MinNumber);
-            }
-
-            var lastChapter = looseLeafChapterVolume.Chapters
-                .OrderBy(c => c.MinNumber, ChapterSortComparerDefaultLast.Default)
-                .Last();
-
-            return mapper.Map<TachiyomiChapterDto>(lastChapter);
-        }
-
-        // There is progress, we now need to figure out the highest volume or chapter and return that.
-        var prevChapter = (await unitOfWork.ChapterRepository.GetChapterDtoAsync(prevChapterId, userId, ct))!;
-
-        var volumeWithProgress = (await unitOfWork.VolumeRepository.GetVolumeDtoAsync(prevChapter.VolumeId, userId, ct))!;
+        var volumeWithProgress = (await unitOfWork.VolumeRepository.GetVolumeDtoAsync(chapter.VolumeId, userId, ct))!;
         // We only encode for single-file volumes
         if (!volumeWithProgress.IsLooseLeaf() && volumeWithProgress.Chapters.Count == 1)
         {
@@ -91,7 +55,7 @@ public class TachiyomiService(
         }
 
         // Progress is just on a chapter, return as is
-        return mapper.Map<TachiyomiChapterDto>(prevChapter);
+        return mapper.Map<TachiyomiChapterDto>(chapter);
     }
 
     private static TachiyomiChapterDto CreateTachiyomiChapterDto(float number)
@@ -119,7 +83,8 @@ public class TachiyomiService(
             // Hence we catch and return early, so we ignore the request.
             0.0f => [],
             // This is a hack to track volume number. We need to map it back by x10,000
-            < 1.0f => await GetChaptersUntilVolume(seriesId, int.Parse($"{(int)(chapterNumber * 10_000)}", EnglishCulture)),
+            // Rounded as 0.0007f * 10,000 is just under 7. Two decimals keep volumes like 1.5
+            < 1.0f => await GetChaptersUntilVolume(seriesId, MathF.Round(chapterNumber * 10_000, 2)),
             _ => await GetChaptersUntilChapter(seriesId, chapterNumber)
         };
 
@@ -129,6 +94,10 @@ public class TachiyomiService(
 
         var progressDictionary = await unitOfWork.AppUserProgressRepository
             .GetUserProgressForChaptersByChapters(user.Id, seriesId, chapterIds, ct);
+
+        // Mihon posts on every refresh, and marking a read chapter again counts as another read
+        chapters = chapters.Where(c => progressDictionary.GetValueOrDefault(c.Id) < c.Pages).ToList();
+        if (chapters.Count == 0) return true;
 
         await readerService.MarkChaptersAsRead(user, seriesId, chapters, ct);
 
@@ -148,7 +117,7 @@ public class TachiyomiService(
         return false;
     }
 
-    private async Task<List<Chapter>> GetChaptersUntilVolume(int seriesId, int volumeNumber)
+    private async Task<List<Chapter>> GetChaptersUntilVolume(int seriesId, float volumeNumber)
     {
         var volumes = await unitOfWork.VolumeRepository.GetVolumesForSeriesIdsAsync([seriesId], true);
 
