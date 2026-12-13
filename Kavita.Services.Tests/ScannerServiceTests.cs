@@ -110,6 +110,35 @@ public class ScannerServiceTests: AbstractDbTest
     }
 
     /// <summary>
+    /// https://github.com/Kareadita/Kavita/issues/3410
+    /// </summary>
+    [Fact]
+    public async Task ScanLibrary_LooseImageChapterFolders_OneSeriesPerSeriesFolder()
+    {
+        var (unitOfWork, _, _) = await CreateDatabase();
+        var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
+
+        const string testcase = "Loose Image Chapter Folders - Manga.json";
+        var library = await scannerHelper.GenerateScannerData(testcase);
+        var scanner = scannerHelper.CreateServices();
+        await scanner.ScanLibrary(library.Id);
+        var postLib = await unitOfWork.LibraryRepository.GetLibraryForIdAsync(library.Id, LibraryIncludes.Series);
+
+        Assert.NotNull(postLib);
+
+        var expected = new[]
+        {
+            "Soul Eater", "Pokémon Adventures", "Persona 3", "To Your Eternity", "Mob Psycho 100 - Reigen",
+            "Attack on Titan", "Kill la Kill", "Another 0", "Yu-Gi-Oh!", "Rurouni Kenshin", "Saint Seiya - Saintia Sho",
+            "Undead Unluck", "Spy x Family", "Magi", "D.Gray-Man", "High School of the Dead", "Shaman King", "Devilman",
+            "Dragon Ball", "Yaiba", "Hero Organization"
+        };
+
+        var actual = postLib.Series.Select(s => s.Name).OrderBy(n => n).ToList();
+        Assert.Equal(expected.OrderBy(n => n).ToList(), actual);
+    }
+
+    /// <summary>
     /// End-to-end regression for the rename-then-full-scan bug: a UI/K+ rename (Name and
     /// NormalizedName move off the folder name, OriginalName stays) must survive a subsequent full
     /// library scan with the same Id and its data intact - not get deleted and re-created.
