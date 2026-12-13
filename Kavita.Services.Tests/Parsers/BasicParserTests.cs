@@ -103,6 +103,17 @@ public class BasicParserTests : AbstractFsTest
         Assert.False(actual.IsSpecial);
     }
 
+    [Fact]
+    public void Parse_MangaLibrary_TitleStartingWithNumberRange_KeepsWholeTitle()
+    {
+        var actual = _parser.Parse($"{_rootDirectory}24-7 Magical Maiden Mimi/24-7 Magical Maiden Mimi.pdf",
+            $"{_rootDirectory}24-7 Magical Maiden Mimi/",
+            _rootDirectory, LibraryType.Manga).Info;
+        Assert.NotNull(actual);
+
+        Assert.Equal("24-7 Magical Maiden Mimi", actual.Series);
+    }
+
     /// <summary>
     /// Tests that when there is a volume in filename, it appropriately parses
     /// </summary>
