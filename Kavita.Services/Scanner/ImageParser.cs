@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using System;
+using System.IO;
 using System.Linq;
 using Kavita.API.Services;
 using Kavita.Models.Entities.Enums;
@@ -61,6 +62,7 @@ public class ImageParser(IDirectoryService directoryService) : DefaultParser(dir
     private static bool IsSeriesFolder(string folder)
     {
         if (Parser.IsSeasonFolder(folder)) return false;
+        if (folder.Equals("Specials", StringComparison.OrdinalIgnoreCase)) return false;
         if (!string.IsNullOrEmpty(Parser.ParseSeries(folder, LibraryType.Image))) return true;
 
         return Parser.IsDefaultChapter(Parser.ParseChapter(folder, LibraryType.Image))
