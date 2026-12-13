@@ -656,8 +656,10 @@ export class InfiniteScrollerComponent implements OnInit {
       this.renderer.setStyle(img, 'border', '1px solid red');
     }
 
-    this.retryImages.enqueue({retryCount: 0, page: imagePage, src: img.src, chapterId: chapterId});
-    this.processImageRetry();
+    if (!img.src.includes('&retry=')) {
+      this.retryImages.enqueue({retryCount: 0, page: imagePage, src: img.src, chapterId: chapterId});
+      this.processImageRetry();
+    }
   }
 
   private async processImageRetry() {
