@@ -136,6 +136,7 @@ public class ComicParsingTests
     // A bare year before an explicit Chapter marker (no volume marker present) should not leak into the volume either
     [InlineData("Blade Runner 2019 - Ch. 1.pdf", Parser.LooseLeafVolume)]
     [InlineData("Blade Runner 2019 - Chapter 1.pdf", Parser.LooseLeafVolume)]
+    [InlineData("Carthago Vol 1-5", "1-5")]
     public void ParseComicVolumeTest(string filename, string expected)
     {
         Assert.Equal(expected, Parser.ParseComicVolume(filename));
@@ -218,6 +219,8 @@ public class ComicParsingTests
     [InlineData("Infinity #∞ (2013).cbz", "∞")]
     [InlineData("Universe X #X (2001).cbz", "X")]
     [InlineData("Earth X #X.cbz", "X")]
+    [InlineData("Plan 9 From Outer Space Strikes Again Vol 1", Parser.DefaultChapter)]
+    [InlineData("Carthago Vol 1-5", Parser.DefaultChapter)]
     public void ParseComicChapterTest(string filename, string expected)
     {
         Assert.Equal(expected, Parser.ParseChapter(filename, LibraryType.Comic));
