@@ -1575,7 +1575,10 @@ export class BookReaderComponent implements OnInit, AfterViewInit, OnDestroy, Af
         } else {
           maxHeight = `${height}px`;
         }
-        maxWidth = `${(this.getVerticalPageWidth() / 2) - (COLUMN_GAP / 2)}px`;
+        // Single image can take the full two columns!
+        if (!this.isSingleImagePage) {
+          maxWidth = `${(this.getVerticalPageWidth() / 2) - (COLUMN_GAP / 2)}px`;
+        }
         break
       }
     }
@@ -1586,11 +1589,15 @@ export class BookReaderComponent implements OnInit, AfterViewInit, OnDestroy, Af
 
   updateSingleImagePageStyles() {
     if (this.isSingleImagePage && this.layoutMode() !== BookPageLayoutMode.Default) {
+      // Absolute + width:auto would only get the space right of left:50%
+      this.document.documentElement.style.setProperty('--book-reader-content-width', 'max-content');
       this.document.documentElement.style.setProperty('--book-reader-content-position', 'absolute');
       this.document.documentElement.style.setProperty('--book-reader-content-top', '50%');
       this.document.documentElement.style.setProperty('--book-reader-content-left', '50%');
       this.document.documentElement.style.setProperty('--book-reader-content-transform', 'translate(-50%, -50%)');
     } else {
+      // will default to auto
+      this.document.documentElement.style.setProperty('--book-reader-content-width', '');
       this.document.documentElement.style.setProperty('--book-reader-content-position', '');
       this.document.documentElement.style.setProperty('--book-reader-content-top', '');
       this.document.documentElement.style.setProperty('--book-reader-content-left', '');

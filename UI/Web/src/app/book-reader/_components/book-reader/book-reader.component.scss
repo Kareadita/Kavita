@@ -286,7 +286,7 @@ $action-bar-height: 2.375rem;
 
 // This is applied to images in the backend
 ::ng-deep .kavita-scale-width-container {
-  width: auto;
+  width: var(--book-reader-content-width, auto);
   max-height: calc(var(--book-reader-content-max-height) - ($action-bar-height)) !important;
   max-width: calc(var(--book-reader-content-max-width)) !important;
   position: var(--book-reader-content-position) !important;
