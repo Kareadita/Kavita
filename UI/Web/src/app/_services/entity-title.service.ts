@@ -218,6 +218,17 @@ export class EntityTitleService {
                                    includeVolume: boolean): string {
     let renderText = '';
 
+    // Specials return before this, so a placeholder range here is a volume file with no issue number (TPB)
+    if (isChapter && number === LooseLeafOrSpecial) {
+      const singleVolume = this.translocoService.translate('entity-title.single-volume');
+
+      if (titleName && prioritizeTitleName) {
+        return includeChapter ? `${singleVolume} - ${titleName}` : titleName;
+      }
+
+      return singleVolume;
+    }
+
     if (titleName && prioritizeTitleName) {
       if (isChapter && includeChapter) {
         renderText = this.translocoService.translate('entity-title.issue-num', {num: number}) + ' - ';
