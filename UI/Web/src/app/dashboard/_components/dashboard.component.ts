@@ -10,7 +10,7 @@ import {
   viewChild
 } from '@angular/core';
 import {Router, RouterLink} from '@angular/router';
-import {asyncScheduler, filter, Observable, of, Subject, Subscription, switchMap} from 'rxjs';
+import {asyncScheduler, filter, merge, Observable, of, Subject, Subscription, switchMap} from 'rxjs';
 import {catchError, map, tap, throttleTime} from 'rxjs/operators';
 import {rxResource, takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {CarouselReelComponent, NextPageLoader} from '../../carousel/_components/carousel-reel/carousel-reel.component';
@@ -125,9 +125,10 @@ export class DashboardComponent {
 
   isLoadingDashboard = signal<boolean>(true);
 
-  streams: Array<DashboardStream> = [];
-  genre: Genre | undefined;
-  refreshStreams$ = new Subject<void>();
+  protected streams: Array<DashboardStream> = [];
+  protected genre: Genre | undefined;
+  private readonly refreshStreamsWithDelay$ = new Subject<void>();
+  private readonly refreshStreamsWithoutDelay$ = new Subject<void>();
 
   private loadSubscription?: Subscription;
   protected readonly streamData = signal<Record<number, any[]>>({});
@@ -156,14 +157,18 @@ export class DashboardComponent {
     this.loadDashboard();
     this.destroyRef.onDestroy(() => this.loadSubscription?.unsubscribe());
 
-    // Trailing so the last event of a scan's burst still reloads
-    this.refreshStreams$.pipe(
-      throttleTime(10_000, asyncScheduler, {leading: true, trailing: true}),
+    merge(
+      this.refreshStreamsWithDelay$.pipe(
+        throttleTime(10_000, asyncScheduler, {leading: true, trailing: true})
+      ),
+      this.refreshStreamsWithoutDelay$
+    ).pipe(
       takeUntilDestroyed(this.destroyRef),
-    ).subscribe(() => {
-      this.loadDashboard(true);
-      this.emptyStateResource.reload();
-    });
+      tap(() => {
+        this.loadDashboard(true);
+        this.emptyStateResource.reload();
+      })
+    ).subscribe();
 
     // A finished or failed library scan sends this once its outcome is saved; an aborted one sends LibraryModified instead
     this.messageHub.messages$.pipe(
@@ -181,7 +186,7 @@ export class DashboardComponent {
     this.messageHub.messages$.pipe(
       filter(res => dashboardReloadEvents.includes(res.event)),
       takeUntilDestroyed(this.destroyRef),
-    ).subscribe(() => this.refreshStreams$.next());
+    ).subscribe(() => this.refreshStreamsWithDelay$.next());
 
     if (this.licenseService.hasActiveLicense()) {
       this.scrobblingService.checkExpiredTokens()
@@ -340,7 +345,7 @@ export class DashboardComponent {
 
     // TODO: Need to figure out a better way to refresh just one stream (or patch in the changes into the stream
     // We can't just patch the streamId anymore since we aren't passing the data back
-    this.refreshStreams$.next();
+    this.refreshStreamsWithoutDelay$.next();
   }
 
   async handleRecentlyAddedChapterClick(item: RecentlyAddedItem) {
