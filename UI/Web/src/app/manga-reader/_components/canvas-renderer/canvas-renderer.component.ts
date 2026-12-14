@@ -50,6 +50,10 @@ export class CanvasRendererComponent implements OnInit, AfterViewInit, ImageRend
   currentImageSplitPart: SPLIT_PAGE_PART = SPLIT_PAGE_PART.NO_SPLIT;
   canvasImage: HTMLImageElement | null = null;
   /**
+   * Same as canvasImage, but reactive. #4922
+   */
+  private readonly renderedImage = signal<HTMLImageElement | null>(null);
+  /**
    * This renderer only takes over when a wide page has to be split, so it doubles as the template's visibility flag
    */
   readonly renderWithCanvas = signal(false);
@@ -61,15 +65,15 @@ export class CanvasRendererComponent implements OnInit, AfterViewInit, ImageRend
   private readonly pagingDirection = computed(() => this.readerSettings().pagingDirection);
 
   protected readonly darkness = computed(() => 'brightness(' + this.readerSettings().darkness + '%)');
-  // canvasImage is read untracked on purpose: the class follows settings only, as the stream it replaced did
   protected readonly imageFitClass = computed(() => {
     const fit = this.readerSettings().fitting;
+    const image = this.renderedImage();
     if (fit === FITTING_OPTION.WIDTH) return fit; // || this.layoutMode === LayoutMode.Single (so that we can check the wide stuff)
-    if (this.canvasImage === null) return fit;
+    if (image === null) return fit;
 
     // Would this ever execute given that we perform splitting only in this renderer?
     if (
-      this.mangaReaderService.isWidePage(this.readerService.imageUrlToPageNum(this.canvasImage.src)) &&
+      this.mangaReaderService.isWidePage(this.readerService.imageUrlToPageNum(image.src)) &&
       this.mangaReaderService.shouldRenderAsFitSplit(this.pageSplit())
       ) {
       // Rewriting to fit to width for this cover image
@@ -165,7 +169,7 @@ export class CanvasRendererComponent implements OnInit, AfterViewInit, ImageRend
           {
             const l2rSplittingPart = (needsSplitting ? SPLIT_PAGE_PART.RIGHT_PART : SPLIT_PAGE_PART.NO_SPLIT);
           this.currentImageSplitPart = splitLeftToRight? l2rSplittingPart : SPLIT_PAGE_PART.RIGHT_PART;
-          break; 
+          break;
           }
         case SPLIT_PAGE_PART.RIGHT_PART:
           this.currentImageSplitPart = splitLeftToRight ? SPLIT_PAGE_PART.LEFT_PART : (needsSplitting ? SPLIT_PAGE_PART.LEFT_PART : SPLIT_PAGE_PART.NO_SPLIT);
@@ -189,6 +193,7 @@ export class CanvasRendererComponent implements OnInit, AfterViewInit, ImageRend
     if (!this.ctx || !canvas) return;
 
     this.canvasImage = img[0];
+    this.renderedImage.set(img[0]);
 
     if (this.layoutMode() !== LayoutMode.Single || !ValidSplits.includes(this.pageSplit())) {
       return;
