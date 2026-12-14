@@ -36,7 +36,7 @@ import {QueryContext} from "../../_models/metadata/v2/query-context";
 import {LicenseService} from "../../_services/license.service";
 import {EntityCardComponent} from "../../cards/entity-card/entity-card.component";
 import {CardConfigFactory} from "../../_services/card-config-factory.service";
-import {CardEntity, CardEntityFactory, SeriesCardEntity} from "../../_models/card/card-entity";
+import {CardEntity, CardEntityFactory, ReadingListCardEntity, SeriesCardEntity} from "../../_models/card/card-entity";
 import {PromotedIconComponent} from "../../shared/_components/promoted-icon/promoted-icon.component";
 import {FilterEntityType, renderableFilterEntityTypes} from "../../_models/metadata/v2/filter-entity-type";
 import {ReadingListService} from "../../_services/reading-list.service";
@@ -200,13 +200,24 @@ export class DashboardComponent {
     }
   }
 
-  smartFilterNextPage(stream: DashboardStream): NextPageLoader<SeriesCardEntity> | null {
-    if (!stream.smartFilterDecoded) return null;
+  smartFilterNextPage(stream: DashboardStream): NextPageLoader<SeriesCardEntity | ReadingListCardEntity> | null {
+    const filter = stream.smartFilterDecoded;
+    if (!filter) return null;
 
-    return (pageNum: number, pageSize: number) => {
-      return this.seriesService.getAllSeriesV2(pageNum, pageSize, stream.smartFilterDecoded, QueryContext.Dashboard)
-        .pipe(mapPaginatedResult(series => CardEntityFactory.series(series)));
+    switch (stream.entityType) {
+      case FilterEntityType.Series:
+        return (pageNum: number, pageSize: number) => {
+          return this.seriesService.getAllSeriesV2(pageNum, pageSize, filter, QueryContext.Dashboard)
+            .pipe(mapPaginatedResult(series => CardEntityFactory.series(series)));
+        }
+      case FilterEntityType.ReadingList:
+        return (pageNum: number, pageSize: number) => {
+          return this.readingListService.getAllReadingLists(filter, pageNum, pageSize)
+            .pipe(map(d => d.result.map(rl => CardEntityFactory.readingList(rl))));
+        }
     }
+
+    return null;
   }
 
   onDeckNextPage(stream: DashboardStream) {
