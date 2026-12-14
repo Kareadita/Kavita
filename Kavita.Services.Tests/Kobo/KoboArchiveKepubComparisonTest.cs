@@ -11,7 +11,6 @@ using Kavita.Models.Images;
 using Kavita.Models.Kobo;
 using Kavita.Services.Helpers;
 using Kavita.Services.Images;
-using Kavita.Services.Images.ImageSteps;
 using Kavita.Services.Kobo;
 using Kavita.Services.Scanner;
 using Microsoft.Extensions.Logging;
@@ -124,13 +123,10 @@ public class KoboArchiveKepubComparisonTest(ITestOutputHelper output)
         await builder.BuildEpubAsync(new BuildEpubOptions(name, pages, LibraRender(), Direction, chapter, outputPath), 1);
     }
 
-    /// <summary>
-    /// Matches the default profile in <see cref="KoboOptimizationService"/>
-    /// </summary>
     private static ImageRender LibraRender()
     {
-        var device = new KoboDeviceProfile { Width = 1264, Height = 1680, IsGreyscale = true };
-        return new ImageRender(EncodeFormat.JPEG, [new FitToStep(device.Width, device.Height), new GreyscaleStep()], 90);
+        var libra = KoboPresets.All.First(p => p.Preset == KoboDevicePreset.LibraTwo);
+        return KoboOptimizationService.GetRenderer(KoboDeviceProfile.FromPreset(libra, 0, new KoboImageStep()));
     }
 
     private static async Task RunKepubify(string epubPath, string kepubPath)
