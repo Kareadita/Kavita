@@ -129,6 +129,17 @@ export class CarouselReelComponent<T> {
     }, {injector: this.injector});
   }
 
+  // Check for prefetch after the user has swipes, so that all swipes have the animation-
+  prefetchOnTransitionEnd() {
+    const s = this.swiper();
+    if (!s || s.destroyed || !this.paginationEnabled()) return;
+
+    const remaining = s.translate - s.maxTranslate();
+    if (remaining < s.width) {
+      this.tryLoadNextPage();
+    }
+  }
+
   syncEdges(s: Swiper | undefined = this.swiper()) {
     this.isBeginning.set(s?.isBeginning ?? true);
     this.isEnd.set(s?.isEnd ?? false);

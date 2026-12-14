@@ -38,6 +38,7 @@
                             touch-start-prevent-default="false"
                             (swipertoedge)="syncEdges()"
                             (swiperfromedge)="syncEdges()"
+                            (swipertransitionend)="prefetchOnTransitionEnd()"
           >
             @for(item of items(); track trackByIdentity()($index, item); let i = $index;) {
               <swiper-slide>
