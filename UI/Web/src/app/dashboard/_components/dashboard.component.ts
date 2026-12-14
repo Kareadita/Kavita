@@ -10,11 +10,11 @@ import {
   viewChild
 } from '@angular/core';
 import {Router, RouterLink} from '@angular/router';
-import {asyncScheduler, filter, Observable, of, Subject, switchMap} from 'rxjs';
-import {catchError, map, shareReplay, tap, throttleTime} from 'rxjs/operators';
+import {asyncScheduler, filter, Observable, of, Subject, Subscription, switchMap} from 'rxjs';
+import {catchError, map, tap, throttleTime} from 'rxjs/operators';
 import {rxResource, takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {CarouselReelComponent, NextPageLoader} from '../../carousel/_components/carousel-reel/carousel-reel.component';
-import {AsyncPipe, NgTemplateOutlet} from '@angular/common';
+import {NgTemplateOutlet} from '@angular/common';
 import {
   SideNavCompanionBarComponent
 } from '../../sidenav/_components/side-nav-companion-bar/side-nav-companion-bar.component';
@@ -82,7 +82,7 @@ const dashboardReloadEvents: string[] = [EVENTS.DashboardUpdate, EVENTS.SeriesAd
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SideNavCompanionBarComponent, CarouselReelComponent, AsyncPipe, TranslocoDirective,
+  imports: [SideNavCompanionBarComponent, CarouselReelComponent, TranslocoDirective,
     NgTemplateOutlet, LoadingComponent, EntityCardComponent, PromotedIconComponent, DashboardEmptyStateComponent,
     EmptyStateComponent, RouterLink]
 })
@@ -129,6 +129,9 @@ export class DashboardComponent {
   genre: Genre | undefined;
   refreshStreams$ = new Subject<void>();
 
+  private loadSubscription?: Subscription;
+  protected readonly streamData = signal<Record<number, any[]>>({});
+
   private streamCount = signal(0);
   private streamResults = signal<Record<number, StreamResult>>({});
   protected readonly isLoadingStreams = computed(() => Object.keys(this.streamResults()).length < this.streamCount());
@@ -151,13 +154,14 @@ export class DashboardComponent {
 
   constructor() {
     this.loadDashboard();
+    this.destroyRef.onDestroy(() => this.loadSubscription?.unsubscribe());
 
     // Trailing so the last event of a scan's burst still reloads
     this.refreshStreams$.pipe(
       throttleTime(10_000, asyncScheduler, {leading: true, trailing: true}),
       takeUntilDestroyed(this.destroyRef),
     ).subscribe(() => {
-      this.loadDashboard();
+      this.loadDashboard(true);
       this.emptyStateResource.reload();
     });
 
@@ -213,86 +217,91 @@ export class DashboardComponent {
     }
   }
 
-  loadDashboard() {
-    this.isLoadingDashboard.set(true);
-    this.streamResults.set({});
-    this.streamCount.set(0);
-    this.cdRef.markForCheck();
+  /**
+   * Soft prevents full page refresh
+   */
+  loadDashboard(softRefresh = false) {
+    this.loadSubscription?.unsubscribe();
 
-    this.dashboardService.getDashboardStreams().subscribe(allStreams => {
-      const streams = allStreams.filter(s => s.streamType !== StreamType.SmartFilter
-        || renderableFilterEntityTypes.includes(s.entityType));
-      this.streams = streams;
-      this.streamCount.set(streams.length);
-      this.streams.forEach(s => {
-        switch (s.streamType) {
-          case StreamType.OnDeck:
-            s.api = this.seriesService.getOnDeck(1, 20)
-                .pipe(
-                  map(d => d.result.map(series => CardEntityFactory.series(series, { isOnDeck: true }))),
-                  this.trackStream(s.id),
-                  takeUntilDestroyed(this.destroyRef),
-                  shareReplay({bufferSize: 1, refCount: true})
-                );
-            break;
-          case StreamType.NewlyAdded:
-            s.api = this.seriesService.getRecentlyAdded(1, 20)
-                .pipe(
-                  map(d => d.result.map(series => CardEntityFactory.series(series))),
-                  this.trackStream(s.id),
-                  takeUntilDestroyed(this.destroyRef),
-                  shareReplay({bufferSize: 1, refCount: true})
-                );
-            break;
-          case StreamType.RecentlyUpdated:
-            s.api = this.seriesService.getRecentlyUpdatedSeries(1, 20)
-              .pipe(
-                map(d => d.map(series => CardEntityFactory.recentlyUpdatedSeries(series))),
-                this.trackStream(s.id),
-                takeUntilDestroyed(this.destroyRef),
-                shareReplay({bufferSize: 1, refCount: true})
-              );
-            break;
-          case StreamType.SmartFilter:
-            s.api = this.filterUtilityService.decodeFilter(s.smartFilterEncoded!).pipe(
-              switchMap(filter => {
-                s.smartFilterDecoded = filter;
-                switch (s.entityType) {
-                  case FilterEntityType.Series:
-                    return this.seriesService.getAllSeriesV2(0, 20, filter, QueryContext.Dashboard).pipe(map(d => d.result.map(series => CardEntityFactory.series(series))));
-                  case FilterEntityType.ReadingList:
-                    return this.readingListService.getAllReadingLists(filter, 0, 20).pipe(map(d => d.result.map(rl => CardEntityFactory.readingList(rl))));
-                  case FilterEntityType.Person:
-                    return this.personService.getAuthorsToBrowse(filter, 0, 20).pipe(map(d => d.result));
-                  case FilterEntityType.Annotation:
-                    return this.annotationService.getAllAnnotationsFiltered(filter, 0, 20).pipe(map(d => d.result));
-                }
-              }))
-              .pipe(
-                this.trackStream(s.id),
-                takeUntilDestroyed(this.destroyRef),
-                shareReplay({bufferSize: 1, refCount: true})
-              );
-            break;
-          case StreamType.MoreInGenre:
-            s.api = this.metadataService.getAllGenres([], QueryContext.Dashboard).pipe(
-                switchMap(genres => {
-                  if (genres.length === 0) return of([]);
-
-                  this.genre = genres[Math.floor(Math.random() * genres.length)];
-                  return this.recommendationService.getMoreIn(0, this.genre.id, 0, 30)
-                    .pipe(map(d => d.result.map(series => CardEntityFactory.series(series))));
-                }),
-                this.trackStream(s.id),
-                takeUntilDestroyed(this.destroyRef),
-                shareReplay({bufferSize: 1, refCount: true})
-            );
-            break;
-        }
-      });
-      this.isLoadingDashboard.set(false);
+    if (!softRefresh) {
+      this.isLoadingDashboard.set(true);
+      this.streamResults.set({});
+      this.streamData.set({});
+      this.streamCount.set(0);
       this.cdRef.markForCheck();
-    });
+    }
+
+    const subscription = new Subscription();
+    this.loadSubscription = subscription;
+
+    subscription.add(this.dashboardService.getDashboardStreams().pipe(
+      map(streams => streams.filter(s => s.streamType !== StreamType.SmartFilter || renderableFilterEntityTypes.includes(s.entityType))),
+      tap(streams => {
+        this.streams = streams;
+        this.streamCount.set(streams.length);
+
+        // Remove streams that have been deleted
+        const ids = new Set(streams.map(s => s.id));
+        this.streamResults.update(results => this.filterRemovedStreams(results, ids));
+        this.streamData.update(items => this.filterRemovedStreams(items, ids));
+
+        for (const stream of streams) {
+          subscription.add(this.fetchStreamItems(stream, softRefresh).pipe(
+            this.trackStream(stream.id),
+            tap(items => {
+              this.streamData.update(all => ({...all, [stream.id]: items}));
+              this.cdRef.markForCheck();
+            })).subscribe());
+        }
+
+        this.isLoadingDashboard.set(false);
+        this.cdRef.markForCheck();
+      })).subscribe());
+  }
+
+  private filterRemovedStreams<T>(record: Record<number, T>, ids: Set<number>): Record<number, T> {
+    return Object.fromEntries(Object.entries(record).filter(([id]) => ids.has(Number(id))));
+  }
+
+  private fetchStreamItems(s: DashboardStream, softRefresh: boolean): Observable<any[]> {
+    switch (s.streamType) {
+      case StreamType.OnDeck:
+        return this.seriesService.getOnDeck(1, 20)
+          .pipe(map(d => d.result.map(series => CardEntityFactory.series(series, { isOnDeck: true }))));
+      case StreamType.NewlyAdded:
+        return this.seriesService.getRecentlyAdded(1, 20)
+          .pipe(map(d => d.result.map(series => CardEntityFactory.series(series))));
+      case StreamType.RecentlyUpdated:
+        return this.seriesService.getRecentlyUpdatedSeries(1, 20)
+          .pipe(map(d => d.map(series => CardEntityFactory.recentlyUpdatedSeries(series))));
+      case StreamType.SmartFilter:
+        return this.filterUtilityService.decodeFilter(s.smartFilterEncoded!).pipe(
+          switchMap(filter => {
+            s.smartFilterDecoded = filter;
+            switch (s.entityType) {
+              case FilterEntityType.Series:
+                return this.seriesService.getAllSeriesV2(0, 20, filter, QueryContext.Dashboard).pipe(map(d => d.result.map(series => CardEntityFactory.series(series))));
+              case FilterEntityType.ReadingList:
+                return this.readingListService.getAllReadingLists(filter, 0, 20).pipe(map(d => d.result.map(rl => CardEntityFactory.readingList(rl))));
+              case FilterEntityType.Person:
+                return this.personService.getAuthorsToBrowse(filter, 0, 20).pipe(map(d => d.result));
+              case FilterEntityType.Annotation:
+                return this.annotationService.getAllAnnotationsFiltered(filter, 0, 20).pipe(map(d => d.result));
+            }
+          }));
+      case StreamType.MoreInGenre:
+        return this.metadataService.getAllGenres([], QueryContext.Dashboard).pipe(
+          switchMap(genres => {
+            if (genres.length === 0) return of([]);
+
+            const existing = softRefresh ? genres.find(g => g.id === this.genre?.id) : undefined;
+            this.genre = existing ?? genres[Math.floor(Math.random() * genres.length)];
+            return this.recommendationService.getMoreIn(0, this.genre.id, 0, 30)
+              .pipe(map(d => d.result.map(series => CardEntityFactory.series(series))));
+          }));
+      default:
+        return of([]);
+    }
   }
 
   protected reloadEmptyState() {
