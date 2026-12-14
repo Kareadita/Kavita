@@ -116,6 +116,11 @@ export class CarouselReelComponent<T> {
 
       this.syncEdgesAfterRender();
     });
+    effect(() => {
+      // Sync slides & progress after items update. As we've disabled observer mode to not force snap cleanly
+      this.items();
+      this.syncEdgesAfterRender();
+    })
   }
 
   private syncEdgesAfterRender() {
@@ -171,10 +176,8 @@ export class CarouselReelComponent<T> {
         return pagedList.result;
       }),
       tap(items => {
-        this.items.set([...this.items(), ...items]);
         // No need to manually set progress. The swiper is smart enough
-        this.syncEdgesAfterRender();
-
+        this.items.set([...this.items(), ...items]);
         this.cdRef.markForCheck();
       }),
       //tap(() => this.nextPage()),
