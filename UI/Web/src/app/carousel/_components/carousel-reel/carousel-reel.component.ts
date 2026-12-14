@@ -102,8 +102,9 @@ export class CarouselReelComponent<T> {
 
   isNextDisabled = computed(() => {
     return this.isEnd()
-    && (!this.paginationEnabled() || this.items().length < this.pageSize())
-    || (this.currentPage() >= (this.totalPages()));
+      && (!this.paginationEnabled()
+        || this.items().length < this.pageSize()
+        || this.currentPage() >= this.totalPages());
   });
 
   constructor() {
