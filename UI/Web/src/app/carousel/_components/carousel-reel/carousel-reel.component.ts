@@ -146,7 +146,6 @@ export class CarouselReelComponent<T> {
 
     this.currentPage.update(x => x + 1);
     this.loadingNextPage.set(true);
-    const oldSize = this.items().length;
 
     this.nextPageLoader()!(this.currentPage(), this.pageSize()).pipe(
       takeUntilDestroyed(this.destroyRef),
@@ -162,9 +161,7 @@ export class CarouselReelComponent<T> {
       }),
       tap(items => {
         this.items.set([...this.items(), ...items]);
-
-        const newCurrentProgress = oldSize / this.items().length;
-        this.swiper()?.setProgress(newCurrentProgress);
+        // No need to manually set progress. The swiper is smart enough
         this.syncEdgesAfterRender();
 
         this.cdRef.markForCheck();
