@@ -1,6 +1,8 @@
 import {
   ChangeDetectionStrategy,
+  afterNextRender,
   ChangeDetectorRef,
+  Injector,
   Component,
   computed,
   contentChild,
@@ -44,6 +46,7 @@ export class CarouselReelComponent<T> {
 
   private readonly cdRef = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
 
   readonly carouselItemTemplate = contentChild.required<TemplateRef<never>>('carouselItem');
   readonly promptToAddTemplate = contentChild.required<TemplateRef<never>>('promptToAdd');
@@ -109,7 +112,20 @@ export class CarouselReelComponent<T> {
       const swiper = this.swiperContainer()?.nativeElement?.swiper;
       this.swiper.set(swiper);
       this.syncEdges(swiper);
+
+      this.syncEdgesAfterRender();
     });
+  }
+
+  private syncEdgesAfterRender() {
+    afterNextRender(() => {
+      const s = this.swiper();
+      if (!s || s.destroyed) return;
+
+      s.updateSlides();
+      s.updateProgress();
+      this.syncEdges(s);
+    }, {injector: this.injector});
   }
 
   syncEdges(s: Swiper | undefined = this.swiper()) {
@@ -148,6 +164,8 @@ export class CarouselReelComponent<T> {
 
         const newCurrentProgress = oldSize / this.items().length;
         this.swiper()?.setProgress(newCurrentProgress);
+        this.syncEdgesAfterRender();
+
         this.cdRef.markForCheck();
       }),
       //tap(() => this.nextPage()),
