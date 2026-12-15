@@ -27,7 +27,7 @@ public static class ReadingOrder
     /// <summary>
     /// Picks up from the chapter read last: that chapter while it is unfinished, else the one after it, even when the
     /// one after was read before (a re-read). Chapters marked as read (no session) are skipped. An unread chapter before
-    /// it comes first, such as one added to a volume already read
+    /// it comes first, such as one added to a volume already read. When everything is read, returns the last read chapter
     /// </summary>
     /// <param name="chapters">The chapters in reading order</param>
     /// <param name="lastReadByChapter">When each chapter was last read from reading sessions</param>
@@ -54,7 +54,7 @@ public static class ReadingOrder
 
         var unfinished = chapters.FirstOrDefault(c => c.PagesRead < c.Pages && !c.IsSpecial)
                          ?? chapters.FirstOrDefault(c => c.PagesRead < c.Pages)
-                         ?? chapters[0];
+                         ?? anchor;
         return unfinished.Id;
     }
 
