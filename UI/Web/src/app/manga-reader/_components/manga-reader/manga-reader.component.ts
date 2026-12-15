@@ -677,10 +677,10 @@ export class MangaReaderComponent implements OnInit, AfterViewInit, OnDestroy {
             this.exitReader();
             break;
           case KeyBindTarget.PageLeft:
-            this.handlePageLeft();
+            this.handlePageLeft(e);
             break;
           case KeyBindTarget.PageRight:
-            this.handlePageRight();
+            this.handlePageRight(e);
             break;
           case KeyBindTarget.PageUp:
             this.handlePageUp(e);
@@ -827,42 +827,45 @@ export class MangaReaderComponent implements OnInit, AfterViewInit, OnDestroy {
   private handlePageUp(e: KeyBindEvent) {
     if (this.isReaderUpDown() && this.checkIfPaginationAllowed(KeyDirection.Up)) {
       this.prevPage();
+      return;
     }
 
-    if (this.isReaderModeWebtoon()) {
-      e.triggered = false;
-    }
-
+    e.triggered = false;
   }
 
-  private handlePageLeft() {
+  private handlePageLeft(e: KeyBindEvent) {
     if (this.isReaderLeftRight() && this.checkIfPaginationAllowed(KeyDirection.Left)) {
       if (this.isReadingDirectionLeftToRight()) {
         this.prevPage();
-        return;
+      } else {
+        this.nextPage();
       }
-      this.nextPage();
+      return;
     }
+
+    e.triggered = false;
   }
 
   private handlePageDown(e: KeyBindEvent) {
     if (this.isReaderUpDown() && this.checkIfPaginationAllowed(KeyDirection.Down)) {
       this.nextPage();
+      return;
     }
 
-    if (this.isReaderModeWebtoon()) {
-      e.triggered = false;
-    }
+    e.triggered = false;
   }
 
-  private handlePageRight() {
+  private handlePageRight(e: KeyBindEvent) {
     if (this.isReaderLeftRight() && this.checkIfPaginationAllowed(KeyDirection.Right)) {
       if (this.isReadingDirectionLeftToRight()) {
-        this.nextPage()
-        return;
+        this.nextPage();
+      } else {
+        this.prevPage();
       }
-      this.prevPage();
+      return;
     }
+
+    e.triggered = false;
   }
 
   @HostListener('window:resize')
