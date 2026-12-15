@@ -706,7 +706,7 @@ public class KoboController(
         BackgroundJob.Enqueue<IScrobblingService>(s => s.ScrobbleChapterReviewUpdate(UserId,
             seriesId.Value, kavitaId, string.Empty, reviewDto.Body, CancellationToken.None));
         BackgroundJob.Enqueue<IScrobblingService>(s => s.ScrobbleChapterRatingUpdate(UserId,
-            seriesId.Value, kavitaId, reviewDto.Rating, CancellationToken.None));
+            seriesId.Value, kavitaId, rating.Rating, CancellationToken.None));
 
         return Ok();
     }
