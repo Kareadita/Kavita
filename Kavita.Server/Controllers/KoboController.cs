@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using AutoMapper;
+using Hangfire;
 using Kavita.API.Database;
 using Kavita.API.Repositories;
 using Kavita.API.Services;
@@ -693,6 +694,11 @@ public class KoboController(
         }
 
         await unitOfWork.CommitAsync(ct);
+
+        BackgroundJob.Enqueue<IScrobblingService>(s => s.ScrobbleChapterReviewUpdate(UserId,
+            seriesId.Value, kavitaId, string.Empty, reviewDto.Body, CancellationToken.None));
+        BackgroundJob.Enqueue<IScrobblingService>(s => s.ScrobbleChapterRatingUpdate(UserId,
+            seriesId.Value, kavitaId, reviewDto.Rating, CancellationToken.None));
 
         return Ok();
     }
