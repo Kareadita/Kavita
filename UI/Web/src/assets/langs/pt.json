@@ -1848,15 +1848,12 @@
         "description": "Pode personalizar diferentes aspetos do Kavita ao reordenar, mudar a visibilidade, e fixar filtros inteligentes/origens externas à sua página inicial ou navegação lateral."
     },
     "customize-dashboard-streams": {
-        "no-data": "Todos os Filtros inteligentes foram adicionados ao Painel Principal ou nenhum foi ainda criado.",
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
         "smart-filter-title": "{{tabs.smart-filters-tab}}"
     },
     "customize-sidenav-streams": {
-        "no-data": "Todos os Filtros inteligentes foram adicionados à Navegação Lateral ou nenhum foi ainda criado.",
-        "no-data-external-source": "Todas as Fontes Externas foram adicionadas à Navegação Lateral ou nenhuma foi ainda criada.",
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
@@ -1889,18 +1886,6 @@
         "filter-name-unique": "Os nomes dos Filtros Inteligentes têm de ser únicos",
         "entity-type-label": "Tipo de Entidade",
         "no-content": "Este filtro inteligente não tem resultados no painel"
-    },
-    "edit-external-source-item": {
-        "not-unique": "Existe uma fonte externa com este host. Garanta que não tem duplicados",
-        "title": "Nova Fonte Externa",
-        "host-label": "Host",
-        "name-label": "Nome",
-        "api-key-label": "Chave API",
-        "save": "{{common.save}}",
-        "edit": "{{common.edit}}",
-        "cancel": "{{common.cancel}}",
-        "delete": "{{common.delete}}",
-        "api-key-tooltip": "Não é obrigatório fazer login automático quando o host usa OIDC"
     },
     "stream-pipe": {
         "on-deck": "{{dashboard.on-deck-title}}",
@@ -3179,8 +3164,7 @@
     },
     "profile-review-list": {
         "filter-label": "Filtrar por Séries",
-        "clear-rating-alt": "Limpar Filtro de Classificação",
-        "no-data": "Não há Criticas ou as Críticas não estão a ser partilhadas"
+        "clear-rating-alt": "Limpar Filtro de Classificação"
     },
     "profile-stat-bar": {
         "books-read-label": "Livros Lidos",

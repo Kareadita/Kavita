@@ -1852,15 +1852,12 @@
         "description": "Vous pouvez personnaliser différents aspects de Kavita en réorganisant, en modifiant la visibilité et en liant des filtres intelligents/sources externes à votre page d'accueil ou à votre navigation latérale."
     },
     "customize-dashboard-streams": {
-        "no-data": "Tous les filtres intelligents ont été ajoutés au tableau de bord ou aucun n'a encore été créé.",
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
         "smart-filter-title": "{{tabs.smart-filters-tab}}"
     },
     "customize-sidenav-streams": {
-        "no-data": "Tous les filtres intelligents ont été ajoutés à la barre de navigation latérale ou aucun n'a encore été créé.",
-        "no-data-external-source": "Toutes les sources externes ont été ajoutées à la barre de navigation latérale ou aucune n'a encore été créée.",
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
@@ -1893,18 +1890,6 @@
         "name-label": "Nom",
         "entity-type-label": "Type d'entité",
         "no-content": "Ce filtre intelligent ne donne aucun résultat sur le tableau de bord"
-    },
-    "edit-external-source-item": {
-        "not-unique": "Une source externe existe avec cet hôte. Assurez-vous qu'il n'y a pas de doublons",
-        "title": "Nouvelle source externe",
-        "host-label": "Hôte",
-        "name-label": "Nom",
-        "api-key-label": "Clé API",
-        "save": "{{common.save}}",
-        "edit": "{{common.edit}}",
-        "cancel": "{{common.cancel}}",
-        "delete": "{{common.delete}}",
-        "api-key-tooltip": "La connexion automatique n'est pas requise lorsque l'hôte utilise l'OIDC"
     },
     "stream-pipe": {
         "on-deck": "{{dashboard.on-deck-title}}",
@@ -3112,7 +3097,6 @@
         "no-data": "{{common.no-data}}"
     },
     "profile-review-list": {
-        "no-data": "Aucun avis ou ils ne sont pas partagés",
         "filter-label": "Filtrer par Série",
         "clear-rating-alt": "Réinitialiser le filtre par Note"
     },

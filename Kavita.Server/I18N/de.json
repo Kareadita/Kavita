@@ -166,7 +166,7 @@
     "sidenav-stream-doesnt-exist": "SideNav Stream existiert nicht",
     "external-source-doesnt-exist": "Externe Quelle existiert nicht",
     "external-sources": "Externe Quellen",
-    "external-source-required": "Ein Host ist erforderlich",
+    "external-source-required": "Name und Host sind Pflichtangaben",
     "smart-filter-already-in-use": "Es gibt bereits einen Stream mit diesem intelligenten Filter",
     "recently-updated": "Zuletzt aktualisiert",
     "browse-recently-updated": "Zuletzt aktualisiert durchsuchen",
@@ -294,5 +294,15 @@
     "cbl-repo-path-not-found": "{0} wurde im CBL-Repository nicht gefunden",
     "cbl-repo-download-failed": "{0} konnte nicht aus dem CBL-Repository heruntergeladen werden",
     "github-unavailable": "GitHub ist derzeit nicht verfügbar. Bitte versuche es später erneut",
-    "email.token-invalidated.subject": "Kavita – Ihr {{Provider}}-Token wurde ungültig gemacht und das Scrobbeln von Ereignissen wurde eingestellt"
+    "email.token-invalidated.subject": "Kavita – Ihr {{Provider}}-Token wurde ungültig gemacht und das Scrobbeln von Ereignissen wurde eingestellt",
+    "folder-unreadable": "Kavita kann diesen Ordner nicht lesen. Überprüfen Sie die Berechtigungen.",
+    "external-source-host-format": "Der Host muss mit „http://“ oder „https://“ beginnen",
+    "theme-already-exists": "Dieses Theme ist bereits installiert",
+    "theme-download-failed": "Das Theme konnte nicht heruntergeladen werden. Bitte versuche es später erneut",
+    "email.token-invalidated.header": "Ihr {{Provider}}-Token wurde aufgrund wiederholter Fehler bei der Aktualisierung ungültig gemacht!",
+    "email.token-invalidated.description": "Kavita wird die Synchronisierung mit {{Provider}} unterbrechen, bis Sie Ihre Verbindung erneuern.",
+    "email.token-invalidated.cta": "VERLÄNGERN",
+    "email.token-invalidated.fallback-link-label": "Falls die Schaltfläche oben nicht funktioniert, finden Sie den Link hier:",
+    "kobo-sync-disabled": "KoboSync ist auf diesem Server nicht aktiviert",
+    "kobo-sync-on-deck-tag": "Weiterlesen"
 }

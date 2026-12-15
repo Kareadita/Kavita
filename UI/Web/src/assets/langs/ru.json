@@ -1634,7 +1634,6 @@
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
-        "no-data": "Все умные фильтры добавлены на панель управления или ещё не созданы.",
         "smart-filter-title": "{{customize-dashboard-modal.title-smart-filters}}"
     },
     "customize-sidenav-streams": {
@@ -1644,8 +1643,6 @@
         "external-sources-title": "Внешние источники",
         "reorder-when-filter-present": "Вы не можете изменять порядок методом перетаскивания при активном фильтре. Используйте {{customize-sidenav-streams.order-numbers-label}}",
         "order-numbers-label": "{{reading-list-detail.order-numbers-label}}",
-        "no-data": "Все умные фильтры добавлены на боковую панель или ещё не созданы.",
-        "no-data-external-source": "Все внешние источники добавлены на боковую панель или ещё не созданы.",
         "smart-filters-title": "Умные фильтры",
         "bulk-mode-label": "Массовый режим"
     },
@@ -1672,19 +1669,6 @@
         "filter-name-unique": "Имена умных фильтров должны быть уникальными",
         "entity-type-label": "Тип объекта",
         "no-content": "У этого умного фильтра нет результатов на панели управления"
-    },
-    "edit-external-source-item": {
-        "save": "{{common.save}}",
-        "edit": "{{common.edit}}",
-        "cancel": "{{common.cancel}}",
-        "delete": "{{common.delete}}",
-        "not-unique": "Внешний источник с таким хостом уже существует. Убедитесь в отсутствии у вас дубликатов",
-        "title": "Новый внешний источник",
-        "host-label": "Хост",
-        "name-label": "Имя",
-        "api-key-label": "API-ключ",
-        "api-key-tooltip": "Не требуется для автоматического входа, если на узле используется OIDC",
-        "confirm-delete": "Точно удалить «{{name}}» из внешних источников?"
     },
     "stream-pipe": {
         "on-deck": "{{dashboard.on-deck-title}}",
@@ -3325,7 +3309,6 @@
         "time-reading-label": "Общее время чтения:"
     },
     "profile-review-list": {
-        "no-data": "Нет обзоров или обзоры не публичны",
         "filter-label": "Фильтровать по произведению",
         "clear-rating-alt": "Очистить фильтр по оценке"
     },

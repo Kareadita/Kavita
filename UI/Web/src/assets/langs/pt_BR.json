@@ -14,7 +14,9 @@
         "more-in-genre-title": "Mais em {{genre}}",
         "no-streams-title": "Seu painel está vazio",
         "no-streams-description": "Todos os fluxos do painel estão ocultos. Ative alguns novamente para ver suas séries aqui.",
-        "customize-dashboard": "Personalizar painel"
+        "customize-dashboard": "Personalizar painel",
+        "all-streams-empty-title": "Nada para exibir no momento",
+        "all-streams-empty-description": "As seções do seu painel estão vazias. Comece a ler algo ou altere quais seções são exibidas."
     },
     "edit-user": {
         "edit": "{{common.edit}}",
@@ -65,7 +67,7 @@
         "title": "Quero Ler",
         "series-count": "{{common.series-count}}",
         "no-items": "Não há itens. Tente adicionar uma série.",
-        "no-items-filtered": "Nenhum item corresponde ao filtro atual."
+        "no-items-filtered": "{{common.no-data-filtered}}"
     },
     "user-preferences": {
         "title": "Painel do Usuário",
@@ -1299,7 +1301,7 @@
     },
     "collection-detail": {
         "no-data": "Não há itens. Tente adicionar uma série.",
-        "no-data-filtered": "Nenhum item corresponde ao seu filtro atual.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
         "sync-progress": "Série Coletada: {{title}}",
         "last-sync": "Última Sincronização: {{date}}",
         "item-count": "{{common.item-count}}"
@@ -1438,7 +1440,8 @@
         "no-series-found-alt": "A varredura de {{library}} não encontrou nenhuma série",
         "no-series-found-label": "As pastas podem conter tipos de arquivo que esta biblioteca não lê, arquivos diretamente na raiz ou arquivos que seus padrões de exclusão ignoram.",
         "library-no-series-found-label": "Nenhuma série encontrada. As pastas podem conter tipos de arquivo que esta biblioteca não lê, arquivos diretamente na raiz ou arquivos que seus padrões de exclusão ignoram.",
-        "open-library-settings": "Abrir configurações da biblioteca"
+        "open-library-settings": "Abrir configurações da biblioteca",
+        "finishing-up-count-label": "Finalizando: {{current}} de {{total}} séries"
     },
     "shortcuts-modal": {
         "title": "Atalhos de Teclado",
@@ -1951,7 +1954,10 @@
         "users": "usuários",
         "readers": "leitores",
         "popular-reading-lists-title": "Listas de Leitura Mais Lidas",
-        "popular-person-title": "{{role}} Popular"
+        "popular-person-title": "{{role}} Popular",
+        "stats-loading": "Processando os números. Isso pode demorar em bibliotecas grandes.",
+        "stats-load-error-title": "Não foi possível carregar os totais do servidor",
+        "stats-load-error-description": "Bibliotecas muito grandes ou discos lentos podem fazer isso expirar por tempo limite. Atualize a página para tentar novamente."
     },
     "errors": {
         "series-doesnt-exist": "Esta série não existe mais",
@@ -1985,7 +1991,9 @@
             "failed-to-update-username": "Falha ao atualizar o nome de usuário",
             "email-in-use": "E-mail já em uso por outra conta",
             "syncing-user": "Falha ao sincronizar sua conta pelo OIDC; entre em contato com um administrador",
-            "generic": "Algo deu errado ao entrar com OIDC, por favor tente novamente ou contate um administrador"
+            "generic": "Algo deu errado ao entrar com OIDC, por favor tente novamente ou contate um administrador",
+            "invalid-token": "Seu provedor de identidade retornou um token que não pôde ser validado; entre em contato com um administrador",
+            "signing-key-invalid": "O certificado de assinatura do seu provedor de identidade é inválido ou expirou; entre em contato com um administrador"
         },
         "delete-font-in-use": "A fonte está em uso por pelo menos um usuário e não pode ser excluída",
         "font-manual-upload": "Ocorreu um problema ao criar a fonte a partir do upload manual",
@@ -2005,15 +2013,17 @@
         "description": "Você pode personalizar diferentes aspectos do Kavita reordenando, alternando a visibilidade e vinculando filtros inteligentes/fontes externas à sua página inicial ou barra lateral."
     },
     "customize-dashboard-streams": {
-        "no-data": "Todos os filtros inteligentes foram adicionados ao painel ou nenhum foi criado ainda.",
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
-        "smart-filter-title": "{{tabs.smart-filters-tab}}"
+        "smart-filter-title": "{{tabs.smart-filters-tab}}",
+        "no-smart-filters-title": "Ainda não há filtros inteligentes",
+        "no-smart-filters-description": "Salve uma visualização filtrada como um filtro inteligente e, em seguida, adicione-o aqui para exibi-lo no seu painel.",
+        "go-to-smart-filters": "Ir para Filtros Inteligentes",
+        "all-smart-filters-added": "Todos os filtros inteligentes já estão no seu painel.",
+        "no-data-filtered": "{{common.no-data-filtered}}"
     },
     "customize-sidenav-streams": {
-        "no-data": "Todos os filtros inteligentes foram adicionados à barra lateral ou nenhum foi criado ainda.",
-        "no-data-external-source": "Todas as fontes externas foram adicionadas à barra lateral ou nenhuma foi criada ainda.",
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
@@ -2021,7 +2031,16 @@
         "external-sources-title": "{{tabs.external-sources-tab}}",
         "reorder-when-filter-present": "Não é possível reordenar itens por arrastar e soltar enquanto um filtro estiver ativo. Use {{customize-sidenav-streams.order-numbers-label}}",
         "order-numbers-label": "{{reading-list-detail.order-numbers-label}}",
-        "bulk-mode-label": "Modo em Lote"
+        "bulk-mode-label": "Modo em Lote",
+        "no-smart-filters-title": "Ainda não há filtros inteligentes",
+        "no-smart-filters-description": "Salve uma visualização filtrada como um filtro inteligente e, em seguida, adicione-a aqui para exibi-la na sua navegação lateral.",
+        "go-to-smart-filters": "Ir para Filtros Inteligentes",
+        "all-smart-filters-added": "Todos os filtros inteligentes já estão na sua navegação lateral.",
+        "no-external-sources-title": "Ainda sem fontes externas",
+        "no-external-sources-description": "Adicione outro servidor Kavita e depois adicione-o aqui para acessar a partir da navegação lateral.",
+        "go-to-external-sources": "Ir para Fontes Externas",
+        "all-external-sources-added": "Todas fontes externas já estão na sua navegação lateral.",
+        "no-data-filtered": "{{common.no-data-filtered}}"
     },
     "manage-external-sources": {
         "add-source": "Adicionar",
@@ -2029,11 +2048,19 @@
         "description": "Melhore sua experiência adicionando servidores externos e inclua-os convenientemente na sua barra lateral para acesso rápido tanto ao seu servidor quanto ao servidor de seus amigos.",
         "clear": "{{common.clear}}",
         "filter": "{{common.filter}}",
-        "no-data": "Nenhuma fonte externa existe"
+        "no-data": "Ainda sem fontes externas",
+        "no-data-description": "Adicione outro servidor Kavita aqui, então coloque-o na sua barra lateral para acessá-lo com um clique.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}",
+        "in-side-nav": "Na navegação lateral",
+        "edit-alt": "Editar {{name}}",
+        "delete-alt": "Excluir {{name}}",
+        "confirm-delete": "Excluir {{name}}?",
+        "confirm-delete-in-side-nav": "Excluir {{name}}? Ele também será removido da sua navegação lateral."
     },
     "manage-smart-filters": {
         "delete": "{{common.delete}}",
-        "no-data": "Nenhum filtro inteligente criado",
+        "no-data": "Ainda sem filtros inteligentes",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
         "errored": "Há um erro de codificação no filtro. É necessário recriá-lo.",
@@ -2045,20 +2072,12 @@
         "name-label": "Nome",
         "filter-name-unique": "Os nomes dos filtros inteligentes devem ser exclusivos",
         "no-content": "Este filtro inteligente não tem resultados no painel",
-        "entity-type-label": "Tipo de Entidade"
-    },
-    "edit-external-source-item": {
-        "not-unique": "Já existe uma fonte externa com este host. Certifique-se de que não há duplicatas",
-        "title": "Nova Fonte Externa",
-        "host-label": "Host",
-        "name-label": "Nome",
-        "api-key-label": "Chave de API",
-        "save": "{{common.save}}",
-        "edit": "{{common.edit}}",
-        "cancel": "{{common.cancel}}",
-        "delete": "{{common.delete}}",
-        "api-key-tooltip": "Não é necessário para login automático quando o host usa OIDC",
-        "confirm-delete": "Tem certeza de que deseja excluir {{name}} como fonte externa?"
+        "entity-type-label": "Tipo de Entidade",
+        "no-data-description": "Abrir Todas as Séries (ou Listas de Leitura, Procurar Pessoas, Anotações), configure um filtro, dê um nome a ele e pressione Salvar.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}",
+        "go-to-all-series": "Ir para Todas as Séries",
+        "all-types": "Todos"
     },
     "stream-pipe": {
         "on-deck": "{{dashboard.on-deck-title}}",
@@ -2538,7 +2557,9 @@
         "libraries": "Bibliotecas",
         "confirm": "Confirmar",
         "selected": "Selecionado",
-        "done": "Concluído"
+        "done": "Concluído",
+        "no-data-filtered": "Nenhum item corresponde ao seu filtro atual.",
+        "no-data-filtered-description": "Altere ou limpe o filtro para ver mais."
     },
     "confirm": {
         "confirm": "Confirmar",
@@ -2937,19 +2958,27 @@
         "issue-count-label": "Número de Edições",
         "author-count": "{{num}} Pessoas",
         "cover-image-description": "{{edit-series-modal.cover-image-description}}",
-        "issue-count": "{{common.issue-count}}"
+        "issue-count": "{{common.issue-count}}",
+        "no-data": "{{common.no-data}}",
+        "no-data-description": "As pessoas aparecem aqui assim que um arquivo verificado cita um escritor, artista ou outra função em seus metadados.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}"
     },
     "browse-genres": {
         "genre-count": "{{num}} Gêneros",
         "issue-count": "{{common.issue-count}}",
         "title": "Navegar por Gêneros",
-        "series-count": "{{common.series-count}}"
+        "series-count": "{{common.series-count}}",
+        "no-data": "{{common.no-data}}",
+        "no-data-description": "Os gêneros aparecem aqui assim que uma série verificada tiver um em seus metadados ou o Kavita+ adicionar um."
     },
     "browse-tags": {
         "issue-count": "{{common.issue-count}}",
         "series-count": "{{common.series-count}}",
         "title": "Navegar pelas Etiquetas",
-        "genre-count": "{{num}} Etiquetas"
+        "genre-count": "{{num}} Etiquetas",
+        "no-data": "{{common.no-data}}",
+        "no-data-description": "As etiquetas aparecem aqui assim que uma série verificada tiver uma em seus metadados ou o Kavita+ adicionar uma."
     },
     "browse-title-pipe": {
         "age-rating": "Classificado como {{value}}",
@@ -3204,7 +3233,11 @@
     "all-annotations": {
         "title": "Todas as Anotações",
         "annotations-count": "{{num}} Anotações",
-        "export": "Exportar"
+        "export": "Exportar",
+        "no-data": "{{common.no-data}}",
+        "no-data-description": "Destaque um texto no leitor de livros para adicionar uma anotação.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}"
     },
     "multi-check-box-form": {
         "select-all": "Selecionar tudo",
@@ -3458,9 +3491,12 @@
         "saturday-short": "Sab"
     },
     "profile-review-list": {
-        "no-data": "Nenhuma análise ou análises não estão sendo compartilhadas",
         "filter-label": "Filtrar por Séries",
-        "clear-rating-alt": "Limpar Filtro de Avaliação"
+        "clear-rating-alt": "Limpar Filtro de Avaliação",
+        "no-data-title": "Nenhuma análise para exibir",
+        "no-data-description": "Ainda não há análises ou este usuário não as está compartilhando.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}"
     },
     "profile-stat-bar": {
         "books-read-label": "Livros Lidos",
@@ -3535,7 +3571,9 @@
     "profile-overview": {
         "currently-reading": "Lendo no Momento",
         "want-to-read": "{{side-nav.want-to-read}}",
-        "just-finished-reading": "Acabou de Ler"
+        "just-finished-reading": "Acabou de Ler",
+        "no-data": "Ainda não há nada aqui",
+        "no-data-description": "As séries aparecem aqui assim que estiverem sendo lidas, forem concluídas ou forem adicionadas a Quero Ler."
     },
     "activity-graph": {
         "title": "Atividade de Leitura",
@@ -3598,7 +3636,8 @@
         "pagination-label": "Paginação de atividades",
         "page-info": "Página {{current}} de {{total}} ({{items}} registros no total)",
         "num-more": "{{num}} mais",
-        "generated-session-tooltip": "Esta sessão de leitura foi gerada automaticamente com base em uma estimativa"
+        "generated-session-tooltip": "Esta sessão de leitura foi gerada automaticamente com base em uma estimativa",
+        "no-data-description": "As sessões de leitura aparecem aqui assim que algo for lido."
     },
     "user-stats-info-cards": {
         "pages-read-by-year-title": "Páginas lidas por ano",
@@ -4602,7 +4641,8 @@
         "scan-series-done": "{{seriesName}} Verificado",
         "debug-export-progress": "Gerando exportação de depuração",
         "convert-media-progress": "Convertendo mídia",
-        "scrobble-sync-completed": "Scrobbling concluído: {{sent}} enviado, {{failed}} falhou"
+        "scrobble-sync-completed": "Scrobbling concluído: {{sent}} enviado, {{failed}} falhou",
+        "cover-update-series-progress": "Atualizando capas: {{seriesName}}"
     },
     "event-message-pipe": {
         "root-folders-inaccessible-label": "Não é possível acessar as pastas da biblioteca",
@@ -5011,5 +5051,24 @@
         "root-unreadable": "Kavita não consegue ler uma pasta nesta biblioteca. Verifique suas permissões.",
         "root-missing": "Uma pasta nesta biblioteca não existe no servidor.",
         "failed": "A última verificação desta biblioteca falhou. Verifique-a novamente e confira os logs se falhar novamente."
+    },
+    "library-detail": {
+        "no-data": "Ainda não há séries nesta biblioteca",
+        "no-data-description": "Nada foi encontrado aqui. Verifique a biblioteca ou confira suas pastas se você esperava ver algo.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}"
+    },
+    "edit-external-source-modal": {
+        "add-title": "Adicionar Fonte Externa",
+        "edit-title": "Editar {{name}}",
+        "name-label": "Nome",
+        "host-label": "Host",
+        "api-key-label": "Chave de API",
+        "api-key-help": "Não é necessário login automático quando o host usa OIDC",
+        "name-not-unique": "Você já tem uma fonte externa com este nome",
+        "host-not-unique": "Você já possui uma fonte externa com este host",
+        "save": "{{common.save}}",
+        "cancel": "{{common.cancel}}",
+        "close": "{{common.close}}"
     }
 }
