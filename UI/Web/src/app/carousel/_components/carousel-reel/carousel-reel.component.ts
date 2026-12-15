@@ -193,6 +193,10 @@ export class CarouselReelComponent<T> {
         this.currentPage.set(page);
 
         if (Array.isArray(items)) {
+          // Some callers strip pagination data (profile page). Assume last page when not enough items are returned
+          if (items.length < this.pageSize()) {
+            this.totalPages.set(page);
+          }
           return items;
         }
 
