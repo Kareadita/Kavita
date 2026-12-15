@@ -65,6 +65,9 @@ public partial class VersionUpdaterService : IVersionUpdaterService
     private static partial Regex BlogPartRegex();
     [GeneratedRegex(@"Release changes for (\d+\.\d+\.\d+\.\d+)", RegexOptions.Multiline | RegexOptions.Compiled, 1_000)]
     private static partial Regex NightlyReleaseRegex();
+    // GitHub inserts a dropped-in video as a bare asset url on its own line, an image becomes an <img> tag
+    [GeneratedRegex(@"^[ \t]*(https://github\.com/user-attachments/assets/[0-9a-fA-F-]{36})[ \t]*\r?$", RegexOptions.Multiline, 1_000)]
+    private static partial Regex VideoAssetLineRegex();
 
     private static readonly TimeSpan CacheDuration = TimeSpan.FromHours(1);
     private static readonly TimeSpan PrCacheDuration = TimeSpan.FromDays(7);
@@ -137,8 +140,8 @@ public partial class VersionUpdaterService : IVersionUpdaterService
                     KnownIssues = sections.TryGetValue("Known Issues", out var knownIssues) ? knownIssues : [],
                     Api = sections.TryGetValue("Api", out var api) ? api : [],
                     FeatureRequests = sections.TryGetValue("Feature Requests", out var frs) ? frs : [],
-                    BlogPart = Markdown.ToHtml(blogPart.Trim(), _markdownPipeline),
-                    UpdateBody = Markdown.ToHtml(prInfo.Body.Trim(), _markdownPipeline)
+                    BlogPart = ToHtml(blogPart),
+                    UpdateBody = ToHtml(prInfo.Body)
                 };
 
                 nightlyDtos.Add(nightlyDto);
@@ -384,9 +387,9 @@ public partial class VersionUpdaterService : IVersionUpdaterService
         var currentVersion = BuildInfo.Version.ToString(4);
 
 
-        var bodyHtml = Markdown.ToHtml(update.Body.Trim(), _markdownPipeline);
+        var bodyHtml = ToHtml(update.Body);
         var parsedSections = ParseReleaseBody(update.Body);
-        var blogPart = Markdown.ToHtml(ExtractBlogPart(update.Body).Trim(), _markdownPipeline);
+        var blogPart = ToHtml(ExtractBlogPart(update.Body));
 
         return new UpdateNotificationDto()
         {
@@ -438,6 +441,13 @@ public partial class VersionUpdaterService : IVersionUpdaterService
 
         var versionMatch = Regex.Match(csproj.Value, @"<AssemblyVersion>([0-9\.]+)</AssemblyVersion>");
         return versionMatch.Success ? versionMatch.Groups[1].Value : null;
+    }
+
+    private string ToHtml(string markdown)
+    {
+        var withVideos = VideoAssetLineRegex().Replace(markdown.Trim(),
+            "<video src=\"$1\" controls muted preload=\"metadata\"></video>");
+        return Markdown.ToHtml(withVideos, _markdownPipeline);
     }
 
     private static string ExtractBlogPart(string body)

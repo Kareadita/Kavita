@@ -12,4 +12,9 @@
     height: auto !important;
     object-fit: scale-down;
   }
+
+  video {
+    max-width: 100%;
+    height: auto;
+  }
 }
