@@ -472,7 +472,15 @@ public class KoboController(
                 var ids = await unitOfWork.ChapterRepository.GetParentIdsForChapter(kavitaId, ct);
                 if (ids.HasValue)
                 {
-                    reviews.AddRange(await unitOfWork.SeriesRepository.GetKoboExternalReviewsAsync(ids.Value.SeriesId, ct));
+                    var seriesReviews = await unitOfWork.SeriesRepository.GetKoboExternalReviewsAsync(ids.Value.SeriesId, ct);
+
+                    reviews.AddRange(seriesReviews.Select(r => r with
+                    {
+                        CrossRevisionId = bookId,
+                        ProductId = bookId,
+                        PublicationId = bookId,
+                        RevisionId = bookId,
+                    }));
                 }
             }
             else
