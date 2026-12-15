@@ -1,3 +1,4 @@
+using System.IO.Abstractions.TestingHelpers;
 using Hangfire;
 using Hangfire.InMemory;
 using Kavita.API.Database;
@@ -14,6 +15,7 @@ using Kavita.Models.DTOs.SignalR;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Scanner;
+using Kavita.Services.Builders;
 using Kavita.Services.Extensions;
 using Kavita.Services.Scanner;
 using Kavita.Services.Tests.Helpers;
@@ -32,6 +34,7 @@ public class ScannerServiceScanFolderDedupeTests : AbstractDbTest
     private readonly ITestOutputHelper _testOutputHelper;
     private int _libraryId;
     private readonly IEventHub _eventHub = Substitute.For<IEventHub>();
+    private readonly MockFileSystem _fileSystem = CreateFileSystem();
 
     public ScannerServiceScanFolderDedupeTests(ITestOutputHelper testOutputHelper) : base(testOutputHelper)
     {
@@ -128,6 +131,18 @@ public class ScannerServiceScanFolderDedupeTests : AbstractDbTest
 
         var request = Assert.Single(ScanJobQueue.Read().Jobs, j => j.Target.SeriesId != null);
         Assert.Equal(SeriesId(library, series), request.Target.SeriesId);
+    }
+
+    [Fact]
+    public async Task ScanFolder_SeriesFilesDeleted_RequestsLibraryScan()
+    {
+        var (scanner, library, _) = await CreateServices();
+        _fileSystem.Directory.Delete(AccelWorldFolder, true);
+
+        await scanner.ScanFolder(AccelWorldChange(AccelWorldFolder));
+
+        var request = Assert.Single(ScanJobQueue.Read().Jobs);
+        Assert.Equal(ScanTarget.Library(library.Id), request.Target);
     }
 
     [Fact]
@@ -298,7 +313,7 @@ public class ScannerServiceScanFolderDedupeTests : AbstractDbTest
         unitOfWork.LibraryRepository.Add(library);
         await unitOfWork.CommitAsync();
 
-        var scanner = new ScannerHelper(unitOfWork, _testOutputHelper).CreateServices(eventHub: _eventHub);
+        var scanner = new ScannerHelper(unitOfWork, _testOutputHelper).CreateServices(fs: _fileSystem, eventHub: _eventHub);
         var taskScheduler = new TaskScheduler(Substitute.For<ICacheService>(), Substitute.For<ILogger<TaskScheduler>>(),
             scanner, unitOfWork, Substitute.For<IMetadataService>(), Substitute.For<ICleanupService>(), Substitute.For<IStatsService>(),
             Substitute.For<IVersionUpdaterService>(), Substitute.For<IWordCountAnalyzerService>(),
@@ -339,9 +354,19 @@ public class ScannerServiceScanFolderDedupeTests : AbstractDbTest
             .ToList();
     }
 
-    private static Series SeriesInFolder(string name, string folderPath, string lowestFolderPath)
+    private Series SeriesInFolder(string name, string folderPath, string lowestFolderPath)
     {
-        var series = new SeriesBuilder(name).WithFormat(MangaFormat.Archive).Build();
+        var filePath = $"{lowestFolderPath}/{name} v01.cbz";
+        _fileSystem.AddFile(filePath, new MockFileData(string.Empty));
+
+        var series = new SeriesBuilder(name)
+            .WithFormat(MangaFormat.Archive)
+            .WithVolume(new VolumeBuilder("1")
+                .WithChapter(new ChapterBuilder("1")
+                    .WithFile(new MangaFileBuilder(filePath, MangaFormat.Archive).Build())
+                    .Build())
+                .Build())
+            .Build();
         series.FolderPath = folderPath;
         series.LowestFolderPath = lowestFolderPath;
         return series;
