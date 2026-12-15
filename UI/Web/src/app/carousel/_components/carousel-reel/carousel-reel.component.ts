@@ -30,6 +30,7 @@ import {ActionResult} from "../../../_models/actionables/action-result";
 import {ActionableEntity} from "../../../_services/action-factory.service";
 import {register} from "swiper/element/bundle";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
+import {finalize} from "rxjs/operators";
 
 register();
 
@@ -182,13 +183,15 @@ export class CarouselReelComponent<T> {
       return;
     }
 
-    this.currentPage.update(x => x + 1);
+    const page = this.currentPage() + 1;
     this.loadingNextPage.set(true);
 
     this.pageSubscription?.unsubscribe();
-    this.pageSubscription = this.nextPageLoader()!(this.currentPage(), this.pageSize()).pipe(
+    this.pageSubscription = this.nextPageLoader()!(page, this.pageSize()).pipe(
       takeUntilDestroyed(this.destroyRef),
       map(items => {
+        this.currentPage.set(page);
+
         if (Array.isArray(items)) {
           return items;
         }
@@ -205,8 +208,7 @@ export class CarouselReelComponent<T> {
         this.items.set(appended);
         this.cdRef.markForCheck();
       }),
-      //tap(() => this.nextPage()),
-      tap(() => this.loadingNextPage.set(false)),
+      finalize(() => this.loadingNextPage.set(false)),
     ).subscribe();
   }
 

@@ -213,7 +213,7 @@ export class DashboardComponent {
       case FilterEntityType.ReadingList:
         return (pageNum: number, pageSize: number) => {
           return this.readingListService.getAllReadingLists(filter, pageNum, pageSize)
-            .pipe(map(d => d.result.map(rl => CardEntityFactory.readingList(rl))));
+            .pipe(mapPaginatedResult(rl => CardEntityFactory.readingList(rl)));
         }
     }
 
