@@ -1,0 +1,9 @@
+{
+  "outRoot": "C:/Users/you/Videos",
+  "ffmpeg": "C:/tools/ffmpeg/ffmpeg.exe",
+  "kavitaUrl": "http://localhost:5000",
+  "fps": 60,
+  "privacy": {
+    "otherUsers": ["admin", "your-own-username"]
+  }
+}
