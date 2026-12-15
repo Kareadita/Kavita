@@ -1005,14 +1005,6 @@
         "edit-smart-filter": "Düzenle {{name}}",
         "edit": "{{common.edit}}"
     },
-    "edit-external-source-item": {
-        "save": "{{common.save}}",
-        "edit": "{{common.edit}}",
-        "cancel": "{{common.cancel}}",
-        "delete": "{{common.delete}}",
-        "name-label": "İsim",
-        "host-label": "Ana Bilgisayar"
-    },
     "stream-pipe": {
         "on-deck": "{{dashboard.on-deck-title}}",
         "recently-updated": "{{dashboard.recently-updated-title}}",

@@ -1370,7 +1370,6 @@
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
-        "no-data": "Усі смарт-фільтри додано до панелі інструментів або ще жодного не створено.",
         "smart-filter-title": "{{customize-dashboard-modal.title-smart-filters}}"
     },
     "customize-sidenav-streams": {
@@ -1380,8 +1379,6 @@
         "external-sources-title": "{{customize-dashboard-modal.external-sources}}",
         "reorder-when-filter-present": "Ви не можете змінювати порядок елементів за допомогою перетягування, поки присутній фільтр. Використовуйте {{customize-sidenav-streams.order-numbers-label}}",
         "order-numbers-label": "{{reading-list-detail.order-numbers-label}}",
-        "no-data": "Усі смарт-фільтри додано до бічної панелі навігації або ще жодного не створено.",
-        "no-data-external-source": "Усі зовнішні джерела додано до бічної навігації або ще жодного не створено.",
         "smart-filters-title": "Розумні фільтри",
         "bulk-mode-label": "Масовий режим"
     },
@@ -1406,17 +1403,6 @@
         "edit-smart-filter": "Редагувати {{name}}",
         "name-label": "Ім'я",
         "filter-name-unique": "Назви смарт-фільтрів мають бути унікальними"
-    },
-    "edit-external-source-item": {
-        "save": "{{common.save}}",
-        "edit": "{{common.edit}}",
-        "cancel": "{{common.cancel}}",
-        "delete": "{{common.delete}}",
-        "not-unique": "Зовнішнє джерело існує на цьому хості. Переконайтеся, що у вас немає дублікатів",
-        "title": "Нове зовнішнє джерело",
-        "host-label": "Хост",
-        "name-label": "Ім'я",
-        "api-key-label": "Ключ API"
     },
     "stream-pipe": {
         "on-deck": "{{dashboard.on-deck-title}}",
@@ -2883,7 +2869,6 @@
         "avg-reading-per-week-label": "Середнє значення за тиждень:"
     },
     "profile-review-list": {
-        "no-data": "Немає відгуків або відгуки не поширюються",
         "filter-label": "Фільтрувати за серією",
         "clear-rating-alt": "Очистити фільтр оцінок"
     },

@@ -1866,15 +1866,12 @@
         "description": "순서 바꾸기, 표시 여부 전환, 스마트 필터 및 외부 소스를 홈페이지 또는 사이드 탐색 메뉴에 바인딩하여 Kavita의 다양한 기능을 사용자 지정할 수 있습니다."
     },
     "customize-dashboard-streams": {
-        "no-data": "대시보드에 모든 스마트 필터가 추가되었거나 아직 생성되지 않았습니다.",
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
         "smart-filter-title": "{{tabs.smart-filters-tab}}"
     },
     "customize-sidenav-streams": {
-        "no-data": "모든 스마트 필터가 사이드 내비게이션에 추가되었거나 아직 생성되지 않았습니다.",
-        "no-data-external-source": "모든 외부 소스가 사이드 내비게이션에 추가되었거나 아직 생성되지 않았습니다.",
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
@@ -1907,19 +1904,6 @@
         "edit": "{{common.edit}}",
         "no-content": "이 스마트 필터는 대시보드에 결과를 표시하지 않습니다",
         "entity-type-label": "엔티티 유형"
-    },
-    "edit-external-source-item": {
-        "not-unique": "이 호스트에 외부 소스가 존재합니다. 중복이 없는지 확인하세요",
-        "title": "새로운 외부 소스",
-        "host-label": "호스트",
-        "name-label": "이름",
-        "api-key-label": "API키",
-        "save": "{{common.save}}",
-        "edit": "{{common.edit}}",
-        "cancel": "{{common.cancel}}",
-        "delete": "{{common.delete}}",
-        "api-key-tooltip": "호스트가 OIDC를 사용하는 경우 자동 로그인에 API 키가 필요하지 않습니다",
-        "confirm-delete": "{{name}} 외부 소스를 삭제하시겠습니까?"
     },
     "stream-pipe": {
         "on-deck": "{{dashboard.on-deck-title}}",
@@ -3216,7 +3200,6 @@
         "k+-badge": "K+ 구독자"
     },
     "profile-review-list": {
-        "no-data": "리뷰가 없거나 리뷰가 공유되지 않고 있습니다",
         "filter-label": "시리즈 검색",
         "clear-rating-alt": "평점 검색 초기화"
     },

@@ -1571,7 +1571,6 @@
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
-        "no-data": "所有智慧篩選器都已新增至儀表板，或者尚未建立任何篩選器。",
         "smart-filter-title": "{{customize-dashboard-modal.title-smart-filters}}"
     },
     "customize-sidenav-streams": {
@@ -1582,9 +1581,7 @@
         "external-sources-title": "{{customize-dashboard-modal.external-sources}}",
         "reorder-when-filter-present": "當有篩選器存在時，您無法透過拖曳來重新排序項目。請使用「{{customize-sidenav-streams.order-numbers-label}}」來排序",
         "order-numbers-label": "{{reading-list-detail.order-numbers-label}}",
-        "bulk-mode-label": "批量選擇",
-        "no-data-external-source": "所有外部來源已添加到側邊導覽列，或尚未創建任何來源。",
-        "no-data": "所有智慧篩選器已加入側邊導覽列，或尚未創建任何篩選器。"
+        "bulk-mode-label": "批量選擇"
     },
     "manage-external-sources": {
         "clear": "{{common.clear}}",
@@ -1607,17 +1604,6 @@
         "cancel": "{{common.cancel}}",
         "filter-name-unique": "智慧篩選器名稱必須唯一",
         "close": "{{common.close}}"
-    },
-    "edit-external-source-item": {
-        "save": "{{common.save}}",
-        "edit": "{{common.edit}}",
-        "cancel": "{{common.cancel}}",
-        "delete": "{{common.delete}}",
-        "not-unique": "已經存在相同主機的外部來源，請確保您沒有重複添加",
-        "host-label": "主機",
-        "api-key-label": "API 密鑰",
-        "title": "新外部來源",
-        "name-label": "名稱"
     },
     "stream-pipe": {
         "on-deck": "{{dashboard.on-deck-title}}",
@@ -3034,7 +3020,6 @@
         "auth-key": "授權金鑰"
     },
     "profile-review-list": {
-        "no-data": "目前沒有評論，或評論未被分享",
         "filter-label": "依系列篩選",
         "clear-rating-alt": "清除評分篩選"
     },

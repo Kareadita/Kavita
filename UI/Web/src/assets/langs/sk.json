@@ -1656,15 +1656,12 @@
         "description": "Rôzne aspekty Kavity si môžete prispôsobiť zmenou poradia, prepnutím viditeľnosti a naviazaním inteligentných filtrov/externých zdrojov na vašu domovskú stránku alebo bočnú navigáciu."
     },
     "customize-dashboard-streams": {
-        "no-data": "Všetky smart filtre boli pridané do Dashboard-u alebo ešte neboli vytvorené.",
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
         "smart-filter-title": "{{customize-dashboard-modal.title-smart-filters}}"
     },
     "customize-sidenav-streams": {
-        "no-data": "Všetky Smart filtre boli pridané do bočnej navigácie alebo ešte neboli vytvorené žiadne.",
-        "no-data-external-source": "Všetky externé zdroje boli pridané do bočnej navigácie alebo ešte neboli vytvorené žiadne.",
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
@@ -1695,17 +1692,6 @@
         "filter-name-unique": "Názvy inteligentných filtrov musia byť jedinečné",
         "edit": "{{common.edit}}",
         "cancel": "{{common.cancel}}"
-    },
-    "edit-external-source-item": {
-        "not-unique": "Externý zdroj už existuje s týmto host-om. Uistite sa, že nemáte duplikáty",
-        "title": "Nový externý zdroj",
-        "host-label": "Host",
-        "name-label": "Meno",
-        "api-key-label": "API kľúč",
-        "save": "{{common.save}}",
-        "edit": "{{common.edit}}",
-        "cancel": "{{common.cancel}}",
-        "delete": "{{common.delete}}"
     },
     "stream-pipe": {
         "on-deck": "{{dashboard.on-deck-title}}",

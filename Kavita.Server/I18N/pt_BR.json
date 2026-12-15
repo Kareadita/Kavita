@@ -164,7 +164,7 @@
     "external-source-already-exists": "A fonte externa já existe",
     "sidenav-stream-doesnt-exist": "O fluxo da barra lateral não existe",
     "external-source-doesnt-exist": "A fonte externa não existe",
-    "external-source-required": "O host é obrigatório",
+    "external-source-required": "Nome e Host são obrigatórios",
     "smart-filter-already-in-use": "Já existe um fluxo com este filtro inteligente",
     "browse-external-sources": "Explorar Fontes Externas",
     "external-sources": "Fontes Externas",
@@ -303,5 +303,6 @@
     "kobo-sync-on-deck-tag": "Em Andamento",
     "folder-unreadable": "O Kavita não consegue ler esta pasta. Verifique as permissões dela.",
     "theme-already-exists": "Este tema já está instalado",
-    "theme-download-failed": "Não foi possível baixar o tema, tente novamente mais tarde"
+    "theme-download-failed": "Não foi possível baixar o tema, tente novamente mais tarde",
+    "external-source-host-format": "O Host deve começar com http:// ou https://"
 }

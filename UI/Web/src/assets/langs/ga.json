@@ -1966,15 +1966,12 @@
         "description": "Is féidir leat gnéithe éagsúla de Kavita a shaincheapadh trí athordú a dhéanamh, trí infheictheacht a scoránú, agus trí scagairí cliste/foinsí seachtracha a cheangal le do leathanach baile nó le do thaobh nav."
     },
     "customize-dashboard-streams": {
-        "no-data": "Gach scagairí Cliste a chuirtear le Painéal na nIonstraimí nó aon cheann a cruthaíodh go fóill.",
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
         "smart-filter-title": "{{tabs.smart-filters-tab}}"
     },
     "customize-sidenav-streams": {
-        "no-data": "Gach scagairí Cliste a chuirtear le Side Nav nó aon cheann a cruthaíodh go fóill.",
-        "no-data-external-source": "Gach Foinsí Seachtracha a chuirtear le Taobh Nav nó aon cheann a cruthaíodh go fóill.",
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
@@ -2007,19 +2004,6 @@
         "close": "{{common.close}}",
         "no-content": "Níl aon torthaí ag an scagaire cliste seo ar an deais",
         "entity-type-label": "Cineál Eintitis"
-    },
-    "edit-external-source-item": {
-        "not-unique": "Tá foinse sheachtrach ann leis an óstach seo. Cinntigh nach bhfuil dúbailtí agat",
-        "title": "Foinse Sheachtrach Nua",
-        "host-label": "Óstach",
-        "name-label": "Ainm",
-        "api-key-label": "Eochair API",
-        "save": "{{common.save}}",
-        "edit": "{{common.edit}}",
-        "cancel": "{{common.cancel}}",
-        "delete": "{{common.delete}}",
-        "api-key-tooltip": "Ní gá logáil isteach go huathoibríoch nuair a úsáideann an t-óstach OIDC",
-        "confirm-delete": "An bhfuil tú cinnte gur mhaith leat {{name}} a scriosadh mar fhoinse sheachtrach?"
     },
     "stream-pipe": {
         "on-deck": "{{dashboard.on-deck-title}}",
@@ -3325,7 +3309,6 @@
         "avg-reading-per-week-label": "Meán in aghaidh na seachtaine:"
     },
     "profile-review-list": {
-        "no-data": "Gan aon léirmheasanna nó níl léirmheasanna á roinnt",
         "filter-label": "Scag de réir Sraith",
         "clear-rating-alt": "Glan an Scagaire Rátála"
     },

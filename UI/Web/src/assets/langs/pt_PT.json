@@ -899,7 +899,6 @@
     },
     "customize-dashboard-streams": {
         "smart-filter-title": "{{tabs.smart-filters-tab}}",
-        "no-data": "Todos os Filtros inteligentes foram adicionados ao Painel Principal ou nenhum foi ainda criado.",
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}"
@@ -907,8 +906,6 @@
     "customize-sidenav-streams": {
         "smart-filters-title": "{{tabs.smart-filters-tab}}",
         "external-sources-title": "{{tabs.external-sources-tab}}",
-        "no-data": "Todos os Filtros inteligentes foram adicionados à Navegação Lateral ou nenhum foi ainda criado.",
-        "no-data-external-source": "Todas as Fontes Externas foram adicionadas à Navegação Lateral ou nenhuma foi ainda criada.",
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
@@ -931,19 +928,6 @@
         "edit-smart-filter": "Editar {{name}}",
         "name-label": "Nome",
         "filter-name-unique": "Os nomes dos Filtros Inteligentes têm de ser únicos"
-    },
-    "edit-external-source-item": {
-        "api-key-tooltip": "Não é obrigatório fazer login automático quando o host usa OIDC",
-        "not-unique": "Existe uma fonte externa com este host. Garanta que não tem duplicados",
-        "title": "Nova Fonte Externa",
-        "host-label": "Host",
-        "name-label": "Nome",
-        "api-key-label": "Chave API",
-        "save": "{{common.save}}",
-        "edit": "{{common.edit}}",
-        "cancel": "{{common.cancel}}",
-        "delete": "{{common.delete}}",
-        "confirm-delete": "Tem a certeza de que pretende eliminar a fonte externa {{name}}?"
     },
     "filter-entity-type-pipe": {
         "series": "{{tabs.series-tab}}",
@@ -3425,7 +3409,6 @@
         "k+-badge": "Subscritor K+"
     },
     "profile-review-list": {
-        "no-data": "Não há Críticas ou as Críticas não estão a ser partilhadas",
         "filter-label": "Filtrar por Séries",
         "clear-rating-alt": "Limpar Filtro de Classificação"
     },
