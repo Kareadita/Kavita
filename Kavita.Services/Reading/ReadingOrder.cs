@@ -10,9 +10,6 @@ namespace Kavita.Services.Reading;
 /// </summary>
 public static class ReadingOrder
 {
-    // Mark as read stamps each chapter a few microseconds apart, in volume list order rather than reading order
-    private static readonly TimeSpan BatchWindow = TimeSpan.FromSeconds(1);
-
     /// <returns>-1 when the chapter is last or not in the list</returns>
     public static int Next(IList<ReadingOrderChapter> chapters, int chapterId)
     {
@@ -29,32 +26,41 @@ public static class ReadingOrder
 
     /// <summary>
     /// Picks up from the chapter read last: that chapter while it is unfinished, else the one after it, even when the
-    /// one after was read before (a re-read). An unread chapter before it comes first, such as one added to a volume
-    /// already read
+    /// one after was read before (a re-read). Chapters marked as read (no session) are skipped. An unread chapter before
+    /// it comes first, such as one added to a volume already read
     /// </summary>
+    /// <param name="chapters">The chapters in reading order</param>
+    /// <param name="lastReadByChapter">When each chapter was last read from reading sessions</param>
     /// <returns>-1 when there are no chapters</returns>
-    public static int ContinuePoint(IList<ReadingOrderChapter> chapters)
+    public static int ContinuePoint(IList<ReadingOrderChapter> chapters, IReadOnlyDictionary<int, DateTime> lastReadByChapter)
     {
         if (chapters.Count == 0) return -1;
 
         var read = chapters.Where(c => c.PagesRead > 0).ToList();
         if (read.Count == 0) return chapters[0].Id;
 
-        var newest = read.Max(c => c.LastReadingProgressUtc);
-        var anchor = read.Last(c => newest - c.LastReadingProgressUtc <= BatchWindow);
+        var anchor = read
+            .Where(c => lastReadByChapter.ContainsKey(c.Id))
+            .MaxBy(c => lastReadByChapter[c.Id]) ?? read[^1];
+        var anchorIndex = IndexOf(chapters, anchor.Id);
 
-        var unreadBefore = chapters.Take(IndexOf(chapters, anchor.Id)).FirstOrDefault(c => c.PagesRead == 0);
+        var unreadBefore = chapters.Take(anchorIndex).FirstOrDefault(c => c.PagesRead == 0);
         if (unreadBefore != null) return unreadBefore.Id;
 
         if (anchor.PagesRead < anchor.Pages) return anchor.Id;
 
-        var next = Next(chapters, anchor.Id);
-        if (next != -1) return next;
+        var next = chapters.Skip(anchorIndex + 1).FirstOrDefault(c => !IsOnlyMarkedRead(c, lastReadByChapter));
+        if (next != null) return next.Id;
 
         var unfinished = chapters.FirstOrDefault(c => c.PagesRead < c.Pages && !c.IsSpecial)
                          ?? chapters.FirstOrDefault(c => c.PagesRead < c.Pages)
                          ?? chapters[0];
         return unfinished.Id;
+    }
+
+    private static bool IsOnlyMarkedRead(ReadingOrderChapter chapter, IReadOnlyDictionary<int, DateTime> lastReadByChapter)
+    {
+        return chapter.PagesRead >= chapter.Pages && !lastReadByChapter.ContainsKey(chapter.Id);
     }
 
     private static int IndexOf(IList<ReadingOrderChapter> chapters, int chapterId)

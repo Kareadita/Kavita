@@ -41,6 +41,8 @@ public class EpubBuilderService(IUnitOfWork unitOfWork, IDirectoryService direct
                                 """;
     private const string XhtmlMediaType = "application/xhtml+xml";
     private const int MaxParallelRenders = 4;
+    private const long OverheadBytes = 10 * 1024 * 1024;
+
     /// <summary>
     /// Part of the Kobo file cache key. Bump it when the built epub changes for the same chapter and settings, or the
     /// files already cached in temp keep being served
@@ -55,20 +57,34 @@ public class EpubBuilderService(IUnitOfWork unitOfWork, IDirectoryService direct
         var language = string.IsNullOrEmpty(chapterDto.Language) ? "en" : chapterDto.Language;
         var extension = options.Render.Format.GetExtension();
 
-        var publication = EpubPublication.Create(title, language);
+        var sw = Stopwatch.StartNew();
+        var rendered = RenderPages(options, ct);
+        logger.LogDebug("Took {Time}ms to render {Count} pages", sw.ElapsedMilliseconds, options.Pages.Count);
+
+        var contentBytes = rendered.Sum(r => (long) r.Image.Data.Length);
+        // OfficeIMO writes the zip to a MemoryStream, which can't pass Array.MaxLength
+        var limit = Math.Min(contentBytes * 2 + OverheadBytes, Array.MaxLength);
+        if (contentBytes + OverheadBytes > Array.MaxLength)
+        {
+            logger.LogWarning("Chapter {ChapterId} renders to {SizeMiB} MiB across {PageCount} pages ({Format}, quality {Quality}), " +
+                              "more than the {MaxMiB} MiB a Kobo epub can be built in. The build will fail, lower the Kobo image quality or split the chapter",
+                chapterDto.Id, contentBytes / 1024 / 1024, options.Pages.Count, options.Render.Format, options.Render.Quality,
+                (Array.MaxLength - OverheadBytes) / 1024 / 1024);
+        }
+
+        // OfficeIMO caps what a publication holds at 256 MiB by default, which a volume of high quality pages exceedes
+        var publication = EpubPublication.Create(title, language, retentionLimits: new EpubPublicationLoadOptions
+        {
+            MaxExpandedBytes = limit,
+            MaxEntries = rendered.Count * 2 + 100,
+        });
 
         SetupEpub(options, publication);
         AddMetadata(publication, chapterDto);
         await AddCoverImage(options, ct, chapterDto, publication, extension);
 
-
         var imageMediaType = DownloadService.GetContentTypeFromFile(extension);
         var pageList = new List<EpubNavigationEntry>(options.Pages.Count);
-
-        // Pre-render images in parallel to validate the time savings
-        var sw = Stopwatch.StartNew();
-        var rendered = RenderPages(options, ct);
-        logger.LogDebug("Took {Time}ms to render {Count} pages", sw.ElapsedMilliseconds, options.Pages.Count);
 
         foreach (var part in rendered)
         {
@@ -86,9 +102,6 @@ public class EpubBuilderService(IUnitOfWork unitOfWork, IDirectoryService direct
         publication.SetNavigation(tableOfContents, pageList);
 
         sw.Restart();
-
-        var contentBytes = rendered.Sum(r => (long) r.Image.Data.Length);
-        var limit = contentBytes * 2 + 10 * 1024 * 1024;   // xhtml, nav, cover and zip overhead are small next to the images
 
         var saveOptions = new EpubSaveOptions
         {

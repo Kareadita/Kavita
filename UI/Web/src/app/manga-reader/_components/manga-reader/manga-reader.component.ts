@@ -1202,7 +1202,8 @@ export class MangaReaderComponent implements OnInit, AfterViewInit, OnDestroy {
       // Reading forward into an already fully-read next chapter is a re-read: reset to the start so
       // it re-counts on completion (via reading sessions) instead of resuming at the last page.
       // Partially-read next chapters still resume where you left off. See readChapter()'s reread flow.
-      if (direction === 'Next' && page >= this.maxPages()) {
+      // maxPages - 1 is the last page on screen without completion saved, page > 0 keeps an unread 1-page chapter out
+      if (direction === 'Next' && page > 0 && page >= this.maxPages() - 1) {
         page = 0;
         this.isReRead = true;
       } else {

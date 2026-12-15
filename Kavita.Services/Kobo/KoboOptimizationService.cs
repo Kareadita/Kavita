@@ -113,7 +113,7 @@ public class KoboOptimizationService(ILocalizationService localizationService,
         return (await readingProfileService.GetReadingProfileDtoForSeries(profile.AppUserId, libraryId, seriesId, null, ct: ct)).ReadingDirection;
     }
 
-    private static ImageRender GetRenderer(KoboDeviceProfile profile)
+    internal static ImageRender GetRenderer(KoboDeviceProfile profile)
     {
         List<IImageStep> steps =
         [

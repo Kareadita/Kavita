@@ -15,6 +15,7 @@ import {
 import {ActivatedRoute, Router} from '@angular/router';
 import {
   IPDFViewer,
+  NgxExtendedPdfViewerComponent,
   NgxExtendedPdfViewerModule,
   NgxExtendedPdfViewerService,
   PageViewModeType,
@@ -127,6 +128,7 @@ export class PdfReaderComponent implements OnInit, OnDestroy {
 
 
   readonly container = viewChild.required<ElementRef>('container');
+  private readonly pdfViewer = viewChild<NgxExtendedPdfViewerComponent>('pdfViewer');
   private readonly startCap = viewChild('startCap', {read: ElementRef<HTMLElement>});
   private readonly endCap = viewChild('endCap', {read: ElementRef<HTMLElement>});
 
@@ -459,6 +461,8 @@ export class PdfReaderComponent implements OnInit, OnDestroy {
         this.awaitingReaderInput = true;
         this.targetPage.set(startingPage);
         this.currentPage.set(startingPage);
+        // Scrolling moves the viewer's own page, and it opens the next document there. [page] can't reset it when targetPage is unchanged (1 to 1)
+        this.pdfViewer()?.page.set(startingPage);
 
         if (!firstLoad) {
           this.replaceReaderUrl();

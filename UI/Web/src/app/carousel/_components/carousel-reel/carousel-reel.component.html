@@ -32,12 +32,14 @@
         <div>
           <swiper-container #swiperContainer
                             slides-per-view="auto"
+                            observer="false"
                             free-mode="true"
                             mousewheel="true"
                             mousewheel-force-to-axis="true"
                             touch-start-prevent-default="false"
                             (swipertoedge)="syncEdges()"
                             (swiperfromedge)="syncEdges()"
+                            (swipertransitionend)="prefetchOnTransitionEnd()"
           >
             @for(item of items(); track trackByIdentity()($index, item); let i = $index;) {
               <swiper-slide>

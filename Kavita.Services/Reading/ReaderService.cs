@@ -386,7 +386,9 @@ public class ReaderService(IUnitOfWork unitOfWork, ILogger<ReaderService> logger
     public async Task<ChapterDto> GetContinuePoint(int seriesId, int userId, CancellationToken ct = default)
     {
         var chapters = await unitOfWork.ChapterRepository.GetReadingOrderAsync(seriesId, userId, ct);
-        return await GetChapterDtoOrThrow(ReadingOrder.ContinuePoint(chapters), userId, ct);
+        var lastReadByChapter = await unitOfWork.ReadingSessionRepository.GetLastReadByChapterAsync(seriesId, userId, ct);
+
+        return await GetChapterDtoOrThrow(ReadingOrder.ContinuePoint(chapters, lastReadByChapter), userId, ct);
     }
 
     private async Task<ChapterDto> GetChapterDtoOrThrow(int chapterId, int userId, CancellationToken ct)
@@ -646,7 +648,8 @@ public class ReaderService(IUnitOfWork unitOfWork, ILogger<ReaderService> logger
         var volumeChapters = (await unitOfWork.ChapterRepository.GetReadingOrderAsync(seriesId, userId, ct))
             .Where(c => c.VolumeId == volumeId)
             .ToList();
-        var continuePoint = await GetChapterDtoOrThrow(ReadingOrder.ContinuePoint(volumeChapters), userId, ct);
+        var lastReadByChapter = await unitOfWork.ReadingSessionRepository.GetLastReadByChapterAsync(seriesId, userId, ct);
+        var continuePoint = await GetChapterDtoOrThrow(ReadingOrder.ContinuePoint(volumeChapters, lastReadByChapter), userId, ct);
         var continuePointLabel = await FormatReReadLabel(userId, namingContext, continuePoint);
 
         var lastProgress = await unitOfWork.AppUserProgressRepository.GetLatestProgressForVolume(volumeId, userId, ct);
