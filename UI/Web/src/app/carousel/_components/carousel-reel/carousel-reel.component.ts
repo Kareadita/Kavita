@@ -14,6 +14,7 @@ import {
   model,
   output,
   signal,
+  untracked,
   TemplateRef,
   viewChild
 } from '@angular/core';
@@ -22,7 +23,7 @@ import {NgTemplateOutlet} from '@angular/common';
 import {TranslocoDirective} from "@jsverse/transloco";
 import {CardActionablesComponent} from "../../../_single-module/card-actionables/card-actionables.component";
 import {SafeUrlPipe} from "../../../_pipes/safe-url.pipe";
-import {map, Observable, tap} from "rxjs";
+import {map, Observable, Subscription, tap} from "rxjs";
 import {PaginatedResult} from "../../../_models/pagination";
 import {ActionItem} from "../../../_models/actionables/action-item";
 import {ActionResult} from "../../../_models/actionables/action-result";
@@ -33,6 +34,8 @@ import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 register();
 
 export type NextPageLoader<T> = (pageNumber: number, pageSize: number) => Observable<T[] | PaginatedResult<T[]>>;
+
+const DEFAULT_TOTAL_PAGES = 999_999_999_999;
 
 @Component({
   selector: 'app-carousel-reel',
@@ -96,9 +99,12 @@ export class CarouselReelComponent<T> {
 
   paginationEnabled = computed(() => this.nextPageLoader() != null);
   loadingNextPage = signal(false);
-  totalPages = signal<number>(999_999_999_999);
+  totalPages = signal<number>(DEFAULT_TOTAL_PAGES);
 
   swiper = signal<Swiper | undefined>(undefined);
+
+  private lastAppendedItems: T[] | null = null;
+  private pageSubscription?: Subscription;
 
   isNextDisabled = computed(() => {
     return this.isEnd()
@@ -118,7 +124,12 @@ export class CarouselReelComponent<T> {
     });
     effect(() => {
       // Sync slides & progress after items update. As we've disabled observer mode to not force snap cleanly
-      this.items();
+      const items = this.items();
+
+      // Reset by parent
+      if (items !== this.lastAppendedItems) {
+        untracked(() => this.resetPagination());
+      }
       this.syncEdgesAfterRender();
     })
   }
@@ -132,6 +143,17 @@ export class CarouselReelComponent<T> {
       s.updateProgress();
       this.syncEdges(s);
     }, {injector: this.injector});
+  }
+
+  private resetPagination() {
+    this.pageSubscription?.unsubscribe();
+    this.pageSubscription = undefined;
+
+    this.loadingNextPage.set(false);
+    this.currentPage.set(1);
+    this.totalPages.set(DEFAULT_TOTAL_PAGES);
+
+    this.lastAppendedItems = null;
   }
 
   // Check for prefetch after the user has swipes, so that all swipes have the animation-
@@ -163,7 +185,8 @@ export class CarouselReelComponent<T> {
     this.currentPage.update(x => x + 1);
     this.loadingNextPage.set(true);
 
-    this.nextPageLoader()!(this.currentPage(), this.pageSize()).pipe(
+    this.pageSubscription?.unsubscribe();
+    this.pageSubscription = this.nextPageLoader()!(this.currentPage(), this.pageSize()).pipe(
       takeUntilDestroyed(this.destroyRef),
       map(items => {
         if (Array.isArray(items)) {
@@ -177,7 +200,9 @@ export class CarouselReelComponent<T> {
       }),
       tap(items => {
         // No need to manually set progress. The swiper is smart enough
-        this.items.set([...this.items(), ...items]);
+        const appended = [...this.items(), ...items];
+        this.lastAppendedItems = appended;
+        this.items.set(appended);
         this.cdRef.markForCheck();
       }),
       //tap(() => this.nextPage()),
