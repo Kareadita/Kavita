@@ -116,7 +116,7 @@ public class ScannerService(
             if (!request.AbortOnNoSeriesMatch && !await AnySeriesFileOnDiskAsync(series.Id))
             {
                 logger.LogDebug("[ScannerService] Scan folder invoked for {Folder}, none of the files of {SeriesName} exist, requesting a scan of library {LibraryId}",
-                    request.Folder, series.Name, request.LibraryId);
+                    request.Folder.Sanitize(), series.Name, request.LibraryId);
                 RequestScan(ScanTarget.Library(request.LibraryId), request.Folder);
                 return;
             }
@@ -127,8 +127,8 @@ public class ScannerService(
 
         if (request.AbortOnNoSeriesMatch)
         {
-            logger.LogInformation("[ScannerService] Scan folder invoked for {Path} but no single series owns it. Dropping request, abortOnNoSeriesMatch is set",
-                request.ChangedPath);
+            logger.LogDebug("[ScannerService] Scan folder invoked for {Path} but no single series owns it. Dropping request, abortOnNoSeriesMatch is set",
+                request.ChangedPath.Sanitize());
             return;
         }
 
