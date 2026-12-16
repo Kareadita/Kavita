@@ -1,0 +1,11 @@
+{
+  "name": "kavita-release-trailer",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "playwright": "1.66.0"
+  }
+}

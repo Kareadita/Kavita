@@ -112,14 +112,23 @@ public class ScannerService(
 
         if (series != null)
         {
+            // ScanSeries never deletes a series, so a deleted series folder needs a library scan to remove it
+            if (!request.AbortOnNoSeriesMatch && !await AnySeriesFileOnDiskAsync(series.Id))
+            {
+                logger.LogDebug("[ScannerService] Scan folder invoked for {Folder}, none of the files of {SeriesName} exist, requesting a scan of library {LibraryId}",
+                    request.Folder.Sanitize(), series.Name, request.LibraryId);
+                RequestScan(ScanTarget.Library(request.LibraryId), request.Folder);
+                return;
+            }
+
             RequestScan(ScanTarget.Series(series.LibraryId, series.Id), request.Folder);
             return;
         }
 
         if (request.AbortOnNoSeriesMatch)
         {
-            logger.LogInformation("[ScannerService] Scan folder invoked for {Path} but no single series owns it. Dropping request, abortOnNoSeriesMatch is set",
-                request.ChangedPath);
+            logger.LogDebug("[ScannerService] Scan folder invoked for {Path} but no single series owns it. Dropping request, abortOnNoSeriesMatch is set",
+                request.ChangedPath.Sanitize());
             return;
         }
 
@@ -290,8 +299,7 @@ public class ScannerService(
 
         if (parsedSeries.Count == 0)
         {
-            var seriesFiles = await unitOfWork.SeriesRepository.GetFilesForSeriesAsync(series.Id);
-            if (!seriesFiles.Any(f => directoryService.FileSystem.File.Exists(f.FilePath)))
+            if (!await AnySeriesFileOnDiskAsync(series.Id))
             {
                 logger.LogWarning("[ScannerService] Scan of series {SeriesName} aborted, none of its files were found. Delete the series or scan the library to remove it",
                     series.Name);
@@ -468,6 +476,12 @@ public class ScannerService(
         }
 
         return true;
+    }
+
+    private async Task<bool> AnySeriesFileOnDiskAsync(int seriesId)
+    {
+        var seriesFiles = await unitOfWork.SeriesRepository.GetFilesForSeriesAsync(seriesId);
+        return seriesFiles.Any(f => directoryService.FileSystem.File.Exists(f.FilePath));
     }
 
     private void RemoveParsedInfosNotForSeries(Dictionary<ParsedSeries, IList<ParserInfo>> parsedSeries, Series series)

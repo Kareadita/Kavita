@@ -468,13 +468,43 @@ public class VersionUpdaterServiceTests : IDisposable
         Assert.Single(_httpTest.CallLog);
     }
 
-    private static object Release(string version, int daysAgo)
+    [Fact]
+    public async Task CheckForUpdate_WrapsBareVideoAsset_InVideoTag()
+    {
+        const string videoUrl = "https://github.com/user-attachments/assets/8f33cf39-0f96-4a31-b409-50513eb8657e";
+        const string imageUrl = "https://github.com/user-attachments/assets/251595ad-3de4-49d8-b538-a9c31ccbdb60";
+        var body = $"{videoUrl}\r\n\r\nKobo sync is here.\r\n\r\n<img width=\"2160\" height=\"2880\" alt=\"kobo books\" src=\"{imageUrl}\" />\r\n\r\n# Added\r\n- Added: Kobo sync";
+        _httpTest.RespondWithJson(new List<object> { Release("0.6.0", 1, body) });
+
+        var result = await _service.CheckForUpdate();
+
+        Assert.NotNull(result);
+        var expectedVideo = $"<video src=\"{videoUrl}\" controls muted preload=\"metadata\"></video>";
+        Assert.Contains(expectedVideo, result.BlogPart);
+        Assert.Contains(expectedVideo, result.UpdateBody);
+        Assert.DoesNotContain($"<video src=\"{imageUrl}\"", result.BlogPart);
+        Assert.Contains($"src=\"{imageUrl}\"", result.BlogPart);
+    }
+
+    [Fact]
+    public async Task CheckForUpdate_LeavesInlineAssetLink_Alone()
+    {
+        const string url = "https://github.com/user-attachments/assets/8f33cf39-0f96-4a31-b409-50513eb8657e";
+        _httpTest.RespondWithJson(new List<object> { Release("0.6.0", 1, $"See {url} for a demo\n\n# Added\n- Feature") });
+
+        var result = await _service.CheckForUpdate();
+
+        Assert.NotNull(result);
+        Assert.DoesNotContain("<video", result.BlogPart);
+    }
+
+    private static object Release(string version, int daysAgo, string body = "# Added\n- Feature")
     {
         return new
         {
             tag_name = $"v{version}",
             name = $"Release {version}",
-            body = "# Added\n- Feature",
+            body,
             html_url = $"https://github.com/Kareadita/Kavita/releases/tag/v{version}",
             published_at = DateTime.UtcNow.AddDays(-daysAgo).ToString("o")
         };

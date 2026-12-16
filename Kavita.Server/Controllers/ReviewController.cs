@@ -54,7 +54,7 @@ public class ReviewController(
         await unitOfWork.CommitAsync(ct);
 
         BackgroundJob.Enqueue(() => scrobblingService.ScrobbleSeriesReviewUpdate(user.Id, dto.SeriesId,
-            string.Empty, dto.Body, CancellationToken.None));
+            CancellationToken.None));
 
         return Ok(mapper.Map<UserReviewDto>(rating));
     }
@@ -100,7 +100,7 @@ public class ReviewController(
         await unitOfWork.CommitAsync(ct);
 
         BackgroundJob.Enqueue(() => scrobblingService.ScrobbleChapterReviewUpdate(user.Id, dto.SeriesId,
-            chapterId, string.Empty, dto.Body, CancellationToken.None));
+            chapterId, CancellationToken.None));
 
         return Ok(mapper.Map<UserReviewDto>(rating));
     }

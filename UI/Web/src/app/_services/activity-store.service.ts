@@ -23,6 +23,7 @@ import {LibraryScanSummary} from '../_models/activity/library-scan-summary';
 import {ScanOutcome} from '../_models/library/scan-outcome';
 import {ScanRescheduledBody} from '../_models/events/bodies/scan-rescheduled-body';
 import {isDelayedEntryFor} from '../_helpers/delayed-scan';
+import {SeriesRemovedEvent} from '../_models/events/series-removed-event';
 
 const RowTtlMs = 24 * 60 * 60 * 1000;
 const MaxRows = 100;
@@ -150,7 +151,19 @@ export class ActivityStoreService {
       case EVENTS.ScanRescheduled:
         this.applyReschedule(message.payload as ScanRescheduledBody);
         break;
+      case EVENTS.SeriesRemoved:
+        this.dismissForSeries((message.payload as SeriesRemovedEvent).seriesId);
+        break;
     }
+  }
+
+  /**
+   * Dismissed rather than dropped, so the snapshot replay on reconnect does not bring them back
+   */
+  private dismissForSeries(seriesId: number) {
+    this.dismissMany(this._rows()
+      .filter(r => r.kind === ActivityRowKind.Entry && r.seriesId === seriesId)
+      .map(r => r.id));
   }
 
   /**

@@ -29,6 +29,7 @@ public class ChapterRatingBuilder : API.Helpers.Builders.IEntityBuilder<AppUserC
     public ChapterRatingBuilder WithRating(int rating)
     {
         _rating.Rating = Math.Clamp(rating, 0, 5);
+        _rating.HasBeenRated |= rating > 0;
         return this;
     }
 

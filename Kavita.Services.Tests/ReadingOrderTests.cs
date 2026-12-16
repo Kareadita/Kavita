@@ -90,6 +90,22 @@ public class ReadingOrderTests
     }
 
     [Fact]
+    public void ContinuePoint_EverythingRead_StaysOnLastReadChapter()
+    {
+        var chapters = Chapters(3, 1, 2, 3);
+
+        Assert.Equal(3, ReadingOrder.ContinuePoint(chapters, ReadInOrder(1, 2, 3)));
+    }
+
+    [Fact]
+    public void ContinuePoint_EverythingRead_TrailingMarkedReadChapters_StaysOnLastSessionChapter()
+    {
+        var chapters = Chapters(3, 1, 2, 3);
+
+        Assert.Equal(2, ReadingOrder.ContinuePoint(chapters, ReadInOrder(1, 2)));
+    }
+
+    [Fact]
     public void ContinuePoint_OlderPartlyReadChapter_LosesToNewerAnchor()
     {
         var chapters = new[]

@@ -132,7 +132,7 @@ public class AutoMapperKoboProfile: Profile
             .ForMemberSimple(d => d.KoboId, r => r.Id.ToString())
             .ForMemberSimple(d => d.ProductId, r => r.ChapterId.ToString())
             .ForMemberSimple(d => d.PublicationId, r => r.ChapterId.ToString())
-            .ForMember(d => d.Rating, opt => opt.MapFrom(c => (int) c.Rating))
+            .ForMember(d => d.Rating, opt => opt.MapFrom(c => Math.Max(0, Math.Min(5, (c.Score + 10) / 20))))
             .ForMemberSimple(d => d.RevisionId, r => r.ChapterId.ToString())
             .ForMemberSimple(d => d.Title, r => r.Username + "'s review")
             ;

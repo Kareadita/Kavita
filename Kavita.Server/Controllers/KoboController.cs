@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using AutoMapper;
+using Hangfire;
 using Kavita.API.Database;
 using Kavita.API.Repositories;
 using Kavita.API.Services;
@@ -471,7 +472,15 @@ public class KoboController(
                 var ids = await unitOfWork.ChapterRepository.GetParentIdsForChapter(kavitaId, ct);
                 if (ids.HasValue)
                 {
-                    reviews.AddRange(await unitOfWork.SeriesRepository.GetKoboExternalReviewsAsync(ids.Value.SeriesId, ct));
+                    var seriesReviews = await unitOfWork.SeriesRepository.GetKoboExternalReviewsAsync(ids.Value.SeriesId, ct);
+
+                    reviews.AddRange(seriesReviews.Select(r => r with
+                    {
+                        CrossRevisionId = bookId,
+                        ProductId = bookId,
+                        PublicationId = bookId,
+                        RevisionId = bookId,
+                    }));
                 }
             }
             else
@@ -693,6 +702,11 @@ public class KoboController(
         }
 
         await unitOfWork.CommitAsync(ct);
+
+        BackgroundJob.Enqueue<IScrobblingService>(s => s.ScrobbleChapterReviewUpdate(UserId,
+            seriesId.Value, kavitaId, CancellationToken.None));
+        BackgroundJob.Enqueue<IScrobblingService>(s => s.ScrobbleChapterRatingUpdate(UserId,
+            seriesId.Value, kavitaId, CancellationToken.None));
 
         return Ok();
     }

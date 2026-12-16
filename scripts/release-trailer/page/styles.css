@@ -1,0 +1,679 @@
+/* Measured from Kavita's dark theme as painted on 2026-12-14, not the dark.scss tokens (body computes to #212529) */
+:root {
+  --page-bg: #242525;
+  --primary-color: #4ac694;
+  --text-color: #efefef;
+  --text-muted-color: color-mix(in srgb, var(--text-color) 55%, transparent);
+  --kobo-body-color: #18191a;
+  --kobo-bezel-color: #232425;
+  --eink-paper-color: #e6e4de;
+  --eink-ink-color: #1c1c1c;
+  --card-bg: color-mix(in srgb, var(--text-color) 6%, transparent);
+  --card-border-color: color-mix(in srgb, var(--text-color) 12%, transparent);
+  --eink-highlight-color: color-mix(in srgb, var(--eink-ink-color) 22%, transparent);
+  --eink-track-color: color-mix(in srgb, var(--eink-ink-color) 15%, transparent);
+  --still-label-bg: color-mix(in srgb, var(--page-bg) 80%, transparent);
+  --shadow-color: rgba(0, 0, 0, 0.45);
+  /* The wiki's Kavita+ badge, Wiki-Nextra components/KavitaPlusBadge.tsx */
+  --kavita-plus-gold-color: #ffd700;
+  --kavita-plus-orange-color: #ffa500;
+  --kavita-plus-text-color: #000;
+  --eink-muted-color: color-mix(in srgb, var(--eink-ink-color) 60%, transparent);
+  --eink-rule-color: color-mix(in srgb, var(--eink-ink-color) 25%, transparent);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html, body {
+  width: 120rem;
+  height: 67.5rem;
+  overflow: hidden;
+  background: var(--page-bg);
+  color: var(--text-color);
+  font-family: 'Spartan', sans-serif;
+}
+
+#stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+
+.caption {
+  position: absolute;
+  left: 8.75rem;
+  max-width: 50rem;
+}
+
+.caption .bar {
+  width: 4.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--primary-color);
+  margin-bottom: 1.75rem;
+}
+
+.caption .text {
+  font-size: 5.5rem;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+
+/* Scenes with a Kavita panel under the caption */
+.caption.compact {
+  max-width: 58rem;
+}
+
+.caption.compact .text {
+  font-size: 4.25rem;
+}
+
+.caption .text em {
+  font-style: normal;
+  color: var(--primary-color);
+}
+
+.plus-badge {
+  display: inline-block;
+  margin-left: 0.6em;
+  padding: 0.2em 0.5em;
+  font-size: 0.55em;
+  line-height: 1.2;
+  letter-spacing: 0;
+  vertical-align: middle;
+  white-space: nowrap;
+  border-radius: 0.33em;
+  border: 1px solid var(--kavita-plus-gold-color);
+  background: linear-gradient(135deg, var(--kavita-plus-gold-color), var(--kavita-plus-orange-color));
+  color: var(--kavita-plus-text-color);
+  font-weight: 600;
+}
+
+.small-print {
+  position: absolute;
+  right: 3.5rem;
+  bottom: 2.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--text-muted-color);
+}
+
+.small-print .dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+/* The drawn Kobo: a generic e-reader, no brand marks or Kobo menus */
+.kobo {
+  position: absolute;
+  padding: 2.75rem;
+  border-radius: 2.5rem;
+  background: var(--kobo-body-color);
+  box-shadow:
+    inset 0 0 0 0.25rem var(--kobo-bezel-color),
+    0 2.5rem 5rem var(--shadow-color);
+}
+
+.kobo .screen {
+  position: relative;
+  /* 1264 x 1680, Libra 2 */
+  width: 35.75rem;
+  height: 47.5rem;
+  overflow: hidden;
+  border-radius: 0.375rem;
+  background: var(--eink-paper-color);
+  color: var(--eink-ink-color);
+}
+
+.kobo .screen .previous,
+.kobo .screen .page-layer {
+  position: absolute;
+  inset: 0;
+  background: var(--eink-paper-color);
+}
+
+.kobo .screen .previous {
+  display: none;
+}
+
+.shelf {
+  padding: 2rem 1.75rem;
+}
+
+.shelf .title {
+  font-size: 1.625rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+}
+
+.shelf .grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem 0.875rem;
+}
+
+.shelf .grid img {
+  width: 100%;
+  aspect-ratio: 640 / 909;
+  object-fit: cover;
+  display: block;
+  filter: grayscale(1) contrast(1.05);
+  border: 1px solid color-mix(in srgb, var(--eink-ink-color) 35%, transparent);
+}
+
+.race-header {
+  position: absolute;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 2.25rem;
+  font-weight: 700;
+  color: var(--text-color);
+}
+
+.race-header .build {
+  margin-left: 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--text-muted-color);
+}
+
+.race-header .timer {
+  font-variant-numeric: tabular-nums;
+  color: var(--primary-color);
+}
+
+.race-header.done .timer {
+  color: var(--text-color);
+}
+
+.race-gain {
+  position: absolute;
+  left: 51.25rem;
+  top: 38rem;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.race-gain .value {
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--primary-color);
+}
+
+.race-gain .note {
+  margin-top: 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--text-muted-color);
+}
+
+.speed-pill {
+  position: absolute;
+  left: 51.25rem;
+  top: 31rem;
+  transform: translateX(-50%);
+  padding: 0.5rem 1.25rem;
+  border-radius: 999px;
+  border: 1px solid var(--card-border-color);
+  background: var(--card-bg);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--text-muted-color);
+}
+
+.speed-pill.fast {
+  color: var(--primary-color);
+}
+
+.ui-still {
+  position: absolute;
+}
+
+/* 3.75rem = LABEL_SPACE in ui-still.js */
+.ui-still .frame {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 3.75rem;
+  overflow: hidden;
+  border-radius: 0.875rem;
+  border: 1px solid var(--card-border-color);
+  box-shadow: 0 1.5rem 3rem var(--shadow-color);
+  background: var(--page-bg);
+}
+
+.ui-still img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  transform-origin: 0 0;
+}
+
+.ui-still .label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0.375rem 0.875rem;
+  border-radius: 999px;
+  background: var(--still-label-bg);
+  border: 1px solid var(--card-border-color);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--primary-color);
+}
+
+.still-ring {
+  position: absolute;
+  border-radius: 0.5rem;
+  outline: 0.25rem solid var(--primary-color);
+  outline-offset: 0.5rem;
+}
+
+.flying-cover {
+  position: absolute;
+  display: none;
+  object-fit: cover;
+  box-shadow: 0 1rem 2rem var(--shadow-color);
+  z-index: 5;
+}
+
+.text-page {
+  display: flex;
+  flex-direction: column;
+  height: 47.5rem;
+  padding: 1.5rem 2.25rem 1.25rem;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.text-page .running-head {
+  text-align: center;
+  font-size: 0.8125rem;
+  letter-spacing: 0.05em;
+  opacity: 0.6;
+  margin-bottom: 1rem;
+}
+
+.text-page .body {
+  flex: 1;
+  overflow: hidden;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.text-page.ends-at-bottom .body {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.text-page h3 {
+  text-align: center;
+  font-size: 1.375rem;
+  font-weight: 400;
+  margin: 0.5rem 0 1rem;
+}
+
+.text-page p {
+  text-indent: 1.25em;
+}
+
+.text-page mark {
+  color: inherit;
+  background: linear-gradient(to right, var(--eink-highlight-color) var(--sweep, 0%), transparent var(--sweep, 0%));
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.text-page .progress-line {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.text-page .progress-line .zoom-label {
+  display: inline-block;
+  position: relative;
+  z-index: 1;
+  padding: 0 0.25rem;
+  border-radius: 0.25rem;
+  background: var(--eink-paper-color);
+  transform-origin: right bottom;
+}
+
+.check-marker {
+  position: absolute;
+  pointer-events: none;
+}
+
+.title-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5rem;
+}
+
+.title-card .logo {
+  width: 15rem;
+  height: 15rem;
+}
+
+.title-card .name {
+  font-size: 7rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.title-card .name em {
+  font-style: normal;
+  color: var(--primary-color);
+}
+
+.title-card .kicker {
+  font-size: 3rem;
+  font-weight: 700;
+  color: var(--text-muted-color);
+}
+
+.title-card .kicker em {
+  font-style: normal;
+  color: var(--primary-color);
+}
+
+.title-card .release-title {
+  font-size: 5.5rem;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+
+.title-card .release-title em {
+  font-style: normal;
+  color: var(--primary-color);
+}
+
+.title-card.outro .logo {
+  width: 10rem;
+  height: 10rem;
+}
+
+.title-card.outro .name {
+  font-size: 5.5rem;
+}
+
+.title-card .link {
+  margin-top: -1rem;
+  padding: 0.75rem 1.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--card-border-color);
+  background: var(--card-bg);
+  font-size: 2.75rem;
+  font-weight: 600;
+  color: var(--primary-color);
+}
+
+.title-card .next {
+  font-size: 3rem;
+  font-weight: 600;
+  color: var(--text-muted-color);
+}
+
+.text-page .progress-line .track {
+  flex: 1;
+  height: 0.25rem;
+  border-radius: 999px;
+  background: var(--eink-track-color);
+  overflow: hidden;
+}
+
+.text-page .progress-line .fill {
+  height: 100%;
+  background: var(--eink-ink-color);
+}
+
+.book-detail {
+  position: relative;
+  height: 47.5rem;
+  padding: 2.5rem 1.75rem 1.5rem;
+}
+
+.book-detail .top {
+  display: flex;
+  gap: 1.25rem;
+  height: 15rem;
+}
+
+.book-detail .cover {
+  width: 9.5rem;
+  height: 13.5rem;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.05);
+  border: 1px solid var(--eink-rule-color);
+}
+
+.book-detail .title {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+.book-detail .series {
+  margin-top: 0.375rem;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--eink-muted-color);
+}
+
+.book-detail .author {
+  margin-top: 0.25rem;
+  font-size: 1.125rem;
+}
+
+.book-detail .rate {
+  display: flex;
+  align-items: center;
+  margin-top: 1.25rem;
+  font-size: 1.125rem;
+}
+
+.book-detail .stars {
+  display: inline-flex;
+  gap: 0.25rem;
+  margin-left: 0.5rem;
+}
+
+.book-detail .star {
+  display: inline-block;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.book-detail .star svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: transparent;
+  stroke: var(--eink-ink-color);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.book-detail .star.on svg {
+  fill: var(--eink-ink-color);
+}
+
+.book-detail .stars.small .star {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.book-detail .verdict {
+  margin-left: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.book-detail .tabs {
+  display: flex;
+  gap: 1.5rem;
+  margin-top: 4.5rem;
+  border-bottom: 1px solid var(--eink-rule-color);
+  font-size: 1.0625rem;
+}
+
+.book-detail .tab {
+  padding-bottom: 0.5rem;
+  color: var(--eink-muted-color);
+}
+
+.book-detail .tab.active {
+  color: var(--eink-ink-color);
+  font-weight: 700;
+  box-shadow: inset 0 -0.1875rem 0 var(--eink-ink-color);
+}
+
+.book-detail .tab-body {
+  padding-top: 1.25rem;
+}
+
+.book-detail .review-head {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 1.375rem;
+}
+
+.book-detail .review-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  color: var(--eink-muted-color);
+}
+
+.book-detail .review-meta .stars {
+  margin-left: 0;
+}
+
+.book-detail .review-meta .dot {
+  width: 0.25rem;
+  height: 0.25rem;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.book-detail .review-body {
+  margin-top: 0.75rem;
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+
+.book-detail .related-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.25rem;
+}
+
+.book-detail .view-all {
+  font-style: italic;
+  font-size: 1.0625rem;
+}
+
+.book-detail .related-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.book-detail .related-grid .item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1rem;
+}
+
+.book-detail .related-grid img {
+  width: 100%;
+  aspect-ratio: 640 / 909;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.05);
+  border: 1px solid var(--eink-rule-color);
+}
+
+.comic {
+  position: relative;
+  width: 35.75rem;
+  height: 47.5rem;
+}
+
+.comic img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.comic .before {
+  filter: grayscale(1);
+}
+
+.comic .wipe-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0.25rem;
+  margin-left: -0.125rem;
+  background: var(--primary-color);
+}
+
+.comic .tag {
+  position: absolute;
+  top: 1rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: var(--eink-ink-color);
+  color: var(--eink-paper-color);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.comic .before-tag {
+  right: 1rem;
+}
+
+.comic .after-tag {
+  left: 1rem;
+}

@@ -556,3 +556,7 @@ Kavita.Server/config/appsettings.*.json
 API/config/bookmarks/
 
 .weblate
+
+# Personal deploy scripts
+scripts/deploy-prod.sh
+scripts/deploy-ui-test.sh

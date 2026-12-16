@@ -2366,7 +2366,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     }
 
     [Fact]
-    public async Task GetContinuePoint_ShouldReturnFirstChapter_WhenAllRead()
+    public async Task GetContinuePoint_ShouldReturnLastReadChapter_WhenAllRead()
     {
         var (unitOfWork, context, _) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
@@ -2430,11 +2430,11 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
 
         var nextChapter = await readerService.GetContinuePoint(1, 1);
 
-        Assert.Equal("1", nextChapter.Range);
+        Assert.Equal("21", nextChapter.Range);
     }
 
     [Fact]
-    public async Task GetContinuePoint_ShouldReturnFirstChapter_WhenAllReadAndAllChapters()
+    public async Task GetContinuePoint_ShouldReturnLastChapter_WhenAllReadAndAllChapters()
     {
         var (unitOfWork, context, _) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
@@ -2477,7 +2477,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
 
         var nextChapter = await readerService.GetContinuePoint(1, 1);
 
-        Assert.Equal("11", nextChapter.Range);
+        Assert.Equal("3", nextChapter.Range);
     }
 
     [Fact]

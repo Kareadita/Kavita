@@ -180,6 +180,36 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
         await unitOfWork.CommitAsync();
     }
 
+    private static async Task SetSeriesRating(IUnitOfWork unitOfWork, int userId, int seriesId, float rating, string? review = null)
+    {
+        var userRating = await unitOfWork.UserRepository.GetUserRatingAsync(seriesId, userId);
+        if (userRating == null)
+        {
+            userRating = new AppUserRating { AppUserId = userId, SeriesId = seriesId };
+            unitOfWork.DataContext.AppUserRating.Add(userRating);
+        }
+
+        userRating.Rating = rating;
+        userRating.HasBeenRated = true;
+        userRating.Review = review;
+        await unitOfWork.CommitAsync();
+    }
+
+    private static async Task SetChapterRating(IUnitOfWork unitOfWork, int userId, int seriesId, int chapterId, float rating, string? review = null)
+    {
+        var userRating = await unitOfWork.UserRepository.GetUserChapterRatingAsync(userId, chapterId);
+        if (userRating == null)
+        {
+            userRating = new AppUserChapterRating { AppUserId = userId, SeriesId = seriesId, ChapterId = chapterId };
+            unitOfWork.DataContext.AppUserChapterRating.Add(userRating);
+        }
+
+        userRating.Rating = rating;
+        userRating.HasBeenRated = true;
+        userRating.Review = review;
+        await unitOfWork.CommitAsync();
+    }
+
     private async Task<ScrobbleEvent> CreateScrobbleEvent(IUnitOfWork unitOfWork, int? seriesId = null)
     {
         var user = await unitOfWork.DataContext.Users.FirstAsync();
@@ -722,7 +752,8 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
 
         licenseService.HasActiveLicense().Returns(false);
 
-        await service.ScrobbleSeriesRatingUpdate(1, 1, 1);
+        await SetSeriesRating(unitOfWork, 1, 1, 1);
+        await service.ScrobbleSeriesRatingUpdate(1, 1);
         var events = await unitOfWork.ScrobbleRepository.GetAllEventsForSeries(1);
         Assert.Empty(events);
     }
@@ -741,7 +772,8 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
         var series = await unitOfWork.SeriesRepository.GetSeriesByIdAsync(1);
         Assert.NotNull(series);
 
-        await service.ScrobbleSeriesRatingUpdate(user.Id, series.Id, 1);
+        await SetSeriesRating(unitOfWork, user.Id, series.Id, 1);
+        await service.ScrobbleSeriesRatingUpdate(user.Id, series.Id);
         var events = await unitOfWork.ScrobbleRepository.GetAllEventsForSeries(1);
         Assert.Single(events);
         Assert.Equal(1, events.First().Rating);
@@ -750,13 +782,14 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
         events.First().IsProcessed = true;
         await unitOfWork.CommitAsync();
 
-        await service.ScrobbleSeriesRatingUpdate(user.Id, series.Id, 5);
+        await SetSeriesRating(unitOfWork, user.Id, series.Id, 5);
+        await service.ScrobbleSeriesRatingUpdate(user.Id, series.Id);
         events = await unitOfWork.ScrobbleRepository.GetAllEventsForSeries(1);
         Assert.Equal(2, events.Count);
         Assert.Single(events, evt => evt.IsProcessed);
         Assert.Single(events, evt => !evt.IsProcessed);
 
-        await service.ScrobbleSeriesRatingUpdate(user.Id, series.Id, 5);
+        await service.ScrobbleSeriesRatingUpdate(user.Id, series.Id);
         events = await unitOfWork.ScrobbleRepository.GetAllEventsForSeries(1);
         Assert.Single(events, evt => !evt.IsProcessed);
         Assert.Equal(5, events.First(evt => !evt.IsProcessed).Rating);
@@ -1084,22 +1117,25 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
         var events = await unitOfWork.ScrobbleRepository.GetAllEventsForSeries(1);
         Assert.Empty(events);
 
-        await service.ScrobbleSeriesRatingUpdate(1, 1, 5);
+        await SetSeriesRating(unitOfWork, 1, 1, 5, "test");
+        await SetChapterRating(unitOfWork, 1, 1, 1, 5, "test");
+
+        await service.ScrobbleSeriesRatingUpdate(1, 1);
 
         events = await unitOfWork.ScrobbleRepository.GetAllEventsForSeries(1);
         Assert.Empty(events);
 
-        await service.ScrobbleChapterRatingUpdate(1, 1, 1, 5);
+        await service.ScrobbleChapterRatingUpdate(1, 1, 1);
 
         events = await unitOfWork.ScrobbleRepository.GetAllEventsForSeries(1);
         Assert.Empty(events);
 
-        await service.ScrobbleSeriesReviewUpdate(1, 1, string.Empty, "test");
+        await service.ScrobbleSeriesReviewUpdate(1, 1);
 
         events = await unitOfWork.ScrobbleRepository.GetAllEventsForSeries(1);
         Assert.Empty(events);
 
-        await service.ScrobbleChapterReviewUpdate(1, 1, 1, string.Empty, "test");
+        await service.ScrobbleChapterReviewUpdate(1, 1, 1);
 
         events = await unitOfWork.ScrobbleRepository.GetAllEventsForSeries(1);
         Assert.Empty(events);
@@ -1172,8 +1208,10 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
         var testSeries = await unitOfWork.SeriesRepository.GetSeriesByIdAsync(testLib.Series.First().Id, SeriesIncludes.Chapters);
         Assert.NotNull(testSeries);
 
-        await service.ScrobbleSeriesRatingUpdate(1, testSeries.Id, 5);
-        await service.ScrobbleSeriesRatingUpdate(1, series.Id, 5);
+        await SetSeriesRating(unitOfWork, 1, testSeries.Id, 5);
+        await SetSeriesRating(unitOfWork, 1, series.Id, 5);
+        await service.ScrobbleSeriesRatingUpdate(1, testSeries.Id);
+        await service.ScrobbleSeriesRatingUpdate(1, series.Id);
 
         var events = await unitOfWork.ScrobbleRepository.GetAllEventsForSeries(series.Id);
         Assert.Single(events);
@@ -1237,7 +1275,8 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
 
         await unitOfWork.CommitAsync();
 
-        await service.ScrobbleSeriesRatingUpdate(1, series.Id, 5);
+        await SetSeriesRating(unitOfWork, 1, series.Id, 5);
+        await service.ScrobbleSeriesRatingUpdate(1, series.Id);
 
         var events = await unitOfWork.ScrobbleRepository.GetAllEventsForSeries(series.Id);
         Assert.Empty(events);
@@ -1246,7 +1285,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
 
         await unitOfWork.CommitAsync();
 
-        await service.ScrobbleSeriesRatingUpdate(1, series.Id, 5);
+        await service.ScrobbleSeriesRatingUpdate(1, series.Id);
 
         events = await unitOfWork.ScrobbleRepository.GetAllEventsForSeries(series.Id);
         Assert.Single(events);

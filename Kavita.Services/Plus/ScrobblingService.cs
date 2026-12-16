@@ -508,14 +508,20 @@ public class ScrobblingService : IScrobblingService
 
     #region Review
 
-    public Task ScrobbleSeriesReviewUpdate(int userId, int seriesId, string? reviewTitle, string reviewBody, CancellationToken ct = default)
+    public async Task ScrobbleSeriesReviewUpdate(int userId, int seriesId, CancellationToken ct = default)
     {
-        return ScrobbleReviewUpdate(null, userId, seriesId, null, reviewTitle, reviewBody, false, ct);
+        var rating = await _unitOfWork.UserRepository.GetUserRatingAsync(seriesId, userId, ct);
+        if (string.IsNullOrEmpty(rating?.Review)) return;
+
+        await ScrobbleReviewUpdate(null, userId, seriesId, null, string.Empty, rating.Review, false, ct);
     }
 
-    public Task ScrobbleChapterReviewUpdate(int userId, int seriesId, int chapterId, string? reviewTitle, string reviewBody, CancellationToken ct = default)
+    public async Task ScrobbleChapterReviewUpdate(int userId, int seriesId, int chapterId, CancellationToken ct = default)
     {
-        return ScrobbleReviewUpdate(null, userId, seriesId, chapterId, reviewTitle, reviewBody, false, ct);
+        var rating = await _unitOfWork.UserRepository.GetUserChapterRatingAsync(userId, chapterId, ct);
+        if (string.IsNullOrEmpty(rating?.Review)) return;
+
+        await ScrobbleReviewUpdate(null, userId, seriesId, chapterId, string.Empty, rating.Review, false, ct);
     }
 
     private async Task ScrobbleReviewUpdate(List<ScrobbleProvider>? scrobbleProviders, int userId, int seriesId, int? chapterId, string? reviewTitle, string reviewBody, bool isBackFill, CancellationToken ct = default)
@@ -554,14 +560,20 @@ public class ScrobblingService : IScrobblingService
 
     #region Rating
 
-    public Task ScrobbleSeriesRatingUpdate(int userId, int seriesId, float rating, CancellationToken ct = default)
+    public async Task ScrobbleSeriesRatingUpdate(int userId, int seriesId, CancellationToken ct = default)
     {
-        return ScrobbleRatingUpdate(null, userId, seriesId, null, rating, false, ct);
+        var rating = await _unitOfWork.UserRepository.GetUserRatingAsync(seriesId, userId, ct);
+        if (rating == null) return;
+
+        await ScrobbleRatingUpdate(null, userId, seriesId, null, rating.Rating, false, ct);
     }
 
-    public Task ScrobbleChapterRatingUpdate(int userId, int seriesId, int chapterId, float rating, CancellationToken ct = default)
+    public async Task ScrobbleChapterRatingUpdate(int userId, int seriesId, int chapterId, CancellationToken ct = default)
     {
-        return ScrobbleRatingUpdate(null, userId, seriesId, chapterId, rating, false, ct);
+        var rating = await _unitOfWork.UserRepository.GetUserChapterRatingAsync(userId, chapterId, ct);
+        if (rating == null) return;
+
+        await ScrobbleRatingUpdate(null, userId, seriesId, chapterId, rating.Rating, false, ct);
     }
 
     private async Task ScrobbleRatingUpdate(List<ScrobbleProvider>? scrobbleProviders, int userId, int seriesId, int? chapterId, float rating, bool isBackfill, CancellationToken ct = default)
@@ -1888,28 +1900,28 @@ public class ScrobblingService : IScrobblingService
             var ratings = await _unitOfWork.UserRepository.GetSeriesWithRatings(uId, ct);
             foreach (var rating in ratings.Where(rating => rating.SeriesId == seriesId))
             {
-                await ScrobbleSeriesRatingUpdate(uId, rating.SeriesId, rating.Rating, ct);
+                await ScrobbleRatingUpdate(null, uId, rating.SeriesId, null, rating.Rating, false, ct);
             }
 
             var chapterRatings = await _unitOfWork.UserRepository.GetChaptersWithRatings(uId, ct);
             foreach (var chapterRating in chapterRatings.Where(chapterRating => chapterRating.SeriesId == seriesId))
             {
-                await ScrobbleChapterRatingUpdate(uId, chapterRating.SeriesId, chapterRating.ChapterId, chapterRating.Rating, ct);
+                await ScrobbleRatingUpdate(null, uId, chapterRating.SeriesId, chapterRating.ChapterId, chapterRating.Rating, false, ct);
             }
 
             // Handle review specific to the series
             var reviews = await _unitOfWork.UserRepository.GetSeriesWithReviews(uId, ct);
             foreach (var review in reviews.Where(r => r.SeriesId == seriesId && !string.IsNullOrEmpty(r.Review)))
             {
-                await ScrobbleSeriesReviewUpdate(uId, review.SeriesId, string.Empty, review.Review!, ct);
+                await ScrobbleReviewUpdate(null, uId, review.SeriesId, null, string.Empty, review.Review!, false, ct);
             }
 
             var chapterReviews = await _unitOfWork.UserRepository.GetChaptersWithReviews(uId, ct);
             foreach (var chapterReview in chapterReviews.Where(r =>
                          r.SeriesId == seriesId && !string.IsNullOrEmpty(r.Review)))
             {
-                await ScrobbleChapterReviewUpdate(uId, chapterReview.SeriesId, chapterReview.ChapterId,
-                    string.Empty, chapterReview.Review!, ct);
+                await ScrobbleReviewUpdate(null, uId, chapterReview.SeriesId, chapterReview.ChapterId,
+                    string.Empty, chapterReview.Review!, false, ct);
             }
 
             // Handle progress updates for the specific series
@@ -2090,11 +2102,11 @@ public class ScrobblingService : IScrobblingService
 
                 if (auditEntry.SubjectType == AuditSubjectType.Chapter)
                 {
-                    await ScrobbleChapterRatingUpdate(auditEntry.UserId.Value, auditEntry.SeriesId.Value, auditEntry.SubjectId!.Value, auditEntry.ScrobbleDetails.Rating ?? 0f, ct);
+                    await ScrobbleChapterRatingUpdate(auditEntry.UserId.Value, auditEntry.SeriesId.Value, auditEntry.SubjectId!.Value, ct);
                 }
                 else
                 {
-                    await ScrobbleSeriesRatingUpdate(auditEntry.UserId.Value, auditEntry.SeriesId.Value, auditEntry.ScrobbleDetails.Rating ?? 0f, ct);
+                    await ScrobbleSeriesRatingUpdate(auditEntry.UserId.Value, auditEntry.SeriesId.Value, ct);
                 }
                 break;
             case ScrobbleEventType.Review:
@@ -2102,22 +2114,11 @@ public class ScrobblingService : IScrobblingService
 
                 if (auditEntry is {SubjectType: AuditSubjectType.Chapter, SubjectId: not null})
                 {
-                    var chapterRating = await _unitOfWork.UserRepository.GetUserChapterRatingAsync(auditEntry.UserId.Value, auditEntry.SubjectId.Value, ct);
-
-                    if (!string.IsNullOrEmpty(chapterRating?.Review))
-                    {
-                        await ScrobbleChapterReviewUpdate(auditEntry.UserId.Value, auditEntry.SeriesId.Value, auditEntry.SubjectId.Value,
-                            string.Empty, chapterRating.Review, ct);
-                    }
+                    await ScrobbleChapterReviewUpdate(auditEntry.UserId.Value, auditEntry.SeriesId.Value, auditEntry.SubjectId.Value, ct);
                 }
                 else
                 {
-                    var seriesRating = await _unitOfWork.UserRepository.GetUserRatingAsync(auditEntry.SeriesId.Value, auditEntry.UserId.Value, ct);
-                    if (!string.IsNullOrEmpty(seriesRating?.Review))
-                    {
-                        await ScrobbleSeriesReviewUpdate(auditEntry.UserId.Value, auditEntry.SeriesId.Value,
-                            string.Empty, seriesRating.Review, ct);
-                    }
+                    await ScrobbleSeriesReviewUpdate(auditEntry.UserId.Value, auditEntry.SeriesId.Value, ct);
                 }
                 break;
             default:

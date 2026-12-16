@@ -584,8 +584,8 @@ public class OpdsService(
         feed.Links.Add(CreateLink(FeedLinkRelation.Image, FeedLinkType.Image, $"{baseUrl}api/image/series-cover?seriesId={seriesId}&apiKey={apiKey}"));
 
 
-        // Check if there is reading progress or not, if so, inject a "continue-reading" item
-        if (request.Preferences.IncludeContinueFrom)
+        // Check if there is non completed reading progress or not, if so, inject a "continue-reading" item
+        if (request.Preferences.IncludeContinueFrom && series.PagesRead < series.Pages)
         {
             var anyUserProgress = await unitOfWork.AppUserProgressRepository
                 .AnyUserProgressForSeriesAsync(seriesId, userId, ct);
