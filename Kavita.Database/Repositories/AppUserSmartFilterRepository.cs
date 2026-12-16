@@ -8,6 +8,7 @@ using Kavita.API.Repositories;
 using Kavita.Common.Helpers;
 using Kavita.Database.Extensions;
 using Kavita.Models.DTOs.Dashboard;
+using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.Entities.User;
 using Microsoft.EntityFrameworkCore;
 
@@ -38,11 +39,12 @@ public class AppUserSmartFilterRepository(DataContext context, IMapper mapper) :
             .ToListAsync(ct);
     }
 
-    public Task<PagedList<SmartFilterDto>> GetPagedDtosByUserIdAsync(int userId, UserParams userParams,
+    public Task<PagedList<SmartFilterDto>> GetPagedDtosByUserIdAsync(int userId, IEnumerable<FilterEntityType> filterEntityTypes, UserParams userParams,
         CancellationToken ct = default)
     {
         var filters = context.AppUserSmartFilter
             .Where(f => f.AppUserId == userId)
+            .Where(f => filterEntityTypes.Contains(f.EntityType))
             .ProjectTo<SmartFilterDto>(mapper.ConfigurationProvider);
 
         return PagedList<SmartFilterDto>.CreateAsync(filters, userParams, ct);
