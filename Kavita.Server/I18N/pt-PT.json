@@ -175,7 +175,7 @@
     "dashboard-stream-doesnt-exist": "A entrada do painel não existe",
     "sidenav-stream-doesnt-exist": "A entrada da navegação lateral não existe",
     "external-source-already-exists": "A fonte externa já existe",
-    "external-source-required": "O host é obrigatório",
+    "external-source-required": "O nome e host são obrigatórios",
     "external-source-doesnt-exist": "A fonte externa não existe",
     "external-source-already-in-use": "Já existe uma entrada com esta fonte externa",
     "sidenav-stream-only-delete-smart-filter": "Só as entradas de filtros inteligentes podem ser eliminadas da navegação lateral",
@@ -301,5 +301,8 @@
     "kobo-image-processing-disabled": "O processamento de imagens está desligado neste servidor, por isso as definições de imagem não podem ser alteradas",
     "toc-page": "Página {0}",
     "kobo-sync-on-deck-tag": "Continuar a Ler",
-    "folder-unreadable": "O Kavita não consegue ler esta pasta. Verifique as permissões."
+    "folder-unreadable": "O Kavita não consegue ler esta pasta. Verifique as permissões.",
+    "external-source-host-format": "O host tem de começar por http:// or https://",
+    "theme-already-exists": "Este tema já está instalado",
+    "theme-download-failed": "Falha ao descarregar o tema, por favor tente outra vez mais tarde"
 }

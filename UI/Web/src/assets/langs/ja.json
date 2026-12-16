@@ -677,7 +677,7 @@
         "more": "さらに表示",
         "customize": "{{settings.customize}}",
         "edit": "{{common.edit}}",
-        "browse-people": "人物を表示",
+        "browse-people": "人物一覧",
         "cancel-edit": "再配列をキャンセル"
     },
     "library-settings-modal": {
@@ -1154,7 +1154,7 @@
         "last-executed-header": "最終実行",
         "cron-header": "Cron",
         "convert-media-task": "メディアをターゲット エンコーディングに変換",
-        "convert-media-task-desc": "Kavita で管理されているすべてのメディアをターゲットのエンコーディングに変換する、長時間実行タスクを実行します。これは処理速度が遅くなります（特に ARM デバイスの場合）。",
+        "convert-media-task-desc": "Kavita で管理されているすべてのメディアをターゲット エンコーディングに変換する、長時間実行タスクを実行します。これは処理速度が遅くなります（特に ARM デバイスの場合）。",
         "bust-cache-task": "キャッシュを破棄",
         "bust-cache-task-desc": "Kavita+ キャッシュを破棄します - 不正な一致をデバッグする場合にのみ使用してください。",
         "bust-cache-task-success": "Kavita+ キャッシュが破棄されました",
@@ -1171,7 +1171,7 @@
         "download-logs-task-desc": "すべてのログファイルを zip に変換してダウンロードします。",
         "check-for-updates-task": "更新を確認",
         "check-for-updates-task-desc": "お使いのバージョンより前の安定版リリースがあるかどうかを確認してください。",
-        "convert-media-task-success": "メディアからターゲットエンコーディングへの変換がキューに追加されました",
+        "convert-media-task-success": "メディアのターゲット エンコーディングへの変換がキューに追加されました",
         "clean-up-task": "一般的なクリーンアップ",
         "clean-up-task-desc": "サーバーの夜間クリーンアップを実行します。負荷が大きくなる可能性があるため、アクティブなユーザーやスキャンの実行中は実行しないことをお勧めします。24 時間ごとに実行されます。",
         "clean-up-task-success": "クリーンアップが完了しました",
@@ -1181,7 +1181,11 @@
         "cbl-sync-label": "読書リストの同期",
         "cbl-sync-tooltip": "Kavita が CBL 読書リストの新しい更新を確認する頻度を設定します。デフォルトは毎日午前 4 時です。",
         "composite-covers-tooltip": "Kavita が読書リストと表紙のコレクションを再構築する頻度を設定します。前回の実行以降に追加または削除されたアイテムが反映されます。読書リストの同期後に実行することを推奨します。デフォルトは毎日午前 5 時です。",
-        "composite-covers-label": "読書リストと表紙のコレクション"
+        "composite-covers-label": "読書リストと表紙のコレクション",
+        "debug-export-task": "デバッグ用エクスポートを作成",
+        "debug-export-task-desc": "バグレポートに添付するための、データベース、ログ、システム情報のサニタイズ済みコピーです。",
+        "debug-export-task-confirm": "これにより、Kavita チームがデバッグに利用できるよう、データベース、直近 5 日分のログ、および一部のシステム情報（OS、ディスク速度、Kavita+ のステータス）をまとめた ZIP ファイルが作成されます。パスワード、API キー、メールアドレス、ユーザー名、IP アドレスは、書き込み前に置換されます。ファイルパス、ライブラリ名、シリーズ名は、バグがこれらに依存することが多いため、そのまま保持されます。",
+        "debug-export-task-success": "デバッグ用エクスポートが開始されました。準備が整い次第、ダウンロードを促す通知が届きます。"
     },
     "manage-users": {
         "invite": "招待",
@@ -1283,11 +1287,12 @@
         "my-activity": "マイアクティビティ",
         "remap-rules": "再マッピングルール",
         "admin-manage-kavitaplus-activity": "Kavita+ アクティビティ",
-        "scrobble-settings": "接続"
+        "scrobble-settings": "接続",
+        "kobo": "Kobo Sync"
     },
     "collection-detail": {
         "no-data": "項目がありません。シリーズを追加してみてください。",
-        "no-data-filtered": "このフィルターに一致したものがありません。",
+        "no-data-filtered": "{{common.no-data-filtered}}",
         "item-count": "{{common.item-count}}",
         "sync-progress": "収録シリーズ: {{title}}",
         "last-sync": "最終同期: {{date}}"
@@ -1365,7 +1370,13 @@
         "scan-series-in-library-scheduled": "{{libraryName}} のシリーズをスキャン",
         "scan-folder-scheduled": "{{folder}} を確認",
         "scan-folders-in-library-scheduled": "{{libraryName}} 内の {{count}} 個のフォルダーを確認",
-        "scan-folders-scheduled": "{{count}} 個のフォルダーを確認"
+        "scan-folders-scheduled": "{{count}} 個のフォルダーを確認",
+        "filter-all-label": "すべて",
+        "filter-attention-label": "対応が必要です",
+        "filter-jobs-label": "タスク",
+        "clear-finished-label": "完了済みをクリア",
+        "dismiss-alt": "無視",
+        "now-label": "今"
     },
     "shortcuts-modal": {
         "title": "キーボードショートカット",
@@ -1912,7 +1923,8 @@
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
-        "smart-filter-title": "{{tabs.smart-filters-tab}}"
+        "smart-filter-title": "{{tabs.smart-filters-tab}}",
+        "no-data-filtered": "{{common.no-data-filtered}}"
     },
     "customize-sidenav-streams": {
         "add": "{{common.add}}",
@@ -1922,31 +1934,36 @@
         "external-sources-title": "{{tabs.external-sources-tab}}",
         "reorder-when-filter-present": "フィルターが適用されている場合は、ドラッグ & ドロップで項目を並べ替えることはできません。{{customize-sidenav-streams.order-numbers-label}} を使用してください",
         "order-numbers-label": "{{reading-list-detail.order-numbers-label}}",
-        "bulk-mode-label": "一括モード"
+        "bulk-mode-label": "一括モード",
+        "no-data-filtered": "{{common.no-data-filtered}}"
     },
     "manage-external-sources": {
         "add-source": "追加",
         "help-link": "詳細情報",
-        "description": "外部サーバーを追加して利用体験を向上させ、サイドナビゲーションにそれらを簡単に追加することで、自分のサーバーと友人のサーバーの両方にすばやくアクセスできます。",
+        "description": "外部サーバーを追加して利便性を高め、サイド ナビゲーションに配置することで、ご自身のサーバーと友人のサーバーの両方に素早くアクセスできるようになります。",
         "clear": "{{common.clear}}",
         "filter": "{{common.filter}}",
-        "no-data": "外部ソースが存在しません"
+        "no-data": "外部ソースはまだありません",
+        "no-data-description": "ここに別の Kavita サーバーを追加し、サイド ナビゲーションに配置すれば、ワンクリックで移動できるようになります。",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}"
     },
     "manage-smart-filters": {
         "delete": "{{common.delete}}",
-        "no-data": "スマートフィルターは作成されていません",
+        "no-data": "スマート フィルターはまだありません",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
         "cancel": "{{common.cancel}}",
         "close": "{{common.close}}",
         "edit": "{{common.edit}}",
         "save": "{{common.save}}",
-        "errored": "フィルターにエンコードエラーがあります。再作成する必要があります。",
+        "errored": "フィルターにエンコード エラーがあります。フィルターを再作成する必要があります。",
         "edit-smart-filter": "{{name}} を編集",
         "name-label": "名前",
         "filter-name-unique": "スマートフィルター名は一意である必要があります",
         "no-content": "このスマートフィルターはダッシュボードに結果を表示しません",
-        "entity-type-label": "エンティティタイプ"
+        "entity-type-label": "エンティティタイプ",
+        "no-data-description": "「すべてのシリーズ」（または「読書リスト」、「人物一覧」、「注釈」）を開き、フィルターを設定して名前を付け、「保存」を押してください。"
     },
     "stream-pipe": {
         "on-deck": "{{dashboard.on-deck-title}}",
@@ -2794,7 +2811,7 @@
         "roles-label": "{{common.roles}}",
         "name-label": "名前",
         "author-count": "{{num}} 人",
-        "title": "人物を表示",
+        "title": "人物一覧",
         "sort-label": "並べ替え",
         "series-count-label": "シリーズ数",
         "issue-count-label": "号数",
@@ -3256,7 +3273,7 @@
         "sub-title": "{{name}} が一番多く読んだジャンルは {{mostUsed}} です"
     },
     "reads-by-month": {
-        "sub-title": "{{username}} さんは、{{year}} 年 {{month}} に最も多く読み、{{reads}} 章を読みました",
+        "sub-title": "{{username}} さんは、{{year}}/{{month}} に最も多く読み、{{reads}} 章を読みました",
         "no-data": "{{common.no-data}}",
         "title": "月別総読書数"
     },
@@ -3456,7 +3473,9 @@
         "key-bind-title-first-page": "最初のページ",
         "key-bind-tooltip-first-page": "最初のページに移動します",
         "key-bind-title-last-page": "最後のページ",
-        "key-bind-tooltip-last-page": "最後のページに移動します"
+        "key-bind-tooltip-last-page": "最後のページに移動します",
+        "key-bind-title-open-event-widget": "イベント ウィジェットを開く",
+        "key-bind-tooltip-open-event-widget": "イベント ウィジェットのポップオーバーを開きます"
     },
     "pdf-layout-mode-pipe": {
         "single": "単ページ",
@@ -3495,7 +3514,9 @@
     },
     "profile-review-list": {
         "filter-label": "シリーズで絞り込む",
-        "clear-rating-alt": "評価フィルターを削除"
+        "clear-rating-alt": "評価フィルターを削除",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}"
     },
     "profile-image": {
         "edit-image-alt": "画像を編集",
@@ -4432,7 +4453,7 @@
     },
     "tag-weight-title-pipe": {
         "core": "Core",
-        "defining": "Defining",
+        "defining": "決定的",
         "recurrent": "Recurrent",
         "incidental": "Incidental",
         "unweighted": "Unweighted"
@@ -4615,5 +4636,82 @@
         "file-missing": "kepubify ファイルが存在しません",
         "hash-mismatch": "配布されている kepubify が既知のリリースのいずれとも一致しないため、無効になっています。ファイルを差し替えるか、appsettings.json で KepubifyPath を設定してから、再度有効にしてください",
         "version-check-failed": "このファイルには、kepubify のバージョンが記載されていませんでした"
+    },
+    "manage-kobo": {
+        "kobo-sync-settings-title": "設定を同期",
+        "setup-title": "Kobo のセットアップ",
+        "description": "Kavita のコンテンツを Kobo に同期する方法を設定します。デバイスの設定方法については {{wikiLink}} をご覧ください",
+        "wiki": "こちら",
+        "kobo-sync-disabled-alert": "Kobo Sync は管理者によって無効化されています。",
+        "kobo-sync-no-download-role": "Kobo Sync には「ダウンロード」ロールが必要です。管理者にお問い合わせください。",
+        "kobo-sync-no-host-name": "Kobo Sync ではホスト名の設定が必要です。管理者にお問い合わせください。",
+        "kobo-sync-no-host-name-admin-action": "誰でも Kobo Sync を利用できるよう、ホスト名を設定してください",
+        "hostname-label": "{{manage-email-settings.host-name-label}}",
+        "hostname-tooltip": "これにより、Kobo は Kavita サーバーへの接続方法を把握します。",
+        "sync-item-limit-label": "同期アイテム数制限",
+        "sync-item-limit-tooltip": "1 回の同期リクエストでデバイスに送信されるアイテムの最大数です。25 ～ 100 の間です。",
+        "forward-to-kobo-store-label": "Kobo Store に転送",
+        "forward-to-kobo-store-tooltip": "電子書籍リーダーで、書籍の購入や「Discover」、Kavita ライブラリの横に Kobo での購入履歴を表示するなどの Kobo Store の機能を有効にできます。無効にすると、デバイスが Kobo のサーバーに接続しなくなります。",
+        "create-on-deck-collection-label": "「最近読んでいる本」タグ",
+        "create-on-deck-collection-tooltip": "Kavita で「最近読んでいる本」をタグとして Kobo に同期します",
+        "sync-sources-tooltip": "Kobo に同期する書籍や章を設定してください。特定の項目を選択しない限り、各ソースのすべてのコンテンツが同期されます",
+        "sync-sources-title": "ソースの同期",
+        "sync-libraries-label": "ライブラリ",
+        "sync-libraries-tooltip": "ライブラリ内の章を同期できるようにします。",
+        "sync-libraries-selection-label": "同期対象のライブラリ",
+        "sync-reading-lists-label": "読書リスト",
+        "sync-reading-lists-tooltip": "読書リストをタグとして kobo に同期できるようにします。",
+        "sync-reading-lists-selection-label": "同期対象の読書リスト",
+        "sync-collections-label": "コレクション",
+        "sync-collections-tooltip": "コレクションをタグとして kobo に同期できるようにします。",
+        "sync-collections-selection-label": "同期対象のコレクション",
+        "sync-smart-filters-label": "スマート フィルターの同期",
+        "sync-smart-filters-tooltip": "近日公開予定です。スマート フィルターはまだ Kobo の同期ソースとして利用できません",
+        "managed-collection-label": "管理対象のコレクション",
+        "managed-collection-tooltip": "Kobo で「購入」する際におすすめを表示するためのコレクションです。機能の動作に必須となります",
+        "kobo-devices-title": "Kobo デバイス",
+        "kobo-devices-description": "アカウントと同期しているすべての Kobo デバイスはここに一覧表示されます。歯車アイコンから、デバイス名の変更や画面に合わせたコミックの変換方法の変更が可能です。デバイスを「削除」すると、そのデバイスとの同期がリセットされます。",
+        "device-label": "デバイス",
+        "copy-device-id-alt": "デバイス ID をコピー",
+        "display-label": "表示",
+        "size-value": "{{width}}×{{height}}",
+        "color-label": "色",
+        "grayscale-label": "グレースケール",
+        "no-profile-label": "まだ設定されていません",
+        "no-profile-tooltip": "この Kobo が再度同期されると、変換設定が表示されます",
+        "configure-tooltip": "設定",
+        "configure-alt": "{{device}} の設定",
+        "forget-device-tooltip": "デバイスを削除",
+        "forget-device-alt": "{{device}} を削除",
+        "removed-chapters-label": "削除された章",
+        "view-removed-chapters-tooltip": "このデバイスで削除された章を表示します",
+        "view-removed-chapters-alt": "削除された {{count}} 章を表示",
+        "last-sync-label": "最終同期日時",
+        "no-devices-title": "Kobo デバイスはありません",
+        "no-devices-description": "このデバイスは、アカウントと初めて同期された後にここに表示されます。",
+        "load-error-title": "Kobo 設定を読み込めませんでした",
+        "load-error-description": "ページを更新してもう一度お試しください。",
+        "kobo-sync-url-label": "Kobo Sync URL",
+        "image-only": "{{manage-auth-keys.image-only}}",
+        "opds": "{{manage-auth-keys.opds}}",
+        "host-name-label": "{{manage-settings.host-name-label}}",
+        "host-name-tooltip": "{{manage-settings.host-name-tooltip}}"
+    },
+    "activity-age-pipe": {
+        "minutes": "{{value}} 分",
+        "hours": "{{value}} 時間"
+    },
+    "activity-duration-pipe": {
+        "seconds": "{{seconds}} 秒",
+        "minutes": "{{minutes}} 分 {{seconds}} 秒",
+        "hours": "{{hours}} 時間 {{minutes}} 分"
+    },
+    "restore-chapters-modal": {
+        "title": "削除された章",
+        "description": "これらの章はお使いの Kobo から削除されており、同期時にスキップされます。再度同期したい章を選択してから、復元してください",
+        "no-data": "{{common.no-data}}",
+        "no-data-description": "このデバイスで復元可能な章はありません。",
+        "selected-count": "{{total}} 件中 {{selected}} 件選択済み",
+        "select-all": "{{common.select-all}}"
     }
 }
