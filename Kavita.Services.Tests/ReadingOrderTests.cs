@@ -7,25 +7,73 @@ public class ReadingOrderTests
 {
     private static readonly DateTime Now = new(2026, 12, 11, 21, 0, 0, DateTimeKind.Utc);
 
-    private static ReadingOrderChapter Chapter(int id, int pagesRead, DateTime? readAt = null, bool isSpecial = false, int pages = 10)
+    private static ReadingOrderChapter Chapter(int id, int pagesRead, bool isSpecial = false, int pages = 10)
     {
-        return new ReadingOrderChapter(id, id, isSpecial, pages, pagesRead, readAt ?? DateTime.MinValue);
+        return new ReadingOrderChapter(id, id, isSpecial, pages, pagesRead);
+    }
+
+    private static ReadingOrderChapter[] Chapters(int count, params int[] read)
+    {
+        return Enumerable.Range(1, count).Select(id => Chapter(id, read.Contains(id) ? 10 : 0)).ToArray();
+    }
+
+    /// <summary>
+    /// A session per chapter, read in the order given, a day apart
+    /// </summary>
+    private static Dictionary<int, DateTime> ReadInOrder(params int[] chapterIds)
+    {
+        return chapterIds
+            .Select((id, i) => (id, i))
+            .ToDictionary(x => x.id, x => Now.AddDays(x.i - chapterIds.Length));
     }
 
     [Fact]
-    public void ContinuePoint_BulkMarkAsRead_AnchorsOnLastInReadingOrder()
+    public void ContinuePoint_ReadInOrder_ReturnsNextUnread()
     {
-        // Mark volumes 1-3 as read stamps them microseconds apart, here in the reverse of reading order
-        var chapters = new[]
-        {
-            Chapter(1, 10, Now.AddTicks(30)),
-            Chapter(2, 10, Now.AddTicks(20)),
-            Chapter(3, 10, Now.AddTicks(10)),
-            Chapter(4, 0),
-            Chapter(5, 0),
-        };
+        Assert.Equal(6, ReadingOrder.ContinuePoint(Chapters(10, 1, 2, 3, 4, 5), ReadInOrder(1, 2, 3, 4, 5)));
+    }
 
-        Assert.Equal(4, ReadingOrder.ContinuePoint(chapters));
+    [Fact]
+    public void ContinuePoint_RereadingSeries_ReturnsNextEvenIfRead()
+    {
+        // Read the whole series before, now re-reading: finished 3 last night, so 4 is next
+        var chapters = Chapters(5, 1, 2, 3, 4, 5);
+        var sessions = ReadInOrder(1, 2, 4, 5, 3);
+
+        Assert.Equal(4, ReadingOrder.ContinuePoint(chapters, sessions));
+    }
+
+    [Fact]
+    public void ContinuePoint_MarkingAnOldChapterRead_DoesNotMoveTheAnchor()
+    {
+        // Mark as read writes no session, only the progress row changes
+        var chapters = Chapters(10, 1, 2, 3, 4, 5);
+
+        Assert.Equal(6, ReadingOrder.ContinuePoint(chapters, ReadInOrder(1, 2, 3, 4, 5)));
+    }
+
+    [Fact]
+    public void ContinuePoint_MarkingASkippedChapterRead_DoesNotMoveTheAnchor()
+    {
+        var chapters = Chapters(10, 1, 2, 3, 4, 5);
+
+        Assert.Equal(6, ReadingOrder.ContinuePoint(chapters, ReadInOrder(1, 2, 4, 5)));
+    }
+
+    [Fact]
+    public void ContinuePoint_ChaptersMarkedReadAfterAnchor_AreSteppedOver()
+    {
+        var chapters = Chapters(10, 1, 2, 3, 4, 5, 6, 7, 8);
+
+        Assert.Equal(9, ReadingOrder.ContinuePoint(chapters, ReadInOrder(1, 2, 3, 4, 5)));
+    }
+
+    [Fact]
+    public void ContinuePoint_OnlyMarkedRead_AnchorsOnFurthestWithProgress()
+    {
+        var chapters = Chapters(5, 1, 2, 3);
+
+        Assert.Equal(4, ReadingOrder.ContinuePoint(chapters, new Dictionary<int, DateTime>()));
     }
 
     [Fact]
@@ -33,12 +81,12 @@ public class ReadingOrderTests
     {
         var chapters = new[]
         {
-            Chapter(1, 10, Now.AddDays(-30)),
-            Chapter(2, 4, Now.AddDays(-30)),
-            Chapter(3, 10, Now, isSpecial: true),
+            Chapter(1, 10),
+            Chapter(2, 4),
+            Chapter(3, 10, isSpecial: true),
         };
 
-        Assert.Equal(2, ReadingOrder.ContinuePoint(chapters));
+        Assert.Equal(2, ReadingOrder.ContinuePoint(chapters, ReadInOrder(1, 2, 3)));
     }
 
     [Fact]
@@ -46,27 +94,21 @@ public class ReadingOrderTests
     {
         var chapters = new[]
         {
-            Chapter(1, 4, Now.AddDays(-300)),
-            Chapter(2, 10, Now.AddDays(-1)),
-            Chapter(3, 10, Now),
-            Chapter(4, 10, Now.AddDays(-300)),
+            Chapter(1, 4),
+            Chapter(2, 10),
+            Chapter(3, 10),
+            Chapter(4, 10),
         };
 
-        Assert.Equal(4, ReadingOrder.ContinuePoint(chapters));
+        Assert.Equal(4, ReadingOrder.ContinuePoint(chapters, ReadInOrder(1, 4, 2, 3)));
     }
 
     [Fact]
-    public void ContinuePoint_IgnoresMarkedUnreadRows()
+    public void ContinuePoint_IgnoresMarkedUnreadChapters()
     {
-        // Volumes 3 and 4 were just marked unread: their rows are the newest but hold no pages
-        var chapters = new[]
-        {
-            Chapter(1, 10, Now.AddDays(-30)),
-            Chapter(2, 10, Now.AddDays(-29)),
-            Chapter(3, 0, Now),
-            Chapter(4, 0, Now),
-        };
+        // 3 and 4 were read last, then marked unread: their sessions are the newest but they hold no pages
+        var chapters = Chapters(4, 1, 2);
 
-        Assert.Equal(3, ReadingOrder.ContinuePoint(chapters));
+        Assert.Equal(3, ReadingOrder.ContinuePoint(chapters, ReadInOrder(1, 2, 3, 4)));
     }
 }

@@ -34,12 +34,7 @@ public class AutoMapperChapterProfile : Profile
                 src.UserProgress
                     .Where(p => p.AppUserId == userId)
                     .Select(p => (int?) p.PagesRead)
-                    .FirstOrDefault() ?? 0))
-            .ForCtorParam(nameof(ReadingOrderChapter.LastReadingProgressUtc), opt => opt.MapFrom(src =>
-                src.UserProgress
-                    .Where(p => p.AppUserId == userId)
-                    .Select(p => (DateTime?) p.LastModifiedUtc)
-                    .FirstOrDefault() ?? DateTime.MinValue));
+                    .FirstOrDefault() ?? 0));
     }
 }
 
