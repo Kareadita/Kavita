@@ -78,7 +78,7 @@ If you want to see Kavita in your language, please help us localize. Drop by the
 
 ## I don't have a Server
 If you want to take a stab at self-hosting, but don't have a PC, you can use [PikaPods](https://www.pikapods.com/pods?run=kavita). 
-PikaPods offer a simple interface to self-hosting and contribute back to Kavita via OpenCollective.
+PikaPods offer a simple interface to self-hosting and contributes back to Kavita via OpenCollective.
 
 ## Contributors
 
