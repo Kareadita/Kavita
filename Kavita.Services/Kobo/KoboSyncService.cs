@@ -155,9 +155,10 @@ public class KoboSyncService(
 
         var alreadySeenChapters = syncPoint.ChapterIds.ToHashSet();
 
-        var eligible = await KoboEligibleChapters(userId, ageRestriction, syncPreferences, syncPoint)
-            .Select(c => new { c.Id, c.LastModifiedUtc })
-            .ToDictionaryAsync(c => c.Id, c => c.LastModifiedUtc, cancellationToken);
+        var eligibleChapters = await KoboEligibleChapters(userId, ageRestriction, syncPreferences, syncPoint)
+            .Select(c => new { c.Id, c.LastModifiedUtc, c.Volume.SeriesId })
+            .ToListAsync(cancellationToken);
+        var eligible = eligibleChapters.ToDictionary(c => c.Id, c => c.LastModifiedUtc);
 
         var changes = new List<KoboSyncItem>();
 
@@ -171,14 +172,14 @@ public class KoboSyncService(
             syncPoint.ChapterPositions.Remove(id);
         });
 
-        var changedIds = eligible
-            .Where(kv => !alreadySeenChapters.Contains(kv.Key) || kv.Value > syncPoint.ChapterSyncTime)
-            .Select(kv => kv.Key)
+        var changedChapters = eligibleChapters
+            .Where(c => !alreadySeenChapters.Contains(c.Id) || c.LastModifiedUtc > syncPoint.ChapterSyncTime)
             .ToList();
-
+        var changedIds = changedChapters.Select(c => c.Id).ToList();
+        var changedSeriesIds = changedChapters.Select(c => c.SeriesId).Distinct().ToList();
 
         // Series re-order needs to update all chapters position
-        var positionChangedIds = await GetPositionChangedChapterIds(syncPoint, changedIds, cancellationToken);
+        var positionChangedIds = await GetPositionChangedChapterIds(syncPoint, changedSeriesIds, cancellationToken);
 
         var pendingIds = changedIds
             .Union(positionChangedIds)
@@ -251,19 +252,8 @@ public class KoboSyncService(
         return new SyncAccumulationResult(changes, exhausted);
     }
 
-    private async Task<List<int>> GetPositionChangedChapterIds(
-        KoboSyncPoint syncPoint,
-        List<int> changedIds,
-        CancellationToken cancellationToken)
+    private async Task<List<int>> GetPositionChangedChapterIds(KoboSyncPoint syncPoint, List<int> seriesIds, CancellationToken cancellationToken)
     {
-        if (changedIds.Count == 0) return [];
-
-        var seriesIds = await unitOfWork.DataContext.Chapter
-            .Where(c => changedIds.Contains(c.Id))
-            .Select(c => c.Volume.SeriesId)
-            .Distinct()
-            .ToListAsync(cancellationToken);
-
         if (seriesIds.Count == 0) return [];
 
         // A reorder may change the position of every chapter in the series, so load all positions
@@ -417,12 +407,13 @@ public class KoboSyncService(
         var seriesIds = collections
             .SelectMany(col => col.Items)
             .Select(s => s.Id)
-            .Distinct();
+            .Distinct()
+            .ToList();
 
         var chapters = await unitOfWork.DataContext.Chapter
             .RestrictAgainstAgeRestriction(ageRestriction)
             .RestrictByLibrary(unitOfWork.DataContext.Library.GetUserLibraries(userId))
-            .Where(c => seriesIds.Contains(c.Volume.SeriesId))
+            .Where(c => EF.Parameter(seriesIds).Contains(c.Volume.SeriesId))
             .GroupBy(c => c.Volume.SeriesId)
             .ToDictionaryAsync(
                 g => g.Key,
@@ -601,7 +592,7 @@ public class KoboSyncService(
 
        var chapters = (seriesIds.Count > 0
             ? await KoboEligibleChapters(userId, ageRestriction, syncPreferences, syncPoint)
-                .Where(c => seriesIds.Contains(c.Volume.SeriesId))
+                .Where(c => EF.Parameter(seriesIds).Contains(c.Volume.SeriesId))
                 .ApplyDefaultChapterOrdering()
                 .LeftJoin(unitOfWork.DataContext.AppUserProgresses
                         .Where(p => p.AppUserId == userId),
@@ -664,14 +655,15 @@ public class KoboSyncService(
         return new SyncAccumulationResult(changes, true);
     }
 
-    private IQueryable<Chapter> KoboEligibleChapters(int userId,
-        AgeRestriction ageRestriction, AppUserKoboSyncPreferences syncPreferences, KoboSyncPoint syncPoint)
+    private IQueryable<Chapter> KoboEligibleChapters(int userId, AgeRestriction ageRestriction, AppUserKoboSyncPreferences syncPreferences, KoboSyncPoint syncPoint)
     {
+        var removedChapterIds = syncPoint.RemovedChapterIds.Select(rc => rc.ChapterId).ToList();
+
         return unitOfWork.DataContext.Chapter
             .RestrictByLibrary(unitOfWork.DataContext.Library.GetUserLibraries(userId))
             .RestrictAgainstAgeRestriction(ageRestriction)
             .FilterByKoboSyncSettings(syncPreferences, userId)
-            .Where(c => !syncPoint.RemovedChapterIds.Select(rc => rc.ChapterId).Contains(c.Id))
+            .Where(c => !EF.Parameter(removedChapterIds).Contains(c.Id))
             .Includes(ChapterIncludes.Files);
     }
 

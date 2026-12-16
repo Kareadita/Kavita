@@ -94,4 +94,33 @@ public class ChapterQueryExtensionsTests(ITestOutputHelper testOutputHelper) : A
             Assert.Equal(expected[c.Key], c.Value);
         }
     }
+
+    [Fact]
+    public async Task GetSeriesPositionsAsync_MoreIdsThanSqliteVariableLimit()
+    {
+        var (_, ctx, _) = await CreateDatabase();
+        var library = await ctx.Library.FirstAsync();
+
+        var series = new SeriesBuilder("Series")
+            .WithLibraryId(library.Id)
+            .WithFormat(MangaFormat.Archive)
+            .WithVolume(new VolumeBuilder("1")
+                .WithChapter(new ChapterBuilder("1").WithSortOrder(1).Build())
+                .WithChapter(new ChapterBuilder("2").WithSortOrder(2).Build())
+                .Build())
+            .Build();
+        ctx.Series.Add(series);
+        await ctx.SaveChangesAsync();
+
+        var chapterIds = series.Volumes.Single().Chapters.OrderBy(c => c.SortOrder).Select(c => c.Id).ToList();
+        // 40k > ~33k max sqlite vars
+        var manyIds = chapterIds.Concat(Enumerable.Range(10, 40_000)).ToList();
+
+        var positions = await ctx.Chapter.GetSeriesPositionsAsync(manyIds);
+        Assert.Equal(1, positions[chapterIds[0]]);
+        Assert.Equal(2, positions[chapterIds[1]]);
+
+        var seriesPositions = await ctx.Chapter.GetSeriesChapterPositionsAsync(Enumerable.Range(10, 40_000).Append(series.Id));
+        Assert.Equal(2, seriesPositions.Count);
+    }
 }
