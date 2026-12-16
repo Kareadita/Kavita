@@ -479,12 +479,6 @@
         "help-link": "Més informació",
         "no-data": "No hi ha cap font externa"
     },
-    "edit-external-source-item": {
-        "title": "Font externa nova",
-        "host-label": "Amfitrió",
-        "name-label": "Nom",
-        "api-key-label": "Clau de l'API"
-    },
     "filter-field-pipe": {
         "collection-tags": "Etiquetes de la col·lecció",
         "formats": "Formats",

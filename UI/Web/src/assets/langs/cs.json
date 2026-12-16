@@ -11,7 +11,12 @@
         "on-deck-title": "Rozečteno",
         "recently-updated-title": "Nedávno aktualizovaná série",
         "recently-added-title": "Nově přidaná série",
-        "more-in-genre-title": "Více v {{genre}}"
+        "more-in-genre-title": "Více v {{genre}}",
+        "no-streams-title": "Váš panel je prázdný",
+        "no-streams-description": "Všechny kanály na panelu jsou skryté. Chcete-li si je zde zobrazit, některé z nich znovu zapněte.",
+        "all-streams-empty-title": "Momentálně není co ukázat",
+        "all-streams-empty-description": "Sekce na vaší nástěnce jsou prázdné. Začněte si něco číst nebo změňte zobrazené sekce.",
+        "customize-dashboard": "Přizpůsobit ovládací panel"
     },
     "edit-user": {
         "edit": "{{common.edit}}",
@@ -30,7 +35,8 @@
         "identity-provider-tooltip": "Uživatelé Kavita nejsou nikdy synchronizováni s účty OIDC.",
         "libraries-label": "{{common.libraries}}",
         "roles-label": "{{common.roles}}",
-        "warning-read-only": "Účty pouze pro čtení mají omezená oprávnění"
+        "warning-read-only": "Účty pouze pro čtení mají omezená oprávnění",
+        "username-pattern-validation": "{{validation.username-pattern-validation}}"
     },
     "scrobble-event-type-pipe": {
         "chapter-read": "Pokrok ve čtení",
@@ -41,7 +47,8 @@
         "read-status-update": "Zobrazit aktualizaci stavu"
     },
     "spoiler": {
-        "click-to-show": "Spoiler, kliknutím zobrazíte"
+        "click-to-show": "Spoiler, kliknutím zobrazíte",
+        "labelled-click-to-show": "Spoiler: {{label}}, kliknutím zobrazíte"
     },
     "review-card-modal": {
         "close": "{{common.close}}",
@@ -60,7 +67,7 @@
         "title": "Chci číst",
         "series-count": "{{common.series-count}}",
         "no-items": "Nejsou žádné položky. Zkuste přidat sérii.",
-        "no-items-filtered": "Vašemu aktuálnímu filtru neodpovídají žádné položky."
+        "no-items-filtered": "{{common.no-data-filtered}}"
     },
     "user-preferences": {
         "title": "Uživatelský panel",
@@ -192,7 +199,8 @@
         "warning": "Varování",
         "client-devices-header": "Klientská zařízení",
         "sendto-device-header": "Zařízení založená na e-mailu",
-        "no-data-description": "Zatím nemáte nastavená žádná zařízení využívající e-mail."
+        "no-data-description": "Zatím nemáte nastavená žádná zařízení využívající e-mail.",
+        "client-devices-description": "Všechny ostatní způsoby připojení ke službě Kavita: webová aplikace a prohlížeče, čtečky elektronických knih jako Kobo, čtecí aplikace využívající OPDS nebo synchronizaci KOReader a skripty či nástroje používající autorizační klíč. Každý z nich se zde zobrazí po prvním připojení."
     },
     "edit-device-modal": {
         "device-name-label": "{{manage-devices.name-label}}",
@@ -212,7 +220,8 @@
         "reset": "{{common.reset}}",
         "save": "{{common.save}}",
         "passwords-must-match": "Heslo se musí shodovat",
-        "permission-error": "Nemáte oprávnění ke změně hesla. Obraťte se na správce serveru."
+        "permission-error": "Nemáte oprávnění ke změně hesla. Obraťte se na správce serveru.",
+        "logout-other-devices-label": "Odhlásit ostatní zařízení"
     },
     "change-email": {
         "email-title": "Email",
@@ -299,7 +308,9 @@
         "type-header": "Typ",
         "name-header": "Název",
         "cancel": "{{common.cancel}}",
-        "help": "{{common.help}}"
+        "help": "{{common.help}}",
+        "instructions-windows": "Vyberte složku, do které chcete přejít.",
+        "select": "Vybrat"
     },
     "library-access-modal": {
         "select-all": "{{common.select-all}}",
@@ -453,7 +464,8 @@
         "error-label": "Chyba: ",
         "close": "{{common.close}}",
         "cancel": "{{common.cancel}}",
-        "save": "{{common.save}}"
+        "save": "{{common.save}}",
+        "logout-other-devices-label": "Vynutit odhlášení uživatele všude"
     },
     "all-series": {
         "title": "Všechny řady",
@@ -542,7 +554,8 @@
         "email-label": "{{common.email}}",
         "password-validation": "{{validation.password-validation}}",
         "register": "Registrace",
-        "error-label": "Chyba:"
+        "error-label": "Chyba:",
+        "username-pattern-validation": "{{validation.username-pattern-validation}}"
     },
     "confirm-email-change": {
         "title": "Ověření změny e-mailu",
@@ -561,11 +574,13 @@
         "title": "Registrace",
         "description": "Vyplňte formulář a zaregistrujte účet správce",
         "username-label": "{{common.username}}",
-        "email-label": "{{common.email}}",
+        "email-label": "E-mail (nepovinné)",
         "email-tooltip": "E-mail nemusí být skutečná adresa, ale umožňuje přístup k zapomenutému heslu. Není odesílán mimo server, pokud vám Kavita neodešle e-mail.",
         "password-label": "{{common.password}}",
         "password-validation": "{{validation.password-validation}}",
-        "register": "Registrace"
+        "register": "Registrace",
+        "email-help": "Zajišťuje funkci „Zapomenuté heslo“ a e-mailovou komunikaci",
+        "username-pattern-validation": "{{validation.username-pattern-validation}}"
     },
     "series-detail": {
         "page-settings-title": "Nastavení stránky",
@@ -680,7 +695,7 @@
         "library-name-unique": "Název knihovny musí být jedinečný",
         "add-title": "Přidat knihovnu",
         "last-scanned-label": "Naposledy skenováno:",
-        "folder-description": "Přidání složek do knihovny",
+        "folder-description": "Kořenové složky, z nichž se knihovna skládá. Soubory umístěné přímo v kořenové složce se přeskočí.",
         "cover-description-extra": "Obrázek knihovny by neměl být velký. Snažte se o malý soubor o velikosti 32x32 pixelů. Kavita neprovádí ověřování velikosti.",
         "exclude-patterns-label": "Vyloučit vzory",
         "browse": "Procházet složky médií",
@@ -701,7 +716,7 @@
         "allow-metadata-matching-label": "Povolit přiřazování metadat",
         "allow-metadata-matching-tooltip": "Měla by Kavita stáhnout metadata pro série v rámci této knihovny. K tomu dojde pouze v případě, že má server aktivní předplatné Kavita+.",
         "enable-metadata-label": "Povolit metadata (ComicInfo/Epub/PDF)",
-        "enable-metadata-tooltip": "Povolit Kavitě číst soubory metadat, které přepisují analýzu názvů souborů.",
+        "enable-metadata-tooltip": "Povolit Kavitě čtení souborů s metadaty, které přepisují analýzu názvů souborů. V případě problémů se seskupováním tuto možnost u čistě PDF knihoven deaktivujte.",
         "remove-prefix-for-sortname-label": "Odebrat běžné předpony pro třídění názvů",
         "remove-prefix-for-sortname-tooltip": "Kavita odstraní z názvů běžné předpony jako „The“, „A“, „An“ pro účely třídění názvů. Nepřepisuje nastavená metadata.",
         "inherit-web-links-label": "Zdědit webové odkazy z první kapitoly",
@@ -709,12 +724,23 @@
         "default-language-label": "Výchozí jazyk",
         "default-language-tooltip": "Jazyk, který se přiřadí sérii, pokud žádná z kapitol nemá v metadatech nastavený jazyk",
         "metadata-provider-label": "Poskytovatel metadat",
-        "metadata-provider-tooltip": "Vyberte zdroj, ze kterého Kavita načítá metadata.",
+        "metadata-provider-tooltip": "Vyberte zdroj, ze kterého aplikace Kavita+ načítá metadata.",
         "folder-watch-mode-label": "Sledování složek",
         "watch-status-retry": "Zkusit znovu",
         "watch-status-retried": "{{name}} opět sleduje změny",
         "watch-status-replace-caveat": "Soubory, které byly nahrazeny přímo na místě, se zobrazí při příštím naplánovaném skenování.",
-        "watch-status-label": "Stav"
+        "watch-status-label": "Stav",
+        "no-kavitaplus-metadata": "Knihovny typu {{type}} nemohou načíst metadata z Kavita+.",
+        "no-kavitaplus-scrobbling": "Knihovny typu {{type}} nemohou odesílat údaje o pokroku ve čtení do služeb Kavita+.",
+        "no-folder-label": "Zatím nebyla vybrána žádná složka. Vyberte složku, ve které jsou uloženy složky s vašimi seriály.",
+        "choose-folder": "Vyberte složku",
+        "remove-folder-alt": "Odstranit {{folder}}",
+        "folder-warnings-announcement": "Složky, které vyžadují pozornost: {{count}}. Podrobnosti najdete pod každou složkou.",
+        "folder-guide": "Kavita funguje nejlépe, pokud je každá série uložena ve vlastní složce s logickým názvem. Nejprve si přečtěte {{guideLink}}, jinak se soubory po skenování nemusí zobrazit.",
+        "folder-guide-link": "Průvodce složkami a pojmenováním",
+        "manage-reading-list-recommendation": "Doporučení: tuto funkci nevypínejte a místo toho vytvářejte seznamy ke čtení pomocí šablony {{managerLink}}.",
+        "reading-list-manager-link": "Správce seznamu četby",
+        "kavitaplus-section-title": "Kavita+"
     },
     "reader-settings": {
         "font-family-label": "{{manage-reading-profiles.font-family-label}}",
@@ -1004,7 +1030,8 @@
         "series-header": "Série",
         "edit-item-alt": "Upravit {{seriesName}}",
         "no-data": "Bez problémů",
-        "generic": "Došlo k neznámé chybě"
+        "generic": "Došlo k neznámé chybě",
+        "provider-header": "Poskytovatel"
     },
     "manage-settings": {
         "host-name-label": "{{manage-email-settings.host-name-label}}",
@@ -1032,8 +1059,8 @@
         "max-backup-validation": "Nemůžete mít více než {{num}} záloh",
         "ip-address-label": "IP adresy",
         "port-tooltip": "Port, na kterém server naslouchá. Toto je pevně nastaveno, pokud používáte Docker. Vyžaduje restart, aby se projevily změny.",
-        "backup-tooltip": "Počet záloh, které je třeba udržovat. Výchozí hodnota je 30, minimální hodnota je 1, maximální hodnota je 30.",
-        "log-tooltip": "Počet záznamů, které je třeba vést. Výchozí hodnota je 30, minimální hodnota je 1, maximální hodnota je 30.",
+        "backup-tooltip": "Maximální stáří zálohy v dnech. Výchozí hodnota je 30, minimální hodnota je 1, maximální hodnota je 50.",
+        "log-tooltip": "Maximální stáří logového souboru v dnech. Výchozí hodnota je 30, minimální hodnota je 1, maximální hodnota je 50.",
         "opds-tooltip": "Podpora OPDS umožní všem uživatelům používat OPDS ke čtení a stahování obsahu ze serveru.",
         "allow-stats-tooltip-part-2": "za to, co se shromažďuje.",
         "opds-label": "OPDS",
@@ -1059,7 +1086,9 @@
         "enable-kepubify-tooltip": "Zařízení Kobo podporují soubory ve formátu kepub, které umožňují synchronizaci pokroku ve čtení až na přesnou pozici. Pokud je tato funkce vypnutá, knihy se synchronizují do služby Kobo jako běžné soubory ve formátu epub a pokrok ve čtení se synchronizuje pouze na úroveň kapitoly.",
         "kepubify-off-alert": "Převod do formátu Kepub je vypnutý. Knihy se do služby Kobo synchronizují jako prosté soubory EPUB a pokrok ve čtení se synchronizuje pouze na úrovni kapitoly.",
         "kepubify-status-label": "{{source}}: {{path}}",
-        "kobo-no-hostname-warning": "Nemáte nastavený název hostitele, což může způsobit potíže při používání služby Kobo Sync"
+        "kobo-no-hostname-warning": "Nemáte nastavený název hostitele, což může způsobit potíže při používání služby Kobo Sync",
+        "kobo-defaults-label": "Výchozí nastavení Kobo",
+        "kobo-defaults-tooltip": "Nastavení obrázků, se kterými zařízení Kobo začíná při první synchronizaci, a přepínač, který u každého zařízení Kobo vypne zpracování obrázků."
     },
     "manage-tasks-settings": {
         "reset-to-default": "{{common.reset-to-default}}",
@@ -1221,7 +1250,7 @@
         "no-data": "Nejsou zde žádné položky. Zkuste přidat sérii.",
         "sync-progress": "Sbírané série: {{title}}",
         "last-sync": "Poslední synchronizace: {{date}}",
-        "no-data-filtered": "Žádné položky neodpovídají vašemu aktuálnímu filtru."
+        "no-data-filtered": "{{common.no-data-filtered}}"
     },
     "all-collections": {
         "item-count": "{{common.item-count}}",
@@ -1340,7 +1369,15 @@
         "show-problem-files-label": "Zobrazit problematické soubory",
         "hide-problem-files-label": "Skrýt problematické soubory",
         "scan-series-failed-label": "Sérií selhalo: {{count}}",
-        "missing-roots-label": "Kořenové složky nebyly nalezeny, zachovány byly pouze série. Opravte je nebo odstraňte v nastavení knihovny: {{folders}}"
+        "missing-roots-label": "Kořenové složky nebyly nalezeny, zachovány byly pouze série. Opravte je nebo odstraňte v nastavení knihovny: {{folders}}",
+        "scan-failed-label": "Skenování se nezdařilo",
+        "scan-libraries-failed-label": "Knihoven co selhaly: {{count}}",
+        "scan-no-series-label": "Nenalezena žádná série",
+        "no-series-found-alt": "Při prohledání {{library}} nebyla nalezena žádná série",
+        "finishing-up-count-label": "Zbývá: {{current}} z {{total}} sérií",
+        "no-series-found-label": "Složky mohou obsahovat typy souborů, které tato knihovna nedokáže přečíst, soubory umístěné přímo v kořenovém adresáři nebo soubory, které vaše vzory pro vyloučení přeskočí.",
+        "library-no-series-found-label": "Nebyly nalezeny žádné série. Ve složkách se mohou nacházet soubory formátů, které tato knihovna nedokáže přečíst, soubory umístěné přímo v kořenovém adresáři nebo soubory, které vylučovací vzory přeskočí.",
+        "open-library-settings": "Otevřít nastavení knihovny"
     },
     "shortcuts-modal": {
         "close": "{{common.close}}",
@@ -1759,7 +1796,10 @@
         "users": "uživatelé",
         "readers": "čtenáři",
         "popular-reading-lists-title": "Nejčtenější seznamy knih",
-        "popular-person-title": "Populární {{role}}"
+        "popular-person-title": "Populární {{role}}",
+        "stats-loading": "Zpracovávám data. U rozsáhlých knihoven to může chvíli trvat.",
+        "stats-load-error-title": "Nepodařilo se načíst souhrnné údaje ze serveru",
+        "stats-load-error-description": "K tomuto časovému limitu může dojít v případě velmi rozsáhlých knihoven nebo pomalých disků. Obnovte stránku a zkuste to znovu."
     },
     "customize-dashboard-modal": {
         "title-smart-filters": "{{tabs.smart-filters-tab}}",
@@ -1769,8 +1809,12 @@
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
-        "no-data": "Všechny inteligentní filtry jsou přidané na ovládací panel nebo žádné dosud nebyly vytvořené.",
-        "smart-filter-title": "{{tabs.smart-filters-tab}}"
+        "smart-filter-title": "{{tabs.smart-filters-tab}}",
+        "no-smart-filters-title": "Zatím nejsou k dispozici žádné chytré filtry",
+        "no-smart-filters-description": "Uložte filtrovaný pohled jako chytrý filtr a poté jej sem přidejte, aby se zobrazoval na vašem řídicím panelu.",
+        "go-to-smart-filters": "Přejít na chytré filtry",
+        "all-smart-filters-added": "Všechny chytré filtry už máte na ovládacím panelu.",
+        "no-data-filtered": "{{common.no-data-filtered}}"
     },
     "customize-sidenav-streams": {
         "add": "{{common.add}}",
@@ -1780,9 +1824,16 @@
         "reorder-when-filter-present": "Při přítomnosti filtru nelze měnit pořadí položek pomocí přetahování. Použijte {{customize-sidenav-streams.order-numbers-label}}",
         "order-numbers-label": "{{reading-list-detail.order-numbers-label}}",
         "bulk-mode-label": "Hromadný režim",
-        "no-data": "Všechny inteligentní filtry jsou přidané na postranní navigaci nebo nejsou žádné vytvořené.",
         "smart-filters-title": "{{tabs.smart-filters-tab}}",
-        "no-data-external-source": "Všechny externí zdroje jsou přidané na postranní navigaci nebo nejsou žádné vytvořené."
+        "no-smart-filters-title": "Zatím nejsou k dispozici žádné chytré filtry",
+        "no-smart-filters-description": "Uložte filtrovaný pohled jako chytrý filtr a poté jej sem přidejte, aby se zobrazoval v postranní navigační liště.",
+        "go-to-smart-filters": "Přejít na chytré filtry",
+        "all-smart-filters-added": "Všechny chytré filtry už najdete v bočním navigačním panelu.",
+        "no-external-sources-title": "Zatím žádné externí zdroje",
+        "no-external-sources-description": "Přidejte další server Kavita a poté jej sem přidejte, abyste na něj mohli přejít z bočního navigačního panelu.",
+        "go-to-external-sources": "Přejít na externí zdroje",
+        "all-external-sources-added": "Všechny externí zdroje již najdete v bočním navigačním panelu.",
+        "no-data-filtered": "{{common.no-data-filtered}}"
     },
     "manage-external-sources": {
         "clear": "{{common.clear}}",
@@ -1790,13 +1841,21 @@
         "description": "Vylepšete své zkušenosti přidáním externích serverů a pohodlně je zahrňte do svého postranního panelu pro rychlý přístup k serveru i serveru vašeho kamaráda/ky.",
         "help-link": "Více informací",
         "add-source": "Přidat",
-        "no-data": "Neexistují žádné externí zdroje"
+        "no-data": "Zatím žádné externí zdroje",
+        "no-data-description": "Přidejte sem další server Kavita a poté jej vložte do postranního navigačního panelu, abyste se na něj mohli dostat jedním kliknutím.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}",
+        "in-side-nav": "V postranní navigační liště",
+        "edit-alt": "Upravit {{name}}",
+        "delete-alt": "Smazat {{name}}",
+        "confirm-delete": "Smazat {{name}}?",
+        "confirm-delete-in-side-nav": "Chcete smazat {{name}}? Bude také odstraněno z vašeho bočního navigačního panelu."
     },
     "manage-smart-filters": {
         "delete": "{{common.delete}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
-        "no-data": "Nevytvořeny žádné inteligentní filtry",
+        "no-data": "Zatím nejsou k dispozici žádné chytré filtry",
         "errored": "Ve filtru došlo k chybě kódování. Je třeba jej znovu vytvořit.",
         "save": "{{common.save}}",
         "edit-smart-filter": "Upravit {{name}}",
@@ -1806,20 +1865,12 @@
         "close": "{{common.close}}",
         "cancel": "{{common.cancel}}",
         "no-content": "Tento inteligentní filtr nemá žádné výsledky na ovládacím panelu",
-        "entity-type-label": "Typ entity"
-    },
-    "edit-external-source-item": {
-        "save": "{{common.save}}",
-        "edit": "{{common.edit}}",
-        "cancel": "{{common.cancel}}",
-        "delete": "{{common.delete}}",
-        "title": "Nový externí zdroj",
-        "not-unique": "U tohoto hostitele existuje externí zdroj. Ujistěte se, že nemáte duplikáty",
-        "host-label": "Hostitel",
-        "name-label": "Název",
-        "api-key-label": "Klíč API",
-        "api-key-tooltip": "Pokud hostitel používá OIDC, není nutné automatické přihlášení",
-        "confirm-delete": "Opravdu chcete odstranit {{name}} jako externí zdroj?"
+        "entity-type-label": "Typ entity",
+        "no-data-description": "Otevřete všechny série (nebo Seznamy četby, Procházet uživatele, Anotace), nastavte filtr, pojmenujte jej a klikněte na Uložit.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}",
+        "go-to-all-series": "Přejít na všechny série",
+        "all-types": "Vše"
     },
     "stream-pipe": {
         "on-deck": "{{dashboard.on-deck-title}}",
@@ -1961,7 +2012,8 @@
         "add-to-dashboard": "Přidat na hlavní panel",
         "add-to-dashboard-tooltip": "Přidá inteligentní filtr do dolní části vašeho ovládacího panelu",
         "add-to-side-nav": "Přidat do post. panelu",
-        "add-to-side-nav-tooltip": "Přidá chytrý filtr do spodní části postranního panelu"
+        "add-to-side-nav-tooltip": "Přidá chytrý filtr do spodní části postranního panelu",
+        "kobo-sync": "Kobo Sync"
     },
     "changelog-update-item": {
         "changed": "Změněno",
@@ -2031,7 +2083,9 @@
         "is-standalone-label": "Je samostatná",
         "is-standalone-tooltip": "Tuto možnost zaškrtněte, pokud se jedná o samostatnou knihu v sérii a Hardcover pro ni nemá vytvořený záznam v rámci sérií",
         "special-count": "{{match-series-result-item.special-count}}",
-        "provider-switch-help": "Výsledky pocházejí z {{provider}}. Po provedení přiřazení se tato série přepne na {{provider}}"
+        "provider-switch-help": "Výsledky pocházejí z {{provider}}. Po provedení přiřazení se tato série přepne na {{provider}}",
+        "bad-match": "Špatná shoda",
+        "bad-match-tooltip": "Vymazat všechna externí ID a vyhledat znovu"
     },
     "manage-system": {
         "first-install-version-title": "První verze instalace",
@@ -2194,7 +2248,10 @@
             "failed-to-update-email": "Nepodařilo se aktualizovat e-mail",
             "failed-to-update-username": "Nepodařilo se aktualizovat uživatelské jméno",
             "email-in-use": "E-mail již používá jiný účet",
-            "syncing-user": "Synchronizace účtu z OIDC se nezdařila, kontaktujte správce"
+            "syncing-user": "Synchronizace účtu z OIDC se nezdařila, kontaktujte správce",
+            "invalid-token": "Váš poskytovatel identit vrátil token, který nebylo možné ověřit. Obraťte se prosím na správce",
+            "signing-key-invalid": "Podpisový certifikát vašeho poskytovatele identit je neplatný nebo jeho platnost vypršela. Obraťte se prosím na správce",
+            "generic": "Při přihlášení přes OIDC došlo k chybě. Zkuste to prosím znovu nebo se obraťte na správce"
         },
         "delete-font-in-use": "Font je momentálně používán alespoň jedním uživatelem, nelze smazat",
         "font-manual-upload": "Při ručním nahrávání písma došlo k problému",
@@ -2499,11 +2556,14 @@
         "confirm-delete-kobo-collection": "Opravdu chcete sbírku smazat? Slouží k synchronizaci médií s vaším zařízením Kobo. Její smazání způsobí, že se následně synchronizují všechny vaše knihovny.",
         "confirm-delete-collections-kobo": "Opravdu chcete smazat více sbírek? Jedna z nich slouží k synchronizaci vašich médií s čtečkou Kobo. Její smazání způsobí, že se následně synchronizují všechny vaše knihovny.",
         "kobo-sync-point": {
-            "confirm-delete": "Opravdu chcete tento synchronizační bod smazat? Zařízení spustí novou synchronizaci při příštím připojení.",
-            "deleted": "Synchronizační bod byl odstraněn",
+            "confirm-delete": "Chcete toto zařízení odstranit? V takovém případě se odstraní i jeho nastavení převodu a při příštím připojení se spustí nová synchronizace.",
+            "deleted": "Zařízení zapomenuto",
             "restored": "Obnovené kapitoly",
             "copied": "ID zařízení bylo zkopírováno do schránky"
-        }
+        },
+        "confirm-delete-kobo-reading-list": "Opravdu chcete smazat seznam čtení? Slouží k synchronizaci médií s vaším zařízením Kobo.",
+        "confirm-delete-reading-lists": "Opravdu chcete smazat více seznamů četby?",
+        "confirm-delete-reading-lists-kobo": "Opravdu chcete smazat více seznamů čtení? Jeden z nich slouží k synchronizaci vašich médií s čtečkou Kobo."
     },
     "preferences": {
         "split-right-to-left": "Rozdělit zprava doleva",
@@ -2588,7 +2648,9 @@
         "libraries": "Knihovny",
         "confirm": "Potvrdit",
         "selected": "Vybrané",
-        "done": "Hotovo"
+        "done": "Hotovo",
+        "no-data-filtered": "Žádné položky neodpovídají vašemu aktuálnímu filtru.",
+        "no-data-filtered-description": "Chcete-li zobrazit více výsledků, změňte nebo vymažte filtr."
     },
     "entity-type": {
         "logs": "záznamy",
@@ -2630,7 +2692,8 @@
         "min": "Hodnota musí být větší než {{min}}",
         "max": "Hodnota musí být menší než {{max}}",
         "invalid-amazon-code": "ASIN by měl začínat na B0 nebo BT",
-        "invalid-asin": "Toto není platné ASIN"
+        "invalid-asin": "Toto není platné ASIN",
+        "username-pattern-validation": "Uživatelské jméno smí obsahovat pouze písmena A–Z, číslice a znaky -, _, @, + a /"
     },
     "confirm": {
         "alert": "Upozornění",
@@ -2895,19 +2958,27 @@
         "issue-count-label": "Počet vydání",
         "series-count-label": "Počet sérií",
         "cover-image-description": "{{edit-series-modal.cover-image-description}}",
-        "series-count": "{{common.series-count}}"
+        "series-count": "{{common.series-count}}",
+        "no-data": "{{common.no-data}}",
+        "no-data-description": "Lidé se zde objevují, jakmile naskenovaný soubor ve svých metadatech uvádí jméno autora, umělce nebo jinou roli.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}"
     },
     "browse-genres": {
         "title": "Procházet žánry",
         "genre-count": "{{num}} žánrů",
         "issue-count": "{{common.issue-count}}",
-        "series-count": "{{common.series-count}}"
+        "series-count": "{{common.series-count}}",
+        "no-data": "{{common.no-data}}",
+        "no-data-description": "Žánry se zde zobrazí, jakmile naskenovaná série obsahuje žánr ve svých metadatech nebo jej přidá Kavita+."
     },
     "browse-tags": {
         "title": "Procházet štítky",
         "genre-count": "{{num}} štítků",
         "issue-count": "{{common.issue-count}}",
-        "series-count": "{{common.series-count}}"
+        "series-count": "{{common.series-count}}",
+        "no-data": "{{common.no-data}}",
+        "no-data-description": "Značky se zde zobrazí, jakmile je naskenovaná série v metadatech označena nějakou značkou nebo ji přidá Kavita+."
     },
     "browse-title-pipe": {
         "publication-status": "{{value}} prací",
@@ -3162,7 +3233,11 @@
     "all-annotations": {
         "title": "Všechny poznámky",
         "annotations-count": "{{num}} poznámek",
-        "export": "Export"
+        "export": "Export",
+        "no-data": "{{common.no-data}}",
+        "no-data-description": "Chcete-li přidat poznámku, označte text v čtečce knih.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}"
     },
     "multi-check-box-form": {
         "select-all": "Vybrat vše",
@@ -3246,7 +3321,9 @@
         "copy-key": "{{common.copy}}",
         "clients-opds-error": "Nepodařilo se načíst adresu URL OPDS pro klíč: {{key}}",
         "no-data": "{{common.no-data}}",
-        "no-data-description": "Zatím nemáte žádné autorizační klíče."
+        "no-data-description": "Zatím nemáte žádné autorizační klíče.",
+        "rotate-all": "Obměnit vše",
+        "confirm-rotate-all": "Opravdu chcete obměnit všechny své autorizační klíče?"
     },
     "create-auth-key": {
         "create-title": "Vytvořit autentizační klíč",
@@ -3278,7 +3355,8 @@
         "client-devices-header": "{{manage-devices.client-devices-header}}",
         "client-devices-this-month-header": "Klientská zařízení v tomto měsíci",
         "client-devices-mobile-vs-pc-header": "Mobilní zařízení vs. PC v tomto měsíci",
-        "no-data": "{{common.no-data}}"
+        "no-data": "{{common.no-data}}",
+        "client-devices-description": "{{manage-devices.client-devices-description}}"
     },
     "duration-pipe": {
         "seconds": "{{num}} sekund",
@@ -3312,7 +3390,8 @@
         "panels": "Panely",
         "librera": "Librera",
         "opds-client": "Klient OPDS",
-        "kobo": "Kobo"
+        "kobo": "Kobo",
+        "tooling": "Nástroje"
     },
     "server-activity": {
         "no-data": "Tady není nic k vidění"
@@ -3336,9 +3415,12 @@
         "avg-reading-per-week-label": "Průměr za týden:"
     },
     "profile-review-list": {
-        "no-data": "Žádné recenze nebo recenze nejsou sdíleny",
         "filter-label": "Filtrovat podle série",
-        "clear-rating-alt": "Vymazat filtr hodnocení"
+        "clear-rating-alt": "Vymazat filtr hodnocení",
+        "no-data-title": "Nejsou k dispozici žádné recenze",
+        "no-data-description": "Zatím zde nejsou žádné recenze, nebo je tento uživatel nezveřejňuje.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}"
     },
     "profile-stat-bar": {
         "books-read-label": "Přečtené knihy",
@@ -3413,7 +3495,9 @@
     "profile-overview": {
         "currently-reading": "Právě čtu",
         "want-to-read": "{{side-nav.want-to-read}}",
-        "just-finished-reading": "Právě přečteno"
+        "just-finished-reading": "Právě přečteno",
+        "no-data": "Zatím tu nic není",
+        "no-data-description": "Série se zde zobrazí, jakmile je začnete číst, dočtete je nebo přidáte do seznamu „Chci číst“."
     },
     "activity-graph": {
         "title": "Čtenářská aktivita",
@@ -3552,7 +3636,8 @@
         "pagination-label": "Stránkování aktivit",
         "page-info": "Strana {{current}} z {{total}} (celkem {{items}} záznamů)",
         "num-more": "{{num}} dalších",
-        "generated-session-tooltip": "Toto čtení bylo automaticky vygenerováno na základě odhadu"
+        "generated-session-tooltip": "Toto čtení bylo automaticky vygenerováno na základě odhadu",
+        "no-data-description": "Jakmile se něco čte, zobrazí se to zde."
     },
     "user-stats-info-cards": {
         "pages-read-by-year-title": "Počet přečtených stránek za rok",
@@ -3997,16 +4082,18 @@
     },
     "audit-log-messages": {
         "rate-limit-hit": "Dosaženo limitu počtu požadavků",
-        "invalid-token": "Neplatný token AniList",
+        "invalid-token": "Neplatný token",
         "unknown-series": "Neznámá série",
         "series-dont-match": "Série označené jako „Neshoda“",
         "scrobble-hold-active": "Série je pozastavena",
         "library-scrobbling-disabled": "Skrobblování knihovny je deaktivováno",
-        "token-expired": "Platnost tokenu AniList vypršela",
+        "token-expired": "Platnost tokenu vypršela",
         "no-matches": "Nebyly nalezeny žádné shody s dostatečnou jistotou, které by bylo možné automaticky vybrat",
         "too-many-matches": "Byla nalezena více než jedna shoda s vysokou mírou jistoty, je nutný ruční zásah",
         "series-missing-required-ids": "Nelze provést scrobblování, protože této sérii chybí požadovaná externí ID",
-        "chapter-missing-required-ids": "Nelze provést scrobblování, protože v této kapitole chybí požadovaná externí ID"
+        "chapter-missing-required-ids": "Nelze provést scrobblování, protože v této kapitole chybí požadovaná externí ID",
+        "api-unavailable": "Služba Kavita+ nebo poskytovatel není k dispozici",
+        "missing-provider-id": "Nelze provést scrobblování, protože této sérii chybí externí ID pro tohoto poskytovatele"
     },
     "search-input": {
         "clear": "Vymazat vyhledávání"
@@ -4553,13 +4640,15 @@
         "scan-series-progress": "Skenuji {{seriesName}}",
         "scan-series-done": "Naskenováno {{seriesName}}",
         "debug-export-progress": "Export dat pro ladění sestavení",
-        "convert-media-progress": "Převod médií"
+        "convert-media-progress": "Převod médií",
+        "cover-update-series-progress": "Nové obálky: {{seriesName}}",
+        "scrobble-sync-completed": "Scrobblování dokončeno: {{sent}} odesláno, {{failed}} selhalo"
     },
     "event-message-pipe": {
         "root-folders-inaccessible-label": "K složkám knihovny nelze získat přístup",
-        "root-folders-inaccessible-description": "Zkontrolujte, zda jsou tyto disky připojeny, a poté proveďte nové vyhledávání: {{folders}}",
+        "root-folders-inaccessible-description": "Zkontrolujte, zda tyto složky existují a zda jsou jejich disky připojeny. V Dockeru zkontrolujte, zda jsou namapovány do kontejneru. Poté proveďte nové vyhledání: {{folders}}",
         "root-folders-empty-label": "Skenování {{libraryName}} bylo přerušeno",
-        "root-folders-empty-description": "Některé kořenové složky jsou prázdné. Zkontrolujte, zda je připojeno úložiště, nebo změňte kořenovou složku a poté proveďte nové vyhledávání.",
+        "root-folders-empty-description": "Některé kořenové složky jsou prázdné. V Dockeru zkontrolujte, zda jsou namapovány do kontejneru. V opačném případě zkontrolujte, zda je připojení správné, nebo změňte kořenovou složku a proveďte nové vyhledávání.",
         "series-collision-label": "Kolize série na „{{seriesName}}“ v {{libraryName}}",
         "series-collision-description": "Tyto dvě složky patří do stejné série. Otevřete podrobnosti a podívejte se na soubory.",
         "files-outside-folder-label": "{{seriesName}} obsahuje soubory mimo svou složku",
@@ -4625,7 +4714,8 @@
         "scan-now": "Skenovat nyní",
         "details": "Podrobnosti",
         "open-media-issues": "Otevřené problémy médií",
-        "download": "Stáhnout"
+        "download": "Stáhnout",
+        "open-scrobble-failures": "Zobrazit chyby"
     },
     "activity-age-pipe": {
         "now": "nyní",
@@ -4738,7 +4828,8 @@
         "click-hint": "Klikněte pro čtení",
         "finish-hint": "Klikněte pro dokončení",
         "end-of-series": "Konec série",
-        "end-of-reading-list": "Konec seznamu četby"
+        "end-of-reading-list": "Konec seznamu četby",
+        "finish-scroll-hint": "Posuňte stránku nebo klikněte pro dokončení"
     },
     "manage-kobo": {
         "kobo-sync-settings-title": "Nastavení synchronizace",
@@ -4746,24 +4837,24 @@
         "kobo-sync-no-download-role": "Kobo Sync vyžaduje roli „Stahování“. Požádejte správce o pomoc.",
         "sync-item-limit-label": "Limit synchronizovaných položek",
         "sync-item-limit-tooltip": "Maximální počet položek odeslaných do zařízení na jeden synchronizační požadavek. Mezi 25 a 100.",
-        "forward-to-kobo-store-label": "Přejít do obchodu Kobo",
-        "forward-to-kobo-store-tooltip": "Žádosti o knihy, které nejsou k dispozici ve vaší knihovně Kavita, přeposílejte do oficiálního obchodu Kobo. Tuto funkci deaktivujte, chcete-li zabránit zařízení v komunikaci se servery Kobo.",
+        "forward-to-kobo-store-label": "Odeslat do Kobo",
+        "forward-to-kobo-store-tooltip": "Aktivujte ve své čtečce funkce obchodu Kobo Store, včetně nákupu knih, sekce „Objevit“ a zobrazení vašich nákupů z Kobo vedle vaší knihovny Kavita. Deaktivujte tuto funkci, pokud nechcete, aby se vaše zařízení připojovalo k serverům Kobo.",
         "sync-sources-title": "Synchronizovat zdroje",
         "sync-libraries-label": "Knihovny",
-        "sync-libraries-tooltip": "Povolit synchronizaci kapitol ve vašich knihovnách. Pokud není vybrána žádná, synchronizují se všechny",
+        "sync-libraries-tooltip": "Povolit synchronizaci kapitol ve vašich knihovnách.",
         "sync-libraries-selection-label": "Knihovny k synchronizaci",
         "sync-reading-lists-label": "Seznamy četby",
-        "sync-reading-lists-tooltip": "Umožňuje synchronizovat seznamy čtení s vaším zařízením Kobo jako štítky. Pokud není vybrán žádný, synchronizují se všechny",
+        "sync-reading-lists-tooltip": "Umožňuje synchronizovat seznamy čtení s vaším zařízením Kobo ve formě štítků.",
         "sync-reading-lists-selection-label": "Seznamy četby k synchronizaci",
         "sync-collections-label": "Kolekce",
-        "sync-collections-tooltip": "Umožňuje synchronizovat sbírky do vašeho zařízení Kobo jako štítky. Pokud není vybrána žádná, synchronizují se všechny",
+        "sync-collections-tooltip": "Umožňuje synchronizovat sbírky do vašeho zařízení Kobo jako štítky.",
         "sync-collections-selection-label": "Kolekce k synchronizaci",
         "sync-smart-filters-label": "Synchronizovat chytré filtry",
         "sync-smart-filters-tooltip": "Již brzy. Chytré filtry zatím nelze použít jako zdroj synchronizace pro Kobo",
         "managed-collection-label": "Spravovaná sbírka",
         "managed-collection-tooltip": "Sbírka použitá k přidání doporučení při jejich „nákupu“ ve vašem zařízení Kobo. Je nezbytná pro fungování této funkce",
         "kobo-devices-title": "Zařízení Kobo",
-        "kobo-devices-description": "Každému zařízení je přiřazen synchronizační bod. Spravujte smazané kapitoly nebo smažte synchronizační bod, chcete-li provést reset",
+        "kobo-devices-description": "Zde jsou uvedena všechna zařízení Kobo, která se synchronizují s vaším účtem. Pomocí ikony ozubeného kolečka můžete zařízení přejmenovat nebo změnit způsob přizpůsobení komiksů pro jeho displej. Zařízení můžete odstranit ze seznamu, aby se spustila nová synchronizace.",
         "removed-chapters-label": "Odstraněné kapitoly",
         "view-removed-chapters-tooltip": "Zobrazit kapitoly, které byly z tohoto zařízení odstraněny",
         "view-removed-chapters-alt": "Zobrazit odstraněné kapitoly, {{count}}",
@@ -4771,7 +4862,34 @@
         "no-devices-title": "Žádná zařízení Kobo",
         "no-devices-description": "Zařízení se zde zobrazí poté, co se poprvé synchronizuje s vaším účtem.",
         "load-error-title": "Nelze načíst nastavení Kobo",
-        "load-error-description": "Obnovte stránku a zkuste to znovu."
+        "load-error-description": "Obnovte stránku a zkuste to znovu.",
+        "setup-title": "Nastavení zařízení Kobo",
+        "description": "Nastavte, jak se bude obsah z aplikace Kavita synchronizovat s vaším zařízením Kobo. Jak zařízení nastavit, se dozvíte zde {{wikiLink}}",
+        "wiki": "zde",
+        "kobo-sync-no-host-name": "Kobo Sync vyžaduje zadání názvu hostitele. Požádejte o pomoc svého správce.",
+        "kobo-sync-no-host-name-admin-action": "Nastavte název hostitele, aby mohl Kobo Sync používat každý",
+        "hostname-label": "{{manage-email-settings.host-name-label}}",
+        "hostname-tooltip": "Tím se Kobo sdělí, jak se připojit k serveru Kavita.",
+        "create-on-deck-collection-label": "Štítek „Na řadě“",
+        "create-on-deck-collection-tooltip": "Synchronizujte si knihu „Na řadě“ s aplikací Kobo jako značku",
+        "sync-sources-tooltip": "Nastavte, které knihy a kapitoly se mají synchronizovat s vaším zařízením Kobo. U každého zdroje se synchronizuje vše, pokud nejsou vybrány konkrétní položky",
+        "device-label": "Zařízení",
+        "copy-device-id-alt": "Zkopírovat ID zařízení",
+        "display-label": "Zobrazení",
+        "size-value": "{{width}}×{{height}}",
+        "color-label": "Barva",
+        "grayscale-label": "V odstínech šedé",
+        "no-profile-label": "Ještě není nastaveno",
+        "no-profile-tooltip": "Nastavení převodu se zobrazí až po další synchronizaci zařízení Kobo",
+        "configure-tooltip": "Nastavit",
+        "configure-alt": "Nastavit {{device}}",
+        "forget-device-tooltip": "Zapomenout zařízení",
+        "forget-device-alt": "Zapomenout {{device}}",
+        "kobo-sync-url-label": "URL pro synchronizaci Kobo",
+        "image-only": "{{manage-auth-keys.image-only}}",
+        "opds": "{{manage-auth-keys.opds}}",
+        "host-name-label": "{{manage-settings.host-name-label}}",
+        "host-name-tooltip": "{{manage-settings.host-name-tooltip}}"
     },
     "restore-chapters-modal": {
         "title": "Odstraněné kapitoly",
@@ -4791,5 +4909,166 @@
         "removed-at-label": "Odstraněno",
         "select-chapter-alt": "Vyberte {{title}}",
         "unselect-chapter-alt": "Zrušit výběr {{title}}"
+    },
+    "dashboard-empty-state": {
+        "no-libraries-title": "Zatím žádné knihovny",
+        "no-libraries-description": "Přidejte knihovnu odkazující na složku s vašimi knihami, mangou nebo komiksy a Kavita ji naskenuje.",
+        "add-library": "Přidat knihovnu",
+        "not-granted-title": "Nejsou k dispozici žádné knihovny",
+        "not-granted-description": "Nemáte udělený přístup k žádným knihovnám.",
+        "no-series-title": "Zatím žádná série",
+        "no-series-description": "Vaše knihovny zatím nenašly nic ke čtení. Zde je přehled toho, na co každá z nich narazila.",
+        "edit-folders": "Upravit složky",
+        "open-settings": "Otevřít nastavení knihovny",
+        "scan-again": "Skenovat znovu",
+        "scan-in-progress": "Skenování této knihovny je zařazeno do fronty nebo právě probíhá. Tato informace se aktualizuje po dokončení skenování.",
+        "docker-mapping-hint": "V Dockeru zkontrolujte, zda je složka namapována do kontejneru.",
+        "docker-guide-link": "Příručka k Dockeru",
+        "nothing-yet-title": "Zatím tu nic není",
+        "nothing-yet-description": "Ve vašich knihovnách zatím není co číst."
+    },
+    "client-device-item": {
+        "auth-type-label": "Typ ověření",
+        "app-version": "v{{version}}",
+        "first-seen-tooltip": "Poprvé spatřeno {{date}}",
+        "active": "Aktivní",
+        "name-alt": "Název zařízení",
+        "save": "{{common.save}}",
+        "configure": "Nastavit",
+        "configure-alt": "Nastavit {{device}}",
+        "actions-alt": "Akce pro {{device}}"
+    },
+    "client-device-groups": {
+        "count-alt": "Zařízení: {{count}}",
+        "e-readers-title": "Elektronické čtečky",
+        "e-readers-hint": "Kobo",
+        "browsers-title": "Prohlížeče",
+        "browsers-hint": "Webové aplikace a běžné prohlížeče",
+        "reading-apps-title": "Aplikace na čtení",
+        "reading-apps-hint": "KOReader, Panels, Librera, OPDS",
+        "tooling-title": "Nástroje",
+        "tooling-hint": "Skripty a nástroje API, jako jsou Postman, curl, Python a PowerShell",
+        "unknown-title": "Neznámé",
+        "unknown-hint": "V uživatelském agentu není nic, co by Kavita rozpoznala"
+    },
+    "library-detail": {
+        "no-data": "V této knihovně zatím nejsou žádné série",
+        "no-data-description": "Zde nebylo nic nalezeno. Pokud jste očekávali, že zde něco najdete, prohledejte knihovnu nebo její složky.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}"
+    },
+    "folder-check-warnings": {
+        "folder-missing": "Tato složka na serveru neexistuje.",
+        "folder-unreadable": "Kavita nemůže otevřít tuto složku. Zkontrolujte její oprávnění.",
+        "folder-empty": "Tato složka je na serveru prázdná.",
+        "folder-files-at-root": "Soubory se nacházejí přímo v této kořenové složce, do které Kavita nikdy nehledí. Kavita prohledává pouze složky nacházející se v kořenovém adresáři.",
+        "folder-no-supported-files": "V této složce nebyly nalezeny žádné soubory, které by Kavita dokázala přečíst. Kavita čte archivy (.cbz, .cbr, .zip, .rar, .7z, .cb7, .cbt), soubory EPUB, PDF a obrázky (.png, .jpg, .webp, .gif, .avif).",
+        "folder-wrong-types": "Našlo se {{found}}, ale tato knihovna čte pouze {{reads}}.",
+        "folder-some-skipped": "Soubory s označením {{read}} budou načteny. Soubory s označením {{skipped}} budou přeskočeny.",
+        "folder-all-excluded": "Všech {{count}} souborů zde odpovídá vašim vzorům pro vyloučení.",
+        "folder-unreadable-subfolders": "Kavita nemůže otevřít {{count}} složek v této složce, takže soubory v nich nejsou započítány. Zkontrolujte jejich oprávnění.",
+        "folder-timed-out": "Čtení této složky trvalo příliš dlouho a došlo k vypršení časového limitu. Některé soubory tak mohly být vynechány.",
+        "file-type-count": "{{count}} souborů typu {{type}}",
+        "file-type-count-capped": "{{count}}+ {{type}} souborů",
+        "turn-on-file-type": "Zapněte {{type}} v části „Typy souborů“",
+        "change-library-type": "Změnit typ knihovny",
+        "edit-exclude-patterns": "Upravit vzory pro vyloučení",
+        "folder-guide-link": "Průvodce složkami",
+        "docker-mapping-hint": "Zkontrolujte, zda je tato složka namapována do kontejneru.",
+        "docker-permissions-hint": "Zkontrolujte PUID a PGID, pod kterými kontejner běží.",
+        "docker-guide-link": "Příručka k Dockeru"
+    },
+    "kobo-device-preset-pipe": {
+        "custom": "Vlastní",
+        "libra-colour": "Libra Colour",
+        "clara-colour": "Clara Colour",
+        "libra-two": "Libra 2 / Libra H2O",
+        "clara-bw": "Clara BW / Clara 2E / Clara HD",
+        "sage": "Sage / Forma",
+        "elipsa": "Elipsa / Aura ONE"
+    },
+    "kobo-crop-mode-pipe": {
+        "off": "Vypnuto",
+        "margins": "Okraje",
+        "margins-and-page-numbers": "Okraje a čísla stránek"
+    },
+    "kobo-spread-mode-pipe": {
+        "leave": "Nechat tak, jak to je",
+        "split": "Rozdělit",
+        "rotate": "Otočit",
+        "split-and-rotate": "Rozdělit a otočit"
+    },
+    "reading-direction-override-pipe": {
+        "use-reading-profile": "Použít profil čtení",
+        "left-to-right": "{{preferences.left-to-right}}",
+        "right-to-left": "{{preferences.right-to-left}}"
+    },
+    "edit-kobo-settings-modal": {
+        "title": "Nastavit {{name}}",
+        "admin-title": "Výchozí nastavení Kobo",
+        "admin-applies-title": "Platí pro nové čtečky Kobo",
+        "admin-applies-body": "Při první synchronizaci zařízení Kobo se použijí tato nastavení obrazu, přičemž velikost a barvy obrazovky určuje konkrétní model. U již nastavených zařízení Kobo zůstávají původní nastavení zachována.",
+        "processing-off-title": "Zpracování obrázků je vypnuté",
+        "processing-off-body": "Správce na tomto serveru deaktivoval zpracování obrázků, takže tato nastavení obrázků se nepoužívají a prozatím je nelze změnit.",
+        "disable-image-processing-label": "Vypnout zpracování obrázků",
+        "disable-image-processing-tooltip": "Soubory ke stažení z Kobo se pouze zmenšují, převádějí do odstínů šedé pro černobílé obrazovky a komprimují. Tuto funkci použijte, pokud je vytváření knih pro tento server příliš pomalé. Pokud je tato funkce zapnutá, uživatelé nemohou měnit nastavení obrázků.",
+        "close": "{{common.close}}",
+        "cancel": "{{common.cancel}}",
+        "save": "{{common.save}}",
+        "changes-apply-title": "Změny se vztahují na nová stažení",
+        "changes-apply-body": "Kniha, kterou již máte v čtečce Kobo, si zachovává původní nastavení. Chcete-li změny uplatnit, odstraňte ji z čtečky Kobo a stáhněte si ji znovu.",
+        "name-label": "Název",
+        "name-tooltip": "Zobrazeno zde a na stránce „Zařízení“.",
+        "duplicate-name-validation": "Toto jméno již používá jiné z vašich zařízení",
+        "model-label": "Model",
+        "device-id-label": "ID zařízení",
+        "copy-device-id-alt": "Zkopírovat ID zařízení",
+        "preset-label": "Předvolba",
+        "preset-tooltip": "Nastaví velikost a barvu obrazovky pro daný model Kobo. Vyberte možnost „Vlastní“, chcete-li je nastavit sami.",
+        "width-label": "Šířka",
+        "height-label": "Výška",
+        "size-tooltip": "Velikost obrazovky v pixelech. Stránky se do ní vejdou.",
+        "greyscale-label": "Stupně šedi",
+        "greyscale-tooltip": "Změňte barvu stránek na šedou. Tuto funkci použijte pro černobílou obrazovku; navíc tím zmenšíte velikost souborů.",
+        "reading-direction-label": "Směr čtení",
+        "reading-direction-tooltip": "Pořadí stránek u komiksů a mangy na tomto zařízení Kobo. Ve výchozím nastavení se u každé série používá její vlastní profil čtení.",
+        "image-processing-title": "Zpracování obrazu",
+        "quality-label": "Kvalita obrazu",
+        "quality-tooltip": "Kvalita formátu JPEG na každé stránce. Čím vyšší, tím lepší vzhled, ale soubory jsou pak větší.",
+        "crop-margins-label": "Oříznout okraje",
+        "crop-margins-tooltip": "Ořízne prázdný okraj kolem každé stránky tak, aby obrázek vyplnil větší část obrazovky, přičemž od okraje nesmí přesahovat více než 10 %.",
+        "spreads-label": "Dvoustránkové rozložení",
+        "spreads-tooltip": "Rozdělí dvojstránku na dvě stránky v pořadí, v jakém se čtou. Funkce „Otočit“ ji otočí na šířku, aby vyplnila celou obrazovku. Velmi široké stránky se místo rozdělení otočí.",
+        "allow-upscale-label": "Zvětšit malé stránky",
+        "allow-upscale-tooltip": "Zvětšit stránky, které jsou menší než obrazovka. Je-li tato funkce vypnutá, stránky si zachovají svou původní velikost a Kobo je přizpůsobí.",
+        "auto-contrast-label": "Automatický kontrast",
+        "auto-contrast-tooltip": "Každou stránku roztáhne tak, aby se její nejtmavší šedá změnila na černou a nejsvětlejší na bílou.",
+        "black-level-label": "Úroveň černé",
+        "black-level-tooltip": "Při hledání černého bodu ignoruje náhodné tmavé skvrny. Vyžaduje funkci automatického kontrastu.",
+        "gamma-label": "Nastavení gama",
+        "gamma-tooltip": "Hodnota nižší než 1 zesvětluje středně šedé odstíny, hodnota vyšší než 1 je ztmavuje.",
+        "gamma-value-alt": "Gamma"
+    },
+    "edit-external-source-modal": {
+        "add-title": "Přidat externí zdroj",
+        "edit-title": "Upravit {{name}}",
+        "name-label": "Název",
+        "host-label": "Hostitel",
+        "api-key-label": "Klíč API",
+        "api-key-help": "Pokud hostitel používá OIDC, není nutné automatické přihlášení",
+        "name-not-unique": "Externí zdroj s tímto názvem již máte",
+        "host-not-unique": "Již máte externí zdroj s tímto hostitelem",
+        "save": "{{common.save}}",
+        "cancel": "{{common.cancel}}",
+        "close": "{{common.close}}"
+    },
+    "scan-outcome-message-pipe": {
+        "not-scanned": "Kavita nemá žádné záznamy o tom, jak dopadlo poslední skenování této knihovny. Naskenujte ji, abyste zjistili, proč se v ní nezobrazují žádné série.",
+        "completed": "Tato knihovna má série, ale váš účet k nim nemá přístup.",
+        "completed-empty": "Při posledním prohledání nebyly v této knihovně nalezeny žádné série.",
+        "root-empty": "Složka v této knihovně je na serveru prázdná.",
+        "root-unreadable": "Kavita nemůže načíst složku v této knihovně. Zkontrolujte její oprávnění.",
+        "root-missing": "Složka v této knihovně na serveru neexistuje.",
+        "failed": "Poslední kontrola této knihovny selhala. Proveďte ji znovu a v případě, že selže i tentokrát, zkontrolujte logy."
     }
 }

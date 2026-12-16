@@ -1576,7 +1576,6 @@
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
-        "no-data": "Tất cả bộ lọc thông minh đã được thêm vào Bảng điều khiển hoặc chưa có bộ lọc nào được tạo.",
         "smart-filter-title": "{{tabs.smart-filters-tab}}"
     },
     "customize-sidenav-streams": {
@@ -1586,9 +1585,7 @@
         "external-sources-title": "{{tabs.external-sources-tab}}",
         "reorder-when-filter-present": "Bạn không thể sắp xếp lại các mục bằng cách kéo và thả khi có bộ lọc. Sử dụng {{customize-sidenav-streams.order-numbers-label}}",
         "order-numbers-label": "{{reading-list-detail.order-numbers-label}}",
-        "no-data-external-source": "Tất cả các Nguồn Bên Ngoài đã được thêm vào Thanh Điều Hướng Bên hoặc chưa có nguồn nào được tạo.",
         "bulk-mode-label": "Chế Độ Hàng Loạt",
-        "no-data": "Tất cả bộ lọc thông minh đã được thêm vào Thanh Điều Hướng Bên hoặc chưa có bộ lọc nào được tạo.",
         "smart-filters-title": "{{tabs.smart-filters-tab}}"
     },
     "manage-external-sources": {
@@ -1614,19 +1611,6 @@
         "entity-type-label": "Loại thực thể",
         "filter-name-unique": "Tên Bộ lọc thông minh phải là duy nhất",
         "no-content": "Bộ lọc thông minh này không có kết quả trên bảng điều khiển"
-    },
-    "edit-external-source-item": {
-        "save": "{{common.save}}",
-        "edit": "{{common.edit}}",
-        "cancel": "{{common.cancel}}",
-        "delete": "{{common.delete}}",
-        "host-label": "Máy Chủ",
-        "not-unique": "Nguồn bên ngoài đã tồn tại với máy chủ này. Đảm bảo bạn không thêm trùng lặp",
-        "title": "Nguồn Bên Ngoài Mới",
-        "api-key-label": "API Key",
-        "name-label": "Tên",
-        "api-key-tooltip": "Không bắt buộc để tự động đăng nhập khi máy chủ sử dụng OIDC",
-        "confirm-delete": "Bạn có chắc chắn muốn xóa {{name}} làm nguồn bên ngoài không?"
     },
     "stream-pipe": {
         "on-deck": "{{dashboard.on-deck-title}}",
@@ -4238,7 +4222,6 @@
         "k+-badge": "Người đăng ký K+"
     },
     "profile-review-list": {
-        "no-data": "Không có đánh giá hoặc đánh giá không được chia sẻ",
         "filter-label": "Lọc theo Series",
         "clear-rating-alt": "Xóa bộ lọc đánh giá"
     },

@@ -1357,8 +1357,7 @@
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
-        "smart-filter-title": "{{customize-dashboard-modal.title-smart-filters}}",
-        "no-data": "Alla smarta filter har lagts till på instrumentpanelen, eller så har inga skapats ännu."
+        "smart-filter-title": "{{customize-dashboard-modal.title-smart-filters}}"
     },
     "customize-sidenav-streams": {
         "add": "{{common.add}}",
@@ -1368,9 +1367,7 @@
         "reorder-when-filter-present": "Du kan inte ordna om objekt via drag & släpp medan ett filter används. Använd {{customize-sidenav-streams.order-numbers-label}}",
         "order-numbers-label": "{{reading-list-detail.order-numbers-label}}",
         "bulk-mode-label": "Massläge",
-        "no-data-external-source": "Alla Externa Källor har lagts till i Sido Nav eller så har inga skapats än.",
-        "smart-filters-title": "Smarta FIlter",
-        "no-data": "Alla smarta filter har lagts till på Sido Nav, eller så har inga skapats ännu."
+        "smart-filters-title": "Smarta FIlter"
     },
     "manage-external-sources": {
         "clear": "{{common.clear}}",
@@ -1393,17 +1390,6 @@
         "save": "{{common.save}}",
         "name-label": "Namn",
         "filter-name-unique": "Smart Filternamn måste vara unika"
-    },
-    "edit-external-source-item": {
-        "save": "{{common.save}}",
-        "edit": "{{common.edit}}",
-        "cancel": "{{common.cancel}}",
-        "delete": "{{common.delete}}",
-        "host-label": "Värd",
-        "name-label": "Namn",
-        "api-key-label": "API-Nyckel",
-        "not-unique": "En extern källa finns redan med den här värden. Se till att du inte har några dubbletter",
-        "title": "Ny Extern Källa"
     },
     "stream-pipe": {
         "on-deck": "{{dashboard.on-deck-title}}",
@@ -2736,7 +2722,6 @@
         "k+-badge": "K+ Prenumerant"
     },
     "profile-review-list": {
-        "no-data": "Inga recensioner eller inga delade recensioner",
         "filter-label": "Filtrera på Serier",
         "clear-rating-alt": "Rensa Betygsfilter"
     },

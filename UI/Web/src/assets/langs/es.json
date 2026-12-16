@@ -1949,15 +1949,12 @@
         "description": "Puedes personalizar diferentes aspectos de Kavita reordenando, alternando la visibilidad, y anclando filtros inteligentes/fuentes externas a tu página principal o tu barra de navegación."
     },
     "customize-dashboard-streams": {
-        "no-data": "Todos los filtros inteligentes se han añadido al panel o aún no se ha creado ninguno.",
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
         "smart-filter-title": "{{tabs.smart-filters-tab}}"
     },
     "customize-sidenav-streams": {
-        "no-data": "Todos los filtros inteligentes se añadieron a la barra lateral o aún no se han creado.",
-        "no-data-external-source": "Todas las fuentes externas se añadieron a la barra lateral o aún no se han creado.",
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
@@ -1990,19 +1987,6 @@
         "entity-type-label": "Tipo de entidad",
         "filter-name-unique": "Los nombres de los filtros inteligentes deben ser únicos",
         "no-content": "El filtro inteligente no devuelve resultados en el panel"
-    },
-    "edit-external-source-item": {
-        "not-unique": "Existe una fuente externa con este host. Asegúrese de que no tiene duplicados",
-        "title": "Fuente externa nueva",
-        "host-label": "Anfitrión",
-        "name-label": "Nombre",
-        "api-key-label": "Clave de la API",
-        "save": "{{common.save}}",
-        "edit": "{{common.edit}}",
-        "cancel": "{{common.cancel}}",
-        "delete": "{{common.delete}}",
-        "api-key-tooltip": "No requerido para iniciar sesión automáticamente cuando el host usa OIDC",
-        "confirm-delete": "¿Estás seguro de que quieres eliminar {{name}} como fuente externa?"
     },
     "stream-pipe": {
         "on-deck": "{{dashboard.on-deck-title}}",
@@ -3971,7 +3955,6 @@
     },
     "profile-review-list": {
         "filter-label": "Filtrar por serie",
-        "no-data": "Sin reseñas o las reseñas no se han compartido",
         "clear-rating-alt": "Limpiar filtro de calificaciones"
     },
     "profile-stat-bar": {

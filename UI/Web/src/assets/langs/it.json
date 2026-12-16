@@ -1941,15 +1941,12 @@
         "description": "Puoi personalizzare diversi aspetti di Kavita riordinandoli, modificandone la visibilità e associando filtri smart/fonti esterne alla home page o alla barra laterale."
     },
     "customize-dashboard-streams": {
-        "no-data": "Tutti i filtri smart sono già stati aggiunti alla Dashboard o non ne è ancora stato creato nessuno.",
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
         "smart-filter-title": "{{tabs.smart-filters-tab}}"
     },
     "customize-sidenav-streams": {
-        "no-data": "Tutti i filtri smart sono già stati aggiunti alla Barra Laterale o non ne è ancora stato creato nessuno.",
-        "no-data-external-source": "Tutte le fonti esterne sono già state aggiunte alla Barra Laterale o non ne è ancora stata creata nessuna.",
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
@@ -1982,19 +1979,6 @@
         "entity-type-label": "Tipo di Elemento",
         "filter-name-unique": "I nomi dei Filtri Smart devono essere univoci",
         "no-content": "Questo filtro smart non ha risultati nella dashboard"
-    },
-    "edit-external-source-item": {
-        "not-unique": "Esiste già una fonte esterna con questo host. Assicurati di non avere duplicati",
-        "title": "Nuova fonte esterna",
-        "host-label": "Host",
-        "name-label": "Nome",
-        "api-key-label": "API Key",
-        "save": "{{common.save}}",
-        "edit": "{{common.edit}}",
-        "cancel": "{{common.cancel}}",
-        "delete": "{{common.delete}}",
-        "api-key-tooltip": "Non necessaria per l'accesso automatico quando l'host usa OIDC",
-        "confirm-delete": "Vuoi davvero eliminare la fonte esterna {{name}}?"
     },
     "stream-pipe": {
         "on-deck": "{{dashboard.on-deck-title}}",
@@ -4248,7 +4232,6 @@
         "k+-badge": "Abbonato K+"
     },
     "profile-review-list": {
-        "no-data": "Nessuna recensione, oppure le recensioni non sono condivise",
         "filter-label": "Filtra per Serie",
         "clear-rating-alt": "Cancella Filtro Valutazione"
     },

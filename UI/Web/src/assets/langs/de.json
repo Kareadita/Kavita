@@ -11,7 +11,12 @@
         "on-deck-title": "Weiterlesen",
         "recently-updated-title": "Kürzlich aktualisierte Serien",
         "recently-added-title": "Neu hinzugefügte Serien",
-        "more-in-genre-title": "Mehr in {{genre}}"
+        "more-in-genre-title": "Mehr in {{genre}}",
+        "no-streams-title": "Ihr Dashboard ist leer",
+        "no-streams-description": "Alle Dashboard-Streams sind ausgeblendet. Schalten Sie einige wieder ein, um Ihre Reihen hier anzuzeigen.",
+        "all-streams-empty-title": "Im Moment gibt es nichts zu zeigen",
+        "all-streams-empty-description": "Die Bereiche Ihres Dashboards sind leer. Beginnen Sie mit dem Lesen eines Artikels oder ändern Sie die angezeigten Bereiche.",
+        "customize-dashboard": "Dashboard anpassen"
     },
     "edit-user": {
         "edit": "{{common.edit}}",
@@ -30,7 +35,8 @@
         "identity-provider-tooltip": "Kavita-Benutzer werden niemals mit OIDC-Konten synchronisiert.",
         "libraries-label": "{{common.libraries}}",
         "roles-label": "{{common.roles}}",
-        "warning-read-only": "Nur-Lese-Konten haben eingeschränkte Berechtigungen"
+        "warning-read-only": "Nur-Lese-Konten haben eingeschränkte Berechtigungen",
+        "username-pattern-validation": "{{validation.username-pattern-validation}}"
     },
     "scrobble-event-type-pipe": {
         "chapter-read": "Lesefortschritt",
@@ -41,7 +47,8 @@
         "read-status-update": "Lesestatus aktualisiert"
     },
     "spoiler": {
-        "click-to-show": "Spoiler, zum Anzeigen klicken"
+        "click-to-show": "Spoiler, zum Anzeigen klicken",
+        "labelled-click-to-show": "Spoiler: {{label}}, zum Anzeigen anklicken"
     },
     "review-card-modal": {
         "close": "{{common.close}}",
@@ -60,7 +67,7 @@
         "title": "Möchte ich lesen",
         "series-count": "{{common.series-count}}",
         "no-items": "Es sind keine Einträge vorhanden. Versuchen Sie, eine Serie hinzuzufügen.",
-        "no-items-filtered": "Keine Einträge entsprechen Ihrem aktuellen Filter."
+        "no-items-filtered": "{{common.no-data-filtered}}"
     },
     "user-preferences": {
         "title": "Benutzer-Dashboard",
@@ -125,7 +132,11 @@
         "prompt-for-rereads-after-label": "Aufforderung zum erneuten Lesen",
         "prompt-for-rereads-after-tooltip": "Aufforderung zum erneuten Lesen anzeigen, wenn seit X Tagen kein Fortschritt vorliegt. 0 deaktiviert die Aufforderung vollständig.",
         "social-share-profile-label": "Profil teilen",
-        "social-share-profile-tooltip": "Leseaktivität mit anderen Mitgliedern dieses Servers teilen"
+        "social-share-profile-tooltip": "Leseaktivität mit anderen Mitgliedern dieses Servers teilen",
+        "ondeck-progress-days-label": "Als Nächstes: Letzte Fortschritte (Tage)",
+        "ondeck-progress-days-tooltip": "Die Anzahl der Tage seit dem letzten Fortschritt, bevor etwas in die Warteschlange „Weiterlesen“ aufgenommen wird.",
+        "ondeck-update-days-label": "Weiterlesen Seit dem letzten Kapitel (Tage)",
+        "ondeck-update-days-tooltip": "Die Anzahl der Tage seit der Veröffentlichung des letzten Kapitels, in denen etwas unter „Weiterlesen“ hinzugefügt wurde."
     },
     "user-holds": {
         "title": "Scrobble-Sperren",
@@ -188,7 +199,8 @@
         "warning": "Warnung",
         "client-devices-header": "Client-Geräte",
         "sendto-device-header": "E-Mail-basierte Geräte",
-        "no-data-description": "Sie haben noch keine E-Mail-Geräte eingerichtet."
+        "no-data-description": "Sie haben noch keine E-Mail-Geräte eingerichtet.",
+        "client-devices-description": "Alle anderen Arten der Verbindung mit Kavita: die Web-App und Browser, E-Reader wie Kobo, Lese-Apps über OPDS oder KOReader-Synchronisierung sowie Skripte oder Tools, die einen Authentifizierungsschlüssel verwenden. Jede dieser Verbindungen wird hier angezeigt, sobald sie zum ersten Mal hergestellt wurde."
     },
     "edit-device-modal": {
         "title": "E-Mail-Gerät bearbeiten",
@@ -208,7 +220,8 @@
         "reset": "{{common.reset}}",
         "save": "{{common.save}}",
         "passwords-must-match": "Passwörter müssen übereinstimmen",
-        "permission-error": "Sie haben nicht die Berechtigung, Ihr Passwort zu ändern. Wenden Sie sich an den Administrator des Servers."
+        "permission-error": "Sie haben nicht die Berechtigung, Ihr Passwort zu ändern. Wenden Sie sich an den Administrator des Servers.",
+        "logout-other-devices-label": "Von anderen Geräten abmelden"
     },
     "change-email": {
         "email-title": "E-Mail",
@@ -266,7 +279,14 @@
         "loading": "{{common.loading}}",
         "add-item": "{{item}} hinzufügen…",
         "add-custom-item": ", tippen Sie, um ein eigenes Element hinzuzufügen",
-        "no-data": "{{common.no-data}}"
+        "no-data": "{{common.no-data}}",
+        "toggle-lock-alt": "Sperrfeld",
+        "remove-alt": "{{title}} entfernen",
+        "remove-item-alt": "Element entfernen",
+        "clear-selections-alt": "Alle Auswahlen löschen",
+        "selected-items-alt": "Ausgewählte Artikel",
+        "results-available-alt": "{{count}} Ergebnisse verfügbar",
+        "no-results-alt": "Es sind keine Ergebnisse verfügbar"
     },
     "generic-list-modal": {
         "close": "{{common.close}}",
@@ -288,7 +308,9 @@
         "type-header": "Typ",
         "name-header": "Name",
         "cancel": "{{common.cancel}}",
-        "help": "{{common.help}}"
+        "help": "{{common.help}}",
+        "instructions-windows": "Wählen Sie einen Ordner aus, um ihn zu öffnen.",
+        "select": "Auswählen"
     },
     "library-access-modal": {
         "select-all": "{{common.select-all}}",
@@ -442,7 +464,8 @@
         "error-label": "Fehler: ",
         "close": "{{common.close}}",
         "cancel": "{{common.cancel}}",
-        "save": "{{common.save}}"
+        "save": "{{common.save}}",
+        "logout-other-devices-label": "Den Benutzer überall zwangsweise abmelden"
     },
     "all-series": {
         "title": "Alle Serien",
@@ -510,7 +533,10 @@
         "force-selected-one-column": "Layoutmodus auf eine Spalte umgestellt, weil für zwei Spalten nicht genug Platz vorhanden ist",
         "forced-vertical-switch": "Layoutmodus geändert, weil das zweispaltige Layout nicht mit vertikalem Schreibstil funktioniert",
         "close-reader-alt": "Reader schließen",
-        "shortcuts-menu-alt": "{{manga-reader.shortcuts-menu-alt}}"
+        "shortcuts-menu-alt": "{{manga-reader.shortcuts-menu-alt}}",
+        "bookmarks-alt": "{{view-bookmark-drawer.title}}",
+        "annotations-alt": "{{view-annotations-drawer.title}}",
+        "toc-alt": "{{view-toc-drawer.title}}"
     },
     "personal-table-of-contents": {
         "no-data": "Noch keine persönlichen Lesezeichen",
@@ -528,7 +554,8 @@
         "email-label": "{{common.email}}",
         "password-validation": "{{validation.password-validation}}",
         "register": "Registrieren",
-        "error-label": "Fehler:"
+        "error-label": "Fehler:",
+        "username-pattern-validation": "{{validation.username-pattern-validation}}"
     },
     "confirm-email-change": {
         "title": "E-Mail-Änderung bestätigen",
@@ -547,11 +574,13 @@
         "title": "Registrieren",
         "description": "Füllen Sie das Formular aus, um ein Administratorkonto zu registrieren",
         "username-label": "{{common.username}}",
-        "email-label": "{{common.email}}",
+        "email-label": "E-Mail (optional)",
         "email-tooltip": "Die E-Mail muss keine echte Adresse sein, ermöglicht aber „Passwort vergessen“. Sie wird nicht nach außen gesendet, außer Kavita schreibt Ihnen.",
         "password-label": "{{common.password}}",
         "password-validation": "{{validation.password-validation}}",
-        "register": "Registrieren"
+        "register": "Registrieren",
+        "email-help": "Bietet die Funktionen „Passwort vergessen“ und E-Mail",
+        "username-pattern-validation": "{{validation.username-pattern-validation}}"
     },
     "series-detail": {
         "page-settings-title": "Seiteneinstellungen",
@@ -587,7 +616,9 @@
         "off": "{{reader-settings.off}}",
         "loading": "{{common.loading}}",
         "read-count-tooltip": "Gelesen insgesamt",
-        "kavitaplus-audit-alt": "Kavita+-Aktivität"
+        "kavitaplus-audit-alt": "Kavita+-Aktivität",
+        "media-error-tooltip": "Diese Serie enthält Dateien mit Fehlern",
+        "media-errors-title": "Eine oder mehrere Dateien wurden nicht analysiert oder weisen Fehler auf:"
     },
     "metadata-fields": {
         "collections-title": "{{side-nav.collections}}",
@@ -662,7 +693,7 @@
         "last-scanned-label": "Zuletzt gescannt:",
         "type-label": "Typ",
         "type-tooltip": "Der Bibliothekstyp bestimmt, wie die Dateinamen geparst werden und ob die Benutzeroberfläche Kapitel (Manga) oder Ausgaben (Comics) anzeigt. Im Wiki finden Sie weitere Details zu den Unterschieden zwischen den Bibliothekstypen.",
-        "folder-description": "Ordner zur Bibliothek hinzufügen",
+        "folder-description": "Stammordner, aus denen sich die Bibliothek zusammensetzt. Dateien, die direkt in einem Stammordner abgelegt sind, werden übersprungen.",
         "browse": "Nach Medienordnern suchen",
         "cover-description-extra": "Das Bibliotheksbild sollte nicht groß sein. Streben Sie eine kleine Datei an, 32x32 Pixel groß. Kavita führt keine Überprüfung der Größe durch.",
         "manage-collection-label": "Sammlungen verwalten",
@@ -676,7 +707,7 @@
         "include-in-search-label": "In die Suche einbeziehen",
         "include-in-search-tooltip": "Sollen Serien und abgeleitete Informationen (Genres, Personen, Dateien) aus der Bibliothek in die Suchergebnisse einbezogen werden.",
         "force-scan": "Scan erzwingen",
-        "force-scan-tooltip": "Erzwingt einen neuen Scan der Bibliothek, als würde sie zum ersten Mal erfasst.",
+        "force-scan-tooltip": "Erzwingt einen neuen Scan der Bibliothek, als würde sie zum ersten Mal erfasst",
         "reset": "{{common.reset}}",
         "cancel": "{{common.cancel}}",
         "next": "Weiter",
@@ -689,7 +720,7 @@
         "allow-metadata-matching-tooltip": "Ob Kavita Metadaten für Serien in dieser Bibliothek herunterladen soll. Das geschieht nur bei aktivem Kavita+-Abonnement.",
         "allow-metadata-matching-label": "Metadatenabgleich erlauben",
         "enable-metadata-label": "Metadaten aktivieren (ComicInfo/Epub/PDF)",
-        "enable-metadata-tooltip": "Erlauben Sie Kavita, Metadaten-Dateien zu lesen, die Dateinamenanalyse überschreiben.",
+        "enable-metadata-tooltip": "Erlaube Kavita, Metadatendateien zu lesen, die die Auswertung von Dateinamen überschreiben. Deaktiviere diese Option für reine PDF-Bibliotheken, wenn Probleme bei der Gruppierung auftreten.",
         "remove-prefix-for-sortname-label": "Häufige Präfixe aus dem Sortiernamen entfernen",
         "remove-prefix-for-sortname-tooltip": "Kavita entfernt häufige Präfixe wie „The“, „A“ und „An“ aus Titeln, um Namen zu sortieren. Überschreibt keine festgelegten Metadaten.",
         "inherit-web-links-label": "Weblinks aus dem ersten Kapitel übernehmen",
@@ -697,7 +728,23 @@
         "default-language-label": "Standardsprache",
         "default-language-tooltip": "Sprache, die der Serie zugewiesen werden soll, wenn in den Metadaten keines der Kapitel eine Sprache festgelegt hat",
         "metadata-provider-label": "Metadatenanbieter",
-        "metadata-provider-tooltip": "Wählen Sie die Quelle aus, aus der Kavita Metadaten bezieht."
+        "metadata-provider-tooltip": "Wählen Sie die Quelle aus, aus der Kavita+ Metadaten bezieht.",
+        "no-kavitaplus-metadata": "{{type}}-Bibliotheken können keine Metadaten von Kavita+ abrufen.",
+        "no-kavitaplus-scrobbling": "{{type}}-Bibliotheken können den Lesefortschritt nicht an Kavita+-Anbieter übermitteln.",
+        "no-folder-label": "Es wurde noch kein Ordner ausgewählt. Wählen Sie den Ordner aus, in dem sich Ihre Serienordner befinden.",
+        "choose-folder": "Wählen Sie einen Ordner aus",
+        "remove-folder-alt": "{{folder}} entfernen",
+        "folder-warnings-announcement": "Ordner, die bearbeitet werden müssen: {{count}}. Die Details finden Sie unter den jeweiligen Ordnern.",
+        "folder-guide": "Kavita funktioniert am besten, wenn jede Serie in einem eigenen Ordner gespeichert ist, der sinnvoll benannt ist. Lies dir zuerst den {{guideLink}} durch, da die Dateien sonst nach einem Scan möglicherweise nicht angezeigt werden.",
+        "folder-guide-link": "Leitfaden für Ordner und Namensgebung",
+        "manage-reading-list-recommendation": "Empfehlung: Lassen Sie diese Option deaktiviert und erstellen Sie stattdessen Leselisten mit dem {{managerLink}}.",
+        "reading-list-manager-link": "Leselisten-Manager",
+        "kavitaplus-section-title": "Kavita+",
+        "folder-watch-mode-label": "Ordnerüberwachung",
+        "watch-status-label": "Status",
+        "watch-status-retry": "Erneut versuchen",
+        "watch-status-retried": "{{name}} beobachtet erneut nach Änderungen",
+        "watch-status-replace-caveat": "Dateien, die an Ort und Stelle ersetzt wurden, werden beim nächsten geplanten Scan angezeigt."
     },
     "file-type-group-pipe": {
         "archive": "Archiv",
@@ -897,7 +944,24 @@
     },
     "manage-media-issues": {
         "filter-label": "{{common.filter}}",
-        "no-data": "{{common.no-data}}"
+        "no-data": "{{common.no-data}}",
+        "description": "Dateien, bei denen Kavita beim Scannen oder Lesen Probleme hatte. Ein Problem behebt sich von selbst, sobald die Datei ersetzt oder entfernt und der entsprechende Ordner erneut gescannt wurde. Häufige Probleme und deren Lösungen finden Sie unter {{wikiLink}}.",
+        "wiki": "Wiki",
+        "clear-all": "Alle löschen",
+        "library-label": "Bibliothek",
+        "all-libraries": "Alle Bibliotheken",
+        "series-label": "Serie",
+        "all-series": "Alle Serien",
+        "reason-label": "Grund",
+        "all-reasons": "Alle Gründe",
+        "dismissed-header": "Abgelehnt ({{count}})",
+        "dismissed-description": "Abgehobene Probleme werden in den Scan-Ergebnissen nicht berücksichtigt. Ein Problem wird erneut angezeigt, wenn sich die Datei ändert und das Problem weiterhin besteht.",
+        "no-data-description": "Bei keiner Datei liegen offene Probleme vor.",
+        "no-matches-description": "Bei keiner Datei liegen offene Probleme vor.",
+        "dismiss-success": "Abgewiesene Anträge: {{count}}",
+        "restore-success": "Behobene Fehler: {{count}}",
+        "clear-success": "Alle medienbezogenen Fragen sind geklärt",
+        "results-alt": "Medienprobleme"
     },
     "manage-email-settings": {
         "description": "Für Funktionen wie „An Gerät senden“ muss ein E-Mail-Anbieter eingerichtet sein. Ohne E-Mail-Einrichtung erfordern andere Funktionen wie „Passwort vergessen“ einen Administrator.",
@@ -1001,7 +1065,8 @@
         "edit-header": "Bearbeiten",
         "edit-item-alt": "{{seriesName}} bearbeiten",
         "no-data": "Keine Probleme",
-        "generic": "Es ist ein unbekannter Fehler aufgetreten"
+        "generic": "Es ist ein unbekannter Fehler aufgetreten",
+        "provider-header": "Anbieter"
     },
     "default-date-pipe": {
         "never": "Niemals"
@@ -1019,9 +1084,9 @@
         "port-label": "Port",
         "port-tooltip": "Port, auf dem der Server lauscht. Unter Docker ist dieser Wert fest. Ein Neustart ist erforderlich.",
         "backup-label": "Sicherungen aufbewahren (Tage)",
-        "backup-tooltip": "Anzahl der aufzubewahrenden Sicherungen. Standard 30, mindestens 1, höchstens 30.",
+        "backup-tooltip": "Maximales Alter einer Sicherung in Tagen. Der Standardwert beträgt 30, der Mindestwert 1 und der Höchstwert 50.",
         "log-label": "Protokolle aufbewahren (Tage)",
-        "log-tooltip": "Anzahl der aufzubewahrenden Protokolle. Standard 30, mindestens 1, höchstens 30.",
+        "log-tooltip": "Maximales Alter einer Protokolldatei in Tagen. Der Standardwert beträgt 30, der Mindestwert 1 und der Höchstwert 50.",
         "logging-level-label": "Protokollierungsstufe",
         "logging-level-tooltip": "Verwenden Sie Debug, um Probleme zu identifizieren. Die Fehlersuche kann viel Speicherplatz beanspruchen.",
         "cache-size-label": "Cache-Größe",
@@ -1051,7 +1116,17 @@
         "max-backup-validation": "Sie können nicht mehr als {{num}} Sicherungen behalten",
         "min-backup-validation": "Sie müssen mindestens 1 Sicherung haben",
         "ip-address-validation": "IP-Adressen können nur gültige IPv4- oder IPv6-Adressen enthalten",
-        "base-url-validation": "Die Basis-URL muss mit / beginnen und enden"
+        "base-url-validation": "Die Basis-URL muss mit / beginnen und enden",
+        "kobo-label": "Kobo Sync aktivieren",
+        "kobo-tooltip": "Aktivieren Sie die Kobo-Sync-Unterstützung für alle Benutzer auf dem Server. Das Laden von Covern und Dateien kann fehlschlagen, wenn Ihr Hostname nicht festgelegt ist",
+        "kobo-defaults-label": "Standard-Einstellungen von Kobo",
+        "kobo-defaults-tooltip": "Die Bildeinstellungen, mit denen ein Kobo bei der ersten Synchronisierung startet, sowie eine Option, mit der die Bildverarbeitung für jeden Kobo deaktiviert werden kann.",
+        "kepubify-restart-required": "Ein benutzerdefinierter Kepubify-Pfad kann in der Datei „appsettings.json“ als „KepubifyPath“ festgelegt werden. Damit die Änderung wirksam wird, muss Kavita manuell neu gestartet werden.",
+        "enable-kepubify-label": "Epub-Dateien in Kepub für Kobo konvertieren",
+        "enable-kepubify-tooltip": "Kobo-Geräte unterstützen KEPUB-Dateien, wodurch der Lesefortschritt bis auf die genaue Position synchronisiert wird. Ist diese Funktion deaktiviert, werden Bücher als einfache EPUB-Dateien mit Kobo synchronisiert, und der Lesefortschritt wird nur auf Kapitelebene synchronisiert.",
+        "kepubify-off-alert": "Die Kepub-Konvertierung ist deaktiviert. Bücher werden als einfache EPUB-Dateien mit Kobo synchronisiert, und der Lesefortschritt wird nur auf Kapitelebene synchronisiert.",
+        "kepubify-status-label": "{{source}}: {{path}}",
+        "kobo-no-hostname-warning": "Sie haben keinen Hostnamen festgelegt. Dies kann zu Problemen bei der Verwendung von Kobo Sync führen"
     },
     "manage-system": {
         "title": "Über das System",
@@ -1113,7 +1188,13 @@
         "clean-up-task-desc": "Führt nächtliche Bereinigungsaktivitäten auf dem Server durch. Kann sehr zeitaufwendig sein, sollte nicht bei aktiven Benutzern oder Scans ausgeführt werden. Läuft alle 24 Stunden.",
         "clean-up-task-success": "Aufräumarbeiten abgeschlossen",
         "cbl-sync-label": "Leselisten synchronisieren",
-        "cbl-sync-tooltip": "Wie oft Kavita nach neuen Aktualisierungen der CBL-Leselisten sucht. Standardmäßig erfolgt dies täglich um 4 Uhr morgens."
+        "cbl-sync-tooltip": "Wie oft Kavita nach neuen Aktualisierungen der CBL-Leselisten sucht. Standardmäßig erfolgt dies täglich um 4 Uhr morgens.",
+        "composite-covers-label": "Leseliste & Cover der Sammlung",
+        "composite-covers-tooltip": "Legt fest, wie oft Kavita die Leseliste und die Sammlung der daraus erstellten Cover neu erstellt und dabei die seit dem letzten Durchlauf hinzugefügten oder entfernten Elemente berücksichtigt. Es wird empfohlen, diesen Vorgang nach der Leselisten-Synchronisierung auszuführen. Standardmäßig erfolgt dies täglich um 5 Uhr morgens.",
+        "debug-export-task": "Debug-Export erstellen",
+        "debug-export-task-desc": "Eine bereinigte Kopie Ihrer Datenbank, Protokolle und Systeminformationen, die Sie zusammen mit einem Fehlerbericht einsenden können.",
+        "debug-export-task-confirm": "Dadurch wird eine ZIP-Datei erstellt, die Ihre Datenbank, die Protokolle der letzten 5 Tage sowie einige Systeminformationen (Betriebssystem, Festplattengeschwindigkeit, Kavita+-Status) enthält, damit das Kavita-Team Fehler beheben kann. Passwörter, API-Schlüssel, E-Mail-Adressen, Benutzernamen und IP-Adressen werden vor dem Speichern unkenntlich gemacht. Dateipfade, Bibliotheks- und Seriennamen bleiben unverändert, da Fehler oft davon abhängen.",
+        "debug-export-task-success": "Der Debug-Export wurde gestartet. Sie erhalten eine Benachrichtigung, sobald er fertig ist, damit Sie ihn herunterladen können."
     },
     "manage-users": {
         "invite": "Einladen",
@@ -1215,11 +1296,12 @@
         "remap-rules": "Zuordnungsregeln",
         "my-activity": "Meine Aktivitäten",
         "admin-manage-kavitaplus-activity": "Kavita+ Aktivität",
-        "scrobble-settings": "Verbindungen"
+        "scrobble-settings": "Verbindungen",
+        "kobo": "Kobo Sync"
     },
     "collection-detail": {
         "no-data": "Es sind keine Einträge vorhanden. Versuchen Sie, eine Serie hinzuzufügen.",
-        "no-data-filtered": "Keine Einträge entsprechen Ihrem aktuellen Filter.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
         "sync-progress": "Gesammelte Serien: {{title}}",
         "last-sync": "Letzte Synchronisierung: {{date}}",
         "item-count": "{{common.item-count}}"
@@ -1290,7 +1372,76 @@
     },
     "events-widget": {
         "title-alt": "Aktivität",
-        "reading-now": "{{num}} lesen gerade"
+        "reading-now": "{{num}} lesen gerade",
+        "filter-all-label": "Alle",
+        "filter-attention-label": "Bedarf an Aufmerksamkeit",
+        "filter-jobs-label": "Aufgaben",
+        "clear-finished-label": "Fertiggestellt",
+        "dismiss-alt": "Abweisen",
+        "now-label": "jetzt",
+        "no-data-description": "Es läuft nichts, und niemand braucht dich.",
+        "filter-empty-label": "Im Moment ist hier nichts zu sehen.",
+        "server-unreachable-label": "Der Server ist nicht erreichbar. Es wird erneut versucht...",
+        "view-activity-label": "Aktivitäten anzeigen",
+        "restoring-alt": "Wiederherstellung der Aktivitäten aus der Zeit vor der Aktualisierung",
+        "scan-series-added-label": "Hinzugefügte Serien: {{count}}",
+        "scan-series-removed-label": "Entfernte Serien: {{count}}",
+        "scan-series-failed-label": "Serie fehlgeschlagen: {{count}}",
+        "scan-chapters-added-label": "Hinzugefügte Kapitel: {{count}}",
+        "scan-chapters-updated-label": "Aktualisierte Kapitel: {{count}}",
+        "scan-chapters-removed-label": "Entfernte Kapitel: {{count}}",
+        "scan-no-changes-label": "Keine Änderungen",
+        "scan-failed-label": "Scan fehlgeschlagen",
+        "scan-libraries-failed-label": "Bibliotheken fehlgeschlagen: {{count}}",
+        "scan-no-series-label": "Es wurde keine Serie gefunden",
+        "scan-problem-files-label": "Problematische Dateien: {{count}}",
+        "scan-problem-files-new-label": "Problemdateien: {{count}} ({{new}} neue)",
+        "new-problem-files-alt": "Beim Durchsuchen von {{library}} wurden neue problematische Dateien gefunden: {{count}}",
+        "no-series-found-alt": "Beim Durchsuchen von {{library}} wurden keine Serien gefunden",
+        "finished-while-away-label": "Das habe ich erledigt, während du weg warst",
+        "finishing-up-label": "Zum Abschluss",
+        "finishing-up-count-label": "Zum Abschluss: {{current}} von {{total}} Serien",
+        "refreshing-covers-label": "Erfrischende Cover",
+        "counting-words-label": "Zählwörter",
+        "interrupted-label": "Durch einen Server-Neustart unterbrochen",
+        "failed-label": "Vor dem Abschluss abgebrochen",
+        "schedule-lost-label": "War auf {{time}} eingestellt, ging bei einem Server-Neustart verloren",
+        "progress-counter-label": "{{current}} / {{total}}",
+        "up-next-label": "Als Nächstes",
+        "show-more-label": "{{count}} weitere anzeigen",
+        "show-less-label": "Weniger anzeigen",
+        "scanning-libraries-label": "Bibliotheken scannen",
+        "libraries-progress-label": "{{current}} of {{total}}",
+        "scans-waiting-label": "Ausstehende Bibliotheksscans: {{count}}",
+        "and-more-label": "und {{count}} weitere",
+        "problems-in-libraries-label": "Bibliotheken mit Problemen: {{count}}",
+        "status-offline-alt": "Server nicht erreichbar",
+        "status-attention-alt": "Beachtung erforderlich: {{count}}",
+        "status-attention-error-alt": "Muss überarbeitet werden: {{count}}, einschließlich Fehler",
+        "status-running-alt": "Laufende Jobs: {{count}}",
+        "title-label": "Aktivität",
+        "filter-group-alt": "Filteraktivität",
+        "scanned-libraries-label": "Gescannte Bibliotheken: {{count}}",
+        "rate-limit-description": "Keine Übereinstimmung: {{count}}. Bitte versuche es in ein paar Minuten erneut.",
+        "scan-scheduled": "{{libraryName}} scannen",
+        "scan-libraries-scheduled": "Alle Bibliotheken scannen",
+        "scan-series-scheduled": "{{seriesName}} scannen",
+        "scan-series-in-library-scheduled": "Eine Reihe in {{libraryName}} einscannen",
+        "scan-waiting-description": "Warten auf die Scans davor",
+        "scan-queued-label": "In der Warteschlange",
+        "scan-folder-scheduled": "{{folder}} überprüfen",
+        "scan-folders-in-library-scheduled": "{{count}} Ordner in {{libraryName}} überprüfen",
+        "scan-folders-scheduled": "{{count}} Ordner prüfen",
+        "scan-folder-watcher-description": "Bei der Ordnerüberwachung gab es eine Änderung",
+        "scan-folder-api-description": "Über die API angefordert",
+        "show-label": "Anzeigen",
+        "hide-label": "Ausblenden",
+        "show-problem-files-label": "Problemdateien anzeigen",
+        "hide-problem-files-label": "Problemdateien ausblenden",
+        "missing-roots-label": "Die Stammordner wurden nicht gefunden, es wurden nur die Serien beibehalten. Bitte korrigiere dies oder entferne sie in den Bibliothekseinstellungen: {{folders}}",
+        "no-series-found-label": "Die Ordner können Dateitypen enthalten, die diese Bibliothek nicht lesen kann, Dateien, die sich direkt im Stammverzeichnis befinden, oder Dateien, die von Ihren Ausschlussmustern übersprungen werden.",
+        "library-no-series-found-label": "Es wurde keine Serie gefunden. Die Ordner enthalten möglicherweise Dateitypen, die diese Bibliothek nicht lesen kann, Dateien direkt im Stammverzeichnis oder Dateien, die von Ihren Ausschlussmustern übersprungen werden.",
+        "open-library-settings": "Bibliotheks-Einstellungen öffnen"
     },
     "shortcuts-modal": {
         "title": "Tastenkürzel",
@@ -1422,7 +1573,13 @@
         "dark-theme-alt": "Dunkles Farbschema",
         "close-reader-alt": "Reader schließen",
         "toggle-incognito": "Inkognito-Modus deaktivieren",
-        "shortcuts-menu-alt": "{{manga-reader.shortcuts-menu-alt}}"
+        "shortcuts-menu-alt": "{{manga-reader.shortcuts-menu-alt}}",
+        "prev-chapter-alt": "Vorheriges Kapitel",
+        "next-chapter-alt": "Nächstes Kapitel",
+        "first-page-alt": "{{manga-reader.first-page-tooltip}}",
+        "prev-page-alt": "{{manga-reader.prev-page-tooltip}}",
+        "next-page-alt": "{{manga-reader.next-page-tooltip}}",
+        "last-page-alt": "{{manga-reader.last-page-tooltip}}"
     },
     "pdf-layout-mode-pipe": {
         "single": "Einzelseite",
@@ -1489,7 +1646,8 @@
         "create-new": "{{reader-settings.create-new}}",
         "create-new-tooltip": "{{reader-settings.create-new-tooltip}}",
         "page-offset-label": "Seitenversatz",
-        "offset-only-double": "Der Seitenversatz ist nur im Doppelseitenlayout verfügbar"
+        "offset-only-double": "Der Seitenversatz ist nur im Doppelseitenlayout verfügbar",
+        "layout-mode-label": "{{manage-reading-profiles.layout-mode-label}}"
     },
     "metadata-filter": {
         "filter-title": "{{common.filter}}",
@@ -1796,7 +1954,10 @@
         "users": "Nutzer",
         "readers": "Leser",
         "popular-reading-lists-title": "Meistgelesene Leselisten",
-        "popular-person-title": "Beliebte {{role}}"
+        "popular-person-title": "Beliebte {{role}}",
+        "stats-loading": "Die Zahlen auswerten. Bei großen Bibliotheken kann dies eine Weile dauern.",
+        "stats-load-error-title": "Die Server-Gesamtzahlen konnten nicht geladen werden",
+        "stats-load-error-description": "Sehr große Bibliotheken oder langsame Festplatten können dazu führen, dass die Zeitüberschreitung eintritt. Aktualisieren Sie die Seite, um es erneut zu versuchen."
     },
     "errors": {
         "series-doesnt-exist": "Diese Serie existiert nicht mehr",
@@ -1829,13 +1990,17 @@
             "failed-to-update-email": "E-Mail konnte nicht aktualisiert werden",
             "failed-to-update-username": "Benutzername konnte nicht aktualisiert werden",
             "email-in-use": "E-Mail-Adresse wird bereits von einem anderen Konto verwendet",
-            "syncing-user": "Die Synchronisierung Ihres Kontos über OIDC ist fehlgeschlagen. Bitte wenden Sie sich an einen Administrator"
+            "syncing-user": "Die Synchronisierung Ihres Kontos über OIDC ist fehlgeschlagen. Bitte wenden Sie sich an einen Administrator",
+            "invalid-token": "Ihr Identitätsanbieter hat ein Token zurückgegeben, das nicht validiert werden konnte. Bitte wenden Sie sich an einen Administrator",
+            "signing-key-invalid": "Das Signaturzertifikat Ihres Identitätsanbieters ist ungültig oder abgelaufen. Bitte wenden Sie sich an einen Administrator",
+            "generic": "Bei der Anmeldung mit OIDC ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut oder wenden Sie sich an einen Administrator"
         },
         "delete-font-in-use": "Die Schriftart wird derzeit von mindestens einem Benutzer verwendet und kann nicht gelöscht werden",
         "font-manual-upload": "Es gab ein Problem beim Erstellen einer Schriftart aus einem manuellen Upload",
         "font-already-in-use": "Die Schriftart mit diesem Namen existiert bereits",
         "upload-too-large": "Die Datei ist zu groß zum Hochladen. Wählen Sie ein kleineres Bild aus und versuchen Sie es erneut.",
-        "invalid-form": "Das Formular, das Sie absenden möchten, enthält Fehler"
+        "invalid-form": "Das Formular, das Sie absenden möchten, enthält Fehler",
+        "required-if-other-invalid": "{{other}} ist ungültig"
     },
     "metadata-builder": {
         "or": "Passend zu einem der folgenden Punkte",
@@ -1848,15 +2013,17 @@
         "description": "Sie können verschiedene Aspekte von Kavita anpassen, indem Sie die Reihenfolge ändern, die Sichtbarkeit umschalten und intelligente Filter/externe Quellen an Ihre Startseite oder Navigationsleiste binden."
     },
     "customize-dashboard-streams": {
-        "no-data": "Alle intelligenten Filter sind bereits auf dem Dashboard, oder es gibt noch keine.",
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
-        "smart-filter-title": "{{tabs.smart-filters-tab}}"
+        "smart-filter-title": "{{tabs.smart-filters-tab}}",
+        "no-smart-filters-title": "Noch keine intelligenten Filter",
+        "no-smart-filters-description": "Speichern Sie eine gefilterte Ansicht als intelligenten Filter und fügen Sie sie anschließend hier hinzu, um sie auf Ihrem Dashboard anzuzeigen.",
+        "go-to-smart-filters": "Zu den intelligenten Filtern wechseln",
+        "all-smart-filters-added": "Alle intelligenten Filter sind bereits auf Ihrem Dashboard zu finden.",
+        "no-data-filtered": "{{common.no-data-filtered}}"
     },
     "customize-sidenav-streams": {
-        "no-data": "Alle intelligenten Filter sind bereits in der Seitennavigation, oder es gibt noch keine.",
-        "no-data-external-source": "Alle externen Quellen sind bereits in der Seitennavigation, oder es gibt noch keine.",
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
@@ -1864,7 +2031,16 @@
         "external-sources-title": "{{tabs.external-sources-tab}}",
         "reorder-when-filter-present": "Solange ein Filter aktiv ist, können Einträge nicht per Ziehen neu angeordnet werden. Verwenden Sie {{customize-sidenav-streams.order-numbers-label}}",
         "order-numbers-label": "{{reading-list-detail.order-numbers-label}}",
-        "bulk-mode-label": "Stapelmodus"
+        "bulk-mode-label": "Stapelmodus",
+        "no-smart-filters-title": "Noch keine intelligenten Filter",
+        "no-smart-filters-description": "Speichern Sie eine gefilterte Ansicht als intelligenten Filter und fügen Sie sie dann hier hinzu, damit sie in Ihrer Seitennavigation angezeigt wird.",
+        "go-to-smart-filters": "Zu den intelligenten Filtern wechseln",
+        "all-smart-filters-added": "Alle Smart-Filter befinden sich bereits in Ihrer seitlichen Navigationsleiste.",
+        "no-external-sources-title": "Noch keine externen Quellen",
+        "no-external-sources-description": "Füge einen weiteren Kavita-Server hinzu und trage ihn dann hier ein, um über die seitliche Navigationsleiste dorthin zu gelangen.",
+        "go-to-external-sources": "Zu den externen Quellen",
+        "all-external-sources-added": "Alle externen Quellen befinden sich bereits in Ihrer seitlichen Navigationsleiste.",
+        "no-data-filtered": "{{common.no-data-filtered}}"
     },
     "manage-external-sources": {
         "add-source": "Hinzufügen",
@@ -1872,11 +2048,19 @@
         "description": "Erweitern Sie Ihre Erfahrung, indem Sie externe Server hinzufügen und sie bequem in Ihre Seitennavigation einbinden, um schnellen Zugriff auf Ihren Server und den Server Ihrer Freunde zu erhalten.",
         "clear": "{{common.clear}}",
         "filter": "{{common.filter}}",
-        "no-data": "Es sind keine externen Quellen vorhanden"
+        "no-data": "Noch keine externen Quellen",
+        "no-data-description": "Füge hier einen weiteren Kavita-Server hinzu und füge ihn dann in deine seitliche Navigationsleiste ein, um mit einem Klick dorthin zu springen.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}",
+        "in-side-nav": "In der seitlichen Navigationsleiste",
+        "edit-alt": "{{name}} bearbeiten",
+        "delete-alt": "{{name}} löschen",
+        "confirm-delete": "{{name}} löschen?",
+        "confirm-delete-in-side-nav": "{{name}} löschen? Es wird auch aus Ihrer seitlichen Navigationsleiste entfernt."
     },
     "manage-smart-filters": {
         "delete": "{{common.delete}}",
-        "no-data": "Keine intelligenten Filter vorhanden",
+        "no-data": "Noch keine intelligenten Filtervvvvvvvv",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
         "errored": "Es liegt ein Kodierungsfehler im Filter vor. Sie müssen ihn neu erstellen.",
@@ -1888,19 +2072,12 @@
         "edit-smart-filter": "Bearbeite {{name}}",
         "filter-name-unique": "Die Namen der intelligenten Filter müssen eindeutig sein",
         "no-content": "Dieser intelligente Filter hat keine Ergebnisse auf dem Dashboard",
-        "entity-type-label": "Entitätstyp"
-    },
-    "edit-external-source-item": {
-        "not-unique": "Für diesen Host existiert eine externe Quelle. Stellen Sie sicher, dass Sie keine Duplikate haben",
-        "title": "Neue externe Quelle",
-        "host-label": "Host",
-        "name-label": "Name",
-        "api-key-label": "API-Schlüssel",
-        "save": "{{common.save}}",
-        "edit": "{{common.edit}}",
-        "cancel": "{{common.cancel}}",
-        "delete": "{{common.delete}}",
-        "api-key-tooltip": "Keine automatische Anmeldung erforderlich, wenn der Host OIDC verwendet"
+        "entity-type-label": "Entitätstyp",
+        "no-data-description": "Öffnen Sie „Alle Serien“ (oder „Leselisten“, „Personen durchsuchen“, „Anmerkungen“), richten Sie einen Filter ein, geben Sie ihm einen Namen und klicken Sie auf „Speichern“.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}",
+        "go-to-all-series": "Zu allen Serien",
+        "all-types": "Alle"
     },
     "stream-pipe": {
         "on-deck": "{{dashboard.on-deck-title}}",
@@ -2109,7 +2286,24 @@
         "confirm-rerun-backfill": "Sie haben bereits mindestens einmal Scrobble-Ereignisse für {{provider}} generiert. Das Nachholen von Daten kann das Scrobbeln der zuletzt gelesenen Ereignisse verzögern. Möchten Sie wirklich fortfahren?",
         "tokens-expired": "Ein oder mehrere Verbindungstoken sind abgelaufen. Das Scrobbeln und die Synchronisierung werden unterbrochen, bis Sie diese in Kavita+ > Verbindungen neu generieren",
         "change-email-success": "Ein Bestätigungslink wurde an Ihre neue E-Mail-Adresse gesendet. Klicken Sie darauf, um die Änderung abzuschließen.",
-        "change-email-error": "Wir konnten Ihre E-Mail-Adresse nicht ändern. Bitte versuchen Sie es erneut oder wenden Sie sich an den Support, falls das Problem weiterhin auftritt."
+        "change-email-error": "Wir konnten Ihre E-Mail-Adresse nicht ändern. Bitte versuchen Sie es erneut oder wenden Sie sich an den Support, falls das Problem weiterhin auftritt.",
+        "confirm-clear-media-issues": "Alle Medienprobleme entfernen, auch die bereits verworfenen? Dateien, bei denen weiterhin Probleme bestehen, werden beim nächsten Scan erneut gemeldet.",
+        "debug-export-downloading": "Debug-Export herunterladen",
+        "scan-all-queued": "Scan für alle Bibliotheken in der Warteschlange",
+        "confirm-delete-kobo-reading-list": "Möchten Sie die Leseliste wirklich löschen? Sie wird zur Synchronisierung von Medien mit Ihrem Kobo verwendet.",
+        "confirm-delete-reading-lists": "Möchten Sie wirklich mehrere Leselisten löschen?",
+        "confirm-delete-reading-lists-kobo": "Möchten Sie wirklich mehrere Leselisten löschen? Eine davon wird zur Synchronisierung Ihrer Medien mit Ihrem Kobo verwendet.",
+        "reading-profile-switched": "Verwendung des Leseprofils {{name}}",
+        "reading-profile-switched-series": "Unter Verwendung Ihrer Einstellungen für {{seriesName}}",
+        "reading-profile-switch-failed": "Das Leseprofil für {{seriesName}} konnte nicht geladen werden; die Einstellungen werden nicht gespeichert",
+        "kobo-sync-point": {
+            "confirm-delete": "Dieses Gerät vergessen? Dann werden auch dessen Konvertierungseinstellungen gelöscht, und bei der nächsten Verbindung wird eine neue Synchronisierung gestartet.",
+            "deleted": "Gerät vergessen",
+            "restored": "Kapitel wiederhergestellt",
+            "copied": "Geräte-ID wurde in Ihre Zwischenablage kopiert"
+        },
+        "confirm-delete-kobo-collection": "Möchten Sie die Sammlung wirklich löschen? Sie wird zur Synchronisierung von Medien mit Ihrem Kobo verwendet.",
+        "confirm-delete-collections-kobo": "Möchten Sie wirklich mehrere Sammlungen löschen? Eine davon wird zur Synchronisierung Ihrer Medien mit Ihrem Kobo verwendet."
     },
     "read-time-pipe": {
         "less-than-hour": "<1 Stunde",
@@ -2209,7 +2403,8 @@
         "add-to-dashboard": "Zu Dashboard hinzufügen",
         "add-to-dashboard-tooltip": "Fügt den intelligenten Filter am Ende Ihres Dashboards hinzu",
         "add-to-side-nav": "Zur Seitennavigation hinzufügen",
-        "add-to-side-nav-tooltip": "Fügt den intelligenten Filter am Ende der Seitennavigation hinzu"
+        "add-to-side-nav-tooltip": "Fügt den intelligenten Filter am Ende der Seitennavigation hinzu",
+        "kobo-sync": "Kobo Sync"
     },
     "preferences": {
         "left-to-right": "Links nach rechts",
@@ -2258,7 +2453,8 @@
         "min": "Der Wert muss größer als {{min}} sein",
         "max": "Der Wert muss kleiner als {{max}} sein",
         "invalid-amazon-code": "Die ASIN sollte mit „B0“ oder „BT“ beginnen",
-        "invalid-asin": "Dies ist keine gültige ASIN"
+        "invalid-asin": "Dies ist keine gültige ASIN",
+        "username-pattern-validation": "Der Benutzername darf nur Buchstaben von A bis Z, Ziffern sowie die Zeichen - . _ @ + / enthalten"
     },
     "entity-type": {
         "volume": "Band",
@@ -2361,7 +2557,9 @@
         "libraries": "Bibliotheken",
         "confirm": "Bestätigen",
         "selected": "Ausgewählt",
-        "done": "Fertig"
+        "done": "Fertig",
+        "no-data-filtered": "Es wurden keine Artikel gefunden, die Ihren aktuellen Filtereinstellungen entsprechen.",
+        "no-data-filtered-description": "Ändern oder löschen Sie den Filter, um weitere Ergebnisse anzuzeigen."
     },
     "confirm": {
         "alert": "Warnung",
@@ -2461,7 +2659,9 @@
         "is-standalone-label": "Einzelband",
         "is-standalone-tooltip": "Aktivieren Sie diese Option, wenn diese Serie ein einzelnes Buch ist und Hardcover dafür keinen Serieneintrag hat",
         "special-count": "{{match-series-result-item.special-count}}",
-        "provider-switch-help": "Die Ergebnisse stammen von {{provider}}. Wenn Sie eine Übereinstimmung auswählen, wird diese Serie auf {{provider}} umgestellt"
+        "provider-switch-help": "Die Ergebnisse stammen von {{provider}}. Wenn Sie eine Übereinstimmung auswählen, wird diese Serie auf {{provider}} umgestellt",
+        "bad-match": "Keine Übereinstimmung",
+        "bad-match-tooltip": "Alle externen IDs löschen und erneut suchen"
     },
     "email-history": {
         "description": "Hier finden Sie alle E-Mails, die von Kavita gesendet wurden und an welchen Benutzer.",
@@ -2758,13 +2958,19 @@
         "series-count-label": "Anzahl der Serien",
         "cover-image-description": "{{edit-series-modal.cover-image-description}}",
         "issue-count": "{{common.issue-count}}",
-        "series-count": "{{common.series-count}}"
+        "series-count": "{{common.series-count}}",
+        "no-data": "{{common.no-data}}",
+        "no-data-description": "Personen werden hier angezeigt, sobald in den Metadaten einer gescannten Datei ein Autor, Künstler oder eine andere Rolle genannt wird.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}"
     },
     "browse-genres": {
         "title": "Genres durchsuchen",
         "genre-count": "{{num}} Genres",
         "issue-count": "{{common.issue-count}}",
-        "series-count": "{{common.series-count}}"
+        "series-count": "{{common.series-count}}",
+        "no-data": "{{common.no-data}}",
+        "no-data-description": "Genres werden hier angezeigt, sobald eine gescannte Serie eines in ihren Metadaten enthält oder Kavita+ eines hinzufügt."
     },
     "breakpoint-pipe": {
         "never": "Niemals",
@@ -2799,7 +3005,9 @@
         "title": "Tags durchsuchen",
         "genre-count": "{{num}} Tags",
         "issue-count": "{{common.issue-count}}",
-        "series-count": "{{common.series-count}}"
+        "series-count": "{{common.series-count}}",
+        "no-data": "{{common.no-data}}",
+        "no-data-description": "Tags werden hier angezeigt, sobald eine gescannte Serie eines in ihren Metadaten enthält oder Kavita+ eines hinzufügt."
     },
     "generic-filter-field-pipe": {
         "person-name": "Name",
@@ -3025,7 +3233,11 @@
     "all-annotations": {
         "annotations-count": "{{num}} Anmerkungen",
         "export": "Exportieren",
-        "title": "Alle Anmerkungen"
+        "title": "Alle Anmerkungen",
+        "no-data": "{{common.no-data}}",
+        "no-data-description": "Markieren Sie Text im Buch-Reader, um eine Anmerkung hinzuzufügen.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}"
     },
     "multi-check-box-form": {
         "select-all": "Alle auswählen",
@@ -3085,7 +3297,9 @@
         "key-bind-title-last-page": "Letzte Seite",
         "key-bind-tooltip-last-page": "Zur letzten Seite wechseln",
         "key-bind-title-navigate-home": "Zur Startseite navigieren",
-        "key-bind-tooltip-navigate-home": "Öffnet das Dashboard von überall in Kavita"
+        "key-bind-tooltip-navigate-home": "Öffnet das Dashboard von überall in Kavita",
+        "key-bind-title-open-event-widget": "Event-Widget öffnen",
+        "key-bind-tooltip-open-event-widget": "Öffnet das Popover des Ereignis-Widgets"
     },
     "manage-auth-keys": {
         "auth-keys-title": "Authentifizierungsschlüssel verwalten",
@@ -3107,7 +3321,9 @@
         "copy-key": "{{common.copy}}",
         "clients-opds-error": "OPDS-URL für Schlüssel {{key}} konnte nicht geladen werden",
         "no-data": "{{common.no-data}}",
-        "no-data-description": "Sie haben noch keine Authentifizierungsschlüssel."
+        "no-data-description": "Sie haben noch keine Authentifizierungsschlüssel.",
+        "rotate-all": "Alle drehen",
+        "confirm-rotate-all": "Möchten Sie wirklich alle Ihre Authentifizierungsschlüssel rotieren?"
     },
     "create-auth-key": {
         "create-title": "Authentifizierungsschlüssel erstellen",
@@ -3119,7 +3335,8 @@
         "never": "Nie",
         "cancel": "{{common.cancel}}",
         "close": "{{common.close}}",
-        "save": "{{common.save}}"
+        "save": "{{common.save}}",
+        "duplicate-name-validation": "Der Name des Authentifizierungsschlüssels muss eindeutig sein"
     },
     "review-list-item": {
         "by-label": "Von",
@@ -3138,7 +3355,8 @@
         "client-devices-this-month-header": "Client-Geräte dieses Monats",
         "client-devices-mobile-vs-pc-header": "Mobilgeräte vs. PCs in diesem Monat",
         "client-devices-header": "{{manage-devices.client-devices-header}}",
-        "no-data": "{{common.no-data}}"
+        "no-data": "{{common.no-data}}",
+        "client-devices-description": "{{manage-devices.client-devices-description}}"
     },
     "most-active-users": {
         "title": "Aktivste Leser",
@@ -3167,7 +3385,8 @@
         "unknown": "Unbekannt",
         "oidc": "OIDC",
         "jwt": "JWT",
-        "auth-key": "Authentifizierungsschlüssel"
+        "auth-key": "Authentifizierungsschlüssel",
+        "kobo": "Kobo"
     },
     "client-device-client-type-pipe": {
         "web-browser": "Webbrowser",
@@ -3176,7 +3395,9 @@
         "panels": "Panels",
         "librera": "Librera",
         "opds-client": "OPDS-Client",
-        "unknown": "{{client-device-auth-type-pipe.unknown}}"
+        "unknown": "{{client-device-auth-type-pipe.unknown}}",
+        "kobo": "Kobo",
+        "tooling": "Werkzeuge"
     },
     "files-over-time": {
         "title": "Im Laufe der Zeit hinzugefügte Dateien",
@@ -3205,9 +3426,12 @@
         "k+-badge": "K+-Abonnent"
     },
     "profile-review-list": {
-        "no-data": "Keine Rezensionen, oder Rezensionen werden nicht geteilt",
         "filter-label": "Nach Serie filtern",
-        "clear-rating-alt": "Bewertungsfilter löschen"
+        "clear-rating-alt": "Bewertungsfilter löschen",
+        "no-data-title": "Es sind keine Bewertungen vorhanden",
+        "no-data-description": "Es gibt noch keine Bewertungen, oder dieser Nutzer hat sie nicht veröffentlicht.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}"
     },
     "profile-stat-bar": {
         "books-read-label": "Gelesene Bücher",
@@ -3237,7 +3461,8 @@
     "favorite-authors": {
         "title": "Meistgelesene Autoren",
         "sub-title": "Der meistgelesene Autor von {{name}} ist {{author}} mit insgesamt {{count}} Lesungen",
-        "no-data": "{{common.no-data}}"
+        "no-data": "{{common.no-data}}",
+        "chapter-count": "{{common.chapter-count}}"
     },
     "page-spread": {
         "title": "Kapitel nach Seitenzahl",
@@ -3281,7 +3506,9 @@
     "profile-overview": {
         "currently-reading": "Aktuell am Lesen",
         "want-to-read": "{{side-nav.want-to-read}}",
-        "just-finished-reading": "Gerade zu Ende gelesen"
+        "just-finished-reading": "Gerade zu Ende gelesen",
+        "no-data": "Hier steht noch nichts",
+        "no-data-description": "Reihen werden hier angezeigt, sobald sie gelesen, fertig gelesen oder zur Liste „Möchte ich lesen“ hinzugefügt wurden."
     },
     "activity-graph": {
         "title": "Leseaktivität",
@@ -3358,7 +3585,8 @@
         "pagination-label": "Aktivitätsseiten",
         "page-info": "Seite {{current}} von {{total}} ({{items}} Ergebnisse insgesamt)",
         "num-more": "{{num}} weitere",
-        "generated-session-tooltip": "Diese Lesesitzung wurde automatisch anhand einer Schätzung erzeugt"
+        "generated-session-tooltip": "Diese Lesesitzung wurde automatisch anhand einer Schätzung erzeugt",
+        "no-data-description": "Lesesitzungen werden hier angezeigt, sobald etwas gelesen wurde."
     },
     "client-device-type-pipe": {
         "mobile": "Mobilgerät",
@@ -4139,16 +4367,18 @@
     },
     "audit-log-messages": {
         "rate-limit-hit": "Ratenbegrenzung erreicht",
-        "invalid-token": "Ungültiges AniList-Token",
+        "invalid-token": "Ungültiges Token",
         "unknown-series": "Unbekannte Serie",
         "series-dont-match": "Als „Keine Übereinstimmung“ gekennzeichnete Serien",
         "scrobble-hold-active": "Die Serie wurde vorläufig ausgesetzt",
         "library-scrobbling-disabled": "Bibliotheks-Scrobbling deaktiviert",
-        "token-expired": "Der AniList-Token ist abgelaufen",
+        "token-expired": "Das Token ist abgelaufen",
         "no-matches": "Es wurden keine Treffer mit ausreichender Sicherheit gefunden, um eine automatische Auswahl vorzunehmen",
         "too-many-matches": "Es wurden mehrere Übereinstimmungen mit hoher Sicherheit gefunden; ein manueller Eingriff ist erforderlich",
         "series-missing-required-ids": "Das Scrobbeln ist nicht möglich, da bei dieser Serie die erforderlichen externen IDs fehlen",
-        "chapter-missing-required-ids": "Das Scrobbeln ist nicht möglich, da in diesem Kapitel die erforderlichen externen IDs fehlen"
+        "chapter-missing-required-ids": "Das Scrobbeln ist nicht möglich, da in diesem Kapitel die erforderlichen externen IDs fehlen",
+        "api-unavailable": "Kavita+ oder der Anbieter ist nicht erreichbar",
+        "missing-provider-id": "Das Scrobbeln ist nicht möglich, da bei dieser Serie die externe ID für diesen Anbieter fehlt"
     },
     "metadata-provider-title-pipe": {
         "hardcover": "Hardcover",
@@ -4350,5 +4580,495 @@
         "excluded-libraries-tooltip": "Zu überspringende Bibliotheken",
         "queued-title": "Zur Wiederholung in die Warteschlange gestellt",
         "queued-description": "Die Bearbeitung beginnt in Kürze, bitte haben Sie etwas Geduld."
+    },
+    "dashboard-empty-state": {
+        "no-libraries-title": "Noch keine Bibliotheken",
+        "no-libraries-description": "Füge eine Bibliothek hinzu, die auf einen Ordner mit deinen Büchern, Mangas oder Comics verweist, und Kavita wird diese scannen.",
+        "add-library": "Bibliothek hinzufügen",
+        "not-granted-title": "Es sind keine Bibliotheken vorhanden",
+        "not-granted-description": "Ihnen wurde kein Zugriff auf Bibliotheken gewährt.",
+        "no-series-title": "Noch keine Serie",
+        "no-series-description": "Deine Bibliotheken haben noch nichts zum Lesen gefunden. Hier ist, worauf jede einzelne gestoßen ist.",
+        "edit-folders": "Ordner bearbeiten",
+        "open-settings": "Bibliotheks-Einstellungen öffnen",
+        "scan-again": "Erneut scannen",
+        "scan-in-progress": "Ein Scan dieser Bibliothek steht in der Warteschlange oder wird gerade ausgeführt. Diese Anzeige wird aktualisiert, sobald der Vorgang abgeschlossen ist.",
+        "docker-mapping-hint": "Überprüfen Sie unter Docker, ob der Ordner in den Container eingebunden ist.",
+        "docker-guide-link": "Docker-Leitfaden",
+        "nothing-yet-title": "Hier ist noch nichts",
+        "nothing-yet-description": "In Ihren Bibliotheken gibt es noch nichts zu lesen."
+    },
+    "client-device-item": {
+        "auth-type-label": "Authentifizierungstyp",
+        "app-version": "v{{version}}",
+        "first-seen-tooltip": "Erstmals gesehen am {{date}}",
+        "active": "Active",
+        "name-alt": "Gerätename",
+        "save": "{{common.save}}",
+        "configure": "Konfigurieren",
+        "configure-alt": "Konfigurieren {{device}}",
+        "actions-alt": "Aktionen für {{device}}"
+    },
+    "client-device-groups": {
+        "count-alt": "Geräte: {{count}}",
+        "e-readers-title": "E-Reader",
+        "e-readers-hint": "Kobo",
+        "browsers-title": "Browser",
+        "browsers-hint": "Web-Apps und einfache Browser",
+        "reading-apps-title": "Lese-Apps",
+        "reading-apps-hint": "KOReader, Panels, Librera, OPDS",
+        "tooling-title": "Werkzeuge",
+        "tooling-hint": "Skripte und API-Tools wie Postman, curl, Python und PowerShell",
+        "unknown-title": "Unbekannt",
+        "unknown-hint": "Im User-Agent ist nichts enthalten, was Kavita erkennt"
+    },
+    "library-detail": {
+        "no-data": "In dieser Bibliothek gibt es noch keine Serien",
+        "no-data-description": "Hier wurde nichts gefunden. Durchsuchen Sie die Bibliothek oder sehen Sie in deren Ordnern nach, falls Sie etwas erwartet haben.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}"
+    },
+    "folder-watch-mode-pipe": {
+        "off": "Aus",
+        "automatic": "Automatisch",
+        "automatic-recommended": "Automatisch (empfohlen)",
+        "file-watcher": "Datei-Überwachung",
+        "polling": "Umfrage"
+    },
+    "folder-watch-mode-description-pipe": {
+        "off": "Änderungen werden beim planmäßigen Scan oder bei einem manuellen Scan erfasst.",
+        "automatic": "Kavita wählt für jeden Ordner die beste Methode zur Erkennung von Änderungen aus.",
+        "file-watcher": "Verwendet native Änderungsereignisse des Betriebssystems, unterstützt jedoch nur eine begrenzte Anzahl von Konfigurationen. Docker auf einer Netzwerkfreigabe, Docker-Desktop-Hostordner oder FUSE-Pools werden nicht unterstützt.",
+        "polling": "Überprüft die Ordner in regelmäßigen Abständen. Ist langsamer als File Watcher, funktioniert aber überall."
+    },
+    "folder-watch-status-pipe": {
+        "server-off": "Aus",
+        "off": "Nicht angesehen",
+        "trial": "Testen",
+        "watching": "Zuschauen",
+        "polling": "Umfrage"
+    },
+    "folder-watch-status-detail-pipe": {
+        "server-off": "Die Ordnerüberwachung ist für den Server deaktiviert.",
+        "trial": "Beobachten und bei jedem Scan den Beobachter überprüfen. Bisher wurden {{successes}} von {{needed}} Änderungen erfasst. Neue Dateien bringen das Projekt voran.",
+        "trial-waiting-scan": "{{successes}} von {{needed}} Änderungen wurden erkannt. Es wird auf einen vollständigen Bibliotheksscan gewartet.",
+        "missed-change": "Der Beobachter hat eine Änderung in {{folder}} übersehen.",
+        "errors": "Beim Anzeigen von {{folder}} sind zu viele Fehler aufgetreten.",
+        "polling": "Überprüft die Ordner nach einem festgelegten Zeitplan.",
+        "polling-network": "Ein Ordner befindet sich auf einem Netzwerklaufwerk, daher überprüft Kavita die Ordner nach einem festgelegten Zeitplan."
+    },
+    "folder-watch-fallback-reason-pipe": {
+        "errors": "Watcher ist fehlgeschlagen",
+        "missed-change": "Eine Änderung übersehen"
+    },
+    "folder-check-warnings": {
+        "folder-missing": "Dieser Ordner existiert auf dem Server nicht.",
+        "folder-unreadable": "Kavita kann diesen Ordner nicht lesen. Überprüfen Sie die Berechtigungen.",
+        "folder-empty": "Dieser Ordner ist auf dem Server leer.",
+        "folder-files-at-root": "Die Dateien befinden sich direkt in diesem Stammordner, in dem Kavita niemals nachsieht. Kavita durchsucht nur Ordner, die sich im Stammverzeichnis befinden.",
+        "folder-no-supported-files": "In diesem Ordner wurden keine Dateien gefunden, die Kavita lesen kann. Kavita liest Archive (.cbz, .cbr, .zip, .rar, .7z, .cb7, .cbt), EPUB, PDF und Bilder (.png, .jpg, .webp, .gif, .avif).",
+        "folder-wrong-types": "Es wurde {{found}} gefunden, aber diese Bibliothek liest nur {{reads}}.",
+        "folder-some-skipped": "{{read}}-Dateien werden gelesen. {{skipped}}-Dateien werden übersprungen.",
+        "folder-all-excluded": "Alle {{count}} Dateien hier entsprechen Ihren Ausschlussmustern.",
+        "folder-unreadable-subfolders": "Kavita kann {{count}} der Ordner in diesem Ordner nicht öffnen, daher werden deren Dateien nicht gezählt. Überprüfen Sie deren Zugriffsrechte.",
+        "folder-timed-out": "Dieser Ordner wurde zu langsam gelesen, sodass eine Zeitüberschreitung auftrat. Einige Dateien wurden möglicherweise nicht gezählt.",
+        "file-type-count": "{{count}} {{type}} Dateien",
+        "file-type-count-capped": "{{count}}+ {{type}} Dateien",
+        "turn-on-file-type": "Aktivieren Sie {{type}} unter „Dateitypen“",
+        "change-library-type": "Bibliotheksart ändern",
+        "edit-exclude-patterns": "Ausschlussmuster bearbeiten",
+        "folder-guide-link": "Ordnerübersicht",
+        "docker-mapping-hint": "Überprüfen Sie, ob dieser Ordner dem Container zugeordnet ist.",
+        "docker-permissions-hint": "Überprüfen Sie die PUID und die PGID, unter denen der Container ausgeführt wird.",
+        "docker-guide-link": "Docker-Leitfaden"
+    },
+    "media-issues-table": {
+        "select-all-label": "{{common.select-all}}",
+        "select-alt": "Wählen Sie {{file}} aus",
+        "file-header": "Datei",
+        "series-header": "Serie",
+        "reason-header": "Grund",
+        "last-seen-header": "Zuletzt gesehen",
+        "actions-header": "Aktionen",
+        "no-series": "Keine Serie",
+        "show-details": "Details anzeigen",
+        "hide-details": "Details ausblenden",
+        "first-seen-label": "Erstmals gesehen: {{date}}",
+        "dismiss": "Abweisen",
+        "restore": "Wiederherstellen",
+        "dismiss-alt": "{{file}} ausblenden",
+        "restore-alt": "{{file}} wiederherstellen",
+        "dismiss-selected": "Ausgewählte ({{count}}) verwerfen",
+        "restore-selected": "Ausgewählte wiederherstellen ({{count}})"
+    },
+    "kepubify-source-pipe": {
+        "shipped": "Versendet über kepubify",
+        "custom": "Benutzerdefinierte „kepubify“-Einstellung in „appsettings.json“"
+    },
+    "kobo-device-preset-pipe": {
+        "custom": "Benutzerdefiniert",
+        "libra-colour": "Libra Colour",
+        "clara-colour": "Clara Colour",
+        "libra-two": "Libra 2 / Libra H2O",
+        "clara-bw": "Clara BW / Clara 2E / Clara HD",
+        "sage": "Sage / Forma",
+        "elipsa": "Elipsa / Aura ONE"
+    },
+    "kobo-crop-mode-pipe": {
+        "off": "Aus",
+        "margins": "Margen",
+        "margins-and-page-numbers": "Ränder und Seitenzahlen"
+    },
+    "kobo-spread-mode-pipe": {
+        "leave": "So lassen",
+        "split": "Split",
+        "rotate": "Drehen",
+        "split-and-rotate": "Teilen und Drehen"
+    },
+    "reading-direction-override-pipe": {
+        "use-reading-profile": "Leseprofil verwenden",
+        "left-to-right": "{{preferences.left-to-right}}",
+        "right-to-left": "{{preferences.right-to-left}}"
+    },
+    "kepubify-check-status-pipe": {
+        "checking": "Kepubify wird überprüft…",
+        "supported": "Die Kepub-Konvertierung funktioniert",
+        "not-supported": "Die Kepub-Konvertierung ist deaktiviert"
+    },
+    "kepubify-off-reason-pipe": {
+        "disabled": "In den Einstellungen deaktiviert",
+        "file-missing": "Die Datei „kepubify“ existiert nicht",
+        "hash-mismatch": "Die mitgelieferte Kepubify-Version stimmt mit keiner bekannten Version überein, daher wurde sie deaktiviert. Ersetzen Sie die Datei oder legen Sie „KepubifyPath“ in der Datei „appsettings.json“ fest und aktivieren Sie die Funktion anschließend wieder",
+        "version-check-failed": "In der Datei wurde keine Kepubify-Version angegeben"
+    },
+    "manage-kobo": {
+        "kobo-sync-settings-title": "Einstellungen synchronisieren",
+        "setup-title": "Kobo einrichten",
+        "description": "Legen Sie fest, wie Ihre Inhalte von Kavita mit Ihrem Kobo synchronisiert werden sollen. Hier erfahren Sie, wie Sie Ihr Gerät einrichten {{wikiLink}}",
+        "wiki": "hier",
+        "kobo-sync-disabled-alert": "Kobo Sync wurde von Ihrem Administrator deaktiviert.",
+        "kobo-sync-no-download-role": "Für Kobo Sync ist die Rolle „Download“ erforderlich. Wenden Sie sich an Ihren Administrator, um Hilfe zu erhalten.",
+        "kobo-sync-no-host-name": "Für Kobo Sync muss ein Hostname festgelegt werden. Wenden Sie sich an Ihren Administrator, um Hilfe zu erhalten.",
+        "kobo-sync-no-host-name-admin-action": "Richten Sie einen Hostnamen ein, damit Kobo Sync von allen genutzt werden kann",
+        "hostname-label": "{{manage-email-settings.host-name-label}}",
+        "hostname-tooltip": "Dadurch wird Kobo mitgeteilt, wie der Kavita-Server erreicht werden kann.",
+        "sync-item-limit-label": "Limit für zu synchronisierende Elemente",
+        "sync-item-limit-tooltip": "Maximale Anzahl von Elementen, die pro Synchronisierungsanforderung an das Gerät gesendet werden. Zwischen 25 und 100.",
+        "forward-to-kobo-store-label": "An Kobo weiterleiten",
+        "forward-to-kobo-store-tooltip": "Aktivieren Sie die Kobo Store-Funktionen auf Ihrem E-Reader, darunter den Kauf von Büchern, „Discover“ und die Anzeige Ihrer Kobo-Käufe neben Ihrer Kavita-Bibliothek. Deaktivieren Sie diese Funktion, um zu verhindern, dass Ihr Gerät eine Verbindung zu den Servern von Kobo herstellt.",
+        "create-on-deck-collection-label": "„Weiterlesen“-Tag",
+        "create-on-deck-collection-tooltip": "Synchronisieren Sie „Weiterlesen“ als Tag mit Kobo",
+        "sync-sources-title": "Synchronisierungsquellen",
+        "sync-sources-tooltip": "Legen Sie fest, welche Bücher/Kapitel mit Ihrem Kobo synchronisiert werden sollen. Bei jeder Quelle wird alles synchronisiert, sofern keine bestimmten Elemente ausgewählt wurden",
+        "sync-libraries-label": "Bibliotheken",
+        "sync-libraries-tooltip": "Aktivieren Sie die Synchronisierung von Kapiteln in Ihren Bibliotheken.",
+        "sync-libraries-selection-label": "Zu synchronisierende Bibliotheken",
+        "sync-reading-lists-label": "Leselisten",
+        "sync-reading-lists-tooltip": "Ermöglicht die Synchronisierung von Leselisten mit Ihrem Kobo als Tags.",
+        "sync-reading-lists-selection-label": "Zu synchronisierende Leselisten",
+        "sync-collections-label": "Sammlungen",
+        "sync-collections-tooltip": "Aktivieren Sie die Synchronisierung von Sammlungen mit Ihrem Kobo als Tags.",
+        "sync-collections-selection-label": "Zu synchronisierende Sammlungen",
+        "sync-smart-filters-label": "Intelligente Filter synchronisieren",
+        "sync-smart-filters-tooltip": "In Kürze verfügbar. Smart-Filter können derzeit noch nicht als Kobo-Synchronisierungsquelle verwendet werden",
+        "managed-collection-label": "Verwaltete Sammlung",
+        "managed-collection-tooltip": "Sammlung, der Empfehlungen hinzugefügt werden, wenn Sie diese auf Ihrem Kobo „kaufen“. Dies ist erforderlich, damit die Funktion ordnungsgemäß funktioniert",
+        "kobo-devices-title": "Kobo-Geräte",
+        "kobo-devices-description": "Hier werden alle Kobo-Geräte aufgelistet, die mit Ihrem Konto synchronisiert sind. Über das Zahnrad-Symbol können Sie das Gerät umbenennen oder die Art und Weise anpassen, wie Comics für dessen Bildschirm konvertiert werden. Entfernen Sie ein Gerät aus der Liste, damit es eine neue Synchronisierung durchführt.",
+        "device-label": "Gerät",
+        "copy-device-id-alt": "Geräte-ID kopieren",
+        "display-label": "Anzeige",
+        "size-value": "{{width}}×{{height}}",
+        "color-label": "Farbe",
+        "grayscale-label": "Graustufen",
+        "no-profile-label": "Noch nicht eingerichtet",
+        "no-profile-tooltip": "Die Konvertierungseinstellungen werden angezeigt, sobald Kobo das nächste Mal synchronisiert wird",
+        "configure-tooltip": "Konfigurieren",
+        "configure-alt": "{{device}} konfigurieren",
+        "forget-device-tooltip": "Gerät vergessen",
+        "forget-device-alt": "Vergiss {{device}}",
+        "removed-chapters-label": "Entfernte Kapitel",
+        "view-removed-chapters-tooltip": "Die auf diesem Gerät entfernten Kapitel anzeigen",
+        "view-removed-chapters-alt": "Gelöschte Kapitel anzeigen, {{count}}",
+        "last-sync-label": "Letzte Synchronisierung",
+        "no-devices-title": "Keine Kobo-Geräte",
+        "no-devices-description": "Ein Gerät wird hier angezeigt, nachdem es zum ersten Mal mit Ihrem Konto synchronisiert wurde.",
+        "load-error-title": "Die Kobo-Einstellungen konnten nicht geladen werden",
+        "load-error-description": "Aktualisieren Sie die Seite, um es erneut zu versuchen.",
+        "kobo-sync-url-label": "Kobo-Sync-URL",
+        "image-only": "{{manage-auth-keys.image-only}}",
+        "opds": "{{manage-auth-keys.opds}}",
+        "host-name-label": "{{manage-settings.host-name-label}}",
+        "host-name-tooltip": "{{manage-settings.host-name-tooltip}}"
+    },
+    "restore-chapters-modal": {
+        "title": "Entfernte Kapitel",
+        "description": "Diese Kapitel wurden auf Ihrem Kobo entfernt und werden bei der Synchronisierung übersprungen. Wählen Sie die Kapitel aus, die Sie erneut synchronisieren möchten, und stellen Sie sie dann wieder her",
+        "no-data": "{{common.no-data}}",
+        "no-data-description": "Für dieses Gerät stehen keine Kapitel zur Wiederherstellung zur Verfügung.",
+        "selected-count": "{{selected}} von {{total}} ausgewählt",
+        "select-all": "{{common.select-all}}",
+        "clear-selection": "Löschen",
+        "load-error-title": "Die Kapitelangaben konnten nicht geladen werden",
+        "load-error-description": "Schließen Sie das Dialogfeld und versuchen Sie es erneut.",
+        "cancel": "{{common.cancel}}",
+        "close": "{{common.close}}",
+        "restore-selected": "Ausgewählte wiederherstellen ({{count}})",
+        "series-label": "Serientitel",
+        "chapter-title-label": "Kapitelüberschrift",
+        "removed-at-label": "Entfernt",
+        "select-chapter-alt": "{{title}} auswählen",
+        "unselect-chapter-alt": "Auswahl aufheben {{title}}"
+    },
+    "edit-kobo-settings-modal": {
+        "title": "{{name}} konfigurieren",
+        "admin-title": "Standard-Einstellungen von Kobo",
+        "admin-applies-title": "Gilt für neue Kobo-Geräte",
+        "admin-applies-body": "Bei der erstmaligen Synchronisierung eines Kobo-Geräts werden zunächst diese Bildeinstellungen verwendet, wobei das jeweilige Modell die Bildschirmgröße und die Farbe festlegt. Bereits eingerichtete Kobo-Geräte behalten ihre Einstellungen bei.",
+        "processing-off-title": "Die Bildverarbeitung ist deaktiviert",
+        "processing-off-body": "Ein Administrator hat die Bildverarbeitung auf diesem Server deaktiviert, daher werden diese Bildeinstellungen derzeit nicht verwendet und können vorerst nicht geändert werden.",
+        "disable-image-processing-label": "Bildverarbeitung deaktivieren",
+        "disable-image-processing-tooltip": "Kobo-Downloads werden lediglich in der Größe angepasst, für Schwarz-Weiß-Bildschirme in Graustufen umgewandelt und komprimiert. Verwenden Sie diese Funktion, wenn das Erstellen von Büchern für diesen Server zu langsam ist. Nutzer können ihre Bildeinstellungen nicht ändern, solange diese Funktion aktiviert ist.",
+        "close": "{{common.close}}",
+        "cancel": "{{common.cancel}}",
+        "save": "{{common.save}}",
+        "changes-apply-title": "Die Änderungen gelten für neue Downloads",
+        "changes-apply-body": "Ein Buch, das sich bereits auf Ihrem Kobo befindet, behält seine alten Einstellungen bei. Löschen Sie es vom Kobo und laden Sie es erneut herunter, um die Änderungen zu übernehmen.",
+        "name-label": "Name",
+        "name-tooltip": "Hier und auf der Seite „Geräte“ angezeigt.",
+        "duplicate-name-validation": "Ein anderes Ihrer Geräte verwendet diesen Namen bereits",
+        "model-label": "Model",
+        "device-id-label": "Geräte-ID",
+        "copy-device-id-alt": "Geräte-ID kopieren",
+        "preset-label": "Voreinstellung",
+        "preset-tooltip": "Legt die Bildschirmgröße und -farbe für ein Kobo-Modell fest. Wählen Sie „Benutzerdefiniert“, um diese Werte selbst festzulegen.",
+        "width-label": "Breite",
+        "height-label": "Höhe",
+        "size-tooltip": "Bildschirmgröße in Pixeln. Die Seiten werden daran angepasst.",
+        "greyscale-label": "Graustufen",
+        "greyscale-tooltip": "Seiten grau darstellen. Verwenden Sie diese Option für einen Schwarz-Weiß-Bildschirm; außerdem werden die Dateien dadurch kleiner.",
+        "reading-direction-label": "Leserichtung",
+        "reading-direction-tooltip": "Reihenfolge der Seiten bei Comics und Manga auf diesem Kobo. Standardmäßig wird für jede Serie das jeweilige Leseprofil verwendet.",
+        "image-processing-title": "Bildverarbeitung",
+        "quality-label": "Bildqualität",
+        "quality-tooltip": "JPEG-Qualität jeder Seite. Eine höhere Qualität sieht besser aus, führt aber zu größeren Dateien.",
+        "crop-margins-label": "Schnittränder",
+        "crop-margins-tooltip": "Schneidet den leeren Rand um jede Seite herum so zu, dass das Bild einen größeren Teil des Bildschirms ausfüllt, jedoch nie mehr als 10 % von einer Seite entfernt.",
+        "spreads-label": "Doppelseiten",
+        "spreads-tooltip": "Mit „Teilen“ wird eine Doppelseite in der Lesereihenfolge auf zwei Seiten aufgeteilt. Mit „Drehen“ wird sie seitlich gedreht, um den Bildschirm auszufüllen. Sehr breite Seiten werden gedreht statt geteilt.",
+        "allow-upscale-label": "Kleine Seiten vergrößern",
+        "allow-upscale-tooltip": "Seiten, die kleiner als der Bildschirm sind, vergrößern. Wenn diese Option deaktiviert ist, behalten sie ihre ursprüngliche Größe bei und werden vom Kobo skaliert.",
+        "auto-contrast-label": "Automatischer Kontrast",
+        "auto-contrast-tooltip": "Dehnt jede Seite so, dass ihr dunkelste Grautönung schwarz und ihre hellste Grautönung weiß wird.",
+        "black-level-label": "Schwarzpegel",
+        "black-level-tooltip": "Ignoriert vereinzelte dunkle Flecken bei der Ermittlung des Schwarzpunkts. Erfordert die automatische Kontrastanpassung.",
+        "gamma-label": "Gamma anpassen",
+        "gamma-tooltip": "Ein Wert unter 1 hellt die mittleren Grautöne auf, ein Wert über 1 macht sie dunkler.",
+        "gamma-value-alt": "Gamma"
+    },
+    "event-title-pipe": {
+        "scan-progress": "{{libraryName}} wird gescannt",
+        "scan-done": "{{libraryName}} is being scanned",
+        "scan-series-progress": "{{seriesName}} wird gescannt",
+        "scan-series-done": "Gescannt: {{seriesName}}",
+        "backup-database-progress": "Sicherung der Datenbank",
+        "debug-export-progress": "Debug-Export erstellen",
+        "cleanup-progress": "Aufräumen",
+        "cover-update-progress": "Cover aktualisieren: {{libraryName}}",
+        "cover-update-series-progress": "Neue Cover: {{seriesName}}",
+        "word-count-analyzer-progress": "Wörter zählen: {{libraryName}}",
+        "convert-media-progress": "Medien konvertieren",
+        "smart-collection-sync": "{{collectionName}} wird synchronisiert",
+        "rerun-metadata-mappings-progress": "Metadaten-Zuordnungen erneut anwenden",
+        "sending-to-device": "Dateien an ein Gerät senden",
+        "download-progress": "{{downloadName}} wird vorbereitet",
+        "site-theme-progress": "Thema {{themeName}} wird verarbeitet",
+        "book-theme-progress": "Thema des Buches wird verarbeitet: {{themeName}}",
+        "update-available": "Kavita {{version}} ist verfügbar",
+        "scrobbling-key-expired": "Die Verbindung zu {{provider}} ist abgelaufen",
+        "scrobble-sync-completed": "Scrobbeln abgeschlossen: {{sent}} gesendet, {{failed}} fehlgeschlagen",
+        "external-match-rate-limit": "Kavita+: Rate-Limit erreicht"
+    },
+    "event-message-pipe": {
+        "root-folders-inaccessible-label": "Auf die Bibliotheksordner kann nicht zugegriffen werden",
+        "root-folders-inaccessible-description": "Überprüfen Sie, ob diese Ordner vorhanden sind und die entsprechenden Laufwerke angeschlossen sind. Überprüfen Sie in Docker, ob sie dem Container zugeordnet sind. Führen Sie anschließend einen erneuten Scan durch: {{folders}}",
+        "root-folders-empty-label": "{{libraryName}}-Scan abgebrochen",
+        "root-folders-empty-description": "Einige Stammordner sind leer. Überprüfen Sie in Docker, ob sie dem Container zugeordnet sind. Andernfalls überprüfen Sie, ob Ihre Einbindung verbunden ist, oder ändern Sie den Stammordner und führen Sie anschließend einen erneuten Scan durch.",
+        "root-folders-unreadable-label": "{{libraryName}}-Scan abgebrochen",
+        "root-folders-unreadable-description": "Einige Stammordner können nicht gelesen werden. Überprüfen Sie die Ordnerberechtigungen und führen Sie anschließend einen erneuten Scan durch: {{folders}}",
+        "unreadable-folders-label": "Einige Ordner in {{libraryName}} können nicht gelesen werden",
+        "unreadable-folders-description": "Ihre Serien wurden unverändert beibehalten. Überprüfen Sie die Ordnerberechtigungen und führen Sie anschließend einen erneuten Scan durch: {{folders}}",
+        "unreadable-folders-more-description": "Ihre Serien wurden unverändert beibehalten. Überprüfen Sie die Ordnerberechtigungen und führen Sie anschließend einen erneuten Scan durch: {{folders}} und {{count}} weitere",
+        "series-collision-label": "Serienkonflikt bei „{{seriesName}}“ in {{libraryName}}",
+        "series-collision-description": "Zwei Ordner werden derselben Serie zugeordnet. Öffnen Sie die Details, um die Dateien anzuzeigen.",
+        "files-outside-folder-label": "{{seriesName}} enthält Dateien außerhalb seines Ordners",
+        "files-outside-folder-description": "Dies verlangsamt die Scans. Speichern Sie alle Dateien einer Serie in einem einzigen Ordner.",
+        "scan-series-no-root-label": "{{seriesName}}-Scan abgebrochen",
+        "scan-series-no-root-description": "Es gibt keinen einzelnen Ordner, in dem alle Dateien dieser Serie gespeichert sind. Überprüfen Sie die Ordnerstruktur und führen Sie den Scanvorgang erneut durch.",
+        "scan-series-not-nested-label": "{{seriesName}}-Scan abgebrochen",
+        "scan-series-not-nested-description": "Die Seriendateien befinden sich nicht in einem Ordner unterhalb des Bibliothekspfads. Verschieben Sie sie in einen solchen Ordner und führen Sie anschließend einen erneuten Scan durch.",
+        "scan-series-no-files-label": "Es wurden keine Dateien für {{seriesName}} gefunden",
+        "scan-series-no-files-description": "Es wurden Dateien erwartet, es wurden jedoch keine gefunden. Überprüfen Sie die Dateinamen oder legen Sie die Serie in einem eigenen Ordner ab.",
+        "scan-series-folder-missing-label": "Der Ordner „{{seriesName}}“ fehlt",
+        "scan-series-folder-missing-description": "Löschen Sie die Serie oder durchsuchen Sie die Bibliothek.",
+        "scan-series-failed-label": "Das Scannen von „{{seriesName}}“ in {{libraryName}} ist fehlgeschlagen",
+        "scan-no-work-label": "{{seriesName}} hat nichts zu scannen",
+        "scan-no-work-description": "Seit dem letzten Scan wurden keine Ordner geändert.",
+        "db-write-failed-label": "{{seriesName}} konnte nicht gespeichert werden",
+        "library-scan-failed-label": "Der Scan von {{libraryName}} ist fehlgeschlagen",
+        "series-update-failed-label": "{{seriesName}} konnte nicht aktualisiert werden",
+        "series-update-failed-description": "Ein unerwarteter Fehler hat die Aktualisierung dieser Serie verhindert. Weitere Informationen finden Sie in den Protokollen.",
+        "series-removal-failed-label": "Gelöschte Serien konnten nicht aus {{libraryName}} entfernt werden",
+        "series-removal-failed-description": "Serien, deren Dateien nicht mehr vorhanden sind, befinden sich weiterhin in der Bibliothek. Beim nächsten Scan wird es erneut versucht.",
+        "scan-libraries-delayed-label": "Alle in der Warteschlange befindlichen Bibliotheken scannen",
+        "scan-library-delayed-label": "{{libraryName}} in die Warteschlange gestellt",
+        "scan-series-delayed-label": "{{seriesName}} in die Warteschlange einreihen",
+        "scan-delayed-description": "Ein weiterer Scan wird gerade ausgeführt. Die Scans werden nacheinander in der Reihenfolge ihrer Anforderung ausgeführt.",
+        "backup-folder-unwritable-label": "Die Datensicherung ist fehlgeschlagen",
+        "backup-folder-unwritable-description": "Schreiben in {{folder}} nicht möglich.",
+        "backup-exists-label": "{{event-message-pipe.backup-folder-unwritable-label}}",
+        "backup-exists-description": "{{path}} existiert bereits.",
+        "cleanup-on-hold-label": "Aufräumarbeiten verschoben",
+        "cleanup-on-hold-description": "Derzeit läuft eine Medienkonvertierung. Im Anschluss daran wird eine Bereinigung durchgeführt.",
+        "word-count-failed-label": "Die Wortanzahl in {{seriesName}} konnte nicht gezählt werden",
+        "word-count-failed-description": "{{filePath}} kann nicht gelesen werden.",
+        "debug-export-ready-label": "Debug-Export bereit",
+        "debug-export-ready-description": "{{size}}, aufbewahrt bis {{time}}",
+        "debug-export-failed-label": "Der Debug-Export ist fehlgeschlagen",
+        "image-migration-summary-label": "Die Bildmigration ist abgeschlossen",
+        "media-conversion-summary-label": "Medienkonvertierung abgeschlossen",
+        "image-cleanup-summary-description": "Bilder bereinigt {{corrected}}, gelöscht {{deleted}} und gespeichert {{size}}.",
+        "image-cleanup-summary-skipped-description": "{{corrected}} Bilder wurden bereinigt, {{deleted}} wurden gelöscht und {{size}} wurden gespeichert. {{missing}} fehlten und {{unreadable}} waren nicht lesbar. Im Protokoll sind alle einzeln aufgeführt.",
+        "bookmark-directory-moved-label": "Lesezeichen wurden verschoben",
+        "bookmark-directory-moved-description": "Die Lesezeichenbilder unter {{moved}} wurden nach {{path}} verschoben.",
+        "bookmark-directory-moved-skipped-description": "Die Lesezeichenbilder unter {{moved}} wurden nach {{path}} verschoben. {{skipped}} blieb im alten Ordner, da unter {{path}} bereits eine Datei mit demselben Namen vorhanden war. Im Protokoll sind alle einzelnen Fälle aufgeführt.",
+        "folder-watch-fallback-label": "Die Bibliothek nutzt nun das Polling-Verfahren",
+        "folder-watch-fallback-errors-description": "Beim Überwachen von {{folder}} sind zu viele Fehler aufgetreten, sodass {{libraryName}} in den Modus „Polling“ versetzt wurde. Klicken Sie auf der Registerkarte „Ordner“ der Bibliothek auf „Erneut versuchen“, um die Überwachung fortzusetzen.",
+        "folder-watch-fallback-missed-change-description": "Der Beobachter hat eine Änderung in {{folder}} übersehen, daher wurde {{libraryName}} auf „Polling“ umgestellt. Klicken Sie auf der Registerkarte „Ordner“ der Bibliothek auf „Erneut versuchen“, um die Beobachtung wieder aufzunehmen.",
+        "kepubify-checked-failed-label": "Kepubify ist deaktiviert",
+        "kepubify-checked-failed-description": "{{path}}: {{reason}}. Bücher werden als einfache EPUB-Dateien mit Kobo synchronisiert."
+    },
+    "event-action-pipe": {
+        "reconnect": "Erneut verbinden",
+        "whats-new": "Was gibt’s Neues",
+        "remind-later": "Erinnere mich morgen daran",
+        "open-library": "öffnen Bibliothek",
+        "open-series": "Öffne Serie",
+        "open-matching": "Offenes Matching",
+        "rescan": "Erneut scannen",
+        "scan-now": "Jetzt scannen",
+        "details": "Details",
+        "open-media-issues": "Offene Medien fehler",
+        "download": "Download",
+        "open-scrobble-failures": "Fehler anzeigen"
+    },
+    "activity-age-pipe": {
+        "now": "jetzt",
+        "minutes": "{{value}}m",
+        "hours": "{{value}}h"
+    },
+    "activity-duration-pipe": {
+        "seconds": "{{seconds}}s",
+        "minutes": "{{minutes}}m {{seconds}}s",
+        "hours": "{{hours}}h {{minutes}}m"
+    },
+    "upcoming-task-name-pipe": {
+        "scan-libraries": "Alle Bibliotheken scannen",
+        "cleanup": "Aufräumen",
+        "backup": "Backup",
+        "sync-cbl": "Leselisten synchronisieren",
+        "refresh-composite-covers": "Leseliste und Cover der Sammlung aktualisieren"
+    },
+    "search-typeahead": {
+        "files": "Dateien",
+        "chapters": "Kapitel",
+        "people": "Menschen",
+        "tags": "Tags",
+        "annotations": "{{tabs.annotations-tab}}",
+        "genres": "{{metadata-fields.genres-title}}",
+        "bookmarks": "{{side-nav.bookmarks}}",
+        "libraries": "{{common.libraries}}",
+        "reading-lists": "Leselisten",
+        "collections": "Sammlungen",
+        "series": "Serie",
+        "close": "{{common.close}}",
+        "loading": "{{common.loading}}",
+        "include-extras": "Kapitel & Dateien einbinden",
+        "search-alt": "Suchen…",
+        "person-aka-status": "Stimmt mit einem Alias überein",
+        "no-data": "Es wurden keine Ergebnisse gefunden",
+        "search-for": "Nach {{term}} suchen",
+        "in-library": "in {{name}}",
+        "volume-count": "{{count}} Bds",
+        "volume-count-one": "{{count}} vol",
+        "chapter-count": "{{count}} Kapitel",
+        "chapter-count-one": "{{count}} Kapitel",
+        "search-config-alt": "Suchoptionen",
+        "search-config-title": "Suchoptionen",
+        "results-available-alt": "{{typeahead.results-available-alt}}",
+        "no-results-alt": "{{typeahead.no-results-alt}}",
+        "search-series-alt": "Serien durchsuchen"
+    },
+    "chapter-cap": {
+        "next-scroll-hint": "Zum Lesen scrollen oder anklicken",
+        "prev-scroll-hint": "Nach oben scrollen oder anklicken, um weiterzulesen",
+        "click-hint": "Zum Lesen hier klicken",
+        "finish-hint": "Zum Abschluss hier klicken",
+        "finish-scroll-hint": "Scrollen oder klicken Sie, um den Vorgang abzuschließen",
+        "end-of-series": "Serienende",
+        "end-of-reading-list": "Ende der Leseliste"
+    },
+    "locked-field": {
+        "field-locked-alt": "Das Feld ist gesperrt"
+    },
+    "edit-external-source-modal": {
+        "add-title": "Externe Quelle hinzufügen",
+        "edit-title": "{{name}} bearbeiten",
+        "name-label": "Name",
+        "host-label": "Host",
+        "api-key-label": "API-Schlüssel",
+        "api-key-help": "Keine automatische Anmeldung erforderlich, wenn der Host OIDC verwendet",
+        "name-not-unique": "Du hast bereits eine externe Quelle mit diesem Namen",
+        "host-not-unique": "Sie haben bereits eine externe Quelle mit diesem Host",
+        "save": "{{common.save}}",
+        "cancel": "{{common.cancel}}",
+        "close": "{{common.close}}"
+    },
+    "rate-and-review-series-modal": {
+        "title": "Bewerten & Rezension schreiben: {{seriesName}}",
+        "description": "Gib eine Bewertung und eine Rezension zur Serie ab.",
+        "save": "{{common.save}}",
+        "close": "{{common.close}}",
+        "review-label": "{{review-modal.review-label}}"
+    },
+    "media-error-producer-pipe": {
+        "book-service": "Buchbearbeitung",
+        "archive-service": "Archivbearbeitung",
+        "scanner": "Scanner",
+        "kepubify": "Kepub-Konvertierung"
+    },
+    "scan-outcome-message-pipe": {
+        "not-scanned": "Kavita hat keine Aufzeichnungen darüber, wie der letzte Scan dieser Bibliothek verlaufen ist. Scanne sie ein, um herauszufinden, warum keine Serie angezeigt wird.",
+        "completed": "Diese Bibliothek verfügt über Reihen, aber Ihr Konto hat keinen Zugriff darauf.",
+        "completed-empty": "Bei der letzten Überprüfung wurden in dieser Bibliothek keine Serien gefunden.",
+        "root-empty": "Ein Ordner in dieser Bibliothek ist auf dem Server leer.",
+        "root-unreadable": "Kavita kann einen Ordner in dieser Bibliothek nicht lesen. Überprüfen Sie die Berechtigungen.",
+        "root-missing": "Ein Ordner in dieser Bibliothek existiert auf dem Server nicht.",
+        "failed": "Der letzte Scan dieser Bibliothek ist fehlgeschlagen. Führen Sie den Scan erneut durch und überprüfen Sie die Protokolle, falls er erneut fehlschlägt."
+    },
+    "media-error-reason-pipe": {
+        "unknown": "Unbekannter Fehler",
+        "parse-failed": "Aus dem Dateinamen konnte nichts analysiert werden",
+        "no-series-name": "Es konnte kein Serientitel gefunden werden",
+        "unreadable-archive": "Das Archiv konnte nicht geöffnet werden",
+        "corrupt-epub": "Die EPUB-Datei ist beschädigt oder enthält ungültige Inhalte",
+        "no-pages": "Die Seitenanzahl konnte nicht gelesen werden",
+        "cover-failed": "Das Titelbild konnte nicht erstellt werden",
+        "word-count-failed": "Die Wörter ließen sich nicht zählen",
+        "io-error": "Auf die Datei konnte nicht zugegriffen werden (Festplatte, Netzwerk oder Berechtigungen)",
+        "metadata-unreadable": "Die eingebetteten Metadaten konnten nicht gelesen werden; ohne diese konnten sie nicht importiert werden",
+        "epub-not-strict": "Das EPUB weist Strukturfehler auf, die im „lenient“-Modus importiert wurden",
+        "ambiguous-series": "Es werden mehrere Serien gefunden; bearbeiten Sie das „LocalizedSeries“-Tag",
+        "kepub-conversion-failed": "Konnte nicht in das Kepub-Format konvertiert werden; Kobo-Geräte erhalten stattdessen das einfache EPUB-Format"
     }
 }

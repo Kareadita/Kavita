@@ -1969,15 +1969,12 @@
         "description": "您可以通过重新排序、切换可见性以及将智能筛选器/外部源绑定到主页或侧边导航来定制 Kavita 的不同方面。"
     },
     "customize-dashboard-streams": {
-        "no-data": "所有智能筛选已加入仪表板或尚未创建。",
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
         "smart-filter-title": "{{tabs.smart-filters-tab}}"
     },
     "customize-sidenav-streams": {
-        "no-data": "所有智能筛选已加入侧边栏或尚未创建。",
-        "no-data-external-source": "所有外部源已加入侧边栏或尚未创建。",
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
@@ -2010,19 +2007,6 @@
         "save": "{{common.save}}",
         "no-content": "此智能筛选器在仪表板上没有结果",
         "entity-type-label": "实体类型"
-    },
-    "edit-external-source-item": {
-        "not-unique": "此主机外部源已存在，请确保您没有重复记录",
-        "title": "新建外部源",
-        "host-label": "主机",
-        "name-label": "名称",
-        "api-key-label": "API 密钥",
-        "save": "{{common.save}}",
-        "edit": "{{common.edit}}",
-        "cancel": "{{common.cancel}}",
-        "delete": "{{common.delete}}",
-        "api-key-tooltip": "当对方主机使用 OIDC 时，自动登录不需要此项",
-        "confirm-delete": "确定要删除外部源 {{name}} 吗？"
     },
     "stream-pipe": {
         "on-deck": "{{dashboard.on-deck-title}}",
@@ -3265,7 +3249,6 @@
         "created-alt": "创建"
     },
     "profile-review-list": {
-        "no-data": "没有评论或评论未被分享",
         "filter-label": "按系列筛选",
         "clear-rating-alt": "清除评分筛选"
     },

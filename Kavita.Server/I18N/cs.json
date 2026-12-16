@@ -162,7 +162,7 @@
     "smart-filter-doesnt-exist": "Chytrý filtr neexistuje",
     "sidenav-stream-doesnt-exist": "Stránková navigace streamu neexistuje",
     "external-source-already-exists": "Externí zdroj již existuje",
-    "external-source-required": "Je vyžadován hostitel",
+    "external-source-required": "Jméno a hostitel jsou povinné",
     "browse-recently-updated": "Procházet naposledy aktualizované",
     "external-sources": "Externí zdroje",
     "browse-external-sources": "Procházet externí zdroje",
@@ -295,5 +295,14 @@
     "cbl-repo-download-failed": "Nelze stáhnout {0} z repozitáře CBL",
     "github-unavailable": "GitHub není k dispozici, zkuste to prosím později",
     "kobo-sync-disabled": "Na tomto serveru není služba KoboSync povolena",
-    "download-over-size-limit": "Soubor na této adrese URL má větší velikost než 30 MB"
+    "download-over-size-limit": "Soubor na této adrese URL má větší velikost než 30 MB",
+    "client-device-name-exists": "Toto jméno již používá jiné z vašich zařízení",
+    "kobo-device-profile-doesnt-exist": "Profil zařízení Kobo neexistuje",
+    "kobo-image-processing-disabled": "Na tomto serveru je zpracování obrázků vypnuto, takže nastavení obrázků nelze změnit",
+    "folder-unreadable": "Kavita nemůže otevřít tuto složku. Zkontrolujte její oprávnění.",
+    "external-source-host-format": "Adresa hostitele musí začínat http:// nebo https://",
+    "theme-already-exists": "Toto téma je již nainstalováno",
+    "theme-download-failed": "Téma se nepodařilo stáhnout, zkuste to prosím později",
+    "toc-page": "Strana {0}",
+    "kobo-sync-on-deck-tag": "Na programu"
 }

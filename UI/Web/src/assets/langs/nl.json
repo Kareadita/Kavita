@@ -11,7 +11,12 @@
         "on-deck-title": "Aan het lezen",
         "recently-updated-title": "Onlangs bijgewerkte reeksen",
         "recently-added-title": "Nieuw toegevoegde reeksen",
-        "more-in-genre-title": "Meer in {{genre}}"
+        "more-in-genre-title": "Meer in {{genre}}",
+        "no-streams-title": "Uw dashboard is leeg",
+        "no-streams-description": "Alle dashboardsecties zijn verborgen. Schakel er enkele weer in om uw series hier te zien.",
+        "all-streams-empty-title": "Er is momenteel niets om weer te geven",
+        "all-streams-empty-description": "Uw dashboardsecties zijn leeg. Begin met lezen of wijzig welke secties worden getoond.",
+        "customize-dashboard": "Dashboard personaliseren"
     },
     "edit-user": {
         "edit": "{{common.edit}}",
@@ -23,17 +28,27 @@
         "update": "Update",
         "invalid-email-warning": "Een ongeldig e-mailadres blokkeert bepaalde functionaliteiten van Kavita",
         "account-detail-title": "Accountgegevens",
-        "oidc-managed": "Deze gebruiker wordt beheerd via OIDC. Neem contact op met uw OIDC-beheerder om eventuele wijzigingen aan te vragen."
+        "oidc-managed": "Deze gebruiker wordt beheerd via OIDC. Neem contact op met uw OIDC-beheerder om eventuele wijzigingen aan te vragen.",
+        "warning-read-only": "Alleen-lezenaccounts hebben beperkte machtigingen",
+        "notice": "Waarschuwing!",
+        "out-of-sync": "Deze gebruiker is aangemaakt via OIDC. Als de instelling Gebruikersbevoegdheden is ingeschakeld, kunnen wijzigingen die aan dit account worden aangebracht, worden overschreven.",
+        "identity-provider": "Identiteitsprovider",
+        "identity-provider-tooltip": "Kavita-gebruikers worden nooit gesynchroniseerd met OIDC-accounts.",
+        "libraries-label": "{{common.libraries}}",
+        "roles-label": "{{common.roles}}",
+        "username-pattern-validation": "{{validation.username-pattern-validation}}"
     },
     "scrobble-event-type-pipe": {
         "chapter-read": "Leesvoortgang",
         "score-updated": "Beoordeling bijwerken",
         "want-to-read-add": "Willen Lezen: Toevoegen",
         "want-to-read-remove": "Willen Lezen: Verwijderen",
-        "review": "Recensie update"
+        "review": "Recensie update",
+        "read-status-update": "Leesstatusupdate"
     },
     "spoiler": {
-        "click-to-show": "Spoiler, klik om te tonen"
+        "click-to-show": "Spoiler, klik om te tonen",
+        "labelled-click-to-show": "Spoiler: {{label}}, klik om te tonen"
     },
     "review-card-modal": {
         "close": "{{common.close}}",
@@ -52,7 +67,7 @@
         "title": "Willen lezen",
         "series-count": "{{common.series-count}}",
         "no-items": "Er zijn geen items. Probeer een reeks toe te voegen.",
-        "no-items-filtered": "Er komen geen items overeen met uw huidige filter."
+        "no-items-filtered": "{{common.no-data-filtered}}"
     },
     "user-preferences": {
         "title": "Gebruikersdashboard",
@@ -95,7 +110,33 @@
         "social-libraries-tooltip": "Bibliotheken waarop sociale functies moeten worden ingeschakeld. Geen selectie schakelt sociale functies overal in. Schakel specifieke functies uit als u ze nergens wilt gebruiken.",
         "social-share-profile-tooltip": "Het delen van informatie over uw leesactiviteit met andere serverleden toestaan",
         "include-continue-from-tooltip": "Voeg een 'Doorgaan vanaf X'-vermelding toe in OPDS-velden om het zoeken naar uw laatste leespunt te vermijden (simuleert Kavita's knop Doorgaan)",
-        "social-include-unknowns-tooltip": "Sociale functies inschakelen voor reeksen en hoofdstukken met een onbekende leeftijdsclassificatie"
+        "social-include-unknowns-tooltip": "Sociale functies inschakelen voor reeksen en hoofdstukken met een onbekende leeftijdsclassificatie",
+        "font-tab": "Lettertype",
+        "social-settings-title": "Sociale instellingen",
+        "opds-settings-title": "OPDS instellingen",
+        "highlight-bar-label": "Markeringskleuren voor aantekeningen",
+        "highlight-bar-tooltip": "Deze kleuren worden gedeeld door alle boeken",
+        "colorscape-label": "ColorScape gebruiken",
+        "colorscape-tooltip": "Algemene schakelaar om de functie voor dynamische kleurverlopen in of uit te schakelen. Overschrijft de thema-instellingen",
+        "data-saver-label": "Gegevensbesparing",
+        "data-saver-tooltip": "Beperkt het dataverbruik door automatisch vooraf laden te voorkomen (bijv. in de pdf-lezer)",
+        "prompt-for-rereads-after-label": "Vragen bij opnieuw lezen",
+        "prompt-for-rereads-after-tooltip": "Toon de vraag bij opnieuw lezen als er de afgelopen X dagen geen voortgang is geboekt. Met 0 wordt de vraag volledig uitgeschakeld.",
+        "ondeck-progress-days-label": "On Deck laatste voortgang (dagen)",
+        "ondeck-progress-days-tooltip": "Het aantal dagen sinds de laatste voortgang voordat een titel uit On Deck wordt verwijderd.",
+        "ondeck-update-days-label": "On Deck laatst toegevoegd hoofdstuk (dagen)",
+        "ondeck-update-days-tooltip": "Het aantal dagen sinds het laatste hoofdstuk is toegevoegd om een titel in On Deck op te nemen.",
+        "share-annotations-label": "Aantekeningen delen",
+        "view-other-annotations-label": "Gedeelde aantekeningen weergeven",
+        "view-other-annotations-tooltip": "Aantekeningen van andere gebruikers weergeven tijdens het lezen",
+        "social-libraries-label": "Gedeelde bibliotheken",
+        "social-max-age-rating-label": "Maximale leeftijdsclassificatie",
+        "social-max-age-rating-tooltip": "Maximale leeftijdsclassificatie waarvoor sociale functies werken",
+        "social-include-unknowns-label": "Inclusief onbekende",
+        "social-share-profile-label": "Profiel delen",
+        "embed-progress-indicator-label": "Voortgangsindicator weergeven",
+        "embed-progress-indicator-tooltip": "Voortgangsindicator in de titel weergeven",
+        "include-continue-from-label": "Vermelding \"Doorgaan vanaf\" opnemen"
     },
     "user-holds": {
         "title": "Scrobble Holds",
@@ -103,7 +144,8 @@
         "no-data": "{{typeahead.no-data}}",
         "series-name-header": "{{manage-matched-metadata.series-name-header}}",
         "created-header": "{{manage-media-issues.created-header}}",
-        "delete-label": "{{common.remove}}"
+        "delete-label": "{{common.remove}}",
+        "no-data-description": "U hebt geen series in de wacht staan. Series die u in de wacht zet, verschijnen hier."
     },
     "theme-manager": {
         "set-default": "Stel de standaard in",
@@ -120,7 +162,8 @@
         "upload-continued": "een css-bestand",
         "preview-default": "Selecteer eerst een thema",
         "preview-default-admin": "Selecteer eerst een thema of upload er handmatig één",
-        "preview-title": "Voorbeeld"
+        "preview-title": "Voorbeeld",
+        "description": "Kavita is er in veel kleuren. Kies een kleurenschema dat bij u past, of maak er zelf een en deel het. Thema's kunnen worden toegepast op uw account of op alle accounts."
     },
     "theme": {
         "theme-dark": "Donker",
@@ -152,7 +195,12 @@
         "no-data": "{{typeahead.no-data}}",
         "actions-header": "{{manage-users.actions-header}}",
         "name-label": "Naam",
-        "email-setup-alert": "Wil je bestanden naar je apparaten sturen? Laat je beheerder eerst de e-mailinstellingen configureren!"
+        "email-setup-alert": "Wil je bestanden naar je apparaten sturen? Laat je beheerder eerst de e-mailinstellingen configureren!",
+        "no-data-description": "U hebt nog geen e-mailapparaten ingesteld.",
+        "warning": "Waarschuwing",
+        "client-devices-header": "Clientapparaten",
+        "client-devices-description": "Alle andere manieren waarop iets verbinding maakt met Kavita: de webapp en browsers, e-readers zoals Kobo, leesapps via OPDS of KOReader Sync, en scripts of tools die een autorisatiesleutel gebruiken. Elk daarvan verschijnt hier nadat het voor het eerst verbinding heeft gemaakt.",
+        "sendto-device-header": "E-mailapparaten"
     },
     "edit-device-modal": {
         "device-name-label": "{{manage-devices.name-label}}",
@@ -161,7 +209,8 @@
         "close": "{{common.close}}",
         "cancel": "{{common.cancel}}",
         "title": "Apparaat bewerken",
-        "device-platform-label": "Apparaatplatform"
+        "device-platform-label": "Apparaatplatform",
+        "email-tooltip": "Dit e-mailadres wordt gebruikt om het bestand te ontvangen via Verzenden naar"
     },
     "change-password": {
         "password-label": "{{common.password}}",
@@ -171,7 +220,8 @@
         "reset": "{{common.reset}}",
         "save": "{{common.save}}",
         "passwords-must-match": "Wachtwoorden moeten overeenkomen",
-        "permission-error": "U heeft geen toestemming om uw wachtwoord te wijzigen. Neem contact op met de beheerder van de server."
+        "permission-error": "U heeft geen toestemming om uw wachtwoord te wijzigen. Neem contact op met de beheerder van de server.",
+        "logout-other-devices-label": "Andere apparaten uitloggen"
     },
     "change-email": {
         "current-password-label": "Huidig paswoord",
@@ -185,7 +235,8 @@
         "save": "{{common.save}}",
         "email-title": "E-mail",
         "email-label": "Nieuwe e-mail",
-        "email-confirmed": "Dit e-mailadres is bevestigd"
+        "email-confirmed": "Dit e-mailadres is bevestigd",
+        "has-invalid-email": "Het lijkt erop dat u geen geldig e-mailadres hebt ingesteld. Om uw e-mailadres te wijzigen, moet de beheerder u een link sturen om deze actie te voltooien."
     },
     "change-age-restriction": {
         "age-restriction-label": "Leeftijdsbeperking",
@@ -214,7 +265,13 @@
         "token-valid": "Token geldig",
         "mal-username-input-label": "MAL Gebruikersnaam",
         "mal-used-for": "MyAnimeList wordt gebruikt voor Smart Collections en synchronisatie van Wil ik lezen.",
-        "anilist-first-description": "Uw AniList-token is nu ingesteld. Dit token is een jaar geldig en Kavita zal u informeren voordat het verloopt om het hier te vernieuwen. Hiermee zal Kavita scrobble (synchronisatie) gebeurtenissen genereren van uw leesgeschiedenis, 'wil lezen-lijst' en beoordelingen. U kunt hiermee nu beginnen of later. Als u een serie heeft die u niet wilt laten scrobblen, kies dan 'Later' en plaats een Scrobble-hold op die serie. U hoeft deze taak slechts één keer uit te voeren. Daarna zal Kavita de synchronisatie voor u afhandelen.<br/> Als u 'Later' selecteert, kunt u de knop vinden op de Scrobbling-pagina."
+        "anilist-first-description": "Uw AniList-token is nu ingesteld. Dit token is een jaar geldig en Kavita zal u informeren voordat het verloopt om het hier te vernieuwen. Hiermee zal Kavita scrobble (synchronisatie) gebeurtenissen genereren van uw leesgeschiedenis, 'wil lezen-lijst' en beoordelingen. U kunt hiermee nu beginnen of later. Als u een serie heeft die u niet wilt laten scrobblen, kies dan 'Later' en plaats een Scrobble-hold op die serie. U hoeft deze taak slechts één keer uit te voeren. Daarna zal Kavita de synchronisatie voor u afhandelen.<br/> Als u 'Later' selecteert, kunt u de knop vinden op de Scrobbling-pagina.",
+        "generic-instructions": "Vul gegevens in over de verschillende externe services om Kavita+ toestemming te geven ermee te communiceren.",
+        "scrobbling-applicable-label": "Scrobbelen van toepassing",
+        "anilist-used-for": "AniList wordt gebruikt voor scrobbelen (het synchroniseren van gegevens) en voor het synchroniseren van de leeslijst.",
+        "anilist-first-header": "AniList token opgeslagen",
+        "mal-instructions": "Kavita gebruikt een MAL-client-ID voor authenticatie. Maak een nieuwe client aan voor Kavita en geef na goedkeuring de client-ID en uw gebruikersnaam op.",
+        "mal-token-input-label": "MAl Client-Id"
     },
     "typeahead": {
         "locked-field": "Veld is vergrendeld",
@@ -222,7 +279,14 @@
         "loading": "{{common.loading}}",
         "add-item": "{{item}} toevoegen…",
         "no-data": "{{common.no-data}}",
-        "add-custom-item": ", typ om een gepersonaliseerd item toe te voegen"
+        "add-custom-item": ", typ om een gepersonaliseerd item toe te voegen",
+        "toggle-lock-alt": "Veld vergrendelen",
+        "remove-alt": "{{title}} verwijderen",
+        "remove-item-alt": "Item verwijderen",
+        "clear-selections-alt": "Alle selecties wissen",
+        "selected-items-alt": "Geselecteerde items",
+        "results-available-alt": "{{count}} resultaten beschikbaar",
+        "no-results-alt": "Geen resultaten beschikbaar"
     },
     "generic-list-modal": {
         "close": "{{common.close}}",
@@ -244,7 +308,9 @@
         "type-header": "Type",
         "name-header": "Naam",
         "cancel": "{{common.cancel}}",
-        "help": "{{common.help}}"
+        "help": "{{common.help}}",
+        "instructions-windows": "Selecteer een map om deze te openen.",
+        "select": "Selecteer"
     },
     "library-access-modal": {
         "select-all": "{{common.select-all}}",
@@ -328,7 +394,8 @@
         "spin-off": "Spin-off",
         "parent": "Ouder",
         "edition": "Editie",
-        "annual": "Jaarlijks"
+        "annual": "Jaarlijks",
+        "cameo": "Cameo"
     },
     "publication-status-pipe": {
         "ongoing": "Voortdurende",
@@ -397,7 +464,8 @@
         "error-label": "Fout: ",
         "close": "{{common.close}}",
         "cancel": "{{common.cancel}}",
-        "save": "{{common.save}}"
+        "save": "{{common.save}}",
+        "logout-other-devices-label": "Gebruiker overal geforceerd uitloggen"
     },
     "all-series": {
         "title": "Alle reeksen",
@@ -405,7 +473,8 @@
     },
     "all-filters": {
         "count": "{{count}} {{customize-dashboard-modal.title-smart-filters}}",
-        "title": "Alle slimme filters"
+        "title": "Alle slimme filters",
+        "description": "Slimme filters zijn opgeslagen filters die u kunt koppelen aan de zijbalk en het dashboard. U kunt ze aanmaken voor series en leeslijsten door een naam op te geven en op de knop Opslaan te klikken."
     },
     "announcements": {
         "title": "Aankondigingen"
@@ -413,7 +482,8 @@
     "changelog": {
         "installed": "Geïnstalleerd",
         "download": "Download",
-        "available": "Beschikbaar"
+        "available": "Beschikbaar",
+        "nightly": "Nightly: {{version}}"
     },
     "invite-user": {
         "title": "Gebruiker uitnodigen",
@@ -429,7 +499,9 @@
         "inviting": "Uitnodigen…",
         "cancel": "{{common.cancel}}",
         "email-not-sent": "{{toasts.email-not-sent}}",
-        "notice": "{{manage-settings.notice}}"
+        "notice": "{{manage-settings.notice}}",
+        "libraries-label": "{{common.libraries}}",
+        "roles-label": "{{common.roles}}"
     },
     "library-selector": {
         "title": "Bibliotheken",
@@ -1330,14 +1402,11 @@
         "description": "U kunt verschillende aspecten van Kavita aanpassen door de volgorde te wijzigen, de zichtbaarheid in of uit te schakelen en slimme filters/externe bronnen aan uw startpagina of zijnavigatie te koppelen."
     },
     "customize-dashboard-streams": {
-        "no-data": "Alle slimme filters toegevoegd aan Dashboard of nog geen gemaakt.",
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}"
     },
     "customize-sidenav-streams": {
-        "no-data": "Alle slimme filters toegevoegd aan Side Nav of nog geen gemaakt.",
-        "no-data-external-source": "Alle externe bronnen toegevoegd aan Zijnavigatie of nog geen enkele aangemaakt.",
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
@@ -1354,13 +1423,6 @@
         "delete": "{{common.delete}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
-        "name-label": "Naam"
-    },
-    "edit-external-source-item": {
-        "save": "{{common.save}}",
-        "edit": "{{common.edit}}",
-        "cancel": "{{common.cancel}}",
-        "delete": "{{common.delete}}",
         "name-label": "Naam"
     },
     "stream-pipe": {
@@ -1463,7 +1525,9 @@
         "api": "API",
         "published-label": "Gepubliceerd: ",
         "installed": "{{changelog.installed}}",
-        "known-issues": "Bekende problemen"
+        "known-issues": "Bekende problemen",
+        "fixed": "Opgelost",
+        "feature-requests": "Feature Requests"
     },
     "match-series-modal": {
         "search": "Zoeken",
@@ -1573,7 +1637,8 @@
     "oidc": {
         "login": "Terug naar loginscherm",
         "error-loading-info": "Er is een fout opgetreden bij het laden van de OIDC info, neem contract op met uw beheerder",
-        "timeout": "OIDC resolutie heeft een time-out of er trad een fout op"
+        "timeout": "OIDC resolutie heeft een time-out of er trad een fout op",
+        "title": "OIDC-callback"
     },
     "manage-oidc-connect": {
         "save-success": "Uw OIDC-instellingen zijn meet success bijgewerkt",
@@ -1591,14 +1656,51 @@
         "client-id-tooltip": "De Client-ID die in uw OIDC-provider is ingesteld, kan van alles zijn",
         "secret-tooltip": "Het geheim zoals gegenereerd door uw OIDC-provider, wordt niet weergegeven nadat het is ingesteld",
         "advanced-tooltip": "Wijzig deze opties alleen als u hun impact begrijpt.",
-        "custom-scopes-tooltip": "Aanvullende scopes om aan te vragen bij uw OIDC-provider tijdens het inloggen. Scheid meerdere scopes met komma's. Onjuiste waarden kunnen het inloggen verhinderen."
+        "custom-scopes-tooltip": "Aanvullende scopes om aan te vragen bij uw OIDC-provider tijdens het inloggen. Scheid meerdere scopes met komma's. Onjuiste waarden kunnen het inloggen verhinderen.",
+        "save": "{{common.save}}",
+        "reset-label": "ID's opnieuw instellen",
+        "reset-success": "Externe ID zijn opnieuw ingesteld voor alle gebruikers. Authenticeer opnieuw om te koppelen",
+        "notice": "Mededeling",
+        "provider-title": "Provider",
+        "other-field-required": "{{validation.other-field-required}}",
+        "other-field-invalid": "{{validation.other-field-invalid}}",
+        "tls-required": "The OIDC-provider moet tls (https) gebruiken",
+        "checking-authority": "Controleren of de authority geldig is, even geduld...",
+        "authority-label": "Authority",
+        "secret-label": "Client secret",
+        "provision-accounts-label": "Accounts automatisch aanmaken",
+        "provision-accounts-tooltip": "Maak automatisch een nieuw account aan bij het inloggen via OIDC als er geen overeenkomend account bestaat",
+        "require-verified-email-tooltip": "Vereis e-mailverificatie bij het aanmaken van een nieuw account of het koppelen aan een bestaand account. Als een nieuw aangemaakt account een geverifieerd e-mailadres heeft, wordt dit automatisch geverifieerd in Kavita.",
+        "sync-user-settings-label": "Gebruikersbevoegdheden synchroniseren met OIDC-rollen",
+        "sync-user-settings-tooltip": "Gebruikers die via OIDC zijn aangemaakt, worden volledig beheerd door de identiteitsprovider, inclusief rollen, bibliotheektoegang en leeftijdsclassificatie. Als deze optie is uitgeschakeld, hebben gebruikers na het aanmaken van hun account geen toegang tot content. Raadpleeg de documentatie voor meer informatie.",
+        "auto-login-label": "Automatisch inloggen",
+        "auto-login-tooltip": "Automatisch doorverwijzen naar de OIDC-provider bij het openen van het inlogscherm",
+        "disable-password-authentication-label": "Wachtwoordauthenticatie uitschakelen",
+        "provider-name-label": "Providernaam",
+        "provider-name-tooltip": "Naam die op het inlogscherm wordt getoond",
+        "defaults-title": "Standaardwaarden",
+        "defaults-requirement": "De volgende bevoegdheden worden gebruikt wanneer een gebruiker zich via OIDC registreert terwijl \"Gebruikersbevoegdheden synchroniseren\" is uitgeschakeld",
+        "default-include-unknowns-label": "Inclusief onbekend",
+        "default-include-unknowns-tooltip": "Inclusief onbekende leeftijdsclassificaties",
+        "default-age-restriction-label": "Leeftijdsclassificaties",
+        "default-age-restriction-tooltip": "Maximale leeftijdsclassificatie die aan nieuwe gebruikers wordt getoond",
+        "no-restriction": "{{restriction-selector.no-restriction}}",
+        "default-roles-label": "{{common.roles}}",
+        "default-libraries-label": "{{common.libraries}}",
+        "roles-prefix-label": "Rolvoorvoegsel",
+        "roles-prefix-tooltip": "Kavita houdt alleen rekening met rollen die met dit voorvoegsel beginnen.",
+        "roles-claim-label": "Rollenclaim",
+        "roles-claim-tooltip": "De claim die Kavita gebruikt om rollen op te halen. Laat leeg om de standaardwaarde te gebruiken.",
+        "custom-scopes-label": "Aangepaste scopes"
     },
     "version-update-modal": {
         "close": "{{common.close}}",
         "out-of-date": {
             "title": "Blijf niet achter!",
             "subtitle": "Het lijkt erop dat je installatie meer dan {{count}} versies achterloopt!",
-            "description-1": "Overweeg een upgrade zodat je de nieuwste versie van Kavita gebruikt."
+            "description-1": "Overweeg een upgrade zodat je de nieuwste versie van Kavita gebruikt.",
+            "description-2": "Raadpleeg onze <a href='https://wiki.kavitareader.com/guides/updating/' target='_blank' rel='noreferrer noopener'>wiki</a> voor instructies voor het updaten.",
+            "description-3": "Als er een specifieke reden is waarom u nog niet hebt geüpdatet, horen wij graag wat u op een verouderde versie houdt! Kom langs op onze Discord en laat ons weten wat uw upgrade in de weg staat."
         },
         "new-version": {
             "title": "Kavita is bijgewerkt!",
@@ -1619,7 +1721,10 @@
         "all-series": "Alle reeksen",
         "reading-lists": "Leeslijsten",
         "settings": "Instellingen",
-        "profile": "{{username}}'s gebruikers profiel"
+        "profile": "Profiel van {{username}}",
+        "browse-genres": "Genres bekijken",
+        "browse-tags": "Tags bekijken",
+        "want-to-read": "Leeswensen"
     },
     "view-bookmark-drawer": {
         "title": "Bladwijzers",
@@ -1645,21 +1750,72 @@
         "collections-deleted": "Verwijderde collecties"
     },
     "cbl-match-tier-pipe": {
-        "alternate-series": "Alternatieve reeks"
+        "alternate-series": "Alternatieve reeks",
+        "remap-rule": "Remap-regel",
+        "external-id": "Externe ID",
+        "exact-name": "Exacte naam",
+        "comicvine-naming": "ComicVine-naamgeving",
+        "article-stripped": "Zonder lidwoord",
+        "reprint-stripped": "Herdruk verwijderd",
+        "user-decision": "Gebruikerskeuze",
+        "unmatched": "Zonder match"
     },
     "cbl-import-reason-pipe": {
         "series-missing": "Reeks niet gevonden",
         "all-series-missing": "Alle ontbrekende reeksen",
-        "series-collision": "Meerdere reeksen komen overeen"
+        "series-collision": "Meerdere reeksen komen overeen",
+        "chapter-missing": "Ontbrekend hoofdstuk",
+        "volume-missing": "Ontbrekend volume",
+        "name-conflict": "Naamconflict",
+        "empty-file": "Leeg bestand",
+        "all-chapter-missing": "Alle hoofdstukken ontbreken",
+        "success": "Success",
+        "invalid-file": "Ongeldig bestand"
     },
     "library-type-subtitle-pipe": {
-        "comic": "Stripboekenbibliotheek met ondersteuning voor het groeperen van volumes en paperbacks binnen een enkele reeks. Ondersteunt geen meerdere reeksen binnen dezelfde serie."
+        "comic": "Stripboekenbibliotheek met ondersteuning voor het groeperen van volumes en paperbacks binnen een enkele reeks. Ondersteunt geen meerdere reeksen binnen dezelfde serie.",
+        "book": "Algemene boekenbibliotheek.",
+        "manga": "Japanse strips met ondersteuning voor groepering per volume. Verwerkt ook enkele configuraties met losse afbeeldingen.",
+        "comicVine": "Strikte stripimplementatie op basis van Comic Vine-metadata, met integratie voor gespecialiseerde tools.",
+        "image": "Losse afbeeldingsbestanden met beperkte ondersteuning. Moet grotendeels de wikidocumentatie volgen.",
+        "lightNovel": "Boekenbibliotheek met speciale verwerking, geoptimaliseerd voor light novels"
     },
     "manage-auth-keys": {
-        "name-label": "Naam"
+        "name-label": "Naam",
+        "auth-keys-title": "Autorisatiesleutels beheren",
+        "key-label": "Sleutel",
+        "expires-label": "Vervaldatum",
+        "last-accessed-label": "Laatst gebruikt",
+        "actions-label": "Acties",
+        "rotate": "Roteren",
+        "delete": "{{common.delete}}",
+        "clients-opds-url-label": "{{user-preferences.clients-opds-url-label}}",
+        "clients-opds-alert": "{{user-preferences.clients-opds-alert}}",
+        "clients-opds-description": "{{user-preferences.clients-opds-description}}",
+        "clients-opds-url-tooltip": "{{user-preferences.clients-opds-url-tooltip}}",
+        "opds": "OPDS",
+        "image-only": "Afbeeldingen",
+        "add-auth-key": "Nieuw",
+        "rotate-all": "Alles roteren",
+        "confirm-rotate-all": "Bent u zeker dat u al uw autorisatiesleutels wilt roteren?",
+        "description": "Een autorisatiesleutel is als een wachtwoord. Door de sleutel te roteren worden alle bestaande clients ongeldig.",
+        "copy-key": "{{common.copy}}",
+        "clients-opds-error": "OPDS-URL laden mislukt voor sleutel: {{key}}",
+        "no-data": "{{common.no-data}}",
+        "no-data-description": "U heeft nog geen autorisatiesleutels."
     },
     "create-auth-key": {
-        "name-label": "Naam"
+        "name-label": "Naam",
+        "create-title": "Autorisatiesleutel aanmaken",
+        "rotate-title": "Autorisatiesleutel roteren",
+        "key-length-label": "Sleutellengte",
+        "expiration-label": "Vervaldatum",
+        "total-key-length": "Totale sleutellengte: {{length}}",
+        "cancel": "{{common.cancel}}",
+        "close": "{{common.close}}",
+        "save": "{{common.save}}",
+        "never": "Nooit",
+        "duplicate-name-validation": "De naam van de autorisatiesleutel moet uniek zijn"
     },
     "browse-cbl-repo-modal": {
         "name-header": "Naam"
@@ -1668,6 +1824,361 @@
         "person-name": "Naam"
     },
     "authority-validation-result-pipe": {
-        "not-applicable": "De authoriteit kan niet gevalideerd worden door Kavita, omdat het niet is op gezet"
+        "not-applicable": "Kavita kan de authority niet valideren omdat deze niet is ingesteld",
+        "success": "Authority is geldig",
+        "invalid-authority": "Kavita kan de OIDC-configuratie laden, maar de issuer komt niet overeen",
+        "failure": "Kavita kan de OIDC-configuratie niet laden",
+        "missing-https": "{{manage-oidc-connect.tls-required}}"
+    },
+    "identity-provider-pipe": {
+        "kavita": "Kavita",
+        "oidc": "OpenID Connect"
+    },
+    "dashboard-empty-state": {
+        "no-libraries-title": "Nog geen bibliotheken",
+        "no-libraries-description": "Voeg een bibliotheek toe die verwijst naar een map met uw boeken, manga of strips, en Kavita scant de map.",
+        "add-library": "Bibliotheek toevoegen",
+        "not-granted-title": "Geen bibliotheken om weer te geven",
+        "not-granted-description": "U hebt geen toegang gekregen tot bibliotheken.",
+        "no-series-title": "Nog geen series",
+        "no-series-description": "In uw bibliotheken is nog niets gevonden om te lezen. Hieronder ziet u welke problemen elke bibliotheek heeft ondervonden.",
+        "edit-folders": "Mappen aanpassen",
+        "open-settings": "Bibliotheekinstellingen openen",
+        "scan-again": "Opnieuw scannen",
+        "scan-in-progress": "Een scan van deze bibliotheek staat in de wachtrij of wordt uitgevoerd. Dit wordt bijgewerkt zodra de scan is voltooid.",
+        "docker-mapping-hint": "Controleer in Docker of de map beschikbaar is gemaakt in de container.",
+        "docker-guide-link": "Docker-handleiding",
+        "nothing-yet-title": "Hier is nog niets",
+        "nothing-yet-description": "Er is nog niets om te lezen in uw bibliotheken."
+    },
+    "review-list-item": {
+        "by-label": "Door",
+        "created-alt": "Aangemaakt"
+    },
+    "reread-modal": {
+        "title": "Opnieuw lezen",
+        "description-full-read": "U heeft {{name}} al uitgelezen! Wilt u opnieuw beginnen?",
+        "description-time-passed": "Het is {{days}} dagen geleden dat u {{name}} voor het laatst heeft gelezen. Wilt u uw geheugen opfrissen?",
+        "continue": "Ga verder waar u gebleven was",
+        "reread": "Opnieuw beginnen",
+        "cancel": "{{common.cancel}}",
+        "read-incognito": "Incognito lezen"
+    },
+    "multi-check-box-form": {
+        "select-all": "Alle selecteren",
+        "deselect-all": "Alles deselecteren",
+        "no-data": "{{typeahead.no-data}}"
+    },
+    "file-drag-and-drop-upload": {
+        "drag-n-drop": "{{cover-image-chooser.drag-n-drop}}",
+        "upload": "{{cover-image-chooser.upload}}",
+        "enter-an-url-pre-title": "Voer een {{url}} in",
+        "url": "URL",
+        "url-label": "URL",
+        "back": "Terug",
+        "load": "Laden"
+    },
+    "font-manager": {
+        "description": "Lettertypen die in de epub-lezer gekozen kunnen worden. Ze zijn gegroepeerd per lettertypefamilie, de naam die u tijdens het lezen kiest. Elke familie bevat een of meer bestanden voor de verschillende gewichten en stijlen. Download lettertypen van {{googleFontsLink}} of raadpleeg {{wikiLink}} voor meer informatie. ",
+        "wiki": "Wiki",
+        "google-fonts": "Google Fonts",
+        "add": "{{common.add}}",
+        "add-font": "Lettertype toevoegen",
+        "drag-n-drop": "{{cover-image-chooser.drag-n-drop}}",
+        "upload": "{{cover-image-chooser.upload}}",
+        "upload-continued": "een lettertypebestand",
+        "preview-default": "Selecteer een lettertypefamilie om een voorbeeld te bekijken, of voeg uw eigen lettertype toe via een bestand of een Google Fonts-URL.",
+        "delete": "{{common.delete}}",
+        "no-preview": "Van dit lettertype kan geen voorbeeld worden weergegeven. De standaardstijl van het boek wordt gebruikt.",
+        "brown-fox": "Pa's wijze lynx bezag vroom het fikse aquaduct",
+        "filter-system-fonts-label": "Systeemlettertypen filteren",
+        "families": "Families",
+        "custom-only": "Alleen eigen lettertypen",
+        "var": "VAR",
+        "variable": "Variable",
+        "style": "Stijl",
+        "styles": "Stijlen",
+        "file": "Bestand",
+        "files": "Bestanden",
+        "in-this-family": "In deze familie",
+        "styles-summary": "· {{styles}}",
+        "roman": "Roman",
+        "italic": "Italic",
+        "regular": "Regular",
+        "wght": "wght",
+        "alphabet": "ABCDEFGHIJKLM abcdefghijklm 0123456789",
+        "weight-axis": "Gewichtsas",
+        "weight-axis-hint": "sleep om het volledige bereik te bekijken",
+        "weight-thin": "thin",
+        "weight-black": "zwart",
+        "reading-sample": "Voorbeeldtekst",
+        "reading-sample-text": "Ze sloeg langzaam de bladzijde om, het lamplicht liet elke letter oplichten. Gefluisterde verhalen van inkt en papier stegen op uit de rug van het boek, pa's wijze lynx bezag vroom het fikse aquaduct, en de nacht las verder.",
+        "provider-note-system": "Ingebouwd, altijd beschikbaar",
+        "provider-note-custom": "Door u geüpload"
+    },
+    "search-input": {
+        "clear": "Zoekopdracht wissen"
+    },
+    "server-devices": {
+        "client-devices-header": "{{manage-devices.client-devices-header}}",
+        "client-devices-description": "{{manage-devices.client-devices-description}}",
+        "client-devices-this-month-header": "Clientapparaten deze maand",
+        "client-devices-mobile-vs-pc-header": "Mobiel versus pc deze maand",
+        "no-data": "{{common.no-data}}"
+    },
+    "client-device-item": {
+        "auth-type-label": "Authenticatietype",
+        "app-version": "v{{version}}",
+        "first-seen-tooltip": "Voor het eerst gezien op {{date}}",
+        "active": "Actief",
+        "name-alt": "Apparaatnaam",
+        "save": "{{common.save}}",
+        "configure": "Instellen",
+        "configure-alt": "{{device}} instellen",
+        "actions-alt": "Acties voor {{device}}"
+    },
+    "client-device-groups": {
+        "count-alt": "Apperaten: {{count}}",
+        "e-readers-title": "E-readers",
+        "e-readers-hint": "Kobo",
+        "browsers-title": "Browsers",
+        "browsers-hint": "Webapp en gewone browsers",
+        "reading-apps-title": "Leesapps",
+        "reading-apps-hint": "KOReader, Panels, Librera, OPDS",
+        "tooling-title": "Tools",
+        "tooling-hint": "Scripts en API-tools zoals Postman, curl, Python en PowerShell",
+        "unknown-title": "Onbekend",
+        "unknown-hint": "Kavita herkent niets in de user agent"
+    },
+    "change-username": {
+        "username-label": "{{common.username}}",
+        "new-username-label": "Nieuwe gebruikersnaam",
+        "reset": "{{common.reset}}",
+        "save": "{{common.save}}"
+    },
+    "most-active-users": {
+        "title": "Meest actieve lezers",
+        "no-data": "Geen leesactiviteit in deze tijdsperiode"
+    },
+    "active-user-card": {
+        "total-hours": "{{duration}} in totaal",
+        "comics-count": "{{count}} strips",
+        "books-count": "{{count}} boeken"
+    },
+    "time-frame-label": {
+        "overall": "Altijd",
+        "week": "Deze week",
+        "month": "Deze maand",
+        "year": "Dit jaar"
+    },
+    "library-detail": {
+        "no-data": "Nog geen series in deze bibliotheek",
+        "no-data-description": "Hier is niets gevonden. Scan de bibliotheek of controleer de mappen als u iets verwachtte te zien.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}"
+    },
+    "time-difference-pipe": {
+        "never": "Nooit",
+        "just-now": "zojuist",
+        "min": {
+            "ago": "een minuut geleden",
+            "in": "binnen een minuut"
+        },
+        "mins": {
+            "ago": "{{value}} minuten geleden",
+            "in": "binnen {{value}} minutes"
+        },
+        "hour": {
+            "ago": "één uur geleden",
+            "in": "binnen een uur"
+        },
+        "hours": {
+            "ago": "{{value}} uren geleden",
+            "in": "binnen {{value}} uren"
+        },
+        "day": {
+            "ago": "één dag geleden",
+            "in": "binnen één dag"
+        },
+        "days": {
+            "ago": "{{value}} dagen geleden",
+            "in": "binnen {{value}} dagen"
+        },
+        "month": {
+            "ago": "één maand geleden",
+            "in": "binnen één maand"
+        },
+        "months": {
+            "ago": "{{value}} maanden geleden",
+            "in": "binnen {{value}} maanden"
+        },
+        "year": {
+            "ago": "één jaar geleden",
+            "in": "binnen één jaar"
+        },
+        "years": {
+            "ago": "{{value}} jaren geleden",
+            "in": "binnen {{value}} jaren"
+        }
+    },
+    "duration-pipe": {
+        "seconds": "{{num}} seconden",
+        "minutes": "{{num}} minuten",
+        "hours": "{{num}} uren",
+        "combo": "{{hour}}u {{min}}m"
+    },
+    "folder-watch-mode-pipe": {
+        "off": "Uitgeschakeld",
+        "automatic": "Automatisch",
+        "automatic-recommended": "Automatisch (aanbevolen)",
+        "file-watcher": "Bestandsmonitor",
+        "polling": "Polling"
+    },
+    "folder-watch-mode-description-pipe": {
+        "off": "Wijzigingen worden opgepikt door de geplande scan of een handmatige scan.",
+        "automatic": "Kavita kiest per map de beste manier om wijzigingen te detecteren.",
+        "file-watcher": "Gebruikt native OS-events, maar ondersteunt slechts een beperkt aantal configuraties. Docker op een netwerkshare, hostmappen van Docker Desktop en FUSE-pools worden niet ondersteund.",
+        "polling": "Controleert de mappen periodiek. Langzamer dan de bestandsmonitor maar werkt overal."
+    },
+    "folder-watch-status-pipe": {
+        "server-off": "Uitgeschakeld",
+        "off": "Niet gemonitord",
+        "trial": "Wordt getest",
+        "watching": "Gemonitord",
+        "polling": "Polling"
+    },
+    "folder-watch-status-detail-pipe": {
+        "server-off": "Bestandsmonitor is uitgeschakeld voor de server.",
+        "trial": "Wordt gemonitord, en de monitor wordt bij elke scan gecontroleerd. Tot nu toe zijn {{successes}} van de {{needed}} wijzigingen opgemerkt. Nieuwe bestanden brengen dit verder.",
+        "trial-waiting-scan": "{{successes}} van de {{needed}} wijzigingen opgemerkt. Wachten op een volledige bibliotheekscan.",
+        "missed-change": "De monitor heeft een wijziging in {{folder}} gemist.",
+        "errors": "Te veel fouten bij het monitoren van {{folder}}.",
+        "polling": "Controleert de mappen periodiek.",
+        "polling-network": "Een map staat op een netwerkshare, dus Kavita controleert de mappen periodiek."
+    },
+    "folder-watch-fallback-reason-pipe": {
+        "errors": "Bestandsmonitor gefaald",
+        "missed-change": "Wijziging gemist"
+    },
+    "edit-license-key": {
+        "activate-license-label": "Licentiesleutel",
+        "activate-email-label": "{{common.email}}",
+        "activate-discordId-label": "Discord User ID",
+        "activate-discordId-tooltip": "Koppel uw Discord-account aan Kavita+. Hiermee krijgt u toegang tot verborgen kanalen om Kavita mee vorm te geven.",
+        "discord-validation": "Dit is geen geldig Discord User ID. Uw User ID is niet uw Discord-gebruikersnaam.",
+        "email-help": "Dit is het e-mailadres dat bij Stripe is geregistreerd",
+        "license-help": "Voor uw veiligheid is de opgeslagen sleutel versleuteld op uw schijf. Voer de sleutel opnieuw in om deze bij te werken.",
+        "help-label": "{{common.help}}",
+        "license-length-validation": "De licentiesleutel moet 19 tekens lang zijn",
+        "license-format-validation": "De licentie moet de notatie XXXX-XXXX-XXXX-XXXX hebben",
+        "discord-format-validation": "Discord-ID moet een User-ID van 19 cijfers zijn",
+        "email-format-validation": "Moet een geldig e-mailadres zijn"
+    },
+    "manage-license-key-modal": {
+        "title": "Kavita+-licentie",
+        "last-validated": "laatst gevalideerd {{timeAgo}}",
+        "activate-license": "Licentie activeren",
+        "close": "{{common.close}}",
+        "delete-license": "Licentie verwijderen",
+        "reset-license": "Licentie resetten",
+        "save": "{{common.save}}"
+    },
+    "manage-license-modal": {
+        "hub-title": "Abonnement beheren",
+        "hub-subtitle": "Kies wat u wilt doen met het Kavita+-abonnement van deze server.",
+        "renew-title": "Abonnement verlengen",
+        "renew-desc": "Heractiveer Kavita+ voor iedereen op deze server.",
+        "cancel-title": "Abonnement opzeggen",
+        "cancel-desc": "Beëindig uw abonnement. Kavita+ blijft actief tot uw factuurdatum - er worden geen kosten meer in rekening gebracht.",
+        "change-email-title": "E-mailadres wijzigen",
+        "change-email-desc": "Wijzig het e-mailadres dat Stripe gebruikt voor betalingsbewijzen en waarheen uw licentie- en verlengingslinks worden gestuurd.",
+        "billing-title": "Facturerings- en betalingsgegevens",
+        "billing-desc": "Werk uw kaart bij, bekijk facturen en download betalingsbewijzen in het beveiligde portaal van Stripe.",
+        "close": "{{common.close}}"
+    },
+    "renew-license": {
+        "title": "Kavita+ verlengen",
+        "subtitle": "Heractiveer premiumfuncties voor iedereen op deze server.",
+        "close": "{{common.close}}",
+        "billing-period-label": "Factureringsperiode",
+        "monthly-label": "Maandelijks",
+        "yearly-label": "Jaarlijks",
+        "billing-email-label": "Factureringse-mailadres",
+        "on-file-label": "geregistreerd",
+        "email-help": "Automatisch ingevuld vanuit deze instantie - moet overeenkomen met uw oorspronkelijke aankoop.",
+        "change-label": "Verander",
+        "how-it-works-label": "Hoe verlengen werkt",
+        "how-step-1": "We maken een beveiligde Stripe-betaalpagina aan voor {{email}} voor het geselecteerde abonnement.",
+        "how-step-2": "Bevestig daar uw kaart - uw gegevens komen nooit op deze server terecht.",
+        "how-step-3": "Zodra de betaling is verwerkt, zijn de functies van Kavita+ weer beschikbaar voor iedereen op de server.",
+        "back-label": "Terug",
+        "send-link-label": "Doorgaan naar betaling",
+        "checkout-ready-label": "Uw betaling staat klaar",
+        "checkout-ready-help": "Open de beveiligde Stripe-betaalpagina om uw verlenging te voltooien. U kunt dit venster sluiten zodra de betaling is gedaan en daarna opnieuw controleren.",
+        "pay-now-label": "Betaal nu",
+        "done-label": "{{common.done}}",
+        "link-sent-error": "Het verlengen kan niet worden gestart. Probeer het opnieuw of neem contact op met support."
+    },
+    "cancel-license": {
+        "title": "Abonnement opzeggen",
+        "subtitle": "U behoudt volledige toegang tot het einde van uw huidige factureringsperiode.",
+        "close": "{{common.close}}",
+        "server-wide-label": "Voor de hele server",
+        "users-active-label": "{{count}} actieve gebruikers",
+        "what-happens-label": "Wat zal er gebeuren",
+        "impact-1": "Kavita+ blijft actief tot uw huidige factureringsdatum.",
+        "impact-2": "Na die datum worden er geen kosten meer in rekening gebracht.",
+        "impact-3": "U kunt zich op elk moment opnieuw abonneren om premiumfuncties te herstellen.",
+        "comment-label": "Reden voor opzegging (optioneel)",
+        "comment-placeholder": "Laat ons weten waarom u opzegt...",
+        "cancelled-success": "Abonnement opgezegd. De toegang blijft behouden tot uw factureringsdatum.",
+        "cancelled-error": "Het is niet gelukt uw abonnement op te zeggen. Probeer het opnieuw of neem contact op met support.",
+        "back-label": "Terug",
+        "confirm-label": "Abonnement opzeggen"
+    },
+    "change-license-email": {
+        "title": "E-mailadres wijzigen",
+        "subtitle": "Wijzig waar betalingsbewijzen, licentiesleutels en verlengingslinks naartoe worden gestuurd.",
+        "close": "{{common.close}}",
+        "current-email-label": "Huidig e-mailadres",
+        "on-file-label": "Opgeslagen",
+        "new-email-label": "Nieuw e-mailadres",
+        "new-email-placeholder": "you@domain.com",
+        "confirm-help": "We sturen een link om de wijziging te voltooien voordat er iets verandert.",
+        "back-label": "Terug",
+        "send-code-label": "Code verzenden"
+    },
+    "register-license-key": {
+        "title": "Heeft u al een licentie?",
+        "description": "Voer de sleutel uit uw aankoop-e-mail in om Kavita+ op deze server te activeren.",
+        "activate-license": "Licentie activeren"
+    },
+    "kavita-plus-registration-error-code-pipe": {
+        "registration-failed": "Licentieactivering mislukt. Controleer of uw licentiesleutel en e-mailadres juist zijn.",
+        "already-registered": "Deze licentie is al geregistreerd op een andere server. Gebruik eerst 'Licentie resetten'.",
+        "subscription-inactive": "Uw abonnement is niet actief. Verleng het op kavitareader.com.",
+        "internal-error": "Er is een interne fout opgetreden. Neem contact op met Kavita+ Support."
+    },
+    "kavita-plus-subscription-status-pipe": {
+        "active": "Actief",
+        "paused": "Onderbroken",
+        "cancelling": "Bezig met opzeggen",
+        "expired": "Opgezegd"
+    },
+    "kavita-plus-provider-health-status-pipe": {
+        "unknown-label": "Onbekend",
+        "operational-label": "Operationeel",
+        "degraded-label": "Verslechterd",
+        "down-label": "Niet beschikbaar"
+    },
+    "kavita-plus-api-name-title-desc-pipe": {
+        "cover-requests-title": "Coververzoeken",
+        "cover-requests-description": "Covers van series, hoofdstukken en volumes",
+        "metadata-sync-title": "Metadata Syncs",
+        "metadata-sync-description": "Vernieuwingen van seriedetails",
+        "series-matched-title": "Series Matched",
+        "series-matched-description": "Gekoppeld aan upstream-providers",
+        "scrobbles-title": "Scrobbles",
+        "scrobbles-description": "Voortgang doorgestuurd naar providers"
     }
 }
