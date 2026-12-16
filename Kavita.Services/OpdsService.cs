@@ -208,7 +208,8 @@ public class OpdsService(
     {
         var userId = UnpackRequest(request, out var apiKey, out var prefix, out _);
 
-        var filters = await unitOfWork.AppUserSmartFilterRepository.GetPagedDtosByUserIdAsync(userId, GetUserParams(request.PageNumber), ct);
+        var filters = await unitOfWork.AppUserSmartFilterRepository
+            .GetPagedDtosByUserIdAsync(userId, [FilterEntityType.Series, FilterEntityType.ReadingList], GetUserParams(request.PageNumber), ct);
         var feed = CreateFeed(await localizationService.TranslateAsync(userId, "smartFilters"), $"{apiKey}/smart-filters", apiKey, prefix);
         SetFeedId(feed, "smartFilters");
 
