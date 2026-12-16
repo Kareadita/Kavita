@@ -187,6 +187,8 @@
     "dashboard-stream-only-delete-smart-filter": "Only smart filter streams can be deleted from the dashboard",
     "smart-filter-name-required": "Smart Filter name required",
     "smart-filter-system-name": "You cannot use the name of a system provided stream",
+    "smart-filter-invalid": "This filter could not be read. The link may be cut short or come from a newer version of Kavita",
+    "smart-filter-entity-not-supported": "This kind of filter cannot be opened here yet",
     "not-authenticated": "User is not authenticated",
     "unable-to-register-k+": "Unable to register license due to error. Reach out to Kavita+ Support",
     "unable-to-reset-k+": "Unable to reset Kavita+ license due to error. Reach out to Kavita+ Support",

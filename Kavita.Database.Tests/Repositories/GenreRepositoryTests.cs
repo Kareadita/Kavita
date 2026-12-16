@@ -242,6 +242,48 @@ public class GenreRepositoryTests(ITestOutputHelper outputHelper): AbstractDbTes
         Assert.Equal(3, GetGenreDto(restrictedAgeAccessGenres, genres.Lib1ChaptersGenre).ChapterCount);
     }
 
+    [Fact]
+    public async Task Genres_OnlyInHiddenLibrary_NotReturned()
+    {
+        var genres = CreateTestGenres();
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var (_, restrictedAccess, _) = await Setup(context, genres);
+
+        var options = await unitOfWork.GenreRepository.GetAllGenreDtosForLibrariesAsync(restrictedAccess.Id);
+
+        Assert.DoesNotContain(options, g => g.Id == genres.Lib0SeriesGenre.Id);
+        Assert.Contains(options, g => g.Id == genres.Lib1SeriesGenre.Id);
+    }
+
+    [Fact]
+    public async Task Genres_OnlyOnAgeRestrictedSeries_NotReturned()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var safe = new GenreBuilder("Safe").Build();
+        var adult = new GenreBuilder("Adult").Build();
+
+        var library = new LibraryBuilder("lib")
+            .WithSeries(new SeriesBuilder("Teen Series")
+                .WithMetadata(new SeriesMetadataBuilder().WithGenres([safe]).WithAgeRating(AgeRating.Teen).Build())
+                .Build())
+            .WithSeries(new SeriesBuilder("Mature Series")
+                .WithMetadata(new SeriesMetadataBuilder().WithGenres([adult]).WithAgeRating(AgeRating.Mature17Plus).Build())
+                .Build())
+            .Build();
+        context.Library.Add(library);
+        await context.SaveChangesAsync();
+
+        var teen = new AppUserBuilder("teen", "teen@example.com").WithLibrary(library).Build();
+        teen.AgeRestriction = AgeRating.Teen;
+        context.AppUser.Add(teen);
+        await context.SaveChangesAsync();
+
+        var options = await unitOfWork.GenreRepository.GetAllGenreDtosForLibrariesAsync(teen.Id);
+
+        Assert.DoesNotContain(options, g => g.Id == adult.Id);
+        Assert.Contains(options, g => g.Id == safe.Id);
+    }
+
     private class TestGenreSet
     {
         public Genre SharedSeriesChaptersGenre { get; init; }

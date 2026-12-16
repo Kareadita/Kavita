@@ -303,6 +303,71 @@ public class PersonRepositoryTests(ITestOutputHelper outputHelper): AbstractDbTe
     }
 
     [Fact]
+    public async Task PeopleByRole_OnlyInHiddenLibrary_NotReturned()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var (_, restrictedAccess, _) = await Setup(context);
+
+        var writers = await unitOfWork.PersonRepository.GetAllPersonDtosByRoleAsync(restrictedAccess.Id, PersonRole.Writer);
+
+        Assert.DoesNotContain(writers, p => p.Name == "Lib0 Series Person");
+    }
+
+    [Fact]
+    public async Task PeopleByRole_OnlyOnAgeRestrictedSeries_NotReturned()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var (_, _, restrictedAgeAccess) = await Setup(context);
+
+        var coverArtists = await unitOfWork.PersonRepository.GetAllPersonDtosByRoleAsync(restrictedAgeAccess.Id, PersonRole.CoverArtist);
+
+        Assert.DoesNotContain(coverArtists, p => p.Name == "Lib1 Chapter Age Person");
+    }
+
+    [Fact]
+    public async Task PeopleByRole_WriterOnlyInHiddenLibrary_NotInWriters()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var (_, restrictedAccess, _) = await Setup(context);
+
+        // Writer only in lib0 (hidden), but a letterer and inker in lib1 (visible)
+        var writers = await unitOfWork.PersonRepository.GetAllPersonDtosByRoleAsync(restrictedAccess.Id, PersonRole.Writer);
+
+        Assert.DoesNotContain(writers, p => p.Name == "Shared Series Person");
+    }
+
+    [Fact]
+    public async Task PeopleByRole_MatureInVisibleLibraryTeenInHidden_NotReturned()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var bob = new PersonBuilder("Bob").Build();
+        context.Person.Add(bob);
+        await context.SaveChangesAsync();
+
+        var visible = new LibraryBuilder("visible")
+            .WithSeries(new SeriesBuilder("Mature Series")
+                .WithMetadata(new SeriesMetadataBuilder().WithPerson(bob, PersonRole.Writer).WithAgeRating(AgeRating.Mature17Plus).Build())
+                .Build())
+            .Build();
+        var hidden = new LibraryBuilder("hidden")
+            .WithSeries(new SeriesBuilder("Teen Series")
+                .WithMetadata(new SeriesMetadataBuilder().WithPerson(bob, PersonRole.Writer).WithAgeRating(AgeRating.Teen).Build())
+                .Build())
+            .Build();
+        context.Library.AddRange(visible, hidden);
+        await context.SaveChangesAsync();
+
+        var teen = new AppUserBuilder("teen", "teen@example.com").WithLibrary(visible).Build();
+        teen.AgeRestriction = AgeRating.Teen;
+        context.AppUser.Add(teen);
+        await context.SaveChangesAsync();
+
+        var writers = await unitOfWork.PersonRepository.GetAllPersonDtosByRoleAsync(teen.Id, PersonRole.Writer);
+
+        Assert.DoesNotContain(writers, p => p.Id == bob.Id);
+    }
+
+    [Fact]
     public async Task GetChaptersForPersonByRole()
     {
         var (unitOfWork, context, mapper) = await CreateDatabase();
