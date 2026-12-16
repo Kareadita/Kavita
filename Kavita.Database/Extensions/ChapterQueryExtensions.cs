@@ -40,8 +40,9 @@ public static class ChapterQueryExtensions
         var requestedIds = chapterIds.ToHashSet();
         if (requestedIds.Count == 0) return [];
 
+        var requestedIdList = requestedIds.ToList();
         var seriesIds = await query
-            .Where(c => requestedIds.Contains(c.Id))
+            .Where(c => EF.Parameter(requestedIdList).Contains(c.Id))
             .Select(c => c.Volume.SeriesId)
             .Distinct()
             .ToListAsync(ct);
@@ -70,8 +71,9 @@ public static class ChapterQueryExtensions
     {
         // The order of chapters in a series is independent of the series
         // I.e. we may order chapters across series and then filter
+        var seriesIdList = seriesIds.ToList();
         var orderedChapters = await query
-            .Where(c => seriesIds.Contains(c.Volume.SeriesId))
+            .Where(c => EF.Parameter(seriesIdList).Contains(c.Volume.SeriesId))
             .ApplyDefaultChapterOrdering()
             .Select(c => new { c.Id, c.Volume.SeriesId })
             .ToListAsync(ct);
