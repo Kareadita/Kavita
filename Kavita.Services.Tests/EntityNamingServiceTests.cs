@@ -1312,6 +1312,40 @@ public class EntityNamingServiceTests
 
     #endregion
 
+    #region BuildShortChapterTitle Tests
+
+    [Theory]
+    [InlineData(LibraryType.Comic, "2023", 2, "Vol 2023 #4")]
+    [InlineData(LibraryType.Comic, Parser.LooseLeafVolume, 2, "#4")]
+    [InlineData(LibraryType.Manga, "2", 2, "Vol 2 Ch 4")]
+    [InlineData(LibraryType.Manga, "2", 1, "Vol 2")]
+    [InlineData(LibraryType.Manga, Parser.LooseLeafVolume, 1, "Ch 4")]
+    public void BuildShortChapterTitle_UsesShortLabelsAndDropsTitle(LibraryType libraryType, string volumeName,
+        int chapterCount, string expected)
+    {
+        var chapter = CreateChapterDto(range: "4", titleName: "- 1 Happiness under a black sun");
+        var chapters = Enumerable.Range(0, chapterCount).Select(_ => chapter).ToList();
+        var minNumber = volumeName == Parser.LooseLeafVolume ? Parser.LooseLeafVolumeNumber : float.Parse(volumeName);
+        var volume = CreateVolumeDto(name: volumeName, minNumber: minNumber, chapters: chapters);
+
+        var result = _sut.BuildShortChapterTitle(libraryType, volume, chapter, "Vol {0}", "Ch {0}", "#{0}");
+
+        Assert.Equal(expected, result);
+    }
+
+    [Fact]
+    public void BuildShortChapterTitle_Special_ReturnsTitle()
+    {
+        var chapter = CreateChapterDto(range: "SP01", title: "Bonus", isSpecial: true);
+        var volume = CreateVolumeDto(name: "Specials", minNumber: Parser.SpecialVolumeNumber, chapters: [chapter]);
+
+        var result = _sut.BuildShortChapterTitle(LibraryType.Manga, volume, chapter, "Vol {0}", "Ch {0}", "#{0}");
+
+        Assert.Equal("Bonus", result);
+    }
+
+    #endregion
+
     #region Label Validation Tests
 
     [Fact]

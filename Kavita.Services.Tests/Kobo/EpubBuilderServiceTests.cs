@@ -3,6 +3,8 @@ using System.Xml.Linq;
 using Kavita.API.Database;
 using Kavita.API.Services;
 using Kavita.Models.DTOs;
+using Kavita.Models.DTOs.Metadata;
+using Kavita.Models.DTOs.Person;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Images;
 using Kavita.Models.Kobo;
@@ -48,6 +50,32 @@ public class EpubBuilderServiceTests : IDisposable
 
         using var firstHalf = Image.NewFromBuffer(ReadEntry(epub, ImageOf(epub, "section2.html")));
         Assert.Equal(255, firstHalf.Min());
+    }
+
+    [Theory]
+    [MemberData(nameof(HostileText.Indexes), MemberType = typeof(HostileText))]
+    public async Task Build_HostileText_WritesReadableMetadata(int index)
+    {
+        var (_, text) = HostileText.Cases[index];
+        List<string> pages = [WritePage("001.png", Image.Black(728, 1003))];
+        var outputPath = Path.Join(_directory, $"hostile-{index}.epub");
+        var person = new PersonDto { Name = text };
+        var chapter = new ChapterDto
+        {
+            Id = 1, Pages = pages.Count, Language = "en", Files = [], Summary = text,
+            Writers = [person], Pencillers = [person], Publishers = [person],
+            Genres = [new GenreTagDto { Title = text }], Tags = [new TagDto { Title = text }],
+        };
+        var options = new BuildEpubOptions(text, pages,
+            new ImageRender(EncodeFormat.PNG, [new FitWithinStep(1264, 1680)]), ReadingDirection.LeftToRight,
+            chapter, outputPath, new KoboSpreadSettings(KoboSpreadMode.Split, 1264, 1680));
+
+        await CreateBuilder().BuildEpubAsync(options, 1);
+
+        using var epub = ZipFile.OpenRead(outputPath);
+        var opf = ReadXml(epub, OpfPath(epub));
+        var title = opf.Descendants().Single(e => e.Name.LocalName == "title").Value;
+        Assert.False(string.IsNullOrWhiteSpace(title));
     }
 
     private string WritePage(string name, Image page)

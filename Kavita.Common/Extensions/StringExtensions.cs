@@ -1,10 +1,13 @@
 ﻿using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.RegularExpressions;
+using System.Xml;
 
 namespace Kavita.Common.Extensions;
 #nullable enable
@@ -210,6 +213,30 @@ public static partial class StringExtensions
 
             return (long)(value1 * multiplier);
         }
+    }
+
+    /// <summary>
+    /// Drops characters XML 1.0 can't hold (control characters, lone surrogates, U+FFFE/U+FFFF), which XML writers throw on
+    /// </summary>
+    public static string RemoveInvalidXmlChars(this string input)
+    {
+        if (string.IsNullOrEmpty(input)) return input;
+
+        var sb = new StringBuilder(input.Length);
+        var remaining = input.AsSpan();
+
+        while (!remaining.IsEmpty)
+        {
+            var status = Rune.DecodeFromUtf16(remaining, out var rune, out var consumed);
+            if (status == OperationStatus.Done && (!rune.IsBmp || XmlConvert.IsXmlChar((char) rune.Value)))
+            {
+                sb.Append(remaining[..consumed]);
+            }
+
+            remaining = remaining[consumed..];
+        }
+
+        return sb.ToString();
     }
 
     [GeneratedRegex(@"^\s*(\d+(?:\.\d+)?)\s*([KMGTPE]?B)\s*$", RegexOptions.IgnoreCase, 500)]

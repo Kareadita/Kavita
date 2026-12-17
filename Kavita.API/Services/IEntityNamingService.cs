@@ -38,6 +38,14 @@ public interface IEntityNamingService
     /// </summary>
     string BuildChapterTitle(LibraryType libraryType, VolumeDto volume, ChapterDto chapter, string? volumeLabel = null, string? chapterLabel = null, string? issueLabel = null, string? bookLabel = null);
     /// <summary>
+    /// The chapter's place in its series with short labels and no title: "Vol 2 Ch 12", "Vol 2023 #4", "Ch 12", "Vol 2".
+    /// Specials return their title
+    /// </summary>
+    /// <param name="volumeLabel">Takes the volume name as {0}</param>
+    /// <param name="chapterLabel">Takes the range as {0}</param>
+    /// <param name="issueLabel">Takes the range as {0}</param>
+    string BuildShortChapterTitle(LibraryType libraryType, VolumeDto volume, ChapterDto chapter, string volumeLabel, string chapterLabel, string issueLabel);
+    /// <summary>
     /// Formats a reading list item title based on the item's metadata.
     /// Handles the unique naming conventions for reading list display.
     /// </summary>
@@ -65,6 +73,9 @@ public sealed class LocalizedNamingContext
     public string ChapterLabel { get; }
     public string IssueLabel { get; }
     public string BookLabel { get; }
+    public string ShortVolumeLabel { get; }
+    public string ShortChapterLabel { get; }
+    public string ShortIssueLabel { get; }
 
     private readonly IEntityNamingService _namingService;
 
@@ -74,7 +85,10 @@ public sealed class LocalizedNamingContext
         string volumeLabel,
         string chapterLabel,
         string issueLabel,
-        string bookLabel)
+        string bookLabel,
+        string shortVolumeLabel,
+        string shortChapterLabel,
+        string shortIssueLabel)
     {
         _namingService = namingService;
         LibraryType = libraryType;
@@ -82,6 +96,9 @@ public sealed class LocalizedNamingContext
         ChapterLabel = chapterLabel;
         IssueLabel = issueLabel;
         BookLabel = bookLabel;
+        ShortVolumeLabel = shortVolumeLabel;
+        ShortChapterLabel = shortChapterLabel;
+        ShortIssueLabel = shortIssueLabel;
     }
 
     public static async Task<Dictionary<LibraryType, LocalizedNamingContext>> CreateAsync(
@@ -109,9 +126,11 @@ public sealed class LocalizedNamingContext
         var chapterTask = localizationService.TranslateAsync(userId, "chapter-num");
         var issueTask = localizationService.TranslateAsync(userId, "issue-num");
         var bookTask = localizationService.TranslateAsync(userId, "book-num");
+        var shortVolumeTask = localizationService.TranslateAsync(userId, "volume-num-shorthand");
+        var shortChapterTask = localizationService.TranslateAsync(userId, "chapter-num-shorthand");
+        var shortIssueTask = localizationService.TranslateAsync(userId, "issue-num-shorthand");
 
-
-        await Task.WhenAll(volumeTask, chapterTask, issueTask, bookTask);
+        await Task.WhenAll(volumeTask, chapterTask, issueTask, bookTask, shortVolumeTask, shortChapterTask, shortIssueTask);
 
         return new LocalizedNamingContext(
             namingService,
@@ -119,7 +138,10 @@ public sealed class LocalizedNamingContext
             (await volumeTask).Trim(),
             (await chapterTask).Trim(),
             (await issueTask).Trim(),
-            (await bookTask).Trim());
+            (await bookTask).Trim(),
+            (await shortVolumeTask).Trim(),
+            (await shortChapterTask).Trim(),
+            (await shortIssueTask).Trim());
     }
 
     public string FormatChapterTitle(ChapterDto chapter)
@@ -142,6 +164,22 @@ public sealed class LocalizedNamingContext
     {
         return _namingService.BuildChapterTitle(LibraryType, volume, chapter,
             VolumeLabel, ChapterLabel, IssueLabel, BookLabel);
+    }
+
+    /// <summary>
+    /// The chapter's place in its series, short enough to sit beside the series name (a Kobo series line).
+    /// Books and light novels keep the full chapter title, which carries the book's title
+    /// </summary>
+    /// <example>"Vol 2 Ch 12", "Vol 2023 #4", "#4", "Vol 2", "The Well of Ascension" (a book)</example>
+    public string BuildShortChapterTitle(VolumeDto volume, ChapterDto chapter)
+    {
+        if (LibraryType is LibraryType.Book or LibraryType.LightNovel)
+        {
+            return BuildChapterTitle(volume, chapter);
+        }
+
+        return _namingService.BuildShortChapterTitle(LibraryType, volume, chapter,
+            ShortVolumeLabel, ShortChapterLabel, ShortIssueLabel);
     }
 
     /// <summary>

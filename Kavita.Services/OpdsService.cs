@@ -208,7 +208,8 @@ public class OpdsService(
     {
         var userId = UnpackRequest(request, out var apiKey, out var prefix, out _);
 
-        var filters = await unitOfWork.AppUserSmartFilterRepository.GetPagedDtosByUserIdAsync(userId, GetUserParams(request.PageNumber), ct);
+        var filters = await unitOfWork.AppUserSmartFilterRepository
+            .GetPagedDtosByUserIdAsync(userId, [FilterEntityType.Series, FilterEntityType.ReadingList], GetUserParams(request.PageNumber), ct);
         var feed = CreateFeed(await localizationService.TranslateAsync(userId, "smartFilters"), $"{apiKey}/smart-filters", apiKey, prefix);
         SetFeedId(feed, "smartFilters");
 
@@ -879,7 +880,7 @@ public class OpdsService(
                 var value = (string?)property.GetValue(obj);
                 if (!string.IsNullOrEmpty(value))
                 {
-                    property.SetValue(obj, RemoveInvalidXmlChars(value));
+                    property.SetValue(obj, value.RemoveInvalidXmlChars());
                 }
             }
             else if (property.PropertyType.IsClass) // Handle nested objects
@@ -898,33 +899,6 @@ public class OpdsService(
                 }
             }
         }
-    }
-
-    private static string RemoveInvalidXmlChars(string input)
-    {
-        if (string.IsNullOrEmpty(input)) return input;
-
-        var sb = new StringBuilder(input.Length);
-
-        for (var i = 0; i < input.Length; i++)
-        {
-            var c = input[i];
-            if (XmlConvert.IsXmlChar(c))
-            {
-                sb.Append(c);
-            }
-            else if (char.IsHighSurrogate(c) && i + 1 < input.Length)
-            {
-                var low = input[i + 1];
-                if (XmlConvert.IsXmlSurrogatePair(low, c))
-                {
-                    sb.Append(c).Append(low);
-                    i++;
-                }
-            }
-        }
-
-        return sb.ToString();
     }
 
 

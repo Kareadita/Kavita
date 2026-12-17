@@ -84,24 +84,26 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
             .AnyAsync(x => normalized.Equals(x.NormalizedTitle), ct);
     }
 
-    public IEnumerable<PersonDto> GetReadingListPeopleAsync(int readingListId, PersonRole role,
+    public async Task<IList<PersonDto>> GetReadingListPeopleAsync(int readingListId, int userId, PersonRole role,
         CancellationToken ct = default)
     {
-        return context.ReadingListItem
-            .Where(item => item.ReadingListId == readingListId)
+        var items = await GetVisibleItemsAsync(readingListId, userId, ct);
+
+        return await items
             .SelectMany(item => item.Chapter.People)
             .Where(p => p.Role == role)
             .OrderBy(p => p.Person.NormalizedName)
             .Select(p => p.Person)
             .Distinct()
             .ProjectTo<PersonDto>(mapper.ConfigurationProvider)
-            .AsEnumerable();
+            .ToListAsync(ct);
     }
 
-    public async Task<ReadingListCast> GetReadingListAllPeopleAsync(int readingListId, CancellationToken ct = default)
+    public async Task<ReadingListCast> GetReadingListAllPeopleAsync(int readingListId, int userId, CancellationToken ct = default)
     {
-        var allPeople = await context.ReadingListItem
-            .Where(item => item.ReadingListId == readingListId)
+        var items = await GetVisibleItemsAsync(readingListId, userId, ct);
+
+        var allPeople = await items
             .SelectMany(item => item.Chapter.People)
             .OrderBy(p => p.Person.NormalizedName)
             .Select(p => new
@@ -209,29 +211,30 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
     /// <summary>
     /// Returns a Partial ReadingListInfoDto. The HourEstimate needs to be calculated outside the repo
     /// </summary>
-    /// <param name="readingListId"></param>
-    /// <param name="ct"></param>
-    /// <returns></returns>
-    public async Task<ReadingListInfoDto?> GetReadingListInfoAsync(int readingListId, CancellationToken ct = default)
+    public async Task<ReadingListInfoDto?> GetReadingListInfoAsync(int readingListId, int userId, CancellationToken ct = default)
     {
-        // Get the sum of these across all ReadingListItems: long wordCount, int pageCount, bool isEpub (assume false if any ReadingListItem.Series.Format is non-epub)
-        var readingList = await context.ReadingList
-            .Where(rl => rl.Id == readingListId)
-            .Include(rl => rl.Items)
-            .ThenInclude(item => item.Series)
-            .Include(rl => rl.Items)
-            .ThenInclude(item => item.Volume)
-            .Include(rl => rl.Items)
-            .ThenInclude(item => item.Chapter)
-            .Select(rl => new ReadingListInfoDto()
-            {
-                WordCount = rl.Items.Sum(item => item.Chapter.WordCount),
-                Pages = rl.Items.Sum(item => item.Chapter.Pages),
-                IsAllEpub = rl.Items.All(item => item.Series.Format == MangaFormat.Epub),
-            })
-            .FirstOrDefaultAsync(ct);
+        var items = await GetVisibleItemsAsync(readingListId, userId, ct);
 
-        return readingList;
+        return new ReadingListInfoDto
+        {
+            WordCount = await items.SumAsync(item => item.Chapter.WordCount, ct),
+            Pages = await items.SumAsync(item => item.Chapter.Pages, ct),
+            IsAllEpub = await items.AllAsync(item => item.Series.Format == MangaFormat.Epub, ct),
+        };
+    }
+
+    /// <summary>
+    /// The list's items limited to the user's libraries and age rating. Access to the list itself is checked by the caller
+    /// </summary>
+    private async Task<IQueryable<ReadingListItem>> GetVisibleItemsAsync(int readingListId, int userId, CancellationToken ct)
+    {
+        var userLibraries = context.Library.GetUserLibraries(userId);
+        var ageRating = await context.AppUser.GetUserAgeRestriction(userId, ct);
+
+        return context.ReadingListItem
+            .Where(rli => rli.ReadingListId == readingListId)
+            .Where(rli => userLibraries.Contains(rli.Series.LibraryId))
+            .RestrictAgainstAgeRestriction(ageRating);
     }
 
 
@@ -423,19 +426,22 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
         return dto;
     }
 
-    public Task<int> GetReadingListItemCountAsync(int readingListId, int userId, CancellationToken ct = default)
+    public async Task<int> GetReadingListItemCountAsync(int readingListId, int userId, CancellationToken ct = default)
     {
-        return context.ReadingListItem.Where(rli => rli.ReadingListId == readingListId).CountAsync(ct);
+        var items = await GetVisibleItemsAsync(readingListId, userId, ct);
+        return await items.CountAsync(ct);
     }
 
     public async Task<long> GetFilesizeAsync(int readingListId, int userId, CancellationToken ct = default)
     {
         var ageRestriction = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
+        var userLibraries = context.Library.GetUserLibraries(userId);
 
         return await context.ReadingList
             .Where(l => l.Id == readingListId && (l.AppUserId == userId || l.Promoted))
             .RestrictAgainstAgeRestriction(ageRestriction)
             .SelectMany(l => l.Items)
+            .Where(i => userLibraries.Contains(i.Series.LibraryId))
             .SelectMany(i => i.Chapter.Files)
             .SumAsync(f => f.Bytes, ct);
     }
@@ -443,6 +449,7 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
     public async Task<Dictionary<int, long>> GetFilesizesAsync(IList<int> readingListIds, int userId, CancellationToken ct = default)
     {
         var ageRestriction = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
+        var userLibraries = context.Library.GetUserLibraries(userId);
 
         return await readingListIds.BatchToDictionaryAsync(50, batch =>
             context.ReadingList
@@ -452,6 +459,7 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
                 {
                     l.Id,
                     Bytes = l.Items
+                        .Where(i => userLibraries.Contains(i.Series.LibraryId))
                         .SelectMany(i => i.Chapter.Files)
                         .Sum(f => f.Bytes)
                 })
@@ -465,13 +473,9 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
     public async Task<IList<ReadingListItemDto>> GetReadingListItemDtosByIdAsync(int readingListId, int userId,
         UserParams? userParams = null, CancellationToken ct = default)
     {
-        var userLibraries = context.Library.GetUserLibraries(userId);
-        var ageRating = await context.AppUser.GetUserAgeRestriction(userId, ct);
+        var items = await GetVisibleItemsAsync(readingListId, userId, ct);
 
-        var query = context.ReadingListItem
-            .Where(rli => rli.ReadingListId == readingListId)
-            .Where(rli => userLibraries.Contains(rli.Series.LibraryId))
-            .RestrictAgainstAgeRestriction(ageRating)
+        var query = items
             .OrderBy(rli => rli.Order)
             .ProjectToWithProgress<ReadingListItem, ReadingListItemDto>(mapper, userId)
             .AsSplitQuery();
@@ -514,6 +518,16 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
         return await context.ReadingListItem
             .Where(r => r.ReadingListId == readingListId)
             .OrderBy(r => r.Order)
+            .ToListAsync(ct);
+    }
+
+    public async Task<IList<int>> GetReadingListChapterIdsAsync(int readingListId, int userId, CancellationToken ct = default)
+    {
+        var items = await GetVisibleItemsAsync(readingListId, userId, ct);
+
+        return await items
+            .OrderBy(rli => rli.Order)
+            .Select(rli => rli.ChapterId)
             .ToListAsync(ct);
     }
 

@@ -159,6 +159,30 @@ public partial class EntityNamingService : IEntityNamingService
         return $"{volName} - {chapTitle}";
     }
 
+    public string BuildShortChapterTitle(LibraryType libraryType, VolumeDto volume, ChapterDto chapter,
+        string volumeLabel, string chapterLabel, string issueLabel)
+    {
+        ValidateFormatLabel(volumeLabel, nameof(volumeLabel));
+        ValidateFormatLabel(chapterLabel, nameof(chapterLabel));
+        ValidateFormatLabel(issueLabel, nameof(issueLabel));
+
+        if (volume.IsSpecial() || chapter.IsSpecial)
+        {
+            return FormatChapterTitle(libraryType, chapter);
+        }
+
+        var volName = FormatStandardVolumeName(volume.Name, volumeLabel);
+        if (!string.IsNullOrEmpty(volName) && volume.Chapters.Count == 1)
+        {
+            return volName;
+        }
+
+        var label = libraryType is LibraryType.Comic or LibraryType.ComicVine ? issueLabel : chapterLabel;
+        var chapterName = string.Format(label, chapter.Range).Trim();
+
+        return string.IsNullOrEmpty(volName) ? chapterName : $"{volName} {chapterName}";
+    }
+
     public string FormatReadingListItemTitle(ReadingListItemDto item,
         string? volumeLabel = null, string? chapterLabel = null, string? issueLabel = null, string? bookLabel = null)
     {
