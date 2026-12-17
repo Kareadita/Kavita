@@ -1032,6 +1032,46 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
         Assert.True(sent.ContainsKey(chapterA.Id));
     }
 
+    [Theory]
+    [MemberData(nameof(HostileText.Indexes), MemberType = typeof(HostileText))]
+    public async Task GetChangesSinceAsync_HostileText_SyncsAndSerializes(int index)
+    {
+        var (name, text) = HostileText.Cases[index];
+        var (unitOfWork, ctx, mapper) = await CreateDatabase();
+        var koboSyncService = SetupSyncService(unitOfWork, mapper);
+
+        var library = await ctx.Library.FirstAsync();
+        var chapter = new ChapterBuilder("1").WithPages(10).Build();
+        chapter.TitleName = text;
+        chapter.Summary = text;
+        var series = new SeriesBuilder(text)
+            .WithLibraryId(1)
+            .WithFormat(MangaFormat.Epub)
+            .WithVolume(new VolumeBuilder("1").WithChapter(chapter).WithChapter(new ChapterBuilder("2").WithPages(10).Build()).Build())
+            .Build();
+
+        var user = new AppUserBuilder("Amelia", "amelia@localhost")
+            .WithLibrary(library)
+            .WithRole(PolicyConstants.AdminRole)
+            .Build();
+
+        ctx.Series.Add(series);
+        ctx.AppUser.Add(user);
+        await ctx.SaveChangesAsync();
+
+        var syncPreferences = new AppUserKoboSyncPreferences { LibrarySyncEnabled = true };
+        var (changes, _) = await koboSyncService.GetChangesSinceAsync(user.Id, syncPreferences, new KoboSyncPoint(), CancellationToken.None);
+
+        var book = Assert.Single(changes, c => c.NewEntitlement?.BookEntitlement.Id == chapter.Id.ToString()).NewEntitlement!;
+        var json = JsonSerializer.Serialize(changes, KoboJsonOptions.JsonSerializerOptions);
+
+        testOutputHelper.WriteLine($"{name}: title '{book.BookMetadata.Title}', series '{book.BookMetadata.Series?.Name}' / '{book.BookMetadata.Series?.Number}', json {json.Length} chars");
+
+        // SQLite stores UTF-8, so a lone surrogate comes back as U+FFFD
+        var stored = await ctx.Chapter.AsNoTracking().Where(c => c.Id == chapter.Id).Select(c => c.TitleName).SingleAsync();
+        Assert.Equal(stored, book.BookMetadata.Title);
+    }
+
     [Fact]
     public async Task GetChangesSinceAsync_ZeroPageChapterWithProgress_Serializes()
     {
