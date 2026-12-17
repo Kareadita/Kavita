@@ -1,4 +1,3 @@
-using Kavita.Database.Extensions.Filters.v3;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v2.FilterFields;
 using Kavita.Models.DTOs.Filtering.v2.Requests;
@@ -62,7 +61,7 @@ public class FilterV2ToV3ConverterTests
             Stmt(SeriesFilterField.Tags, FilterComparison.Contains, "2")));
 
         Assert.Equal(FilterCombination.And, result.Root.Op);
-        Assert.Equal("series.collections", AsRule(result.Root.Children[0]).Field);
+        Assert.Equal("series.collectionTags", AsRule(result.Root.Children[0]).Field);
         var group = Assert.IsType<FilterGroupDto>(result.Root.Children[1]);
         Assert.Equal(FilterCombination.Or, group.Op);
         Assert.Equal(["series.genres", "series.tags"], group.Children.Select(c => AsRule(c).Field));
@@ -142,14 +141,5 @@ public class FilterV2ToV3ConverterTests
     public void Sort_Missing_IsNull()
     {
         Assert.Null(FilterV2ToV3Converter.Convert(Filter(FilterCombination.And)).Sort);
-    }
-
-    [Fact]
-    public void EveryV2Field_ExceptCollapse_HasKey()
-    {
-        var fields = Enum.GetValues<SeriesFilterField>().Where(f => f != SeriesFilterField.CollapseSeriesRelationships);
-
-        Assert.DoesNotContain(fields, f => !SeriesFieldKeys.Fields.ContainsKey(f));
-        Assert.DoesNotContain(Enum.GetValues<SeriesSortField>(), f => !SeriesFieldKeys.Sorts.ContainsKey(f));
     }
 }

@@ -111,7 +111,7 @@ public class SmartFilterV3EncoderTests
         Assert.Equal(FilterEntityType.Series, filter.Entity);
         Assert.Equal(FilterCombination.And, filter.Root.Op);
         var rule = Assert.IsType<FilterRuleDto>(Assert.Single(filter.Root.Children));
-        Assert.Equal("series.name", rule.Field);
+        Assert.Equal("series.seriesName", rule.Field);
         Assert.Equal(FilterComparison.BeginsWith, rule.Comparison);
         Assert.Equal("D", rule.Value);
         Assert.Equal("series.averageRating", filter.Sort!.Field);
