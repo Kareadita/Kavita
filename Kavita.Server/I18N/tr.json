@@ -1,4 +1,7 @@
 {
+    "volume-num-shorthand": "C {0}",
+    "chapter-num-shorthand": "Bl {0}",
+    "issue-num-shorthand": "#{0}",
     "denied": "İzin verilmedi",
     "permission-denied": "Bu operasyona izniniz yok",
     "confirm-email": "İlk olarak E-Posta'nı onaylaman gerek",
