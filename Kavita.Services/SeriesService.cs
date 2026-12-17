@@ -11,13 +11,13 @@ using Kavita.API.Services.SignalR;
 using Kavita.Common;
 using Kavita.Common.Extensions;
 using Kavita.Common.Helpers;
+using Kavita.Database.Extensions.Filters.v3;
 using Kavita.Models.Builders;
 using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.Filtering;
 using Kavita.Models.DTOs.Filtering.v2;
-using Kavita.Models.DTOs.Filtering.v2.Requests;
 using Kavita.Models.DTOs.Filtering.v2.SortFields;
-using Kavita.Models.DTOs.Filtering.v2.SortOptions;
+using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.DTOs.Person;
 using Kavita.Models.DTOs.SeriesDetail;
 using Kavita.Models.DTOs.SignalR;
@@ -959,43 +959,28 @@ public class SeriesService(
             .Select( p => p.OnDeckProgressDays)
             .FirstAsync(ct);
 
-        var filter = new SeriesFilterV2Dto
+        var request = new FilterV3RequestDto
         {
-            Combination = FilterCombination.And,
-            SortOptions = new SeriesSortOptionDto
+            Scope = await GetProfilePrivacyRules(userId, requestingUserId, ct),
+            Filter = new FilterV3Dto
             {
-                SortField = SeriesSortField.ReadProgress,
-                IsAscending = false,
+                Root = new FilterGroupDto
+                {
+                    Children =
+                    [
+                        SeriesFieldKeys.Rule(SeriesFilterField.ReadLast, FilterComparison.GreaterThan, onDeckProgressDays.ToString()),
+                        SeriesFieldKeys.Rule(SeriesFilterField.ReadProgress, FilterComparison.LessThan, "100"),
+                        SeriesFieldKeys.Rule(SeriesFilterField.ReadProgress, FilterComparison.GreaterThan, "0"),
+                    ],
+                },
+                Sort = SeriesFieldKeys.Sort(SeriesSortField.ReadProgress, isAscending: false),
             },
-            Statements = [
-                new SeriesFilterStatementDto
-                {
-                  Comparison = FilterComparison.GreaterThan,
-                  Field = SeriesFilterField.ReadLast,
-                  Value = onDeckProgressDays.ToString(),
-                },
-                new SeriesFilterStatementDto
-                {
-                    Comparison = FilterComparison.LessThan,
-                    Field = SeriesFilterField.ReadProgress,
-                    Value = "100",
-                },
-                new SeriesFilterStatementDto
-                {
-                    Comparison = FilterComparison.GreaterThan,
-                    Field = SeriesFilterField.ReadProgress,
-                    Value = "0",
-                },
-            ],
         };
 
-        var privacyRestrictions = await GetProfilePrivacyStatements(userId, requestingUserId, ct);
-
-        return await unitOfWork.SeriesRepository
-            .GetSeriesDtoForLibraryIdAsync(userId, userParams, filter, restrictions: privacyRestrictions, ct: ct);
+        return await unitOfWork.SeriesRepository.GetSeriesDtoForFilterAsync(userId, userParams, request, ct: ct);
     }
 
-    public async Task<List<SeriesFilterStatementDto>> GetProfilePrivacyStatements(int userId, int requestingUserId,
+    public async Task<List<FilterRuleDto>> GetProfilePrivacyRules(int userId, int requestingUserId,
         CancellationToken ct = default)
     {
         if (userId == requestingUserId) return [];
@@ -1015,39 +1000,24 @@ public class SeriesService(
         var ageRating = socialPreferences.SocialMaxAgeRating.MostRestrictive(requestingUser.AgeRestriction);
         var includeUnknowns = socialPreferences.SocialIncludeUnknowns && requestingUser.AgeRestrictionIncludeUnknowns;
 
-        List<SeriesFilterStatementDto> filters = [];
+        List<FilterRuleDto> rules = [];
 
         if (librariesToHide.Count > 0)
         {
-            filters.Add(new SeriesFilterStatementDto
-            {
-                Comparison = FilterComparison.NotContains,
-                Field = SeriesFilterField.Libraries,
-                Value = string.Join(',', librariesToHide),
-            });
+            rules.Add(SeriesFieldKeys.Rule(SeriesFilterField.Libraries, FilterComparison.NotContains, string.Join(',', librariesToHide)));
         }
 
         if (!includeUnknowns)
         {
-            filters.Add(new SeriesFilterStatementDto
-            {
-                Comparison = FilterComparison.NotEqual,
-                Field = SeriesFilterField.AgeRating,
-                Value = nameof(AgeRating.Unknown),
-            });
+            rules.Add(SeriesFieldKeys.Rule(SeriesFilterField.AgeRating, FilterComparison.NotEqual, nameof(AgeRating.Unknown)));
         }
 
         if (ageRating != AgeRating.NotApplicable)
         {
-            filters.Add(new SeriesFilterStatementDto
-            {
-                Comparison = FilterComparison.LessThanEqual,
-                Field = SeriesFilterField.AgeRating,
-                Value = ageRating.ToString(),
-            });
+            rules.Add(SeriesFieldKeys.Rule(SeriesFilterField.AgeRating, FilterComparison.LessThanEqual, ageRating.ToString()));
         }
 
-        return filters;
+        return rules;
     }
 
     private static double ExponentialSmoothing(IList<double> data, double alpha)

@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Reflection;
+using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 using Hangfire;
@@ -116,6 +117,10 @@ public class Startup
                     Location = ResponseCacheLocation.Client,
                     NoStore = false
                 });
+        }).AddJsonOptions(options =>
+        {
+            // Clients may write "type" after the other properties of a v3 filter rule or group
+            options.JsonSerializerOptions.AllowOutOfOrderMetadataProperties = true;
         });
         services.Configure<ForwardedHeadersOptions>(options =>
         {
@@ -131,6 +136,14 @@ public class Startup
         services.AddSwaggerGen(c =>
         {
             c.SchemaFilter<EnumSchemaFilter>();
+            c.SchemaFilter<CamelCaseEnumSchemaFilter>();
+
+            // Swashbuckle does not read System.Text.Json's polymorphism attributes
+            c.UseOneOfForPolymorphism();
+            c.SelectSubTypesUsing(type => type.GetCustomAttributes<JsonDerivedTypeAttribute>(false).Select(a => a.DerivedType));
+            c.SelectDiscriminatorNameUsing(type => type.GetCustomAttribute<JsonPolymorphicAttribute>(false)?.TypeDiscriminatorPropertyName);
+            c.SelectDiscriminatorValueUsing(type => type.BaseType?.GetCustomAttributes<JsonDerivedTypeAttribute>(false)
+                .FirstOrDefault(a => a.DerivedType == type)?.TypeDiscriminator?.ToString());
 
             c.SwaggerDoc("v1", new OpenApiInfo
             {

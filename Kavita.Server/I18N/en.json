@@ -188,6 +188,8 @@
     "smart-filter-name-required": "Smart Filter name required",
     "smart-filter-system-name": "You cannot use the name of a system provided stream",
     "smart-filter-invalid": "This filter could not be read. The link may be cut short or come from a newer version of Kavita",
+    "smart-filter-not-editable-in-v2": "A Smart Filter with this name already exists and can only be changed in the Kavita web app. Save with a different name",
+    "smart-filter-too-large": "This filter has too many conditions. Remove some and try again",
     "smart-filter-entity-not-supported": "This kind of filter cannot be opened here yet",
     "not-authenticated": "User is not authenticated",
     "unable-to-register-k+": "Unable to register license due to error. Reach out to Kavita+ Support",

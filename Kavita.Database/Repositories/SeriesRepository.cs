@@ -11,18 +11,16 @@ using Kavita.API.Repositories;
 using Kavita.API.Services.Plus;
 using Kavita.Common.Extensions;
 using Kavita.Common.Helpers;
-using Kavita.Database.Converters;
 using Kavita.Database.Extensions;
 using Kavita.Database.Extensions.Filters;
+using Kavita.Database.Extensions.Filters.v3;
 using Kavita.Models.Constants;
 using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.Collection;
 using Kavita.Models.DTOs.Dashboard;
 using Kavita.Models.DTOs.Filtering;
-using Kavita.Models.DTOs.Filtering.v2;
-using Kavita.Models.DTOs.Filtering.v2.Requests;
-using Kavita.Models.DTOs.Filtering.v2.SortFields;
 using Kavita.Models.DTOs.Filtering.v2.SortOptions;
+using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.DTOs.KavitaPlus.ExternalMetadata;
 using Kavita.Models.DTOs.KavitaPlus.Metadata;
 using Kavita.Models.DTOs.KavitaPlus.Scrobble;
@@ -647,11 +645,10 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
             .ToListAsync(ct);
     }
 
-    public async Task<PagedList<SeriesDto>> GetSeriesDtoForLibraryIdAsync(int userId, UserParams userParams,
-        SeriesFilterV2Dto seriesFilterDto, QueryContext queryContext = QueryContext.None,
-        IList<SeriesFilterStatementDto>? restrictions = null, CancellationToken ct = default)
+    public async Task<PagedList<SeriesDto>> GetSeriesDtoForFilterAsync(int userId, UserParams userParams,
+        FilterV3RequestDto request, QueryContext queryContext = QueryContext.None, CancellationToken ct = default)
     {
-        var query = await CreateFilteredSearchQueryableV2(userId, seriesFilterDto, queryContext, restrictions: restrictions, ct: ct);
+        var query = await CreateFilteredQueryableAsync(userId, request, queryContext, ct);
 
         var retSeries = query.ProjectToWithProgress<Series, SeriesDto>(mapper, userId);
 
@@ -703,20 +700,6 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
             .SingleOrDefaultAsync(ct);
     }
 
-
-    public async Task<PagedList<SeriesDto>> GetRecentlyAddedAsync(int userId, UserParams userParams, SeriesFilterV2Dto seriesFilter,
-        CancellationToken ct = default)
-    {
-        var query = await CreateFilteredSearchQueryableV2(userId, seriesFilter, QueryContext.Dashboard, ct: ct);
-
-        var retSeries = query
-            .OrderByDescending(s => s.Created)
-            .ProjectToWithProgress<Series, SeriesDto>(mapper, userId)
-            .AsSplitQuery()
-            .AsNoTracking();
-
-        return await PagedList<SeriesDto>.CreateAsync(retSeries, userParams.PageNumber, userParams.PageSize, ct);
-    }
 
     /// <summary>
     /// Returns Series that the user has some partial progress on. Sorts based on activity. Sort first by User progress, then
@@ -773,16 +756,14 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
         return await PagedList<SeriesDto>.CreateAsync(query, userParams.PageNumber, userParams.PageSize, ct);
     }
 
-    private async Task<IQueryable<Series>> CreateFilteredSearchQueryableV2(int userId, SeriesFilterV2Dto seriesFilter,
-        QueryContext queryContext, IQueryable<Series>? query = null, IList<SeriesFilterStatementDto>? restrictions = null,
-        CancellationToken ct = default)
+    private async Task<IQueryable<Series>> CreateFilteredQueryableAsync(int userId, FilterV3RequestDto request,
+        QueryContext queryContext, CancellationToken ct = default)
     {
         var userLibraries = await GetUserLibrariesForFilteredQuery(0, userId, queryContext, ct);
         var allLibraryCount = await context.Library.CountAsync(ct);
         var userRating = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
 
-        query ??= context.Series
-            .AsNoTracking();
+        var query = context.Series.AsNoTracking();
 
         // When the user has no access, just return instantly
         if (userLibraries.Count == 0)
@@ -790,241 +771,27 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
             return query.Where(s => false);
         }
 
-        // First setup any FilterField.Libraries in the statements, as these don't have any traditional query statements applied here
-        query = ApplyLibraryFilter(seriesFilter, query);
+        var onlyParentSeries = request.Filter.CollapseSeriesRelationships
+                               ?? await context.AppUserPreferences
+                                   .Where(u => u.AppUserId == userId)
+                                   .Select(u => u.CollapseSeriesRelationships)
+                                   .SingleOrDefaultAsync(ct);
 
-        query = ApplyWantToReadFilter(seriesFilter, query, userId);
+        var sort = request.Filter.Sort;
 
-        query = await ApplyCollectionFilter(seriesFilter, query, userId, userRating, ct);
-
-        query = await AppleCollapseSeriesRelationshipsFilter(query, seriesFilter, userId, ct);
-
-        query = FilterQueryBuilder.Apply(seriesFilter, query,
-            (stmt, q) => BuildFilterGroup(userId, stmt, q));
-
-        query = ApplyRestrictions(userId, restrictions, query);
-
-        query = query
-            .WhereIf(allLibraryCount != userLibraries.Count && userLibraries.Count > 0, s => userLibraries.Contains(s.LibraryId))
-            .RestrictAgainstAgeRestriction(userRating);
-
-        return query
-                .Sort(userId, seriesFilter.SortOptions)
-                .AsSplitQuery()
-                .ApplyLimit(seriesFilter.LimitTo);
-    }
-
-   private static IQueryable<Series> ApplyRestrictions(int userId, IList<SeriesFilterStatementDto>? restrictions, IQueryable<Series> query)
-    {
-        if (restrictions is not { Count: > 0 }) return query;
-
-        var restrictionFilter = new SeriesFilterV2Dto
-        {
-            Combination = FilterCombination.And,
-            Statements = [.. restrictions],
-        };
-
-        query = ApplyLibraryFilter(restrictionFilter, query);
-
-        return restrictionFilter.Statements
-            .Aggregate(query, (q, stmt) => BuildFilterGroup(userId, stmt, q));
-    }
-
-    private async Task<IQueryable<Series>> ApplyCollectionFilter(SeriesFilterV2Dto seriesFilter, IQueryable<Series> query,
-        int userId, AgeRestriction userRating, CancellationToken ct = default)
-    {
-        var collectionStmts = seriesFilter.Statements
-            .Where(stmt => stmt.Field == SeriesFilterField.CollectionTags)
-            .ToList();
-        if (collectionStmts.Count == 0) return query;
-
-        foreach (var collectionStmt in collectionStmts)
-        {
-            var value = (IList<int>) SeriesFilterFieldValueConverter.ConvertValue(collectionStmt.Field, collectionStmt.Value);
-
-            if (value.Count == 0)
+        return SeriesFilterEngine.Apply(query, request, context, userId)
+            .WhereIf(onlyParentSeries, s =>
+                s.RelationOf.Count == 0 ||
+                s.RelationOf.All(p => p.RelationKind == RelationKind.Prequel))
+            .WhereIf(allLibraryCount != userLibraries.Count, s => EF.Parameter(userLibraries).Contains(s.LibraryId))
+            .RestrictAgainstAgeRestriction(userRating)
+            .Sort(userId, sort == null ? null : new SeriesSortOptionDto
             {
-                continue;
-            }
-
-            if (collectionStmt.Comparison != FilterComparison.MustContains)
-            {
-                var collectionSeries = await context.AppUserCollection
-                    .Where(uc => uc.Promoted || uc.AppUserId == userId)
-                    .Where(uc => value.Contains(uc.Id))
-                    .SelectMany(uc => uc.Items)
-                    .RestrictAgainstAgeRestriction(userRating)
-                    .Select(s => s.Id)
-                    .Distinct()
-                    .ToListAsync(ct);
-
-                query = query.HasCollectionTags(true, collectionStmt.Comparison, value, collectionSeries);
-                continue;
-            }
-
-            var collectionSeriesTasks = value.Select(async collectionId =>
-            {
-                return await context.AppUserCollection
-                    .Where(uc => uc.Promoted || uc.AppUserId == userId)
-                    .Where(uc => uc.Id == collectionId)
-                    .SelectMany(uc => uc.Items)
-                    .RestrictAgainstAgeRestriction(userRating)
-                    .Select(s => s.Id)
-                    .ToListAsync(ct);
-            });
-
-            var collectionSeriesLists = await Task.WhenAll(collectionSeriesTasks);
-
-            var commonSeries = collectionSeriesLists
-                .Aggregate((common, next) => common.Intersect(next)
-                    .ToList());
-
-            query = query.Where(s => commonSeries.Contains(s.Id));
-        }
-
-        return query;
-    }
-
-    private async Task<IQueryable<Series>> AppleCollapseSeriesRelationshipsFilter(IQueryable<Series> query,
-        SeriesFilterV2Dto seriesFilter, int userId, CancellationToken ct = default)
-    {
-        bool onlyParentSeries;
-
-        var collapseSeriesRelationshipsStmt = seriesFilter.Statements
-            .FirstOrDefault(stmt => stmt.Field == SeriesFilterField.CollapseSeriesRelationships);
-        if (collapseSeriesRelationshipsStmt != null)
-        {
-            onlyParentSeries = bool.Parse(collapseSeriesRelationshipsStmt.Value);
-        }
-        else
-        {
-            onlyParentSeries = await context.AppUserPreferences.Where(u => u.AppUserId == userId)
-                .Select(u => u.CollapseSeriesRelationships)
-                .SingleOrDefaultAsync(ct);
-        }
-
-        return query.WhereIf(onlyParentSeries, s =>
-            s.RelationOf.Count == 0 ||
-            s.RelationOf.All(p => p.RelationKind == RelationKind.Prequel));
-    }
-
-    private IQueryable<Series> ApplyWantToReadFilter(SeriesFilterV2Dto seriesFilter, IQueryable<Series> query, int userId)
-    {
-        var wantToReadStmt = seriesFilter.Statements.FirstOrDefault(stmt => stmt.Field == SeriesFilterField.WantToRead);
-        if (wantToReadStmt == null) return query;
-
-        var seriesIds = context.AppUser.Where(u => u.Id == userId)
-            .SelectMany(u => u.WantToRead)
-            .Select(s => s.SeriesId);
-
-        if (bool.Parse(wantToReadStmt.Value))
-        {
-            query = query.Where(s => seriesIds.Contains(s.Id));
-        }
-        else
-        {
-            query = query.Where(s => !seriesIds.Contains(s.Id));
-        }
-
-        return query;
-    }
-
-    private static IQueryable<Series> ApplyLibraryFilter(SeriesFilterV2Dto seriesFilter, IQueryable<Series> query)
-    {
-        var filterIncludeLibs = new List<int>();
-        var filterExcludeLibs = new List<int>();
-
-        if (seriesFilter.Statements != null)
-        {
-            foreach (var stmt in seriesFilter.Statements.Where(stmt => stmt.Field == SeriesFilterField.Libraries))
-            {
-                var libIds = stmt.Value.Split(',').Select(int.Parse);
-                if (stmt.Comparison is FilterComparison.Equal or FilterComparison.Contains)
-                {
-
-                    filterIncludeLibs.AddRange(libIds);
-                }
-                else
-                {
-                    filterExcludeLibs.AddRange(libIds);
-                }
-            }
-
-            // Remove as filterLibs now has everything
-            seriesFilter.Statements = seriesFilter.Statements.Where(stmt => stmt.Field != SeriesFilterField.Libraries).ToList();
-        }
-
-        // We now have a list of libraries the user wants it restricted to and libraries the user doesn't want in the list
-        // We need to check what the filer combo is to see how to next approach
-
-        if (seriesFilter.Combination == FilterCombination.And)
-        {
-            // If the filter combo is AND, then we need 2 different queries
-            query = query
-                .WhereIf(filterIncludeLibs.Count > 0, s => filterIncludeLibs.Contains(s.LibraryId))
-                .WhereIf(filterExcludeLibs.Count > 0, s => !filterExcludeLibs.Contains(s.LibraryId));
-        }
-        else
-        {
-            // This is an OR statement. In that case we can just remove the filterExcludes
-            query = query.WhereIf(filterIncludeLibs.Count > 0, s => filterIncludeLibs.Contains(s.LibraryId));
-        }
-
-        return query;
-    }
-
-    private static IQueryable<Series> BuildFilterGroup(int userId, SeriesFilterStatementDto statement, IQueryable<Series> query)
-    {
-
-        var value = SeriesFilterFieldValueConverter.ConvertValue(statement.Field, statement.Value);
-        return statement.Field switch
-        {
-            SeriesFilterField.Summary => query.HasSummary(true, statement.Comparison, (string) value),
-            SeriesFilterField.SeriesName => query.HasName(true, statement.Comparison, (string) value),
-            SeriesFilterField.Path => query.HasPath(true, statement.Comparison, (string) value),
-            SeriesFilterField.FilePath => query.HasFilePath(true, statement.Comparison, (string) value),
-            SeriesFilterField.PublicationStatus => query.HasPublicationStatus(true, statement.Comparison,
-                (IList<PublicationStatus>) value),
-            SeriesFilterField.Languages => query.HasLanguage(true, statement.Comparison, (IList<string>) value),
-            SeriesFilterField.AgeRating => query.HasAgeRating(true, statement.Comparison, (IList<AgeRating>) value),
-            SeriesFilterField.UserRating => query.HasRating(true, statement.Comparison, (float) value , userId),
-            SeriesFilterField.Tags => query.HasTags(true, statement.Comparison, (IList<int>) value),
-            SeriesFilterField.Translators => query.HasPeople(true, statement.Comparison, (IList<int>) value, PersonRole.Translator),
-            SeriesFilterField.Characters => query.HasPeople(true, statement.Comparison, (IList<int>) value, PersonRole.Character),
-            SeriesFilterField.Publisher => query.HasPeople(true, statement.Comparison, (IList<int>) value, PersonRole.Publisher),
-            SeriesFilterField.Editor => query.HasPeople(true, statement.Comparison, (IList<int>) value, PersonRole.Editor),
-            SeriesFilterField.CoverArtist => query.HasPeople(true, statement.Comparison, (IList<int>) value, PersonRole.CoverArtist),
-            SeriesFilterField.Letterer => query.HasPeople(true, statement.Comparison, (IList<int>) value, PersonRole.Letterer),
-            SeriesFilterField.Colorist => query.HasPeople(true, statement.Comparison, (IList<int>) value, PersonRole.Colorist),
-            SeriesFilterField.Inker => query.HasPeople(true, statement.Comparison, (IList<int>) value, PersonRole.Inker),
-            SeriesFilterField.Imprint => query.HasPeople(true, statement.Comparison, (IList<int>) value, PersonRole.Imprint),
-            SeriesFilterField.Team => query.HasPeople(true, statement.Comparison, (IList<int>) value, PersonRole.Team),
-            SeriesFilterField.Location => query.HasPeople(true, statement.Comparison, (IList<int>) value, PersonRole.Location),
-            SeriesFilterField.Penciller => query.HasPeople(true, statement.Comparison, (IList<int>) value, PersonRole.Penciller),
-            SeriesFilterField.Writers => query.HasPeople(true, statement.Comparison, (IList<int>) value, PersonRole.Writer),
-            SeriesFilterField.Genres => query.HasGenre(true, statement.Comparison, (IList<int>) value),
-            SeriesFilterField.CollectionTags =>
-                // This is handled in the code before this as it's handled in a more general, combined manner
-                query,
-            SeriesFilterField.Libraries =>
-                // This is handled in the code before this as it's handled in a more general, combined manner
-                query,
-            SeriesFilterField.WantToRead =>
-                // This is handled in the higher level of code as it's more general
-                query,
-            SeriesFilterField.CollapseSeriesRelationships =>
-                // This is handled in the higher level of code as it's more general
-                query,
-            SeriesFilterField.ReadProgress => query.HasReadingProgress(true, statement.Comparison, (float) value, userId),
-            SeriesFilterField.Formats => query.HasFormat(true, statement.Comparison, (IList<MangaFormat>) value),
-            SeriesFilterField.ReleaseYear => query.HasReleaseYear(true, statement.Comparison, (int) value),
-            SeriesFilterField.ReadTime => query.HasAverageReadTime(true, statement.Comparison, (int) value),
-            SeriesFilterField.ReadingDate => query.HasReadingDate(true, statement.Comparison, (DateTime) value, userId),
-            SeriesFilterField.ReadLast => query.HasReadLast(true, statement.Comparison, (int) value, userId),
-            SeriesFilterField.AverageRating => query.HasAverageRating(true, statement.Comparison, (float) value),
-            SeriesFilterField.FileSize => query.HasFileSize(true, statement.Comparison, (long) value),
-            _ => throw new ArgumentOutOfRangeException(nameof(statement.Field), $"Unexpected value for field: {statement.Field}"),
-        };
+                SortField = SeriesFieldKeys.SortsByKey[sort.Field],
+                IsAscending = sort.IsAscending,
+            })
+            .AsSplitQuery()
+            .ApplyLimit(request.Filter.Limit);
     }
 
     public async Task<SeriesMetadataDto?> GetSeriesMetadataAsync(int seriesId, CancellationToken ct = default)
@@ -1661,31 +1428,6 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
             .AsSplitQuery()
             .Where(c => c.Created >= withinLastWeek && libraryIds.Contains(c.LibraryId))
             .AsEnumerable();
-    }
-
-    public async Task<PagedList<SeriesDto>> GetWantToReadDtosForUserAsync(int userId, UserParams userParams,
-        SeriesFilterV2Dto seriesFilter, IList<SeriesFilterStatementDto>? restrictions = null, CancellationToken ct = default)
-    {
-        var libraryIds = await context.Library.GetUserLibraries(userId).ToListAsync(ct);
-        var seriesIds = await context.AppUser
-            .Where(user => user.Id == userId)
-            .SelectMany(u => u.WantToRead)
-            .Where(s => libraryIds.Contains(s.Series.LibraryId))
-            .Select(w => w.Series.Id)
-            .Distinct()
-            .ToListAsync(ct);
-
-        var query = await CreateFilteredSearchQueryableV2(userId, seriesFilter, QueryContext.None, restrictions: restrictions, ct: ct);
-
-        // Apply the Want to Read filtering
-        query = query.Where(s => seriesIds.Contains(s.Id));
-
-        var retSeries = query
-            .ProjectToWithProgress<Series, SeriesDto>(mapper, userId)
-            .AsSplitQuery()
-            .AsNoTracking();
-
-        return await PagedList<SeriesDto>.CreateAsync(retSeries, userParams.PageNumber, userParams.PageSize, ct);
     }
 
     public async Task<IList<Series>> GetWantToReadForUserAsync(int userId, CancellationToken ct = default)

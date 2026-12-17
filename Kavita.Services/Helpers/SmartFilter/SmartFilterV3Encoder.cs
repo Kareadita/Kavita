@@ -3,6 +3,7 @@ using System.Buffers.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Kavita.Common;
+using Kavita.Database.Extensions.Filters.v3;
 using Kavita.Models.DTOs.Filtering.v3;
 
 namespace Kavita.Services.Helpers.SmartFilter;
@@ -32,7 +33,10 @@ public static class SmartFilterV3Encoder
 
         if (!encoded.StartsWith(Prefix, StringComparison.Ordinal))
         {
-            return FilterV2ToV3Converter.Convert(SmartFilterHelper.Decode(encoded));
+            var converted = FilterV2ToV3Converter.Convert(SmartFilterHelper.Decode(encoded));
+            FilterV3Validator.Validate(converted);
+
+            return converted;
         }
 
         FilterV3Dto? filter;
@@ -47,10 +51,12 @@ public static class SmartFilterV3Encoder
             throw new KavitaException("smart-filter-invalid");
         }
 
-        if (filter == null || filter.Version > FilterV3Dto.CurrentVersion)
+        if (filter == null)
         {
             throw new KavitaException("smart-filter-invalid");
         }
+
+        FilterV3Validator.Validate(filter);
 
         return filter;
     }

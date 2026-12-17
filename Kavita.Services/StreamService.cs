@@ -16,6 +16,7 @@ using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.User;
 using Kavita.Models.Helpers;
+using Kavita.Services.Helpers.SmartFilter;
 using Microsoft.Extensions.Logging;
 
 namespace Kavita.Services;
@@ -30,12 +31,30 @@ public class StreamService(
     public async Task<IEnumerable<DashboardStreamDto>> GetDashboardStreams(int userId, bool visibleOnly = true,
         CancellationToken ct = default)
     {
-        return await unitOfWork.UserRepository.GetDashboardStreams(userId, visibleOnly, ct);
+        var streams = await unitOfWork.UserRepository.GetDashboardStreams(userId, visibleOnly, ct);
+
+        foreach (var stream in streams.Where(s => s.SmartFilterEncoded != null))
+        {
+            var stored = stream.SmartFilterEncoded!;
+            stream.SmartFilterEncoded = StoredSmartFilterHelper.ToV2OrNoResults(stored, stream.Name);
+            stream.SmartFilterV3 = StoredSmartFilterHelper.ToV3(stored, stream.Name);
+        }
+
+        return streams;
     }
 
     public async Task<IEnumerable<SideNavStreamDto>> GetSidenavStreams(int userId, bool visibleOnly = true, CancellationToken ct = default)
     {
-        return await unitOfWork.UserRepository.GetSideNavStreams(userId, visibleOnly, ct);
+        var streams = await unitOfWork.UserRepository.GetSideNavStreams(userId, visibleOnly, ct);
+
+        foreach (var stream in streams.Where(s => s.SmartFilterEncoded != null))
+        {
+            var stored = stream.SmartFilterEncoded!;
+            stream.SmartFilterEncoded = StoredSmartFilterHelper.ToV2OrNoResults(stored, stream.Name);
+            stream.SmartFilterV3 = StoredSmartFilterHelper.ToV3(stored, stream.Name);
+        }
+
+        return streams;
     }
 
     public async Task<IEnumerable<ExternalSourceDto>> GetExternalSources(int userId, CancellationToken ct = default)
@@ -82,7 +101,10 @@ public class StreamService(
             IsProvided = createdStream.IsProvided,
             Visible = createdStream.Visible,
             Order = createdStream.Order,
-            SmartFilterEncoded = smartFilter.Filter,
+            SmartFilterId = smartFilter.Id,
+            SmartFilterEncoded = StoredSmartFilterHelper.ToV2OrNoResults(smartFilter.Filter, smartFilter.Name),
+            SmartFilterV3 = StoredSmartFilterHelper.ToV3(smartFilter.Filter, smartFilter.Name),
+            EntityType = smartFilter.EntityType,
             StreamType = createdStream.StreamType
         };
 
@@ -188,7 +210,10 @@ public class StreamService(
             IsProvided = createdStream.IsProvided,
             Visible = createdStream.Visible,
             Order = createdStream.Order,
-            SmartFilterEncoded = smartFilter.Filter,
+            SmartFilterId = smartFilter.Id,
+            SmartFilterEncoded = StoredSmartFilterHelper.ToV2OrNoResults(smartFilter.Filter, smartFilter.Name),
+            SmartFilterV3 = StoredSmartFilterHelper.ToV3(smartFilter.Filter, smartFilter.Name),
+            EntityType = smartFilter.EntityType,
             StreamType = createdStream.StreamType
         };
 

@@ -14,11 +14,15 @@ using Kavita.API.Repositories;
 using Kavita.API.Services;
 using Kavita.API.Services.Reading;
 using Kavita.API.Services.ReadingLists;
+using Kavita.Common;
 using Kavita.Common.Extensions;
 using Kavita.Common.Helpers;
+using Kavita.Database.Extensions.Filters.v3;
 using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v2.Requests;
+using Kavita.Models.DTOs.Filtering.v2.SortFields;
+using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.DTOs.OPDS;
 using Kavita.Models.DTOs.OPDS.Requests;
 using Kavita.Models.DTOs.Person;
@@ -52,8 +56,6 @@ public class OpdsService(
     public const string HalfReadingProgressIcon = "◑";
     public const string AboveHalfReadingProgressIcon = "◕";
     public const string FullReadingProgressIcon = "⬤";
-
-    private readonly SeriesFilterV2Dto _seriesFilterV2Dto = new();
 
     public async Task<Feed> GetCatalogue(OpdsCatalogueRequest request, CancellationToken ct = default)
     {
@@ -272,7 +274,11 @@ public class OpdsService(
     {
         var userId = UnpackRequest(request, out var apiKey, out var prefix, out var baseUrl);
 
-        var wantToReadSeries = await unitOfWork.SeriesRepository.GetWantToReadDtosForUserAsync(userId, GetUserParams(request.PageNumber), _seriesFilterV2Dto, ct: ct);
+        var filter = new FilterV3RequestDto
+        {
+            Scope = [SeriesFieldKeys.Rule(SeriesFilterField.WantToRead, FilterComparison.Equal, "true")],
+        };
+        var wantToReadSeries = await unitOfWork.SeriesRepository.GetSeriesDtoForFilterAsync(userId, GetUserParams(request.PageNumber), filter, ct: ct);
         var seriesMetadatas = await unitOfWork.SeriesRepository.GetSeriesMetadataForIdsAsync(wantToReadSeries.Select(s => s.Id), ct);
 
         var feed = CreateFeed(await localizationService.TranslateAsync(userId, "want-to-read"), $"{apiKey}/want-to-read", apiKey, prefix);
@@ -319,7 +325,11 @@ public class OpdsService(
     {
         var userId = UnpackRequest(request, out var apiKey, out var prefix, out var baseUrl);
 
-        var recentlyAdded = await unitOfWork.SeriesRepository.GetRecentlyAddedAsync(userId, GetUserParams(request.PageNumber), _seriesFilterV2Dto, ct);
+        var filter = new FilterV3RequestDto
+        {
+            Filter = new FilterV3Dto { Sort = SeriesFieldKeys.Sort(SeriesSortField.CreatedDate, isAscending: false) },
+        };
+        var recentlyAdded = await unitOfWork.SeriesRepository.GetSeriesDtoForFilterAsync(userId, GetUserParams(request.PageNumber), filter, QueryContext.Dashboard, ct);
         var seriesMetadatas = await unitOfWork.SeriesRepository.GetSeriesMetadataForIdsAsync(recentlyAdded.Select(s => s.Id), ct);
 
         var feed = CreateFeed(await localizationService.TranslateAsync(userId, "recently-added"), $"{apiKey}/recently-added", apiKey, prefix);
@@ -401,15 +411,23 @@ public class OpdsService(
         var feed = CreateFeed(await localizationService.TranslateAsync(userId, "smartFilters-" + filter.Id), $"{apiKey}/smart-filters/{filter.Id}/", apiKey, prefix);
         SetFeedId(feed, "smartFilters-" + filter.Id);
 
-        var decodedFilter = SmartFilterHelper.Decode(filter.Filter);
         var userParams = GetUserParams(request.PageNumber);
 
 
-        switch (decodedFilter.EntityType)
+        switch (filter.EntityType)
         {
             case FilterEntityType.Series:
-                var series = await unitOfWork.SeriesRepository.GetSeriesDtoForLibraryIdAsync(userId, userParams,
-                    (SeriesFilterV2Dto) decodedFilter, ct: ct);
+                PagedList<SeriesDto> series;
+                try
+                {
+                    var seriesFilter = new FilterV3RequestDto { Filter = SmartFilterV3Encoder.Decode(filter.Filter) };
+                    series = await unitOfWork.SeriesRepository.GetSeriesDtoForFilterAsync(userId, userParams, seriesFilter, ct: ct);
+                }
+                catch (KavitaException ex)
+                {
+                    throw new OpdsException(await localizationService.TranslateAsync(userId, ex.Message));
+                }
+
                 var seriesMetadatas = await unitOfWork.SeriesRepository.GetSeriesMetadataForIdsAsync(series.Select(s => s.Id), ct);
 
                 foreach (var seriesDto in series)
@@ -419,7 +437,7 @@ public class OpdsService(
                 AddPagination(feed, series, $"{prefix}{apiKey}/smart-filters/{request.EntityId}/");
                 break;
             case FilterEntityType.ReadingList:
-                var readingLists = await unitOfWork.ReadingListRepository.GetBrowseReadingListDtos(userId, (ReadingListFilterDto) decodedFilter, userParams, ct);
+                var readingLists = await unitOfWork.ReadingListRepository.GetBrowseReadingListDtos(userId, (ReadingListFilterDto) SmartFilterHelper.Decode(filter.Filter), userParams, ct);
                 foreach (var readingList in readingLists)
                 {
                     feed.Entries.Add(CreateReadingListFeedEntry(readingList, prefix, apiKey, baseUrl));
@@ -474,19 +492,12 @@ public class OpdsService(
             throw new OpdsException(await localizationService.TranslateAsync(userId, "no-library-access"));
         }
 
-        var filter = new SeriesFilterV2Dto
+        var filter = new FilterV3RequestDto
         {
-            Statements = [
-                new SeriesFilterStatementDto
-                {
-                    Comparison = FilterComparison.Equal,
-                    Field = SeriesFilterField.Libraries,
-                    Value = libraryId + string.Empty
-                }
-            ]
+            Scope = [SeriesFieldKeys.Rule(SeriesFilterField.Libraries, FilterComparison.Equal, libraryId.ToString())],
         };
 
-        var series = await unitOfWork.SeriesRepository.GetSeriesDtoForLibraryIdAsync(userId, GetUserParams(request.PageNumber), filter, ct: ct);
+        var series = await unitOfWork.SeriesRepository.GetSeriesDtoForFilterAsync(userId, GetUserParams(request.PageNumber), filter, ct: ct);
         var seriesMetadatas = await unitOfWork.SeriesRepository.GetSeriesMetadataForIdsAsync(series.Select(s => s.Id), ct);
 
         var feed = CreateFeed(library.Name, $"{apiKey}/libraries/{libraryId}", apiKey, prefix);

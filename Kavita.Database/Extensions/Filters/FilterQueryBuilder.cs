@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Kavita.Models.DTOs.Filtering.v2;
+using Kavita.Models.DTOs.Filtering.v3;
 
 namespace Kavita.Database.Extensions.Filters;
 
@@ -41,6 +42,36 @@ public static class FilterQueryBuilder
             .ToList();
 
         return filter.Combination == FilterCombination.And
+            ? queries.Aggregate((q1, q2) => q1.Intersect(q2))
+            : queries.Aggregate((q1, q2) => q1.Union(q2));
+    }
+
+    /// <summary>
+    /// Builds a filtered query from a tree of rules and groups. Children that filter nothing (an empty group,
+    /// "genres contains" with no genres) are left out
+    /// </summary>
+    /// <param name="group"></param>
+    /// <param name="query">The base IQueryable</param>
+    /// <param name="applyRule">Applies one rule. Returns the given query itself when the rule filters nothing</param>
+    public static IQueryable<TEntity> ApplyTree<TEntity>(
+        FilterGroupDto group,
+        IQueryable<TEntity> query,
+        Func<FilterRuleDto, IQueryable<TEntity>, IQueryable<TEntity>> applyRule)
+    {
+        var queries = group.Children
+            .Select(child => child switch
+            {
+                FilterGroupDto nested => ApplyTree(nested, query, applyRule),
+                FilterRuleDto rule => applyRule(rule, query),
+                _ => throw new ArgumentOutOfRangeException(nameof(group), child, null),
+            })
+            // An unfiltered child in an Or would match every row
+            .Where(filtered => !ReferenceEquals(filtered, query))
+            .ToList();
+
+        if (queries.Count == 0) return query;
+
+        return group.Op == FilterCombination.And
             ? queries.Aggregate((q1, q2) => q1.Intersect(q2))
             : queries.Aggregate((q1, q2) => q1.Union(q2));
     }

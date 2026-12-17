@@ -4,6 +4,7 @@ using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.Helpers;
 
 namespace Kavita.Models.DTOs.Filtering.v3;
+#nullable enable
 
 /// <summary>
 /// A v3 filter: a tree of rules and groups that returns one kind of entity

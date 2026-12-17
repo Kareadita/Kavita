@@ -18,6 +18,14 @@ public static class FilterV2ToV3Converter
     private static readonly HashSet<SeriesFilterField> AlwaysAndFields =
         [SeriesFilterField.WantToRead, SeriesFilterField.CollectionTags, SeriesFilterField.Libraries];
 
+    /// <summary>
+    /// True when <see cref="Convert(SeriesFilterV2Dto)"/> turns the filter's Or into an And around the rules v2 always required
+    /// </summary>
+    public static bool RewritesOr(SeriesFilterV2Dto filter)
+    {
+        return filter.Combination == FilterCombination.Or && filter.Statements.Count > 1 && filter.Statements.Any(s => AlwaysAndFields.Contains(s.Field));
+    }
+
     public static FilterV3Dto Convert(IFilterDto filter)
     {
         return filter switch
@@ -31,8 +39,14 @@ public static class FilterV2ToV3Converter
     {
         var statements = filter.Statements?.ToList() ?? [];
 
-        var collapseStatement = statements.FirstOrDefault(s => s.Field == SeriesFilterField.CollapseSeriesRelationships);
-        bool? collapse = collapseStatement == null ? null : bool.Parse(collapseStatement.Value);
+        // A hand-edited v2 link can hold any number here
+        if (statements.Any(s => s.Value == null || !Enum.IsDefined(s.Field) || !Enum.IsDefined(s.Comparison))
+            || filter.SortOptions != null && !Enum.IsDefined(filter.SortOptions.SortField))
+        {
+            throw new KavitaException("smart-filter-invalid");
+        }
+
+        var collapse = ParseCollapse(statements.FirstOrDefault(s => s.Field == SeriesFilterField.CollapseSeriesRelationships));
 
         var rules = new List<ConvertedRule>();
         var librariesAdded = false;
@@ -59,14 +73,17 @@ public static class FilterV2ToV3Converter
             Root = BuildRoot(filter.Combination, rules),
             Sort = filter.SortOptions == null
                 ? null
-                : new FilterSortDto
-                {
-                    Field = SeriesFieldKeys.Sorts[filter.SortOptions.SortField],
-                    IsAscending = filter.SortOptions.IsAscending,
-                },
+                : SeriesFieldKeys.Sort(filter.SortOptions.SortField, filter.SortOptions.IsAscending),
             Limit = filter.LimitTo,
             CollapseSeriesRelationships = collapse,
         };
+    }
+
+    private static bool? ParseCollapse(SeriesFilterStatementDto? statement)
+    {
+        if (statement == null) return null;
+
+        return bool.TryParse(statement.Value, out var collapse) ? collapse : throw new KavitaException("smart-filter-invalid");
     }
 
     private static FilterGroupDto BuildRoot(FilterCombination combination, List<ConvertedRule> rules)
@@ -123,22 +140,15 @@ public static class FilterV2ToV3Converter
 
     private static FilterRuleDto LibraryRule(FilterComparison comparison, List<string> ids)
     {
-        return new FilterRuleDto
-        {
-            Field = SeriesFieldKeys.Fields[SeriesFilterField.Libraries],
-            Comparison = comparison,
-            Value = string.Join(',', ids.Distinct()),
-        };
+        return SeriesFieldKeys.Rule(SeriesFilterField.Libraries, comparison, string.Join(',', ids.Distinct()));
     }
 
     private static FilterRuleDto ToRule(SeriesFilterStatementDto statement)
     {
-        return new FilterRuleDto
-        {
-            Field = SeriesFieldKeys.Fields[statement.Field],
-            Comparison = statement.Comparison,
-            Value = statement.Value,
-        };
+        // v2 ignored the comparison on Want to Read
+        var comparison = statement.Field == SeriesFilterField.WantToRead ? FilterComparison.Equal : statement.Comparison;
+
+        return SeriesFieldKeys.Rule(statement.Field, comparison, statement.Value);
     }
 
     private sealed record ConvertedRule(FilterRuleDto Rule, bool AlwaysAnd);

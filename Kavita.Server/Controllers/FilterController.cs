@@ -9,14 +9,19 @@ using Kavita.API.Repositories;
 using Kavita.API.Services;
 using Kavita.API.Services.SignalR;
 using Kavita.Common;
+using Kavita.Common.Helpers;
+using Kavita.Database.Extensions.Filters.v3;
 using Kavita.Models;
 using Kavita.Models.Constants;
+using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.Dashboard;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v2.Requests;
+using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.DTOs.SignalR;
 using Kavita.Models.Entities.User;
 using Kavita.Server.Attributes;
+using Kavita.Server.Extensions;
 using Kavita.Services.Helpers.SmartFilter;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
@@ -27,6 +32,8 @@ public class FilterController(
     IUnitOfWork unitOfWork,
     ILocalizationService localizationService,
     IStreamService streamService,
+    ISmartFilterService smartFilterService,
+    ISeriesService seriesService,
     ILogger<FilterController> logger,
     IEventHub eventHub)
     : BaseApiController
@@ -34,24 +41,18 @@ public class FilterController(
     /// <summary>
     /// Creates or Updates the Series filter
     /// </summary>
+    /// <remarks>Deprecated since v1.0.0, use <c>POST api/filter/v3</c></remarks>
     /// <param name="dto"></param>
     /// <returns></returns>
+    [Obsolete("Use POST api/filter/v3")]
     [HttpPost("update/series")]
+    [SmartFilterErrors]
     [DisallowRole(PolicyConstants.ReadOnlyRole)]
     public async Task<ActionResult> CreateOrUpdateSeriesSmartFilter(SeriesFilterV2Dto dto)
     {
-        var ct = HttpContext.RequestAborted;
-        try
-        {
-            if (string.IsNullOrEmpty(dto.Name)) return BadRequest("Name is required");
-            var encodedString = SmartFilterHelper.Encode(dto);
-            await ValidateAndSaveFilterUpsert(dto.Name!, encodedString, dto.EntityType, ct);
-            return Ok();
-        }
-        catch (KavitaException ex)
-        {
-            return BadRequest(ex.Message);
-        }
+        await smartFilterService.SaveFilter(UserId, dto, HttpContext.RequestAborted);
+
+        return Ok();
     }
 
     /// <summary>
@@ -60,21 +61,13 @@ public class FilterController(
     /// <param name="dto"></param>
     /// <returns></returns>
     [HttpPost("update/reading-list")]
+    [SmartFilterErrors]
     [DisallowRole(PolicyConstants.ReadOnlyRole)]
     public async Task<ActionResult> CreateOrUpdateReadingListSmartFilter(ReadingListFilterDto dto)
     {
-        var ct = HttpContext.RequestAborted;
-        try
-        {
-            if (string.IsNullOrEmpty(dto.Name)) return BadRequest("Name is required");
-            var encodedString = SmartFilterHelper.Encode(dto);
-            await ValidateAndSaveFilterUpsert(dto.Name!, encodedString, dto.EntityType, ct);
-            return Ok();
-        }
-        catch (KavitaException ex)
-        {
-            return BadRequest(ex.Message);
-        }
+        await smartFilterService.SaveFilter(UserId, dto, HttpContext.RequestAborted);
+
+        return Ok();
     }
 
     /// <summary>
@@ -83,21 +76,13 @@ public class FilterController(
     /// <param name="dto"></param>
     /// <returns></returns>
     [HttpPost("update/person")]
+    [SmartFilterErrors]
     [DisallowRole(PolicyConstants.ReadOnlyRole)]
     public async Task<ActionResult> CreateOrUpdatePersonSmartFilter(PersonFilterDto dto)
     {
-        var ct = HttpContext.RequestAborted;
-        try
-        {
-            if (string.IsNullOrEmpty(dto.Name)) return BadRequest("Name is required");
-            var encodedString = SmartFilterHelper.Encode(dto);
-            await ValidateAndSaveFilterUpsert(dto.Name!, encodedString, dto.EntityType, ct);
-            return Ok();
-        }
-        catch (KavitaException ex)
-        {
-            return BadRequest(ex.Message);
-        }
+        await smartFilterService.SaveFilter(UserId, dto, HttpContext.RequestAborted);
+
+        return Ok();
     }
 
     /// <summary>
@@ -106,67 +91,50 @@ public class FilterController(
     /// <param name="dto"></param>
     /// <returns></returns>
     [HttpPost("update/annotation")]
+    [SmartFilterErrors]
     [DisallowRole(PolicyConstants.ReadOnlyRole)]
     public async Task<ActionResult> CreateOrUpdateAnnotationSmartFilter(AnnotationFilterDto dto)
     {
-        var ct = HttpContext.RequestAborted;
-        try
-        {
-            if (string.IsNullOrEmpty(dto.Name)) return BadRequest("Name is required");
-            var encodedString = SmartFilterHelper.Encode(dto);
-            await ValidateAndSaveFilterUpsert(dto.Name!, encodedString, dto.EntityType, ct);
-            return Ok();
-        }
-        catch (KavitaException ex)
-        {
-            return BadRequest(ex.Message);
-        }
+        await smartFilterService.SaveFilter(UserId, dto, HttpContext.RequestAborted);
+
+        return Ok();
     }
 
-    private async Task ValidateAndSaveFilterUpsert(string filterName, string encodedFilter,  FilterEntityType entityType, CancellationToken ct = default)
+    /// <summary>
+    /// All Smart Filters for the authenticated user. Leaves out filters v2 cannot hold, such as ones with nested groups
+    /// </summary>
+    /// <remarks>Deprecated since v1.0.0, use <c>GET api/filter/v3</c></remarks>
+    /// <returns></returns>
+    [Obsolete("Use GET api/filter/v3")]
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<SmartFilterDto>>> GetFilters()
     {
-        var user = (await unitOfWork.UserRepository.GetUserByIdAsync(UserId, AppUserIncludes.SmartFilters, ct))!;
-
-        if (string.IsNullOrWhiteSpace(filterName)) throw new KavitaException("Name must be set");
-        if (Defaults.DefaultStreams.Any(s => s.Name.Equals(filterName, StringComparison.InvariantCultureIgnoreCase)))
-        {
-            // NOTE: This checks against localization keys (on-deck), so this case will almost never happen
-            throw new KavitaException("You cannot use the name of a system provided stream");
-        }
-
-        var existingFilter = user.SmartFilters.FirstOrDefault(s => s.Name.Equals(filterName, StringComparison.InvariantCultureIgnoreCase));
-        if (existingFilter != null)
-        {
-            // Update the filter
-            existingFilter.Filter = encodedFilter;
-            unitOfWork.AppUserSmartFilterRepository.Update(existingFilter);
-        }
-        else
-        {
-            existingFilter = new AppUserSmartFilter()
-            {
-                Name = filterName,
-                Filter = encodedFilter,
-                EntityType = entityType
-            };
-            user.SmartFilters.Add(existingFilter);
-            unitOfWork.UserRepository.Update(user);
-        }
-
-        if (!unitOfWork.HasChanges()) return;
-        await unitOfWork.CommitAsync(ct);
+        return Ok(await smartFilterService.GetFilters(UserId, HttpContext.RequestAborted));
     }
-
 
     /// <summary>
     /// All Smart Filters for the authenticated user
     /// </summary>
     /// <returns></returns>
-    [HttpGet]
-    public async Task<ActionResult<IEnumerable<SmartFilterDto>>> GetFilters()
+    [HttpGet("v3")]
+    public async Task<ActionResult<IEnumerable<SmartFilterV3Dto>>> GetFiltersV3()
     {
-        var ct = HttpContext.RequestAborted;
-        return Ok(await unitOfWork.AppUserSmartFilterRepository.GetAllDtosByUserId(UserId, ct));
+        return Ok(await smartFilterService.GetFiltersV3(UserId, HttpContext.RequestAborted));
+    }
+
+    /// <summary>
+    /// Creates a Smart Filter, or updates the one with the same name
+    /// </summary>
+    /// <param name="dto"></param>
+    /// <returns></returns>
+    [HttpPost("v3")]
+    [DisallowRole(PolicyConstants.ReadOnlyRole)]
+    [SmartFilterErrors]
+    public async Task<ActionResult> SaveFilterV3(FilterV3Dto dto)
+    {
+        await smartFilterService.SaveFilter(UserId, dto, HttpContext.RequestAborted);
+
+        return Ok();
     }
 
     /// <summary>
@@ -205,10 +173,64 @@ public class FilterController(
     }
 
     /// <summary>
+    /// Series matching a v3 filter
+    /// </summary>
+    /// <param name="request"></param>
+    /// <param name="userParams"></param>
+    /// <param name="userId">Optional user id to run the filter as someone else. They must have profile sharing enabled</param>
+    /// <param name="context">Leaves out libraries hidden from this part of the UI</param>
+    /// <returns></returns>
+    [HttpPost("v3/series")]
+    [ProfilePrivacy(allowMissingUserId: true)]
+    [SmartFilterErrors]
+    public async Task<ActionResult<PagedList<SeriesDto>>> GetSeriesV3(FilterV3RequestDto request, [FromQuery] UserParams userParams,
+        [FromQuery] int? userId = null, [FromQuery] QueryContext context = QueryContext.None)
+    {
+        var ct = HttpContext.RequestAborted;
+        var seriesForUser = userId ?? UserId;
+
+        var privacyRules = await seriesService.GetProfilePrivacyRules(seriesForUser, UserId, ct);
+        var series = await unitOfWork.SeriesRepository.GetSeriesDtoForFilterAsync(seriesForUser, userParams,
+            request with { Scope = [.. request.Scope, .. privacyRules] }, context, ct);
+
+        Response.AddPaginationHeader(series.CurrentPage, series.PageSize, series.TotalCount, series.TotalPages);
+
+        return Ok(series);
+    }
+
+    /// <summary>
+    /// Encodes a v3 filter into the string used in URLs and saved filters
+    /// </summary>
+    /// <param name="dto"></param>
+    /// <returns></returns>
+    [HttpPost("v3/encode")]
+    [SmartFilterErrors]
+    public ActionResult<string> EncodeFilterV3(FilterV3Dto dto)
+    {
+        FilterV3Validator.Validate(dto);
+
+        return Ok(SmartFilterV3Encoder.Encode(dto));
+    }
+
+    /// <summary>
+    /// Decodes a filter string. Accepts v2 strings and returns them as v3
+    /// </summary>
+    /// <param name="dto"></param>
+    /// <returns></returns>
+    [HttpPost("v3/decode")]
+    [SmartFilterErrors]
+    public ActionResult<FilterV3Dto> DecodeFilterV3(DecodeFilterDto dto)
+    {
+        return Ok(SmartFilterV3Encoder.Decode(dto.EncodedFilter));
+    }
+
+    /// <summary>
     /// Encode a Series filter
     /// </summary>
+    /// <remarks>Deprecated since v1.0.0, use <c>POST api/filter/v3/encode</c></remarks>
     /// <param name="dto">This must be entityType Series</param>
     /// <returns></returns>
+    [Obsolete("Use POST api/filter/v3/encode")]
     [HttpPost("encode/series")]
     public ActionResult<string> EncodeSeriesFilter(SeriesFilterV2Dto dto)
     {

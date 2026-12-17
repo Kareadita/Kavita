@@ -2,15 +2,19 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Kavita.API.Database;
+using Kavita.Common;
 using Kavita.Common.Helpers;
+using Kavita.Database.Extensions.Filters.v3;
 using Kavita.Models.Builders;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v2.FilterFields;
 using Kavita.Models.DTOs.Filtering.v2.Requests;
+using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.User;
 using Kavita.Services.Builders;
+using Kavita.Services.Helpers.SmartFilter;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -67,16 +71,40 @@ public class SeriesRepositoryFilterTests(ITestOutputHelper outputHelper) : Abstr
         context.AppUser.AddRange(reader, teen);
         await context.SaveChangesAsync();
 
-        return new FilterTestData(unitOfWork, reader.Id, teen.Id, libA.Id, libB.Id, horror.Id, romance.Id, gore.Id);
+        var teensPrivate = new AppUserCollectionBuilder("Private").WithItem(libA.Series.First(s => s.Name == "Horror Only")).Build();
+        teen.Collections = [teensPrivate];
+        await context.SaveChangesAsync();
+
+        return new FilterTestData(unitOfWork, reader.Id, teen.Id, libA.Id, libB.Id, horror.Id, romance.Id, gore.Id, teensPrivate.Id);
     }
 
     private static async Task<List<string>> RunFilter(FilterTestData data, int userId, FilterCombination combination,
         params SeriesFilterStatementDto[] statements)
     {
         var filter = new SeriesFilterV2Dto { Combination = combination, Statements = [.. statements] };
-        var result = await data.UnitOfWork.SeriesRepository.GetSeriesDtoForLibraryIdAsync(userId, new UserParams(), filter);
+        return await RunFilter(data, userId, new FilterV3RequestDto { Filter = FilterV2ToV3Converter.Convert(filter) });
+    }
+
+    private static async Task<List<string>> RunFilter(FilterTestData data, int userId, FilterV3RequestDto request)
+    {
+        var result = await data.UnitOfWork.SeriesRepository.GetSeriesDtoForFilterAsync(userId, new UserParams(), request);
 
         return result.Select(s => s.Name).Order().ToList();
+    }
+
+    private static FilterV3RequestDto Request(FilterCombination op, params FilterNodeDto[] children)
+    {
+        return new FilterV3RequestDto { Filter = new FilterV3Dto { Root = Group(op, children) } };
+    }
+
+    private static FilterGroupDto Group(FilterCombination op, params FilterNodeDto[] children)
+    {
+        return new FilterGroupDto { Op = op, Children = [.. children] };
+    }
+
+    private static FilterRuleDto Rule(SeriesFilterField field, FilterComparison comparison, object value)
+    {
+        return SeriesFieldKeys.Rule(field, comparison, value.ToString()!);
     }
 
     private static SeriesFilterStatementDto Statement(SeriesFilterField field, FilterComparison comparison, object value)
@@ -156,6 +184,112 @@ public class SeriesRepositoryFilterTests(ITestOutputHelper outputHelper) : Abstr
         Assert.Equal(["Horror Gore", "Horror Only", "Horror Want To Read"], names);
     }
 
+    [Fact]
+    public async Task V3_NestedGroups_AndOfOr_And_OrOfAnd()
+    {
+        var data = await Setup();
+        var horror = Rule(SeriesFilterField.Genres, FilterComparison.Contains, data.HorrorId);
+        var romance = Rule(SeriesFilterField.Genres, FilterComparison.Contains, data.RomanceId);
+        var gore = Rule(SeriesFilterField.Tags, FilterComparison.Contains, data.GoreId);
+        var wantToRead = Rule(SeriesFilterField.WantToRead, FilterComparison.Equal, "true");
+
+        Assert.Equal(["Horror Want To Read", "Romance Want To Read"], await RunFilter(data, data.ReaderId,
+            Request(FilterCombination.And, Group(FilterCombination.Or, romance, gore), wantToRead)));
+
+        Assert.Equal(["Horror Gore", "Horror Want To Read", "Romance Want To Read"], await RunFilter(data, data.ReaderId,
+            Request(FilterCombination.Or, romance, Group(FilterCombination.And, horror, gore))));
+    }
+
+    [Fact]
+    public async Task V3_Scope_IsAlwaysAnd()
+    {
+        var data = await Setup();
+        var request = Request(FilterCombination.Or,
+            Rule(SeriesFilterField.Genres, FilterComparison.Contains, data.HorrorId),
+            Rule(SeriesFilterField.Genres, FilterComparison.Contains, data.RomanceId));
+        request.Scope = [Rule(SeriesFilterField.Libraries, FilterComparison.Contains, data.LibBId)];
+
+        Assert.Equal(["B Horror", "B Mature Horror"], await RunFilter(data, data.ReaderId, request));
+    }
+
+    [Fact]
+    public async Task V3_Or_ChildrenThatFilterNothing_AreIgnored()
+    {
+        var data = await Setup();
+
+        var names = await RunFilter(data, data.ReaderId, Request(FilterCombination.Or,
+            Rule(SeriesFilterField.Genres, FilterComparison.Contains, string.Empty),
+            Group(FilterCombination.And),
+            Rule(SeriesFilterField.Genres, FilterComparison.Contains, data.RomanceId)));
+
+        Assert.Equal(["Romance Want To Read"], names);
+    }
+
+    [Fact]
+    public async Task V3_Collection_OtherUsersPrivateCollection_IsInvisible()
+    {
+        var data = await Setup();
+        var inCollection = Request(FilterCombination.And,
+            Rule(SeriesFilterField.CollectionTags, FilterComparison.Contains, data.TeensPrivateCollectionId));
+        var inNoCollection = Request(FilterCombination.And,
+            Rule(SeriesFilterField.CollectionTags, FilterComparison.IsEmpty, string.Empty));
+
+        Assert.Equal(["Horror Only"], await RunFilter(data, data.TeenId, inCollection));
+        Assert.Empty(await RunFilter(data, data.ReaderId, inCollection));
+        Assert.Contains("Horror Only", await RunFilter(data, data.ReaderId, inNoCollection));
+    }
+
+    [Fact]
+    public async Task V3_AtTermLimit_Runs_AndOverIt_IsRejected()
+    {
+        var data = await Setup();
+        FilterV3RequestDto MustContain(int count) => Request(FilterCombination.And,
+            Rule(SeriesFilterField.Genres, FilterComparison.MustContains, string.Join(',', Enumerable.Repeat(data.RomanceId, count))));
+
+        Assert.Equal(["Romance Want To Read"], await RunFilter(data, data.ReaderId, MustContain(FilterV3Validator.MaxTerms)));
+
+        var ex = await Assert.ThrowsAsync<KavitaException>(() => RunFilter(data, data.ReaderId, MustContain(FilterV3Validator.MaxTerms + 1)));
+        Assert.Equal("smart-filter-too-large", ex.Message);
+    }
+
+    [Theory]
+    [InlineData(SeriesFilterField.Libraries)]
+    [InlineData(SeriesFilterField.Genres)]
+    [InlineData(SeriesFilterField.Tags)]
+    [InlineData(SeriesFilterField.Writers)]
+    [InlineData(SeriesFilterField.CollectionTags)]
+    [InlineData(SeriesFilterField.AgeRating)]
+    [InlineData(SeriesFilterField.PublicationStatus)]
+    [InlineData(SeriesFilterField.Formats)]
+    [InlineData(SeriesFilterField.Languages)]
+    public async Task V3_ListLongerThanSqliteAllowsParameters_Runs(SeriesFilterField field)
+    {
+        var data = await Setup();
+        // SQLite allows 32,766 parameters. Enum fields repeat one value, the others count up past every real id
+        var isEnum = field is SeriesFilterField.AgeRating or SeriesFilterField.PublicationStatus or SeriesFilterField.Formats;
+        var values = string.Join(',', Enumerable.Range(1, 40_000).Select(i => isEnum ? 0 : i));
+
+        var contains = await RunFilter(data, data.ReaderId, Request(FilterCombination.And, Rule(field, FilterComparison.Contains, values)));
+        var notContains = await RunFilter(data, data.ReaderId, Request(FilterCombination.And, Rule(field, FilterComparison.NotContains, values)));
+        var all = await RunFilter(data, data.ReaderId, Request(FilterCombination.And));
+
+        Assert.Empty(contains.Intersect(notContains));
+        Assert.Equal(all, contains.Concat(notContains).Order());
+    }
+
+    [Theory]
+    [InlineData("series.banana", "1")]
+    [InlineData("series.collapseSeriesRelationships", "true")]
+    [InlineData("series.genres", "abc")]
+    public async Task V3_UnknownFieldOrBadValue_IsRejected(string field, string value)
+    {
+        var data = await Setup();
+        var request = Request(FilterCombination.And, new FilterRuleDto { Field = field, Comparison = FilterComparison.Contains, Value = value });
+
+        var ex = await Assert.ThrowsAsync<KavitaException>(() => RunFilter(data, data.ReaderId, request));
+        Assert.Equal("smart-filter-invalid", ex.Message);
+    }
+
     private sealed record FilterTestData(
         IUnitOfWork UnitOfWork,
         int ReaderId,
@@ -164,5 +298,6 @@ public class SeriesRepositoryFilterTests(ITestOutputHelper outputHelper) : Abstr
         int LibBId,
         int HorrorId,
         int RomanceId,
-        int GoreId);
+        int GoreId,
+        int TeensPrivateCollectionId);
 }

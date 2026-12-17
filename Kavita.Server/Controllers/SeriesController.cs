@@ -12,11 +12,14 @@ using Kavita.API.Services.Plus;
 using Kavita.Common;
 using Kavita.Common.Extensions;
 using Kavita.Common.Helpers;
+using Kavita.Database.Extensions.Filters.v3;
 using Kavita.Models.Constants;
 using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.Dashboard;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v2.Requests;
+using Kavita.Models.DTOs.Filtering.v2.SortFields;
+using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.DTOs.Metadata.Matching;
 using Kavita.Models.DTOs.Recommendation;
 using Kavita.Models.DTOs.KavitaPlus.ExternalMetadata;
@@ -30,6 +33,7 @@ using Kavita.Server.Attributes;
 using Kavita.Server.Extensions;
 using Kavita.Server.Helpers;
 using Kavita.Services.Helpers;
+using Kavita.Services.Helpers.SmartFilter;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -59,15 +63,19 @@ public class SeriesController(
     /// <summary>
     /// Gets series with the applied Filter
     /// </summary>
+    /// <remarks>Deprecated since v1.0.0, use <c>POST api/filter/v3/series</c></remarks>
     /// <param name="userParams"></param>
     /// <param name="seriesFilterDto"></param>
     /// <returns></returns>
+    [Obsolete("Use POST api/filter/v3/series")]
     [HttpPost("v2")]
+    [SmartFilterErrors]
     public async Task<ActionResult<PagedList<SeriesDto>>> GetSeriesForLibraryV2([FromQuery] UserParams userParams, [FromBody] SeriesFilterV2Dto seriesFilterDto)
     {
         var userId = UserId;
         var ct = HttpContext.RequestAborted;
-        var series = await unitOfWork.SeriesRepository.GetSeriesDtoForLibraryIdAsync(userId, userParams, seriesFilterDto, ct: ct);
+        var request = new FilterV3RequestDto { Filter = FilterV2ToV3Converter.Convert(seriesFilterDto) };
+        var series = await unitOfWork.SeriesRepository.GetSeriesDtoForFilterAsync(userId, userParams, request, ct: ct);
 
         Response.AddPaginationHeader(series.CurrentPage, series.PageSize, series.TotalCount, series.TotalPages);
 
@@ -287,16 +295,22 @@ public class SeriesController(
     /// <summary>
     /// Gets all recently added series
     /// </summary>
+    /// <remarks>Deprecated since v1.0.0, use <c>POST api/filter/v3/series</c> with <c>context=Dashboard</c>, sorted by <c>series.createdDate</c></remarks>
     /// <param name="seriesFilterDto"></param>
     /// <param name="userParams"></param>
     /// <returns></returns>
+    [Obsolete("Use POST api/filter/v3/series")]
     [HttpPost("recently-added-v2")]
+    [SmartFilterErrors]
     public async Task<ActionResult<IEnumerable<SeriesDto>>> GetRecentlyAddedV2(SeriesFilterV2Dto seriesFilterDto, [FromQuery] UserParams userParams)
     {
         var userId = UserId;
         var ct = HttpContext.RequestAborted;
-        var series =
-            await unitOfWork.SeriesRepository.GetRecentlyAddedAsync(userId, userParams, seriesFilterDto, ct);
+        var filter = FilterV2ToV3Converter.Convert(seriesFilterDto);
+        filter.Sort = SeriesFieldKeys.Sort(SeriesSortField.CreatedDate, isAscending: false);
+
+        var series = await unitOfWork.SeriesRepository.GetSeriesDtoForFilterAsync(userId, userParams,
+            new FilterV3RequestDto { Filter = filter }, QueryContext.Dashboard, ct);
 
         Response.AddPaginationHeader(series.CurrentPage, series.PageSize, series.TotalCount, series.TotalPages);
 
@@ -319,12 +333,15 @@ public class SeriesController(
     /// <summary>
     /// Returns all series for the library
     /// </summary>
+    /// <remarks>Deprecated since v1.0.0, use <c>POST api/filter/v3/series</c></remarks>
     /// <param name="seriesFilterDto"></param>
     /// <param name="userParams"></param>
     /// <param name="userId">Optional user id to request the OnDeck for someone else. They must have profile sharing enabled when doing so</param>
     /// <param name="context"></param>
     /// <returns></returns>
+    [Obsolete("Use POST api/filter/v3/series")]
     [HttpPost("all-v2")]
+    [SmartFilterErrors]
     [ProfilePrivacy(allowMissingUserId: true)]
     public async Task<ActionResult<PagedList<SeriesDto>>> GetAllSeriesV2(SeriesFilterV2Dto seriesFilterDto, [FromQuery] UserParams userParams,
         [FromQuery] int? userId = null, [FromQuery] QueryContext context = QueryContext.None)
@@ -332,10 +349,13 @@ public class SeriesController(
         var ct = HttpContext.RequestAborted;
         var seriesForUser = userId ?? UserId;
 
-        var privacyRestrictions = await seriesService.GetProfilePrivacyStatements(seriesForUser, UserId, ct);
+        var request = new FilterV3RequestDto
+        {
+            Scope = await seriesService.GetProfilePrivacyRules(seriesForUser, UserId, ct),
+            Filter = FilterV2ToV3Converter.Convert(seriesFilterDto),
+        };
 
-        var series = await unitOfWork.SeriesRepository.GetSeriesDtoForLibraryIdAsync(seriesForUser, userParams, seriesFilterDto, context,
-            privacyRestrictions, ct);
+        var series = await unitOfWork.SeriesRepository.GetSeriesDtoForFilterAsync(seriesForUser, userParams, request, context, ct);
 
         Response.AddPaginationHeader(series.CurrentPage, series.PageSize, series.TotalCount, series.TotalPages);
 

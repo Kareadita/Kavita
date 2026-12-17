@@ -17,7 +17,9 @@ public static class SeriesFilterFieldValueConverter
             SeriesFilterField.Path => value,
             SeriesFilterField.FilePath => value,
             SeriesFilterField.ReleaseYear => string.IsNullOrEmpty(value) ? 0 : int.Parse(value),
-            SeriesFilterField.Languages => value.Split(',').ToList(),
+            SeriesFilterField.Languages => value.Split(',')
+                .Where(s => !string.IsNullOrEmpty(s))
+                .ToList(),
             SeriesFilterField.PublicationStatus => value.Split(',')
                 .Where(s => !string.IsNullOrEmpty(s))
                 .Select(x => (PublicationStatus) Enum.Parse(typeof(PublicationStatus), x))
@@ -101,6 +103,7 @@ public static class SeriesFilterFieldValueConverter
             SeriesFilterField.ReadingDate => DateTime.Parse(value, CultureInfo.InvariantCulture),
             SeriesFilterField.ReadLast => int.Parse(value),
             SeriesFilterField.Formats => value.Split(',')
+                .Where(s => !string.IsNullOrEmpty(s))
                 .Select(x => (MangaFormat) Enum.Parse(typeof(MangaFormat), x))
                 .ToList(),
             SeriesFilterField.ReadTime => string.IsNullOrEmpty(value) ? 0 : int.Parse(value),

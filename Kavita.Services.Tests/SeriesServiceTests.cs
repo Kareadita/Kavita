@@ -12,8 +12,9 @@ using Kavita.Database;
 using Kavita.Database.Tests;
 using Kavita.Models.Builders;
 using Kavita.Models.DTOs;
+using Kavita.Database.Extensions.Filters.v3;
 using Kavita.Models.DTOs.Filtering.v2;
-using Kavita.Models.DTOs.Filtering.v2.Requests;
+using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.DTOs.Metadata;
 using Kavita.Models.DTOs.Person;
 using Kavita.Models.DTOs.SeriesDetail;
@@ -1961,7 +1962,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
 
     #endregion
 
-    #region GetProfilePrivacyStatements
+    #region GetProfilePrivacyRules
 
     private static async Task<(AppUser userA, AppUser userB, int[] libIds)> SeedProfileSharing(
         DataContext context, int[] aLibs, int[] bLibs)
@@ -2005,30 +2006,30 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
         await context.SaveChangesAsync();
     }
 
-    private static HashSet<int> HiddenLibraries(IEnumerable<SeriesFilterStatementDto> statements)
+    private static HashSet<int> HiddenLibraries(IEnumerable<FilterRuleDto> rules)
     {
-        return statements
-            .Where(s => s.Field == SeriesFilterField.Libraries && s.Comparison == FilterComparison.NotContains)
+        return rules
+            .Where(s => s.Field == SeriesFieldKeys.Fields[SeriesFilterField.Libraries] && s.Comparison == FilterComparison.NotContains)
             .SelectMany(s => s.Value.Split(',', StringSplitOptions.RemoveEmptyEntries))
             .Select(int.Parse)
             .ToHashSet();
     }
 
     [Fact]
-    public async Task GetProfilePrivacyStatements_SameUser_ReturnsNoStatements()
+    public async Task GetProfilePrivacyRules_SameUser_ReturnsNoRules()
     {
         var (unitOfWork, context, _) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         var (a, _, _) = await SeedProfileSharing(context, aLibs: [0, 1], bLibs: [0]);
         await SetSocialPreferences(context, a);
 
-        var statements = await seriesService.GetProfilePrivacyStatements(a.Id, a.Id);
+        var rules = await seriesService.GetProfilePrivacyRules(a.Id, a.Id);
 
-        Assert.Empty(statements);
+        Assert.Empty(rules);
     }
 
     [Fact]
-    public async Task GetProfilePrivacyStatements_HidesLibrariesRequestingUserCannotAccess()
+    public async Task GetProfilePrivacyRules_HidesLibrariesRequestingUserCannotAccess()
     {
         var (unitOfWork, context, _) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
@@ -2036,15 +2037,15 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
         var (a, b, libs) = await SeedProfileSharing(context, aLibs: [0, 1, 2], bLibs: [0]);
         await SetSocialPreferences(context, a);
 
-        var statements = await seriesService.GetProfilePrivacyStatements(a.Id, b.Id);
+        var rules = await seriesService.GetProfilePrivacyRules(a.Id, b.Id);
 
-        var libStatement = Assert.Single(statements, s => s.Field == SeriesFilterField.Libraries);
-        Assert.Equal(FilterComparison.NotContains, libStatement.Comparison);
-        Assert.Equal([libs[1], libs[2]], HiddenLibraries(statements));
+        var libRule = Assert.Single(rules, s => s.Field == SeriesFieldKeys.Fields[SeriesFilterField.Libraries]);
+        Assert.Equal(FilterComparison.NotContains, libRule.Comparison);
+        Assert.Equal([libs[1], libs[2]], HiddenLibraries(rules));
     }
 
     [Fact]
-    public async Task GetProfilePrivacyStatements_SocialLibrariesSubset_HidesEverythingOutsideSubset()
+    public async Task GetProfilePrivacyRules_SocialLibrariesSubset_HidesEverythingOutsideSubset()
     {
         var (unitOfWork, context, _) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
@@ -2052,14 +2053,14 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
         var (a, b, libs) = await SeedProfileSharing(context, aLibs: [0, 1, 2], bLibs: [0, 2]);
         await SetSocialPreferences(context, a, socialLibraries: [libs[0]]);
 
-        var statements = await seriesService.GetProfilePrivacyStatements(a.Id, b.Id);
+        var rules = await seriesService.GetProfilePrivacyRules(a.Id, b.Id);
 
         // Y (B has no access) and Z (A did not share it) must both be hidden
-        Assert.Equal([libs[1], libs[2]], HiddenLibraries(statements));
+        Assert.Equal([libs[1], libs[2]], HiddenLibraries(rules));
     }
 
     [Fact]
-    public async Task GetProfilePrivacyStatements_SocialLibrariesOutsideRequestingUserAccess_AreHidden()
+    public async Task GetProfilePrivacyRules_SocialLibrariesOutsideRequestingUserAccess_AreHidden()
     {
         var (unitOfWork, context, _) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
@@ -2067,41 +2068,41 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
         var (a, b, libs) = await SeedProfileSharing(context, aLibs: [0, 1], bLibs: [0]);
         await SetSocialPreferences(context, a, socialLibraries: [libs[1]]);
 
-        var statements = await seriesService.GetProfilePrivacyStatements(a.Id, b.Id);
+        var rules = await seriesService.GetProfilePrivacyRules(a.Id, b.Id);
 
         // Nothing is visible: X not shared, Y not accessible to B
-        Assert.Equal([libs[0], libs[1]], HiddenLibraries(statements));
+        Assert.Equal([libs[0], libs[1]], HiddenLibraries(rules));
     }
 
     [Fact]
-    public async Task GetProfilePrivacyStatements_IdenticalAccess_EmitsNoLibraryStatement()
+    public async Task GetProfilePrivacyRules_IdenticalAccess_EmitsNoLibraryRule()
     {
         var (unitOfWork, context, _) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         var (a, b, _) = await SeedProfileSharing(context, aLibs: [0, 1], bLibs: [0, 1]);
         await SetSocialPreferences(context, a);
 
-        var statements = await seriesService.GetProfilePrivacyStatements(a.Id, b.Id);
+        var rules = await seriesService.GetProfilePrivacyRules(a.Id, b.Id);
 
-        Assert.DoesNotContain(statements, s => s.Field == SeriesFilterField.Libraries);
-        Assert.DoesNotContain(statements, s => string.IsNullOrWhiteSpace(s.Value));
+        Assert.DoesNotContain(rules, s => s.Field == SeriesFieldKeys.Fields[SeriesFilterField.Libraries]);
+        Assert.DoesNotContain(rules, s => string.IsNullOrWhiteSpace(s.Value));
     }
 
     [Fact]
-    public async Task GetProfilePrivacyStatements_NoSharedLibraries_HidesAllOfSharersLibraries()
+    public async Task GetProfilePrivacyRules_NoSharedLibraries_HidesAllOfSharersLibraries()
     {
         var (unitOfWork, context, _) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         var (a, b, libs) = await SeedProfileSharing(context, aLibs: [0, 1], bLibs: [2]);
         await SetSocialPreferences(context, a);
 
-        var statements = await seriesService.GetProfilePrivacyStatements(a.Id, b.Id);
+        var rules = await seriesService.GetProfilePrivacyRules(a.Id, b.Id);
 
-        Assert.Equal([libs[0], libs[1]], HiddenLibraries(statements));
+        Assert.Equal([libs[0], libs[1]], HiddenLibraries(rules));
     }
 
     [Fact]
-    public async Task GetProfilePrivacyStatements_ExcludesUnknownRating_WhenEitherUserDisallowsIt()
+    public async Task GetProfilePrivacyRules_ExcludesUnknownRating_WhenEitherUserDisallowsIt()
     {
         var (unitOfWork, context, _) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
@@ -2110,14 +2111,14 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
         b.AgeRestrictionIncludeUnknowns = false;
         await context.SaveChangesAsync();
 
-        var statements = await seriesService.GetProfilePrivacyStatements(a.Id, b.Id);
+        var rules = await seriesService.GetProfilePrivacyRules(a.Id, b.Id);
 
-        Assert.Contains(statements, s =>
-            s is { Field: SeriesFilterField.AgeRating, Comparison: FilterComparison.NotEqual, Value: nameof(AgeRating.Unknown) });
+        Assert.Contains(rules, s => s.Field == SeriesFieldKeys.Fields[SeriesFilterField.AgeRating]
+            && s is { Comparison: FilterComparison.NotEqual, Value: nameof(AgeRating.Unknown) });
     }
 
     [Fact]
-    public async Task GetProfilePrivacyStatements_UsesLowerOfSharerAndViewerAgeRating()
+    public async Task GetProfilePrivacyRules_UsesLowerOfSharerAndViewerAgeRating()
     {
         var (unitOfWork, context, _) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
@@ -2126,14 +2127,14 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
         b.AgeRestriction = AgeRating.Teen;
         await context.SaveChangesAsync();
 
-        var statements = await seriesService.GetProfilePrivacyStatements(a.Id, b.Id);
+        var rules = await seriesService.GetProfilePrivacyRules(a.Id, b.Id);
 
-        var age = Assert.Single(statements, s => s.Comparison == FilterComparison.LessThanEqual);
+        var age = Assert.Single(rules, s => s.Comparison == FilterComparison.LessThanEqual);
         Assert.Equal(nameof(AgeRating.Teen), age.Value);
     }
 
     [Fact]
-    public async Task GetProfilePrivacyStatements_SharerHasNoAgeCap_ViewerRestrictionStillApplies()
+    public async Task GetProfilePrivacyRules_SharerHasNoAgeCap_ViewerRestrictionStillApplies()
     {
         var (unitOfWork, context, _) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
@@ -2142,9 +2143,9 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
         b.AgeRestriction = AgeRating.Teen;
         await context.SaveChangesAsync();
 
-        var statements = await seriesService.GetProfilePrivacyStatements(a.Id, b.Id);
+        var rules = await seriesService.GetProfilePrivacyRules(a.Id, b.Id);
 
-        var age = Assert.Single(statements, s => s.Comparison == FilterComparison.LessThanEqual);
+        var age = Assert.Single(rules, s => s.Comparison == FilterComparison.LessThanEqual);
         Assert.Equal(nameof(AgeRating.Teen), age.Value);
     }
 
@@ -2167,24 +2168,21 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
         b.AgeRestrictionIncludeUnknowns = true;
         await context.SaveChangesAsync();
 
-        var filter = new SeriesFilterV2Dto
+        var request = new FilterV3RequestDto
         {
-            Combination = combination,
-            Statements =
-            [
-                // Matches every series
-                new SeriesFilterStatementDto
+            Scope = await seriesService.GetProfilePrivacyRules(a.Id, b.Id),
+            Filter = new FilterV3Dto
+            {
+                Root = new FilterGroupDto
                 {
-                    Field = SeriesFilterField.AgeRating,
-                    Comparison = FilterComparison.NotEqual,
-                    Value = nameof(AgeRating.NotApplicable),
+                    Op = combination,
+                    // Matches every series
+                    Children = [SeriesFieldKeys.Rule(SeriesFilterField.AgeRating, FilterComparison.NotEqual, nameof(AgeRating.NotApplicable))],
                 },
-            ],
+            },
         };
 
-        var restrictions = await seriesService.GetProfilePrivacyStatements(a.Id, b.Id);
-        var result = await unitOfWork.SeriesRepository.GetSeriesDtoForLibraryIdAsync(a.Id, new UserParams(), filter,
-            restrictions: restrictions);
+        var result = await unitOfWork.SeriesRepository.GetSeriesDtoForFilterAsync(a.Id, new UserParams(), request);
 
         var name = Assert.Single(result).Name;
         Assert.Equal("Series LibX", name);

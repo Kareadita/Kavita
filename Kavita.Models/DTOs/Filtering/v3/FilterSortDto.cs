@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 
 namespace Kavita.Models.DTOs.Filtering.v3;
+#nullable enable
 
 public sealed record FilterSortDto
 {

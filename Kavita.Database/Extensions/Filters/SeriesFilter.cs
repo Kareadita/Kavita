@@ -10,6 +10,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Kavita.Database.Extensions.Filters;
 
+/// <remarks>
+/// Lists from a request go through <c>EF.Parameter</c>, which sends them as one JSON parameter. A plain Contains adds one per
+/// value and fails over SQLite's limit of 32,766
+/// </remarks>
 public static class SeriesFilter
 {
     private const float FloatingPointTolerance = 0.001f;
@@ -76,10 +80,10 @@ public static class SeriesFilter
             return comparison switch
             {
                 FilterComparison.Equal => queryable.Where(s => s.Metadata.Language.Equals(languages[0])),
-                FilterComparison.Contains => queryable.Where(s => languages.Contains(s.Metadata.Language)),
+                FilterComparison.Contains => queryable.Where(s => EF.Parameter(languages).Contains(s.Metadata.Language)),
                 FilterComparison.MustContains => queryable.Where(s =>
                     languages.All(s2 => s2.Equals(s.Metadata.Language))),
-                FilterComparison.NotContains => queryable.Where(s => !languages.Contains(s.Metadata.Language)),
+                FilterComparison.NotContains => queryable.Where(s => !EF.Parameter(languages).Contains(s.Metadata.Language)),
                 FilterComparison.NotEqual => queryable.Where(s => !s.Metadata.Language.Equals(languages[0])),
                 FilterComparison.Matches => queryable.Where(s =>
                     EF.Functions.Like(s.Metadata.Language, $"{languages[0]}%")),
@@ -154,8 +158,8 @@ public static class SeriesFilter
                 FilterComparison.GreaterThanEqual => queryable.Where(s => s.Metadata.AgeRating >= firstRating),
                 FilterComparison.LessThan => queryable.Where(s => s.Metadata.AgeRating < firstRating),
                 FilterComparison.LessThanEqual => queryable.Where(s => s.Metadata.AgeRating <= firstRating),
-                FilterComparison.Contains => queryable.Where(s => ratings.Contains(s.Metadata.AgeRating)),
-                FilterComparison.NotContains => queryable.Where(s => !ratings.Contains(s.Metadata.AgeRating)),
+                FilterComparison.Contains => queryable.Where(s => EF.Parameter(ratings).Contains(s.Metadata.AgeRating)),
+                FilterComparison.NotContains => queryable.Where(s => !EF.Parameter(ratings).Contains(s.Metadata.AgeRating)),
                 FilterComparison.NotEqual => queryable.Where(s => s.Metadata.AgeRating != firstRating),
                 _ => throw new ArgumentOutOfRangeException(nameof(comparison), comparison, null)
             };
@@ -189,9 +193,9 @@ public static class SeriesFilter
             return comparison switch
             {
                 FilterComparison.Equal => queryable.Where(s => s.Metadata.PublicationStatus == firstStatus),
-                FilterComparison.Contains => queryable.Where(s => pubStatues.Contains(s.Metadata.PublicationStatus)),
+                FilterComparison.Contains => queryable.Where(s => EF.Parameter(pubStatues).Contains(s.Metadata.PublicationStatus)),
                 FilterComparison.NotContains =>
-                    queryable.Where(s => !pubStatues.Contains(s.Metadata.PublicationStatus)),
+                    queryable.Where(s => !EF.Parameter(pubStatues).Contains(s.Metadata.PublicationStatus)),
                 FilterComparison.NotEqual => queryable.Where(s => s.Metadata.PublicationStatus != firstStatus),
                 _ => throw new ArgumentOutOfRangeException(nameof(comparison), comparison, null)
             };
@@ -412,10 +416,10 @@ public static class SeriesFilter
             {
                 case FilterComparison.Equal:
                 case FilterComparison.Contains:
-                    return queryable.Where(s => s.Metadata.Tags.Any(t => tags.Contains(t.Id)));
+                    return queryable.Where(s => s.Metadata.Tags.Any(t => EF.Parameter(tags).Contains(t.Id)));
                 case FilterComparison.NotEqual:
                 case FilterComparison.NotContains:
-                    return queryable.Where(s => s.Metadata.Tags.All(t => !tags.Contains(t.Id)));
+                    return queryable.Where(s => s.Metadata.Tags.All(t => !EF.Parameter(tags).Contains(t.Id)));
                 case FilterComparison.MustContains:
                     // Deconstruct and do a Union of a bunch of where statements since this doesn't translate
                     var queries = new List<IQueryable<Series>>()
@@ -443,10 +447,10 @@ public static class SeriesFilter
             {
                 case FilterComparison.Equal:
                 case FilterComparison.Contains:
-                    return queryable.Where(s => s.Metadata.People.Any(p => people.Contains(p.PersonId) && p.Role == role));
+                    return queryable.Where(s => s.Metadata.People.Any(p => EF.Parameter(people).Contains(p.PersonId) && p.Role == role));
                 case FilterComparison.NotEqual:
                 case FilterComparison.NotContains:
-                    return queryable.Where(s => s.Metadata.People.All(p => !people.Contains(p.PersonId) || p.Role != role));
+                    return queryable.Where(s => s.Metadata.People.All(p => !EF.Parameter(people).Contains(p.PersonId) || p.Role != role));
                 case FilterComparison.MustContains:
                     var queries = new List<IQueryable<Series>>()
                     {
@@ -475,10 +479,10 @@ public static class SeriesFilter
             {
                 case FilterComparison.Equal:
                 case FilterComparison.Contains:
-                    return queryable.Where(s => s.Metadata.People.Any(p => people.Contains(p.PersonId)));
+                    return queryable.Where(s => s.Metadata.People.Any(p => EF.Parameter(people).Contains(p.PersonId)));
                 case FilterComparison.NotEqual:
                 case FilterComparison.NotContains:
-                    return queryable.Where(s => s.Metadata.People.All(t => !people.Contains(t.PersonId)));
+                    return queryable.Where(s => s.Metadata.People.All(t => !EF.Parameter(people).Contains(t.PersonId)));
                 case FilterComparison.MustContains:
                     // Deconstruct and do a Union of a bunch of where statements since this doesn't translate
                     var queries = new List<IQueryable<Series>>()
@@ -502,10 +506,10 @@ public static class SeriesFilter
             {
                 case FilterComparison.Equal:
                 case FilterComparison.Contains:
-                    return queryable.Where(s => s.Metadata.Genres.Any(p => genres.Contains(p.Id)));
+                    return queryable.Where(s => s.Metadata.Genres.Any(p => EF.Parameter(genres).Contains(p.Id)));
                 case FilterComparison.NotEqual:
                 case FilterComparison.NotContains:
-                    return queryable.Where(s => s.Metadata.Genres.All(p => !genres.Contains(p.Id)));
+                    return queryable.Where(s => s.Metadata.Genres.All(p => !EF.Parameter(genres).Contains(p.Id)));
                 case FilterComparison.MustContains:
                     // Deconstruct and do a Union of a bunch of where statements since this doesn't translate
                     var queries = new List<IQueryable<Series>>()
@@ -533,44 +537,57 @@ public static class SeriesFilter
             {
                 case FilterComparison.Equal:
                 case FilterComparison.Contains:
-                    return queryable.Where(s => formats.Contains(s.Format));
+                    return queryable.Where(s => EF.Parameter(formats).Contains(s.Format));
                 case FilterComparison.NotContains:
                 case FilterComparison.NotEqual:
-                    return queryable.Where(s => !formats.Contains(s.Format));
+                    return queryable.Where(s => !EF.Parameter(formats).Contains(s.Format));
                 default:
                     throw new ArgumentOutOfRangeException(nameof(comparison), comparison, null);
             }
         }
 
-        public IQueryable<Series> HasCollectionTags(bool condition, FilterComparison comparison, IList<int> collectionTags, IList<int> collectionSeries)
+        /// <summary>
+        /// Only collections the user owns or that are promoted count. A rule on someone else's private collection matches nothing
+        /// </summary>
+        public IQueryable<Series> HasCollectionTags(bool condition, FilterComparison comparison, IList<int> collectionTags, int userId)
         {
             if (!condition || (comparison != FilterComparison.IsEmpty && comparison != FilterComparison.IsNotEmpty && collectionTags.Count == 0)) return queryable;
             ComparisonProfile.Validate(comparison, ComparisonProfile.ListWithEmpty, "Series.CollectionTags");
 
-            switch (comparison)
+            return comparison switch
             {
-                case FilterComparison.Equal:
-                case FilterComparison.Contains:
-                    return queryable.Where(s => collectionSeries.Contains(s.Id));
-                case FilterComparison.NotContains:
-                case FilterComparison.NotEqual:
-                    return queryable.Where(s => !collectionSeries.Contains(s.Id));
-                case FilterComparison.MustContains:
-                    // // Deconstruct and do a Union of a bunch of where statements since this doesn't translate
-                    var queries = new List<IQueryable<Series>>()
-                    {
-                        queryable
-                    };
-                    queries.AddRange(collectionSeries.Select(gId => queryable.Where(s => collectionSeries.Any(p => p == s.Id))));
+                FilterComparison.Equal or FilterComparison.Contains => queryable.Where(s =>
+                    s.Collections.Any(c => (c.Promoted || c.AppUserId == userId) && EF.Parameter(collectionTags).Contains(c.Id))),
+                FilterComparison.NotEqual or FilterComparison.NotContains => queryable.Where(s =>
+                    !s.Collections.Any(c => (c.Promoted || c.AppUserId == userId) && EF.Parameter(collectionTags).Contains(c.Id))),
+                FilterComparison.MustContains => collectionTags.Aggregate(queryable, (query, id) => query.Where(s =>
+                    s.Collections.Any(c => (c.Promoted || c.AppUserId == userId) && c.Id == id))),
+                FilterComparison.IsEmpty => queryable.Where(s =>
+                    !s.Collections.Any(c => c.Promoted || c.AppUserId == userId)),
+                FilterComparison.IsNotEmpty => queryable.Where(s =>
+                    s.Collections.Any(c => c.Promoted || c.AppUserId == userId)),
+                _ => throw new ArgumentOutOfRangeException(nameof(comparison), comparison, null)
+            };
+        }
 
-                    return queries.Aggregate((q1, q2) => q1.Intersect(q2));
-                case FilterComparison.IsEmpty:
-                    return queryable.Where(s => s.Collections.Count == 0);
-                case FilterComparison.IsNotEmpty:
-                    return queryable.Where(s => s.Collections.Count > 0);
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(comparison), comparison, null);
-            }
+        public IQueryable<Series> HasLibrary(bool condition, FilterComparison comparison, IList<int> libraryIds)
+        {
+            if (!condition || libraryIds.Count == 0) return queryable;
+            ComparisonProfile.Validate(comparison, ListBasic, "Series.Library");
+
+            return comparison is FilterComparison.Equal or FilterComparison.Contains
+                ? queryable.Where(s => EF.Parameter(libraryIds).Contains(s.LibraryId))
+                : queryable.Where(s => !EF.Parameter(libraryIds).Contains(s.LibraryId));
+        }
+
+        public IQueryable<Series> HasWantToRead(bool condition, FilterComparison comparison, bool isOnList, IQueryable<int> wantToReadSeriesIds)
+        {
+            if (!condition) return queryable;
+            ComparisonProfile.Validate(comparison, [FilterComparison.Equal], "Series.WantToRead");
+
+            return isOnList
+                ? queryable.Where(s => wantToReadSeriesIds.Contains(s.Id))
+                : queryable.Where(s => !wantToReadSeriesIds.Contains(s.Id));
         }
 
         public IQueryable<Series> HasName(bool condition, FilterComparison comparison, string queryString)

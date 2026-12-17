@@ -23,6 +23,7 @@ using Kavita.Server.ManualMigrations.v0._9._0;
 using Kavita.Server.ManualMigrations.v0._9._1;
 using Kavita.Server.ManualMigrations.v0._9._1.x;
 using Kavita.Server.ManualMigrations.v0._9._2;
+using Kavita.Server.ManualMigrations.v1._0._0;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -245,6 +246,12 @@ public class MigrationService(IUnitOfWork unitOfWork, DataContext context, IVers
             await new ManualMigrateClientDeviceTypes().RunAsync(context, logger);
             await new ManualMigrateKoboFixedLayoutReannounce().RunAsync(context, logger);
             await new ManualMigrateNormalizedUsername().RunAsync(context, logger);
+
+            #endregion
+
+            #region v1.0.0
+
+            await new ManualMigrateSmartFiltersToV3().RunAsync(context, logger);
 
             #endregion
 

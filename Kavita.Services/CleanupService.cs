@@ -11,8 +11,9 @@ using Kavita.API.Repositories;
 using Kavita.API.Services;
 using Kavita.API.Services.SignalR;
 using Kavita.Common.Helpers;
+using Kavita.Database.Extensions.Filters.v3;
 using Kavita.Models.DTOs.Filtering.v2;
-using Kavita.Models.DTOs.Filtering.v2.Requests;
+using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.DTOs.SignalR;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
@@ -316,36 +317,21 @@ public class CleanupService(
     {
         logger.LogInformation("Performing cleanup of Series that are Completed and have been fully read that are in Want To Read list");
 
-        var filter = new SeriesFilterV2Dto()
+        var request = new FilterV3RequestDto
         {
-            Combination = FilterCombination.And,
-            Statements =
+            Scope =
             [
-                new SeriesFilterStatementDto()
-                {
-                    Comparison = FilterComparison.Contains,
-                    Field = SeriesFilterField.PublicationStatus,
-                    Value = $"{(int) PublicationStatus.Completed},{(int) PublicationStatus.Cancelled}"
-                },
-                new SeriesFilterStatementDto()
-                {
-                    Comparison = FilterComparison.Equal,
-                    Field = SeriesFilterField.ReadProgress,
-                    Value = "100"
-                },
-                new SeriesFilterStatementDto()
-                {
-                    Comparison = FilterComparison.Equal,
-                    Field = SeriesFilterField.WantToRead,
-                    Value = "true"
-                }
-            ]
+                SeriesFieldKeys.Rule(SeriesFilterField.PublicationStatus, FilterComparison.Contains,
+                    $"{(int) PublicationStatus.Completed},{(int) PublicationStatus.Cancelled}"),
+                SeriesFieldKeys.Rule(SeriesFilterField.ReadProgress, FilterComparison.Equal, "100"),
+                SeriesFieldKeys.Rule(SeriesFilterField.WantToRead, FilterComparison.Equal, "true"),
+            ],
         };
 
         foreach (var user in await unitOfWork.UserRepository.GetAllUsersAsync(AppUserIncludes.WantToRead, ct: ct))
         {
-            var series = await unitOfWork.SeriesRepository.GetSeriesDtoForLibraryIdAsync(user.Id,
-                new UserParams() { PageSize = int.MaxValue }, filter, ct: ct);
+            var series = await unitOfWork.SeriesRepository.GetSeriesDtoForFilterAsync(user.Id,
+                new UserParams() { PageSize = int.MaxValue }, request, ct: ct);
             var seriesIds = series.Select(s => s.Id).ToList();
             if (seriesIds.Count == 0) continue;
 

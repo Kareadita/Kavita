@@ -4,6 +4,7 @@ using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.Helpers;
 
 namespace Kavita.Models.DTOs.Filtering.v3;
+#nullable enable
 
 /// <summary>
 /// A single condition, such as "series.genres contains 12,14"

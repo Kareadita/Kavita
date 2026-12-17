@@ -1,6 +1,7 @@
 using System.Collections.Frozen;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v2.SortFields;
+using Kavita.Models.DTOs.Filtering.v3;
 
 namespace Kavita.Database.Extensions.Filters.v3;
 
@@ -23,4 +24,14 @@ public static class SeriesFieldKeys
 
     public static readonly FrozenDictionary<string, SeriesSortField> SortsByKey =
         Sorts.ToFrozenDictionary(kv => kv.Value, kv => kv.Key);
+
+    public static FilterRuleDto Rule(SeriesFilterField field, FilterComparison comparison, string value)
+    {
+        return new FilterRuleDto { Field = Fields[field], Comparison = comparison, Value = value };
+    }
+
+    public static FilterSortDto Sort(SeriesSortField field, bool isAscending = true)
+    {
+        return new FilterSortDto { Field = Sorts[field], IsAscending = isAscending };
+    }
 }

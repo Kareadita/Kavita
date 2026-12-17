@@ -13,9 +13,10 @@ using Kavita.API.Services.SignalR;
 using Kavita.Common;
 using Kavita.Common.Extensions;
 using Kavita.Common.Helpers;
+using Kavita.Database.Extensions.Filters.v3;
 using Kavita.Models.Constants;
 using Kavita.Models.DTOs.Filtering.v2;
-using Kavita.Models.DTOs.Filtering.v2.Requests;
+using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.DTOs.KavitaPlus;
 using Kavita.Models.DTOs.KavitaPlus.Account;
 using Kavita.Models.DTOs.KavitaPlus.Audit;
@@ -1843,22 +1844,13 @@ public class ScrobblingService : IScrobblingService
                 chapterReview.Review!, true, ct);
         }
 
-        var filter = new SeriesFilterV2Dto
+        var request = new FilterV3RequestDto
         {
-            Combination = FilterCombination.And,
-            Statements =
-            [
-                new SeriesFilterStatementDto
-                {
-                    Comparison = FilterComparison.GreaterThan,
-                    Field = SeriesFilterField.ReadProgress,
-                    Value = "0"
-                }
-            ]
+            Scope = [SeriesFieldKeys.Rule(SeriesFilterField.ReadProgress, FilterComparison.GreaterThan, "0")],
         };
 
         var seriesWithProgress =
-            await _unitOfWork.SeriesRepository.GetSeriesDtoForLibraryIdAsync(userId, UserParams.Infinite, filter, ct: ct);
+            await _unitOfWork.SeriesRepository.GetSeriesDtoForFilterAsync(userId, UserParams.Infinite, request, ct: ct);
 
         _logger.LogTrace("Found {Count} series with progress entries for user {UserId}", seriesWithProgress.Count, userId);
         foreach (var series in seriesWithProgress.Where(series => series.PagesRead > 0))
