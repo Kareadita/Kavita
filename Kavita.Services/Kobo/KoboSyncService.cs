@@ -179,7 +179,7 @@ public class KoboSyncService(
         var changedSeriesIds = changedChapters.Select(c => c.SeriesId).Distinct().ToList();
 
         // Series re-order needs to update all chapters position
-        var positionChangedIds = await GetPositionChangedChapterIds(syncPoint, changedSeriesIds, cancellationToken);
+        var positionChangedIds = await GetPositionChangedChapterIds(syncPoint, changedSeriesIds, eligible, cancellationToken);
 
         var pendingIds = changedIds
             .Union(positionChangedIds)
@@ -252,7 +252,8 @@ public class KoboSyncService(
         return new SyncAccumulationResult(changes, exhausted);
     }
 
-    private async Task<List<int>> GetPositionChangedChapterIds(KoboSyncPoint syncPoint, List<int> seriesIds, CancellationToken cancellationToken)
+    private async Task<List<int>> GetPositionChangedChapterIds(KoboSyncPoint syncPoint, List<int> seriesIds,
+        Dictionary<int, DateTime> eligible, CancellationToken cancellationToken)
     {
         if (seriesIds.Count == 0) return [];
 
@@ -260,7 +261,9 @@ public class KoboSyncService(
         var positions = await unitOfWork.DataContext.Chapter
             .GetSeriesChapterPositionsAsync(seriesIds, cancellationToken);
 
+        // A reading list or collection can sync only part of a series
         return positions
+            .Where(kv => eligible.ContainsKey(kv.Key))
             .Where(kv => !syncPoint.ChapterPositions.TryGetValue(kv.Key, out var recorded) || recorded != kv.Value)
             .Select(kv => kv.Key)
             .ToList();

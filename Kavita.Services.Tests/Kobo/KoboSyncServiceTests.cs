@@ -1030,6 +1030,46 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
         Assert.True(sent.ContainsKey(chapterA.Id));
     }
 
+    [Fact]
+    public async Task GetChangesSinceAsync_ReadingListWithPartOfASeries_SyncsOnlyListedChapter()
+    {
+        var (unitOfWork, ctx, mapper) = await CreateDatabase();
+        var koboSyncService = SetupSyncService(unitOfWork, mapper);
+
+        var library = await ctx.Library.FirstAsync();
+        var series = new SeriesBuilder("Chew")
+            .WithLibraryId(1)
+            .WithFormat(MangaFormat.Epub)
+            .WithVolume(new VolumeBuilder("1").WithChapter(new ChapterBuilder("A").WithPages(10).Build()).Build())
+            .WithVolume(new VolumeBuilder("5").WithChapter(new ChapterBuilder("B").WithPages(10).Build()).Build())
+            .Build();
+
+        var user = new AppUserBuilder("Amelia", "amelia@localhost")
+            .WithLibrary(library)
+            .WithRole(PolicyConstants.AdminRole)
+            .Build();
+
+        ctx.Series.Add(series);
+        ctx.AppUser.Add(user);
+        await ctx.SaveChangesAsync();
+
+        var volume5 = series.Volumes.Single(v => v.Name == "5");
+        var listed = volume5.Chapters.Single();
+        ctx.ReadingList.Add(new ReadingListBuilder("Comics")
+            .WithAppUserId(user.Id)
+            .WithItem(new ReadingListItemBuilder(0, series.Id, volume5.Id, listed.Id).Build())
+            .Build());
+        await ctx.SaveChangesAsync();
+
+        var syncPreferences = new AppUserKoboSyncPreferences { ReadingListSyncEnabled = true };
+        var syncPoint = new KoboSyncPoint();
+
+        var (changes, _) = await koboSyncService.GetChangesSinceAsync(user.Id, syncPreferences, syncPoint, CancellationToken.None);
+
+        var book = Assert.Single(changes, c => c.NewEntitlement != null);
+        Assert.Equal(listed.Id.ToString(), book.NewEntitlement!.BookEntitlement.Id);
+    }
+
     private async Task<(IUnitOfWork, IDataContext, IMapper, AppUser, Series, ReadingList, ReadingList)> SetupReadingListsAndOnDeck()
     {
         var (unitOfWork, ctx, mapper) = await CreateDatabase();
