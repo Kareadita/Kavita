@@ -778,7 +778,7 @@ public class KoboSyncService(
 
             if (book.Series is null || !chapterPositions.TryGetValue(book.Id, out var position)) continue;
 
-            var chapterTitle = chapter.Naming.BuildChapterTitle(chapter.Volume, chapter.Chapter);
+            var chapterTitle = chapter.Naming.BuildShortChapterTitle(chapter.Volume, chapter.Chapter);
             book.Series.Number = string.IsNullOrEmpty(chapterTitle) ? chapter.Naming.FormatChapterTitle(chapter.Chapter) : chapterTitle;
             book.Series.NumberFloat = position;
         }

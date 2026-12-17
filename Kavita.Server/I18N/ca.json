@@ -7,6 +7,7 @@
     "volume-num": "Volum {0}",
     "book-num": "Llibre {0}",
     "issue-num": "Número {0}{1}",
+    "chapter-num-shorthand": "Cap. {0}",
     "chapter-num": "Capítol {0}",
     "check-updates": "Comprova si hi ha actualitzacions",
     "invalid-username": "El nom d'usuari no és vàlid",

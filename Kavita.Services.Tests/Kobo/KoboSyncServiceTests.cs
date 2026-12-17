@@ -90,6 +90,9 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
         localizationService.TranslateAsync(Arg.Any<int>(), "chapter-num", Arg.Any<object[]>()).Returns("Chapter {0}");
         localizationService.TranslateAsync(Arg.Any<int>(), "issue-num", Arg.Any<object[]>()).Returns("Issue {0}{1}");
         localizationService.TranslateAsync(Arg.Any<int>(), "book-num", Arg.Any<object[]>()).Returns("Book {0}");
+        localizationService.TranslateAsync(Arg.Any<int>(), "volume-num-shorthand", Arg.Any<object[]>()).Returns("Vol {0}");
+        localizationService.TranslateAsync(Arg.Any<int>(), "chapter-num-shorthand", Arg.Any<object[]>()).Returns("Ch {0}");
+        localizationService.TranslateAsync(Arg.Any<int>(), "issue-num-shorthand", Arg.Any<object[]>()).Returns("#{0}");
 
         return localizationService;
     }
