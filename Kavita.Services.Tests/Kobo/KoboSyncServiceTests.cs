@@ -1,7 +1,9 @@
 using System.Globalization;
 using System.IO.Abstractions;
 using System.Net.Http;
+using System.Text.Json;
 using AutoMapper;
+using Kavita.Services.Helpers.Kobo;
 using HtmlAgilityPack;
 using Kavita.Models.DTOs.Reader;
 using Kavita.Models.Entities;
@@ -1028,6 +1030,86 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
             .ToDictionary(e => int.Parse(e!.BookEntitlement.Id), e => e.BookMetadata.Series!.NumberFloat);
         Assert.Single(sent);
         Assert.True(sent.ContainsKey(chapterA.Id));
+    }
+
+    [Fact]
+    public async Task GetChangesSinceAsync_ZeroPageChapterWithProgress_Serializes()
+    {
+        var (unitOfWork, ctx, mapper) = await CreateDatabase();
+        var koboSyncService = SetupSyncService(unitOfWork, mapper);
+
+        var library = await ctx.Library.FirstAsync();
+        var series = new SeriesBuilder("Empty")
+            .WithLibraryId(1)
+            .WithFormat(MangaFormat.Epub)
+            .WithVolume(new VolumeBuilder("1").WithChapter(new ChapterBuilder("1").WithPages(0).Build()).Build())
+            .Build();
+
+        var user = new AppUserBuilder("Amelia", "amelia@localhost")
+            .WithLibrary(library)
+            .WithRole(PolicyConstants.AdminRole)
+            .Build();
+
+        ctx.Series.Add(series);
+        ctx.AppUser.Add(user);
+        await ctx.SaveChangesAsync();
+
+        AddProgress(ctx, user, series, series.Volumes.First(), 0);
+        await ctx.SaveChangesAsync();
+
+        var syncPreferences = new AppUserKoboSyncPreferences { LibrarySyncEnabled = true };
+        var (changes, _) = await koboSyncService.GetChangesSinceAsync(user.Id, syncPreferences, new KoboSyncPoint(), CancellationToken.None);
+
+        Assert.NotEmpty(changes);
+        Assert.NotEmpty(JsonSerializer.Serialize(changes, KoboJsonOptions.JsonSerializerOptions));
+    }
+
+    [Fact]
+    public async Task GetChangesSinceAsync_ReadingListTag_LeavesOutItemsFromOtherLibraries()
+    {
+        var (unitOfWork, ctx, mapper) = await CreateDatabase();
+        var koboSyncService = SetupSyncService(unitOfWork, mapper);
+
+        var library = await ctx.Library.FirstAsync();
+        var otherLibrary = new LibraryBuilder("Other", LibraryType.Comic).Build();
+        ctx.Library.Add(otherLibrary);
+        await ctx.SaveChangesAsync();
+
+        var visible = new SeriesBuilder("Visible")
+            .WithLibraryId(library.Id)
+            .WithFormat(MangaFormat.Epub)
+            .WithVolume(new VolumeBuilder("1").WithChapter(new ChapterBuilder("1").WithPages(10).Build()).Build())
+            .Build();
+        var hidden = new SeriesBuilder("Hidden")
+            .WithLibraryId(otherLibrary.Id)
+            .WithFormat(MangaFormat.Epub)
+            .WithVolume(new VolumeBuilder("1").WithChapter(new ChapterBuilder("1").WithPages(10).Build()).Build())
+            .Build();
+
+        var user = new AppUserBuilder("Amelia", "amelia@localhost")
+            .WithLibrary(library)
+            .WithRole(PolicyConstants.AdminRole)
+            .Build();
+
+        ctx.Series.AddRange(visible, hidden);
+        ctx.AppUser.Add(user);
+        await ctx.SaveChangesAsync();
+
+        var visibleChapter = visible.Volumes.First().Chapters.Single();
+        var hiddenChapter = hidden.Volumes.First().Chapters.Single();
+        ctx.ReadingList.Add(new ReadingListBuilder("Mixed")
+            .WithAppUserId(user.Id)
+            .WithItem(new ReadingListItemBuilder(0, visible.Id, visible.Volumes.First().Id, visibleChapter.Id).Build())
+            .WithItem(new ReadingListItemBuilder(1, hidden.Id, hidden.Volumes.First().Id, hiddenChapter.Id).Build())
+            .Build());
+        await ctx.SaveChangesAsync();
+
+        var syncPreferences = new AppUserKoboSyncPreferences { ReadingListSyncEnabled = true };
+        var (changes, _) = await koboSyncService.GetChangesSinceAsync(user.Id, syncPreferences, new KoboSyncPoint(), CancellationToken.None);
+
+        var tag = Assert.Single(changes, c => c.NewTag?.Tag.Id?.StartsWith("rl:") == true).NewTag!.Tag;
+        var item = Assert.Single(tag.Items!);
+        Assert.Equal(visibleChapter.Id.ToString(), item.RevisionId);
     }
 
     [Fact]

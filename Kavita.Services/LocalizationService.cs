@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Kavita.API.Database;
 using Kavita.API.Services;
@@ -9,17 +10,20 @@ using Kavita.API.Store;
 using Kavita.Models.DTOs;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 
 namespace Kavita.Services;
 
-public class LocalizationService : ILocalizationService
+public partial class LocalizationService : ILocalizationService
 {
     private const string LocaleCacheKey = "locales";
+    private const string EnglishLocale = "en";
 
     private readonly IDirectoryService _directoryService;
     private readonly IMemoryCache _cache;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IUserContext _userContext;
+    private readonly ILogger<LocalizationService> _logger;
 
     /// <summary>
     /// The locales for the UI
@@ -31,12 +35,14 @@ public class LocalizationService : ILocalizationService
 
 
     public LocalizationService(IDirectoryService directoryService,
-        IHostEnvironment environment, IMemoryCache cache, IUnitOfWork unitOfWork, IUserContext userContext)
+        IHostEnvironment environment, IMemoryCache cache, IUnitOfWork unitOfWork, IUserContext userContext,
+        ILogger<LocalizationService> logger)
     {
         _directoryService = directoryService;
         _cache = cache;
         _unitOfWork = unitOfWork;
         _userContext = userContext;
+        _logger = logger;
 
         if (environment.IsDevelopment())
         {
@@ -88,25 +94,18 @@ public class LocalizationService : ILocalizationService
         var cacheKey = $"{locale}_{key}";
         if (!_cache.TryGetValue(cacheKey, out string? translatedString))
         {
-            // Load the locale JSON file
-            var translationData = await LoadLanguage(locale);
-
-            // Find the translation for the given key
-            if (translationData != null && translationData.TryGetValue(key, out var value))
+            translatedString = await LoadTranslationAsync(locale, key);
+            if (!string.IsNullOrEmpty(translatedString))
             {
-                translatedString = value;
-
-                // Cache the translation for subsequent requests
                 _cache.Set(cacheKey, translatedString, _cacheOptions);
             }
         }
 
-
         if (string.IsNullOrEmpty(translatedString))
         {
-            if (!locale.Equals("en"))
+            if (!locale.Equals(EnglishLocale))
             {
-                return await GetAsync("en", key, args);
+                return await GetAsync(EnglishLocale, key, args);
             }
             return key;
         }
@@ -119,6 +118,32 @@ public class LocalizationService : ILocalizationService
 
         return translatedString;
     }
+
+    /// <summary>
+    /// The translation of <paramref name="key"/> or the English text when the translation's {0} placeholders differ from
+    /// English. A lost placeholder silently drops a value, and an extra one makes string.Format throw
+    /// </summary>
+    private async Task<string?> LoadTranslationAsync(string locale, string key)
+    {
+        var translationData = await LoadLanguage(locale);
+        if (translationData == null || !translationData.TryGetValue(key, out var translation)) return null;
+        if (string.IsNullOrEmpty(translation) || locale.Equals(EnglishLocale)) return translation;
+
+        var englishData = await LoadLanguage(EnglishLocale);
+        if (englishData == null || !englishData.TryGetValue(key, out var english)) return translation;
+        if (PlaceholderIndices(translation).SetEquals(PlaceholderIndices(english))) return translation;
+
+        _logger.LogWarning("The {Locale} translation of {Key} does not have the same placeholders as English, using English", locale, key);
+        return english;
+    }
+
+    private static HashSet<string> PlaceholderIndices(string text)
+    {
+        return FormatPlaceholderRegex().Matches(text).Select(m => m.Groups[1].Value).ToHashSet();
+    }
+
+    [GeneratedRegex(@"\{(\d+)(?:[,:][^}]*)?\}")]
+    private static partial Regex FormatPlaceholderRegex();
 
     public Task<string> TranslateAsync(string key, params object[] args)
     {
