@@ -1,4 +1,7 @@
 {
+    "volume-num-shorthand": "第 {0} 巻",
+    "chapter-num-shorthand": "第 {0} 章",
+    "issue-num-shorthand": "第 {0} 号",
     "chapter-num": "第 {0} 章",
     "invalid-token": "無効なトークン",
     "invalid-password": "無効なパスワード",

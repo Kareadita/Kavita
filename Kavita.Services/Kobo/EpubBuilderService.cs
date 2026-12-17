@@ -53,8 +53,8 @@ public class EpubBuilderService(IUnitOfWork unitOfWork, IDirectoryService direct
     {
         logger.LogDebug("Building kepub file");
         var chapterDto = options.Chapter;
-        var title = options.BookTitle;
-        var language = string.IsNullOrEmpty(chapterDto.Language) ? "en" : chapterDto.Language;
+        var title = ToXmlText(options.BookTitle) ?? ToXmlText(chapterDto.Range) ?? chapterDto.Id.ToString(CultureInfo.InvariantCulture);
+        var language = ToXmlText(chapterDto.Language) ?? "en";
         var extension = options.Render.Format.GetExtension();
 
         var sw = Stopwatch.StartNew();
@@ -262,8 +262,7 @@ public class EpubBuilderService(IUnitOfWork unitOfWork, IDirectoryService direct
         AddPersonAttribution(publication, chapterDto.Editors, PersonRole.Editor, "edt", isCreator: false);
         AddPersonAttribution(publication, chapterDto.Translators, PersonRole.Translator, "trl", isCreator: false);
 
-        var publisher = chapterDto.Publishers.FirstOrDefault()?.Name;
-        var summary = chapterDto.Summary;
+        var publisher = chapterDto.Publishers.Select(p => ToXmlText(p.Name)).FirstOrDefault(name => name != null);
         var publisherInfo = new EpubPublicationDetails()
         {
             PublicationDate = chapterDto.ReleaseDate == DateTime.MinValue ? null : chapterDto.ReleaseDate,
@@ -273,14 +272,14 @@ public class EpubBuilderService(IUnitOfWork unitOfWork, IDirectoryService direct
             publisherInfo.Publisher = publisher;
         }
 
-        if (!string.IsNullOrWhiteSpace(summary))
+        if (!string.IsNullOrWhiteSpace(chapterDto.Summary))
         {
-            publisherInfo.Description = HtmlHelper.ToPlainText(chapterDto.Summary);
+            publisherInfo.Description = ToXmlText(HtmlHelper.ToPlainText(chapterDto.Summary));
         }
 
         publication.SetPublicationDetails(publisherInfo);
 
-        var isbn = chapterDto.ISBN;
+        var isbn = ToXmlText(chapterDto.ISBN);
         if (!string.IsNullOrEmpty(isbn))
         {
             var isIsbn10 = ArticleNumberHelper.IsValidIsbn10(isbn);
@@ -298,7 +297,10 @@ public class EpubBuilderService(IUnitOfWork unitOfWork, IDirectoryService direct
         }
 
         // Genres/Tags -> Subject
-        var allTags = chapterDto.Genres.Select(g => g.Title).Concat(chapterDto.Tags.Select(t => t.Title)).Distinct(StringComparer.OrdinalIgnoreCase);
+        var allTags = chapterDto.Genres.Select(g => g.Title).Concat(chapterDto.Tags.Select(t => t.Title))
+            .Select(ToXmlText)
+            .OfType<string>()
+            .Distinct(StringComparer.OrdinalIgnoreCase);
         var index = 1;
         foreach (var tag in allTags)
         {
@@ -315,12 +317,12 @@ public class EpubBuilderService(IUnitOfWork unitOfWork, IDirectoryService direct
         PersonRole role, string marcRole, bool isCreator)
     {
         var index = 1;
-        foreach (var person in people)
+        foreach (var name in people.Select(p => ToXmlText(p.Name)).OfType<string>())
         {
             var id = $"{role}-{index}";
             var metadata = new EpubContributorMetadata
             {
-                Name = person.Name,
+                Name = name,
                 MarcRoles = [marcRole],
             };
 
@@ -335,6 +337,13 @@ public class EpubBuilderService(IUnitOfWork unitOfWork, IDirectoryService direct
 
             index++;
         }
+    }
+
+    /// <returns>Null when nothing is left, as OfficeIMO throws on blank metadata</returns>
+    private static string? ToXmlText(string? text)
+    {
+        var cleaned = text?.RemoveInvalidXmlChars();
+        return string.IsNullOrWhiteSpace(cleaned) ? null : cleaned;
     }
 
     /// <param name="Page">0-based Kavita page</param>

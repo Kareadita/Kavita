@@ -548,10 +548,10 @@ public class ReadingListController(
     [ReadingListAccess]
     [HttpGet("people")]
     [ResponseCache(CacheProfileName = ResponseCacheProfiles.TenMinute, VaryByQueryKeys = ["readingListId", "role"])]
-    public ActionResult<IEnumerable<PersonDto>> GetPeopleByRoleForList(int readingListId, PersonRole role)
+    public async Task<ActionResult<IEnumerable<PersonDto>>> GetPeopleByRoleForList(int readingListId, PersonRole role)
     {
         var ct = HttpContext.RequestAborted;
-        return Ok(unitOfWork.ReadingListRepository.GetReadingListPeopleAsync(readingListId, role));
+        return Ok(await unitOfWork.ReadingListRepository.GetReadingListPeopleAsync(readingListId, UserId, role, ct));
     }
 
     /// <summary>
@@ -565,7 +565,7 @@ public class ReadingListController(
     public async Task<ActionResult<IEnumerable<PersonDto>>> GetAllPeopleForList(int readingListId)
     {
         var ct = HttpContext.RequestAborted;
-        return Ok(await unitOfWork.ReadingListRepository.GetReadingListAllPeopleAsync(readingListId, ct));
+        return Ok(await unitOfWork.ReadingListRepository.GetReadingListAllPeopleAsync(readingListId, UserId, ct));
     }
 
     /// <summary>
@@ -579,18 +579,12 @@ public class ReadingListController(
     public async Task<ActionResult<int>> GetNextChapter(int currentChapterId, int readingListId)
     {
         var ct = HttpContext.RequestAborted;
-        var items = (await unitOfWork.ReadingListRepository.GetReadingListItemsByIdAsync(readingListId, ct)).ToList();
+        var chapterIds = await unitOfWork.ReadingListRepository.GetReadingListChapterIdsAsync(readingListId, UserId, ct);
 
-        var readingListItem = items.SingleOrDefault(rl => rl.ChapterId == currentChapterId);
-        if (readingListItem == null) return BadRequest(await localizationService.TranslateAsync(UserId, "chapter-doesnt-exist"));
+        var index = chapterIds.IndexOf(currentChapterId);
+        if (index < 0) return BadRequest(await localizationService.TranslateAsync(UserId, "chapter-doesnt-exist"));
 
-        var index = items.IndexOf(readingListItem) + 1;
-        if (items.Count > index)
-        {
-            return items[index].ChapterId;
-        }
-
-        return Ok(-1);
+        return Ok(index + 1 < chapterIds.Count ? chapterIds[index + 1] : -1);
     }
 
     /// <summary>
@@ -604,18 +598,12 @@ public class ReadingListController(
     public async Task<ActionResult<int>> GetPrevChapter(int currentChapterId, int readingListId)
     {
         var ct = HttpContext.RequestAborted;
-        var items = (await unitOfWork.ReadingListRepository.GetReadingListItemsByIdAsync(readingListId, ct)).ToList();
+        var chapterIds = await unitOfWork.ReadingListRepository.GetReadingListChapterIdsAsync(readingListId, UserId, ct);
 
-        var readingListItem = items.SingleOrDefault(rl => rl.ChapterId == currentChapterId);
-        if (readingListItem == null) return BadRequest(await localizationService.TranslateAsync(UserId, "chapter-doesnt-exist"));
+        var index = chapterIds.IndexOf(currentChapterId);
+        if (index < 0) return BadRequest(await localizationService.TranslateAsync(UserId, "chapter-doesnt-exist"));
 
-        var index = items.IndexOf(readingListItem) - 1;
-        if (0 <= index)
-        {
-            return items[index].ChapterId;
-        }
-
-        return Ok(-1);
+        return Ok(index > 0 ? chapterIds[index - 1] : -1);
     }
 
     /// <summary>
@@ -701,7 +689,7 @@ public class ReadingListController(
     public async Task<ActionResult<ReadingListInfoDto?>> GetReadingListInfo(int readingListId)
     {
         var ct = HttpContext.RequestAborted;
-        var result = await unitOfWork.ReadingListRepository.GetReadingListInfoAsync(readingListId, ct);
+        var result = await unitOfWork.ReadingListRepository.GetReadingListInfoAsync(readingListId, UserId, ct);
 
         if (result == null) return Ok(null);
 
