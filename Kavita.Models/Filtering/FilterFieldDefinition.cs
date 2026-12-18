@@ -1,6 +1,7 @@
 using System.Collections.Frozen;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v3;
+using Kavita.Models.Entities.Enums;
 
 namespace Kavita.Models.Filtering;
 #nullable enable
@@ -28,4 +29,8 @@ public sealed record FilterFieldDefinition(
     /// v2 clients do not know the field, so a filter using it is not sent to them as v2
     /// </summary>
     public bool V3Only { get; init; }
+    /// <summary>
+    /// Set on people fields: the credit the rule and its options match
+    /// </summary>
+    public PersonRole? Role { get; init; }
 }

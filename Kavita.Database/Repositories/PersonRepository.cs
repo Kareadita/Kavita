@@ -15,6 +15,7 @@ using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v2.FilterFields;
 using Kavita.Models.DTOs.Filtering.v2.Requests;
+using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.DTOs.Metadata.Browse;
 using Kavita.Models.DTOs.Person;
 using Kavita.Models.Entities;
@@ -346,15 +347,45 @@ public class PersonRepository(DataContext context, IMapper mapper) : IPersonRepo
     {
         var ageRating = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
         var userLibs = context.Library.GetUserLibraries(userId);
+        var seriesCredits = context.SeriesMetadataPeople.Where(smp => smp.Role == role)
+            .RestrictByLibrary(userLibs).RestrictAgainstAgeRestriction(ageRating)
+            .Select(smp => smp.PersonId);
+        var chapterCredits = context.ChapterPeople.Where(cp => cp.Role == role)
+            .RestrictByLibrary(userLibs).RestrictAgainstAgeRestriction(ageRating)
+            .Select(cp => cp.PersonId);
 
         return await context.Person
-            .Where(p => p.SeriesMetadataPeople.Any(smp => smp.Role == role) || p.ChapterPeople.Any(cp => cp.Role == role)) // Filter by role in both series and chapters
+            .Where(p => seriesCredits.Contains(p.Id) || chapterCredits.Contains(p.Id))
             .Includes(includes)
-            .RestrictAgainstAgeRestriction(ageRating)
-            .RestrictByLibrary(userLibs)
             .OrderBy(p => p.Name)
             .ProjectTo<PersonDto>(mapper.ConfigurationProvider)
             .ToListAsync(ct);
+    }
+
+    public async Task<PagedList<FilterOptionDto>> GetFilterOptionsAsync(int userId, FilterEntityType entity, PersonRole role,
+        string? query, IList<int>? ids, UserParams userParams, CancellationToken ct = default)
+    {
+        var ageRating = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
+        var credited = entity switch
+        {
+            FilterEntityType.Series => context.SeriesMetadataPeople.Where(smp => smp.Role == role)
+                .RestrictByLibrary(context.Library.GetUserLibraries(userId))
+                .RestrictAgainstAgeRestriction(ageRating)
+                .Select(smp => smp.PersonId),
+            _ => throw new ArgumentOutOfRangeException(nameof(entity), entity, null),
+        };
+
+        var normalized = query.ToNormalized();
+        var people = context.Person
+            .Where(p => credited.Contains(p.Id))
+            .WhereIf(ids != null, p => EF.Parameter(ids!).Contains(p.Id))
+            .WhereIf(ids == null && normalized.Length > 0, p =>
+                p.NormalizedName.Contains(normalized) || p.Aliases.Any(a => a.NormalizedAlias.Contains(normalized)))
+            .OrderBy(p => p.NormalizedName)
+            .ThenBy(p => p.Id)
+            .Select(p => new FilterOptionDto(p.Id.ToString(), p.Name));
+
+        return await PagedList<FilterOptionDto>.CreateAsync(people, userParams, ct);
     }
 
     public async Task<ColorScapeDto?> GetColorScapeAsync(int personId, CancellationToken ct = default)

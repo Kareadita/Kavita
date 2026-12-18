@@ -349,11 +349,8 @@ public class SeriesController(
         var ct = HttpContext.RequestAborted;
         var seriesForUser = userId ?? UserId;
 
-        var request = new FilterV3RequestDto
-        {
-            Scope = await seriesService.GetProfilePrivacyRules(seriesForUser, UserId, ct),
-            Filter = FilterV2ToV3Converter.Convert(seriesFilterDto),
-        };
+        var request = await seriesService.ScopeToProfile(seriesForUser, UserId,
+            new FilterV3RequestDto { Filter = FilterV2ToV3Converter.Convert(seriesFilterDto) }, ct);
 
         var series = await unitOfWork.SeriesRepository.GetSeriesDtoForFilterAsync(seriesForUser, userParams, request, context, ct);
 

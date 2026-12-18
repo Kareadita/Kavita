@@ -9,6 +9,7 @@ using Kavita.API.Repositories;
 using Kavita.Common.Extensions;
 using Kavita.Common.Helpers;
 using Kavita.Database.Extensions;
+using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.DTOs.Metadata;
 using Kavita.Models.DTOs.Metadata.Browse;
 using Kavita.Models.Entities;
@@ -70,15 +71,27 @@ public class GenreRepository(DataContext context, IMapper mapper) : IGenreReposi
             .ToListAsync(ct);
     }
 
+    public async Task<PagedList<FilterOptionDto>> GetFilterOptionsAsync(int userId, string? query, IList<int>? ids, UserParams userParams,
+        CancellationToken ct = default)
+    {
+        var visibleSeriesIds = await context.GetVisibleSeriesIds(userId, ct);
+        var normalized = query.ToNormalized();
+
+        var genres = context.Genre
+            .Where(g => g.SeriesMetadatas.Any(sm => visibleSeriesIds.Contains(sm.SeriesId)))
+            .WhereIf(ids != null, g => EF.Parameter(ids!).Contains(g.Id))
+            .WhereIf(ids == null && normalized.Length > 0, g => g.NormalizedTitle.Contains(normalized))
+            .OrderBy(g => g.NormalizedTitle)
+            .ThenBy(g => g.Id)
+            .Select(g => new FilterOptionDto(g.Id.ToString(), g.Title));
+
+        return await PagedList<FilterOptionDto>.CreateAsync(genres, userParams, ct);
+    }
+
     /// <summary>
     /// Returns a set of Genre tags for a set of library Ids.
     /// AppUserId will restrict returned Genres based on user's age restriction and library access.
     /// </summary>
-    /// <param name="userId"></param>
-    /// <param name="libraryIds"></param>
-    /// <param name="context1"></param>
-    /// <param name="ct"></param>
-    /// <returns></returns>
     public async Task<IList<GenreTagDto>> GetAllGenreDtosForLibrariesAsync(int userId, IList<int>? libraryIds = null,
         QueryContext context1 = QueryContext.None, CancellationToken ct = default)
     {

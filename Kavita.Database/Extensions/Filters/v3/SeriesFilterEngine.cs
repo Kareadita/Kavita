@@ -61,19 +61,6 @@ public static class SeriesFilterEngine
                 .Where(u => u.Id == userId)
                 .SelectMany(u => u.WantToRead)
                 .Select(w => w.SeriesId)),
-            SeriesFilterField.Translators => query.HasPeople(true, comparison, (IList<int>) value, PersonRole.Translator),
-            SeriesFilterField.Characters => query.HasPeople(true, comparison, (IList<int>) value, PersonRole.Character),
-            SeriesFilterField.Publisher => query.HasPeople(true, comparison, (IList<int>) value, PersonRole.Publisher),
-            SeriesFilterField.Editor => query.HasPeople(true, comparison, (IList<int>) value, PersonRole.Editor),
-            SeriesFilterField.CoverArtist => query.HasPeople(true, comparison, (IList<int>) value, PersonRole.CoverArtist),
-            SeriesFilterField.Letterer => query.HasPeople(true, comparison, (IList<int>) value, PersonRole.Letterer),
-            SeriesFilterField.Colorist => query.HasPeople(true, comparison, (IList<int>) value, PersonRole.Colorist),
-            SeriesFilterField.Inker => query.HasPeople(true, comparison, (IList<int>) value, PersonRole.Inker),
-            SeriesFilterField.Imprint => query.HasPeople(true, comparison, (IList<int>) value, PersonRole.Imprint),
-            SeriesFilterField.Team => query.HasPeople(true, comparison, (IList<int>) value, PersonRole.Team),
-            SeriesFilterField.Location => query.HasPeople(true, comparison, (IList<int>) value, PersonRole.Location),
-            SeriesFilterField.Penciller => query.HasPeople(true, comparison, (IList<int>) value, PersonRole.Penciller),
-            SeriesFilterField.Writers => query.HasPeople(true, comparison, (IList<int>) value, PersonRole.Writer),
             SeriesFilterField.ReadProgress => query.HasReadingProgress(true, comparison, (float) value, userId),
             SeriesFilterField.Formats => query.HasFormat(true, comparison, (IList<MangaFormat>) value),
             SeriesFilterField.ReleaseYear => query.HasReleaseYear(true, comparison, (int) value),
@@ -89,6 +76,7 @@ public static class SeriesFilterEngine
             SeriesFilterField.HasRecommendations => query.HasRecommendations(true, (bool) value),
             SeriesFilterField.MatchFailed => query.HasMatchFailed(true, (bool) value),
             SeriesFilterField.MetadataExpires => query.HasMetadataExpires(true, comparison, (DateTime) value),
+            _ when SeriesFieldTable.Rows.GetValueOrDefault(field)?.Role is { } role => query.HasPeople(true, comparison, (IList<int>) value, role),
             _ => throw new ArgumentOutOfRangeException(nameof(rule), $"Unexpected field: {rule.Field}"),
         };
     }

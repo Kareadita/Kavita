@@ -4,6 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Kavita.Common.Helpers;
 using Kavita.Models.DTOs.Collection;
+using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.DTOs.Theme;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
@@ -42,6 +43,11 @@ public interface ICollectionTagRepository
     /// Returns all the user's collections with the option of other user's promoted
     /// </summary>
     Task<IEnumerable<AppUserCollectionDto>> GetCollectionDtosAsync(int userId, bool includePromoted = false, bool sortByLastModified = false, CancellationToken ct = default);
+    /// <summary>
+    /// The user's own and promoted collections that hold a series the user can see
+    /// </summary>
+    /// <param name="ids">When set, only these collections, and <paramref name="query"/> is ignored</param>
+    Task<PagedList<FilterOptionDto>> GetFilterOptionsAsync(int userId, string? query, IList<int>? ids, UserParams userParams, CancellationToken ct = default);
     Task<PagedList<AppUserCollectionDto>> GetCollectionDtosPagedAsync(int userId, UserParams userParams, bool includePromoted = false, CancellationToken ct = default);
     Task<IEnumerable<AppUserCollectionDto>> GetCollectionDtosBySeriesAsync(int userId, int seriesId, bool includePromoted = false, CancellationToken ct = default);
 

@@ -961,7 +961,6 @@ public class SeriesService(
 
         var request = new FilterV3RequestDto
         {
-            Scope = await GetProfilePrivacyRules(userId, requestingUserId, ct),
             Filter = new FilterV3Dto
             {
                 Root = new FilterGroupDto
@@ -977,7 +976,22 @@ public class SeriesService(
             },
         };
 
-        return await unitOfWork.SeriesRepository.GetSeriesDtoForFilterAsync(userId, userParams, request, ct: ct);
+        return await unitOfWork.SeriesRepository.GetSeriesDtoForFilterAsync(userId, userParams,
+            await ScopeToProfile(userId, requestingUserId, request, ct), ct: ct);
+    }
+
+    public async Task<FilterV3RequestDto> ScopeToProfile(int userId, int requestingUserId, FilterV3RequestDto request,
+        CancellationToken ct = default)
+    {
+        if (userId == requestingUserId) return request;
+
+        if (FilterV3Validator.UsesAdminOnly(request.Filter, request.Scope)
+            && !await unitOfWork.UserRepository.IsUserAdminAsync(await unitOfWork.UserRepository.GetUserByIdAsync(requestingUserId, ct: ct), ct))
+        {
+            throw new KavitaException("smart-filter-invalid");
+        }
+
+        return request with { Scope = [.. request.Scope, .. await GetProfilePrivacyRules(userId, requestingUserId, ct)] };
     }
 
     public async Task<List<FilterRuleDto>> GetProfilePrivacyRules(int userId, int requestingUserId,

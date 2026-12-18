@@ -4,6 +4,7 @@ using System.Linq;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v2.SortFields;
 using Kavita.Models.DTOs.Filtering.v3;
+using Kavita.Models.Entities.Enums;
 using Kavita.Models.Filtering;
 using static Kavita.Models.DTOs.Filtering.v2.FilterComparison;
 using static Kavita.Models.DTOs.Filtering.v3.FilterFieldCategory;
@@ -31,19 +32,19 @@ public static class SeriesFieldTable
         [SeriesFilterField.Libraries] = Row(SeriesFilterField.Libraries, Details, FilterValueType.IdList, InList, FilterOptionSource.Search),
         [SeriesFilterField.ReleaseYear] = Row(SeriesFilterField.ReleaseYear, Details, FilterValueType.Year,
             [.. Number, IsBefore, IsAfter, IsInLast, IsNotInLast, .. Empty]),
-        [SeriesFilterField.Writers] = Person(SeriesFilterField.Writers, People),
-        [SeriesFilterField.Penciller] = Person(SeriesFilterField.Penciller, People),
-        [SeriesFilterField.Inker] = Person(SeriesFilterField.Inker, People),
-        [SeriesFilterField.Colorist] = Person(SeriesFilterField.Colorist, People),
-        [SeriesFilterField.Letterer] = Person(SeriesFilterField.Letterer, People),
-        [SeriesFilterField.CoverArtist] = Person(SeriesFilterField.CoverArtist, People),
-        [SeriesFilterField.Editor] = Person(SeriesFilterField.Editor, People),
-        [SeriesFilterField.Translators] = Person(SeriesFilterField.Translators, People),
-        [SeriesFilterField.Publisher] = Person(SeriesFilterField.Publisher, Publishing),
-        [SeriesFilterField.Imprint] = Person(SeriesFilterField.Imprint, Publishing),
-        [SeriesFilterField.Characters] = Person(SeriesFilterField.Characters, Story),
-        [SeriesFilterField.Team] = Person(SeriesFilterField.Team, Story),
-        [SeriesFilterField.Location] = Person(SeriesFilterField.Location, Story),
+        [SeriesFilterField.Writers] = Person(SeriesFilterField.Writers, People, PersonRole.Writer),
+        [SeriesFilterField.Penciller] = Person(SeriesFilterField.Penciller, People, PersonRole.Penciller),
+        [SeriesFilterField.Inker] = Person(SeriesFilterField.Inker, People, PersonRole.Inker),
+        [SeriesFilterField.Colorist] = Person(SeriesFilterField.Colorist, People, PersonRole.Colorist),
+        [SeriesFilterField.Letterer] = Person(SeriesFilterField.Letterer, People, PersonRole.Letterer),
+        [SeriesFilterField.CoverArtist] = Person(SeriesFilterField.CoverArtist, People, PersonRole.CoverArtist),
+        [SeriesFilterField.Editor] = Person(SeriesFilterField.Editor, People, PersonRole.Editor),
+        [SeriesFilterField.Translators] = Person(SeriesFilterField.Translators, People, PersonRole.Translator),
+        [SeriesFilterField.Publisher] = Person(SeriesFilterField.Publisher, Publishing, PersonRole.Publisher),
+        [SeriesFilterField.Imprint] = Person(SeriesFilterField.Imprint, Publishing, PersonRole.Imprint),
+        [SeriesFilterField.Characters] = Person(SeriesFilterField.Characters, Story, PersonRole.Character),
+        [SeriesFilterField.Team] = Person(SeriesFilterField.Team, Story, PersonRole.Team),
+        [SeriesFilterField.Location] = Person(SeriesFilterField.Location, Story, PersonRole.Location),
         [SeriesFilterField.Genres] = Row(SeriesFilterField.Genres, GenresAndTags, FilterValueType.IdList, IdList, FilterOptionSource.Search),
         [SeriesFilterField.Tags] = Row(SeriesFilterField.Tags, GenresAndTags, FilterValueType.IdList, IdList, FilterOptionSource.Search),
         [SeriesFilterField.CollectionTags] = Row(SeriesFilterField.CollectionTags, GenresAndTags, FilterValueType.IdList, IdList, FilterOptionSource.Search),
@@ -107,9 +108,9 @@ public static class SeriesFieldTable
 
     #endregion
 
-    private static FilterFieldDefinition Person(SeriesFilterField field, FilterFieldCategory category)
+    private static FilterFieldDefinition Person(SeriesFilterField field, FilterFieldCategory category, PersonRole role)
     {
-        return Row(field, category, FilterValueType.IdList, IdList, FilterOptionSource.Search);
+        return Row(field, category, FilterValueType.IdList, IdList, FilterOptionSource.Search) with { Role = role };
     }
 
     private static FilterFieldDefinition Row(SeriesFilterField field, FilterFieldCategory category, FilterValueType valueType,

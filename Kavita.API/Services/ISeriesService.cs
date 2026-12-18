@@ -22,4 +22,11 @@ public interface ISeriesService
     /// Send them as <see cref="FilterV3RequestDto.Scope"/>, so the requester's own filter cannot widen them
     /// </summary>
     Task<List<FilterRuleDto>> GetProfilePrivacyRules(int userId, int requestingUserId, CancellationToken ct = default);
+    /// <summary>
+    /// The request limited to what <paramref name="requestingUserId"/> may see of <paramref name="userId"/>'s profile. Use it for
+    /// every filter run as another user: the repository's admin-only check sees only <paramref name="userId"/>
+    /// </summary>
+    /// <remarks>NOTE: I will be replacing this with the Visibility approach after I wrap filtering</remarks>
+    /// <exception cref="Kavita.Common.KavitaException">smart-filter-invalid when a non-admin uses an admin-only field or sort on someone else's profile</exception>
+    Task<FilterV3RequestDto> ScopeToProfile(int userId, int requestingUserId, FilterV3RequestDto request, CancellationToken ct = default);
 }

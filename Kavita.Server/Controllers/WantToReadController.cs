@@ -50,15 +50,11 @@ public class WantToReadController(
         var wantToReadForUser = userId ?? UserId;
         userParams ??= new UserParams();
 
-        var request = new FilterV3RequestDto
+        var request = await seriesService.ScopeToProfile(wantToReadForUser, UserId, new FilterV3RequestDto
         {
-            Scope =
-            [
-                SeriesFieldKeys.Rule(SeriesFilterField.WantToRead, FilterComparison.Equal, "true"),
-                .. await seriesService.GetProfilePrivacyRules(wantToReadForUser, UserId, ct),
-            ],
+            Scope = [SeriesFieldKeys.Rule(SeriesFilterField.WantToRead, FilterComparison.Equal, "true")],
             Filter = FilterV2ToV3Converter.Convert(seriesFilterDto),
-        };
+        }, ct);
 
         var pagedList = await unitOfWork.SeriesRepository.GetSeriesDtoForFilterAsync(wantToReadForUser, userParams, request, ct: ct);
 

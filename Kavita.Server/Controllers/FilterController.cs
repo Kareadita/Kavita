@@ -34,6 +34,7 @@ public class FilterController(
     IStreamService streamService,
     ISmartFilterService smartFilterService,
     IFilterCatalogueService filterCatalogueService,
+    IFilterOptionService filterOptionService,
     ISeriesService seriesService,
     ILogger<FilterController> logger,
     IEventHub eventHub)
@@ -135,6 +136,21 @@ public class FilterController(
     }
 
     /// <summary>
+    /// A page of the values a searched field can take, such as writers whose name contains "tom", or the labels for
+    /// the ids a saved rule holds. Only values the field can match on series the user can see are returned
+    /// </summary>
+    /// <remarks>The total is in the <c>Pagination</c> header</remarks>
+    [HttpPost("v3/options")]
+    [SmartFilterErrors]
+    public async Task<ActionResult<PagedList<FilterOptionDto>>> GetFieldOptions(FilterOptionsRequestDto request)
+    {
+        var options = await filterOptionService.GetOptions(UserId, request, HttpContext.RequestAborted);
+        Response.AddPaginationHeader(options);
+
+        return Ok(options);
+    }
+
+    /// <summary>
     /// Creates a Smart Filter, or updates the one with the same name
     /// </summary>
     /// <param name="dto"></param>
@@ -201,9 +217,8 @@ public class FilterController(
         var ct = HttpContext.RequestAborted;
         var seriesForUser = userId ?? UserId;
 
-        var privacyRules = await seriesService.GetProfilePrivacyRules(seriesForUser, UserId, ct);
         var series = await unitOfWork.SeriesRepository.GetSeriesDtoForFilterAsync(seriesForUser, userParams,
-            request with { Scope = [.. request.Scope, .. privacyRules] }, context, ct);
+            await seriesService.ScopeToProfile(seriesForUser, UserId, request, ct), context, ct);
 
         Response.AddPaginationHeader(series.CurrentPage, series.PageSize, series.TotalCount, series.TotalPages);
 

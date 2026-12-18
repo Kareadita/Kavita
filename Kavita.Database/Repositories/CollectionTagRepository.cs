@@ -10,6 +10,7 @@ using Kavita.Common.Extensions;
 using Kavita.Common.Helpers;
 using Kavita.Database.Extensions;
 using Kavita.Models.DTOs.Collection;
+using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.DTOs.Theme;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
@@ -79,6 +80,24 @@ public class CollectionTagRepository(DataContext context, IMapper mapper) : ICol
             .OrderBy(uc => uc.Title)
             .ProjectTo<AppUserCollectionDto>(mapper.ConfigurationProvider)
             .FirstOrDefaultAsync(ct);
+    }
+
+    public async Task<PagedList<FilterOptionDto>> GetFilterOptionsAsync(int userId, string? query, IList<int>? ids, UserParams userParams,
+        CancellationToken ct = default)
+    {
+        var visibleSeriesIds = await context.GetVisibleSeriesIds(userId, ct);
+        var normalized = query.ToNormalized();
+
+        var collections = context.AppUserCollection
+            .Where(c => c.Promoted || c.AppUserId == userId) // TODO: Refactor this into a CanSeeCollection(userId) extension
+            .Where(c => c.Items.Any(s => visibleSeriesIds.Contains(s.Id)))
+            .WhereIf(ids != null, c => EF.Parameter(ids!).Contains(c.Id))
+            .WhereIf(ids == null && normalized.Length > 0, c => c.NormalizedTitle.Contains(normalized))
+            .OrderBy(c => c.NormalizedTitle)
+            .ThenBy(c => c.Id)
+            .Select(c => new FilterOptionDto(c.Id.ToString(), c.Title));
+
+        return await PagedList<FilterOptionDto>.CreateAsync(collections, userParams, ct);
     }
 
     public async Task<PagedList<AppUserCollectionDto>> GetCollectionDtosPagedAsync(int userId, UserParams userParams,

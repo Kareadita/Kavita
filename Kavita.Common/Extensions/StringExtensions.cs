@@ -70,6 +70,24 @@ public static partial class StringExtensions
         }
 
         /// <summary>
+        /// The .NET culture for a Kavita locale name, or null when .NET does not know it
+        /// </summary>
+        public CultureInfo? ToLocaleCulture()
+        {
+            if (string.IsNullOrEmpty(value)) return null;
+
+            try
+            {
+                // Kavita locale files use underscores (pt_BR, zh_Hans), .NET culture names use hyphens
+                return CultureInfo.GetCultureInfo(value.Replace('_', '-'));
+            }
+            catch (CultureNotFoundException)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
         /// Normalizes the slashes in a path to be <see cref="Path.AltDirectorySeparatorChar"/>, collapsing repeats. On Windows a
         /// leading run of slashes becomes <c>//</c>, so a UNC path keeps its prefix. A <c>\</c> is a separator only on Windows
         /// </summary>

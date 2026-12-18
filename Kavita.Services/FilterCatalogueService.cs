@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Kavita.API.Database;
 using Kavita.API.Services;
 using Kavita.Common.EnvironmentInfo;
+using Kavita.Common.Extensions;
 using Kavita.Database.Extensions.Filters.v3;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v3;
@@ -157,16 +158,10 @@ public class FilterCatalogueService(IUnitOfWork unitOfWork, ILocalizationService
         return JsonNamingPolicy.CamelCase.ConvertName(name);
     }
 
-    private static StringComparer LabelComparer(string locale)
+    internal static StringComparer LabelComparer(string locale)
     {
-        try
-        {
-            // Kavita locale files use underscores (pt_BR, zh_Hans), .NET culture names use hyphens
-            return StringComparer.Create(CultureInfo.GetCultureInfo(locale.Replace('_', '-')), CompareOptions.IgnoreCase);
-        }
-        catch (CultureNotFoundException)
-        {
-            return StringComparer.InvariantCultureIgnoreCase;
-        }
+        return locale.ToLocaleCulture() is { } culture
+            ? StringComparer.Create(culture, CompareOptions.IgnoreCase)
+            : StringComparer.InvariantCultureIgnoreCase;
     }
 }

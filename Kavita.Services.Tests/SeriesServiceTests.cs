@@ -6,11 +6,13 @@ using Kavita.API.Services;
 using Kavita.API.Services.ReadingLists;
 using Kavita.API.Services.SignalR;
 using Kavita.API.Store;
+using Kavita.Common;
 using Kavita.Common.Extensions;
 using Kavita.Common.Helpers;
 using Kavita.Database;
 using Kavita.Database.Tests;
 using Kavita.Models.Builders;
+using Kavita.Models.Constants;
 using Kavita.Models.DTOs;
 using Kavita.Database.Extensions.Filters.v3;
 using Kavita.Models.DTOs.Filtering.v2;
@@ -2186,6 +2188,27 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
 
         var name = Assert.Single(result).Name;
         Assert.Equal("Series LibX", name);
+    }
+
+    [Fact]
+    public async Task ScopeToProfile_NonAdminViewingAdminsProfile_CannotUseAdminOnlyField()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var seriesService = Setup(unitOfWork);
+        var (a, b, _) = await SeedProfileSharing(context, aLibs: [0], bLibs: [0]);
+        await AddUserWithRole(context, a.Id, PolicyConstants.AdminRole);
+
+        var request = new FilterV3RequestDto
+        {
+            Filter = new FilterV3Dto
+            {
+                Root = new FilterGroupDto { Children = [SeriesFieldKeys.Rule(SeriesFilterField.MatchFailed, FilterComparison.Equal, "true")] },
+            },
+        };
+
+        var ex = await Assert.ThrowsAsync<KavitaException>(() => seriesService.ScopeToProfile(a.Id, b.Id, request));
+        Assert.Equal("smart-filter-invalid", ex.Message);
+        await seriesService.ScopeToProfile(a.Id, a.Id, request);
     }
 
     #endregion

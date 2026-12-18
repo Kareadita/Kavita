@@ -8,6 +8,7 @@ using Kavita.API.Repositories;
 using Kavita.Common.Extensions;
 using Kavita.Common.Helpers;
 using Kavita.Database.Extensions;
+using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.DTOs.Metadata;
 using Kavita.Models.DTOs.Metadata.Browse;
 using Kavita.Models.Entities;
@@ -33,6 +34,23 @@ public class TagRepository(DataContext context, IMapper mapper) : ITagRepository
         return await context.Tag
             .Where(p => p.SeriesMetadatas.Count == 0 && p.Chapters.Count == 0)
             .ExecuteDeleteAsync(ct);
+    }
+
+    public async Task<PagedList<FilterOptionDto>> GetFilterOptionsAsync(int userId, string? query, IList<int>? ids, UserParams userParams,
+        CancellationToken ct = default)
+    {
+        var visibleSeriesIds = await context.GetVisibleSeriesIds(userId, ct);
+        var normalized = query.ToNormalized();
+
+        var tags = context.Tag
+            .Where(t => t.SeriesMetadatas.Any(sm => visibleSeriesIds.Contains(sm.SeriesId)))
+            .WhereIf(ids != null, t => EF.Parameter(ids!).Contains(t.Id))
+            .WhereIf(ids == null && normalized.Length > 0, t => t.NormalizedTitle.Contains(normalized))
+            .OrderBy(t => t.NormalizedTitle)
+            .ThenBy(t => t.Id)
+            .Select(t => new FilterOptionDto(t.Id.ToString(), t.Title));
+
+        return await PagedList<FilterOptionDto>.CreateAsync(tags, userParams, ct);
     }
 
     public async Task<IList<TagDto>> GetAllTagDtosForLibrariesAsync(int userId, IList<int>? libraryIds = null,

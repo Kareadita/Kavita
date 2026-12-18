@@ -112,13 +112,26 @@ public static class QueryableExtensions
             .Select(lib => lib.Id);
     }
 
+
+    /// <summary>
+    /// Ids of the series in the user's libraries that pass their age restriction
+    /// </summary>
+    public static async Task<IQueryable<int>> GetVisibleSeriesIds(this DataContext context, int userId, CancellationToken ct = default)
+    {
+        var ageRating = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
+
+        return context.Series
+            .RestrictByLibrary(context.Library.GetUserLibraries(userId))
+            .RestrictAgainstAgeRestriction(ageRating)
+            .Select(s => s.Id);
+    }
+
     /// <summary>
     /// Returns all library ids for a user
     /// </summary>
     /// <param name="userId"></param>
     /// <param name="libraryId">0 for no library filter</param>
     /// <param name="queryContext">Defaults to None - The context behind this query, so appropriate restrictions can be placed</param>
-    /// <returns></returns>
     public static IQueryable<int> GetLibraryIdsForUser(this DbSet<AppUser> query, int userId, int libraryId = 0, QueryContext queryContext = QueryContext.None)
     {
         var user = query

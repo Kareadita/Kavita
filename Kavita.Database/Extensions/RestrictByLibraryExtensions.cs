@@ -13,6 +13,11 @@ public static class RestrictByLibraryExtensions
             p.SeriesMetadataPeople.Any(sm => userLibs.Contains(sm.SeriesMetadata.Series.LibraryId)));
     }
 
+    public static IQueryable<Series> RestrictByLibrary(this IQueryable<Series> query, IQueryable<int> userLibs)
+    {
+        return query.Where(s => userLibs.Contains(s.LibraryId));
+    }
+
     public static IQueryable<Chapter> RestrictByLibrary(this IQueryable<Chapter> query, IQueryable<int> userLibs)
     {
         return query.Where(cp => userLibs.Contains(cp.Volume.Series.LibraryId));

@@ -8,9 +8,11 @@ using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using Kavita.API.Repositories;
 using Kavita.Common.Extensions;
+using Kavita.Common.Helpers;
 using Kavita.Database.Extensions;
 using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.Filtering;
+using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.DTOs.JumpBar;
 using Kavita.Models.DTOs.Metadata;
 using Kavita.Models.Entities;
@@ -219,6 +221,34 @@ public class LibraryRepository(DataContext context, IMapper mapper) : ILibraryRe
                 Value = s,
                 Title = s.ToDescription()
             })
+            .ToListAsync(ct);
+    }
+
+    public async Task<PagedList<FilterOptionDto>> GetFilterOptionsAsync(int userId, string? query, IList<int>? ids, UserParams userParams,
+        CancellationToken ct = default)
+    {
+        var userLibs = context.Library.GetUserLibraries(userId);
+        var lowered = query?.Trim().ToLowerInvariant() ?? string.Empty;
+
+        var libraries = context.Library
+            .Where(l => userLibs.Contains(l.Id))
+            .WhereIf(ids != null, l => EF.Parameter(ids!).Contains(l.Id))
+            .WhereIf(ids == null && lowered.Length > 0, l => l.Name.ToLower().Contains(lowered))
+            .OrderBy(l => l.Name)
+            .ThenBy(l => l.Id)
+            .Select(l => new FilterOptionDto(l.Id.ToString(), l.Name));
+
+        return await PagedList<FilterOptionDto>.CreateAsync(libraries, userParams, ct);
+    }
+
+    public async Task<IList<string>> GetLanguageCodesForUserAsync(int userId, CancellationToken ct = default)
+    {
+        var visibleSeriesIds = await context.GetVisibleSeriesIds(userId, ct);
+
+        return await context.SeriesMetadata
+            .Where(sm => visibleSeriesIds.Contains(sm.SeriesId) && sm.Language != null && sm.Language != string.Empty)
+            .Select(sm => sm.Language)
+            .Distinct()
             .ToListAsync(ct);
     }
 
