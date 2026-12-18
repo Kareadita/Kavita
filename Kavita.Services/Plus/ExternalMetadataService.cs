@@ -2015,7 +2015,7 @@ public class ExternalMetadataService : IExternalMetadataService
             series.Metadata.PublicationStatusLocked = true;
             series.Metadata.AddKPlusOverride(MetadataSettingField.PublicationStatus);
 
-            return (true, new MetadataFieldChangeDto(MetadataFieldChangeKind.PublicationStatus, from.ToString(), status.ToString()));
+            return (true, new MetadataFieldChangeDto(MetadataFieldChangeKind.PublicationStatus, from, status));
         }
         catch (Exception ex)
         {
@@ -2063,7 +2063,7 @@ public class ExternalMetadataService : IExternalMetadataService
             series.Metadata.AgeRating = toSetAgeRating;
             series.Metadata.AddKPlusOverride(MetadataSettingField.AgeRating);
             series.Metadata.AgeRatingLocked = true;
-            return (true, new MetadataFieldChangeDto(MetadataFieldChangeKind.AgeRating, from.ToString(), series.Metadata.AgeRating.ToString()));
+            return (true, new MetadataFieldChangeDto(MetadataFieldChangeKind.AgeRating, from, series.Metadata.AgeRating));
         }
         catch (Exception ex)
         {
