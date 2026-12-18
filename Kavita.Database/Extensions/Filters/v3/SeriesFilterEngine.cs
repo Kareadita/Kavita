@@ -34,6 +34,12 @@ public static class SeriesFilterEngine
     private static IQueryable<Series> ApplyRule(IQueryable<Series> query, FilterRuleDto rule, DataContext context, int userId)
     {
         var field = SeriesFieldKeys.FieldsByKey[rule.Field];
+        if (field == SeriesFilterField.Missing)
+        {
+            return FilterQueryBuilder.ApplyTree(ExpandMissing(rule), query, (r, q) =>
+                ApplyRule(q, r, context, userId));
+        }
+
         var comparison = rule.Comparison;
         var value = ConvertValue(field, rule.Value);
 
@@ -77,6 +83,16 @@ public static class SeriesFilterEngine
             SeriesFilterField.AverageRating => query.HasAverageRating(true, comparison, (float) value),
             SeriesFilterField.FileSize => query.HasFileSize(true, comparison, (long) value),
             _ => throw new ArgumentOutOfRangeException(nameof(rule), $"Unexpected field: {rule.Field}"),
+        };
+    }
+
+    private static FilterGroupDto ExpandMissing(FilterRuleDto rule)
+    {
+        return new FilterGroupDto
+        {
+            Op = rule.Comparison == FilterComparison.MustContains ? FilterCombination.And : FilterCombination.Or,
+            Children = [.. FilterV3Validator.SplitList(rule.Value)
+                .Select(key => new FilterRuleDto { Field = key, Comparison = FilterComparison.IsEmpty, Value = string.Empty })],
         };
     }
 

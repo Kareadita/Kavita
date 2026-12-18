@@ -352,18 +352,6 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         Assert.Equal(3, foundSeries.Count);
     }
 
-    [Fact]
-    public async Task HasLanguage_UnsupportedComparison_ThrowsException()
-    {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        await SetupHasLanguage(context);
-
-        await Assert.ThrowsAsync<KavitaException>(async () =>
-        {
-            await context.Series.HasLanguage(true, FilterComparison.GreaterThan, ["en"]).ToListAsync();
-        });
-    }
-
     #endregion
 
     #region HasAverageRating
@@ -490,27 +478,21 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     }
 
     [Fact]
-    public async Task HasAverageRating_ThrowsForInvalidComparison()
+    public async Task HasAverageRating_IsEmpty_CoversNeverFetchedAndNoRatings()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (_, context, _) = await CreateDatabase();
         await SetupHasAverageRating(context);
+        context.Library.Add(new LibraryBuilder("More")
+            .WithSeries(new SeriesBuilder("No Ratings").WithExternalMetadata(new ExternalSeriesMetadataBuilder().WithAverageExternalRating(0).Build()).Build())
+            .WithSeries(new SeriesBuilder("No Row").Build())
+            .Build());
+        await context.SaveChangesAsync();
 
-        await Assert.ThrowsAsync<KavitaException>(async () =>
-        {
-            await context.Series.HasAverageRating(true, FilterComparison.Contains, 50).ToListAsync();
-        });
-    }
+        var empty = await context.Series.HasAverageRating(true, FilterComparison.IsEmpty, 0).Select(s => s.Name).OrderBy(n => n).ToListAsync();
+        var notEmpty = await context.Series.HasAverageRating(true, FilterComparison.IsNotEmpty, 0).Select(s => s.Name).OrderBy(n => n).ToListAsync();
 
-    [Fact]
-    public async Task HasAverageRating_ThrowsForOutOfRangeComparison()
-    {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        await SetupHasAverageRating(context);
-
-        await Assert.ThrowsAsync<KavitaException>(async () =>
-        {
-            await context.Series.HasAverageRating(true, (FilterComparison)999, 50).ToListAsync();
-        });
+        Assert.Equal(["No Ratings", "No Row", "None"], empty);
+        Assert.Equal(["Full", "Partial"], notEmpty);
     }
 
     #endregion
@@ -616,29 +598,6 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         Assert.Equal(3, foundSeries.Count);
     }
 
-    [Fact]
-    public async Task HasPublicationStatus_ThrowsForInvalidComparison()
-    {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        await SetupHasPublicationStatus(context);
-
-        await Assert.ThrowsAsync<KavitaException>(async () =>
-        {
-            await context.Series.HasPublicationStatus(true, FilterComparison.BeginsWith, new List<PublicationStatus> { PublicationStatus.Cancelled }).ToListAsync();
-        });
-    }
-
-    [Fact]
-    public async Task HasPublicationStatus_ThrowsForOutOfRangeComparison()
-    {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        await SetupHasPublicationStatus(context);
-
-        await Assert.ThrowsAsync<KavitaException>(async () =>
-        {
-            await context.Series.HasPublicationStatus(true, (FilterComparison)999, new List<PublicationStatus> { PublicationStatus.Cancelled }).ToListAsync();
-        });
-    }
     #endregion
 
     #region HasAgeRating
@@ -787,30 +746,6 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
 
         var foundSeries = await context.Series.HasAgeRating(true, FilterComparison.Equal, new List<AgeRating>()).ToListAsync();
         Assert.Equal(3, foundSeries.Count);
-    }
-
-    [Fact]
-    public async Task HasAgeRating_ThrowsForInvalidComparison()
-    {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        await SetupHasAgeRating(context);
-
-        await Assert.ThrowsAsync<KavitaException>(async () =>
-        {
-            await context.Series.HasAgeRating(true, FilterComparison.BeginsWith, new List<AgeRating> { AgeRating.G }).ToListAsync();
-        });
-    }
-
-    [Fact]
-    public async Task HasAgeRating_ThrowsForOutOfRangeComparison()
-    {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        await SetupHasAgeRating(context);
-
-        await Assert.ThrowsAsync<KavitaException>(async () =>
-        {
-            await context.Series.HasAgeRating(true, (FilterComparison)999, new List<AgeRating> { AgeRating.G }).ToListAsync();
-        });
     }
 
     #endregion

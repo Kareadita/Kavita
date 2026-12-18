@@ -18,67 +18,16 @@ public static class SeriesFilter
 {
     private const float FloatingPointTolerance = 0.001f;
 
-    private static readonly HashSet<FilterComparison> ListWithMatches =
-    [
-        FilterComparison.Equal, FilterComparison.NotEqual,
-        FilterComparison.Contains, FilterComparison.NotContains, FilterComparison.MustContains,
-        FilterComparison.Matches
-    ];
-
-    private static readonly HashSet<FilterComparison> NumericWithEmpty =
-    [
-        FilterComparison.Equal, FilterComparison.NotEqual,
-        FilterComparison.GreaterThan, FilterComparison.GreaterThanEqual,
-        FilterComparison.LessThan, FilterComparison.LessThanEqual,
-        FilterComparison.IsEmpty, FilterComparison.IsNotEmpty
-    ];
-
-    private static readonly HashSet<FilterComparison> NumericWithList =
-    [
-        FilterComparison.Equal, FilterComparison.NotEqual,
-        FilterComparison.GreaterThan, FilterComparison.GreaterThanEqual,
-        FilterComparison.LessThan, FilterComparison.LessThanEqual,
-        FilterComparison.Contains, FilterComparison.NotContains
-    ];
-
-    private static readonly HashSet<FilterComparison> ListBasic =
-    [
-        FilterComparison.Equal, FilterComparison.NotEqual,
-        FilterComparison.Contains, FilterComparison.NotContains
-    ];
-
-    private static readonly HashSet<FilterComparison> NumericWithBeforeAfter =
-    [
-        FilterComparison.Equal, FilterComparison.NotEqual,
-        FilterComparison.GreaterThan, FilterComparison.GreaterThanEqual,
-        FilterComparison.LessThan, FilterComparison.LessThanEqual,
-        FilterComparison.IsAfter, FilterComparison.IsBefore
-    ];
-
-    private static readonly HashSet<FilterComparison> StringWithEmpty =
-    [
-        FilterComparison.Equal, FilterComparison.NotEqual,
-        FilterComparison.BeginsWith, FilterComparison.EndsWith,
-        FilterComparison.Matches, FilterComparison.IsEmpty,
-        FilterComparison.IsNotEmpty
-    ];
-
-    private static readonly HashSet<FilterComparison> NumericNoNotEqual =
-    [
-        FilterComparison.Equal,
-        FilterComparison.GreaterThan, FilterComparison.GreaterThanEqual,
-        FilterComparison.LessThan, FilterComparison.LessThanEqual
-    ];
-
     extension(IQueryable<Series> queryable)
     {
         public IQueryable<Series> HasLanguage(bool condition, FilterComparison comparison, IList<string> languages)
         {
-            if (languages.Count == 0 || !condition) return queryable;
-            ComparisonProfile.Validate(comparison, ListWithMatches, "Series.Language");
+            if (!condition || (languages.Count == 0 && comparison is not (FilterComparison.IsEmpty or FilterComparison.IsNotEmpty))) return queryable;
 
             return comparison switch
             {
+                FilterComparison.IsEmpty => queryable.Where(s => s.Metadata.Language == null || s.Metadata.Language == string.Empty),
+                FilterComparison.IsNotEmpty => queryable.Where(s => s.Metadata.Language != null && s.Metadata.Language != string.Empty),
                 FilterComparison.Equal => queryable.Where(s => s.Metadata.Language.Equals(languages[0])),
                 FilterComparison.Contains => queryable.Where(s => EF.Parameter(languages).Contains(s.Metadata.Language)),
                 FilterComparison.MustContains => queryable.Where(s =>
@@ -94,7 +43,6 @@ public static class SeriesFilter
         public IQueryable<Series> HasReleaseYear(bool condition, FilterComparison comparison, int? releaseYear)
         {
             if (!condition || releaseYear == null) return queryable;
-            ComparisonProfile.Validate(comparison, ComparisonProfile.Date, "Series.ReleaseYear");
 
             return comparison switch
             {
@@ -119,7 +67,6 @@ public static class SeriesFilter
         public IQueryable<Series> HasRating(bool condition, FilterComparison comparison, float rating, int userId)
         {
             if (rating < 0 || !condition || userId <= 0) return queryable;
-            ComparisonProfile.Validate(comparison, NumericWithEmpty, "Series.Rating");
 
             // AppUserRating stores a 5-digit number.
             rating = Math.Clamp(rating, 0f, 5f);
@@ -148,7 +95,6 @@ public static class SeriesFilter
             FilterComparison comparison, IList<AgeRating> ratings)
         {
             if (!condition || ratings.Count == 0) return queryable;
-            ComparisonProfile.Validate(comparison, NumericWithList, "Series.AgeRating");
 
             var firstRating = ratings[0];
             return comparison switch
@@ -168,7 +114,6 @@ public static class SeriesFilter
         public IQueryable<Series> HasAverageReadTime(bool condition, FilterComparison comparison, int avgReadTime)
         {
             if (!condition || avgReadTime < 0) return queryable;
-            ComparisonProfile.Validate(comparison, ComparisonProfile.Numeric, "Series.AverageReadTime");
 
             return comparison switch
             {
@@ -187,7 +132,6 @@ public static class SeriesFilter
             FilterComparison comparison, IList<PublicationStatus> pubStatues)
         {
             if (!condition || pubStatues.Count == 0) return queryable;
-            ComparisonProfile.Validate(comparison, ListBasic, "Series.PublicationStatus");
 
             var firstStatus = pubStatues[0];
             return comparison switch
@@ -205,12 +149,10 @@ public static class SeriesFilter
         ///
         /// </summary>
         /// <remarks>This is more taxing on memory as the percentage calculation must be done in Memory</remarks>
-        /// <exception cref="KavitaException"></exception>
         /// <exception cref="ArgumentOutOfRangeException"></exception>
         public IQueryable<Series> HasReadingProgress(bool condition, FilterComparison comparison, float readProgress, int userId)
         {
             if (!condition) return queryable;
-            ComparisonProfile.Validate(comparison, ComparisonProfile.Numeric, "Series.ReadProgress");
 
             var subQuery = queryable
                 .Select(s => new
@@ -254,7 +196,17 @@ public static class SeriesFilter
         public IQueryable<Series> HasAverageRating(bool condition, FilterComparison comparison, float rating)
         {
             if (!condition) return queryable;
-            ComparisonProfile.Validate(comparison, ComparisonProfile.Numeric, "Series.AverageRating");
+
+            // -1 is never fetched from Kavita+, 0 is fetched with no ratings (ExternalMetadataService.FetchExternalMetadataForSeries)
+            if (comparison == FilterComparison.IsEmpty)
+            {
+                return queryable.Where(s => s.ExternalSeriesMetadata == null || s.ExternalSeriesMetadata.AverageExternalRating <= 0);
+            }
+
+            if (comparison == FilterComparison.IsNotEmpty)
+            {
+                return queryable.Where(s => s.ExternalSeriesMetadata != null && s.ExternalSeriesMetadata.AverageExternalRating > 0);
+            }
 
             var subQuery = queryable
                 .Where(s => s.ExternalSeriesMetadata != null)
@@ -303,7 +255,6 @@ public static class SeriesFilter
         public IQueryable<Series> HasReadLast(bool condition, FilterComparison comparison, int timeDeltaDays, int userId)
         {
             if (!condition || timeDeltaDays == 0) return queryable;
-            ComparisonProfile.Validate(comparison, NumericWithBeforeAfter, "Series.ReadLast");
 
             var subQuery = queryable
                 .Include(s => s.Progress)
@@ -359,7 +310,6 @@ public static class SeriesFilter
         public IQueryable<Series> HasReadingDate(bool condition, FilterComparison comparison, DateTime? date, int userId)
         {
             if (!condition || !date.HasValue) return queryable;
-            ComparisonProfile.Validate(comparison, NumericWithBeforeAfter, "Series.ReadingDate");
 
             var subQuery = queryable
                 .Include(s => s.Progress)
@@ -410,7 +360,6 @@ public static class SeriesFilter
         public IQueryable<Series> HasTags(bool condition, FilterComparison comparison, IList<int> tags)
         {
             if (!condition || (comparison != FilterComparison.IsEmpty && comparison != FilterComparison.IsNotEmpty && tags.Count == 0)) return queryable;
-            ComparisonProfile.Validate(comparison, ComparisonProfile.ListWithEmpty, "Series.Tags");
 
             switch (comparison)
             {
@@ -441,7 +390,6 @@ public static class SeriesFilter
         public IQueryable<Series> HasPeople(bool condition, FilterComparison comparison, IList<int> people, PersonRole role)
         {
             if (!condition || (comparison != FilterComparison.IsEmpty && comparison != FilterComparison.IsNotEmpty && people.Count == 0)) return queryable;
-            ComparisonProfile.Validate(comparison, ComparisonProfile.ListWithEmpty, "Series.People");
 
             switch (comparison)
             {
@@ -470,37 +418,9 @@ public static class SeriesFilter
             }
         }
 
-        public IQueryable<Series> HasPeopleLegacy(bool condition, FilterComparison comparison, IList<int> people)
-        {
-            if (!condition || people.Count == 0) return queryable;
-            ComparisonProfile.Validate(comparison, ComparisonProfile.List, "Series.People");
-
-            switch (comparison)
-            {
-                case FilterComparison.Equal:
-                case FilterComparison.Contains:
-                    return queryable.Where(s => s.Metadata.People.Any(p => EF.Parameter(people).Contains(p.PersonId)));
-                case FilterComparison.NotEqual:
-                case FilterComparison.NotContains:
-                    return queryable.Where(s => s.Metadata.People.All(t => !EF.Parameter(people).Contains(t.PersonId)));
-                case FilterComparison.MustContains:
-                    // Deconstruct and do a Union of a bunch of where statements since this doesn't translate
-                    var queries = new List<IQueryable<Series>>()
-                    {
-                        queryable
-                    };
-                    queries.AddRange(people.Select(gId => queryable.Where(s => s.Metadata.People.Any(p => p.PersonId == gId))));
-
-                    return queries.Aggregate((q1, q2) => q1.Intersect(q2));
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(comparison), comparison, null);
-            }
-        }
-
         public IQueryable<Series> HasGenre(bool condition, FilterComparison comparison, IList<int> genres)
         {
             if (!condition || (comparison != FilterComparison.IsEmpty && comparison != FilterComparison.IsNotEmpty && genres.Count == 0)) return queryable;
-            ComparisonProfile.Validate(comparison, ComparisonProfile.ListWithEmpty, "Series.Genres");
 
             switch (comparison)
             {
@@ -531,7 +451,6 @@ public static class SeriesFilter
         public IQueryable<Series> HasFormat(bool condition, FilterComparison comparison, IList<MangaFormat> formats)
         {
             if (!condition || formats.Count == 0) return queryable;
-            ComparisonProfile.Validate(comparison, ListBasic, "Series.Format");
 
             switch (comparison)
             {
@@ -552,7 +471,6 @@ public static class SeriesFilter
         public IQueryable<Series> HasCollectionTags(bool condition, FilterComparison comparison, IList<int> collectionTags, int userId)
         {
             if (!condition || (comparison != FilterComparison.IsEmpty && comparison != FilterComparison.IsNotEmpty && collectionTags.Count == 0)) return queryable;
-            ComparisonProfile.Validate(comparison, ComparisonProfile.ListWithEmpty, "Series.CollectionTags");
 
             return comparison switch
             {
@@ -573,7 +491,6 @@ public static class SeriesFilter
         public IQueryable<Series> HasLibrary(bool condition, FilterComparison comparison, IList<int> libraryIds)
         {
             if (!condition || libraryIds.Count == 0) return queryable;
-            ComparisonProfile.Validate(comparison, ListBasic, "Series.Library");
 
             return comparison is FilterComparison.Equal or FilterComparison.Contains
                 ? queryable.Where(s => EF.Parameter(libraryIds).Contains(s.LibraryId))
@@ -583,7 +500,6 @@ public static class SeriesFilter
         public IQueryable<Series> HasWantToRead(bool condition, FilterComparison comparison, bool isOnList, IQueryable<int> wantToReadSeriesIds)
         {
             if (!condition) return queryable;
-            ComparisonProfile.Validate(comparison, [FilterComparison.Equal], "Series.WantToRead");
 
             return isOnList
                 ? queryable.Where(s => wantToReadSeriesIds.Contains(s.Id))
@@ -593,7 +509,6 @@ public static class SeriesFilter
         public IQueryable<Series> HasName(bool condition, FilterComparison comparison, string queryString)
         {
             if (string.IsNullOrEmpty(queryString) || !condition) return queryable;
-            ComparisonProfile.Validate(comparison, ComparisonProfile.String, "Series.Name");
 
             return comparison switch
             {
@@ -626,7 +541,6 @@ public static class SeriesFilter
         public IQueryable<Series> HasSummary(bool condition, FilterComparison comparison, string queryString)
         {
             if (!condition) return queryable;
-            ComparisonProfile.Validate(comparison, StringWithEmpty, "Series.Summary");
 
             return comparison switch
             {
@@ -648,7 +562,6 @@ public static class SeriesFilter
         public IQueryable<Series> HasPath(bool condition, FilterComparison comparison, string queryString)
         {
             if (!condition) return queryable;
-            ComparisonProfile.Validate(comparison, ComparisonProfile.String, "Series.FolderPath");
 
             var normalizedPath = queryString.NormalizePath();
 
@@ -672,7 +585,6 @@ public static class SeriesFilter
         public IQueryable<Series> HasFilePath(bool condition, FilterComparison comparison, string queryString)
         {
             if (!condition) return queryable;
-            ComparisonProfile.Validate(comparison, ComparisonProfile.String, "Series.FilePath");
 
             var normalizedPath = queryString.NormalizePath();
 
@@ -699,7 +611,6 @@ public static class SeriesFilter
         public IQueryable<Series> HasFileSize(bool condition, FilterComparison comparison, float fileSize)
         {
             if (fileSize == 0f || !condition) return queryable;
-            ComparisonProfile.Validate(comparison, NumericNoNotEqual, "Series.FileSize");
 
             return comparison switch
             {

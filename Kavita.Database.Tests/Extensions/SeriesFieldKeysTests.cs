@@ -32,6 +32,7 @@ public class SeriesFieldKeysTests
             "series.letterer",
             "series.libraries",
             "series.location",
+            "series.missing",
             "series.path",
             "series.penciller",
             "series.publicationStatus",

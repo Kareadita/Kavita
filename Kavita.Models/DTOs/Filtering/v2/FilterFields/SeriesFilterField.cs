@@ -1,4 +1,5 @@
-﻿using Kavita.Models.Entities.User;
+﻿using System.ComponentModel;
+using Kavita.Models.Entities.User;
 
 namespace Kavita.Models.DTOs.Filtering.v2;
 
@@ -66,6 +67,12 @@ public enum SeriesFilterField
     /// If presents in the filter overwrites <see cref="AppUserPreferences.CollapseSeriesRelationships"/>
     /// </summary>
     CollapseSeriesRelationships = 34,
+    /// <summary>
+    /// The value lists other field keys; matches series where those fields are empty
+    /// </summary>
+    /// <remarks>v3 only</remarks>
+    [Description("Missing")]
+    Missing = 35,
 }
 
 

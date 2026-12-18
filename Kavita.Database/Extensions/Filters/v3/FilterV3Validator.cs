@@ -8,7 +8,7 @@ using Kavita.Models.DTOs.Filtering.v3;
 namespace Kavita.Database.Extensions.Filters.v3;
 
 /// <summary>
-/// Rejects filters that cannot be run: unknown fields, a wrong entity, or too many conditions
+/// Rejects filters that cannot be run: unknown fields, a comparison the field does not have, a wrong entity, or too many conditions
 /// </summary>
 public static class FilterV3Validator
 {
@@ -68,11 +68,30 @@ public static class FilterV3Validator
 
     private static int CountTerms(FilterRuleDto? rule)
     {
-        if (rule?.Field == null || rule.Value == null || !SeriesFieldKeys.FieldsByKey.ContainsKey(rule.Field))
+        if (rule?.Field == null || rule.Value == null
+            || !SeriesFieldTable.ByKey.TryGetValue(rule.Field, out var row)
+            || !row.Comparisons.Contains(rule.Comparison))
         {
             throw new KavitaException("smart-filter-invalid");
         }
 
+        if (row.ValueType == FilterValueType.FieldList)
+        {
+            var fields = SplitList(rule.Value);
+            if (!fields.All(SeriesFieldTable.MissingOptions.Contains))
+            {
+                throw new KavitaException("smart-filter-invalid");
+            }
+
+            return fields.Length;
+        }
+
         return rule.Comparison == FilterComparison.MustContains ? rule.Value.AsSpan().Count(',') + 1 : 1;
+    }
+
+    // TODO: Move these splits into a common extension
+    internal static string[] SplitList(string value)
+    {
+        return value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
     }
 }

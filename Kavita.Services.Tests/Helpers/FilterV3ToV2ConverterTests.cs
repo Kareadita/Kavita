@@ -73,6 +73,8 @@ public class FilterV3ToV2ConverterTests
         // v2 merges library rules into "in either"
         Group(FilterCombination.And, Rule("series.libraries", "1"), Rule("series.libraries", "2")),
         Group(FilterCombination.Or, Rule("series.tags", "1"), Group(FilterCombination.And, Rule("series.genres", "2"), Rule("series.genres", "3"))),
+        // Old clients do not know the field
+        Group(FilterCombination.And, Rule("series.genres", "1"), Rule("series.missing", "series.tags")),
     ];
 
     [Theory]

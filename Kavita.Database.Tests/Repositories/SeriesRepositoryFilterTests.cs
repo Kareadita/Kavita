@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -275,6 +276,117 @@ public class SeriesRepositoryFilterTests(ITestOutputHelper outputHelper) : Abstr
 
         Assert.Empty(contains.Intersect(notContains));
         Assert.Equal(all, contains.Concat(notContains).Order());
+    }
+
+    [Fact]
+    public void FieldTable_EverySeriesFilterField_HasRow()
+    {
+        var withoutRow = Enum.GetValues<SeriesFilterField>()
+            .Where(field => field != SeriesFilterField.CollapseSeriesRelationships && !SeriesFieldTable.Rows.ContainsKey(field));
+
+        Assert.Empty(withoutRow);
+    }
+
+    [Fact]
+    public async Task FieldTable_EveryAllowedComparison_Runs()
+    {
+        var data = await Setup();
+        var failures = new List<string>();
+
+        foreach (var row in SeriesFieldTable.Rows.Values)
+        {
+            foreach (var comparison in row.Comparisons)
+            {
+                var rule = new FilterRuleDto { Field = row.Key, Comparison = comparison, Value = SampleValue(row.ValueType) };
+                try
+                {
+                    await RunFilter(data, data.ReaderId, Request(FilterCombination.And, rule));
+                }
+                catch (Exception ex)
+                {
+                    failures.Add($"{row.Key} {comparison}: {ex.GetType().Name} {ex.Message}");
+                }
+            }
+        }
+
+        Assert.Empty(failures);
+    }
+
+    [Fact]
+    public void FieldTable_ComparisonNotInTable_IsRejected()
+    {
+        var accepted = new List<string>();
+
+        foreach (var row in SeriesFieldTable.Rows.Values)
+        {
+            foreach (var comparison in Enum.GetValues<FilterComparison>().Except(row.Comparisons))
+            {
+                var rule = new FilterRuleDto { Field = row.Key, Comparison = comparison, Value = SampleValue(row.ValueType) };
+                var ex = Record.Exception(() => FilterV3Validator.Validate(Request(FilterCombination.And, rule)));
+                if (ex is not KavitaException { Message: "smart-filter-invalid" })
+                {
+                    accepted.Add($"{row.Key} {comparison}");
+                }
+            }
+        }
+
+        Assert.Empty(accepted);
+    }
+
+    [Fact]
+    public async Task V3_Missing_Contains_IsAnyEmpty_MustContains_IsAllEmpty()
+    {
+        var data = await Setup();
+        string[] noTags = ["B Horror", "B Mature Horror", "Horror Only", "Romance Want To Read"];
+
+        Assert.Equal(noTags, await RunFilter(data, data.ReaderId,
+            Request(FilterCombination.And, Rule(SeriesFilterField.Missing, FilterComparison.Contains, "series.tags,series.genres"))));
+        Assert.Empty(await RunFilter(data, data.ReaderId,
+            Request(FilterCombination.And, Rule(SeriesFilterField.Missing, FilterComparison.MustContains, "series.tags,series.genres"))));
+        Assert.Equal(noTags, await RunFilter(data, data.ReaderId,
+            Request(FilterCombination.And, Rule(SeriesFilterField.Missing, FilterComparison.MustContains, "series.tags,series.summary"))));
+    }
+
+    [Theory]
+    [InlineData(FilterComparison.NotContains, "series.tags")]
+    [InlineData(FilterComparison.Contains, "series.seriesName")]
+    [InlineData(FilterComparison.Contains, "series.missing")]
+    [InlineData(FilterComparison.Contains, "series.tags,series.banana")]
+    public void V3_Missing_FieldWithoutIsEmptyOrBadComparison_IsRejected(FilterComparison comparison, string value)
+    {
+        var request = Request(FilterCombination.And, Rule(SeriesFilterField.Missing, comparison, value));
+
+        var ex = Assert.Throws<KavitaException>(() => FilterV3Validator.Validate(request));
+        Assert.Equal("smart-filter-invalid", ex.Message);
+    }
+
+    [Fact]
+    public void V3_Missing_CountsOneTermPerField()
+    {
+        var everyField = string.Join(',', SeriesFieldTable.MissingOptions);
+        var fits = FilterV3Validator.MaxTerms / SeriesFieldTable.MissingOptions.Count;
+        FilterV3RequestDto Rules(int count) => Request(FilterCombination.Or,
+            [.. Enumerable.Repeat(Rule(SeriesFilterField.Missing, FilterComparison.Contains, everyField), count)]);
+
+        FilterV3Validator.Validate(Rules(fits));
+        var ex = Assert.Throws<KavitaException>(() => FilterV3Validator.Validate(Rules(fits + 1)));
+        Assert.Equal("smart-filter-too-large", ex.Message);
+    }
+
+    private static string SampleValue(FilterValueType valueType)
+    {
+        return valueType switch
+        {
+            FilterValueType.Text => "a",
+            FilterValueType.Number or FilterValueType.Year or FilterValueType.Days => "5",
+            FilterValueType.Date => "2020-01-01",
+            FilterValueType.Boolean => "true",
+            FilterValueType.FileSize => "1 MB",
+            FilterValueType.IdList or FilterValueType.EnumList => "1,2",
+            FilterValueType.TextList => "en",
+            FilterValueType.FieldList => "series.genres,series.tags",
+            _ => throw new ArgumentOutOfRangeException(nameof(valueType), valueType, null),
+        };
     }
 
     [Theory]
