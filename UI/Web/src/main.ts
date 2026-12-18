@@ -18,7 +18,6 @@ import {environment} from "./environments/environment";
 import {AccountService} from "./app/_services/account.service";
 import {catchError, firstValueFrom, of, switchMap, tap} from "rxjs";
 import {provideTranslocoLocale} from "@jsverse/transloco-locale";
-import {LazyLoadImageModule} from "ng-lazyload-image";
 import {getSaver, SAVER} from "./app/_providers/saver.provider";
 import {APP_BASE_HREF, PlatformLocation} from "@angular/common";
 import {HttpLoader} from "./httpLoader";
@@ -172,7 +171,6 @@ function bootstrapUser() {
 bootstrapApplication(AppComponent, {
     providers: [
         importProvidersFrom(BrowserModule,
-          LazyLoadImageModule,
           ToastrModule.forRoot({
             positionClass: 'toast-bottom-right',
             preventDuplicates: true,

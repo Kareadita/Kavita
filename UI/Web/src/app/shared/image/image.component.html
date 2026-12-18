@@ -1,8 +1,13 @@
-<img class="img-placeholder fade-in"
+<img class="img-placeholder"
+     [class.fade-in]="!hasErrored()"
+     [class.loaded]="loaded()"
+     [class.d-none]="hasErrored() && hideOnError()"
      [style]="{ 'object-fit': objectFit() }"
      #img
      alt=""
      aria-hidden="true"
-     [lazyLoad]="imageUrl()"
-     [errorImage]="errorImage()"
-     (onStateChange)="myCallbackFunction($event)">
+     loading="lazy"
+     decoding="async"
+     [attr.src]="src() || null"
+     (load)="onLoad()"
+     (error)="onError()">
