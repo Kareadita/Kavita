@@ -1,3 +1,4 @@
+using Kavita.Database.Extensions.Filters.v3;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v2.FilterFields;
 using Kavita.Models.DTOs.Filtering.v2.Requests;
@@ -75,7 +76,16 @@ public class FilterV3ToV2ConverterTests
         Group(FilterCombination.Or, Rule("series.tags", "1"), Group(FilterCombination.And, Rule("series.genres", "2"), Rule("series.genres", "3"))),
         // Old clients do not know the field
         Group(FilterCombination.And, Rule("series.genres", "1"), Rule("series.missing", "series.tags")),
+        Group(FilterCombination.And, Rule("series.isMatched", "true", FilterComparison.Equal)),
     ];
+
+    [Fact]
+    public void V3OnlySort_ReturnsNull()
+    {
+        var v3 = new FilterV3Dto { Root = Group(FilterCombination.And), Sort = SeriesFieldKeys.Sort(SeriesSortField.CommunityRating) };
+
+        Assert.Null(FilterV3ToV2Converter.Convert(v3));
+    }
 
     [Theory]
     [MemberData(nameof(V3OnlyFilters))]

@@ -9,6 +9,7 @@ using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using Kavita.API.Repositories;
 using Kavita.API.Services.Plus;
+using Kavita.Common;
 using Kavita.Common.Extensions;
 using Kavita.Common.Helpers;
 using Kavita.Database.Extensions;
@@ -759,6 +760,12 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
     private async Task<IQueryable<Series>> CreateFilteredQueryableAsync(int userId, FilterV3RequestDto request,
         QueryContext queryContext, CancellationToken ct = default)
     {
+        if (FilterV3Validator.UsesAdminOnly(request.Filter, request.Scope)
+            && !await context.UserRoles.AnyAsync(ur => ur.UserId == userId && ur.Role.Name == PolicyConstants.AdminRole, ct))
+        {
+            throw new KavitaException("smart-filter-invalid");
+        }
+
         var userLibraries = await GetUserLibrariesForFilteredQuery(0, userId, queryContext, ct);
         var allLibraryCount = await context.Library.CountAsync(ct);
         var userRating = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);

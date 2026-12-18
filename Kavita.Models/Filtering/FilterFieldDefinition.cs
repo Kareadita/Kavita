@@ -24,4 +24,8 @@ public sealed record FilterFieldDefinition(
     /// The field has a <c>filter-hint.</c> locale key describing its unit
     /// </summary>
     public bool HasHint { get; init; }
+    /// <summary>
+    /// v2 clients do not know the field, so a filter using it is not sent to them as v2
+    /// </summary>
+    public bool V3Only { get; init; }
 }

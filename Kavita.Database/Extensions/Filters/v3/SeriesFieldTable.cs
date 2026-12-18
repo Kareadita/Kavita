@@ -59,17 +59,53 @@ public static class SeriesFieldTable
         [SeriesFilterField.FilePath] = Row(SeriesFilterField.FilePath, Files, FilterValueType.Text, Text),
         [SeriesFilterField.FileSize] = Row(SeriesFilterField.FileSize, Files, FilterValueType.FileSize,
             [Equal, GreaterThan, GreaterThanEqual, LessThan, LessThanEqual]) with { HasHint = true },
-        [SeriesFilterField.Missing] = Row(SeriesFilterField.Missing, Other, FilterValueType.FieldList, [Contains, MustContains], FilterOptionSource.Inline),
+
+        #region V3 Only
+
+        [SeriesFilterField.Missing] = V3Row(SeriesFilterField.Missing, Other, FilterValueType.FieldList, [Contains, MustContains], FilterOptionSource.Inline),
+        [SeriesFilterField.CommunityRating] = V3Row(SeriesFilterField.CommunityRating, Ratings, FilterValueType.Number, [.. Number, .. Empty])
+            with { HasHint = true },
+        [SeriesFilterField.IsMatched] = KavitaPlus(SeriesFilterField.IsMatched, FilterValueType.Boolean, [Equal]),
+        [SeriesFilterField.Provider] = KavitaPlus(SeriesFilterField.Provider, FilterValueType.EnumList, InList, FilterOptionSource.Inline),
+        [SeriesFilterField.HasExternalReviews] = KavitaPlus(SeriesFilterField.HasExternalReviews, FilterValueType.Boolean, [Equal]),
+        [SeriesFilterField.HasRecommendations] = KavitaPlus(SeriesFilterField.HasRecommendations, FilterValueType.Boolean, [Equal]),
+        [SeriesFilterField.MatchFailed] = KavitaPlus(SeriesFilterField.MatchFailed, FilterValueType.Boolean, [Equal]) with { AdminOnly = true },
+        [SeriesFilterField.MetadataExpires] = KavitaPlus(SeriesFilterField.MetadataExpires, FilterValueType.Date, [.. Number, IsBefore, IsAfter])
+            with { AdminOnly = true, HasHint = true },
+
+        #endregion
     }.ToFrozenDictionary();
 
     public static readonly FrozenDictionary<string, FilterFieldDefinition> ByKey = Rows.Values.ToFrozenDictionary(row => row.Key);
 
     public static readonly FrozenSet<string> MissingOptions = Rows
-        .Where(row => row.Key != SeriesFilterField.Missing && row.Value.Comparisons.Contains(IsEmpty))
+        .Where(row => row.Key != SeriesFilterField.Missing && !row.Value.AdminOnly && row.Value.Comparisons.Contains(IsEmpty))
         .Select(row => row.Value.Key)
         .ToFrozenSet();
 
-    public static readonly FrozenSet<SeriesSortField> KavitaPlusSorts = new[] { SeriesSortField.AverageRating }.ToFrozenSet();
+    public static readonly FrozenSet<SeriesSortField> KavitaPlusSorts =
+        new[] { SeriesSortField.AverageRating, SeriesSortField.MetadataExpires }.ToFrozenSet();
+
+    public static readonly FrozenSet<SeriesSortField> AdminOnlySorts = new[] { SeriesSortField.MetadataExpires }.ToFrozenSet();
+
+    #region V3 Only
+
+    public static readonly FrozenSet<SeriesSortField> V3OnlySorts =
+        new[] { SeriesSortField.CommunityRating, SeriesSortField.MetadataExpires }.ToFrozenSet();
+
+    private static FilterFieldDefinition KavitaPlus(SeriesFilterField field, FilterValueType valueType, FilterComparison[] comparisons,
+        FilterOptionSource options = FilterOptionSource.None)
+    {
+        return V3Row(field, FilterFieldCategory.KavitaPlus, valueType, comparisons, options) with { RequiresKavitaPlus = true };
+    }
+
+    private static FilterFieldDefinition V3Row(SeriesFilterField field, FilterFieldCategory category, FilterValueType valueType,
+        FilterComparison[] comparisons, FilterOptionSource options = FilterOptionSource.None)
+    {
+        return Row(field, category, valueType, comparisons, options) with { V3Only = true };
+    }
+
+    #endregion
 
     private static FilterFieldDefinition Person(SeriesFilterField field, FilterFieldCategory category)
     {

@@ -49,6 +49,35 @@ public static class FilterV3Validator
         }
     }
 
+    /// <summary>
+    /// The filter names a field or sort that only admins may use
+    /// </summary>
+    public static bool UsesAdminOnly(FilterV3Dto filter, IEnumerable<FilterRuleDto>? scope = null)
+    {
+        if (filter.Sort != null && SeriesFieldKeys.SortsByKey.TryGetValue(filter.Sort.Field, out var sort)
+                                && SeriesFieldTable.AdminOnlySorts.Contains(sort))
+        {
+            return true;
+        }
+
+        return (scope ?? []).Any(IsAdminOnly) || UsesAdminOnly(filter.Root);
+    }
+
+    private static bool UsesAdminOnly(FilterGroupDto? group)
+    {
+        return group?.Children != null && group.Children.Any(child => child switch
+        {
+            FilterGroupDto nested => UsesAdminOnly(nested),
+            FilterRuleDto rule => IsAdminOnly(rule),
+            _ => false,
+        });
+    }
+
+    private static bool IsAdminOnly(FilterRuleDto rule)
+    {
+        return rule.Field != null && SeriesFieldTable.ByKey.TryGetValue(rule.Field, out var row) && row.AdminOnly;
+    }
+
     private static int CountTerms(FilterGroupDto? group, int depth)
     {
         if (group?.Children == null)

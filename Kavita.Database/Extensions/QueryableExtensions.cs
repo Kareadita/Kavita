@@ -379,13 +379,14 @@ public static class QueryableExtensions
     /// <summary>
     /// Performs either OrderBy or OrderByDescending on the given query based on the value of SortOptions.IsAscending.
     /// </summary>
-    /// <param name="query"></param>
-    /// <param name="keySelector"></param>
-    /// <param name="sortOptionDto"></param>
-    /// <returns></returns>
     public static IOrderedQueryable<T> DoOrderBy<T, TKey>(this IQueryable<T> query, Expression<Func<T, TKey>> keySelector, SeriesSortOptionDto sortOptionDto)
     {
         return sortOptionDto.IsAscending ? query.OrderBy(keySelector) : query.OrderByDescending(keySelector);
+    }
+
+    public static IOrderedQueryable<T> ThenDoOrderBy<T, TKey>(this IOrderedQueryable<T> query, Expression<Func<T, TKey>> keySelector, SeriesSortOptionDto sortOptionDto)
+    {
+        return sortOptionDto.IsAscending ? query.ThenBy(keySelector) : query.ThenByDescending(keySelector);
     }
 
     public static IQueryable<Series> FilterMatchState(this IQueryable<Series> query, MatchStateOption stateOption)

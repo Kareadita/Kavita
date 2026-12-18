@@ -1,3 +1,5 @@
+using System.ComponentModel;
+
 namespace Kavita.Models.DTOs.Filtering.v2.SortFields;
 
 public enum SeriesSortField
@@ -46,6 +48,18 @@ public enum SeriesSortField
     /// Number of unread chaptersa
     /// </summary>
     UnreadChapterCount = 11,
+    /// <summary>
+    /// Average of every user's rating on this server
+    /// </summary>
+    /// <remarks>v3 only</remarks>
+    [Description("Community Rating")]
+    CommunityRating = 12,
+    /// <summary>
+    /// When the series' Kavita+ metadata is next refreshed
+    /// </summary>
+    /// <remarks>v3 only, admin only</remarks>
+    [Description("Metadata Expires")]
+    MetadataExpires = 13,
 }
 
 

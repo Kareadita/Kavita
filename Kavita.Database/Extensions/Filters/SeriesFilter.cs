@@ -506,6 +506,111 @@ public static class SeriesFilter
                 : queryable.Where(s => !wantToReadSeriesIds.Contains(s.Id));
         }
 
+        public IQueryable<Series> HasCommunityRating(bool condition, FilterComparison comparison, float rating)
+        {
+            if (!condition) return queryable;
+
+            rating = Math.Clamp(rating, 0f, 5f);
+            var low = rating - FloatingPointTolerance;
+            var high = rating + FloatingPointTolerance;
+
+            // Average is null when nobody rated, so unrated series never match a number comparison
+            return comparison switch
+            {
+                FilterComparison.Equal => queryable.Where(s =>
+                    s.Ratings.Where(r => r.HasBeenRated).Average(r => (float?) r.Rating) >= low
+                    && s.Ratings.Where(r => r.HasBeenRated).Average(r => (float?) r.Rating) <= high),
+                FilterComparison.NotEqual => queryable.Where(s =>
+                    s.Ratings.Where(r => r.HasBeenRated).Average(r => (float?) r.Rating) < low
+                    || s.Ratings.Where(r => r.HasBeenRated).Average(r => (float?) r.Rating) > high),
+                FilterComparison.GreaterThan => queryable.Where(s => s.Ratings.Where(r => r.HasBeenRated).Average(r => (float?) r.Rating) > rating),
+                FilterComparison.GreaterThanEqual => queryable.Where(s => s.Ratings.Where(r => r.HasBeenRated).Average(r => (float?) r.Rating) >= low),
+                FilterComparison.LessThan => queryable.Where(s => s.Ratings.Where(r => r.HasBeenRated).Average(r => (float?) r.Rating) < rating),
+                FilterComparison.LessThanEqual => queryable.Where(s => s.Ratings.Where(r => r.HasBeenRated).Average(r => (float?) r.Rating) <= high),
+                FilterComparison.IsEmpty => queryable.Where(s => !s.Ratings.Any(r => r.HasBeenRated)),
+                FilterComparison.IsNotEmpty => queryable.Where(s => s.Ratings.Any(r => r.HasBeenRated)),
+                _ => throw new ArgumentOutOfRangeException(nameof(comparison), comparison, null)
+            };
+        }
+
+        public IQueryable<Series> HasMatch(bool condition, bool isMatched)
+        {
+            if (!condition) return queryable;
+
+            return isMatched
+                ? queryable.WhereMatchedExternalMetadata()
+                : queryable.Where(s => s.IsBlacklisted || s.ExternalSeriesMetadata == null
+                                                       || s.ExternalSeriesMetadata.ValidUntilUtc <= DateTime.MinValue);
+        }
+
+        public IQueryable<Series> HasMatchFailed(bool condition, bool failed)
+        {
+            if (!condition) return queryable;
+
+            return failed
+                ? queryable.Where(s => s.IsBlacklisted && !s.DontMatch)
+                : queryable.Where(s => !s.IsBlacklisted || s.DontMatch);
+        }
+
+        public IQueryable<Series> HasProvider(bool condition, FilterComparison comparison, IList<MetadataProvider> providers)
+        {
+            if (!condition || providers.Count == 0) return queryable;
+
+            var matchedOn = queryable.WhereMatchedExternalMetadata()
+                .Where(s => EF.Parameter(providers).Contains(s.ExternalSeriesMetadata.Provider))
+                .Select(s => s.Id);
+
+            return comparison switch
+            {
+                FilterComparison.Equal or FilterComparison.Contains => queryable.Where(s => matchedOn.Contains(s.Id)),
+                FilterComparison.NotEqual or FilterComparison.NotContains => queryable.Where(s => !matchedOn.Contains(s.Id)),
+                _ => throw new ArgumentOutOfRangeException(nameof(comparison), comparison, null)
+            };
+        }
+
+        public IQueryable<Series> HasExternalReviews(bool condition, bool hasReviews)
+        {
+            if (!condition) return queryable;
+
+            return hasReviews
+                ? queryable.Where(s => s.ExternalSeriesMetadata != null && s.ExternalSeriesMetadata.ExternalReviews.Any())
+                : queryable.Where(s => s.ExternalSeriesMetadata == null || !s.ExternalSeriesMetadata.ExternalReviews.Any());
+        }
+
+        public IQueryable<Series> HasRecommendations(bool condition, bool hasRecommendations)
+        {
+            if (!condition) return queryable;
+
+            return hasRecommendations
+                ? queryable.Where(s => s.ExternalSeriesMetadata != null && s.ExternalSeriesMetadata.ExternalRecommendations.Any())
+                : queryable.Where(s => s.ExternalSeriesMetadata == null || !s.ExternalSeriesMetadata.ExternalRecommendations.Any());
+        }
+
+        /// <summary>
+        /// Compares whole days. Only matched series have an expiry
+        /// </summary>
+        public IQueryable<Series> HasMetadataExpires(bool condition, FilterComparison comparison, DateTime date)
+        {
+            if (!condition) return queryable;
+
+            var dayStart = DateTime.SpecifyKind(date.Date, DateTimeKind.Utc);
+            var nextDay = dayStart.AddDays(1);
+            var matched = queryable.WhereMatchedExternalMetadata();
+
+            return comparison switch
+            {
+                FilterComparison.Equal => matched.Where(s =>
+                    s.ExternalSeriesMetadata.ValidUntilUtc >= dayStart && s.ExternalSeriesMetadata.ValidUntilUtc < nextDay),
+                FilterComparison.NotEqual => matched.Where(s =>
+                    s.ExternalSeriesMetadata.ValidUntilUtc < dayStart || s.ExternalSeriesMetadata.ValidUntilUtc >= nextDay),
+                FilterComparison.GreaterThan or FilterComparison.IsAfter => matched.Where(s => s.ExternalSeriesMetadata.ValidUntilUtc >= nextDay),
+                FilterComparison.GreaterThanEqual => matched.Where(s => s.ExternalSeriesMetadata.ValidUntilUtc >= dayStart),
+                FilterComparison.LessThan or FilterComparison.IsBefore => matched.Where(s => s.ExternalSeriesMetadata.ValidUntilUtc < dayStart),
+                FilterComparison.LessThanEqual => matched.Where(s => s.ExternalSeriesMetadata.ValidUntilUtc < nextDay),
+                _ => throw new ArgumentOutOfRangeException(nameof(comparison), comparison, null)
+            };
+        }
+
         public IQueryable<Series> HasName(bool condition, FilterComparison comparison, string queryString)
         {
             if (string.IsNullOrEmpty(queryString) || !condition) return queryable;

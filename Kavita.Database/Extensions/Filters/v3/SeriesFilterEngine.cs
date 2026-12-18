@@ -82,6 +82,13 @@ public static class SeriesFilterEngine
             SeriesFilterField.ReadLast => query.HasReadLast(true, comparison, (int) value, userId),
             SeriesFilterField.AverageRating => query.HasAverageRating(true, comparison, (float) value),
             SeriesFilterField.FileSize => query.HasFileSize(true, comparison, (long) value),
+            SeriesFilterField.CommunityRating => query.HasCommunityRating(true, comparison, (float) value),
+            SeriesFilterField.IsMatched => query.HasMatch(true, (bool) value),
+            SeriesFilterField.Provider => query.HasProvider(true, comparison, (IList<MetadataProvider>) value),
+            SeriesFilterField.HasExternalReviews => query.HasExternalReviews(true, (bool) value),
+            SeriesFilterField.HasRecommendations => query.HasRecommendations(true, (bool) value),
+            SeriesFilterField.MatchFailed => query.HasMatchFailed(true, (bool) value),
+            SeriesFilterField.MetadataExpires => query.HasMetadataExpires(true, comparison, (DateTime) value),
             _ => throw new ArgumentOutOfRangeException(nameof(rule), $"Unexpected field: {rule.Field}"),
         };
     }

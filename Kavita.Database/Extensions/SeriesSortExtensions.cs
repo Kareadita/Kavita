@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using Kavita.Models.DTOs.Filtering;
 using Kavita.Models.DTOs.Filtering.v2.SortFields;
@@ -25,9 +26,8 @@ public static class SeriesSortExtensions
             SortField = SeriesSortField.SortName
         };
 
-        query = sortOptions.SortField switch
+        var ordered = sortOptions.SortField switch
         {
-            SeriesSortField.SortName => query.DoOrderBy(s => s.SortName.ToLower(), sortOptions),
             SeriesSortField.CreatedDate => query.DoOrderBy(s => s.Created, sortOptions),
             SeriesSortField.LastModifiedDate => query.DoOrderBy(s => s.LastModified, sortOptions),
             SeriesSortField.LastChapterAdded => query.DoOrderBy(s => s.LastChapterAdded, sortOptions),
@@ -36,19 +36,26 @@ public static class SeriesSortExtensions
             SeriesSortField.ReadProgress => query.DoOrderBy(s => s.Progress.Where(p => p.SeriesId == s.Id && p.AppUserId == userId)
                 .Select(p => p.LastModifiedUtc)
                 .Max(), sortOptions),
-            SeriesSortField.AverageRating => query.DoOrderBy(s => s.ExternalSeriesMetadata.ExternalRatings
-                .Where(p => p.SeriesId == s.Id).Average(p => p.AverageScore), sortOptions),
-            SeriesSortField.UserRating => query.DoOrderBy(s => s.Ratings.Where(r => r.SeriesId == s.Id && r.AppUserId == userId).Max(r => r.Rating), sortOptions)
-                .ThenBy(s => s.SortName.ToLower()),
+            SeriesSortField.AverageRating => query.DoOrderBy(s => s.ExternalSeriesMetadata.AverageExternalRating, sortOptions),
+            SeriesSortField.UserRating => query.DoOrderBy(s => s.Ratings.Where(r => r.SeriesId == s.Id && r.AppUserId == userId).Max(r => r.Rating), sortOptions),
+            SeriesSortField.CommunityRating => query
+                .OrderBy(s => !s.Ratings.Any(r => r.HasBeenRated))
+                .ThenDoOrderBy(s => s.Ratings.Where(r => r.HasBeenRated).Average(r => (float?) r.Rating), sortOptions),
+            SeriesSortField.MetadataExpires => query
+                .OrderBy(s => s.IsBlacklisted || s.ExternalSeriesMetadata == null || s.ExternalSeriesMetadata.ValidUntilUtc <= DateTime.MinValue)
+                .ThenDoOrderBy(s => s.ExternalSeriesMetadata.ValidUntilUtc, sortOptions),
             SeriesSortField.Random => query.DoOrderBy(s => EF.Functions.Random(), sortOptions),
             SeriesSortField.UnreadChapterCount => query.DoOrderBy(s => s.Volumes.Sum(
                 v => v.Chapters.Count(
                     c => c.UserProgress.Where(p => p.AppUserId == userId)
                         .Select(p => p.PagesRead).FirstOrDefault() == 0
                 )), sortOptions),
-            _ => query
+            _ => query.DoOrderBy(s => s.SortName.ToLower(), sortOptions),
         };
 
-        return query;
+        if (sortOptions.SortField == SeriesSortField.Random) return ordered;
+
+        // Ties (same release year, unrated) otherwise come back in any order, so a page boundary can repeat or skip a series
+        return ordered.ThenBy(s => s.SortName.ToLower()).ThenBy(s => s.Id);
     }
 }

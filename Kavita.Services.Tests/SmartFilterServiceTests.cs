@@ -64,6 +64,26 @@ public class SmartFilterServiceTests(ITestOutputHelper testOutputHelper) : Abstr
     }
 
     [Fact]
+    public async Task AdminOnlyField_NonAdmin_CannotSaveThroughV2OrV3()
+    {
+        var (filters, _, context, userId) = await Setup();
+        var v3 = new FilterV3Dto
+        {
+            Name = "Failed",
+            Root = new FilterGroupDto { Children = [new FilterRuleDto { Field = "series.matchFailed", Comparison = FilterComparison.Equal, Value = "true" }] },
+        };
+        var v2 = new SeriesFilterV2Dto
+        {
+            Name = "Failed",
+            Statements = [new SeriesFilterStatementDto { Field = SeriesFilterField.MatchFailed, Comparison = FilterComparison.Equal, Value = "true" }],
+        };
+
+        Assert.Equal("smart-filter-invalid", (await Assert.ThrowsAsync<KavitaException>(() => filters.SaveFilter(userId, v2))).Message);
+        Assert.Equal("smart-filter-invalid", (await Assert.ThrowsAsync<KavitaException>(() => filters.SaveFilter(userId, v3))).Message);
+        Assert.Empty(context.AppUserSmartFilter);
+    }
+
+    [Fact]
     public async Task NestedFilter_IsLeftOutOfTheV2ListAndCannotBeOverwrittenByV2()
     {
         var (filters, _, context, userId) = await Setup();

@@ -91,7 +91,7 @@ public class FilterCatalogueService(IUnitOfWork unitOfWork, ILocalizationService
         }
 
         var sorts = new List<FilterSortOptionDto>();
-        foreach (var (sort, key) in SeriesFieldKeys.Sorts)
+        foreach (var (sort, key) in SeriesFieldKeys.Sorts.Where(s => isAdmin || !SeriesFieldTable.AdminOnlySorts.Contains(s.Key)))
         {
             sorts.Add(new FilterSortOptionDto
             {
@@ -120,6 +120,7 @@ public class FilterCatalogueService(IUnitOfWork unitOfWork, ILocalizationService
             SeriesFilterField.AgeRating => await EnumOptions<AgeRating>(locale),
             SeriesFilterField.Formats => await EnumOptions<MangaFormat>(locale),
             SeriesFilterField.PublicationStatus => await EnumOptions<PublicationStatus>(locale),
+            SeriesFilterField.Provider => await EnumOptions<MetadataProvider>(locale),
             SeriesFilterField.Missing => SeriesFieldTable.MissingOptions
                 .Where(fieldLabels.ContainsKey)
                 .Select(key => new FilterOptionDto(key, fieldLabels[key]))

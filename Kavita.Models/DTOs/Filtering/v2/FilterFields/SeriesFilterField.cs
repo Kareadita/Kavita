@@ -73,6 +73,39 @@ public enum SeriesFilterField
     /// <remarks>v3 only</remarks>
     [Description("Missing")]
     Missing = 35,
+    /// <summary>
+    /// Average of every user's rating on this server
+    /// </summary>
+    /// <remarks>v3 only</remarks>
+    [Description("Community Rating")]
+    CommunityRating = 36,
+    /// <remarks>v3 only</remarks>
+    [Description("Is Matched")]
+    IsMatched = 37,
+    /// <summary>
+    /// The metadata provider a matched series was matched on
+    /// </summary>
+    /// <remarks>v3 only</remarks>
+    [Description("Provider")]
+    Provider = 38,
+    /// <remarks>v3 only</remarks>
+    [Description("Has External Reviews")]
+    HasExternalReviews = 39,
+    /// <remarks>v3 only</remarks>
+    [Description("Has Recommendations")]
+    HasRecommendations = 40,
+    /// <summary>
+    /// Kavita+ could not match the series and it was not excluded from matching
+    /// </summary>
+    /// <remarks>v3 only, admin only</remarks>
+    [Description("Match Failed")]
+    MatchFailed = 41,
+    /// <summary>
+    /// When the series' Kavita+ metadata is next refreshed
+    /// </summary>
+    /// <remarks>v3 only, admin only</remarks>
+    [Description("Metadata Expires")]
+    MetadataExpires = 42,
 }
 
 

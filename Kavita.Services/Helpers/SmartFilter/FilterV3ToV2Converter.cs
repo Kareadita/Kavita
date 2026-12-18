@@ -17,7 +17,6 @@ namespace Kavita.Services.Helpers.SmartFilter;
 public static class FilterV3ToV2Converter
 {
     private static readonly string LibrariesKey = SeriesFieldKeys.Fields[SeriesFilterField.Libraries];
-    private static readonly string MissingKey = SeriesFieldKeys.Fields[SeriesFilterField.Missing];
 
     /// <summary>
     /// Returns null when v2 cannot hold the filter, such as one with nested groups
@@ -26,6 +25,7 @@ public static class FilterV3ToV2Converter
     {
         if (filter.Entity != FilterEntityType.Series) return null;
         if (HasV3OnlyField(filter.Root)) return null;
+        if (filter.Sort != null && SeriesFieldTable.V3OnlySorts.Contains(SeriesFieldKeys.SortsByKey[filter.Sort.Field])) return null;
 
         var root = Simplify(filter.Root);
         var v2 = Flatten(filter, root);
@@ -41,7 +41,7 @@ public static class FilterV3ToV2Converter
         return group.Children.Any(child => child switch
         {
             FilterGroupDto nested => HasV3OnlyField(nested),
-            FilterRuleDto rule => rule.Field == MissingKey,
+            FilterRuleDto rule => SeriesFieldTable.ByKey[rule.Field].V3Only,
             _ => false,
         });
     }

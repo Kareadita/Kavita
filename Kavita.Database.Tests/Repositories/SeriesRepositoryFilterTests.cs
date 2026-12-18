@@ -10,7 +10,9 @@ using Kavita.Models.Builders;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v2.FilterFields;
 using Kavita.Models.DTOs.Filtering.v2.Requests;
+using Kavita.Models.DTOs.Filtering.v2.SortFields;
 using Kavita.Models.DTOs.Filtering.v3;
+using Kavita.Models.Constants;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.User;
@@ -74,9 +76,21 @@ public class SeriesRepositoryFilterTests(ITestOutputHelper outputHelper) : Abstr
 
         var teensPrivate = new AppUserCollectionBuilder("Private").WithItem(libA.Series.First(s => s.Name == "Horror Only")).Build();
         teen.Collections = [teensPrivate];
+
+        var admin = new AppUserBuilder("admin", "admin@example.com").WithLibrary(libA).WithLibrary(libB)
+            .WithRole(PolicyConstants.AdminRole).Build();
+        context.AppUser.Add(admin);
         await context.SaveChangesAsync();
 
-        return new FilterTestData(unitOfWork, reader.Id, teen.Id, libA.Id, libB.Id, horror.Id, romance.Id, gore.Id, teensPrivate.Id);
+        // Romance Want To Read averages 4.5, Horror Only 2, and Horror Gore's row was never rated
+        context.AppUserRating.AddRange(
+            new AppUserRating { AppUserId = reader.Id, SeriesId = libA.Series.First(s => s.Name == "Romance Want To Read").Id, Rating = 4, HasBeenRated = true },
+            new AppUserRating { AppUserId = teen.Id, SeriesId = libA.Series.First(s => s.Name == "Romance Want To Read").Id, Rating = 5, HasBeenRated = true },
+            new AppUserRating { AppUserId = teen.Id, SeriesId = libA.Series.First(s => s.Name == "Horror Only").Id, Rating = 2, HasBeenRated = true },
+            new AppUserRating { AppUserId = reader.Id, SeriesId = libA.Series.First(s => s.Name == "Horror Gore").Id, Rating = 0, HasBeenRated = false });
+        await context.SaveChangesAsync();
+
+        return new FilterTestData(unitOfWork, reader.Id, teen.Id, admin.Id, libA.Id, libB.Id, horror.Id, romance.Id, gore.Id, teensPrivate.Id);
     }
 
     private static async Task<List<string>> RunFilter(FilterTestData data, int userId, FilterCombination combination,
@@ -300,7 +314,7 @@ public class SeriesRepositoryFilterTests(ITestOutputHelper outputHelper) : Abstr
                 var rule = new FilterRuleDto { Field = row.Key, Comparison = comparison, Value = SampleValue(row.ValueType) };
                 try
                 {
-                    await RunFilter(data, data.ReaderId, Request(FilterCombination.And, rule));
+                    await RunFilter(data, data.AdminId, Request(FilterCombination.And, rule));
                 }
                 catch (Exception ex)
                 {
@@ -373,6 +387,49 @@ public class SeriesRepositoryFilterTests(ITestOutputHelper outputHelper) : Abstr
         Assert.Equal("smart-filter-too-large", ex.Message);
     }
 
+    [Fact]
+    public async Task V3_CommunityRating_AveragesEveryUsersGivenRating()
+    {
+        var data = await Setup();
+        Task<List<string>> Run(FilterComparison comparison, string value) =>
+            RunFilter(data, data.ReaderId, Request(FilterCombination.And, Rule(SeriesFilterField.CommunityRating, comparison, value)));
+
+        Assert.Equal(["Romance Want To Read"], await Run(FilterComparison.Equal, "4.5"));
+        Assert.Equal(["Horror Only", "Romance Want To Read"], await Run(FilterComparison.GreaterThan, "1"));
+        Assert.Equal(["Horror Only", "Romance Want To Read"], await Run(FilterComparison.IsNotEmpty, ""));
+        Assert.Equal(["B Horror", "B Mature Horror", "Horror Gore", "Horror Want To Read"], await Run(FilterComparison.IsEmpty, ""));
+        Assert.DoesNotContain("Horror Gore", await Run(FilterComparison.LessThan, "5"));
+    }
+
+    [Fact]
+    public async Task V3_AdminOnlyFieldOrSort_NonAdmin_IsRejected()
+    {
+        var data = await Setup();
+        var byField = Request(FilterCombination.And, Rule(SeriesFilterField.MatchFailed, FilterComparison.Equal, "true"));
+        var bySort = Request(FilterCombination.And);
+        bySort.Filter.Sort = SeriesFieldKeys.Sort(SeriesSortField.MetadataExpires);
+
+        foreach (var request in new[] { byField, bySort })
+        {
+            var ex = await Assert.ThrowsAsync<KavitaException>(() => RunFilter(data, data.ReaderId, request));
+            Assert.Equal("smart-filter-invalid", ex.Message);
+            await RunFilter(data, data.AdminId, request);
+        }
+    }
+
+    [Fact]
+    public async Task V3_Sort_TiesAreOrderedBySortName()
+    {
+        var data = await Setup();
+        var request = Request(FilterCombination.And);
+        request.Filter.Sort = SeriesFieldKeys.Sort(SeriesSortField.ReleaseYear, isAscending: false);
+
+        var result = await data.UnitOfWork.SeriesRepository.GetSeriesDtoForFilterAsync(data.ReaderId, new UserParams(), request);
+
+        var names = result.Select(s => s.Name).ToList();
+        Assert.Equal(names.Order(StringComparer.OrdinalIgnoreCase), names);
+    }
+
     private static string SampleValue(FilterValueType valueType)
     {
         return valueType switch
@@ -406,6 +463,7 @@ public class SeriesRepositoryFilterTests(ITestOutputHelper outputHelper) : Abstr
         IUnitOfWork UnitOfWork,
         int ReaderId,
         int TeenId,
+        int AdminId,
         int LibAId,
         int LibBId,
         int HorrorId,

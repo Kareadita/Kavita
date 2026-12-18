@@ -62,7 +62,7 @@ public class SmartFilterService(IUnitOfWork unitOfWork) : ISmartFilterService
         }
 
         var encoded = filter is SeriesFilterV2Dto series
-            ? ValidateAndEncode(FilterV2ToV3Converter.Convert(series))
+            ? await ValidateAndEncode(user, FilterV2ToV3Converter.Convert(series), ct)
             : SmartFilterHelper.Encode(filter);
 
         await Upsert(user, existing, filter.Name!, encoded, filter.EntityType, ct);
@@ -72,7 +72,7 @@ public class SmartFilterService(IUnitOfWork unitOfWork) : ISmartFilterService
     {
         var user = await GetUser(userId, filter.Name, ct);
 
-        await Upsert(user, FindByName(user, filter.Name!), filter.Name!, ValidateAndEncode(filter), filter.Entity, ct);
+        await Upsert(user, FindByName(user, filter.Name!), filter.Name!, await ValidateAndEncode(user, filter, ct), filter.Entity, ct);
     }
 
     private async Task<AppUser> GetUser(int userId, string? filterName, CancellationToken ct)
@@ -93,9 +93,13 @@ public class SmartFilterService(IUnitOfWork unitOfWork) : ISmartFilterService
         return user.SmartFilters.FirstOrDefault(s => s.Name.Equals(name, StringComparison.InvariantCultureIgnoreCase));
     }
 
-    private static string ValidateAndEncode(FilterV3Dto filter)
+    private async Task<string> ValidateAndEncode(AppUser user, FilterV3Dto filter, CancellationToken ct)
     {
         FilterV3Validator.Validate(filter);
+        if (FilterV3Validator.UsesAdminOnly(filter) && !await unitOfWork.UserRepository.IsUserAdminAsync(user, ct))
+        {
+            throw new KavitaException("smart-filter-invalid");
+        }
 
         return SmartFilterV3Encoder.Encode(filter);
     }
