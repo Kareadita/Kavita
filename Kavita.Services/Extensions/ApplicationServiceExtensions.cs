@@ -66,6 +66,7 @@ public static class ApplicationServiceExtensions
         services.AddScoped<IMediaErrorService, MediaErrorService>();
         services.AddScoped<IStreamService, StreamService>();
         services.AddScoped<ISmartFilterService, SmartFilterService>();
+        services.AddScoped<IFilterCatalogueService, FilterCatalogueService>();
         services.AddScoped<IRatingService, RatingService>();
         services.AddScoped<IPersonService, PersonService>();
         services.AddScoped<IReadingProfileService, ReadingProfileService>();

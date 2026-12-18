@@ -23,19 +23,26 @@ public class CamelCaseEnumSchemaFilter : ISchemaFilter
         foreach (var property in context.Type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
         {
             var converter = property.GetCustomAttribute<JsonConverterAttribute>()?.ConverterType;
-            if (converter is not { IsGenericType: true } || converter.GetGenericTypeDefinition() != typeof(CamelCaseEnumConverter<>)) continue;
+            if (converter is not { IsGenericType: true }) continue;
+
+            var definition = converter.GetGenericTypeDefinition();
+            var isList = definition == typeof(CamelCaseEnumListConverter<>);
+            if (definition != typeof(CamelCaseEnumConverter<>) && !isList) continue;
 
             var name = JsonNamingPolicy.CamelCase.ConvertName(property.Name);
             if (!concrete.Properties.TryGetValue(name, out var existing)) continue;
 
-            concrete.Properties[name] = new OpenApiSchema
+            var names = new OpenApiSchema
             {
                 Type = JsonSchemaType.String,
-                Description = existing.Description,
                 Enum = Enum.GetNames(converter.GetGenericArguments()[0])
                     .Select(member => (JsonNode) JsonNamingPolicy.CamelCase.ConvertName(member))
                     .ToList(),
             };
+
+            concrete.Properties[name] = isList
+                ? new OpenApiSchema { Type = JsonSchemaType.Array, Items = names, Description = existing.Description }
+                : new OpenApiSchema { Type = names.Type, Enum = names.Enum, Description = existing.Description };
         }
     }
 }

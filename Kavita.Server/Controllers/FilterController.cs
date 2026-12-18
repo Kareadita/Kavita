@@ -33,6 +33,7 @@ public class FilterController(
     ILocalizationService localizationService,
     IStreamService streamService,
     ISmartFilterService smartFilterService,
+    IFilterCatalogueService filterCatalogueService,
     ISeriesService seriesService,
     ILogger<FilterController> logger,
     IEventHub eventHub)
@@ -120,6 +121,17 @@ public class FilterController(
     public async Task<ActionResult<IEnumerable<SmartFilterV3Dto>>> GetFiltersV3()
     {
         return Ok(await smartFilterService.GetFiltersV3(UserId, HttpContext.RequestAborted));
+    }
+
+    /// <summary>
+    /// Every filter field, comparison and sort, labelled in the user's locale
+    /// </summary>
+    /// <remarks>Changes only with the server version and the user's locale, so clients can cache it by those two</remarks>
+    [HttpGet("v3/fields")]
+    public async Task<ActionResult<FieldCatalogueDto>> GetFieldCatalogue()
+    {
+        var isAdmin = User.IsInRole(PolicyConstants.AdminRole);
+        return Ok(await filterCatalogueService.GetCatalogue(UserId, isAdmin, HttpContext.RequestAborted));
     }
 
     /// <summary>
