@@ -25,6 +25,7 @@ import {clientInfoInterceptor} from "./app/_interceptors/client-info.interceptor
 import {
   PreloadAllModules,
   provideRouter,
+  RouteReuseStrategy,
   TitleStrategy,
   withComponentInputBinding,
   withInMemoryScrolling,
@@ -32,6 +33,7 @@ import {
   withPreloading
 } from "@angular/router";
 import {KavitaTitleStrategy} from "./app/_services/kavita-title.strategy";
+import {KavitaRouteReuseStrategy} from "./app/_helpers/route-reuse";
 import {routingErrorHandler} from "./app/_interceptors/routing-error.handler";
 import {NgbModalConfig, NgbRatingConfig} from "@ng-bootstrap/ng-bootstrap";
 import {DefaultModalOptions} from "./app/_models/modal/modal-options";
@@ -191,6 +193,7 @@ bootstrapApplication(AppComponent, {
         }),
         Title,
         { provide: TitleStrategy, useClass: KavitaTitleStrategy },
+        { provide: RouteReuseStrategy, useClass: KavitaRouteReuseStrategy },
         { provide: SAVER, useFactory: getSaver },
         {
           provide: APP_BASE_HREF,

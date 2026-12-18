@@ -99,7 +99,7 @@ export const routes: Routes = [
           {
             path: 'series/:seriesId',
             pathMatch: 'full',
-            data: {titleField: 'series', titleProp: 'name', titleSuffix: ' Details'},
+            data: {titleField: 'series', titleProp: 'name', titleSuffix: ' Details', reuseRoute: false},
             resolve: { series: seriesResolver },
             loadComponent: () => import('./series-detail/_components/series-detail/series-detail.component').then(c => c.default)
           },
