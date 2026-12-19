@@ -22,11 +22,6 @@ jobs:
       - name: Install dependencies
         run: dotnet restore
 
-      - uses: actions/upload-artifact@v5
-        with:
-          name: csproj
-          path: Kavita.Common/Kavita.Common.csproj
-
       - name: Test
         run: dotnet test --no-restore --verbosity normal --filter "Category!=Integration"
 
