@@ -375,6 +375,9 @@
 
   <ng-template #chapterTemplate let-item>
     <div class="result-row clickable d-flex align-items-center gap-2" (click)="clickChapterSearchResult(item)">
+      <div class="thumb flex-shrink-0">
+        <app-image class="search-result" width="32px" [imageUrl]="imageService.getChapterCoverImage(item.id)" />
+      </div>
       <div class="body">
         <!-- TODO: this needs the series name before the chapter issue -->
         <div class="title text-truncate">{{item.titleName || item.range}}</div>
