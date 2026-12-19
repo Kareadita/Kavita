@@ -565,3 +565,5 @@ scripts/deploy-ui-test.sh
 *.heapsnapshot
 *.fxsnapshot
 *-recording.json
+
+kavita-debug-export-*
