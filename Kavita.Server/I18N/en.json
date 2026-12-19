@@ -124,6 +124,7 @@
     "generic-series-delete": "There was an issue deleting the series",
     "generic-series-update": "There was an error with updating the series",
     "series-updated": "Successfully updated",
+    "series-age-rating-below-issue": "{0} is rated {1}, so the series can't be rated lower",
     "update-metadata-fail": "Could not update metadata",
     "age-restriction-not-applicable": "No Restriction",
     "generic-relationship": "There was an issue updating relationships",

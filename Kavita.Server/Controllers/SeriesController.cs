@@ -472,8 +472,17 @@ public class SeriesController(
     public async Task<ActionResult> UpdateSeriesMetadata(UpdateSeriesMetadataDto updateSeriesMetadataDto)
     {
         var ct = HttpContext.RequestAborted;
-        if (!await seriesService.UpdateSeriesMetadata(updateSeriesMetadataDto, ct))
-            return BadRequest(await localizationService.TranslateAsync(UserId, "update-metadata-fail"));
+        try
+        {
+            if (!await seriesService.UpdateSeriesMetadata(UserId, updateSeriesMetadataDto, ct))
+            {
+                return BadRequest(await localizationService.TranslateAsync(UserId, "update-metadata-fail"));
+            }
+        }
+        catch (KavitaException ex)
+        {
+            return BadRequest(await localizationService.TranslateAsync(UserId, ex.Message, ex.Args));
+        }
 
         return Ok(await localizationService.TranslateAsync(UserId, "series-updated"));
 

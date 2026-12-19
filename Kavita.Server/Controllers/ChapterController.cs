@@ -30,6 +30,7 @@ public class ChapterController(
     ILocalizationService localizationService,
     IEventHub eventHub,
     IEntityNamingService namingService,
+    ISeriesService seriesService,
     ILogger<ChapterController> logger)
     : BaseApiController
 {
@@ -282,6 +283,10 @@ public class ChapterController(
         {
             chapter.AgeRating = dto.AgeRating;
             chapter.KPlusOverrides.Remove(MetadataSettingField.AgeRating);
+            if (seriesId.HasValue)
+            {
+                await seriesService.RaiseAgeRatingForChapter(seriesId.Value, chapter.AgeRating, ct);
+            }
         }
 
         dto.Summary ??= string.Empty;

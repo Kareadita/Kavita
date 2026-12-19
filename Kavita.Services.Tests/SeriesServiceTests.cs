@@ -613,7 +613,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
         context.Series.Add(s);
         await context.SaveChangesAsync();
 
-        var success = await seriesService.UpdateSeriesMetadata(new UpdateSeriesMetadataDto
+        var success = await seriesService.UpdateSeriesMetadata(1, new UpdateSeriesMetadataDto
         {
             SeriesMetadata = new SeriesMetadataDto
             {
@@ -629,6 +629,50 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
         Assert.NotNull(series);
         Assert.NotNull(series.Metadata);
         Assert.Contains("New Genre", series.Metadata.Genres.Select(g => g.Title));
+    }
+
+    [Fact]
+    public async Task UpdateSeriesMetadata_BelowHighestIssue_IsRefused()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var seriesService = Setup(unitOfWork);
+        var s = new SeriesBuilder("Test")
+            .WithMetadata(new SeriesMetadataBuilder().WithAgeRating(AgeRating.Mature17Plus).Build())
+            .WithVolume(new VolumeBuilder("1")
+                .WithChapter(new ChapterBuilder("1").WithAgeRating(AgeRating.Mature17Plus).Build())
+                .Build())
+            .Build();
+        s.Library = new LibraryBuilder("Test LIb", LibraryType.Comic).Build();
+        context.Series.Add(s);
+        await context.SaveChangesAsync();
+
+        var ex = await Assert.ThrowsAsync<KavitaException>(() => seriesService.UpdateSeriesMetadata(1, new UpdateSeriesMetadataDto
+        {
+            SeriesMetadata = new SeriesMetadataDto { SeriesId = s.Id, AgeRating = AgeRating.Teen },
+        }));
+
+        Assert.Equal("series-age-rating-below-issue", ex.Message);
+        Assert.Equal(["Issue #1", "Mature 17+"], ex.Args);
+        Assert.Equal(AgeRating.Mature17Plus, (await context.SeriesMetadata.AsNoTracking().SingleAsync()).AgeRating);
+    }
+
+    [Fact]
+    public async Task RaiseAgeRatingForChapter_AboveSeries_RaisesLockedSeries()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var seriesService = Setup(unitOfWork);
+        var s = new SeriesBuilder("Test")
+            .WithMetadata(new SeriesMetadataBuilder().WithAgeRating(AgeRating.Teen, lockState: true).Build())
+            .Build();
+        s.Library = new LibraryBuilder("Test LIb", LibraryType.Comic).Build();
+        context.Series.Add(s);
+        await context.SaveChangesAsync();
+
+        await seriesService.RaiseAgeRatingForChapter(s.Id, AgeRating.Everyone);
+        Assert.Equal(AgeRating.Teen, s.Metadata.AgeRating);
+
+        await seriesService.RaiseAgeRatingForChapter(s.Id, AgeRating.Mature17Plus);
+        Assert.Equal(AgeRating.Mature17Plus, s.Metadata.AgeRating);
     }
 
     [Fact]
@@ -648,7 +692,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
         context.Genre.Add(g);
         await context.SaveChangesAsync();
 
-        var success = await seriesService.UpdateSeriesMetadata(new UpdateSeriesMetadataDto
+        var success = await seriesService.UpdateSeriesMetadata(1, new UpdateSeriesMetadataDto
         {
             SeriesMetadata = new SeriesMetadataDto
             {
@@ -688,7 +732,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
         context.Person.Add(g);
         await context.SaveChangesAsync();
 
-        var success = await seriesService.UpdateSeriesMetadata(new UpdateSeriesMetadataDto
+        var success = await seriesService.UpdateSeriesMetadata(1, new UpdateSeriesMetadataDto
         {
             SeriesMetadata = new SeriesMetadataDto
             {
@@ -729,7 +773,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
         context.Person.Add(g);
         await context.SaveChangesAsync();
 
-        var success = await seriesService.UpdateSeriesMetadata(new UpdateSeriesMetadataDto
+        var success = await seriesService.UpdateSeriesMetadata(1, new UpdateSeriesMetadataDto
         {
             SeriesMetadata = new SeriesMetadataDto
             {
@@ -780,7 +824,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
         await context.SaveChangesAsync();
 
         // Act: Update series metadata, attempting to update the writer to "Existing Writer"
-        var success = await seriesService.UpdateSeriesMetadata(new UpdateSeriesMetadataDto
+        var success = await seriesService.UpdateSeriesMetadata(1, new UpdateSeriesMetadataDto
         {
             SeriesMetadata = new SeriesMetadataDto
             {
@@ -822,7 +866,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
         context.Person.Add(g);
         await context.SaveChangesAsync();
 
-        var success = await seriesService.UpdateSeriesMetadata(new UpdateSeriesMetadataDto
+        var success = await seriesService.UpdateSeriesMetadata(1, new UpdateSeriesMetadataDto
         {
             SeriesMetadata = new SeriesMetadataDto
             {
@@ -858,7 +902,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
         context.Person.Add(g);
         await context.SaveChangesAsync();
 
-        var success = await seriesService.UpdateSeriesMetadata(new UpdateSeriesMetadataDto
+        var success = await seriesService.UpdateSeriesMetadata(1, new UpdateSeriesMetadataDto
         {
             SeriesMetadata = new SeriesMetadataDto
             {
@@ -878,7 +922,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
         Assert.True(series.Metadata.PublisherLocked);
 
 
-        success = await seriesService.UpdateSeriesMetadata(new UpdateSeriesMetadataDto
+        success = await seriesService.UpdateSeriesMetadata(1, new UpdateSeriesMetadataDto
         {
             SeriesMetadata = new SeriesMetadataDto
             {
@@ -911,7 +955,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
         context.Genre.Add(g);
         await context.SaveChangesAsync();
 
-        var success = await seriesService.UpdateSeriesMetadata(new UpdateSeriesMetadataDto
+        var success = await seriesService.UpdateSeriesMetadata(1, new UpdateSeriesMetadataDto
         {
             SeriesMetadata = new SeriesMetadataDto
             {
@@ -944,7 +988,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
         context.Series.Add(s);
         await context.SaveChangesAsync();
 
-        var success = await seriesService.UpdateSeriesMetadata(new UpdateSeriesMetadataDto
+        var success = await seriesService.UpdateSeriesMetadata(1, new UpdateSeriesMetadataDto
         {
             SeriesMetadata = new SeriesMetadataDto
             {
@@ -979,7 +1023,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
         context.Series.Add(s);
         await context.SaveChangesAsync();
 
-        var success = await seriesService.UpdateSeriesMetadata(new UpdateSeriesMetadataDto
+        var success = await seriesService.UpdateSeriesMetadata(1, new UpdateSeriesMetadataDto
         {
             SeriesMetadata = new SeriesMetadataDto
             {
@@ -1014,7 +1058,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
         context.Genre.Add(g);
         await context.SaveChangesAsync();
 
-        var success = await seriesService.UpdateSeriesMetadata(new UpdateSeriesMetadataDto
+        var success = await seriesService.UpdateSeriesMetadata(1, new UpdateSeriesMetadataDto
         {
             SeriesMetadata = new SeriesMetadataDto
             {
@@ -1049,7 +1093,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
         context.Genre.Add(g);
         await context.SaveChangesAsync();
 
-        var success = await seriesService.UpdateSeriesMetadata(new UpdateSeriesMetadataDto
+        var success = await seriesService.UpdateSeriesMetadata(1, new UpdateSeriesMetadataDto
         {
             SeriesMetadata = new SeriesMetadataDto
             {
@@ -1082,7 +1126,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
         context.Series.Add(s);
         await context.SaveChangesAsync();
 
-        var success = await seriesService.UpdateSeriesMetadata(new UpdateSeriesMetadataDto
+        var success = await seriesService.UpdateSeriesMetadata(1, new UpdateSeriesMetadataDto
         {
             SeriesMetadata = new SeriesMetadataDto
             {
@@ -1116,7 +1160,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
         context.Tag.Add(t);
         await context.SaveChangesAsync();
 
-        var success = await seriesService.UpdateSeriesMetadata(new UpdateSeriesMetadataDto
+        var success = await seriesService.UpdateSeriesMetadata(1, new UpdateSeriesMetadataDto
         {
             SeriesMetadata = new SeriesMetadataDto
             {
@@ -1151,7 +1195,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
         context.Tag.Add(t);
         await context.SaveChangesAsync();
 
-        var success = await seriesService.UpdateSeriesMetadata(new UpdateSeriesMetadataDto
+        var success = await seriesService.UpdateSeriesMetadata(1, new UpdateSeriesMetadataDto
         {
             SeriesMetadata = new SeriesMetadataDto
             {

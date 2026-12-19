@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Kavita.API.Database;
@@ -97,12 +98,24 @@ public class SeriesService(
     /// <summary>
     /// Updates the Series Metadata.
     /// </summary>
-    /// <param name="updateSeriesMetadataDto"></param>
-    /// <param name="ct"></param>
-    /// <returns></returns>
-    public async Task<bool> UpdateSeriesMetadata(UpdateSeriesMetadataDto updateSeriesMetadataDto,
+    public async Task<bool> UpdateSeriesMetadata(int userId, UpdateSeriesMetadataDto updateSeriesMetadataDto,
         CancellationToken ct = default)
     {
+        var requestedRating = updateSeriesMetadataDto.SeriesMetadata.AgeRating;
+        var highestIssue = await unitOfWork.ChapterRepository.GetHighestRatedChapterAsync(updateSeriesMetadataDto.SeriesMetadata.SeriesId, ct);
+
+        if (highestIssue != null && requestedRating < highestIssue.AgeRating)
+        {
+            var naming = await LocalizedNamingContext.CreateAsync(namingService, localizationService, userId, highestIssue.LibraryType);
+            var issueTitle = namingService.FormatReadingListItemTitle(highestIssue.LibraryType, highestIssue.Format,
+                highestIssue.Range, highestIssue.VolumeName, highestIssue.TitleName, highestIssue.IsSpecial,
+                naming.VolumeLabel, naming.ChapterLabel, naming.IssueLabel, naming.BookLabel);
+            var ratingLabel = await localizationService.TranslateAsync(userId,
+                $"filter-option.ageRating.{JsonNamingPolicy.CamelCase.ConvertName(highestIssue.AgeRating.ToString())}");
+
+            throw new KavitaException("series-age-rating-below-issue", issueTitle, ratingLabel);
+        }
+
         try
         {
             var seriesId = updateSeriesMetadataDto.SeriesMetadata.SeriesId;
@@ -978,6 +991,17 @@ public class SeriesService(
 
         return await unitOfWork.SeriesRepository.GetSeriesDtoForFilterAsync(userId, userParams,
             await ScopeToProfile(userId, requestingUserId, request, ct), ct: ct);
+    }
+
+    public async Task RaiseAgeRatingForChapter(int seriesId, AgeRating chapterRating, CancellationToken ct = default)
+    {
+        var series = await unitOfWork.SeriesRepository.GetSeriesByIdAsync(seriesId, SeriesIncludes.Metadata, ct);
+        if (series == null || chapterRating <= series.Metadata.AgeRating) return;
+
+        logger.LogInformation("Raised the age rating of {SeriesName} from {From} to {To} to match an edited chapter",
+            series.Name, series.Metadata.AgeRating, chapterRating);
+        series.Metadata.AgeRating = chapterRating;
+        await readingListService.UpdateReadingListAgeRatingForSeries(series.Id, chapterRating);
     }
 
     public async Task<FilterV3RequestDto> ScopeToProfile(int userId, int requestingUserId, FilterV3RequestDto request,

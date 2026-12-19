@@ -15,4 +15,13 @@ public class KavitaException : Exception
 
     public KavitaException(string message, Exception inner)
         : base(message, inner) { }
+
+    /// <param name="message">A localization key</param>
+    /// <param name="args">Values for the key's placeholders</param>
+    public KavitaException(string message, params object[] args) : base(message)
+    {
+        Args = args;
+    }
+
+    public object[] Args { get; } = [];
 }

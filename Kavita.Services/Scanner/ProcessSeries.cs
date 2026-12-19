@@ -192,7 +192,12 @@ public class ProcessSeries(
                 series.ComicVineId =  comicVineSeriesIds[0];
             }
 
+            var ageRatingBefore = series.Metadata?.AgeRating;
             await UpdateSeriesMetadata(databasePeople, settings, series, library);
+            if (series.Id > 0 && ageRatingBefore != series.Metadata!.AgeRating)
+            {
+                await readingListService.UpdateReadingListAgeRatingForSeries(series.Id, series.Metadata.AgeRating);
+            }
 
             // After UpdateSeriesMetadata so the language has updated
             var removePrefix = library.RemovePrefixForSortName;
@@ -540,6 +545,13 @@ public class ProcessSeries(
 
         }
 
+        var ratingBeforeRaise = series.Metadata.AgeRating;
+        var raisedBy = SeriesHelper.RaiseAgeRatingToChapters(series);
+        if (raisedBy != null)
+        {
+            logger.LogInformation("[ScannerService] Raised the age rating of {SeriesName} from {From} to {To} to match chapter {Chapter}",
+                series.Name, ratingBeforeRaise, series.Metadata.AgeRating, raisedBy.Range);
+        }
     }
 
     /// <summary>

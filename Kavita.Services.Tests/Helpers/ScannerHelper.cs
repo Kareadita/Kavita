@@ -128,7 +128,8 @@ public class ScannerHelper
 
     /// <param name="wrapScanReader">Replaces the reader used while walking and parsing, ProcessSeries keeps the real one</param>
     public ScannerService CreateServices(DirectoryService? ds = null, IFileSystem? fs = null,
-        Func<IReadingItemService, IReadingItemService>? wrapScanReader = null, IEventHub? eventHub = null)
+        Func<IReadingItemService, IReadingItemService>? wrapScanReader = null, IEventHub? eventHub = null,
+        IReadingListService? readingListService = null)
     {
         fs ??= new FileSystem();
         ds ??= new DirectoryService(Substitute.For<ILogger<DirectoryService>>(), fs);
@@ -145,7 +146,7 @@ public class ScannerHelper
         var processSeries = new ProcessSeries(_unitOfWork, Substitute.For<ILogger<ProcessSeries>>(),
             eventHub,
             ds, readingItemService, new FileService(fs),
-            Substitute.For<IReadingListService>(),
+            readingListService ?? Substitute.For<IReadingListService>(),
             Substitute.For<IExternalMetadataService>());
 
         var serviceProvider = Substitute.For<IServiceProvider>();

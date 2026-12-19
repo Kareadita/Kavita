@@ -11,6 +11,7 @@ using Kavita.Common.Extensions;
 using Kavita.Database.Extensions;
 using Kavita.Models.Constants;
 using Kavita.Models.DTOs;
+using Kavita.Models.Metadata;
 using Kavita.Models.DTOs.KavitaPlus.Scrobble;
 using Kavita.Models.DTOs.Kobo;
 using Kavita.Models.DTOs.Metadata;
@@ -456,6 +457,16 @@ public class ChapterRepository(DataContext context, IMapper mapper) : IChapterRe
         return await context.Chapter
             .Where(chp => chp.Id == chapterId)
             .Select(chp => chp.Volume.SeriesId)
+            .FirstOrDefaultAsync(ct);
+    }
+
+    public async Task<HighestRatedChapter?> GetHighestRatedChapterAsync(int seriesId, CancellationToken ct = default)
+    {
+        return await context.Chapter
+            .Where(c => c.Volume.SeriesId == seriesId)
+            .OrderByDescending(c => c.AgeRating)
+            .Select(c => new HighestRatedChapter(c.AgeRating, c.Range, c.TitleName, c.IsSpecial, c.Volume.Name,
+                c.Volume.Series.Format, c.Volume.Series.Library.Type))
             .FirstOrDefaultAsync(ct);
     }
 

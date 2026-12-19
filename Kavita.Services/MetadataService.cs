@@ -10,6 +10,7 @@ using Kavita.API.Database;
 using Kavita.API.Repositories;
 using Kavita.API.Services;
 using Kavita.API.Services.Helpers;
+using Kavita.API.Services.ReadingLists;
 using Kavita.API.Services.SignalR;
 using Kavita.Common.Extensions;
 using Kavita.Common.Helpers;
@@ -416,6 +417,7 @@ public class MetadataService(
 
                 using var scope = scopeFactory.CreateScope();
                 var scopedUnitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+                var scopedReadingListService = scope.ServiceProvider.GetRequiredService<IReadingListService>();
 
                 var seriesBatch = await scopedUnitOfWork.DataContext.Series
                     .Where(s => idBatch.Contains(s.Id))
@@ -430,7 +432,7 @@ public class MetadataService(
                 {
                     try
                     {
-                        await ReRunMappingsForSeries(scopedUnitOfWork, series, settings);
+                        await ReRunMappingsForSeries(scopedUnitOfWork, scopedReadingListService, series, settings);
                     }
                     catch (Exception ex)
                     {
@@ -498,8 +500,10 @@ public class MetadataService(
             .ToListAsync();
     }
 
-    private async Task ReRunMappingsForSeries(IUnitOfWork scopedUnitOfWork, Series series, MetadataSettingsDto settings)
+    private async Task ReRunMappingsForSeries(IUnitOfWork scopedUnitOfWork, IReadingListService scopedReadingListService,
+        Series series, MetadataSettingsDto settings)
     {
+        var ageRatingBefore = series.Metadata.AgeRating;
 
         #region Chapters
 
@@ -568,6 +572,19 @@ public class MetadataService(
             .Concat(series.Metadata.Tags.Select(t => t.Title));
 
         series.Metadata.AgeRating = ExternalMetadataService.DetermineAgeRating(allSeriesTagsAndGenres, settings.AgeRatingMappings);
+
+        var mappedRating = series.Metadata.AgeRating;
+        var raisedBy = SeriesHelper.RaiseAgeRatingToChapters(series);
+        if (raisedBy != null)
+        {
+            logger.LogInformation("Raised the age rating of {SeriesName} from {From} to {To} to match chapter {Chapter}",
+                series.Name, mappedRating, series.Metadata.AgeRating, raisedBy.Range);
+        }
+
+        if (series.Metadata.AgeRating != ageRatingBefore)
+        {
+            await scopedReadingListService.UpdateReadingListAgeRatingForSeries(series.Id, series.Metadata.AgeRating);
+        }
 
         #endregion
 

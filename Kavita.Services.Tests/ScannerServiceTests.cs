@@ -1,5 +1,6 @@
 ﻿using Hangfire;
 using Kavita.API.Repositories;
+using Kavita.API.Services;
 using Kavita.Common.Extensions;
 using Kavita.Database;
 using Kavita.Database.Tests;
@@ -15,9 +16,12 @@ using Kavita.Models.Entities.User;
 using Kavita.Models.Metadata;
 using Kavita.Models.Parser;
 using Kavita.Services.Builders;
+using Kavita.Services.ReadingLists;
 using Kavita.Services.Scanner;
 using Kavita.Services.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using NSubstitute;
 using Xunit.Abstractions;
 
 namespace Kavita.Services.Tests;
@@ -2032,5 +2036,46 @@ public class ScannerServiceTests: AbstractDbTest
         var items = await context.ReadingListItem.AsNoTracking().OrderBy(i => i.Order).ToListAsync();
         Assert.Equal([keptChapter.Id, chapter100.Id], items.Select(i => i.ChapterId));
         Assert.All(items, i => Assert.Equal(keptVolume.Id, i.VolumeId));
+    }
+
+    [Fact]
+    public async Task Scan_LockedTeenSeries_MatureIssue_RaisesSeriesAndItsReadingLists()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
+        const string testcase = "Locked Teen Series Mature Issue - Manga";
+        string[] files = ["Chew/Chew v01.cbz", "Chew/Chew v02.cbz"];
+        var infos = new Dictionary<string, ComicInfo>
+        {
+            ["Chew v01.cbz"] = new() { Series = "Chew", AgeRating = "Teen" },
+            ["Chew v02.cbz"] = new() { Series = "Chew", AgeRating = "Teen" },
+        };
+        var library = await scannerHelper.GenerateScannerData(testcase, [.. files], infos);
+        var scanner = scannerHelper.CreateServices(readingListService: new ReadingListService(unitOfWork,
+            Substitute.For<ILogger<ReadingListService>>(), new EntityNamingService(), Substitute.For<IImageFileService>(),
+            Substitute.For<ICompositeCoverService>()));
+        await scanner.ScanLibrary(library.Id);
+
+        var series = await context.Series.Include(s => s.Metadata).Include(s => s.Volumes).ThenInclude(v => v.Chapters).SingleAsync();
+        series.Metadata.AgeRatingLocked = true;
+        var user = new AppUserBuilder("reader", "reader@localhost").Build();
+        context.AppUser.Add(user);
+        await context.SaveChangesAsync();
+        var chapter = series.Volumes.First().Chapters.First();
+        context.ReadingList.Add(new ReadingListBuilder("List")
+            .WithAppUserId(user.Id)
+            .WithRating(AgeRating.Teen)
+            .WithItem(new ReadingListItemBuilder(0, series.Id, chapter.VolumeId, chapter.Id).Build())
+            .Build());
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        infos["Chew v02.cbz"] = new() { Series = "Chew", AgeRating = "Mature 17+" };
+        await scannerHelper.UpdateTestData(testcase, [.. files], infos);
+        await scanner.ScanLibrary(library.Id, forceUpdate: true);
+        context.ChangeTracker.Clear();
+
+        Assert.Equal(AgeRating.Mature17Plus, (await context.SeriesMetadata.SingleAsync()).AgeRating);
+        Assert.Equal(AgeRating.Mature17Plus, (await context.ReadingList.SingleAsync()).AgeRating);
     }
 }

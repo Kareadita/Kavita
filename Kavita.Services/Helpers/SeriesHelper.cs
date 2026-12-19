@@ -41,4 +41,19 @@ public static class SeriesHelper
 
         return existingSeries;
     }
+
+    /// <summary>
+    /// Raises the series' age rating to its highest rated chapter, even when the rating is locked, so an issue is never
+    /// rated above its series. Volumes and chapters must be loaded
+    /// </summary>
+    /// <remarks>This is required for proper issue-level filtering</remarks>
+    /// <returns>The chapter that raised the rating, or null when it was already high enough</returns>
+    public static Chapter? RaiseAgeRatingToChapters(Series series)
+    {
+        var highest = series.Volumes.SelectMany(v => v.Chapters).MaxBy(c => c.AgeRating);
+        if (highest == null || highest.AgeRating <= series.Metadata.AgeRating) return null;
+
+        series.Metadata.AgeRating = highest.AgeRating;
+        return highest;
+    }
 }
