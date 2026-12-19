@@ -774,31 +774,31 @@ public class DirectoryService : IDirectoryService
         var rootHasEntries = false;
         var hasFilesAtRoot = false;
 
-        var root = FileSystem.DirectoryInfo.New(path);
-        var pending = new Stack<(IDirectoryInfo Folder, bool Excluded)>();
-        pending.Push((root, false));
+        var pending = new Stack<(string Folder, bool Excluded, bool IsRoot)>();
+        pending.Push((path, false, true));
 
         while (!capped && pending.TryPop(out var item))
         {
-            var isRoot = item.Folder == root;
+            var isRoot = item.IsRoot;
             try
             {
-                foreach (var entry in item.Folder.EnumerateFileSystemInfos("*", SearchOption.TopDirectoryOnly))
+                foreach (var folder in FileSystem.Directory.EnumerateDirectories(item.Folder))
                 {
-                    if (total >= MaxCheckedFiles || watch.Elapsed > MaxCheckTime || ct.IsCancellationRequested)
-                    {
-                        capped = true;
-                        break;
-                    }
+                    if (IsCapped()) break;
 
                     rootHasEntries |= isRoot;
-                    if (entry is not IFileInfo file)
-                    {
-                        PushFolder(entry, item.Excluded);
-                        continue;
-                    }
+                    PushFolder(folder, item.Excluded);
+                }
 
-                    if (GroupOf(file) is not { } group) continue;
+                if (capped) continue;
+
+                foreach (var file in FileSystem.Directory.EnumerateFiles(item.Folder))
+                {
+                    if (IsCapped()) break;
+
+                    rootHasEntries |= isRoot;
+                    var name = FileSystem.Path.GetFileName(file);
+                    if (GroupOf(name) is not { } group) continue;
                     if (isRoot)
                     {
                         hasFilesAtRoot = true;
@@ -806,7 +806,7 @@ public class DirectoryService : IDirectoryService
                     }
 
                     var (count, excludedCount) = counts.GetValueOrDefault(group);
-                    var isExcluded = item.Excluded || matcher.ExcludeMatches(file.Name);
+                    var isExcluded = item.Excluded || matcher.ExcludeMatches(name);
                     counts[group] = (count + 1, excludedCount + (isExcluded ? 1 : 0));
                     total++;
                 }
@@ -845,18 +845,27 @@ public class DirectoryService : IDirectoryService
             UnreadableFolderCount = unreadableFolders,
         };
 
-        void PushFolder(IFileSystemInfo entry, bool parentExcluded)
+        bool IsCapped()
         {
-            if (entry is not IDirectoryInfo folder || Parser.IsExcludedFolderName(folder.Name)) return;
-            var excluded = parentExcluded || matcher.ExcludeMatches($"{folder.Name}{FileSystem.Path.AltDirectorySeparatorChar}");
-            pending.Push((folder, excluded));
+            if (total < MaxCheckedFiles && watch.Elapsed <= MaxCheckTime && !ct.IsCancellationRequested) return false;
+            capped = true;
+            return true;
+        }
+
+        void PushFolder(string folder, bool parentExcluded)
+        {
+            var name = FileSystem.Path.GetFileName(folder);
+            if (Parser.IsExcludedFolderName(name)) return;
+
+            var excluded = parentExcluded || matcher.ExcludeMatches($"{name}{FileSystem.Path.AltDirectorySeparatorChar}");
+            pending.Push((folder, excluded, false));
         }
 
         // The scanner drops cover.jpg and folder.jpg outside Image libraries, counting them would ask the admin to turn on Images for nothing
-        FileTypeGroup? GroupOf(IFileInfo file) => Parser.IsSkippedCoverImage(file.Name, libraryType)
+        FileTypeGroup? GroupOf(string name) => Parser.IsSkippedCoverImage(name, libraryType)
             ? null
             : groups
-                .Where(g => HasWantedExtension(file.Name, file.Extension, g.Pattern))
+                .Where(g => HasWantedExtension(name, FileSystem.Path.GetExtension(name), g.Pattern))
                 .Select(g => (FileTypeGroup?) g.Group)
                 .FirstOrDefault();
     }
@@ -868,25 +877,31 @@ public class DirectoryService : IDirectoryService
         var subfolders = new List<string>();
         var files = new List<FileStamp>();
 
-        foreach (var entry in FileSystem.DirectoryInfo.New(folder).EnumerateFileSystemInfos("*", SearchOption.TopDirectoryOnly))
+
+        // We need to list directories instead of file info to prevent UnauthorizedAccessException for
+        // macOS metadata exFAT/FAT that can't be read inside a docker container by default
+        foreach (var path in FileSystem.Directory.EnumerateDirectories(folder))
         {
-            if (entry is IDirectoryInfo)
+            var name = FileSystem.Path.GetFileName(path);
+            if (Parser.IsExcludedFolderName(name)) continue;
+
+            if (matcher != null && matcher.ExcludeMatches($"{name}{FileSystem.Path.AltDirectorySeparatorChar}")) continue;
+
+            subfolders.Add(FileSystem.Path.Join(folder, name));
+        }
+
+        if (withFiles)
+        {
+            foreach (var path in FileSystem.Directory.EnumerateFiles(folder))
             {
-                if (Parser.IsExcludedFolderName(entry.Name)) continue;
-                if (matcher != null && matcher.ExcludeMatches($"{entry.Name}{FileSystem.Path.AltDirectorySeparatorChar}")) continue;
+                var name = FileSystem.Path.GetFileName(path);
+                if (!HasWantedExtension(name, FileSystem.Path.GetExtension(name), pattern)) continue;
+                if (matcher != null && matcher.ExcludeMatches(name)) continue;
 
-                // Joined like Directory.GetDirectories does, so paths keep the shape the library folder was given in
-                subfolders.Add(FileSystem.Path.Join(folder, entry.Name));
-                continue;
+                var stampStart = Stopwatch.GetTimestamp();
+                files.Add(StampFile(path));
+                stampTicks += Stopwatch.GetTimestamp() - stampStart;
             }
-
-            if (!withFiles || entry is not IFileInfo file) continue;
-            if (!HasWantedExtension(file.Name, file.Extension, pattern)) continue;
-            if (matcher != null && matcher.ExcludeMatches(file.Name)) continue;
-
-            var stampStart = Stopwatch.GetTimestamp();
-            files.Add(new FileStamp(file.FullName, file.Length, file.LastWriteTimeUtc));
-            stampTicks += Stopwatch.GetTimestamp() - stampStart;
         }
 
         // Linux file systems list entries in no fixed order and the scanner groups files in the order it meets them
@@ -907,6 +922,12 @@ public class DirectoryService : IDirectoryService
         }
 
         return new FolderListing(subfolders, files);
+    }
+
+    private FileStamp StampFile(string path)
+    {
+        var file = FileSystem.FileInfo.New(path);
+        return new FileStamp(file.FullName, file.Length, file.LastWriteTimeUtc);
     }
 
     private static int CompareNames(string a, string b)
@@ -972,11 +993,11 @@ public class DirectoryService : IDirectoryService
         {
             var currentDirectory = directoriesToProcess.Pop();
 
-            files.AddRange(FileSystem.DirectoryInfo.New(currentDirectory)
-                .EnumerateFiles("*", SearchOption.TopDirectoryOnly)
-                .Where(file => HasWantedExtension(file.Name, file.Extension, pattern))
-                .Where(file => matcher == null || !matcher.ExcludeMatches(file.Name))
-                .Select(file => new FileStamp(file.FullName, file.Length, file.LastWriteTimeUtc)));
+            // Lookup file info only after filtering
+            files.AddRange(FileSystem.Directory.EnumerateFiles(currentDirectory)
+                .Where(file => HasWantedExtension(FileSystem.Path.GetFileName(file), FileSystem.Path.GetExtension(file), pattern))
+                .Where(file => matcher == null || !matcher.ExcludeMatches(FileSystem.Path.GetFileName(file)))
+                .Select(StampFile));
 
             if (searchOption == SearchOption.TopDirectoryOnly) continue;
 

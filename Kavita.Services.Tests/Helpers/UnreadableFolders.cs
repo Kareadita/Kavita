@@ -35,17 +35,41 @@ public static class UnreadableFolders
         });
     }
 
+
     /// <summary>
-    /// A file system where only listing the given folders through <see cref="IDirectoryInfo"/> throws <paramref name="error"/>.
-    /// <see cref="IDirectory"/> calls on them still work, so a check that lists with those passes
+    /// Save methods to call, doesn't ask for file info
+    /// </summary>
+    private static readonly HashSet<string> WalkListings =
+    [
+        nameof(IDirectory.EnumerateDirectories), nameof(IDirectory.EnumerateFiles),
+        nameof(IDirectory.GetDirectories), nameof(IDirectory.GetFiles),
+    ];
+
+    /// <summary>
+    /// A file system where only walking the given folders throws <paramref name="error"/>: listing their subfolders or
+    /// files, through <see cref="IDirectory"/> or <see cref="IDirectoryInfo"/>. <see cref="IDirectory.Exists"/> and
+    /// <see cref="IDirectory.EnumerateFileSystemEntries(string)"/> still work, so a mount check that lists with those passes
     /// </summary>
     public static IFileSystem FailListings(IFileSystem inner, Func<string, Exception> error, params string[] folders)
     {
         var failing = folders.Select(Normalize).ToHashSet();
+        var directory = Forwarder<IDirectory>.Create(inner.Directory, (method, args) =>
+        {
+            if (WalkListings.Contains(method.Name) && args is [string path, ..] && failing.Contains(Normalize(path)))
+            {
+                return path;
+            }
+
+            return null;
+        }, error: error);
         var directoryInfo = FailDirectoryInfoListings(inner.DirectoryInfo, failing, error);
 
-        return Forwarder<IFileSystem>.Create(inner, (_, _) => null, (method, result) =>
-            method.Name == $"get_{nameof(IFileSystem.DirectoryInfo)}" ? directoryInfo : result);
+        return Forwarder<IFileSystem>.Create(inner, (_, _) => null, (method, result) => method.Name switch
+        {
+            $"get_{nameof(IFileSystem.Directory)}" => directory,
+            $"get_{nameof(IFileSystem.DirectoryInfo)}" => directoryInfo,
+            _ => result,
+        });
     }
 
     private static IDirectoryInfoFactory FailDirectoryInfoListings(IDirectoryInfoFactory inner, HashSet<string> folders,

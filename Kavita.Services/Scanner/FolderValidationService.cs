@@ -57,16 +57,17 @@ public class FolderValidationService(
 
     public IList<string> FindFilesStillWriting(string folder, bool recursive, DateTime sinceUtc)
     {
-        var directory = directoryService.FileSystem.DirectoryInfo.New(folder);
-        if (!directory.Exists) return [];
+        var fileSystem = directoryService.FileSystem;
+        if (!fileSystem.Directory.Exists(folder)) return [];
 
         var options = new EnumerationOptions { RecurseSubdirectories = recursive, IgnoreInaccessible = true };
         var cutoff = sinceUtc - WrittenBeforeChange;
 
-        return directory.EnumerateFiles("*", options)
-            .Where(f => f.LastWriteTimeUtc >= cutoff)
-            .Select(f => Parser.NormalizePath(f.FullName))
+        return fileSystem.Directory.EnumerateFiles(folder, "*", options)
+            .Select(fileSystem.Path.GetFullPath)
             .Where(path => Parser.ParseFormat(path) != MangaFormat.Unknown && !Parser.HasBlacklistedFolderInPath(path))
+            .Where(path => fileSystem.FileInfo.New(path).LastWriteTimeUtc >= cutoff)
+            .Select(Parser.NormalizePath)
             .Where(IsStillWriting)
             .ToList();
     }

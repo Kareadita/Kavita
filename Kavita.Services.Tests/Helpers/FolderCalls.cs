@@ -13,8 +13,8 @@ public sealed class FolderCalls
 {
     private static readonly HashSet<string> Listings =
     [
-        nameof(IDirectory.EnumerateDirectories), nameof(IDirectory.EnumerateFiles), nameof(IDirectory.EnumerateFileSystemEntries),
-        nameof(IDirectory.GetDirectories), nameof(IDirectory.GetFiles), nameof(IDirectory.GetFileSystemEntries),
+        nameof(IDirectory.EnumerateDirectories), nameof(IDirectory.EnumerateFileSystemEntries),
+        nameof(IDirectory.GetDirectories), nameof(IDirectory.GetFileSystemEntries),
         nameof(IDirectoryInfo.EnumerateFileSystemInfos), nameof(IDirectoryInfo.GetFileSystemInfos),
     ];
 
