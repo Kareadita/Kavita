@@ -1,0 +1,28 @@
+using System.ComponentModel;
+
+namespace Kavita.Models.DTOs.Filtering.v3;
+
+/// <summary>
+/// How a v3 chapter filter orders its results
+/// </summary>
+/// <remarks>Saved filters store the member name as a key (<c>chapter.releaseDate</c>), so renaming a member breaks them</remarks>
+public enum ChapterSortField
+{
+    /// <summary>
+    /// Series, then volume, then chapter order within the series
+    /// </summary>
+    [Description("Number")]
+    Number = 1,
+    [Description("Release Date")]
+    ReleaseDate = 2,
+    [Description("Date Added")]
+    DateAdded = 3,
+    [Description("Read Last")]
+    ReadLast = 4,
+    [Description("User Rating")]
+    UserRating = 5,
+    [Description("Pages")]
+    Pages = 6,
+    [Description("Random")]
+    Random = 7,
+}

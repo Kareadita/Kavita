@@ -3,7 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Kavita.Common;
+using Kavita.Common.Helpers;
 using Kavita.Models.DTOs;
+using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.Metadata;
 using Kavita.Models.DTOs.KavitaPlus.Scrobble;
 using Kavita.Models.DTOs.Kobo;
@@ -76,6 +79,12 @@ public interface IChapterRepository
     Task<int?> GetSeriesIdForChapter(int chapterId, CancellationToken ct = default);
     /// <returns>Null when the series has no chapters</returns>
     Task<HighestRatedChapter?> GetHighestRatedChapterAsync(int seriesId, CancellationToken ct = default);
+    /// <summary>
+    /// Chapters matching a v3 Chapter filter, limited to the user's libraries and age rating
+    /// </summary>
+    /// <exception cref="KavitaException">The filter is invalid or too large. The message is a localization key</exception>
+    Task<PagedList<StandaloneChapterDto>> GetChapterDtoForFilterAsync(int userId, UserParams userParams, FilterV3RequestDto request,
+        CancellationToken ct = default);
     Task<(int VolumeId, int SeriesId, int LibraryId)?> GetParentIdsForChapter(int chapterId, CancellationToken ct = default);
     Task<LibraryType?> GetLibraryTypeAsync(int chapterId, CancellationToken ct = default);
     Task<IEnumerable<int>> GetChapterIdsInSeries(int seriesId, IEnumerable<int> chapterIds, CancellationToken ct = default);

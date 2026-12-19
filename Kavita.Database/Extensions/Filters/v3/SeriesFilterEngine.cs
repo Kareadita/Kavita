@@ -20,7 +20,7 @@ public static class SeriesFilterEngine
     /// </summary>
     public static IQueryable<Series> Apply(IQueryable<Series> query, FilterV3RequestDto request, DataContext context, int userId)
     {
-        FilterV3Validator.Validate(request);
+        FilterV3Validator.Validate(request, FilterEntityType.Series);
 
         var root = new FilterGroupDto
         {
@@ -31,7 +31,8 @@ public static class SeriesFilterEngine
         return FilterQueryBuilder.ApplyTree(root, query, (rule, q) => ApplyRule(q, rule, context, userId));
     }
 
-    private static IQueryable<Series> ApplyRule(IQueryable<Series> query, FilterRuleDto rule, DataContext context, int userId)
+    /// <returns>The given query itself when the rule filters nothing</returns>
+    internal static IQueryable<Series> ApplyRule(IQueryable<Series> query, FilterRuleDto rule, DataContext context, int userId)
     {
         var field = SeriesFieldKeys.FieldsByKey[rule.Field];
         if (field == SeriesFilterField.Missing)

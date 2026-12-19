@@ -1,0 +1,288 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Kavita.API.Database;
+using Kavita.Common;
+using Kavita.Common.Helpers;
+using Kavita.Database.Extensions.Filters.v3;
+using Kavita.Models.Builders;
+using Kavita.Models.Constants;
+using Kavita.Models.DTOs.Filtering.v2;
+using Kavita.Models.DTOs.Filtering.v3;
+using Kavita.Models.Entities;
+using Kavita.Models.Entities.Enums;
+using Kavita.Services.Builders;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Kavita.Database.Tests.Repositories;
+
+public class ChapterRepositoryFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(outputHelper)
+{
+    private async Task<ChapterTestData> Setup()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+
+        var horror = new GenreBuilder("Horror").Build();
+        var romance = new GenreBuilder("Romance").Build();
+        var tom = new PersonBuilder("Tom King").Build();
+        var ann = new PersonBuilder("Ann Nocenti").Build();
+
+        var libA = new LibraryBuilder("A")
+            .WithSeries(Series("Teen Horror", AgeRating.Teen, horror,
+                new ChapterBuilder("1").WithSortOrder(1).WithPerson(tom, PersonRole.Writer)
+                    .WithReleaseDate(new DateTime(2020, 1, 1)).Build(),
+                new ChapterBuilder("2").WithSortOrder(2).WithPerson(ann, PersonRole.Writer)
+                    .WithReleaseDate(new DateTime(2022, 1, 1)).Build(),
+                new ChapterBuilder("3").WithSortOrder(3).WithPerson(tom, PersonRole.Writer)
+                    .WithReleaseDate(new DateTime(2021, 1, 1)).WithAgeRating(AgeRating.Unknown).Build()))
+            .WithSeries(Series("Mature Romance", AgeRating.Mature17Plus, romance,
+                new ChapterBuilder("1").WithPerson(tom, PersonRole.Writer).Build()))
+            .WithSeries(Series("Unrated Horror", AgeRating.Unknown, horror,
+                new ChapterBuilder("1").WithPerson(tom, PersonRole.Writer).Build()))
+            .Build();
+
+        var libB = new LibraryBuilder("B")
+            .WithSeries(Series("Hidden Horror", AgeRating.Everyone, horror,
+                new ChapterBuilder("1").WithPerson(tom, PersonRole.Writer).Build()))
+            .Build();
+
+        context.Library.AddRange(libA, libB);
+        await context.SaveChangesAsync();
+
+        var reader = new AppUserBuilder("reader", "reader@example.com").WithLibrary(libA).Build();
+        var teen = new AppUserBuilder("teen", "teen@example.com").WithLibrary(libA).Build();
+        teen.AgeRestriction = AgeRating.Teen;
+        teen.AgeRestrictionIncludeUnknowns = false;
+        var admin = new AppUserBuilder("admin", "admin@example.com").WithLibrary(libA).WithLibrary(libB)
+            .WithRole(PolicyConstants.AdminRole).Build();
+        context.AppUser.AddRange(reader, teen, admin);
+        await context.SaveChangesAsync();
+
+        var teenHorror = libA.Series.First(s => s.Name == "Teen Horror");
+        var chapter2 = teenHorror.Volumes[0].Chapters.First(c => c.Range == "2");
+        var teensList = new ReadingListBuilder("Teen's private").WithAppUserId(teen.Id)
+            .WithItem(new ReadingListItemBuilder(0, teenHorror.Id, chapter2.VolumeId, chapter2.Id).Build())
+            .Build();
+        context.ReadingList.Add(teensList);
+        await context.SaveChangesAsync();
+
+        var seriesNames = libA.Series.Concat(libB.Series).ToDictionary(s => s.Id, s => s.Name);
+
+        return new ChapterTestData(unitOfWork, seriesNames, reader.Id, teen.Id, admin.Id, horror.Id, tom.Id, ann.Id, teensList.Id);
+    }
+
+    private static Series Series(string name, AgeRating rating, Genre genre, params Chapter[] chapters)
+    {
+        return new SeriesBuilder(name)
+            .WithMetadata(new SeriesMetadataBuilder().WithGenres([genre]).WithAgeRating(rating).Build())
+            .WithVolume(new VolumeBuilder("1").WithChapters(chapters).Build())
+            .Build();
+    }
+
+    private static async Task<List<string>> RunFilter(ChapterTestData data, int userId, FilterV3RequestDto request)
+    {
+        var result = await data.UnitOfWork.ChapterRepository.GetChapterDtoForFilterAsync(userId, new UserParams(), request);
+
+        return result.Select(c => $"{data.SeriesNames[c.SeriesId]} {c.Range}").ToList();
+    }
+
+    private static FilterV3RequestDto Request(FilterCombination op, params FilterNodeDto[] children)
+    {
+        return new FilterV3RequestDto
+        {
+            Filter = new FilterV3Dto { Entity = FilterEntityType.Chapter, Root = new FilterGroupDto { Op = op, Children = [.. children] } },
+        };
+    }
+
+    private static FilterRuleDto Rule(ChapterFilterField field, FilterComparison comparison, object value)
+    {
+        return ChapterFieldKeys.Rule(field, comparison, value.ToString()!);
+    }
+
+    private static FilterRuleDto Rule(SeriesFilterField field, FilterComparison comparison, object value)
+    {
+        return SeriesFieldKeys.Rule(field, comparison, value.ToString()!);
+    }
+
+    [Fact]
+    public async Task V3_Chapter_SeriesRuleAndChapterRule_ReturnsMatchingIssues()
+    {
+        var data = await Setup();
+
+        var names = await RunFilter(data, data.ReaderId, Request(FilterCombination.And,
+            Rule(ChapterFilterField.Writers, FilterComparison.Contains, data.TomId),
+            Rule(SeriesFilterField.Genres, FilterComparison.Contains, data.HorrorId)));
+
+        Assert.Equal(["Teen Horror 1", "Teen Horror 3", "Unrated Horror 1"], names);
+    }
+
+    [Fact]
+    public async Task V3_Chapter_HiddenLibrary_NotReturned()
+    {
+        var data = await Setup();
+
+        var names = await RunFilter(data, data.ReaderId, Request(FilterCombination.And));
+
+        Assert.DoesNotContain("Hidden Horror 1", names);
+        Assert.Equal(5, names.Count);
+    }
+
+    [Fact]
+    public async Task V3_Chapter_AgeRating_UsesSeriesRating()
+    {
+        var data = await Setup();
+
+        var names = await RunFilter(data, data.TeenId, Request(FilterCombination.And));
+
+        Assert.Equal(["Teen Horror 1", "Teen Horror 2", "Teen Horror 3"], names);
+    }
+
+    [Fact]
+    public async Task V3_Chapter_SeriesRuleThatFiltersNothing_IsLeftOutOfOr()
+    {
+        var data = await Setup();
+
+        var names = await RunFilter(data, data.ReaderId, Request(FilterCombination.Or,
+            Rule(ChapterFilterField.Writers, FilterComparison.Contains, data.AnnId),
+            Rule(SeriesFilterField.Genres, FilterComparison.Contains, string.Empty)));
+
+        Assert.Equal(["Teen Horror 2"], names);
+    }
+
+    [Fact]
+    public async Task V3_Chapter_SortByReleaseDate_PageKeepsSortOrder()
+    {
+        var data = await Setup();
+        var request = Request(FilterCombination.And, Rule(SeriesFilterField.SeriesName, FilterComparison.Equal, "Teen Horror"));
+        request.Filter.Sort = ChapterFieldKeys.Sort(ChapterSortField.ReleaseDate, isAscending: false);
+
+        var names = await RunFilter(data, data.ReaderId, request);
+
+        Assert.Equal(["Teen Horror 2", "Teen Horror 3", "Teen Horror 1"], names);
+    }
+
+    [Fact]
+    public async Task V3_Chapter_OthersPrivateReadingList_MatchesNothing()
+    {
+        var data = await Setup();
+        var request = Request(FilterCombination.And, Rule(ChapterFilterField.ReadingLists, FilterComparison.Contains, data.TeensListId));
+
+        Assert.Empty(await RunFilter(data, data.ReaderId, request));
+        Assert.Equal(["Teen Horror 2"], await RunFilter(data, data.TeenId, request));
+    }
+
+    [Fact]
+    public async Task V3_SeriesFilter_ChapterRule_IsRejected()
+    {
+        var data = await Setup();
+        var request = Request(FilterCombination.And, Rule(ChapterFilterField.Writers, FilterComparison.Contains, data.TomId));
+        request.Filter.Entity = FilterEntityType.Series;
+
+        var ex = await Assert.ThrowsAsync<KavitaException>(() =>
+            data.UnitOfWork.SeriesRepository.GetSeriesDtoForFilterAsync(data.ReaderId, new UserParams(), request));
+
+        Assert.Equal("smart-filter-invalid", ex.Message);
+    }
+
+    [Fact]
+    public async Task V3_SeriesEndpoint_ChapterFilter_IsRejected()
+    {
+        var data = await Setup();
+        var request = Request(FilterCombination.And, Rule(ChapterFilterField.Writers, FilterComparison.Contains, data.TomId));
+        request.Filter.Sort = ChapterFieldKeys.Sort(ChapterSortField.ReleaseDate);
+
+        var ex = await Assert.ThrowsAsync<KavitaException>(() =>
+            data.UnitOfWork.SeriesRepository.GetSeriesDtoForFilterAsync(data.ReaderId, new UserParams(), request));
+
+        Assert.Equal("smart-filter-entity-not-supported", ex.Message);
+    }
+
+    [Fact]
+    public async Task FieldTable_EveryAllowedComparison_Runs()
+    {
+        var data = await Setup();
+        var failures = new List<string>();
+
+        foreach (var row in ChapterFieldTable.Rows.Values.Concat(SeriesFieldTable.Rows.Values))
+        {
+            foreach (var comparison in row.Comparisons)
+            {
+                var rule = new FilterRuleDto { Field = row.Key, Comparison = comparison, Value = SampleValue(row.ValueType) };
+                try
+                {
+                    await RunFilter(data, data.AdminId, Request(FilterCombination.And, rule));
+                }
+                catch (Exception ex)
+                {
+                    failures.Add($"{row.Key} {comparison}: {ex.GetType().Name} {ex.Message}");
+                }
+            }
+        }
+
+        foreach (var sort in ChapterFieldKeys.Sorts.Keys)
+        {
+            var request = Request(FilterCombination.And);
+            request.Filter.Sort = ChapterFieldKeys.Sort(sort);
+            try
+            {
+                await RunFilter(data, data.AdminId, request);
+            }
+            catch (Exception ex)
+            {
+                failures.Add($"sort {sort}: {ex.GetType().Name} {ex.Message}");
+            }
+        }
+
+        Assert.Empty(failures);
+    }
+
+    [Fact]
+    public void FieldTable_ComparisonNotInTable_IsRejected()
+    {
+        var accepted = new List<string>();
+
+        foreach (var row in ChapterFieldTable.Rows.Values)
+        {
+            foreach (var comparison in Enum.GetValues<FilterComparison>().Except(row.Comparisons))
+            {
+                var rule = new FilterRuleDto { Field = row.Key, Comparison = comparison, Value = SampleValue(row.ValueType) };
+                var ex = Record.Exception(() => FilterV3Validator.Validate(Request(FilterCombination.And, rule)));
+                if (ex is not KavitaException { Message: "smart-filter-invalid" })
+                {
+                    accepted.Add($"{row.Key} {comparison}");
+                }
+            }
+        }
+
+        Assert.Empty(accepted);
+    }
+
+    private static string SampleValue(FilterValueType valueType)
+    {
+        return valueType switch
+        {
+            FilterValueType.Text => "a",
+            FilterValueType.Number or FilterValueType.Year or FilterValueType.Days => "5",
+            FilterValueType.Date => "2020-01-01",
+            FilterValueType.Boolean => "true",
+            FilterValueType.FileSize => "1 MB",
+            FilterValueType.IdList or FilterValueType.EnumList => "1,2",
+            FilterValueType.TextList => "en",
+            FilterValueType.FieldList => "series.genres,series.tags",
+            _ => throw new ArgumentOutOfRangeException(nameof(valueType), valueType, null),
+        };
+    }
+
+    private sealed record ChapterTestData(
+        IUnitOfWork UnitOfWork,
+        Dictionary<int, string> SeriesNames,
+        int ReaderId,
+        int TeenId,
+        int AdminId,
+        int HorrorId,
+        int TomId,
+        int AnnId,
+        int TeensListId);
+}

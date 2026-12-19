@@ -14,5 +14,7 @@ public enum FilterEntityType
     [Description("Person")]
     Person = 2,
     [Description("Annotation")]
-    Annotation = 3
+    Annotation = 3,
+    [Description("Chapter")]
+    Chapter = 4,
 }

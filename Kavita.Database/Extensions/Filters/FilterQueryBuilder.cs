@@ -58,6 +58,16 @@ public static class FilterQueryBuilder
         IQueryable<TEntity> query,
         Func<FilterRuleDto, IQueryable<TEntity>, IQueryable<TEntity>> applyRule)
     {
+        if (group.Op == FilterCombination.And)
+        {
+            return group.Children.Aggregate(query, (filtered, child) => child switch
+            {
+                FilterGroupDto nested => ApplyTree(nested, filtered, applyRule),
+                FilterRuleDto rule => applyRule(rule, filtered),
+                _ => throw new ArgumentOutOfRangeException(nameof(group), child, null),
+            });
+        }
+
         var queries = group.Children
             .Select(child => child switch
             {

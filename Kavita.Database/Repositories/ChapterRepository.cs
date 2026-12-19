@@ -7,8 +7,13 @@ using System.Threading.Tasks;
 using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using Kavita.API.Repositories;
+using Kavita.Common;
 using Kavita.Common.Extensions;
+using Kavita.Common.Helpers;
 using Kavita.Database.Extensions;
+using Kavita.Database.Extensions.Filters;
+using Kavita.Database.Extensions.Filters.v3;
+using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.Constants;
 using Kavita.Models.DTOs;
 using Kavita.Models.Metadata;
@@ -468,6 +473,33 @@ public class ChapterRepository(DataContext context, IMapper mapper) : IChapterRe
             .Select(c => new HighestRatedChapter(c.AgeRating, c.Range, c.TitleName, c.IsSpecial, c.Volume.Name,
                 c.Volume.Series.Format, c.Volume.Series.Library.Type))
             .FirstOrDefaultAsync(ct);
+    }
+
+    public async Task<PagedList<StandaloneChapterDto>> GetChapterDtoForFilterAsync(int userId, UserParams userParams,
+        FilterV3RequestDto request, CancellationToken ct = default)
+    {
+        if (FilterV3Validator.UsesAdminOnly(request.Filter, request.Scope)
+            && !await context.UserRoles.AnyAsync(ur => ur.UserId == userId && ur.Role.Name == PolicyConstants.AdminRole, ct))
+        {
+            throw new KavitaException("smart-filter-invalid");
+        }
+
+        var ageRating = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
+        var userLibraries = context.Library.GetUserLibraries(userId);
+        var sort = request.Filter.Sort;
+
+        var ordered = ChapterFilterEngine.Apply(context.Chapter, request, context, userId)
+            .RestrictByLibrary(userLibraries)
+            .RestrictAgainstAgeRestriction(ageRating)
+            .Sort(userId, sort == null ? null : ChapterFieldKeys.SortsByKey[sort.Field], sort?.IsAscending ?? true)
+            .ApplyLimit(request.Filter.Limit);
+
+        return await PagedList<StandaloneChapterDto>.CreateByIdAsync(ordered, c => c.Id,
+            pageIds => context.Chapter
+                .AsNoTracking()
+                .Where(c => EF.Parameter(pageIds).Contains(c.Id))
+                .ProjectToWithProgress<Chapter, StandaloneChapterDto>(mapper.ConfigurationProvider, userId),
+            c => c.Id, userParams, ct);
     }
 
     public async Task<IEnumerable<int>> GetChapterIdsInSeries(int seriesId, IEnumerable<int> chapterIds, CancellationToken ct = default)

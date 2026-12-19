@@ -226,6 +226,23 @@ public class FilterController(
     }
 
     /// <summary>
+    /// Chapters matching a v3 filter whose entity is Chapter
+    /// </summary>
+    /// <param name="request"></param>
+    /// <param name="userParams"></param>
+    /// <returns></returns>
+    [HttpPost("v3/chapters")]
+    [SmartFilterErrors]
+    public async Task<ActionResult<PagedList<StandaloneChapterDto>>> GetChaptersV3(FilterV3RequestDto request, [FromQuery] UserParams userParams)
+    {
+        var chapters = await unitOfWork.ChapterRepository.GetChapterDtoForFilterAsync(UserId, userParams, request, HttpContext.RequestAborted);
+
+        Response.AddPaginationHeader(chapters.CurrentPage, chapters.PageSize, chapters.TotalCount, chapters.TotalPages);
+
+        return Ok(chapters);
+    }
+
+    /// <summary>
     /// Encodes a v3 filter into the string used in URLs and saved filters
     /// </summary>
     /// <param name="dto"></param>

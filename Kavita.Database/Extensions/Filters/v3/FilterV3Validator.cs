@@ -4,6 +4,7 @@ using System.Linq;
 using Kavita.Common;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v3;
+using Kavita.Models.Filtering;
 
 namespace Kavita.Database.Extensions.Filters.v3;
 
@@ -13,18 +14,26 @@ namespace Kavita.Database.Extensions.Filters.v3;
 public static class FilterV3Validator
 {
     /// <summary>
-    /// Each term becomes one Intersect or Union, which EF translates recursively. 400 overflows the stack and ends the process
+    /// Or terms become Unions, and some MustContains values Intersects, which EF translates recursively. 400 overflows the stack
+    /// and ends the process
     /// </summary>
     public const int MaxTerms = 100;
     public const int MaxDepth = 10;
 
+    /// <param name="request"></param>
+    /// <param name="expected">The entity the caller returns. Null accepts any entity a filter can be built for</param>
     /// <exception cref="KavitaException">The message is a localization key</exception>
-    public static void Validate(FilterV3RequestDto request)
+    public static void Validate(FilterV3RequestDto request, FilterEntityType? expected = null)
     {
+        if (expected != null && request.Filter.Entity != expected)
+        {
+            throw new KavitaException("smart-filter-entity-not-supported");
+        }
+
         Validate(request.Filter, request.Scope);
     }
 
-    /// <inheritdoc cref="Validate(FilterV3RequestDto)"/>
+    /// <exception cref="KavitaException">The message is a localization key</exception>
     public static void Validate(FilterV3Dto filter, IEnumerable<FilterRuleDto>? scope = null)
     {
         if (filter.Version != FilterV3Dto.CurrentVersion)
@@ -32,21 +41,38 @@ public static class FilterV3Validator
             throw new KavitaException("smart-filter-invalid");
         }
 
-        if (filter.Entity != FilterEntityType.Series)
+        if (filter.Entity is not (FilterEntityType.Series or FilterEntityType.Chapter))
         {
             throw new KavitaException("smart-filter-entity-not-supported");
         }
 
-        if (filter.Sort != null && !SeriesFieldKeys.SortsByKey.ContainsKey(filter.Sort.Field))
+        if (filter.Sort != null && !IsSortKey(filter.Entity, filter.Sort.Field))
         {
             throw new KavitaException("smart-filter-invalid");
         }
 
-        var terms = (scope ?? []).Sum(CountTerms) + CountTerms(filter.Root, 1);
+        var terms = (scope ?? []).Sum(rule => CountTerms(rule, filter.Entity)) + CountTerms(filter.Root, filter.Entity, 1);
         if (terms > MaxTerms)
         {
             throw new KavitaException("smart-filter-too-large");
         }
+    }
+
+    /// <summary>
+    /// The row for a rule's key. A Chapter filter also takes Series fields, matched against the chapter's series
+    /// </summary>
+    public static FilterFieldDefinition? FindRow(FilterEntityType entity, string key)
+    {
+        if (SeriesFieldTable.ByKey.TryGetValue(key, out var row)) return row;
+
+        return entity == FilterEntityType.Chapter ? ChapterFieldTable.ByKey.GetValueOrDefault(key) : null;
+    }
+
+    private static bool IsSortKey(FilterEntityType entity, string key)
+    {
+        return entity == FilterEntityType.Chapter
+            ? ChapterFieldKeys.SortsByKey.ContainsKey(key)
+            : SeriesFieldKeys.SortsByKey.ContainsKey(key);
     }
 
     /// <summary>
@@ -75,10 +101,10 @@ public static class FilterV3Validator
 
     private static bool IsAdminOnly(FilterRuleDto rule)
     {
-        return rule.Field != null && SeriesFieldTable.ByKey.TryGetValue(rule.Field, out var row) && row.AdminOnly;
+        return rule.Field != null && FindRow(FilterEntityType.Chapter, rule.Field) is { AdminOnly: true };
     }
 
-    private static int CountTerms(FilterGroupDto? group, int depth)
+    private static int CountTerms(FilterGroupDto? group, FilterEntityType entity, int depth)
     {
         if (group?.Children == null)
         {
@@ -91,14 +117,14 @@ public static class FilterV3Validator
         }
 
         return group.Children.Sum(child => child is FilterGroupDto nested
-            ? CountTerms(nested, depth + 1)
-            : CountTerms(child as FilterRuleDto));
+            ? CountTerms(nested, entity, depth + 1)
+            : CountTerms(child as FilterRuleDto, entity));
     }
 
-    private static int CountTerms(FilterRuleDto? rule)
+    private static int CountTerms(FilterRuleDto? rule, FilterEntityType entity)
     {
         if (rule?.Field == null || rule.Value == null
-            || !SeriesFieldTable.ByKey.TryGetValue(rule.Field, out var row)
+            || FindRow(entity, rule.Field) is not { } row
             || !row.Comparisons.Contains(rule.Comparison))
         {
             throw new KavitaException("smart-filter-invalid");
