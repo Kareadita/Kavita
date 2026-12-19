@@ -38,7 +38,8 @@ public static class AppUserExtensions
             if (item == null) return;
             user.SideNavStreams.Remove(item);
 
-            OrderableHelper.ReorderItems(user.SideNavStreams);
+            // Ensure order is retained
+            OrderableHelper.ReorderItems(user.SideNavStreams.OrderBy(s => s.Order).ToList());
         }
 
         public AgeRestriction GetAgeRestriction()

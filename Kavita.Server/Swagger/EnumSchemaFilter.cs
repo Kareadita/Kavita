@@ -65,6 +65,7 @@ public class EnumSchemaFilter : ISchemaFilter
         concrete.Description = descriptionBuilder.ToString().TrimEnd();
         concrete.Extensions ??= new System.Collections.Generic.Dictionary<string, IOpenApiExtension>();
         concrete.Extensions["x-enum-varnames"] = new JsonNodeExtension(varNames);
+        concrete.Extensions["x-enumNames"] = new JsonNodeExtension(varNames.DeepClone()); // NSwag / NJsonSchema
         concrete.Extensions["x-enum-descriptions"] = new JsonNodeExtension(descriptions);
     }
 }

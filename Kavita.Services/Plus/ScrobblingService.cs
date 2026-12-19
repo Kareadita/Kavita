@@ -1889,6 +1889,9 @@ public class ScrobblingService : IScrobblingService
 
         foreach (var uId in userIds)
         {
+            // Ensure user has access
+            if (!await _unitOfWork.UserRepository.HasAccessToSeries(uId, seriesId, ct)) continue;
+
             // Handle "Want to Read" updates specific to the series
             var wantToRead = await _unitOfWork.SeriesRepository.GetWantToReadForUserAsync(uId, ct);
             foreach (var wtr in wantToRead.Where(wtr => wtr.Id == seriesId))

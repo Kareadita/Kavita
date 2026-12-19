@@ -11,7 +11,7 @@ import {
   OnInit,
   viewChild
 } from '@angular/core';
-import {ActivatedRoute, Router} from '@angular/router';
+import {ActivatedRoute} from '@angular/router';
 import {debounceTime} from 'rxjs';
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {SeriesCardComponent} from '../../../cards/series-card/series-card.component';
@@ -51,7 +51,6 @@ import {Series} from "../../../_models/series";
 })
 export class WantToReadComponent implements OnInit, AfterContentChecked {
   protected imageService = inject(ImageService);
-  private router = inject(Router);
   private route = inject(ActivatedRoute);
   private seriesService = inject(SeriesService);
   protected bulkSelectionService = inject(BulkSelectionService);
@@ -98,8 +97,6 @@ export class WantToReadComponent implements OnInit, AfterContentChecked {
   }
 
   constructor() {
-      this.router.routeReuseStrategy.shouldReuseRoute = () => false;
-
       this.bulkSelectionService.registerDataSource('series', () => this.series);
       this.bulkSelectionService.registerPostAction((result: ActionResult<Series>) => {
         this.loadPage();

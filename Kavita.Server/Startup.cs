@@ -130,6 +130,8 @@ public class Startup
 
         services.AddSwaggerGen(c =>
         {
+            c.SupportNonNullableReferenceTypes();
+            c.NonNullableReferenceTypesAsRequired();
             c.SchemaFilter<EnumSchemaFilter>();
 
             c.SwaggerDoc("v1", new OpenApiInfo

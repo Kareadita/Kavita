@@ -9,6 +9,8 @@ import {MetadataFieldChangeKind} from "../../../_models/kavitaplus/metadata-fiel
 import {RelationshipPipe} from "../../../_pipes/relationship.pipe";
 import {RelationKind} from "../../../_models/series-detail/relation-kind";
 import {TagBadgeComponent, TagBadgeCursor} from "../../../shared/tag-badge/tag-badge.component";
+import {AgeRatingPipe} from "../../../_pipes/age-rating.pipe";
+import {PublicationStatusPipe} from "../../../_pipes/publication-status.pipe";
 
 type ValueKind = 'null' | 'primitive' | 'array' | 'object' | 'relations';
 
@@ -24,6 +26,8 @@ interface DiffCell {
   text: string | null;
   items: string[] | null;
   relations?: RelationLink[] | null;
+  field?: MetadataFieldChangeKind;
+  value?: number;
 }
 
 interface SubRow {
@@ -62,7 +66,9 @@ function processCell(value: unknown, depth: number, field?: MetadataFieldChangeK
     return {kind: 'relations', text: null, items: null, relations: (value as unknown[]).map(toRelationLink)};
   }
   if (typeof value !== 'object') {
-    return {kind: 'primitive', text: String(value), items: null};
+    return typeof value === 'number'
+      ? {kind: 'primitive', text: String(value), items: null, field, value}
+      : {kind: 'primitive', text: String(value), items: null};
   }
   if (Array.isArray(value)) {
     return {kind: 'array', text: null, items: (value as unknown[]).map(stringify)};
@@ -91,13 +97,14 @@ function expandSubRows(from: unknown, to: unknown): SubRow[] {
 
 @Component({
   selector: 'app-kavitaplus-diff',
-  imports: [TranslocoDirective, NgTemplateOutlet, RouterLink, DefaultValuePipe, MetadataFieldChangeKindTitlePipe, RelationshipPipe, TagBadgeComponent],
+  imports: [TranslocoDirective, NgTemplateOutlet, RouterLink, DefaultValuePipe, MetadataFieldChangeKindTitlePipe, RelationshipPipe, TagBadgeComponent, AgeRatingPipe, PublicationStatusPipe],
   templateUrl: './kavitaplus-diff.component.html',
   styleUrl: './kavitaplus-diff.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class KavitaplusDiffComponent {
   protected readonly TagBadgeCursor = TagBadgeCursor;
+  protected readonly MetadataFieldChangeKind = MetadataFieldChangeKind;
 
   diff = input.required<MetadataFieldChange[]>();
 
