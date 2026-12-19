@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using Kavita.Common.Extensions;
 using Kavita.Database;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -38,7 +39,7 @@ public class MigrateIncorrectUtcTimes: ManualMigration
 
                 var corrected = false;
 
-                var wantedUtc = TimeZoneInfo.ConvertTimeToUtc(session.EndTime.Value);
+                var wantedUtc = session.EndTime.Value.ToUtcSafe();
                 if (session.EndTimeUtc != wantedUtc)
                 {
                     session.EndTimeUtc = wantedUtc;
@@ -47,18 +48,7 @@ public class MigrateIncorrectUtcTimes: ManualMigration
                     corrected = true;
                 }
 
-                if (!TimeZoneInfo.Local.IsInvalidTime(session.StartTime))
-                {
-                    session.StartTime = session.StartTime.AddHours(-1 * session.StartTime.Hour);
-                }
-
-                if (!TimeZoneInfo.Local.IsInvalidTime(session.StartTime))
-                {
-                    logger.LogWarning("Session {Id} has invalid start time {Time} not fixing UTC", session.Id, session.StartTime);
-                    continue;
-                }
-
-                var wantedStartUtc = TimeZoneInfo.ConvertTimeToUtc(session.StartTime);
+                var wantedStartUtc = session.StartTime.ToUtcSafe();
                 if (session.StartTimeUtc != wantedStartUtc)
                 {
                     session.StartTimeUtc = wantedStartUtc;
