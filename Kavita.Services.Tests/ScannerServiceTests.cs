@@ -1882,6 +1882,62 @@ public class ScannerServiceTests: AbstractDbTest
     }
 
     [Fact]
+    public async Task ScanLibrary_AddingVolumeMarkerForExistingVolumeMovesChapter()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
+
+        const string testcase = "Adding Volume Marker For Existing Volume - Manga";
+        List<string> files = [
+            "Adachi and Shimamura/Adachi and Shimamura Vol. 1.cbz",
+            "Adachi and Shimamura/Adachi and Shimamura Ch. 0002.cbz",
+        ];
+        var library = await scannerHelper.GenerateScannerData(testcase, files);
+        var scanner = scannerHelper.CreateServices();
+
+        await scanner.ScanLibrary(library.Id);
+
+        var postLib = await unitOfWork.LibraryRepository.GetLibraryForIdAsync(library.Id, LibraryIncludes.Series);
+        Assert.NotNull(postLib);
+        var series = Assert.Single(postLib.Series);
+        Assert.Equal(2, series.Volumes.Count);
+
+        var volume1Id = series.Volumes.Single(v => v.LookupName == "1").Id;
+        var looseVolume = series.Volumes.Single(v => v.LookupName == Parser.LooseLeafVolume);
+        var looseVolumeId = looseVolume.Id;
+        var chapter2Id = Assert.Single(looseVolume.Chapters).Id;
+
+        // Move chapter 2 into volume 1, leaving the loose leaf volume empty
+        await scannerHelper.UpdateTestData(testcase, files, new Dictionary<string, ComicInfo>
+        {
+            ["Adachi and Shimamura Ch. 0002.cbz"] = new()
+            {
+                Volume = "1"
+            },
+        });
+
+        await SetAllSeriesLastScannedInThePast(context, postLib);
+
+        await scanner.ScanLibrary(library.Id);
+        context.ChangeTracker.Clear();
+
+        var volumes = await context.Volume
+            .Where(v => v.SeriesId == series.Id)
+            .Include(v => v.Chapters).ThenInclude(c => c.Files)
+            .AsNoTracking()
+            .ToListAsync();
+
+        var volume1 = Assert.Single(volumes);
+        Assert.Equal(volume1Id, volume1.Id);
+        Assert.NotEqual(looseVolumeId, volume1.Id);
+        Assert.Equal(2, volume1.Chapters.Count);
+
+        var chapter2 = Assert.Single(volume1.Chapters, c => c.Id == chapter2Id);
+        var file = Assert.Single(chapter2.Files);
+        Assert.EndsWith("Ch. 0002.cbz", file.FilePath);
+    }
+
+    [Fact]
     public async Task ScanLibrary_SplittingVolumeRecreatesEntities()
     {
         var (unitOfWork, context, _) = await CreateDatabase();
