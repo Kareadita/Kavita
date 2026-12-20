@@ -362,8 +362,6 @@ public class KoboController(
     /// <param name="tagId"></param>
     /// <returns></returns>
     [HttpPost("v1/library/tags/{tagId}/items/delete")]
-    [HttpGet("v1/library/tags/{tagId}")]
-    [HttpPost("v1/library/tags/{tagId}")]
     [HttpDelete("v1/library/tags/{tagId}")]
     public async Task<ActionResult> DeleteTag(string tagId)
     {
@@ -406,6 +404,26 @@ public class KoboController(
         }
 
         await unitOfWork.CommitAsync(ct);
+
+        return Ok();
+    }
+
+    /// <summary>
+    /// Dummy implementation of some tags endpoints (may happen when switching kavita servers)
+    ///
+    /// Not intended for use beyond Kobo devices
+    /// </summary>
+    /// <param name="tagId"></param>
+    /// <example>I don't actually remember what they're used for</example>
+    /// <returns></returns>
+    [HttpGet("v1/library/tags/{tagId}")]
+    [HttpPost("v1/library/tags/{tagId}")]
+    public async Task<ActionResult> UnknownTagActions(string tagId)
+    {
+        if (!(tagId.StartsWith("rl:") || tagId.StartsWith("col:")))
+        {
+            return await koboSyncService.ProxyRequestIfEnabled();
+        }
 
         return Ok();
     }
