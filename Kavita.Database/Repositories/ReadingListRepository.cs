@@ -14,6 +14,7 @@ using Kavita.Database.Extensions.Filters;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v2.FilterFields;
 using Kavita.Models.DTOs.Filtering.v2.Requests;
+using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.DTOs.Person;
 using Kavita.Models.DTOs.ReadingLists;
 using Kavita.Models.Entities;
@@ -263,6 +264,24 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
             .AsNoTracking();
 
        return await PagedList<ReadingListDto>.CreateAsync(finalQuery, userParams.PageNumber, userParams.PageSize, ct);
+    }
+
+    public async Task<PagedList<FilterOptionDto>> GetFilterOptionsAsync(int userId, string? query, IList<int>? ids, UserParams userParams,
+        CancellationToken ct = default)
+    {
+        var ageRating = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
+        var normalized = query.ToNormalized();
+
+        var lists = context.ReadingList
+            .Where(l => l.AppUserId == userId || l.Promoted)
+            .RestrictAgainstAgeRestriction(ageRating)
+            .WhereIf(ids != null, l => EF.Parameter(ids!).Contains(l.Id))
+            .WhereIf(ids == null && normalized.Length > 0, l => l.NormalizedTitle.Contains(normalized))
+            .OrderBy(l => l.NormalizedTitle)
+            .ThenBy(l => l.Id)
+            .Select(l => new FilterOptionDto(l.Id.ToString(), l.Title));
+
+        return await PagedList<FilterOptionDto>.CreateAsync(lists, userParams, ct);
     }
 
     public async Task<IEnumerable<ReadingListDto>> GetReadingListDtosForSeriesAndUserAsync(int userId, int seriesId,

@@ -16,8 +16,6 @@ public sealed record FieldDefinitionDto
     /// </summary>
     public required string Key { get; init; }
     public required string Label { get; init; }
-    [JsonConverter(typeof(CamelCaseEnumConverter<FilterEntityType>))]
-    public FilterEntityType Entity { get; init; }
     [JsonConverter(typeof(CamelCaseEnumConverter<FilterFieldCategory>))]
     public FilterFieldCategory Category { get; init; }
     [JsonConverter(typeof(CamelCaseEnumConverter<FilterValueType>))]

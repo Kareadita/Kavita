@@ -1,0 +1,243 @@
+using System.IO.Abstractions;
+using Kavita.API.Database;
+using Kavita.API.Services;
+using Kavita.API.Store;
+using Kavita.Common;
+using Kavita.Database.Tests;
+using Kavita.Models.Builders;
+using Kavita.Models.DTOs.Filtering.v2;
+using Kavita.Models.DTOs.Filtering.v3;
+using Kavita.Models.Entities;
+using Kavita.Models.Entities.Enums;
+using Kavita.Models.Entities.Person;
+using Kavita.Models.Entities.User;
+using Kavita.Services.Builders;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging;
+using NSubstitute;
+using Xunit.Abstractions;
+
+namespace Kavita.Services.Tests;
+
+public class FilterServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTest(testOutputHelper)
+{
+    /// <summary>
+    /// Visible: "Tom King" writes the Teen series in lib1. Hidden: "Tom Taylor" writes only in lib0, which the reader cannot
+    /// see, and colors in lib1. "Tom Adult" writes only the Mature series in lib1, hidden from the teen user.
+    /// Chapter level: "Ann Issue" writes only a Teen series chapter, "Zed Mature" only a Mature series chapter, "Hidden Issue"
+    /// only a lib0 chapter
+    /// </summary>
+    private async Task<OptionTestData> Setup()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+
+        var king = new PersonBuilder("Tom King").Build();
+        var taylor = new PersonBuilder("Tom Taylor").Build();
+        var adult = new PersonBuilder("Tom Adult").Build();
+        var annIssue = new PersonBuilder("Ann Issue").Build();
+        var zedMature = new PersonBuilder("Zed Mature").Build();
+        var hiddenIssue = new PersonBuilder("Hidden Issue").Build();
+        context.Person.AddRange(king, taylor, adult, annIssue, zedMature, hiddenIssue);
+        await context.SaveChangesAsync();
+
+        var horror = new GenreBuilder("Horror").Build();
+        var hiddenGenre = new GenreBuilder("Hidden Genre").Build();
+        var issueGenre = new GenreBuilder("Issue Genre").Build();
+        var hiddenIssueGenre = new GenreBuilder("Hidden Issue Genre").Build();
+
+        var teenChapter = new ChapterBuilder("1").WithPerson(annIssue, PersonRole.Writer).WithGenres([issueGenre]).Build();
+
+        var lib0 = new LibraryBuilder("lib0")
+            .WithSeries(new SeriesBuilder("Hidden Series")
+                .WithMetadata(new SeriesMetadataBuilder().WithPerson(taylor, PersonRole.Writer).WithGenres([hiddenGenre]).WithLanguage("ko").Build())
+                .WithVolume(new VolumeBuilder("1")
+                    .WithChapter(new ChapterBuilder("1").WithPerson(hiddenIssue, PersonRole.Writer).WithGenres([hiddenIssueGenre]).Build())
+                    .Build())
+                .Build())
+            .Build();
+        var lib1 = new LibraryBuilder("lib1")
+            .WithSeries(new SeriesBuilder("Teen Series")
+                .WithMetadata(new SeriesMetadataBuilder()
+                    .WithPerson(king, PersonRole.Writer).WithPerson(taylor, PersonRole.Colorist)
+                    .WithGenres([horror]).WithAgeRating(AgeRating.Teen).WithLanguage("ja").Build())
+                .WithVolume(new VolumeBuilder("1").WithChapter(teenChapter).Build())
+                .Build())
+            .WithSeries(new SeriesBuilder("Mature Series")
+                .WithMetadata(new SeriesMetadataBuilder().WithPerson(adult, PersonRole.Writer).WithAgeRating(AgeRating.Mature17Plus).Build())
+                .WithVolume(new VolumeBuilder("1")
+                    .WithChapter(new ChapterBuilder("1").WithPerson(zedMature, PersonRole.Writer).Build())
+                    .Build())
+                .Build())
+            .Build();
+        context.Library.AddRange(lib0, lib1);
+        await context.SaveChangesAsync();
+
+        var reader = new AppUserBuilder("reader", "reader@localhost").WithLibrary(lib1).Build();
+        reader.UserPreferences.Locale = "de";
+        var teen = new AppUserBuilder("teen", "teen@localhost").WithLibrary(lib1).Build();
+        teen.AgeRestriction = AgeRating.Teen;
+        context.AppUser.AddRange(reader, teen);
+        await context.SaveChangesAsync();
+
+        context.ReadingList.AddRange(
+            new ReadingListBuilder("Reader List").WithAppUserId(reader.Id).WithRating(AgeRating.Teen).Build(),
+            new ReadingListBuilder("Mature Promoted").WithAppUserId(reader.Id).WithPromoted(true).WithRating(AgeRating.Mature17Plus).Build(),
+            new ReadingListBuilder("Promoted List").WithAppUserId(teen.Id).WithPromoted(true).WithRating(AgeRating.Teen).Build(),
+            new ReadingListBuilder("Teen Private").WithAppUserId(teen.Id).WithRating(AgeRating.Teen).Build());
+        await context.SaveChangesAsync();
+
+        var service = new FilterService(unitOfWork, Substitute.For<ILocalizationService>(), new MemoryCache(new MemoryCacheOptions()));
+
+        return new OptionTestData(service, reader.Id, teen.Id, king.Id, taylor.Id, adult.Id, hiddenGenre.Id);
+    }
+
+    private static FilterService CreateCatalogueService(string locale = "en")
+    {
+        var unitOfWork = Substitute.For<IUnitOfWork>();
+        unitOfWork.UserRepository.GetLocale(Arg.Any<int>(), Arg.Any<CancellationToken>()).Returns(locale);
+
+        var cache = new MemoryCache(new MemoryCacheOptions());
+        var directoryService = new DirectoryService(Substitute.For<ILogger<DirectoryService>>(), new FileSystem());
+        var localization = new LocalizationService(directoryService, new MockHostingEnvironment(), cache, unitOfWork,
+            Substitute.For<IUserContext>(), Substitute.For<ILogger<LocalizationService>>());
+
+        return new FilterService(unitOfWork, localization, cache);
+    }
+
+    private static async Task<List<string>> Labels(OptionTestData data, int userId, string field, string? query = null, params int[] ids)
+    {
+        var request = new FilterOptionsRequestDto { Field = field, Query = query, Ids = ids.Length == 0 ? null : [.. ids.Select(id => id.ToString())] };
+
+        return (await data.Service.GetOptions(userId, request)).Select(o => o.Label).ToList();
+    }
+
+    [Fact]
+    public async Task Options_PersonOnlyInHiddenLibrary_NotReturned()
+    {
+        var data = await Setup();
+
+        Assert.Equal(["Tom Adult", "Tom King"], await Labels(data, data.ReaderId, "series.writers", "tom"));
+        Assert.Empty(await Labels(data, data.ReaderId, "series.writers", ids: data.TaylorId));
+        Assert.Equal(["Tom Taylor"], await Labels(data, data.ReaderId, "series.colorist", "tom"));
+    }
+
+    [Fact]
+    public async Task Options_ResolveIds_ReturnsLabelsOnlyForVisible()
+    {
+        var data = await Setup();
+
+        Assert.Equal(["Tom King"], await Labels(data, data.ReaderId, "series.writers", ids: [data.KingId, data.TaylorId, 99999]));
+        Assert.Empty(await Labels(data, data.ReaderId, "series.genres", ids: data.HiddenGenreId));
+
+        var pageOfOne = new FilterOptionsRequestDto { Field = "series.writers", Ids = [data.KingId.ToString(), data.AdultId.ToString()], PageSize = 1 };
+        Assert.Equal(2, (await data.Service.GetOptions(data.ReaderId, pageOfOne)).Count);
+    }
+
+    [Fact]
+    public async Task Options_AgeRestrictedSeries_PersonNotReturned()
+    {
+        var data = await Setup();
+
+        Assert.Equal(["Tom King"], await Labels(data, data.TeenId, "series.writers", "tom"));
+        Assert.Empty(await Labels(data, data.TeenId, "series.writers", ids: data.AdultId));
+    }
+
+    [Fact]
+    public async Task Options_Languages_LabelledInUsersLocale()
+    {
+        var data = await Setup();
+
+        var options = await data.Service.GetOptions(data.ReaderId, new FilterOptionsRequestDto { Field = "series.languages" });
+
+        Assert.Equal(new FilterOptionDto("ja", "Japanisch"), Assert.Single(options));
+    }
+
+    [Theory]
+    [InlineData("series.ageRating")]
+    [InlineData("series.banana")]
+    [InlineData("chapter.pages")]
+    [InlineData("chapter.banana")]
+    public async Task Options_FieldWithoutSearchSource_IsRejected(string field)
+    {
+        var data = await Setup();
+
+        var ex = await Assert.ThrowsAsync<KavitaException>(() => Labels(data, data.ReaderId, field));
+        Assert.Equal("smart-filter-invalid", ex.Message);
+    }
+
+    [Fact]
+    public async Task Options_ChapterWriters_ListsIssueCreditsOnly()
+    {
+        var data = await Setup();
+
+        Assert.Equal(["Ann Issue", "Zed Mature"], await Labels(data, data.ReaderId, "chapter.writers"));
+        Assert.Equal(["Ann Issue"], await Labels(data, data.TeenId, "chapter.writers"));
+        Assert.DoesNotContain("Ann Issue", await Labels(data, data.ReaderId, "series.writers"));
+    }
+
+    [Fact]
+    public async Task Options_ChapterGenres_HiddenLibraryNotOffered()
+    {
+        var data = await Setup();
+
+        Assert.Equal(["Issue Genre"], await Labels(data, data.ReaderId, "chapter.genres"));
+        Assert.Equal(["Horror"], await Labels(data, data.ReaderId, "series.genres"));
+    }
+
+    [Fact]
+    public async Task Options_ReadingLists_OwnOrPromotedWithinAgeRating()
+    {
+        var data = await Setup();
+
+        Assert.Equal(["Mature Promoted", "Promoted List", "Reader List"], await Labels(data, data.ReaderId, "chapter.readingLists"));
+        Assert.Equal(["Promoted List", "Teen Private"], await Labels(data, data.TeenId, "chapter.readingLists"));
+    }
+
+    [Theory]
+    [InlineData("en")]
+    [InlineData("de")]
+    [InlineData("pt_BR")]
+    [InlineData("zh_Hans")]
+    public async Task Catalogue_EveryLabel_IsTranslatedOrEnglish(string locale)
+    {
+        var catalogue = await CreateCatalogueService(locale).GetCatalogue(1, isAdmin: true);
+        var fields = catalogue.Entities.SelectMany(e => e.Fields).ToList();
+
+        var labels = catalogue.Categories.Select(c => c.Label)
+            .Concat(catalogue.Comparisons.Select(c => c.Label))
+            .Concat(catalogue.Entities.Select(e => e.Label))
+            .Concat(fields.Select(f => f.Label))
+            .Concat(fields.Where(f => f.Hint != null).Select(f => f.Hint!))
+            .Concat(fields.SelectMany(f => f.Options.Values).Select(o => o.Label))
+            .Concat(catalogue.Entities.SelectMany(e => e.Sorts).Select(s => s.Label));
+
+        Assert.DoesNotContain(labels, label => label.StartsWith("filter-"));
+    }
+
+
+    [Fact]
+    public void ComparisonOrder_HasEveryComparisonOnce()
+    {
+        Assert.Equal(Enum.GetValues<FilterComparison>().Order(), FilterService.ComparisonOrder.Order());
+    }
+
+    [Fact]
+    public async Task Catalogue_FieldsGroupedByCategoryThenLabel()
+    {
+        var catalogue = await CreateCatalogueService().GetCatalogue(1, isAdmin: true);
+
+        foreach (var entity in catalogue.Entities)
+        {
+            var expected = entity.Fields
+                .OrderBy(f => f.Category)
+                .ThenBy(f => f.Label, StringComparer.InvariantCultureIgnoreCase)
+                .Select(f => f.Key);
+            Assert.Equal(expected, entity.Fields.Select(f => f.Key));
+        }
+
+        var used = catalogue.Entities.SelectMany(e => e.Fields).Select(f => f.Category).Distinct().Order();
+        Assert.Equal(used, catalogue.Categories.Select(c => c.Value));
+    }
+
+    private sealed record OptionTestData(FilterService Service, int ReaderId, int TeenId, int KingId, int TaylorId, int AdultId, int HiddenGenreId);
+}

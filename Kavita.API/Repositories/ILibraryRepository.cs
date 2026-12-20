@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Kavita.Models.DTOs;
 using Kavita.Common.Helpers;
 using Kavita.Models.DTOs.Filtering;
+using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.DTOs.JumpBar;
 using Kavita.Models.DTOs.Metadata;
@@ -50,9 +51,9 @@ public interface ILibraryRepository
     /// <param name="ids">When set, only these libraries, and <paramref name="query"/> is ignored</param>
     Task<PagedList<FilterOptionDto>> GetFilterOptionsAsync(int userId, string? query, IList<int>? ids, UserParams userParams, CancellationToken ct = default);
     /// <summary>
-    /// Distinct language codes set on series the user can see
+    /// Distinct language codes set on series the user can see, or for <see cref="FilterEntityType.Chapter"/> on chapters of those series
     /// </summary>
-    Task<IList<string>> GetLanguageCodesForUserAsync(int userId, CancellationToken ct = default);
+    Task<IList<string>> GetLanguageCodesForUserAsync(int userId, FilterEntityType entity, CancellationToken ct = default);
     Task<IList<LanguageDto>> GetAllLanguagesForLibrariesAsync(List<int>? libraryIds, CancellationToken ct = default);
     IEnumerable<PublicationStatusDto> GetAllPublicationStatusesDtosForLibrariesAsync(List<int> libraryIds, CancellationToken ct = default);
     Task<bool> DoAnySeriesFoldersMatch(IEnumerable<string> folders, CancellationToken ct = default);

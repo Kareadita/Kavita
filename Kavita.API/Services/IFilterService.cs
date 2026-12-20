@@ -5,10 +5,15 @@ using Kavita.Models.DTOs.Filtering.v3;
 
 namespace Kavita.API.Services;
 
-public interface IFilterOptionService
+public interface IFilterService
 {
     /// <summary>
-    /// A page of the values a searched field can take, limited to what the field can match on series the user can see
+    /// Every filter field and sort per entity, labelled in the user's locale. Admin-only fields are left out for others, Kavita+ always sends
+    /// </summary>
+    Task<FieldCatalogueDto> GetCatalogue(int userId, bool isAdmin, CancellationToken ct = default);
+
+    /// <summary>
+    /// A page of the values a searched field can take, limited to what the field can match on series and chapters the user can see
     /// </summary>
     /// <exception cref="Kavita.Common.KavitaException">smart-filter-invalid when the field is unknown or not searched</exception>
     Task<PagedList<FilterOptionDto>> GetOptions(int userId, FilterOptionsRequestDto request, CancellationToken ct = default);

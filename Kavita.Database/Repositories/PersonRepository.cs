@@ -372,6 +372,10 @@ public class PersonRepository(DataContext context, IMapper mapper) : IPersonRepo
                 .RestrictByLibrary(context.Library.GetUserLibraries(userId))
                 .RestrictAgainstAgeRestriction(ageRating)
                 .Select(smp => smp.PersonId),
+            FilterEntityType.Chapter => context.ChapterPeople.Where(cp => cp.Role == role)
+                .RestrictByLibrary(context.Library.GetUserLibraries(userId))
+                .RestrictAgainstAgeRestriction(ageRating)
+                .Select(cp => cp.PersonId),
             _ => throw new ArgumentOutOfRangeException(nameof(entity), entity, null),
         };
 

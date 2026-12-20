@@ -33,8 +33,7 @@ public class FilterController(
     ILocalizationService localizationService,
     IStreamService streamService,
     ISmartFilterService smartFilterService,
-    IFilterCatalogueService filterCatalogueService,
-    IFilterOptionService filterOptionService,
+    IFilterService filterService,
     ISeriesService seriesService,
     ILogger<FilterController> logger,
     IEventHub eventHub)
@@ -132,7 +131,7 @@ public class FilterController(
     public async Task<ActionResult<FieldCatalogueDto>> GetFieldCatalogue()
     {
         var isAdmin = User.IsInRole(PolicyConstants.AdminRole);
-        return Ok(await filterCatalogueService.GetCatalogue(UserId, isAdmin, HttpContext.RequestAborted));
+        return Ok(await filterService.GetCatalogue(UserId, isAdmin, HttpContext.RequestAborted));
     }
 
     /// <summary>
@@ -144,7 +143,7 @@ public class FilterController(
     [SmartFilterErrors]
     public async Task<ActionResult<PagedList<FilterOptionDto>>> GetFieldOptions(FilterOptionsRequestDto request)
     {
-        var options = await filterOptionService.GetOptions(UserId, request, HttpContext.RequestAborted);
+        var options = await filterService.GetOptions(UserId, request, HttpContext.RequestAborted);
         Response.AddPaginationHeader(options);
 
         return Ok(options);

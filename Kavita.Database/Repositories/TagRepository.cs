@@ -1,5 +1,7 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Threading;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -8,6 +10,7 @@ using Kavita.API.Repositories;
 using Kavita.Common.Extensions;
 using Kavita.Common.Helpers;
 using Kavita.Database.Extensions;
+using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.DTOs.Metadata;
 using Kavita.Models.DTOs.Metadata.Browse;
@@ -36,14 +39,20 @@ public class TagRepository(DataContext context, IMapper mapper) : ITagRepository
             .ExecuteDeleteAsync(ct);
     }
 
-    public async Task<PagedList<FilterOptionDto>> GetFilterOptionsAsync(int userId, string? query, IList<int>? ids, UserParams userParams,
-        CancellationToken ct = default)
+    public async Task<PagedList<FilterOptionDto>> GetFilterOptionsAsync(int userId, FilterEntityType entity, string? query, IList<int>? ids,
+        UserParams userParams, CancellationToken ct = default)
     {
         var visibleSeriesIds = await context.GetVisibleSeriesIds(userId, ct);
         var normalized = query.ToNormalized();
+        Expression<Func<Tag, bool>> visible = entity switch
+        {
+            FilterEntityType.Series => t => t.SeriesMetadatas.Any(sm => visibleSeriesIds.Contains(sm.SeriesId)),
+            FilterEntityType.Chapter => t => t.Chapters.Any(c => visibleSeriesIds.Contains(c.Volume.SeriesId)),
+            _ => throw new ArgumentOutOfRangeException(nameof(entity), entity, null),
+        };
 
         var tags = context.Tag
-            .Where(t => t.SeriesMetadatas.Any(sm => visibleSeriesIds.Contains(sm.SeriesId)))
+            .Where(visible)
             .WhereIf(ids != null, t => EF.Parameter(ids!).Contains(t.Id))
             .WhereIf(ids == null && normalized.Length > 0, t => t.NormalizedTitle.Contains(normalized))
             .OrderBy(t => t.NormalizedTitle)

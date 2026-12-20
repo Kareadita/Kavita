@@ -12,6 +12,7 @@ using Kavita.Common.Helpers;
 using Kavita.Database.Extensions;
 using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.Filtering;
+using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.DTOs.JumpBar;
 using Kavita.Models.DTOs.Metadata;
@@ -241,13 +242,23 @@ public class LibraryRepository(DataContext context, IMapper mapper) : ILibraryRe
         return await PagedList<FilterOptionDto>.CreateAsync(libraries, userParams, ct);
     }
 
-    public async Task<IList<string>> GetLanguageCodesForUserAsync(int userId, CancellationToken ct = default)
+    public async Task<IList<string>> GetLanguageCodesForUserAsync(int userId, FilterEntityType entity, CancellationToken ct = default)
     {
         var visibleSeriesIds = await context.GetVisibleSeriesIds(userId, ct);
 
-        return await context.SeriesMetadata
-            .Where(sm => visibleSeriesIds.Contains(sm.SeriesId) && sm.Language != null && sm.Language != string.Empty)
-            .Select(sm => sm.Language)
+        var languages = entity switch
+        {
+            FilterEntityType.Series => context.SeriesMetadata
+                .Where(sm => visibleSeriesIds.Contains(sm.SeriesId))
+                .Select(sm => sm.Language),
+            FilterEntityType.Chapter => context.Chapter
+                .Where(c => visibleSeriesIds.Contains(c.Volume.SeriesId))
+                .Select(c => c.Language),
+            _ => throw new ArgumentOutOfRangeException(nameof(entity), entity, null),
+        };
+
+        return await languages
+            .Where(language => language != null && language != string.Empty)
             .Distinct()
             .ToListAsync(ct);
     }
