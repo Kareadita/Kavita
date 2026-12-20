@@ -23,7 +23,7 @@ namespace Kavita.Database.Extensions;
 
 public static class QueryableExtensions
 {
-    private const float DefaultTolerance = 0.001f;
+    internal const float DefaultTolerance = 0.001f;
 
     /// <summary>
     /// Filters Series to those whose parsed name matches - against the stored normalized columns
@@ -425,10 +425,11 @@ public static class QueryableExtensions
     /// </summary>
     public static IQueryable<Series> WhereMatchedExternalMetadata(this IQueryable<Series> query)
     {
-        return query
-            .Where(s => !s.IsBlacklisted)
-            .Where(s => s.ExternalSeriesMetadata != null && s.ExternalSeriesMetadata.ValidUntilUtc > DateTime.MinValue);
+        return query.Where(MatchedExternalMetadata);
     }
+
+    public static readonly Expression<Func<Series, bool>> MatchedExternalMetadata = s =>
+        !s.IsBlacklisted && s.ExternalSeriesMetadata != null && s.ExternalSeriesMetadata.ValidUntilUtc > DateTime.MinValue;
 
     /// <summary>
     /// Filters to series that are matched but whose cached metadata has expired and needs a refresh.

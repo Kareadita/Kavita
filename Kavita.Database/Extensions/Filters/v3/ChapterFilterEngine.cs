@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Linq.Expressions;
 using Kavita.Common;
 using Kavita.Common.Extensions;
 using Kavita.Models.DTOs.Filtering.v2;
@@ -23,20 +24,15 @@ public static class ChapterFilterEngine
     {
         FilterV3Validator.Validate(request, FilterEntityType.Chapter);
 
-        var root = new FilterGroupDto
-        {
-            Op = FilterCombination.And,
-            Children = [.. request.Scope, request.Filter.Root],
-        };
-
-        return FilterQueryBuilder.ApplyTree(root, query, (rule, q) => ApplyRule(q, rule, context, userId));
+        return FilterQueryBuilder.ApplyTree(query, request, rule => RuleCondition(rule, context, userId));
     }
 
-    private static IQueryable<Chapter> ApplyRule(IQueryable<Chapter> query, FilterRuleDto rule, DataContext context, int userId)
+    /// <returns>Null when the rule filters nothing</returns>
+    private static Expression<Func<Chapter, bool>>? RuleCondition(FilterRuleDto rule, DataContext context, int userId)
     {
         if (!ChapterFieldKeys.FieldsByKey.TryGetValue(rule.Field, out var field))
         {
-            return ApplySeriesRule(query, rule, context, userId);
+            return SeriesRuleCondition(rule, context, userId);
         }
 
         var row = ChapterFieldTable.Rows[field];
@@ -45,40 +41,43 @@ public static class ChapterFilterEngine
 
         return field switch
         {
-            ChapterFilterField.Title => query.HasText(c => c.TitleName, comparison, (string) value!),
-            ChapterFilterField.Summary => query.HasText(c => c.Summary, comparison, (string) value!),
-            ChapterFilterField.Isbn => query.HasText(c => c.ISBN, comparison, (string) value!),
-            ChapterFilterField.StoryArc => query.HasText(c => c.StoryArc, comparison, (string) value!),
-            ChapterFilterField.SeriesGroup => query.HasText(c => c.SeriesGroup, comparison, (string) value!),
-            ChapterFilterField.ReleaseDate => query.HasDate(c => c.ReleaseDate, comparison, (DateTime?) value),
-            ChapterFilterField.DateAdded => query.HasDate(c => c.Created, comparison, (DateTime?) value),
-            ChapterFilterField.Language => query.HasLanguage(comparison, (IList<string>?) value ?? []),
-            ChapterFilterField.Pages => query.HasNumber(c => c.Pages, comparison, (float) value!),
-            ChapterFilterField.IsSpecial => query.Where(c => c.IsSpecial == (bool) value!),
-            ChapterFilterField.Genres => query.HasGenre(comparison, (IList<int>?) value ?? []),
-            ChapterFilterField.Tags => query.HasTags(comparison, (IList<int>?) value ?? []),
-            ChapterFilterField.ReadingLists => query.HasReadingLists(comparison, (IList<int>?) value ?? [], userId),
-            ChapterFilterField.UserRating => query.HasRating(comparison, (float?) value ?? 0f, userId),
-            ChapterFilterField.AverageRating => query.HasAverageRating(comparison, (float?) value ?? 0f),
-            ChapterFilterField.ReadProgress => query.HasReadProgress(comparison, (float) value!, userId),
-            ChapterFilterField.ReadingDate => query.HasReadingDate(comparison, (DateTime) value!, userId),
-            ChapterFilterField.ReadLast => query.HasReadLast(comparison, (int) value!, userId),
-            ChapterFilterField.HasBookmark => query.HasBookmark((bool) value!, context.AppUserBookmark
+            ChapterFilterField.Title => ChapterFilter.HasText(c => c.TitleName, comparison, (string) value!),
+            ChapterFilterField.Summary => ChapterFilter.HasText(c => c.Summary, comparison, (string) value!),
+            ChapterFilterField.Isbn => ChapterFilter.HasText(c => c.ISBN, comparison, (string) value!),
+            ChapterFilterField.StoryArc => ChapterFilter.HasText(c => c.StoryArc, comparison, (string) value!),
+            ChapterFilterField.SeriesGroup => ChapterFilter.HasText(c => c.SeriesGroup, comparison, (string) value!),
+            ChapterFilterField.ReleaseDate => ChapterFilter.HasDate(c => c.ReleaseDate, comparison, (DateTime?) value),
+            ChapterFilterField.DateAdded => ChapterFilter.HasDate(c => c.Created, comparison, (DateTime?) value),
+            ChapterFilterField.Language => ChapterFilter.HasLanguage(comparison, (IList<string>?) value ?? []),
+            ChapterFilterField.Pages => FilterQueryBuilder.CompareNumber<Chapter>(c => c.Pages, comparison, (float) value!),
+            ChapterFilterField.IsSpecial => c => c.IsSpecial == (bool) value!,
+            ChapterFilterField.Genres => ChapterFilter.HasGenre(comparison, (IList<int>?) value ?? []),
+            ChapterFilterField.Tags => ChapterFilter.HasTags(comparison, (IList<int>?) value ?? []),
+            ChapterFilterField.ReadingLists => ChapterFilter.HasReadingLists(comparison, (IList<int>?) value ?? [], userId),
+            ChapterFilterField.UserRating => ChapterFilter.HasRating(comparison, (float?) value ?? 0f, userId),
+            ChapterFilterField.AverageRating => ChapterFilter.HasAverageRating(comparison, (float?) value ?? 0f),
+            ChapterFilterField.ReadProgress => ChapterFilter.HasReadProgress(comparison, (float) value!, userId),
+            ChapterFilterField.ReadingDate => ChapterFilter.HasReadingDate(comparison, (DateTime) value!, userId),
+            ChapterFilterField.ReadLast => ChapterFilter.HasReadLast(comparison, (int) value!, userId),
+            ChapterFilterField.HasBookmark => ChapterFilter.HasBookmark((bool) value!, context.AppUserBookmark
                 .Where(b => b.AppUserId == userId)
                 .Select(b => b.ChapterId)),
-            _ when row.Role is { } role => query.HasPeople(comparison, (IList<int>?) value ?? [], role),
+            _ when row.Role is { } role => ChapterFilter.HasPeople(comparison, (IList<int>?) value ?? [], role),
             _ => throw new ArgumentOutOfRangeException(nameof(rule), $"Unexpected field: {rule.Field}"),
         };
     }
 
-    private static IQueryable<Chapter> ApplySeriesRule(IQueryable<Chapter> query, FilterRuleDto rule, DataContext context, int userId)
+    /// <summary>
+    /// Keeps the chapters whose series meets the rule
+    /// </summary>
+    private static Expression<Func<Chapter, bool>>? SeriesRuleCondition(FilterRuleDto rule, DataContext context, int userId)
     {
-        IQueryable<Series> allSeries = context.Series;
-        var matching = SeriesFilterEngine.ApplyRule(allSeries, rule, context, userId);
-        if (ReferenceEquals(matching, allSeries)) return query;
+        var seriesCondition = SeriesFilterEngine.RuleCondition(rule, context, userId);
+        if (seriesCondition == null) return null;
 
-        var seriesIds = matching.Select(s => s.Id);
-        return query.Where(c => seriesIds.Contains(c.Volume.SeriesId));
+        // An IN subquery: joining through c.Volume.Series instead ran about 2x slower on a dev library
+        var seriesIds = context.Series.Where(seriesCondition).Select(s => s.Id);
+        return c => seriesIds.Contains(c.Volume.SeriesId);
     }
 
     private static object ConvertValue(FilterFieldDefinition row, string value)

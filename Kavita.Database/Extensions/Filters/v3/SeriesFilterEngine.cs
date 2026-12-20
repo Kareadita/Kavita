@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using Kavita.Common;
 using Kavita.Database.Converters;
 using Kavita.Models.DTOs.Filtering.v2;
@@ -22,23 +23,16 @@ public static class SeriesFilterEngine
     {
         FilterV3Validator.Validate(request, FilterEntityType.Series);
 
-        var root = new FilterGroupDto
-        {
-            Op = FilterCombination.And,
-            Children = [.. request.Scope, request.Filter.Root],
-        };
-
-        return FilterQueryBuilder.ApplyTree(root, query, (rule, q) => ApplyRule(q, rule, context, userId));
+        return FilterQueryBuilder.ApplyTree(query, request, rule => RuleCondition(rule, context, userId));
     }
 
-    /// <returns>The given query itself when the rule filters nothing</returns>
-    internal static IQueryable<Series> ApplyRule(IQueryable<Series> query, FilterRuleDto rule, DataContext context, int userId)
+    /// <returns>Null when the rule filters nothing</returns>
+    internal static Expression<Func<Series, bool>>? RuleCondition(FilterRuleDto rule, DataContext context, int userId)
     {
         var field = SeriesFieldKeys.FieldsByKey[rule.Field];
         if (field == SeriesFilterField.Missing)
         {
-            return FilterQueryBuilder.ApplyTree(ExpandMissing(rule), query, (r, q) =>
-                ApplyRule(q, r, context, userId));
+            return FilterQueryBuilder.BuildCondition<Series>(ExpandMissing(rule), r => RuleCondition(r, context, userId));
         }
 
         var comparison = rule.Comparison;
@@ -46,38 +40,38 @@ public static class SeriesFilterEngine
 
         return field switch
         {
-            SeriesFilterField.Summary => query.HasSummary(true, comparison, (string) value),
-            SeriesFilterField.SeriesName => query.HasName(true, comparison, (string) value),
-            SeriesFilterField.Path => query.HasPath(true, comparison, (string) value),
-            SeriesFilterField.FilePath => query.HasFilePath(true, comparison, (string) value),
-            SeriesFilterField.PublicationStatus => query.HasPublicationStatus(true, comparison, (IList<PublicationStatus>) value),
-            SeriesFilterField.Languages => query.HasLanguage(true, comparison, (IList<string>) value),
-            SeriesFilterField.AgeRating => query.HasAgeRating(true, comparison, (IList<AgeRating>) value),
-            SeriesFilterField.UserRating => query.HasRating(true, comparison, (float) value, userId),
-            SeriesFilterField.Tags => query.HasTags(true, comparison, (IList<int>) value),
-            SeriesFilterField.Genres => query.HasGenre(true, comparison, (IList<int>) value),
-            SeriesFilterField.CollectionTags => query.HasCollectionTags(true, comparison, (IList<int>) value, userId),
-            SeriesFilterField.Libraries => query.HasLibrary(true, comparison, (IList<int>) value),
-            SeriesFilterField.WantToRead => query.HasWantToRead(true, comparison, (bool) value, context.AppUser
+            SeriesFilterField.Summary => SeriesFilter.HasSummary(comparison, (string) value),
+            SeriesFilterField.SeriesName => SeriesFilter.HasName(comparison, (string) value),
+            SeriesFilterField.Path => SeriesFilter.HasPath(comparison, (string) value),
+            SeriesFilterField.FilePath => SeriesFilter.HasFilePath(comparison, (string) value),
+            SeriesFilterField.PublicationStatus => SeriesFilter.HasPublicationStatus(comparison, (IList<PublicationStatus>) value),
+            SeriesFilterField.Languages => SeriesFilter.HasLanguage(comparison, (IList<string>) value),
+            SeriesFilterField.AgeRating => SeriesFilter.HasAgeRating(comparison, (IList<AgeRating>) value),
+            SeriesFilterField.UserRating => SeriesFilter.HasRating(comparison, (float) value, userId),
+            SeriesFilterField.Tags => SeriesFilter.HasTags(comparison, (IList<int>) value),
+            SeriesFilterField.Genres => SeriesFilter.HasGenre(comparison, (IList<int>) value),
+            SeriesFilterField.CollectionTags => SeriesFilter.HasCollectionTags(comparison, (IList<int>) value, userId),
+            SeriesFilterField.Libraries => SeriesFilter.HasLibrary(comparison, (IList<int>) value),
+            SeriesFilterField.WantToRead => SeriesFilter.HasWantToRead((bool) value, context.AppUser
                 .Where(u => u.Id == userId)
                 .SelectMany(u => u.WantToRead)
                 .Select(w => w.SeriesId)),
-            SeriesFilterField.ReadProgress => query.HasReadingProgress(true, comparison, (float) value, userId),
-            SeriesFilterField.Formats => query.HasFormat(true, comparison, (IList<MangaFormat>) value),
-            SeriesFilterField.ReleaseYear => query.HasReleaseYear(true, comparison, (int) value),
-            SeriesFilterField.ReadTime => query.HasAverageReadTime(true, comparison, (int) value),
-            SeriesFilterField.ReadingDate => query.HasReadingDate(true, comparison, (DateTime) value, userId),
-            SeriesFilterField.ReadLast => query.HasReadLast(true, comparison, (int) value, userId),
-            SeriesFilterField.AverageRating => query.HasAverageRating(true, comparison, (float) value),
-            SeriesFilterField.FileSize => query.HasFileSize(true, comparison, (long) value),
-            SeriesFilterField.CommunityRating => query.HasCommunityRating(true, comparison, (float) value),
-            SeriesFilterField.IsMatched => query.HasMatch(true, (bool) value),
-            SeriesFilterField.Provider => query.HasProvider(true, comparison, (IList<MetadataProvider>) value),
-            SeriesFilterField.HasExternalReviews => query.HasExternalReviews(true, (bool) value),
-            SeriesFilterField.HasRecommendations => query.HasRecommendations(true, (bool) value),
-            SeriesFilterField.MatchFailed => query.HasMatchFailed(true, (bool) value),
-            SeriesFilterField.MetadataExpires => query.HasMetadataExpires(true, comparison, (DateTime) value),
-            _ when SeriesFieldTable.Rows.GetValueOrDefault(field)?.Role is { } role => query.HasPeople(true, comparison, (IList<int>) value, role),
+            SeriesFilterField.ReadProgress => SeriesFilter.HasReadingProgress(comparison, (float) value, userId),
+            SeriesFilterField.Formats => SeriesFilter.HasFormat(comparison, (IList<MangaFormat>) value),
+            SeriesFilterField.ReleaseYear => SeriesFilter.HasReleaseYear(comparison, (int) value),
+            SeriesFilterField.ReadTime => SeriesFilter.HasAverageReadTime(comparison, (int) value),
+            SeriesFilterField.ReadingDate => SeriesFilter.HasReadingDate(comparison, (DateTime) value, userId),
+            SeriesFilterField.ReadLast => SeriesFilter.HasReadLast(comparison, (int) value, userId),
+            SeriesFilterField.AverageRating => SeriesFilter.HasAverageRating(comparison, (float) value),
+            SeriesFilterField.FileSize => SeriesFilter.HasFileSize(comparison, (long) value),
+            SeriesFilterField.CommunityRating => SeriesFilter.HasCommunityRating(comparison, (float) value),
+            SeriesFilterField.IsMatched => SeriesFilter.HasMatch((bool) value),
+            SeriesFilterField.Provider => SeriesFilter.HasProvider(comparison, (IList<MetadataProvider>) value),
+            SeriesFilterField.HasExternalReviews => SeriesFilter.HasExternalReviews((bool) value),
+            SeriesFilterField.HasRecommendations => SeriesFilter.HasRecommendations((bool) value),
+            SeriesFilterField.MatchFailed => SeriesFilter.HasMatchFailed((bool) value),
+            SeriesFilterField.MetadataExpires => SeriesFilter.HasMetadataExpires(comparison, (DateTime) value),
+            _ when SeriesFieldTable.Rows.GetValueOrDefault(field)?.Role is { } role => SeriesFilter.HasPeople(comparison, (IList<int>) value, role),
             _ => throw new ArgumentOutOfRangeException(nameof(rule), $"Unexpected field: {rule.Field}"),
         };
     }

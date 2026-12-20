@@ -96,7 +96,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var (unitOfWork, context, mapper) = await CreateDatabase();
         var user = await SetupHasProgress(unitOfWork, context);
 
-        var queryResult = await context.Series.HasReadingProgress(true, FilterComparison.LessThan, 50, user.Id)
+        var queryResult = await context.Series.Where(SeriesFilter.HasReadingProgress(FilterComparison.LessThan, 50, user.Id)!)
             .ToListAsync();
 
         Assert.Single(queryResult);
@@ -110,7 +110,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var user = await SetupHasProgress(unitOfWork, context);
 
         // Query series with progress <= 50%
-        var queryResult = await context.Series.HasReadingProgress(true, FilterComparison.LessThanEqual, 50, user.Id)
+        var queryResult = await context.Series.Where(SeriesFilter.HasReadingProgress(FilterComparison.LessThanEqual, 50, user.Id)!)
             .ToListAsync();
 
         Assert.Equal(2, queryResult.Count);
@@ -125,7 +125,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var user = await SetupHasProgress(unitOfWork, context);
 
         // Query series with progress > 50%
-        var queryResult = await context.Series.HasReadingProgress(true, FilterComparison.GreaterThan, 50, user.Id)
+        var queryResult = await context.Series.Where(SeriesFilter.HasReadingProgress(FilterComparison.GreaterThan, 50, user.Id)!)
             .ToListAsync();
 
         Assert.Single(queryResult);
@@ -139,7 +139,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var user = await SetupHasProgress(unitOfWork, context);
 
         // Query series with progress == 100%
-        var queryResult = await context.Series.HasReadingProgress(true, FilterComparison.Equal, 100, user.Id)
+        var queryResult = await context.Series.Where(SeriesFilter.HasReadingProgress(FilterComparison.Equal, 100, user.Id)!)
             .ToListAsync();
 
         Assert.Single(queryResult);
@@ -153,7 +153,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var user = await SetupHasProgress(unitOfWork, context);
 
         // Query series with progress < 100%
-        var queryResult = await context.Series.HasReadingProgress(true, FilterComparison.LessThan, 100, user.Id)
+        var queryResult = await context.Series.Where(SeriesFilter.HasReadingProgress(FilterComparison.LessThan, 100, user.Id)!)
             .ToListAsync();
 
         Assert.Equal(2, queryResult.Count);
@@ -168,7 +168,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var user = await SetupHasProgress(unitOfWork, context);
 
         // Query series with progress <= 100%
-        var queryResult = await context.Series.HasReadingProgress(true, FilterComparison.LessThanEqual, 100, user.Id)
+        var queryResult = await context.Series.Where(SeriesFilter.HasReadingProgress(FilterComparison.LessThanEqual, 100, user.Id)!)
             .ToListAsync();
 
         Assert.Equal(3, queryResult.Count);
@@ -217,7 +217,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         }, user.Id));
 
         // Query series with progress < 100%
-        var queryResult = await context.Series.HasReadingProgress(true, FilterComparison.LessThan, 100, user.Id)
+        var queryResult = await context.Series.Where(SeriesFilter.HasReadingProgress(FilterComparison.LessThan, 100, user.Id)!)
             .ToListAsync();
 
         Assert.Single(queryResult);
@@ -265,7 +265,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var (unitOfWork, context, mapper) = await CreateDatabase();
         await SetupHasLanguage(context);
 
-        var foundSeries = await context.Series.HasLanguage(true, FilterComparison.Equal, ["en"]).ToListAsync();
+        var foundSeries = await context.Series.Where(SeriesFilter.HasLanguage(FilterComparison.Equal, ["en"])!).ToListAsync();
         Assert.Single(foundSeries);
         Assert.Equal("en", foundSeries[0].Metadata.Language);
     }
@@ -276,7 +276,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var (unitOfWork, context, mapper) = await CreateDatabase();
         await SetupHasLanguage(context);
 
-        var foundSeries = await context.Series.HasLanguage(true, FilterComparison.NotEqual, ["en"]).ToListAsync();
+        var foundSeries = await context.Series.Where(SeriesFilter.HasLanguage(FilterComparison.NotEqual, ["en"])!).ToListAsync();
         Assert.Equal(2, foundSeries.Count);
         Assert.DoesNotContain(foundSeries, s => s.Metadata.Language == "en");
     }
@@ -287,7 +287,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var (unitOfWork, context, mapper) = await CreateDatabase();
         await SetupHasLanguage(context);
 
-        var foundSeries = await context.Series.HasLanguage(true, FilterComparison.Contains, ["en", "fr"]).ToListAsync();
+        var foundSeries = await context.Series.Where(SeriesFilter.HasLanguage(FilterComparison.Contains, ["en", "fr"])!).ToListAsync();
         Assert.Equal(2, foundSeries.Count);
         Assert.Contains(foundSeries, s => s.Metadata.Language == "en");
         Assert.Contains(foundSeries, s => s.Metadata.Language == "fr");
@@ -299,7 +299,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var (unitOfWork, context, mapper) = await CreateDatabase();
         await SetupHasLanguage(context);
 
-        var foundSeries = await context.Series.HasLanguage(true, FilterComparison.NotContains, ["en", "fr"]).ToListAsync();
+        var foundSeries = await context.Series.Where(SeriesFilter.HasLanguage(FilterComparison.NotContains, ["en", "fr"])!).ToListAsync();
         Assert.Single(foundSeries);
         Assert.Equal("es", foundSeries[0].Metadata.Language);
     }
@@ -311,11 +311,11 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         await SetupHasLanguage(context);
 
         // Since "MustContains" matches all the provided languages, no series should match in this case.
-        var foundSeries = await context.Series.HasLanguage(true, FilterComparison.MustContains, ["en", "fr"]).ToListAsync();
+        var foundSeries = await context.Series.Where(SeriesFilter.HasLanguage(FilterComparison.MustContains, ["en", "fr"])!).ToListAsync();
         Assert.Empty(foundSeries);
 
         // Single language should work.
-        foundSeries = await context.Series.HasLanguage(true, FilterComparison.MustContains, ["en"]).ToListAsync();
+        foundSeries = await context.Series.Where(SeriesFilter.HasLanguage(FilterComparison.MustContains, ["en"])!).ToListAsync();
         Assert.Single(foundSeries);
         Assert.Equal("en", foundSeries[0].Metadata.Language);
     }
@@ -326,30 +326,16 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var (unitOfWork, context, mapper) = await CreateDatabase();
         await SetupHasLanguage(context);
 
-        var foundSeries = await context.Series.HasLanguage(true, FilterComparison.Matches, ["e"]).ToListAsync();
+        var foundSeries = await context.Series.Where(SeriesFilter.HasLanguage(FilterComparison.Matches, ["e"])!).ToListAsync();
         Assert.Equal(2, foundSeries.Count);
         Assert.Contains("en", foundSeries.Select(s => s.Metadata.Language));
         Assert.Contains("es", foundSeries.Select(s => s.Metadata.Language));
     }
 
     [Fact]
-    public async Task HasLanguage_DisabledCondition_ReturnsAll()
+    public void HasLanguage_EmptyLanguageList_FiltersNothing()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        await SetupHasLanguage(context);
-
-        var foundSeries = await context.Series.HasLanguage(false, FilterComparison.Equal, ["en"]).ToListAsync();
-        Assert.Equal(3, foundSeries.Count);
-    }
-
-    [Fact]
-    public async Task HasLanguage_EmptyLanguageList_ReturnsAll()
-    {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        await SetupHasLanguage(context);
-
-        var foundSeries = await context.Series.HasLanguage(true, FilterComparison.Equal, new List<string>()).ToListAsync();
-        Assert.Equal(3, foundSeries.Count);
+        Assert.Null(SeriesFilter.HasLanguage(FilterComparison.Equal, new List<string>()));
     }
 
     #endregion
@@ -394,7 +380,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var (unitOfWork, context, mapper) = await CreateDatabase();
         await SetupHasAverageRating(context);
 
-        var series = await context.Series.HasAverageRating(true, FilterComparison.Equal, 100).ToListAsync();
+        var series = await context.Series.Where(SeriesFilter.HasAverageRating(FilterComparison.Equal, 100)!).ToListAsync();
         Assert.Single(series);
         Assert.Equal("Full", series[0].Name);
     }
@@ -405,7 +391,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var (unitOfWork, context, mapper) = await CreateDatabase();
         await SetupHasAverageRating(context);
 
-        var series = await context.Series.HasAverageRating(true, FilterComparison.GreaterThan, 50).ToListAsync();
+        var series = await context.Series.Where(SeriesFilter.HasAverageRating(FilterComparison.GreaterThan, 50)!).ToListAsync();
         Assert.Single(series);
         Assert.Equal("Full", series[0].Name);
     }
@@ -416,7 +402,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var (unitOfWork, context, mapper) = await CreateDatabase();
         await SetupHasAverageRating(context);
 
-        var series = await context.Series.HasAverageRating(true, FilterComparison.GreaterThanEqual, 50).ToListAsync();
+        var series = await context.Series.Where(SeriesFilter.HasAverageRating(FilterComparison.GreaterThanEqual, 50)!).ToListAsync();
         Assert.Equal(2, series.Count);
         Assert.Contains(series, s => s.Name == "Partial");
         Assert.Contains(series, s => s.Name == "Full");
@@ -428,7 +414,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var (unitOfWork, context, mapper) = await CreateDatabase();
         await SetupHasAverageRating(context);
 
-        var series = await context.Series.HasAverageRating(true, FilterComparison.LessThan, 50).ToListAsync();
+        var series = await context.Series.Where(SeriesFilter.HasAverageRating(FilterComparison.LessThan, 50)!).ToListAsync();
         Assert.Single(series);
         Assert.Equal("None", series[0].Name);
     }
@@ -439,7 +425,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var (unitOfWork, context, mapper) = await CreateDatabase();
         await SetupHasAverageRating(context);
 
-        var series = await context.Series.HasAverageRating(true, FilterComparison.LessThanEqual, 50).ToListAsync();
+        var series = await context.Series.Where(SeriesFilter.HasAverageRating(FilterComparison.LessThanEqual, 50)!).ToListAsync();
         Assert.Equal(2, series.Count);
         Assert.Contains(series, s => s.Name == "None");
         Assert.Contains(series, s => s.Name == "Partial");
@@ -451,19 +437,9 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var (unitOfWork, context, mapper) = await CreateDatabase();
         await SetupHasAverageRating(context);
 
-        var series = await context.Series.HasAverageRating(true, FilterComparison.NotEqual, 100).ToListAsync();
+        var series = await context.Series.Where(SeriesFilter.HasAverageRating(FilterComparison.NotEqual, 100)!).ToListAsync();
         Assert.Equal(2, series.Count);
         Assert.DoesNotContain(series, s => s.Name == "Full");
-    }
-
-    [Fact]
-    public async Task HasAverageRating_ConditionFalse_ReturnsAll()
-    {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        await SetupHasAverageRating(context);
-
-        var series = await context.Series.HasAverageRating(false, FilterComparison.Equal, 100).ToListAsync();
-        Assert.Equal(3, series.Count);
     }
 
     [Fact]
@@ -472,7 +448,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var (unitOfWork, context, mapper) = await CreateDatabase();
         await SetupHasAverageRating(context);
 
-        var series = await context.Series.HasAverageRating(true, FilterComparison.Equal, -1).ToListAsync();
+        var series = await context.Series.Where(SeriesFilter.HasAverageRating(FilterComparison.Equal, -1)!).ToListAsync();
         Assert.Single(series);
         Assert.Equal("None", series[0].Name);
     }
@@ -488,8 +464,8 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
             .Build());
         await context.SaveChangesAsync();
 
-        var empty = await context.Series.HasAverageRating(true, FilterComparison.IsEmpty, 0).Select(s => s.Name).OrderBy(n => n).ToListAsync();
-        var notEmpty = await context.Series.HasAverageRating(true, FilterComparison.IsNotEmpty, 0).Select(s => s.Name).OrderBy(n => n).ToListAsync();
+        var empty = await context.Series.Where(SeriesFilter.HasAverageRating(FilterComparison.IsEmpty, 0)!).Select(s => s.Name).OrderBy(n => n).ToListAsync();
+        var notEmpty = await context.Series.Where(SeriesFilter.HasAverageRating(FilterComparison.IsNotEmpty, 0)!).Select(s => s.Name).OrderBy(n => n).ToListAsync();
 
         Assert.Equal(["No Ratings", "No Row", "None"], empty);
         Assert.Equal(["Full", "Partial"], notEmpty);
@@ -537,7 +513,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var (unitOfWork, context, mapper) = await CreateDatabase();
         await SetupHasPublicationStatus(context);
 
-        var foundSeries = await context.Series.HasPublicationStatus(true, FilterComparison.Equal, new List<PublicationStatus> { PublicationStatus.Cancelled }).ToListAsync();
+        var foundSeries = await context.Series.Where(SeriesFilter.HasPublicationStatus(FilterComparison.Equal, new List<PublicationStatus> { PublicationStatus.Cancelled })!).ToListAsync();
         Assert.Single(foundSeries);
         Assert.Equal("Cancelled", foundSeries[0].Name);
     }
@@ -548,7 +524,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var (unitOfWork, context, mapper) = await CreateDatabase();
         await SetupHasPublicationStatus(context);
 
-        var foundSeries = await context.Series.HasPublicationStatus(true, FilterComparison.Contains, new List<PublicationStatus> { PublicationStatus.Cancelled, PublicationStatus.Completed }).ToListAsync();
+        var foundSeries = await context.Series.Where(SeriesFilter.HasPublicationStatus(FilterComparison.Contains, new List<PublicationStatus> { PublicationStatus.Cancelled, PublicationStatus.Completed })!).ToListAsync();
         Assert.Equal(2, foundSeries.Count);
         Assert.Contains(foundSeries, s => s.Name == "Cancelled");
         Assert.Contains(foundSeries, s => s.Name == "Completed");
@@ -560,7 +536,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var (unitOfWork, context, mapper) = await CreateDatabase();
         await SetupHasPublicationStatus(context);
 
-        var foundSeries = await context.Series.HasPublicationStatus(true, FilterComparison.NotContains, new List<PublicationStatus> { PublicationStatus.Cancelled }).ToListAsync();
+        var foundSeries = await context.Series.Where(SeriesFilter.HasPublicationStatus(FilterComparison.NotContains, new List<PublicationStatus> { PublicationStatus.Cancelled })!).ToListAsync();
         Assert.Equal(2, foundSeries.Count);
         Assert.Contains(foundSeries, s => s.Name == "OnGoing");
         Assert.Contains(foundSeries, s => s.Name == "Completed");
@@ -572,30 +548,16 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var (unitOfWork, context, mapper) = await CreateDatabase();
         await SetupHasPublicationStatus(context);
 
-        var foundSeries = await context.Series.HasPublicationStatus(true, FilterComparison.NotEqual, new List<PublicationStatus> { PublicationStatus.OnGoing }).ToListAsync();
+        var foundSeries = await context.Series.Where(SeriesFilter.HasPublicationStatus(FilterComparison.NotEqual, new List<PublicationStatus> { PublicationStatus.OnGoing })!).ToListAsync();
         Assert.Equal(2, foundSeries.Count);
         Assert.Contains(foundSeries, s => s.Name == "Cancelled");
         Assert.Contains(foundSeries, s => s.Name == "Completed");
     }
 
     [Fact]
-    public async Task HasPublicationStatus_ConditionFalse_ReturnsAll()
+    public void HasPublicationStatus_EmptyPubStatuses_FiltersNothing()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        await SetupHasPublicationStatus(context);
-
-        var foundSeries = await context.Series.HasPublicationStatus(false, FilterComparison.Equal, new List<PublicationStatus> { PublicationStatus.Cancelled }).ToListAsync();
-        Assert.Equal(3, foundSeries.Count);
-    }
-
-    [Fact]
-    public async Task HasPublicationStatus_EmptyPubStatuses_ReturnsAll()
-    {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        await SetupHasPublicationStatus(context);
-
-        var foundSeries = await context.Series.HasPublicationStatus(true, FilterComparison.Equal, new List<PublicationStatus>()).ToListAsync();
-        Assert.Equal(3, foundSeries.Count);
+        Assert.Null(SeriesFilter.HasPublicationStatus(FilterComparison.Equal, new List<PublicationStatus>()));
     }
 
     #endregion
@@ -639,7 +601,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var (unitOfWork, context, mapper) = await CreateDatabase();
         await SetupHasAgeRating(context);
 
-        var foundSeries = await context.Series.HasAgeRating(true, FilterComparison.Equal, [AgeRating.G]).ToListAsync();
+        var foundSeries = await context.Series.Where(SeriesFilter.HasAgeRating(FilterComparison.Equal, [AgeRating.G])!).ToListAsync();
         Assert.Single(foundSeries);
         Assert.Equal("G", foundSeries[0].Name);
     }
@@ -650,7 +612,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var (unitOfWork, context, mapper) = await CreateDatabase();
         await SetupHasAgeRating(context);
 
-        var foundSeries = await context.Series.HasAgeRating(true, FilterComparison.Contains, new List<AgeRating> { AgeRating.G, AgeRating.Mature }).ToListAsync();
+        var foundSeries = await context.Series.Where(SeriesFilter.HasAgeRating(FilterComparison.Contains, new List<AgeRating> { AgeRating.G, AgeRating.Mature })!).ToListAsync();
         Assert.Equal(2, foundSeries.Count);
         Assert.Contains(foundSeries, s => s.Name == "G");
         Assert.Contains(foundSeries, s => s.Name == "Mature");
@@ -662,7 +624,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var (unitOfWork, context, mapper) = await CreateDatabase();
         await SetupHasAgeRating(context);
 
-        var foundSeries = await context.Series.HasAgeRating(true, FilterComparison.NotContains, new List<AgeRating> { AgeRating.Unknown }).ToListAsync();
+        var foundSeries = await context.Series.Where(SeriesFilter.HasAgeRating(FilterComparison.NotContains, new List<AgeRating> { AgeRating.Unknown })!).ToListAsync();
         Assert.Equal(2, foundSeries.Count);
         Assert.Contains(foundSeries, s => s.Name == "G");
         Assert.Contains(foundSeries, s => s.Name == "Mature");
@@ -674,7 +636,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var (unitOfWork, context, mapper) = await CreateDatabase();
         await SetupHasAgeRating(context);
 
-        var foundSeries = await context.Series.HasAgeRating(true, FilterComparison.NotEqual, new List<AgeRating> { AgeRating.G }).ToListAsync();
+        var foundSeries = await context.Series.Where(SeriesFilter.HasAgeRating(FilterComparison.NotEqual, new List<AgeRating> { AgeRating.G })!).ToListAsync();
         Assert.Equal(2, foundSeries.Count);
         Assert.Contains(foundSeries, s => s.Name == "Unknown");
         Assert.Contains(foundSeries, s => s.Name == "Mature");
@@ -686,7 +648,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var (unitOfWork, context, mapper) = await CreateDatabase();
         await SetupHasAgeRating(context);
 
-        var foundSeries = await context.Series.HasAgeRating(true, FilterComparison.GreaterThan, new List<AgeRating> { AgeRating.Unknown }).ToListAsync();
+        var foundSeries = await context.Series.Where(SeriesFilter.HasAgeRating(FilterComparison.GreaterThan, new List<AgeRating> { AgeRating.Unknown })!).ToListAsync();
         Assert.Equal(2, foundSeries.Count);
         Assert.Contains(foundSeries, s => s.Name == "G");
         Assert.Contains(foundSeries, s => s.Name == "Mature");
@@ -698,7 +660,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var (unitOfWork, context, mapper) = await CreateDatabase();
         await SetupHasAgeRating(context);
 
-        var foundSeries = await context.Series.HasAgeRating(true, FilterComparison.GreaterThanEqual, new List<AgeRating> { AgeRating.G }).ToListAsync();
+        var foundSeries = await context.Series.Where(SeriesFilter.HasAgeRating(FilterComparison.GreaterThanEqual, new List<AgeRating> { AgeRating.G })!).ToListAsync();
         Assert.Equal(2, foundSeries.Count);
         Assert.Contains(foundSeries, s => s.Name == "G");
         Assert.Contains(foundSeries, s => s.Name == "Mature");
@@ -710,7 +672,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var (unitOfWork, context, mapper) = await CreateDatabase();
         await SetupHasAgeRating(context);
 
-        var foundSeries = await context.Series.HasAgeRating(true, FilterComparison.LessThan, new List<AgeRating> { AgeRating.Mature }).ToListAsync();
+        var foundSeries = await context.Series.Where(SeriesFilter.HasAgeRating(FilterComparison.LessThan, new List<AgeRating> { AgeRating.Mature })!).ToListAsync();
         Assert.Equal(2, foundSeries.Count);
         Assert.Contains(foundSeries, s => s.Name == "Unknown");
         Assert.Contains(foundSeries, s => s.Name == "G");
@@ -722,30 +684,16 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var (unitOfWork, context, mapper) = await CreateDatabase();
         await SetupHasAgeRating(context);
 
-        var foundSeries = await context.Series.HasAgeRating(true, FilterComparison.LessThanEqual, new List<AgeRating> { AgeRating.G }).ToListAsync();
+        var foundSeries = await context.Series.Where(SeriesFilter.HasAgeRating(FilterComparison.LessThanEqual, new List<AgeRating> { AgeRating.G })!).ToListAsync();
         Assert.Equal(2, foundSeries.Count);
         Assert.Contains(foundSeries, s => s.Name == "Unknown");
         Assert.Contains(foundSeries, s => s.Name == "G");
     }
 
     [Fact]
-    public async Task HasAgeRating_ConditionFalse_ReturnsAll()
+    public void HasAgeRating_EmptyRatings_FiltersNothing()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        await SetupHasAgeRating(context);
-
-        var foundSeries = await context.Series.HasAgeRating(false, FilterComparison.Equal, new List<AgeRating> { AgeRating.G }).ToListAsync();
-        Assert.Equal(3, foundSeries.Count);
-    }
-
-    [Fact]
-    public async Task HasAgeRating_EmptyRatings_ReturnsAll()
-    {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        await SetupHasAgeRating(context);
-
-        var foundSeries = await context.Series.HasAgeRating(true, FilterComparison.Equal, new List<AgeRating>()).ToListAsync();
-        Assert.Equal(3, foundSeries.Count);
+        Assert.Null(SeriesFilter.HasAgeRating(FilterComparison.Equal, new List<AgeRating>()));
     }
 
     #endregion
@@ -790,7 +738,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var (unitOfWork, context, mapper) = await CreateDatabase();
         await SetupHasReleaseYear(context);
 
-        var foundSeries = await context.Series.HasReleaseYear(true, FilterComparison.Equal, 2020).ToListAsync();
+        var foundSeries = await context.Series.Where(SeriesFilter.HasReleaseYear(FilterComparison.Equal, 2020)!).ToListAsync();
         Assert.Single(foundSeries);
         Assert.Equal("2020", foundSeries[0].Name);
     }
@@ -801,7 +749,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var (unitOfWork, context, mapper) = await CreateDatabase();
         await SetupHasReleaseYear(context);
 
-        var foundSeries = await context.Series.HasReleaseYear(true, FilterComparison.GreaterThan, 2000).ToListAsync();
+        var foundSeries = await context.Series.Where(SeriesFilter.HasReleaseYear(FilterComparison.GreaterThan, 2000)!).ToListAsync();
         Assert.Equal(2, foundSeries.Count);
         Assert.Contains(foundSeries, s => s.Name == "2020");
         Assert.Contains(foundSeries, s => s.Name == "2025");
@@ -813,7 +761,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var (unitOfWork, context, mapper) = await CreateDatabase();
         await SetupHasReleaseYear(context);
 
-        var foundSeries = await context.Series.HasReleaseYear(true, FilterComparison.LessThan, 2025).ToListAsync();
+        var foundSeries = await context.Series.Where(SeriesFilter.HasReleaseYear(FilterComparison.LessThan, 2025)!).ToListAsync();
         Assert.Equal(2, foundSeries.Count);
         Assert.Contains(foundSeries, s => s.Name == "2000");
         Assert.Contains(foundSeries, s => s.Name == "2020");
@@ -827,7 +775,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
 
         var years = DateTime.UtcNow.Year - 2020;
 
-        var foundSeries = await context.Series.HasReleaseYear(true, FilterComparison.IsInLast, years).ToListAsync();
+        var foundSeries = await context.Series.Where(SeriesFilter.HasReleaseYear(FilterComparison.IsInLast, years)!).ToListAsync();
         Assert.Equal(2, foundSeries.Count);
     }
 
@@ -839,29 +787,15 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
 
         var years = DateTime.UtcNow.Year - 2020;
 
-        var foundSeries = await context.Series.HasReleaseYear(true, FilterComparison.IsNotInLast, years).ToListAsync();
+        var foundSeries = await context.Series.Where(SeriesFilter.HasReleaseYear(FilterComparison.IsNotInLast, years)!).ToListAsync();
         Assert.Single(foundSeries);
         Assert.Contains(foundSeries, s => s.Name == "2000");
     }
 
     [Fact]
-    public async Task HasReleaseYear_ConditionFalse_ReturnsAll()
+    public void HasReleaseYear_ReleaseYearNull_FiltersNothing()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        await SetupHasReleaseYear(context);
-
-        var foundSeries = await context.Series.HasReleaseYear(false, FilterComparison.Equal, 2020).ToListAsync();
-        Assert.Equal(3, foundSeries.Count);
-    }
-
-    [Fact]
-    public async Task HasReleaseYear_ReleaseYearNull_ReturnsAll()
-    {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        await SetupHasReleaseYear(context);
-
-        var foundSeries = await context.Series.HasReleaseYear(true, FilterComparison.Equal, null).ToListAsync();
-        Assert.Equal(3, foundSeries.Count);
+        Assert.Null(SeriesFilter.HasReleaseYear(FilterComparison.Equal, null));
     }
 
     [Fact]
@@ -881,7 +815,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         context.Library.Add(library);
         await context.SaveChangesAsync();
 
-        var foundSeries = await context.Series.HasReleaseYear(true, FilterComparison.IsEmpty, 0).ToListAsync();
+        var foundSeries = await context.Series.Where(SeriesFilter.HasReleaseYear(FilterComparison.IsEmpty, 0)!).ToListAsync();
         Assert.Single(foundSeries);
         Assert.Equal("EmptyYear", foundSeries[0].Name);
     }
@@ -948,7 +882,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var user = await SetupHasRating(unitOfWork, context);
 
         var foundSeries = await context.Series
-            .HasRating(true, FilterComparison.Equal, 4.5f, user.Id)
+            .Where(SeriesFilter.HasRating(FilterComparison.Equal, 4.5f, user.Id)!)
             .ToListAsync();
 
         Assert.Single(foundSeries);
@@ -962,7 +896,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var user = await SetupHasRating(unitOfWork, context);
 
         var foundSeries = await context.Series
-            .HasRating(true, FilterComparison.GreaterThan, 0, user.Id)
+            .Where(SeriesFilter.HasRating(FilterComparison.GreaterThan, 0, user.Id)!)
             .ToListAsync();
 
         Assert.Single(foundSeries);
@@ -976,7 +910,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var user = await SetupHasRating(unitOfWork, context);
 
         var foundSeries = await context.Series
-            .HasRating(true, FilterComparison.LessThan, 4.5f, user.Id)
+            .Where(SeriesFilter.HasRating(FilterComparison.LessThan, 4.5f, user.Id)!)
             .ToListAsync();
 
         Assert.Single(foundSeries);
@@ -990,7 +924,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var user = await SetupHasRating(unitOfWork, context);
 
         var foundSeries = await context.Series
-            .HasRating(true, FilterComparison.IsEmpty, 0, user.Id)
+            .Where(SeriesFilter.HasRating(FilterComparison.IsEmpty, 0, user.Id)!)
             .ToListAsync();
 
         Assert.Single(foundSeries);
@@ -1004,7 +938,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var user = await SetupHasRating(unitOfWork, context);
 
         var foundSeries = await context.Series
-            .HasRating(true, FilterComparison.GreaterThanEqual, 4.5f, user.Id)
+            .Where(SeriesFilter.HasRating(FilterComparison.GreaterThanEqual, 4.5f, user.Id)!)
             .ToListAsync();
 
         Assert.Single(foundSeries);
@@ -1018,7 +952,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var user = await SetupHasRating(unitOfWork, context);
 
         var foundSeries = await context.Series
-            .HasRating(true, FilterComparison.LessThanEqual, 0, user.Id)
+            .Where(SeriesFilter.HasRating(FilterComparison.LessThanEqual, 0, user.Id)!)
             .ToListAsync();
 
         Assert.Single(foundSeries);
@@ -1041,7 +975,39 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
 
     #region HasReadingDate
 
+    [Fact]
+    public async Task HasReadingDate_ComparesWholeDays()
+    {
+        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var user = await SetupHasProgress(unitOfWork, context);
 
+        // Partial was read mid-morning on the 13th, Full on the 14th
+        var readAt = new Dictionary<string, DateTime>
+        {
+            ["Partial"] = new(2026, 12, 13, 10, 55, 23),
+            ["Full"] = new(2026, 12, 14, 8, 0, 0),
+        };
+        foreach (var (name, date) in readAt)
+        {
+            var seriesId = await context.Series.Where(s => s.Name == name).Select(s => s.Id).SingleAsync();
+            await context.AppUserProgresses.Where(p => p.SeriesId == seriesId)
+                .ExecuteUpdateAsync(p => p.SetProperty(x => x.LastModified, date));
+        }
+
+        var day = new DateTime(2026, 12, 13);
+        async Task<List<string>> Matching(FilterComparison comparison) => await context.Series
+            .Where(SeriesFilter.HasReadingDate(comparison, day, user.Id)!)
+            .Select(s => s.Name)
+            .OrderBy(n => n)
+            .ToListAsync();
+
+        Assert.Equal(["Partial"], await Matching(FilterComparison.Equal));
+        Assert.Equal(["Full"], await Matching(FilterComparison.NotEqual));
+        Assert.Equal(["Full"], await Matching(FilterComparison.IsAfter));
+        Assert.Equal(["Full", "Partial"], await Matching(FilterComparison.GreaterThanEqual));
+        Assert.Equal(["Partial"], await Matching(FilterComparison.LessThanEqual));
+        Assert.Empty(await Matching(FilterComparison.IsBefore));
+    }
 
     #endregion
 
@@ -1108,7 +1074,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         await SetupHasName(context);
 
         var foundSeries = await context.Series
-            .HasName(true, FilterComparison.Equal, "My Dress-Up Darling")
+            .Where(SeriesFilter.HasName(FilterComparison.Equal, "My Dress-Up Darling")!)
             .ToListAsync();
 
         Assert.Single(foundSeries);
@@ -1122,7 +1088,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         await SetupHasName(context);
 
         var foundSeries = await context.Series
-            .HasName(true, FilterComparison.Equal, "Ijiranaide, Nagatoro-san")
+            .Where(SeriesFilter.HasName(FilterComparison.Equal, "Ijiranaide, Nagatoro-san")!)
             .ToListAsync();
 
         Assert.Single(foundSeries);
@@ -1136,7 +1102,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         await SetupHasName(context);
 
         var foundSeries = await context.Series
-            .HasName(true, FilterComparison.BeginsWith, "My Dress")
+            .Where(SeriesFilter.HasName(FilterComparison.BeginsWith, "My Dress")!)
             .ToListAsync();
 
         Assert.Single(foundSeries);
@@ -1150,7 +1116,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         await SetupHasName(context);
 
         var foundSeries = await context.Series
-            .HasName(true, FilterComparison.BeginsWith, "Sono Bisque")
+            .Where(SeriesFilter.HasName(FilterComparison.BeginsWith, "Sono Bisque")!)
             .ToListAsync();
 
         Assert.Single(foundSeries);
@@ -1164,7 +1130,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         await SetupHasName(context);
 
         var foundSeries = await context.Series
-            .HasName(true, FilterComparison.EndsWith, "Nagatoro")
+            .Where(SeriesFilter.HasName(FilterComparison.EndsWith, "Nagatoro")!)
             .ToListAsync();
 
         Assert.Single(foundSeries);
@@ -1178,7 +1144,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         await SetupHasName(context);
 
         var foundSeries = await context.Series
-            .HasName(true, FilterComparison.Matches, "Toy With Me")
+            .Where(SeriesFilter.HasName(FilterComparison.Matches, "Toy With Me")!)
             .ToListAsync();
 
         Assert.Single(foundSeries);
@@ -1192,7 +1158,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         await SetupHasName(context);
 
         var foundSeries = await context.Series
-            .HasName(true, FilterComparison.NotEqual, "My Dress-Up Darling")
+            .Where(SeriesFilter.HasName(FilterComparison.NotEqual, "My Dress-Up Darling")!)
             .ToListAsync();
 
         Assert.Equal(2, foundSeries.Count);
@@ -1248,7 +1214,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         await SetupHasSummary(context);
 
         var foundSeries = await context.Series
-            .HasSummary(true, FilterComparison.Equal, "I like hippos")
+            .Where(SeriesFilter.HasSummary(FilterComparison.Equal, "I like hippos")!)
             .ToListAsync();
 
         Assert.Single(foundSeries);
@@ -1262,7 +1228,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         await SetupHasSummary(context);
 
         var foundSeries = await context.Series
-            .HasSummary(true, FilterComparison.BeginsWith, "I like h")
+            .Where(SeriesFilter.HasSummary(FilterComparison.BeginsWith, "I like h")!)
             .ToListAsync();
 
         Assert.Single(foundSeries);
@@ -1276,7 +1242,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         await SetupHasSummary(context);
 
         var foundSeries = await context.Series
-            .HasSummary(true, FilterComparison.EndsWith, "apples")
+            .Where(SeriesFilter.HasSummary(FilterComparison.EndsWith, "apples")!)
             .ToListAsync();
 
         Assert.Single(foundSeries);
@@ -1290,7 +1256,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         await SetupHasSummary(context);
 
         var foundSeries = await context.Series
-            .HasSummary(true, FilterComparison.Matches, "like ducks")
+            .Where(SeriesFilter.HasSummary(FilterComparison.Matches, "like ducks")!)
             .ToListAsync();
 
         Assert.Single(foundSeries);
@@ -1304,7 +1270,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         await SetupHasSummary(context);
 
         var foundSeries = await context.Series
-            .HasSummary(true, FilterComparison.NotEqual, "I like ducks")
+            .Where(SeriesFilter.HasSummary(FilterComparison.NotEqual, "I like ducks")!)
             .ToListAsync();
 
         Assert.Equal(3, foundSeries.Count);
@@ -1318,7 +1284,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         await SetupHasSummary(context);
 
         var foundSeries = await context.Series
-            .HasSummary(true, FilterComparison.IsEmpty, string.Empty)
+            .Where(SeriesFilter.HasSummary(FilterComparison.IsEmpty, string.Empty)!)
             .ToListAsync();
 
         Assert.Single(foundSeries);
