@@ -335,6 +335,7 @@ public class SeriesService(
                 series.Metadata.PublisherLocked = updateSeriesMetadataDto.SeriesMetadata.PublisherLocked;
                 series.Metadata.TranslatorLocked = updateSeriesMetadataDto.SeriesMetadata.TranslatorLocked;
                 series.Metadata.LocationLocked = updateSeriesMetadataDto.SeriesMetadata.LocationLocked;
+                series.Metadata.TeamLocked = updateSeriesMetadataDto.SeriesMetadata.TeamLocked;
                 series.Metadata.CoverArtistLocked = updateSeriesMetadataDto.SeriesMetadata.CoverArtistLocked;
                 series.Metadata.WriterLocked = updateSeriesMetadataDto.SeriesMetadata.WriterLocked;
                 series.Metadata.SummaryLocked = updateSeriesMetadataDto.SeriesMetadata.SummaryLocked;
