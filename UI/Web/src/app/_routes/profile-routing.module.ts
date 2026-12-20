@@ -10,6 +10,7 @@ export const routes: Routes = [
     component: ProfileComponent,
     pathMatch: 'full',
     canActivate: [profileGuard],
+    data: {reuseRoute: false},
     resolve: {
       memberInfo: memberInfoResolver
     }

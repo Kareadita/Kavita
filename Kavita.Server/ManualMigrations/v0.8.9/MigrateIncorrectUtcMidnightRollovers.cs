@@ -49,7 +49,7 @@ public class MigrateIncorrectUtcTimes: ManualMigration
                 }
 
                 var wantedStartUtc = session.StartTime.ToUtcSafe();
-                if (session.StartTimeUtc != wantedStartUtc)
+                if (TimeZoneInfo.Local.IsInvalidTime(session.StartTime) && session.StartTimeUtc != wantedStartUtc)
                 {
                     session.StartTimeUtc = wantedStartUtc;
                     context.Entry(session).State = EntityState.Modified;
