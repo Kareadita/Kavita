@@ -862,6 +862,9 @@ public class ProcessSeries(
     private int RemoveUnmappedEntities(Series series, HashSet<int> foundVolumes, HashSet<int> foundChapters,
         HashSet<int> unverifiedFileIds)
     {
+        // Ensure all FKs in the loaded entities have been remapped to what their navigational property says
+        unitOfWork.DataContext.ChangeTracker.DetectChanges();
+
         var unmappedVolumes = series.Volumes
             .Where(v => !foundVolumes.Contains(v.Id) && !HasUnverifiedFile(v.Chapters.SelectMany(c => c.Files)))
             .ToList();
