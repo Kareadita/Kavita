@@ -23,6 +23,8 @@ export class KavitaPlusRegistrationErrorCodePipe implements PipeTransform {
         return this.translocoService.translate('kavita-plus-registration-error-code-pipe.subscription-inactive');
       case KavitaPlusRegistrationErrorCode.InternalError:
         return this.translocoService.translate('kavita-plus-registration-error-code-pipe.internal-error');
+      case KavitaPlusRegistrationErrorCode.Blocked:
+        return this.translocoService.translate('kavita-plus-registration-error-code-pipe.blocked');
       default:
         return this.translocoService.translate('kavita-plus-registration-error-code-pipe.internal-error');
     }

@@ -5,6 +5,12 @@
     <button type="button" class="btn-close" [attr.aria-label]="t('close')" (click)="modal.dismiss()"></button>
   </div>
   <div class="modal-body">
+    @if (errorCode() !== null) {
+      <div class="alert alert-warning" role="alert">
+        {{errorCode() | kavitaPlusRegistrationErrorCode}}
+      </div>
+    }
+
     <app-edit-license-key (updated)="updateFormData($event)" />
 
   </div>

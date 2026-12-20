@@ -42,7 +42,7 @@ public interface IKavitaPlusApiService
     Task<KavitaPlusLicenseUsageDto> GetLicenseUsage(CancellationToken ct = default);
     Task<bool> CancelLicenseAsync(CancelKavitaPlusLicenseDto dto, CancellationToken ct);
     Task<IList<KavitaPlusProductInfoDto>> GetProducts(CancellationToken ct = default);
-    Task<string?> RenewLicenseAsync(RenewKavitaPlusLicenseDto dto, CancellationToken ct);
+    Task<KPlusResult<RenewSubscriptionResponseDto>> RenewLicenseAsync(RenewKavitaPlusLicenseDto dto, CancellationToken ct);
     Task<bool> ChangeEmail(ChangeEmailOnLicenseDto dto, CancellationToken ct);
 
     /// <summary>
