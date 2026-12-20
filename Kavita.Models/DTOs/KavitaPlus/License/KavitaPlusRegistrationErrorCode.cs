@@ -13,5 +13,7 @@ public enum KavitaPlusRegistrationErrorCode
     [Description("Subscription Inactive")]
     SubscriptionInactive = 3,
     [Description("Internal Error")]
-    InternalError = 4
+    InternalError = 4,
+    [Description("Blocked")]
+    Blocked = 5
 }

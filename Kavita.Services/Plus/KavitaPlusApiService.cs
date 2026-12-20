@@ -376,7 +376,7 @@ public class KavitaPlusApiService(ILogger<KavitaPlusApiService> logger, IUnitOfW
         return [];
     }
 
-    public async Task<string?> RenewLicenseAsync(RenewKavitaPlusLicenseDto dto, CancellationToken ct)
+    public async Task<KPlusResult<RenewSubscriptionResponseDto>> RenewLicenseAsync(RenewKavitaPlusLicenseDto dto, CancellationToken ct)
     {
         try
         {
@@ -386,14 +386,17 @@ public class KavitaPlusApiService(ILogger<KavitaPlusApiService> logger, IUnitOfW
                 .PostJsonAsync(dto, cancellationToken: ct)
                 .ReceiveJson<KPlusResult<RenewSubscriptionResponseDto>>();
 
-            if (response.IsSuccess) return response.Data?.CheckoutUrl;
-            logger.LogError("Unable to renew subscription on Kavita+ API: {Error}", response.ErrorMessage);
+            if (!response.IsSuccess)
+            {
+                logger.LogError("Unable to renew subscription on Kavita+ API. Code: {Code}, Message: {Error}", response.ErrorCode, response.ErrorMessage);
+            }
+
+            return response;
         } catch (FlurlHttpException e)
         {
             logger.LogError(e, "An error happened during the request to Kavita+ API");
+            return KPlusResult<RenewSubscriptionResponseDto>.Failure(e.Message, KavitaPlusRegistrationErrorCode.InternalError);
         }
-
-        return null;
     }
 
     public async Task<bool> ChangeEmail(ChangeEmailOnLicenseDto dto, CancellationToken ct)

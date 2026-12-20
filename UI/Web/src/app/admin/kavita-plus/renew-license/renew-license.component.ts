@@ -1,6 +1,5 @@
 import {ChangeDetectionStrategy, Component, computed, inject, output, signal} from '@angular/core';
-import {ToastrService} from '@openng/ngx-toastr';
-import {TranslocoDirective, TranslocoService} from '@jsverse/transloco';
+import {TranslocoDirective} from '@jsverse/transloco';
 import {LicenseService} from '../../../_services/license.service';
 import {KavitaPlusBillingInterval} from '../../../_models/kavitaplus/license-info';
 import {KavitaPlusProductInfo} from '../../../_models/kavitaplus/kavita-plus-product-info';
@@ -17,8 +16,6 @@ import {ManageLicenseModalScreen} from '../_modals/manage-license-modal/manage-l
 export class RenewLicenseComponent implements ManageLicenseModalScreen {
 
   private readonly licenseService = inject(LicenseService);
-  private readonly toastr = inject(ToastrService);
-  private readonly translocoService = inject(TranslocoService);
 
   readonly back = output<void>();
   readonly dismiss = output<void>();
@@ -71,7 +68,6 @@ export class RenewLicenseComponent implements ManageLicenseModalScreen {
           this.checkoutUrl.set(checkoutUrl);
         },
         error: () => {
-          this.toastr.error(this.translocoService.translate('renew-license.link-sent-error'));
           this.isSending.set(false);
         }
       });

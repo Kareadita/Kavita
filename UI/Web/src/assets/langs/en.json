@@ -1095,8 +1095,7 @@
         "checkout-ready-label": "Your checkout is ready",
         "checkout-ready-help": "Open the secure Stripe checkout to complete your renewal. You can close this once payment is done and re-check.",
         "pay-now-label": "Pay now",
-        "done-label": "{{common.done}}",
-        "link-sent-error": "Unable to start the renewal. Please try again or contact support."
+        "done-label": "{{common.done}}"
     },
 
     "cancel-license": {
@@ -1140,7 +1139,8 @@
         "registration-failed": "License activation failed. Verify your license key and email are correct.",
         "already-registered": "This license is registered to another server. Use 'Reset license' first.",
         "subscription-inactive": "Your subscription is not active. Renew at kavitareader.com.",
-        "internal-error": "An internal error occurred. Please contact Kavita+ support."
+        "internal-error": "An internal error occurred. Please contact Kavita+ support.",
+        "blocked": "This account can't use Kavita+. Contact support at kavitareader@gmail.com."
     },
 
     "kavita-plus-subscription-status-pipe": {
