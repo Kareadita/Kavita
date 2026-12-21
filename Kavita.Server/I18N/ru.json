@@ -293,5 +293,19 @@
     "email.send-to-device.description": "Отправленные файлы приложены к письму.",
     "email.username-change.subject": "Ваше имя пользователя изменено на сервере {{InvitingUser}}",
     "email.username-change.title": "Изменение имени пользователя",
-    "email.username-change.description": "Имя пользователя вашей учётной записи обновлено в экземпляре Kavita {{InvitingUser}}. От вас никаких действий не требуется."
+    "email.username-change.description": "Имя пользователя вашей учётной записи обновлено в экземпляре Kavita {{InvitingUser}}. От вас никаких действий не требуется.",
+    "client-device-name-exists": "Другое из ваших устройств уже использует это имя.",
+    "kobo-device-profile-doesnt-exist": "Профиль устройства Kobo не существует",
+    "kobo-image-processing-disabled": "На этом сервере отключена обработка изображений, поэтому настройки изображения изменить нельзя.",
+    "folder-unreadable": "Кавита не может прочитать эту папку. Проверьте его разрешения.",
+    "external-source-host-format": "Хост должен начинаться с http:// или https://.",
+    "theme-already-exists": "Эта тема уже установлена",
+    "theme-download-failed": "Не удалось загрузить тему. Повторите попытку позже.",
+    "toc-page": "Страница {0}",
+    "download-over-size-limit": "Размер файла по этому URL превышает 30 МБ.",
+    "cbl-repo-path-not-found": "{0} не найден в репозитории CBL.",
+    "cbl-repo-download-failed": "Невозможно загрузить {0} из репозитория CBL.",
+    "github-unavailable": "GitHub недоступен, повторите попытку позже.",
+    "kobo-sync-disabled": "KoboSync не включен на этом сервере",
+    "kobo-sync-on-deck-tag": "На палубе"
 }
