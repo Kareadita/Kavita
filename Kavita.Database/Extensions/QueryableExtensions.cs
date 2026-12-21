@@ -328,46 +328,6 @@ public static class QueryableExtensions
         };
     }
 
-    public static IQueryable<Person> SortBy(this IQueryable<Person> query, PersonSortOptionDto? sort)
-    {
-        if (sort == null)
-        {
-            return query.OrderBy(p => p.Name);
-        }
-
-        return sort.SortField switch
-        {
-            PersonSortField.Name when sort.IsAscending => query.OrderBy(p => p.Name.ToLower()),
-            PersonSortField.Name => query.OrderByDescending(p => p.Name.ToLower()),
-            PersonSortField.SeriesCount when sort.IsAscending => query.OrderBy(p => p.SeriesMetadataPeople.Count),
-            PersonSortField.SeriesCount => query.OrderByDescending(p => p.SeriesMetadataPeople.Count),
-            PersonSortField.ChapterCount when sort.IsAscending => query.OrderBy(p => p.ChapterPeople.Count),
-            PersonSortField.ChapterCount => query.OrderByDescending(p => p.ChapterPeople.Count),
-            _ => query.OrderBy(p => p.Name),
-        };
-    }
-
-    public static IQueryable<AppUserAnnotation> SortBy(this IQueryable<AppUserAnnotation> query, AnnotationSortOptionDto? sort)
-    {
-        if (sort == null)
-        {
-            return query.OrderBy(a => a.CreatedUtc);
-        }
-
-        return sort.SortField switch
-        {
-            AnnotationSortField.Owner when sort.IsAscending => query.OrderBy(a => a.AppUser.UserName),
-            AnnotationSortField.Owner => query.OrderByDescending(a => a.AppUser.UserName),
-            AnnotationSortField.Created when sort.IsAscending => query.OrderBy(a => a.CreatedUtc),
-            AnnotationSortField.Created => query.OrderByDescending(a => a.CreatedUtc),
-            AnnotationSortField.LastModified when sort.IsAscending => query.OrderBy(a => a.LastModifiedUtc),
-            AnnotationSortField.LastModified => query.OrderByDescending(a => a.LastModifiedUtc),
-            AnnotationSortField.Color when sort.IsAscending => query.OrderBy(a => a.SelectedSlotIndex),
-            AnnotationSortField.Color => query.OrderByDescending(a => a.SelectedSlotIndex),
-            _ => query.OrderBy(a => a.CreatedUtc),
-        };
-    }
-
     /// <summary>
     /// Performs either OrderBy or OrderByDescending on the given query based on the value of SortOptions.IsAscending.
     /// </summary>

@@ -41,14 +41,18 @@ public interface IPersonRepository
     /// <summary>
     /// People credited with the role at the entity's level, on items the user can see. Searches name and aliases
     /// </summary>
+    /// <param name="role">Null for a credit in any role</param>
     /// <param name="ids">When set, only these people, and <paramref name="query"/> is ignored</param>
-    Task<PagedList<FilterOptionDto>> GetFilterOptionsAsync(int userId, FilterEntityType entity, PersonRole role, string? query,
+    Task<PagedList<FilterOptionDto>> GetFilterOptionsAsync(int userId, FilterEntityType entity, PersonRole? role, string? query,
         IList<int>? ids, UserParams userParams, CancellationToken ct = default);
     Task<int> RemoveAllPeopleNoLongerAssociated(CancellationToken ct = default);
     Task<IList<PersonDto>> GetAllPeopleDtosForLibrariesAsync(int userId, List<int>? libraryIds = null, PersonIncludes includes = PersonIncludes.None, CancellationToken ct = default);
 
     Task<IEnumerable<PersonRole>> GetRolesForPersonByName(int personId, int userId, CancellationToken ct = default);
-    Task<PagedList<BrowsePersonDto>> GetBrowsePersonDtos(int userId, PersonFilterDto filter, UserParams userParams, CancellationToken ct = default);
+    /// <summary>
+    /// People with a credit on a series the user can see within their age rating. Rules, sorts and counts use only those credits
+    /// </summary>
+    Task<PagedList<BrowsePersonDto>> GetBrowsePersonDtos(int userId, FilterV3RequestDto request, UserParams userParams, CancellationToken ct = default);
     Task<Person?> GetPersonById(int personId, PersonIncludes includes = PersonIncludes.None, CancellationToken ct = default);
     Task<PersonDto?> GetPersonDtoByName(string name, int userId, PersonIncludes includes = PersonIncludes.Aliases, CancellationToken ct = default);
 

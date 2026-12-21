@@ -59,6 +59,7 @@ public static class ChapterFilterEngine
             ChapterFilterField.HasBookmark => ChapterFilter.HasBookmark((bool) value!, context.AppUserBookmark
                 .Where(b => b.AppUserId == userId)
                 .Select(b => b.ChapterId)),
+            ChapterFilterField.People => ChapterFilter.HasPeople(comparison, (IList<int>?) value ?? [], null),
             _ when row.Role is { } role => ChapterFilter.HasPeople(comparison, (IList<int>?) value ?? [], role),
             _ => throw new ArgumentOutOfRangeException(nameof(rule), $"Unexpected field: {rule.Field}"),
         };

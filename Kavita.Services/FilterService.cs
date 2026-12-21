@@ -67,7 +67,51 @@ public class FilterService(IUnitOfWork unitOfWork, ILocalizationService localiza
             return await GetReadingListOptions(userId, ReadingListFieldKeys.FieldsByKey[request.Field], readingListRow, request, ct);
         }
 
+        if (PersonFieldKeys.FieldsByKey.GetValueOrDefault(request.Field) == PersonFilterField.Library)
+        {
+            return await unitOfWork.LibraryRepository.GetFilterOptionsAsync(userId, request.Query, ParseIds(request.Ids), Page(request), ct);
+        }
+
+        if (AnnotationFieldKeys.FieldsByKey.TryGetValue(request.Field, out var annotationField))
+        {
+            return await GetAnnotationOptions(userId, annotationField, request, ct);
+        }
+
         throw new KavitaException("smart-filter-invalid");
+    }
+
+    private async Task<PagedList<FilterOptionDto>> GetAnnotationOptions(int userId, AnnotationFilterField field, FilterOptionsRequestDto request,
+        CancellationToken ct)
+    {
+        var page = Page(request);
+        var ids = ParseIds(request.Ids);
+
+        return field switch
+        {
+            AnnotationFilterField.Owner or AnnotationFilterField.LikedBy =>
+                await unitOfWork.AnnotationRepository.GetOwnerFilterOptionsAsync(userId, request.Query, ids, page, ct),
+            AnnotationFilterField.Library => await unitOfWork.LibraryRepository.GetFilterOptionsAsync(userId, request.Query, ids, page, ct),
+            AnnotationFilterField.Series => await unitOfWork.AnnotationRepository.GetSeriesFilterOptionsAsync(userId, request.Query, ids, page, ct),
+            AnnotationFilterField.HighlightSlot => await GetHighlightSlotOptions(userId, ids, ct),
+            _ => throw new KavitaException("smart-filter-invalid"),
+        };
+    }
+
+    /// <remarks>Slots are the user's own book reader slots, stored from 0 and shown from 1</remarks>
+    private async Task<PagedList<FilterOptionDto>> GetHighlightSlotOptions(int userId, IList<int>? ids, CancellationToken ct)
+    {
+        var locale = await unitOfWork.UserRepository.GetLocale(userId, ct);
+        var preferences = await unitOfWork.UserRepository.GetPreferencesForUser(userId, ct);
+
+        var options = new List<FilterOptionDto>();
+        foreach (var slot in preferences.BookReaderHighlightSlots.OrderBy(s => s.SlotNumber))
+        {
+            if (ids != null && !ids.Contains(slot.SlotNumber)) continue;
+            options.Add(new FilterOptionDto(slot.SlotNumber.ToString(CultureInfo.InvariantCulture),
+                await localizationService.GetAsync(locale, "filter-option.highlightSlot", slot.SlotNumber + 1)));
+        }
+
+        return PagedList<FilterOptionDto>.Create(options, options.Count, 1, Math.Max(options.Count, 1));
     }
 
     private async Task<PagedList<FilterOptionDto>> GetReadingListOptions(int userId, ReadingListFilterField field, FilterFieldDefinition row,
@@ -115,6 +159,8 @@ public class FilterService(IUnitOfWork unitOfWork, ILocalizationService localiza
 
         return field switch
         {
+            ChapterFilterField.People => await unitOfWork.PersonRepository.GetFilterOptionsAsync(userId, FilterEntityType.Chapter, null,
+                request.Query, ids, page, ct),
             _ when row.Role is { } role => await unitOfWork.PersonRepository.GetFilterOptionsAsync(userId, FilterEntityType.Chapter, role,
                 request.Query, ids, page, ct),
             ChapterFilterField.Genres => await unitOfWork.GenreRepository.GetFilterOptionsAsync(userId, FilterEntityType.Chapter, request.Query, ids, page, ct),
@@ -134,7 +180,9 @@ public class FilterService(IUnitOfWork unitOfWork, ILocalizationService localiza
         var seriesRows = SeriesFieldTable.Rows.Values.Where(row => isAdmin || !row.AdminOnly).ToList();
         var chapterRows = ChapterFieldTable.Rows.Values.Where(row => isAdmin || !row.AdminOnly).ToList();
         var readingListRows = ReadingListFieldTable.Rows.Values.Where(row => isAdmin || !row.AdminOnly).ToList();
-        var allRows = seriesRows.Concat(chapterRows).Concat(readingListRows).ToList();
+        var personRows = PersonFieldTable.Rows.Values.Where(row => isAdmin || !row.AdminOnly).ToList();
+        var annotationRows = AnnotationFieldTable.Rows.Values.Where(row => isAdmin || !row.AdminOnly).ToList();
+        var allRows = seriesRows.Concat(chapterRows).Concat(readingListRows).Concat(personRows).Concat(annotationRows).ToList();
 
         var fieldLabels = new Dictionary<string, string>();
         foreach (var row in allRows)
@@ -148,12 +196,16 @@ public class FilterService(IUnitOfWork unitOfWork, ILocalizationService localiza
         var chapterSorts = ChapterFieldKeys.Sorts.Select(s => new SortRow(s.Value, false,
             s.Key == ChapterSortField.ReadingListOrder ? ChapterFieldKeys.Fields[ChapterFilterField.ReadingLists] : null));
         var readingListSorts = ReadingListFieldKeys.Sorts.Values.Select(key => new SortRow(key, false));
+        var personSorts = PersonFieldKeys.Sorts.Values.Select(key => new SortRow(key, false));
+        var annotationSorts = AnnotationFieldKeys.Sorts.Values.Select(key => new SortRow(key, false));
 
         var entities = new List<FilterEntityCatalogueDto>
         {
             await EntityCatalogue(locale, FilterEntityType.Series, seriesRows, seriesSorts, fieldLabels),
             await EntityCatalogue(locale, FilterEntityType.Chapter, chapterRows, chapterSorts, fieldLabels),
             await EntityCatalogue(locale, FilterEntityType.ReadingList, readingListRows, readingListSorts, fieldLabels),
+            await EntityCatalogue(locale, FilterEntityType.Person, personRows, personSorts, fieldLabels),
+            await EntityCatalogue(locale, FilterEntityType.Annotation, annotationRows, annotationSorts, fieldLabels),
         };
 
         var categories = new List<FilterCategoryOptionDto>();
@@ -230,6 +282,13 @@ public class FilterService(IUnitOfWork unitOfWork, ILocalizationService localiza
         {
             return readingListField == ReadingListFilterField.Provider
                 ? await EnumOptions<ReadingListProvider>(locale)
+                : throw new InvalidOperationException($"{row.Key} is inline but has no option list");
+        }
+
+        if (PersonFieldKeys.FieldsByKey.TryGetValue(row.Key, out var personField))
+        {
+            return personField == PersonFilterField.Role
+                ? await EnumOptions<PersonRole>(locale)
                 : throw new InvalidOperationException($"{row.Key} is inline but has no option list");
         }
 

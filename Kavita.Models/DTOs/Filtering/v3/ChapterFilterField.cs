@@ -72,4 +72,9 @@ public enum ChapterFilterField
     ReadLast = 30,
     [Description("Has Bookmark")]
     HasBookmark = 31,
+    /// <summary>
+    /// A credit in any role
+    /// </summary>
+    [Description("People")]
+    People = 32,
 }

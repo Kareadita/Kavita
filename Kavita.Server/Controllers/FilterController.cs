@@ -18,6 +18,8 @@ using Kavita.Models.DTOs.Dashboard;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v2.Requests;
 using Kavita.Models.DTOs.Filtering.v3;
+using Kavita.Models.DTOs.Metadata.Browse;
+using Kavita.Models.DTOs.Reader;
 using Kavita.Models.DTOs.ReadingLists;
 using Kavita.Models.DTOs.SignalR;
 using Kavita.Models.Entities.User;
@@ -77,8 +79,10 @@ public class FilterController(
     /// <summary>
     /// Creates or Updates the Person filter
     /// </summary>
+    /// <remarks>Deprecated since v1.0.0, use <c>POST api/filter/v3</c></remarks>
     /// <param name="dto"></param>
     /// <returns></returns>
+    [Obsolete("Use POST api/filter/v3")]
     [HttpPost("update/person")]
     [SmartFilterErrors]
     [DisallowRole(PolicyConstants.ReadOnlyRole)]
@@ -90,10 +94,12 @@ public class FilterController(
     }
 
     /// <summary>
-    /// Creates or Updates the Reading List filter
+    /// Creates or Updates the Annotation filter
     /// </summary>
+    /// <remarks>Deprecated since v1.0.0, use <c>POST api/filter/v3</c></remarks>
     /// <param name="dto"></param>
     /// <returns></returns>
+    [Obsolete("Use POST api/filter/v3")]
     [HttpPost("update/annotation")]
     [SmartFilterErrors]
     [DisallowRole(PolicyConstants.ReadOnlyRole)]
@@ -262,6 +268,42 @@ public class FilterController(
     }
 
     /// <summary>
+    /// People matching a v3 filter whose entity is Person: those credited on a series the user can see within their age rating.
+    /// Rules, sorts and counts use only those credits
+    /// </summary>
+    /// <param name="request"></param>
+    /// <param name="userParams"></param>
+    /// <returns></returns>
+    [HttpPost("v3/people")]
+    [SmartFilterErrors]
+    public async Task<ActionResult<PagedList<BrowsePersonDto>>> GetPeopleV3(FilterV3RequestDto request, [FromQuery] UserParams userParams)
+    {
+        var people = await unitOfWork.PersonRepository.GetBrowsePersonDtos(UserId, request, userParams, HttpContext.RequestAborted);
+
+        Response.AddPaginationHeader(people.CurrentPage, people.PageSize, people.TotalCount, people.TotalPages);
+
+        return Ok(people);
+    }
+
+    /// <summary>
+    /// Annotations matching a v3 filter whose entity is Annotation: the user's own and those shared with them, in their libraries
+    /// and within their age rating. Highlight slot rules match only the user's own annotations
+    /// </summary>
+    /// <param name="request"></param>
+    /// <param name="userParams"></param>
+    /// <returns></returns>
+    [HttpPost("v3/annotations")]
+    [SmartFilterErrors]
+    public async Task<ActionResult<PagedList<AnnotationDto>>> GetAnnotationsV3(FilterV3RequestDto request, [FromQuery] UserParams userParams)
+    {
+        var annotations = await unitOfWork.AnnotationRepository.GetAnnotationDtos(UserId, request, userParams, HttpContext.RequestAborted);
+
+        Response.AddPaginationHeader(annotations.CurrentPage, annotations.PageSize, annotations.TotalCount, annotations.TotalPages);
+
+        return Ok(annotations);
+    }
+
+    /// <summary>
     /// Encodes a v3 filter into the string used in URLs and saved filters
     /// </summary>
     /// <param name="dto"></param>
@@ -316,8 +358,10 @@ public class FilterController(
     /// <summary>
     /// Encode a Person Filter
     /// </summary>
+    /// <remarks>Deprecated since v1.0.0, use <c>POST api/filter/v3/encode</c></remarks>
     /// <param name="dto">This must be entityType Person</param>
     /// <returns></returns>
+    [Obsolete("Use POST api/filter/v3/encode")]
     [HttpPost("encode/person")]
     public ActionResult<string> EncodePersonFilter(PersonFilterDto dto)
     {
@@ -327,8 +371,10 @@ public class FilterController(
     /// <summary>
     /// Encode an Annotation Filter
     /// </summary>
+    /// <remarks>Deprecated since v1.0.0, use <c>POST api/filter/v3/encode</c></remarks>
     /// <param name="dto">This must be entityType Annotation</param>
     /// <returns></returns>
+    [Obsolete("Use POST api/filter/v3/encode")]
     [HttpPost("encode/annotation")]
     public ActionResult<string> EncodeAnnotationFilter(AnnotationFilterDto dto)
     {

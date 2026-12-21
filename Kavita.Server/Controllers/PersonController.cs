@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -12,12 +13,14 @@ using Kavita.Common.Helpers;
 using Kavita.Models.Constants;
 using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.Filtering.v2.Requests;
+using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.DTOs.Metadata.Browse;
 using Kavita.Models.DTOs.Person;
 using Kavita.Models.DTOs.SignalR;
 using Kavita.Models.Entities.Enums;
 using Kavita.Server.Attributes;
 using Kavita.Server.Extensions;
+using Kavita.Services.Helpers.SmartFilter;
 using Kavita.Services.Plus;
 using Kavita.Services.Scanner;
 using Microsoft.AspNetCore.Authorization;
@@ -109,16 +112,20 @@ public class PersonController(
     /// <summary>
     /// Returns a list of authors and artists for browsing
     /// </summary>
+    /// <remarks>Deprecated since v1.0.0, use <c>POST api/filter/v3/people</c></remarks>
     /// <param name="filter"></param>
     /// <param name="userParams"></param>
     /// <returns></returns>
+    [Obsolete("Use POST api/filter/v3/people")]
     [HttpPost("all")]
+    [SmartFilterErrors]
     public async Task<ActionResult<PagedList<BrowsePersonDto>>> GetPeopleForBrowse(PersonFilterDto filter, [FromQuery] UserParams? userParams)
     {
         var ct = HttpContext.RequestAborted;
         userParams ??= UserParams.Default;
 
-        var list = await unitOfWork.PersonRepository.GetBrowsePersonDtos(UserId, filter, userParams, ct);
+        var request = new FilterV3RequestDto { Filter = FilterV2ToV3Converter.Convert(filter) };
+        var list = await unitOfWork.PersonRepository.GetBrowsePersonDtos(UserId, request, userParams, ct);
         Response.AddPaginationHeader(list.CurrentPage, list.PageSize, list.TotalCount, list.TotalPages);
 
         return Ok(list);

@@ -13,7 +13,6 @@ namespace Kavita.Database.Extensions.Filters.v3;
 
 public static class ChapterFieldTable
 {
-
     public static readonly FrozenDictionary<ChapterFilterField, FilterFieldDefinition> Rows = new Dictionary<ChapterFilterField, FilterFieldDefinition>
     {
         [ChapterFilterField.Title] = Row(ChapterFilterField.Title, Details, FilterValueType.Text, [.. Text, .. Empty]),
@@ -25,6 +24,7 @@ public static class ChapterFieldTable
         [ChapterFilterField.IsSpecial] = Row(ChapterFilterField.IsSpecial, Details, FilterValueType.Boolean, [Equal]),
         [ChapterFilterField.Isbn] = Row(ChapterFilterField.Isbn, Details, FilterValueType.Text, [.. Text, .. Empty]),
         [ChapterFilterField.DateAdded] = Row(ChapterFilterField.DateAdded, Details, FilterValueType.Date, Date),
+        [ChapterFilterField.People] = Row(ChapterFilterField.People, People, FilterValueType.IdList, IdList, FilterOptionSource.Search),
         [ChapterFilterField.Writers] = Person(ChapterFilterField.Writers, People, PersonRole.Writer),
         [ChapterFilterField.Penciller] = Person(ChapterFilterField.Penciller, People, PersonRole.Penciller),
         [ChapterFilterField.Inker] = Person(ChapterFilterField.Inker, People, PersonRole.Inker),

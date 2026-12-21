@@ -55,19 +55,21 @@ public static class ChapterFilter
         };
     }
 
-    public static Expression<Func<Chapter, bool>>? HasPeople(FilterComparison comparison, IList<int> people, PersonRole role)
+    /// <param name="role">Null for a credit in any role</param>
+    public static Expression<Func<Chapter, bool>>? HasPeople(FilterComparison comparison, IList<int> people, PersonRole? role)
     {
         if (people.Count == 0 && comparison is not (FilterComparison.IsEmpty or FilterComparison.IsNotEmpty)) return null;
 
         return comparison switch
         {
             FilterComparison.Equal or FilterComparison.Contains => c =>
-                c.People.Any(p => p.Role == role && EF.Parameter(people).Contains(p.PersonId)),
+                c.People.Any(p => (role == null || p.Role == role) && EF.Parameter(people).Contains(p.PersonId)),
             FilterComparison.NotEqual or FilterComparison.NotContains => c =>
-                !c.People.Any(p => p.Role == role && EF.Parameter(people).Contains(p.PersonId)),
-            FilterComparison.MustContains => AllOf<Chapter, int>(people, id => c => c.People.Any(p => p.Role == role && p.PersonId == id)),
-            FilterComparison.IsEmpty => c => !c.People.Any(p => p.Role == role),
-            FilterComparison.IsNotEmpty => c => c.People.Any(p => p.Role == role),
+                !c.People.Any(p => (role == null || p.Role == role) && EF.Parameter(people).Contains(p.PersonId)),
+            FilterComparison.MustContains => AllOf<Chapter, int>(people, id => c =>
+                c.People.Any(p => (role == null || p.Role == role) && p.PersonId == id)),
+            FilterComparison.IsEmpty => c => !c.People.Any(p => role == null || p.Role == role),
+            FilterComparison.IsNotEmpty => c => c.People.Any(p => role == null || p.Role == role),
             _ => throw new ArgumentOutOfRangeException(nameof(comparison), comparison, null),
         };
     }

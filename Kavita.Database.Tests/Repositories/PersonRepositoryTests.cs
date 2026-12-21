@@ -5,7 +5,8 @@ using System.Linq;
 using System.Threading.Tasks;
 using Kavita.Common.Helpers;
 using Kavita.Models.Builders;
-using Kavita.Models.DTOs.Filtering.v2.Requests;
+using Kavita.Models.DTOs.Filtering.v2;
+using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.DTOs.Metadata.Browse;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
@@ -163,6 +164,8 @@ public class PersonRepositoryTests(ITestOutputHelper outputHelper): AbstractDbTe
         return p => p.Id == person.Id;
     }
 
+    private static FilterV3RequestDto AllPeople() => new() { Filter = new FilterV3Dto { Entity = FilterEntityType.Person } };
+
     [Fact]
     public async Task GetBrowsePersonDtos()
     {
@@ -177,7 +180,7 @@ public class PersonRepositoryTests(ITestOutputHelper outputHelper): AbstractDbTe
         var allPeople = context.Person.ToList();
 
         var fullAccessPeople =
-            await unitOfWork.PersonRepository.GetBrowsePersonDtos(fullAccess.Id, new PersonFilterDto(),
+            await unitOfWork.PersonRepository.GetBrowsePersonDtos(fullAccess.Id, AllPeople(),
                 new UserParams());
         Assert.Equal(allPeople.Count, fullAccessPeople.TotalCount);
 
@@ -194,7 +197,7 @@ public class PersonRepositoryTests(ITestOutputHelper outputHelper): AbstractDbTe
         Assert.Equal(2, fullAccessPeople.First(dto => dto.Id == lib1SeriesPerson.Id).SeriesCount);
 
         var restrictedAccessPeople =
-            await unitOfWork.PersonRepository.GetBrowsePersonDtos(restrictedAccess.Id, new PersonFilterDto(),
+            await unitOfWork.PersonRepository.GetBrowsePersonDtos(restrictedAccess.Id, AllPeople(),
                 new UserParams());
 
         Assert.Equal(7, restrictedAccessPeople.TotalCount);
@@ -215,9 +218,8 @@ public class PersonRepositoryTests(ITestOutputHelper outputHelper): AbstractDbTe
         Assert.Equal(2, restrictedAccessPeople.First(dto => dto.Id == lib1SeriesPerson.Id).SeriesCount);
 
         var restrictedAgeAccessPeople = await unitOfWork.PersonRepository.GetBrowsePersonDtos(restrictedAgeAccess.Id,
-            new PersonFilterDto(), new UserParams());
+            AllPeople(), new UserParams());
 
-        // Note: There is a potential bug here where a person in a different chapter of an age restricted series will show up
         Assert.Equal(6, restrictedAgeAccessPeople.TotalCount);
 
         // No access to the age restricted chapter

@@ -14,7 +14,6 @@ namespace Kavita.Database.Extensions.Filters.v3;
 
 public static class SeriesFieldTable
 {
-
     public static readonly FrozenDictionary<SeriesFilterField, FilterFieldDefinition> Rows = new Dictionary<SeriesFilterField, FilterFieldDefinition>
     {
         [SeriesFilterField.SeriesName] = Row(SeriesFilterField.SeriesName, Details, FilterValueType.Text, Text),

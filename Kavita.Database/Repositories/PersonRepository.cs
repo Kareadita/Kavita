@@ -8,9 +8,9 @@ using AutoMapper.QueryableExtensions;
 using Kavita.API.Repositories;
 using Kavita.Common.Extensions;
 using Kavita.Common.Helpers;
-using Kavita.Database.Converters;
 using Kavita.Database.Extensions;
 using Kavita.Database.Extensions.Filters;
+using Kavita.Database.Extensions.Filters.v3;
 using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v2.FilterFields;
@@ -118,74 +118,39 @@ public class PersonRepository(DataContext context, IMapper mapper) : IPersonRepo
         return chapterRoles.Union(seriesRoles).Distinct();
     }
 
-    public async Task<PagedList<BrowsePersonDto>> GetBrowsePersonDtos(int userId, PersonFilterDto filter,
+    public async Task<PagedList<BrowsePersonDto>> GetBrowsePersonDtos(int userId, FilterV3RequestDto request,
         UserParams userParams, CancellationToken ct = default)
     {
-        var ageRating = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
+        var visibleSeriesIds = await context.GetVisibleSeriesIds(userId, ct);
+        var sort = request.Filter.Sort;
 
-        var query = await CreateFilteredPersonQueryable(userId, filter, ageRating, ct);
+        var people = context.Person
+            .Where(p => p.SeriesMetadataPeople.Any(smp => visibleSeriesIds.Contains(smp.SeriesMetadata.SeriesId)) ||
+                        p.ChapterPeople.Any(cp => visibleSeriesIds.Contains(cp.Chapter.Volume.SeriesId)));
+
+        var query = PersonFilterEngine.Apply(people, request, visibleSeriesIds)
+            .AsNoTracking()
+            .Select(p => new BrowsePersonDto
+            {
+                Id = p.Id,
+                Name = p.Name,
+                Description = p.Description,
+                HasCoverImage = p.CoverImageFileId != null,
+                SeriesCount = p.SeriesMetadataPeople
+                    .Where(smp => visibleSeriesIds.Contains(smp.SeriesMetadata.SeriesId))
+                    .Select(smp => smp.SeriesMetadata.SeriesId)
+                    .Distinct()
+                    .Count(),
+                ChapterCount = p.ChapterPeople
+                    .Where(cp => visibleSeriesIds.Contains(cp.Chapter.Volume.SeriesId))
+                    .Select(cp => cp.ChapterId)
+                    .Distinct()
+                    .Count(),
+            })
+            .Sort(sort == null ? null : PersonFieldKeys.SortsByKey[sort.Field], sort?.IsAscending ?? true)
+            .ApplyLimit(request.Filter.Limit);
 
         return await PagedList<BrowsePersonDto>.CreateAsync(query, userParams.PageNumber, userParams.PageSize, ct);
-    }
-
-    private async Task<IQueryable<BrowsePersonDto>> CreateFilteredPersonQueryable(int userId, PersonFilterDto filter, AgeRestriction ageRating, CancellationToken ct = default)
-    {
-        var allLibrariesCount = await context.Library.CountAsync(ct);
-        var userLibs = await context.Library.GetUserLibraries(userId).ToListAsync(ct);
-
-        var seriesIds = await context.Series.Where(s => userLibs.Contains(s.LibraryId)).Select(s => s.Id).ToListAsync(ct);
-
-        var query = context.Person.AsNoTracking();
-
-        // Apply filtering based on statements
-        query = FilterQueryBuilder.Apply(filter, query,
-            (stmt, q) => BuildPersonFilterGroup(userId, stmt, q));
-
-        // Apply restrictions
-        query = query.RestrictAgainstAgeRestriction(ageRating)
-            .WhereIf(allLibrariesCount != userLibs.Count,
-                person => person.ChapterPeople.Any(cp => seriesIds.Contains(cp.Chapter.Volume.SeriesId)) ||
-                          person.SeriesMetadataPeople.Any(smp => seriesIds.Contains(smp.SeriesMetadata.SeriesId)));
-
-        // Apply sorting and limiting
-        var sortedQuery = query.SortBy(filter.SortOptions);
-
-        var limitedQuery = sortedQuery.ApplyLimit(filter.LimitTo);
-
-        return limitedQuery.Select(p => new BrowsePersonDto
-        {
-            Id = p.Id,
-            Name = p.Name,
-            Description = p.Description,
-            HasCoverImage = p.CoverImageFileId != null,
-            SeriesCount = p.SeriesMetadataPeople
-                .Select(smp => smp.SeriesMetadata)
-                .Where(sm => allLibrariesCount == userLibs.Count || seriesIds.Contains(sm.SeriesId))
-                .RestrictAgainstAgeRestriction(ageRating)
-                .Distinct()
-                .Count(),
-            ChapterCount = p.ChapterPeople
-                .Select(chp => chp.Chapter)
-                .Where(ch => allLibrariesCount == userLibs.Count || seriesIds.Contains(ch.Volume.SeriesId))
-                .RestrictAgainstAgeRestriction(ageRating)
-                .Distinct()
-                .Count(),
-        });
-    }
-
-    private static IQueryable<Person> BuildPersonFilterGroup(int userId, PersonFilterStatementDto statement, IQueryable<Person> query)
-    {
-        var value = PersonFilterFieldValueConverter.ConvertValue(statement.Field, statement.Value);
-
-        return statement.Field switch
-        {
-            PersonFilterField.Name => query.HasPersonName(true, statement.Comparison, (string)value),
-            PersonFilterField.Role => query.HasPersonRole(true, statement.Comparison, (IList<PersonRole>)value),
-            PersonFilterField.SeriesCount => query.HasPersonSeriesCount(true, statement.Comparison, (int)value),
-            PersonFilterField.ChapterCount => query.HasPersonChapterCount(true, statement.Comparison, (int)value),
-            PersonFilterField.Library => query.HasChaptersInLibrary(true, statement.Comparison, (IList<int>)value),
-            _ => throw new ArgumentOutOfRangeException(nameof(statement.Field), $"Unexpected value for field: {statement.Field}")
-        };
     }
 
     public async Task<Person?> GetPersonById(int personId, PersonIncludes includes = PersonIncludes.None,
@@ -362,7 +327,7 @@ public class PersonRepository(DataContext context, IMapper mapper) : IPersonRepo
             .ToListAsync(ct);
     }
 
-    public async Task<PagedList<FilterOptionDto>> GetFilterOptionsAsync(int userId, FilterEntityType entity, PersonRole role,
+    public async Task<PagedList<FilterOptionDto>> GetFilterOptionsAsync(int userId, FilterEntityType entity, PersonRole? role,
         string? query, IList<int>? ids, UserParams userParams, CancellationToken ct = default)
     {
         var ageRating = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
@@ -372,16 +337,16 @@ public class PersonRepository(DataContext context, IMapper mapper) : IPersonRepo
             .Select(l => l.Id);
         var credited = entity switch
         {
-            FilterEntityType.Series => context.SeriesMetadataPeople.Where(smp => smp.Role == role)
+            FilterEntityType.Series => context.SeriesMetadataPeople.Where(smp => role == null || smp.Role == role)
                 .RestrictByLibrary(context.Library.GetUserLibraries(userId))
                 .RestrictAgainstAgeRestriction(ageRating)
                 .Select(smp => smp.PersonId),
-            FilterEntityType.Chapter => context.ChapterPeople.Where(cp => cp.Role == role)
+            FilterEntityType.Chapter => context.ChapterPeople.Where(cp => role == null || cp.Role == role)
                 .RestrictByLibrary(context.Library.GetUserLibraries(userId))
                 .RestrictAgainstAgeRestriction(ageRating)
                 .Select(cp => cp.PersonId),
             FilterEntityType.ReadingList => context.ChapterPeople
-                .Where(cp => cp.Role == role && cp.Chapter.ReadingListItems.Any(i => visibleListIds.Contains(i.ReadingListId)))
+                .Where(cp => (role == null || cp.Role == role) && cp.Chapter.ReadingListItems.Any(i => visibleListIds.Contains(i.ReadingListId)))
                 .RestrictByLibrary(context.Library.GetUserLibraries(userId))
                 .RestrictAgainstAgeRestriction(ageRating)
                 .Select(cp => cp.PersonId),

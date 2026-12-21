@@ -15,6 +15,7 @@ namespace Kavita.Services.Tests.Extensions;
 
 public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(outputHelper)
 {
+    private static IQueryable<int> AllSeries(DataContext context) => context.Series.Select(s => s.Id);
 
     #region HasPersonName
 
@@ -34,7 +35,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
         await SetupHasPersonName(context);
 
         var result = await context.Person
-            .HasPersonName(true, FilterComparison.Equal, "John Smith")
+            .Where(PersonFilter.HasName(FilterComparison.Equal, "John Smith")!)
             .ToListAsync();
 
         Assert.Single(result);
@@ -48,7 +49,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
         await SetupHasPersonName(context);
 
         var result = await context.Person
-            .HasPersonName(true, FilterComparison.NotEqual, "John Smith")
+            .Where(PersonFilter.HasName(FilterComparison.NotEqual, "John Smith")!)
             .ToListAsync();
 
         Assert.Single(result);
@@ -62,7 +63,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
         await SetupHasPersonName(context);
 
         var result = await context.Person
-            .HasPersonName(true, FilterComparison.BeginsWith, "John")
+            .Where(PersonFilter.HasName(FilterComparison.BeginsWith, "John")!)
             .ToListAsync();
 
         Assert.Single(result);
@@ -76,7 +77,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
         await SetupHasPersonName(context);
 
         var result = await context.Person
-            .HasPersonName(true, FilterComparison.EndsWith, "Doe")
+            .Where(PersonFilter.HasName(FilterComparison.EndsWith, "Doe")!)
             .ToListAsync();
 
         Assert.Single(result);
@@ -90,7 +91,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
         await SetupHasPersonName(context);
 
         var result = await context.Person
-            .HasPersonName(true, FilterComparison.Matches, "hn Sm")
+            .Where(PersonFilter.HasName(FilterComparison.Matches, "hn Sm")!)
             .ToListAsync();
 
         Assert.Single(result);
@@ -98,41 +99,9 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
     }
 
     [Fact]
-    public async Task HasPersonName_ConditionFalse_ReturnsAll()
+    public void HasPersonName_EmptyString_NoCondition()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        await SetupHasPersonName(context);
-
-        var result = await context.Person
-            .HasPersonName(false, FilterComparison.Equal, "John Smith")
-            .ToListAsync();
-
-        Assert.Equal(2, result.Count);
-    }
-
-    [Fact]
-    public async Task HasPersonName_EmptyString_ReturnsAll()
-    {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        await SetupHasPersonName(context);
-
-        var result = await context.Person
-            .HasPersonName(true, FilterComparison.Equal, string.Empty)
-            .ToListAsync();
-
-        Assert.Equal(2, result.Count);
-    }
-
-    [Fact]
-    public async Task HasPersonName_UnsupportedComparison_ThrowsException()
-    {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        await SetupHasPersonName(context);
-
-        await Assert.ThrowsAsync<KavitaException>(async () =>
-        {
-            await context.Person.HasPersonName(true, FilterComparison.GreaterThan, "John").ToListAsync();
-        });
+        Assert.Null(PersonFilter.HasName(FilterComparison.Equal, string.Empty));
     }
 
     #endregion
@@ -171,7 +140,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
         await SetupHasPersonRole(context);
 
         var result = await context.Person
-            .HasPersonRole(true, FilterComparison.Contains, new List<PersonRole> { PersonRole.Writer })
+            .Where(PersonFilter.HasRole(FilterComparison.Contains, new List<PersonRole> { PersonRole.Writer }, AllSeries(context))!)
             .ToListAsync();
 
         Assert.Equal(2, result.Count);
@@ -186,7 +155,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
         await SetupHasPersonRole(context);
 
         var result = await context.Person
-            .HasPersonRole(true, FilterComparison.Contains, new List<PersonRole> { PersonRole.CoverArtist })
+            .Where(PersonFilter.HasRole(FilterComparison.Contains, new List<PersonRole> { PersonRole.CoverArtist }, AllSeries(context))!)
             .ToListAsync();
 
         Assert.Equal(2, result.Count);
@@ -201,36 +170,18 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
         await SetupHasPersonRole(context);
 
         var result = await context.Person
-            .HasPersonRole(true, FilterComparison.NotContains, new List<PersonRole> { PersonRole.Writer, PersonRole.CoverArtist })
+            .Where(PersonFilter.HasRole(FilterComparison.NotContains, new List<PersonRole> { PersonRole.Writer, PersonRole.CoverArtist }, AllSeries(context))!)
             .ToListAsync();
 
         Assert.Empty(result);
     }
 
     [Fact]
-    public async Task HasPersonRole_ConditionFalse_ReturnsAll()
+    public async Task HasPersonRole_EmptyRoles_NoCondition()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        await SetupHasPersonRole(context);
+        var (_, context, _) = await CreateDatabase();
 
-        var result = await context.Person
-            .HasPersonRole(false, FilterComparison.Contains, new List<PersonRole> { PersonRole.Writer })
-            .ToListAsync();
-
-        Assert.Equal(3, result.Count);
-    }
-
-    [Fact]
-    public async Task HasPersonRole_EmptyRoles_ReturnsAll()
-    {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        await SetupHasPersonRole(context);
-
-        var result = await context.Person
-            .HasPersonRole(true, FilterComparison.Contains, new List<PersonRole>())
-            .ToListAsync();
-
-        Assert.Equal(3, result.Count);
+        Assert.Null(PersonFilter.HasRole(FilterComparison.Contains, new List<PersonRole>(), AllSeries(context)));
     }
 
     #endregion
@@ -275,7 +226,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
         await SetupHasPersonSeriesCount(context);
 
         var result = await context.Person
-            .HasPersonSeriesCount(true, FilterComparison.Equal, 2)
+            .Where(PersonFilter.HasSeriesCount(FilterComparison.Equal, 2, AllSeries(context))!)
             .ToListAsync();
 
         Assert.Single(result);
@@ -289,7 +240,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
         await SetupHasPersonSeriesCount(context);
 
         var result = await context.Person
-            .HasPersonSeriesCount(true, FilterComparison.Equal, 0)
+            .Where(PersonFilter.HasSeriesCount(FilterComparison.Equal, 0, AllSeries(context))!)
             .ToListAsync();
 
         Assert.Single(result);
@@ -303,7 +254,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
         await SetupHasPersonSeriesCount(context);
 
         var result = await context.Person
-            .HasPersonSeriesCount(true, FilterComparison.NotEqual, 2)
+            .Where(PersonFilter.HasSeriesCount(FilterComparison.NotEqual, 2, AllSeries(context))!)
             .ToListAsync();
 
         Assert.Equal(2, result.Count);
@@ -317,7 +268,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
         await SetupHasPersonSeriesCount(context);
 
         var result = await context.Person
-            .HasPersonSeriesCount(true, FilterComparison.GreaterThan, 1)
+            .Where(PersonFilter.HasSeriesCount(FilterComparison.GreaterThan, 1, AllSeries(context))!)
             .ToListAsync();
 
         Assert.Single(result);
@@ -331,7 +282,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
         await SetupHasPersonSeriesCount(context);
 
         var result = await context.Person
-            .HasPersonSeriesCount(true, FilterComparison.GreaterThanEqual, 1)
+            .Where(PersonFilter.HasSeriesCount(FilterComparison.GreaterThanEqual, 1, AllSeries(context))!)
             .ToListAsync();
 
         Assert.Equal(2, result.Count);
@@ -346,7 +297,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
         await SetupHasPersonSeriesCount(context);
 
         var result = await context.Person
-            .HasPersonSeriesCount(true, FilterComparison.LessThan, 2)
+            .Where(PersonFilter.HasSeriesCount(FilterComparison.LessThan, 2, AllSeries(context))!)
             .ToListAsync();
 
         Assert.Equal(2, result.Count);
@@ -361,25 +312,12 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
         await SetupHasPersonSeriesCount(context);
 
         var result = await context.Person
-            .HasPersonSeriesCount(true, FilterComparison.LessThanEqual, 1)
+            .Where(PersonFilter.HasSeriesCount(FilterComparison.LessThanEqual, 1, AllSeries(context))!)
             .ToListAsync();
 
         Assert.Equal(2, result.Count);
         Assert.Contains(result, p => p.Name == "No Series Person");
         Assert.Contains(result, p => p.Name == "One Series Person");
-    }
-
-    [Fact]
-    public async Task HasPersonSeriesCount_ConditionFalse_ReturnsAll()
-    {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        await SetupHasPersonSeriesCount(context);
-
-        var result = await context.Person
-            .HasPersonSeriesCount(false, FilterComparison.Equal, 2)
-            .ToListAsync();
-
-        Assert.Equal(3, result.Count);
     }
 
     #endregion
@@ -421,7 +359,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
         await SetupHasPersonChapterCount(context);
 
         var result = await context.Person
-            .HasPersonChapterCount(true, FilterComparison.Equal, 3)
+            .Where(PersonFilter.HasChapterCount(FilterComparison.Equal, 3, AllSeries(context))!)
             .ToListAsync();
 
         Assert.Single(result);
@@ -435,7 +373,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
         await SetupHasPersonChapterCount(context);
 
         var result = await context.Person
-            .HasPersonChapterCount(true, FilterComparison.Equal, 0)
+            .Where(PersonFilter.HasChapterCount(FilterComparison.Equal, 0, AllSeries(context))!)
             .ToListAsync();
 
         Assert.Single(result);
@@ -449,7 +387,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
         await SetupHasPersonChapterCount(context);
 
         var result = await context.Person
-            .HasPersonChapterCount(true, FilterComparison.NotEqual, 3)
+            .Where(PersonFilter.HasChapterCount(FilterComparison.NotEqual, 3, AllSeries(context))!)
             .ToListAsync();
 
         Assert.Equal(2, result.Count);
@@ -463,7 +401,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
         await SetupHasPersonChapterCount(context);
 
         var result = await context.Person
-            .HasPersonChapterCount(true, FilterComparison.GreaterThan, 1)
+            .Where(PersonFilter.HasChapterCount(FilterComparison.GreaterThan, 1, AllSeries(context))!)
             .ToListAsync();
 
         Assert.Single(result);
@@ -477,7 +415,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
         await SetupHasPersonChapterCount(context);
 
         var result = await context.Person
-            .HasPersonChapterCount(true, FilterComparison.GreaterThanEqual, 1)
+            .Where(PersonFilter.HasChapterCount(FilterComparison.GreaterThanEqual, 1, AllSeries(context))!)
             .ToListAsync();
 
         Assert.Equal(2, result.Count);
@@ -492,7 +430,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
         await SetupHasPersonChapterCount(context);
 
         var result = await context.Person
-            .HasPersonChapterCount(true, FilterComparison.LessThan, 3)
+            .Where(PersonFilter.HasChapterCount(FilterComparison.LessThan, 3, AllSeries(context))!)
             .ToListAsync();
 
         Assert.Equal(2, result.Count);
@@ -507,37 +445,12 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
         await SetupHasPersonChapterCount(context);
 
         var result = await context.Person
-            .HasPersonChapterCount(true, FilterComparison.LessThanEqual, 1)
+            .Where(PersonFilter.HasChapterCount(FilterComparison.LessThanEqual, 1, AllSeries(context))!)
             .ToListAsync();
 
         Assert.Equal(2, result.Count);
         Assert.Contains(result, p => p.Name == "No Chapters Person");
         Assert.Contains(result, p => p.Name == "One Chapter Person");
-    }
-
-    [Fact]
-    public async Task HasPersonChapterCount_ConditionFalse_ReturnsAll()
-    {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        await SetupHasPersonChapterCount(context);
-
-        var result = await context.Person
-            .HasPersonChapterCount(false, FilterComparison.Equal, 3)
-            .ToListAsync();
-
-        Assert.Equal(3, result.Count);
-    }
-
-    [Fact]
-    public async Task HasPersonChapterCount_UnsupportedComparison_ThrowsException()
-    {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        await SetupHasPersonChapterCount(context);
-
-        await Assert.ThrowsAsync<KavitaException>(async () =>
-        {
-            await context.Person.HasPersonChapterCount(true, FilterComparison.Contains, 1).ToListAsync();
-        });
     }
 
     #endregion

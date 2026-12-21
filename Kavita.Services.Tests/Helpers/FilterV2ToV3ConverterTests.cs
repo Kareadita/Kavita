@@ -142,4 +142,31 @@ public class FilterV2ToV3ConverterTests
     {
         Assert.Null(FilterV2ToV3Converter.Convert(Filter(FilterCombination.And)).Sort);
     }
+
+    [Fact]
+    public void Person_RoleNames_BecomeIds()
+    {
+        var result = FilterV2ToV3Converter.Convert(new PersonFilterDto
+        {
+            Statements = [new PersonFilterStatementDto { Field = PersonFilterField.Role, Comparison = FilterComparison.Contains, Value = "Writer, 8" }],
+        });
+
+        Assert.Equal("3,8", AsRule(Assert.Single(result.Root.Children)).Value);
+    }
+
+    [Fact]
+    public void Annotation_V2SpoilerHidesSpoilers_FalseFiltersNothing()
+    {
+        var result = FilterV2ToV3Converter.Convert(new AnnotationFilterDto
+        {
+            Statements =
+            [
+                new AnnotationFilterStatementDto { Field = AnnotationFilterField.Spoiler, Comparison = FilterComparison.Equal, Value = "true" },
+                new AnnotationFilterStatementDto { Field = AnnotationFilterField.Spoiler, Comparison = FilterComparison.Equal, Value = "false" },
+            ],
+        });
+
+        var rule = AsRule(Assert.Single(result.Root.Children));
+        Assert.Equal(("annotation.spoiler", "false"), (rule.Field, rule.Value));
+    }
 }

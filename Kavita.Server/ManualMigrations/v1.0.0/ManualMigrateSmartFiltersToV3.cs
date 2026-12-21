@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 namespace Kavita.Server.ManualMigrations.v1._0._0;
 
 /// <summary>
-/// v1.0.0 stores Series and Reading List smart filters as v3. Other entities stay on v2
+/// v1.0.0 stores Series, Reading List, Person and Annotation smart filters as v3
 /// </summary>
 public class ManualMigrateSmartFiltersToV3 : ManualMigration
 {

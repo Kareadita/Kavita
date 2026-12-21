@@ -3,12 +3,15 @@ using System.Linq;
 using System.Threading.Tasks;
 using Kavita.API.Database;
 using Kavita.Common.Helpers;
+using Kavita.Database.Extensions.Filters.v3;
 using Kavita.Models.Builders;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v2.FilterFields;
 using Kavita.Models.DTOs.Filtering.v2.Requests;
+using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.Entities.Enums;
 using Kavita.Services.Builders;
+using Kavita.Services.Helpers.SmartFilter;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -34,7 +37,7 @@ public class PersonRepositoryFilterTests(ITestOutputHelper outputHelper) : Abstr
                     .Build())
                 .Build())
             .WithSeries(new SeriesBuilder("Mature Series")
-                .WithMetadata(new SeriesMetadataBuilder().WithAgeRating(AgeRating.Mature17Plus).Build())
+                .WithMetadata(new SeriesMetadataBuilder().WithAgeRating(AgeRating.Mature17Plus).WithPerson(tom, PersonRole.Writer).Build())
                 .WithVolume(new VolumeBuilder("1")
                     .WithChapter(new ChapterBuilder("1").WithPerson(mature, PersonRole.Writer).Build())
                     .Build())
@@ -56,17 +59,23 @@ public class PersonRepositoryFilterTests(ITestOutputHelper outputHelper) : Abstr
         var teen = new AppUserBuilder("teen", "teen@example.com").WithLibrary(libA).Build();
         teen.AgeRestriction = AgeRating.Teen;
         teen.AgeRestrictionIncludeUnknowns = true;
-        context.AppUser.AddRange(reader, teen);
+        var both = new AppUserBuilder("both", "both@example.com").WithLibrary(libA).WithLibrary(libB).Build();
+        context.AppUser.AddRange(reader, teen, both);
         await context.SaveChangesAsync();
 
-        return new PersonTestData(unitOfWork, reader.Id, teen.Id);
+        return new PersonTestData(unitOfWork, reader.Id, teen.Id, both.Id, libA.Id, libB.Id);
     }
 
     private static async Task<List<string>> RunV2(PersonTestData data, int userId, FilterCombination combination,
         params PersonFilterStatementDto[] statements)
     {
         var filter = new PersonFilterDto { Combination = combination, Statements = [.. statements] };
-        var result = await data.UnitOfWork.PersonRepository.GetBrowsePersonDtos(userId, filter, new UserParams());
+        return await RunFilter(data, userId, new FilterV3RequestDto { Filter = FilterV2ToV3Converter.Convert(filter) });
+    }
+
+    private static async Task<List<string>> RunFilter(PersonTestData data, int userId, FilterV3RequestDto request)
+    {
+        var result = await data.UnitOfWork.PersonRepository.GetBrowsePersonDtos(userId, request, new UserParams());
 
         return result.Select(p => p.Name).Order().ToList();
     }
@@ -116,5 +125,50 @@ public class PersonRepositoryFilterTests(ITestOutputHelper outputHelper) : Abstr
         Assert.Equal(["Ann Nocenti"], names);
     }
 
-    private sealed record PersonTestData(IUnitOfWork UnitOfWork, int ReaderId, int TeenId);
+    [Fact]
+    public async Task V3_SeriesCount_CountsOnlySeriesTheUserCanSee()
+    {
+        var data = await Setup();
+        var request = PersonRequest(PersonFieldKeys.Rule(PersonFilterField.SeriesCount, FilterComparison.GreaterThan, "1"));
+
+        Assert.Equal(["Tom King"], await RunFilter(data, data.ReaderId, request));
+        Assert.Empty(await RunFilter(data, data.TeenId, request));
+
+        var teenCard = await data.UnitOfWork.PersonRepository.GetBrowsePersonDtos(data.TeenId,
+            new FilterV3RequestDto { Filter = new FilterV3Dto { Entity = FilterEntityType.Person } }, new UserParams());
+        Assert.Equal(1, teenCard.Single(p => p.Name == "Tom King").SeriesCount);
+    }
+
+    [Fact]
+    public async Task V3_Library_CountsSeriesCredits()
+    {
+        var data = await Setup();
+
+        var names = await RunFilter(data, data.ReaderId, PersonRequest(
+            PersonFieldKeys.Rule(PersonFilterField.Library, FilterComparison.Contains, data.LibAId.ToString())));
+
+        Assert.Contains("Tom King", names);
+    }
+
+    [Fact]
+    public async Task V3_Library_MustContainsMeansCreditedInEveryLibrary()
+    {
+        var data = await Setup();
+
+        var names = await RunFilter(data, data.BothId, PersonRequest(
+            PersonFieldKeys.Rule(PersonFilterField.Library, FilterComparison.MustContains, $"{data.LibAId},{data.LibBId}")));
+
+        Assert.Empty(names);
+    }
+
+    private static FilterV3RequestDto PersonRequest(params FilterNodeDto[] rules) => new()
+    {
+        Filter = new FilterV3Dto
+        {
+            Entity = FilterEntityType.Person,
+            Root = new FilterGroupDto { Op = FilterCombination.And, Children = [.. rules] },
+        },
+    };
+
+    private sealed record PersonTestData(IUnitOfWork UnitOfWork, int ReaderId, int TeenId, int BothId, int LibAId, int LibBId);
 }

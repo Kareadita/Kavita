@@ -38,7 +38,7 @@ public class ChapterRepositoryFilterTests(ITestOutputHelper outputHelper) : Abst
                 new ChapterBuilder("3").WithSortOrder(3).WithPerson(tom, PersonRole.Writer)
                     .WithReleaseDate(new DateTime(2021, 1, 1)).WithAgeRating(AgeRating.Unknown).Build()))
             .WithSeries(Series("Mature Romance", AgeRating.Mature17Plus, romance,
-                new ChapterBuilder("1").WithPerson(tom, PersonRole.Writer).Build()))
+                new ChapterBuilder("1").WithPerson(tom, PersonRole.Writer).WithPerson(ann, PersonRole.Colorist).Build()))
             .WithSeries(Series("Unrated Horror", AgeRating.Unknown, horror,
                 new ChapterBuilder("1").WithPerson(tom, PersonRole.Writer).Build()))
             .Build();
@@ -126,6 +126,20 @@ public class ChapterRepositoryFilterTests(ITestOutputHelper outputHelper) : Abst
             Rule(SeriesFilterField.Genres, FilterComparison.Contains, data.HorrorId)));
 
         Assert.Equal(["Teen Horror 1", "Teen Horror 3", "Unrated Horror 1"], names);
+    }
+
+    [Fact]
+    public async Task V3_Chapter_People_MatchesACreditInAnyRole()
+    {
+        var data = await Setup();
+
+        var anyRole = await RunFilter(data, data.ReaderId, Request(FilterCombination.And,
+            Rule(ChapterFilterField.People, FilterComparison.Contains, data.AnnId)));
+        var writer = await RunFilter(data, data.ReaderId, Request(FilterCombination.And,
+            Rule(ChapterFilterField.Writers, FilterComparison.Contains, data.AnnId)));
+
+        Assert.Equal(["Mature Romance 1", "Teen Horror 2"], anyRole);
+        Assert.Equal(["Teen Horror 2"], writer);
     }
 
     [Fact]

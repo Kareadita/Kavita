@@ -14,7 +14,6 @@ namespace Kavita.Database.Extensions.Filters.v3;
 
 public static class ReadingListFieldTable
 {
-
     public static readonly FrozenDictionary<ReadingListFilterField, FilterFieldDefinition> Rows = new Dictionary<ReadingListFilterField, FilterFieldDefinition>
     {
         [ReadingListFilterField.Title] = Row(ReadingListFilterField.Title, Details, FilterValueType.Text, Text),

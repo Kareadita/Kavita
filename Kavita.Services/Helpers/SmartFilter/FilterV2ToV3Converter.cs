@@ -7,6 +7,7 @@ using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v2.FilterFields;
 using Kavita.Models.DTOs.Filtering.v2.Requests;
 using Kavita.Models.DTOs.Filtering.v3;
+using Kavita.Models.Entities.Enums;
 
 namespace Kavita.Services.Helpers.SmartFilter;
 
@@ -29,7 +30,8 @@ public static class FilterV2ToV3Converter
     /// <summary>
     /// The filter's entity is on v3, so it is stored as v3
     /// </summary>
-    public static bool IsConvertible(IFilterDto filter) => filter is SeriesFilterV2Dto or ReadingListFilterDto;
+    public static bool IsConvertible(IFilterDto filter) =>
+        filter is SeriesFilterV2Dto or ReadingListFilterDto or PersonFilterDto or AnnotationFilterDto;
 
     public static FilterV3Dto Convert(IFilterDto filter)
     {
@@ -37,8 +39,93 @@ public static class FilterV2ToV3Converter
         {
             SeriesFilterV2Dto series => Convert(series),
             ReadingListFilterDto readingList => Convert(readingList),
+            PersonFilterDto person => Convert(person),
+            AnnotationFilterDto annotation => Convert(annotation),
             _ => throw new KavitaException("smart-filter-entity-not-supported"),
         };
+    }
+
+    /// <summary>
+    /// v2 has no groups, so each statement becomes one rule. v2 Spoiler true meant "hide spoilers" and false filtered nothing,
+    /// so true becomes "spoiler is false" and false is dropped
+    /// </summary>
+    public static FilterV3Dto Convert(AnnotationFilterDto filter)
+    {
+        var statements = filter.Statements?.ToList() ?? [];
+        if (statements.Any(s => s.Value == null || !Enum.IsDefined(s.Field) || !Enum.IsDefined(s.Comparison))
+            || filter.SortOptions != null && !Enum.IsDefined(filter.SortOptions.SortField))
+        {
+            throw new KavitaException("smart-filter-invalid");
+        }
+
+        var rules = new List<FilterNodeDto>();
+        foreach (var statement in statements)
+        {
+            if (statement.Field != AnnotationFilterField.Spoiler)
+            {
+                rules.Add(AnnotationFieldKeys.Rule(statement.Field, statement.Comparison, statement.Value));
+                continue;
+            }
+
+            if (!bool.TryParse(statement.Value, out var hideSpoilers)) throw new KavitaException("smart-filter-invalid");
+            if (hideSpoilers)
+            {
+                rules.Add(AnnotationFieldKeys.Rule(AnnotationFilterField.Spoiler, FilterComparison.Equal, "false"));
+            }
+        }
+
+        return new FilterV3Dto
+        {
+            Name = filter.Name,
+            Entity = FilterEntityType.Annotation,
+            Root = new FilterGroupDto { Op = filter.Combination, Children = rules },
+            Sort = filter.SortOptions == null
+                ? null
+                : AnnotationFieldKeys.Sort(filter.SortOptions.SortField, filter.SortOptions.IsAscending),
+            Limit = filter.LimitTo,
+        };
+    }
+
+    /// <summary>
+    /// v2 has no groups and nothing applied outside And/Or, so each statement becomes one rule
+    /// </summary>
+    public static FilterV3Dto Convert(PersonFilterDto filter)
+    {
+        var statements = filter.Statements?.ToList() ?? [];
+        if (statements.Any(s => s.Value == null || !Enum.IsDefined(s.Field) || !Enum.IsDefined(s.Comparison))
+            || filter.SortOptions != null && !Enum.IsDefined(filter.SortOptions.SortField))
+        {
+            throw new KavitaException("smart-filter-invalid");
+        }
+
+        return new FilterV3Dto
+        {
+            Name = filter.Name,
+            Entity = FilterEntityType.Person,
+            Root = new FilterGroupDto
+            {
+                Op = filter.Combination,
+                Children = [.. statements.Select(s => PersonFieldKeys.Rule(s.Field, s.Comparison,
+                    s.Field == PersonFilterField.Role ? RoleIds(s.Value) : s.Value))],
+            },
+            Sort = filter.SortOptions == null
+                ? null
+                : PersonFieldKeys.Sort(filter.SortOptions.SortField, filter.SortOptions.IsAscending),
+            Limit = filter.LimitTo,
+        };
+    }
+
+    /// <summary>
+    /// v2 parsed roles with <see cref="Enum.Parse{TEnum}(string)"/>, so "Writer" was as valid as "3". v3 takes numbers only
+    /// </summary>
+    private static string RoleIds(string value)
+    {
+        var roles = value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(token => Enum.TryParse<PersonRole>(token, true, out var role) && Enum.IsDefined(role)
+                ? (int) role
+                : throw new KavitaException("smart-filter-invalid"));
+
+        return string.Join(',', roles);
     }
 
     /// <summary>

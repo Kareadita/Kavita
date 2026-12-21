@@ -41,7 +41,7 @@ public static class FilterV3Validator
             throw new KavitaException("smart-filter-invalid");
         }
 
-        if (filter.Entity is not (FilterEntityType.Series or FilterEntityType.Chapter or FilterEntityType.ReadingList))
+        if (filter.Entity is not (FilterEntityType.Series or FilterEntityType.Chapter or FilterEntityType.ReadingList or FilterEntityType.Person or FilterEntityType.Annotation))
         {
             throw new KavitaException("smart-filter-entity-not-supported");
         }
@@ -74,6 +74,8 @@ public static class FilterV3Validator
             FilterEntityType.Series => SeriesFieldTable.ByKey.GetValueOrDefault(key),
             FilterEntityType.Chapter => SeriesFieldTable.ByKey.GetValueOrDefault(key) ?? ChapterFieldTable.ByKey.GetValueOrDefault(key),
             FilterEntityType.ReadingList => ReadingListFieldTable.ByKey.GetValueOrDefault(key),
+            FilterEntityType.Person => PersonFieldTable.ByKey.GetValueOrDefault(key),
+            FilterEntityType.Annotation => AnnotationFieldTable.ByKey.GetValueOrDefault(key),
             _ => null,
         };
     }
@@ -109,6 +111,8 @@ public static class FilterV3Validator
             FilterEntityType.Series => SeriesFieldKeys.SortsByKey.ContainsKey(key),
             FilterEntityType.Chapter => ChapterFieldKeys.SortsByKey.ContainsKey(key),
             FilterEntityType.ReadingList => ReadingListFieldKeys.SortsByKey.ContainsKey(key),
+            FilterEntityType.Person => PersonFieldKeys.SortsByKey.ContainsKey(key),
+            FilterEntityType.Annotation => AnnotationFieldKeys.SortsByKey.ContainsKey(key),
             _ => false,
         };
     }

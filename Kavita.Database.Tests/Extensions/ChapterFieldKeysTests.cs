@@ -32,6 +32,7 @@ public class ChapterFieldKeysTests
             "chapter.location",
             "chapter.pages",
             "chapter.penciller",
+            "chapter.people",
             "chapter.publisher",
             "chapter.readLast",
             "chapter.readProgress",
