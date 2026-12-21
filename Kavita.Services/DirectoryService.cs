@@ -782,22 +782,18 @@ public class DirectoryService : IDirectoryService
             var isRoot = item.IsRoot;
             try
             {
-                foreach (var folder in FileSystem.Directory.EnumerateDirectories(item.Folder))
+                foreach (var entry in FolderEntries.Enumerate(FileSystem, item.Folder, (_, _) => true, stamp: false))
                 {
                     if (IsCapped()) break;
 
                     rootHasEntries |= isRoot;
-                    PushFolder(folder, item.Excluded);
-                }
+                    if (entry.IsDirectory)
+                    {
+                        PushFolder(item.Folder, entry.Name, item.Excluded);
+                        continue;
+                    }
 
-                if (capped) continue;
-
-                foreach (var file in FileSystem.Directory.EnumerateFiles(item.Folder))
-                {
-                    if (IsCapped()) break;
-
-                    rootHasEntries |= isRoot;
-                    var name = FileSystem.Path.GetFileName(file);
+                    var name = entry.Name;
                     if (GroupOf(name) is not { } group) continue;
                     if (isRoot)
                     {
@@ -852,13 +848,12 @@ public class DirectoryService : IDirectoryService
             return true;
         }
 
-        void PushFolder(string folder, bool parentExcluded)
+        void PushFolder(string parent, string name, bool parentExcluded)
         {
-            var name = FileSystem.Path.GetFileName(folder);
             if (Parser.IsExcludedFolderName(name)) return;
 
             var excluded = parentExcluded || matcher.ExcludeMatches($"{name}{FileSystem.Path.AltDirectorySeparatorChar}");
-            pending.Push((folder, excluded, false));
+            pending.Push((FileSystem.Path.Join(parent, name), excluded, false));
         }
 
         // The scanner drops cover.jpg and folder.jpg outside Image libraries, counting them would ask the admin to turn on Images for nothing
@@ -876,32 +871,17 @@ public class DirectoryService : IDirectoryService
         long stampTicks = 0;
         var subfolders = new List<string>();
         var files = new List<FileStamp>();
-
-
-        // We need to list directories instead of file info to prevent UnauthorizedAccessException for
-        // macOS metadata exFAT/FAT that can't be read inside a docker container by default
-        foreach (var path in FileSystem.Directory.EnumerateDirectories(folder))
+        foreach (var entry in FolderEntries.Enumerate(FileSystem, folder, Include, stamp: true))
         {
-            var name = FileSystem.Path.GetFileName(path);
-            if (Parser.IsExcludedFolderName(name)) continue;
-
-            if (matcher != null && matcher.ExcludeMatches($"{name}{FileSystem.Path.AltDirectorySeparatorChar}")) continue;
-
-            subfolders.Add(FileSystem.Path.Join(folder, name));
-        }
-
-        if (withFiles)
-        {
-            foreach (var path in FileSystem.Directory.EnumerateFiles(folder))
+            if (entry.IsDirectory)
             {
-                var name = FileSystem.Path.GetFileName(path);
-                if (!HasWantedExtension(name, FileSystem.Path.GetExtension(name), pattern)) continue;
-                if (matcher != null && matcher.ExcludeMatches(name)) continue;
-
-                var stampStart = Stopwatch.GetTimestamp();
-                files.Add(StampFile(path));
-                stampTicks += Stopwatch.GetTimestamp() - stampStart;
+                subfolders.Add(FileSystem.Path.Join(folder, entry.Name));
+                continue;
             }
+
+            var stampStart = Stopwatch.GetTimestamp();
+            files.Add(new FileStamp(entry.Path, entry.Length, entry.LastWriteTimeUtc));
+            stampTicks += Stopwatch.GetTimestamp() - stampStart;
         }
 
         // Linux file systems list entries in no fixed order and the scanner groups files in the order it meets them
@@ -922,12 +902,21 @@ public class DirectoryService : IDirectoryService
         }
 
         return new FolderListing(subfolders, files);
+
+        bool Include(string name, bool isDirectory)
+        {
+            return isDirectory ? IsWantedFolder(name, matcher) : withFiles && IsWantedFile(name, pattern, matcher);
+        }
     }
 
-    private FileStamp StampFile(string path)
+    private bool IsWantedFolder(string name, GlobMatcher? matcher)
     {
-        var file = FileSystem.FileInfo.New(path);
-        return new FileStamp(file.FullName, file.Length, file.LastWriteTimeUtc);
+        return !Parser.IsExcludedFolderName(name) && (matcher == null || !matcher.ExcludeMatches($"{name}{FileSystem.Path.AltDirectorySeparatorChar}"));
+    }
+
+    private bool IsWantedFile(string name, Regex pattern, GlobMatcher? matcher)
+    {
+        return HasWantedExtension(name, FileSystem.Path.GetExtension(name), pattern) && (matcher == null || !matcher.ExcludeMatches(name));
     }
 
     private static int CompareNames(string a, string b)
@@ -989,25 +978,30 @@ public class DirectoryService : IDirectoryService
         var directoriesToProcess = new Stack<string>();
         directoriesToProcess.Push(folderPath);
 
+        var recurse = searchOption != SearchOption.TopDirectoryOnly;
+
         while (directoriesToProcess.Count > 0)
         {
             var currentDirectory = directoriesToProcess.Pop();
 
-            // Lookup file info only after filtering
-            files.AddRange(FileSystem.Directory.EnumerateFiles(currentDirectory)
-                .Where(file => HasWantedExtension(FileSystem.Path.GetFileName(file), FileSystem.Path.GetExtension(file), pattern))
-                .Where(file => matcher == null || !matcher.ExcludeMatches(FileSystem.Path.GetFileName(file)))
-                .Select(StampFile));
-
-            if (searchOption == SearchOption.TopDirectoryOnly) continue;
-
-            foreach (var subdirectory in GetDirectories(currentDirectory, matcher))
+            foreach (var entry in FolderEntries.Enumerate(FileSystem, currentDirectory, Include, stamp: true))
             {
-                directoriesToProcess.Push(subdirectory);
+                if (entry.IsDirectory)
+                {
+                    directoriesToProcess.Push(FileSystem.Path.Join(currentDirectory, entry.Name));
+                    continue;
+                }
+
+                files.Add(new FileStamp(entry.Path, entry.Length, entry.LastWriteTimeUtc));
             }
         }
 
         return files;
+
+        bool Include(string name, bool isDirectory)
+        {
+            return isDirectory ? recurse && IsWantedFolder(name, matcher) : IsWantedFile(name, pattern, matcher);
+        }
     }
 
 

@@ -63,13 +63,16 @@ public class FolderValidationService(
         var options = new EnumerationOptions { RecurseSubdirectories = recursive, IgnoreInaccessible = true };
         var cutoff = sinceUtc - WrittenBeforeChange;
 
-        return fileSystem.Directory.EnumerateFiles(folder, "*", options)
-            .Select(fileSystem.Path.GetFullPath)
-            .Where(path => Parser.ParseFormat(path) != MangaFormat.Unknown && !Parser.HasBlacklistedFolderInPath(path))
-            .Where(path => fileSystem.FileInfo.New(path).LastWriteTimeUtc >= cutoff)
-            .Select(Parser.NormalizePath)
+        return FolderEntries.Enumerate(fileSystem, folder, IsLibraryFile, stamp: true, options)
+            .Where(entry => !Parser.HasBlacklistedFolderInPath(entry.Path) && entry.LastWriteTimeUtc >= cutoff)
+            .Select(entry => Parser.NormalizePath(entry.Path))
             .Where(IsStillWriting)
             .ToList();
+    }
+
+    private static bool IsLibraryFile(string name, bool isDirectory)
+    {
+        return !isDirectory && !name.StartsWith(Parser.MacOsMetadataFileStartsWith) && Parser.ParseFormat(name) != MangaFormat.Unknown;
     }
 
     private static void QueueScanFolder(ScanFolderRequest request)
