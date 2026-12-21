@@ -33,6 +33,7 @@ public static class ApplicationServiceExtensions
             options.UseSqlite("Data source=config/kavita.db", builder =>
             {
                 builder.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery);
+                builder.UseParameterizedCollectionMode(ParameterTranslationMode.Parameter);
                 // Must exceed the SQLite busy_timeout (30s) applied by SqlitePragmaInterceptor,
                 // otherwise EF cancels the command before SQLite's writer-lock wait can finish.
                 builder.CommandTimeout(60);

@@ -27,6 +27,7 @@ using Kavita.Server.Extensions;
 using Kavita.Services;
 using Kavita.Services.Extensions;
 using Kavita.Services.Helpers.Kobo;
+using Kavita.Services.Kobo;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
@@ -361,16 +362,70 @@ public class KoboController(
     /// <param name="tagId"></param>
     /// <returns></returns>
     [HttpPost("v1/library/tags/{tagId}/items/delete")]
-    [HttpGet("v1/library/tags/{tagId}")]
-    [HttpPost("v1/library/tags/{tagId}")]
+    [HttpDelete("v1/library/tags/{tagId}")]
     public async Task<ActionResult> DeleteTag(string tagId)
     {
-        if (tagId.StartsWith("rl:") || tagId.StartsWith("col:"))
+        if (!(tagId.StartsWith("rl:") || tagId.StartsWith("col:")))
         {
-            return Ok();
+            return await koboSyncService.ProxyRequestIfEnabled();
         }
 
-        return await koboSyncService.ProxyRequestIfEnabled();
+        var ct = HttpContext.RequestAborted;
+        var preferences = await unitOfWork.UserRepository.GetPreferencesForUser(UserId, ct);
+        var koboSyncPreferences = preferences.KoboSyncPreferences;
+
+        if (tagId.Equals(KoboSyncService.OnDeckId))
+        {
+            koboSyncPreferences.CreateOnDeckCollection = false;
+        }
+        else
+        {
+            if (!int.TryParse(tagId.Split(':').Last(), out var kavitaId))
+            {
+                return BadRequest();
+            }
+
+            if (tagId.StartsWith("rl:"))
+            {
+                if (koboSyncPreferences.SyncReadingLists.Contains(kavitaId))
+                {
+                    koboSyncPreferences.SyncReadingLists.Remove(kavitaId);
+                    koboSyncPreferences.ReadingListSyncEnabled = koboSyncPreferences.SyncReadingLists.Count > 0;
+                }
+            }
+            else if (tagId.StartsWith("col:"))
+            {
+                if (koboSyncPreferences.SyncCollections.Contains(kavitaId))
+                {
+                    koboSyncPreferences.SyncCollections.Remove(kavitaId);
+                    koboSyncPreferences.CollectionSyncEnabled = koboSyncPreferences.SyncCollections.Count > 0;
+                }
+            }
+        }
+
+        await unitOfWork.CommitAsync(ct);
+
+        return Ok();
+    }
+
+    /// <summary>
+    /// Dummy implementation of some tags endpoints (may happen when switching kavita servers)
+    ///
+    /// Not intended for use beyond Kobo devices
+    /// </summary>
+    /// <param name="tagId"></param>
+    /// <example>I don't actually remember what they're used for</example>
+    /// <returns></returns>
+    [HttpGet("v1/library/tags/{tagId}")]
+    [HttpPost("v1/library/tags/{tagId}")]
+    public async Task<ActionResult> UnknownTagActions(string tagId)
+    {
+        if (!(tagId.StartsWith("rl:") || tagId.StartsWith("col:")))
+        {
+            return await koboSyncService.ProxyRequestIfEnabled();
+        }
+
+        return Ok();
     }
 
     /// <summary>

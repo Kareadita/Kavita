@@ -7,7 +7,7 @@ import {
   inject,
   OnInit
 } from '@angular/core';
-import {ActivatedRoute, Router} from '@angular/router';
+import {ActivatedRoute} from '@angular/router';
 import {debounceTime} from 'rxjs/operators';
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {SeriesCardComponent} from '../../../cards/series-card/series-card.component';
@@ -50,7 +50,6 @@ import {JumpKey} from "../../../_models/jumpbar/jump-key";
 export class AllSeriesComponent implements OnInit {
 
   private readonly destroyRef = inject(DestroyRef);
-  private readonly router = inject(Router);
   private readonly seriesService = inject(SeriesService);
   private readonly kavitaTitleStrategy = inject(KavitaTitleStrategy);
   private readonly hubService = inject(MessageHubService);
@@ -75,8 +74,6 @@ export class AllSeriesComponent implements OnInit {
 
 
   constructor() {
-    this.router.routeReuseStrategy.shouldReuseRoute = () => false;
-
     this.bulkSelectionService.registerDataSource('series', () => this.series);
     this.bulkSelectionService.registerPostAction(res => {
       if (res.effect === 'none') return;

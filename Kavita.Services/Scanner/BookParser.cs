@@ -31,6 +31,12 @@ public class BookParser(IDirectoryService directoryService, IBookService bookSer
                 Volumes = Parser.ParseVolume(fileName, type),
                 HasEndMarker = Parser.HasEndMarker(fileName)
             };
+
+            // Assume file is not part of a series
+            if (string.IsNullOrEmpty(info.Series))
+            {
+                info.Series = Parser.CleanTitle(fileName, type is LibraryType.Comic);
+            }
         }
 
         info.ComicInfo = comicInfo;

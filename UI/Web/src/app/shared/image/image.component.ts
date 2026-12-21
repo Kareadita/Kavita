@@ -1,11 +1,13 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   effect,
   ElementRef,
   inject,
   input,
+  linkedSignal,
   model,
   output,
   Renderer2,
@@ -13,7 +15,6 @@ import {
   viewChild
 } from '@angular/core';
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {LazyLoadImageModule, StateChange} from "ng-lazyload-image";
 import {ImageService} from "../../_services/image.service";
 import {EVENTS, MessageHubService} from "../../_services/message-hub.service";
 import {CoverUpdateEvent} from "../../_models/events/cover-update-event";
@@ -23,7 +24,7 @@ import {CoverUpdateEvent} from "../../_models/events/cover-update-event";
  */
 @Component({
     selector: 'app-image',
-    imports: [LazyLoadImageModule],
+    imports: [],
     templateUrl: './image.component.html',
     styleUrls: ['./image.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush
@@ -74,6 +75,16 @@ export class ImageComponent {
    * Outputs when the image failed to load
    */
   readonly errorLoad = output<string>();
+
+  /**
+   * Set when the image failed to load; reset whenever the url changes
+   */
+  protected readonly hasErrored = linkedSignal({source: this.imageUrl, computation: () => false});
+  /**
+   * Set once the image has loaded; reset whenever the url changes so the new image fades in
+   */
+  protected readonly loaded = linkedSignal({source: this.imageUrl, computation: () => false});
+  protected readonly src = computed(() => this.hasErrored() ? this.errorImage() : this.imageUrl());
 
   constructor() {
     this.hubService.messages$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(res => {
@@ -128,41 +139,17 @@ export class ImageComponent {
   }
 
 
-  myCallbackFunction(event: StateChange) {
-    const image = this.imgElem().nativeElement;
-    switch (event.reason) {
-      case 'setup':
-        // The lib has been instantiated but we have not done anything yet.
-        break;
-      case 'observer-emit':
-        // The image observer (intersection/scroll/custom observer) has emit a value so we
-        // should check if the image is in the viewport.
-        // `event.data` is the event in this case.
-        break;
-      case 'start-loading':
-        // The image is in the viewport so the image will start loading
-        break;
-      case 'mount-image':
-        // The image has been loaded successfully so lets put it into the DOM
-        break;
-      case 'loading-succeeded':
-        // The image has successfully been loaded and placed into the DOM
-        this.renderer.addClass(image, 'loaded');
-        break;
-      case 'loading-failed':
-        // The image could not be loaded for some reason.
-        // `event.data` is the error in this case
-        this.renderer.removeClass(image, 'fade-in');
-        if (this.hideOnError()) {
-          this.renderer.addClass(image, 'd-none');
-        }
-        this.errorLoad.emit(this.imageUrl());
+  protected onLoad() {
+    if (this.hasErrored()) return;
+    this.loaded.set(true);
+  }
 
-        break;
-      case 'finally':
-        // The last event before cleaning up
-        break;
-    }
+  protected onError() {
+    // Don't loop on error url failing
+    if (this.hasErrored()) return;
+
+    this.hasErrored.set(true);
+    this.errorLoad.emit(this.imageUrl());
   }
 
 }

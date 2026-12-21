@@ -75,6 +75,7 @@ public class KoboSyncService(
     IEntityNamingService entityNamingService
     ): IKoboSyncService
 {
+    public const string OnDeckId = "col:on-deck";
     private static readonly TimeSpan ProgressConversionWait = TimeSpan.FromSeconds(30);
 
     #region Sync
@@ -596,8 +597,6 @@ public class KoboSyncService(
         AgeRestriction ageRestriction,
         CancellationToken cancellationToken)
     {
-        const string onDeckId = "col:on-deck";
-
         var changes = new List<KoboSyncItem>();
 
         if (!syncPreferences.CreateOnDeckCollection)
@@ -609,7 +608,7 @@ public class KoboSyncService(
                 syncPoint.OnDeckIds.Clear();
                 changes.Add(new KoboSyncItem
                 {
-                    DeletedTag = new KoboWrappedTagDto {Tag = new KoboTagDto { Id = onDeckId, }}
+                    DeletedTag = new KoboWrappedTagDto {Tag = new KoboTagDto { Id = OnDeckId, }}
                 });
             }
 
@@ -647,7 +646,7 @@ public class KoboSyncService(
 
                 changes.Add(new KoboSyncItem
                 {
-                    DeletedTag = new KoboWrappedTagDto {Tag = new KoboTagDto { Id = onDeckId, }}
+                    DeletedTag = new KoboWrappedTagDto {Tag = new KoboTagDto { Id = OnDeckId, }}
                 });
             }
 
@@ -666,7 +665,7 @@ public class KoboSyncService(
         {
             Tag = new KoboTagDto
             {
-                Id = onDeckId,
+                Id = OnDeckId,
                 Created = chapters.Min(c => c.CreatedUtc),
                 LastModified = chapters.Max(c => c.LastModifiedUtc),
                 Name = await localizationService.TranslateAsync(userId, "kobo-sync-on-deck-tag"),

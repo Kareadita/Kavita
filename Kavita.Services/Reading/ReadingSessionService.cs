@@ -11,6 +11,7 @@ using Kavita.API.Services;
 using Kavita.API.Services.Reading;
 using Kavita.API.Services.SignalR;
 using Kavita.Common;
+using Kavita.Common.Extensions;
 using Kavita.Database.Extensions;
 using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.Progress;
@@ -470,7 +471,7 @@ public sealed class ReadingSessionService : IReadingSessionService, IDisposable,
         {
             var endOfStartDay = session.StartTime.Date.AddDays(1).AddTicks(-1);
             endTime = endOfStartDay;
-            endTimeUtc = TimeZoneInfo.ConvertTimeToUtc(endOfStartDay);
+            endTimeUtc = endOfStartDay.ToUtcSafe();
         }
 
         session.IsActive = false;

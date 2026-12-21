@@ -20,6 +20,12 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Flurl.Http.Testing;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Http;
+using Microsoft.IdentityModel.Protocols;
+using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using NSubstitute;
 using Xunit.Abstractions;
 
@@ -718,6 +724,105 @@ public class OidcServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(ou
         Assert.Equal(expected, OidcService.CanLogin(roles));
     }
 
+    #region RefreshCookieToken
+
+    private const string TokenEndpoint = "https://idp.test/token";
+
+    [Fact]
+    public async Task RefreshCookieToken_StaleCookieAfterRotation_ReusesNewTokens()
+    {
+        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (oidcService, user, _, _) = await Setup(unitOfWork, context, mapper, CreateConfigurationManager());
+        var oldToken = UniqueRefreshToken();
+
+        using var httpTest = new HttpTest();
+        httpTest.RespondWithJson(new { access_token = "a2", refresh_token = "r2-" + oldToken, expires_in = 3600 });
+
+        var first = CreateValidateContext(user, oldToken);
+        Assert.NotNull(await oidcService.RefreshCookieToken(first));
+        Assert.True(first.ShouldRenew);
+        Assert.Equal("r2-" + oldToken, first.Properties.GetTokenValue(OidcService.RefreshToken));
+
+        // New request with old token doesn't try to refresh again
+        var second = CreateValidateContext(user, oldToken);
+        Assert.NotNull(await oidcService.RefreshCookieToken(second));
+        Assert.True(second.ShouldRenew);
+        Assert.Equal("r2-" + oldToken, second.Properties.GetTokenValue(OidcService.RefreshToken));
+        Assert.Equal(first.Properties.GetTokenValue(OidcService.ExpiresAt), second.Properties.GetTokenValue(OidcService.ExpiresAt));
+
+        httpTest.ShouldHaveCalled(TokenEndpoint).Times(1);
+    }
+
+    [Fact]
+    public async Task RefreshCookieToken_ConcurrentRequests_RefreshTokenOnce()
+    {
+        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var retriever = new GatedConfigurationRetriever();
+        var (oidcService, user, _, _) = await Setup(unitOfWork, context, mapper, CreateConfigurationManager(retriever));
+        var oldToken = UniqueRefreshToken();
+
+        using var httpTest = new HttpTest();
+        httpTest.RespondWithJson(new { access_token = "a2", refresh_token = "r2-" + oldToken, expires_in = 3600 });
+
+        var first = CreateValidateContext(user, oldToken);
+        var second = CreateValidateContext(user, oldToken);
+
+        var firstTask = oidcService.RefreshCookieToken(first);
+        await retriever.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        var secondTask = oidcService.RefreshCookieToken(second);
+        Assert.False(secondTask.IsCompleted);
+
+        retriever.Release.SetResult();
+        var results = await Task.WhenAll(firstTask, secondTask).WaitAsync(TimeSpan.FromSeconds(5));
+
+        Assert.All(results, Assert.NotNull);
+        Assert.All([first, second], ctx =>
+        {
+            Assert.True(ctx.ShouldRenew);
+            Assert.Equal("r2-" + oldToken, ctx.Properties.GetTokenValue(OidcService.RefreshToken));
+        });
+        httpTest.ShouldHaveCalled(TokenEndpoint).Times(1);
+    }
+
+    private static string UniqueRefreshToken() => "r1-" + Guid.NewGuid();
+
+    private static CookieValidatePrincipalContext CreateValidateContext(AppUser user, string refreshToken, DateTimeOffset? expiresAt = null)
+    {
+        var properties = new AuthenticationProperties();
+        properties.StoreTokens([
+            new AuthenticationToken { Name = OidcService.RefreshToken, Value = refreshToken },
+            new AuthenticationToken { Name = OidcService.ExpiresAt, Value = (expiresAt ?? DateTimeOffset.UtcNow.AddMinutes(-1)).ToString("o") },
+        ]);
+
+        var principal = new ClaimsPrincipal(new ClaimsIdentity([
+            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new Claim(ClaimTypes.Name, user.UserName!),
+        ], CookieAuthenticationDefaults.AuthenticationScheme));
+
+        var scheme = new AuthenticationScheme(CookieAuthenticationDefaults.AuthenticationScheme, null, typeof(CookieAuthenticationHandler));
+        var ticket = new AuthenticationTicket(principal, properties, scheme.Name);
+
+        return new CookieValidatePrincipalContext(new DefaultHttpContext(), scheme, new CookieAuthenticationOptions(), ticket);
+    }
+
+    private static ConfigurationManager<OpenIdConnectConfiguration> CreateConfigurationManager(IConfigurationRetriever<OpenIdConnectConfiguration>? retriever = null)
+        => new("https://idp.test/.well-known/openid-configuration", retriever ?? new GatedConfigurationRetriever(open: true));
+
+    private sealed class GatedConfigurationRetriever(bool open = false) : IConfigurationRetriever<OpenIdConnectConfiguration>
+    {
+        public TaskCompletionSource Entered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public async Task<OpenIdConnectConfiguration> GetConfigurationAsync(string address, IDocumentRetriever retriever, CancellationToken cancel)
+        {
+            Entered.TrySetResult();
+            if (!open) await Release.Task;
+            return new OpenIdConnectConfiguration { TokenEndpoint = TokenEndpoint };
+        }
+    }
+
+    #endregion
+
     private static SettingsService CreateSettingsService(IUnitOfWork unitOfWork)
         => new(
             unitOfWork,
@@ -732,7 +837,8 @@ public class OidcServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(ou
     private static ClaimsPrincipal BuildPrincipal(IEnumerable<Claim> claims)
         => new(new ClaimsIdentity(claims));
 
-    private async Task<(OidcService, AppUser, IAccountService, UserManager<AppUser>)> Setup(IUnitOfWork unitOfWork, DataContext context, IMapper mapper)
+    private async Task<(OidcService, AppUser, IAccountService, UserManager<AppUser>)> Setup(IUnitOfWork unitOfWork, DataContext context, IMapper mapper,
+        ConfigurationManager<OpenIdConnectConfiguration>? configurationManager = null)
     {
         // Remove the default library created with the AbstractDbTest class
         context.Library.RemoveRange(context.Library);
@@ -823,7 +929,7 @@ public class OidcServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(ou
             unitOfWork, mapper, Substitute.For<ILocalizationService>());
         var oidcService = new OidcService(Substitute.For<ILogger<OidcService>>(), userManager, unitOfWork,
             accountService, Substitute.For<IEmailService>(), Substitute.For<ICoverDbService>(),
-            Substitute.For<IAuthKeyService>());
+            Substitute.For<IAuthKeyService>(), configurationManager);
 
         return (oidcService, user, accountService, userManager);
     }

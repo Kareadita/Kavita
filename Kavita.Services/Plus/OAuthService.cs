@@ -208,7 +208,7 @@ public class OAuthService(
                 return;
             }
 
-            await InvalidateToken(user.Id, settings, ct);
+            await InvalidateToken(user, settings, ct);
 
             return;
         }
@@ -236,7 +236,7 @@ public class OAuthService(
             MessageFactory.ScrobbleProviderUpdatedEvent(provider), user.Id, ct);
     }
 
-    private async Task InvalidateToken(int userId, AppUserScrobbleProvider settings, CancellationToken ct)
+    private async Task InvalidateToken(AppUser user, AppUserScrobbleProvider settings, CancellationToken ct)
     {
         logger.LogWarning("Retry for {Provider} has failed, the connection will be invalidated", settings.Provider);
 
@@ -244,8 +244,9 @@ public class OAuthService(
         settings.RefreshToken = null;
         settings.ValidUntilUtc = DateTime.MinValue;
         settings.LastSyncedUtc = DateTime.UtcNow;
+        unitOfWork.UserRepository.Update(user);
         await unitOfWork.CommitAsync(ct);
 
-        await emailService.SendTokenInvalidatedEmail(userId, settings.Provider, ct);
+        await emailService.SendTokenInvalidatedEmail(user.Id, settings.Provider, ct);
     }
 }

@@ -57,18 +57,22 @@ public class FolderValidationService(
 
     public IList<string> FindFilesStillWriting(string folder, bool recursive, DateTime sinceUtc)
     {
-        var directory = directoryService.FileSystem.DirectoryInfo.New(folder);
-        if (!directory.Exists) return [];
+        var fileSystem = directoryService.FileSystem;
+        if (!fileSystem.Directory.Exists(folder)) return [];
 
         var options = new EnumerationOptions { RecurseSubdirectories = recursive, IgnoreInaccessible = true };
         var cutoff = sinceUtc - WrittenBeforeChange;
 
-        return directory.EnumerateFiles("*", options)
-            .Where(f => f.LastWriteTimeUtc >= cutoff)
-            .Select(f => Parser.NormalizePath(f.FullName))
-            .Where(path => Parser.ParseFormat(path) != MangaFormat.Unknown && !Parser.HasBlacklistedFolderInPath(path))
+        return FolderEntries.Enumerate(fileSystem, folder, IsLibraryFile, stamp: true, options)
+            .Where(entry => !Parser.HasBlacklistedFolderInPath(entry.Path) && entry.LastWriteTimeUtc >= cutoff)
+            .Select(entry => Parser.NormalizePath(entry.Path))
             .Where(IsStillWriting)
             .ToList();
+    }
+
+    private static bool IsLibraryFile(string name, bool isDirectory)
+    {
+        return !isDirectory && !name.StartsWith(Parser.MacOsMetadataFileStartsWith) && Parser.ParseFormat(name) != MangaFormat.Unknown;
     }
 
     private static void QueueScanFolder(ScanFolderRequest request)

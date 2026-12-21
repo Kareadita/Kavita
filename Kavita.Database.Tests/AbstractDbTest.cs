@@ -38,7 +38,9 @@ public abstract class AbstractDbTest(ITestOutputHelper testOutputHelper): Abstra
         await _connection.OpenAsync();
 
         var contextOptions = ((DbContextOptionsBuilder)new DbContextOptionsBuilder<DataContext>()
-                .UseSqlite(_connection)).EnableSensitiveDataLogging()
+                .UseSqlite(_connection, opt
+                    => opt.UseParameterizedCollectionMode(ParameterTranslationMode.Parameter)))
+            .EnableSensitiveDataLogging()
             .Options;
 
         _context = new DataContext(contextOptions);

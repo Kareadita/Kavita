@@ -707,33 +707,7 @@ public class AccountController(UserManager<AppUser> userManager,
             }
         }
 
-        var allLibraries = (await unitOfWork.LibraryRepository.GetLibrariesAsync(ct: ct)).ToList();
-        List<Library> libraries;
-        if (hasAdminRole)
-        {
-            logger.LogInformation("{UserId} is being registered as admin. Granting access to all libraries",
-                user.Id);
-            libraries = allLibraries;
-        }
-        else
-        {
-            // Remove user from all libraries
-            foreach (var lib in allLibraries)
-            {
-                lib.AppUsers ??= [];
-                lib.AppUsers.Remove(user);
-                user.RemoveSideNavFromLibrary(lib);
-            }
-
-            libraries = (await unitOfWork.LibraryRepository.GetLibraryForIdsAsync(dto.Libraries, LibraryIncludes.AppUser, ct)).ToList();
-        }
-
-        foreach (var lib in libraries)
-        {
-            lib.AppUsers ??= [];
-            lib.AppUsers.Add(user);
-            user.CreateSideNavFromLibrary(lib);
-        }
+        await accountService.UpdateLibrariesForUser(user, dto.Libraries, hasAdminRole, ct);
 
         user.AgeRestriction = hasAdminRole ? AgeRating.NotApplicable : dto.AgeRestriction.AgeRating;
         user.AgeRestrictionIncludeUnknowns = hasAdminRole || dto.AgeRestriction.IncludeUnknowns;

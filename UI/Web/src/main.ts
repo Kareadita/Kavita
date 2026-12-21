@@ -18,7 +18,6 @@ import {environment} from "./environments/environment";
 import {AccountService} from "./app/_services/account.service";
 import {catchError, firstValueFrom, of, switchMap, tap} from "rxjs";
 import {provideTranslocoLocale} from "@jsverse/transloco-locale";
-import {LazyLoadImageModule} from "ng-lazyload-image";
 import {getSaver, SAVER} from "./app/_providers/saver.provider";
 import {APP_BASE_HREF, PlatformLocation} from "@angular/common";
 import {HttpLoader} from "./httpLoader";
@@ -26,6 +25,7 @@ import {clientInfoInterceptor} from "./app/_interceptors/client-info.interceptor
 import {
   PreloadAllModules,
   provideRouter,
+  RouteReuseStrategy,
   TitleStrategy,
   withComponentInputBinding,
   withInMemoryScrolling,
@@ -33,6 +33,7 @@ import {
   withPreloading
 } from "@angular/router";
 import {KavitaTitleStrategy} from "./app/_services/kavita-title.strategy";
+import {KavitaRouteReuseStrategy} from "./app/_helpers/route-reuse";
 import {routingErrorHandler} from "./app/_interceptors/routing-error.handler";
 import {NgbModalConfig, NgbRatingConfig} from "@ng-bootstrap/ng-bootstrap";
 import {DefaultModalOptions} from "./app/_models/modal/modal-options";
@@ -172,7 +173,6 @@ function bootstrapUser() {
 bootstrapApplication(AppComponent, {
     providers: [
         importProvidersFrom(BrowserModule,
-          LazyLoadImageModule,
           ToastrModule.forRoot({
             positionClass: 'toast-bottom-right',
             preventDuplicates: true,
@@ -193,6 +193,7 @@ bootstrapApplication(AppComponent, {
         }),
         Title,
         { provide: TitleStrategy, useClass: KavitaTitleStrategy },
+        { provide: RouteReuseStrategy, useClass: KavitaRouteReuseStrategy },
         { provide: SAVER, useFactory: getSaver },
         {
           provide: APP_BASE_HREF,

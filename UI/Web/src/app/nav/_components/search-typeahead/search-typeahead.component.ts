@@ -437,7 +437,7 @@ export class SearchTypeaheadComponent {
     this.clearSearch();
     this.searchService.getSeriesForMangaFile(item.id).subscribe(series => {
       if (series !== undefined && series !== null) {
-        this.router.navigate(['library', series.libraryId, 'series', series.id]);
+        this.router.navigate(['library', series.libraryId, 'series', series.id, 'chapter', item.chapterId]);
       }
     });
   }
@@ -446,7 +446,7 @@ export class SearchTypeaheadComponent {
     this.clearSearch();
     this.searchService.getSeriesForChapter(item.id).subscribe(series => {
       if (series !== undefined && series !== null) {
-        this.router.navigate(['library', series.libraryId, 'series', series.id]);
+        this.router.navigate(['library', series.libraryId, 'series', series.id, 'chapter', item.id]);
       }
     });
   }

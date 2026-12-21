@@ -8,6 +8,7 @@ namespace Kavita.Models.DTOs;
 public sealed record MangaFileDto
 {
     public int Id { get; init; }
+    public int ChapterId { get; init; }
     /// <summary>
     /// Absolute path to the archive file (normalized)
     /// </summary>
