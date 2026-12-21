@@ -347,27 +347,6 @@ public static class QueryableExtensions
         };
     }
 
-    public static IQueryable<ReadingList> SortBy(this IQueryable<ReadingList> query, ReadingListSortOptionDto? sort)
-    {
-        if (sort == null)
-        {
-            return query.OrderBy(p => p.Title.ToLower());
-        }
-
-        return sort.SortField switch
-        {
-            ReadingListSortField.Title when sort.IsAscending => query.OrderBy(p => p.Title.ToLower()),
-            ReadingListSortField.Title  => query.OrderByDescending(p => p.Title.ToLower()),
-            ReadingListSortField.ReleaseYearStart when sort.IsAscending => query.OrderBy(r => r.StartingYear),
-            ReadingListSortField.ReleaseYearStart => query.OrderByDescending(r => r.StartingYear),
-            ReadingListSortField.ReleaseYearEnd when sort.IsAscending => query.OrderBy(r => r.EndingYear),
-            ReadingListSortField.ReleaseYearEnd => query.OrderByDescending(r => r.EndingYear),
-            ReadingListSortField.ItemCount when sort.IsAscending => query.OrderBy(r => r.Items.Count),
-            ReadingListSortField.ItemCount =>  query.OrderByDescending(r => r.Items.Count),
-            _ => query.OrderBy(p => p.Title.ToLower()),
-        };
-    }
-
     public static IQueryable<AppUserAnnotation> SortBy(this IQueryable<AppUserAnnotation> query, AnnotationSortOptionDto? sort)
     {
         if (sort == null)
@@ -395,6 +374,11 @@ public static class QueryableExtensions
     public static IOrderedQueryable<T> DoOrderBy<T, TKey>(this IQueryable<T> query, Expression<Func<T, TKey>> keySelector, SeriesSortOptionDto sortOptionDto)
     {
         return sortOptionDto.IsAscending ? query.OrderBy(keySelector) : query.OrderByDescending(keySelector);
+    }
+
+    public static IOrderedQueryable<T> OrderByDirection<T, TKey>(this IQueryable<T> query, Expression<Func<T, TKey>> keySelector, bool isAscending)
+    {
+        return isAscending ? query.OrderBy(keySelector) : query.OrderByDescending(keySelector);
     }
 
     public static IOrderedQueryable<T> ThenDoOrderBy<T, TKey>(this IOrderedQueryable<T> query, Expression<Func<T, TKey>> keySelector, SeriesSortOptionDto sortOptionDto)

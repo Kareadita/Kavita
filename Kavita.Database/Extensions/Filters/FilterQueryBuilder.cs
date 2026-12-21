@@ -1,10 +1,16 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Linq.Expressions;
+using Kavita.Common;
+using Kavita.Common.Extensions;
+using Kavita.Database.Extensions.Filters.v3;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v3;
+using Kavita.Models.Filtering;
 
 namespace Kavita.Database.Extensions.Filters;
 
@@ -120,6 +126,51 @@ public static class FilterQueryBuilder
     {
         var body = ReplacingExpressionVisitor.Replace(predicate.Parameters[0], column.Body, predicate.Body);
         return Expression.Lambda<Func<TEntity, bool>>(body, column.Parameters);
+    }
+
+    /// <summary>
+    /// Parses a rule's value by the row's value type: an id list becomes <c>List&lt;int&gt;</c>, a year an <c>int</c>
+    /// </summary>
+    /// <exception cref="KavitaException">smart-filter-invalid when the value does not parse</exception>
+    public static object ConvertValue(FilterFieldDefinition row, string value)
+    {
+        try
+        {
+            return row.ValueType switch
+            {
+                FilterValueType.Text => value,
+                FilterValueType.TextList => FilterV3Validator.SplitList(value).ToList(),
+                FilterValueType.IdList or FilterValueType.EnumList => FilterV3Validator.SplitList(value).Select(int.Parse).ToList(),
+                FilterValueType.Number => string.IsNullOrEmpty(value) ? 0f : value.AsFloat(),
+                FilterValueType.Year => string.IsNullOrEmpty(value) ? 0 : int.Parse(value),
+                FilterValueType.Days => int.Parse(value),
+                FilterValueType.Date => DateTime.Parse(value, CultureInfo.InvariantCulture),
+                FilterValueType.Boolean => bool.Parse(value),
+                _ => throw new ArgumentOutOfRangeException(nameof(row), row.ValueType, null),
+            };
+        }
+        catch (Exception ex) when (ex is FormatException or OverflowException or ArgumentException)
+        {
+            throw new KavitaException("smart-filter-invalid");
+        }
+    }
+
+    public static Expression<Func<TEntity, bool>> CompareText<TEntity>(Expression<Func<TEntity, string?>> column,
+        FilterComparison comparison, string value)
+    {
+        Expression<Func<string?, bool>> predicate = comparison switch
+        {
+            FilterComparison.Equal => s => s == value,
+            FilterComparison.NotEqual => s => s != value,
+            FilterComparison.BeginsWith => s => EF.Functions.Like(s, value + "%"),
+            FilterComparison.EndsWith => s => EF.Functions.Like(s, "%" + value),
+            FilterComparison.Matches => s => EF.Functions.Like(s, "%" + value + "%"),
+            FilterComparison.IsEmpty => s => s == null || s == string.Empty,
+            FilterComparison.IsNotEmpty => s => s != null && s != string.Empty,
+            _ => throw new ArgumentOutOfRangeException(nameof(comparison), comparison, null),
+        };
+
+        return Compose(column, predicate);
     }
 
     /// <summary>

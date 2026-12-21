@@ -19,23 +19,6 @@ namespace Kavita.Database.Extensions.Filters;
 /// </remarks>
 public static class ChapterFilter
 {
-    public static Expression<Func<Chapter, bool>> HasText(Expression<Func<Chapter, string?>> column, FilterComparison comparison, string value)
-    {
-        Expression<Func<string?, bool>> predicate = comparison switch
-        {
-            FilterComparison.Equal => s => s == value,
-            FilterComparison.NotEqual => s => s != value,
-            FilterComparison.BeginsWith => s => EF.Functions.Like(s, value + "%"),
-            FilterComparison.EndsWith => s => EF.Functions.Like(s, "%" + value),
-            FilterComparison.Matches => s => EF.Functions.Like(s, "%" + value + "%"),
-            FilterComparison.IsEmpty => s => s == null || s == string.Empty,
-            FilterComparison.IsNotEmpty => s => s != null && s != string.Empty,
-            _ => throw new ArgumentOutOfRangeException(nameof(comparison), comparison, null),
-        };
-
-        return Compose(column, predicate);
-    }
-
     /// <summary>
     /// Compares by day, see <see cref="FilterQueryBuilder.CompareDay{TEntity}"/>
     /// </summary>

@@ -1,0 +1,170 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Kavita.API.Database;
+using Kavita.Common.Helpers;
+using Kavita.Database.Extensions.Filters.v3;
+using Kavita.Models.Builders;
+using Kavita.Models.DTOs.Filtering.v2;
+using Kavita.Models.DTOs.Filtering.v2.FilterFields;
+using Kavita.Models.DTOs.Filtering.v2.Requests;
+using Kavita.Models.DTOs.Filtering.v3;
+using Kavita.Models.Entities;
+using Kavita.Models.Entities.Enums;
+using Kavita.Services.Builders;
+using Kavita.Services.Helpers.SmartFilter;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Kavita.Database.Tests.Repositories;
+
+public class ReadingListRepositoryFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(outputHelper)
+{
+    private async Task<ReadingListTestData> Setup()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+
+        var tom = new PersonBuilder("Tom King").Build();
+        var ann = new PersonBuilder("Ann Nocenti").Build();
+
+        var library = new LibraryBuilder("A")
+            .WithSeries(new SeriesBuilder("Batman")
+                .WithVolume(new VolumeBuilder("1")
+                    .WithChapter(new ChapterBuilder("1").WithPerson(tom, PersonRole.Writer).Build())
+                    .WithChapter(new ChapterBuilder("2").WithPerson(ann, PersonRole.Writer).Build())
+                    .WithChapter(new ChapterBuilder("3").WithPerson(ann, PersonRole.Writer).Build())
+                    .Build())
+                .Build())
+            .Build();
+        context.Library.Add(library);
+        await context.SaveChangesAsync();
+
+        var reader = new AppUserBuilder("reader", "reader@example.com").WithLibrary(library).Build();
+        var teen = new AppUserBuilder("teen", "teen@example.com").WithLibrary(library).Build();
+        teen.AgeRestriction = AgeRating.Teen;
+        teen.AgeRestrictionIncludeUnknowns = true;
+        var admin = new AppUserBuilder("admin", "admin@example.com").WithLibrary(library).Build();
+        context.AppUser.AddRange(reader, teen, admin);
+        await context.SaveChangesAsync();
+
+        var series = library.Series.First();
+        var chapters = series.Volumes[0].Chapters.OrderBy(c => c.SortOrder).ToList();
+
+        context.ReadingList.AddRange(
+            List("Tom Event", reader.Id, series, chapters[0], chapters[1]).Build(),
+            List("Ann Solo", reader.Id, series, chapters[1]).Build(),
+            List("Promoted Mature", admin.Id, series, chapters[0], chapters[1], chapters[2])
+                .WithPromoted(true).WithRating(AgeRating.Mature17Plus).Build(),
+            List("Promoted Teen Ann", admin.Id, series, chapters[2]).WithPromoted(true).WithRating(AgeRating.Teen).Build(),
+            List("Admin Private Tom", admin.Id, series, chapters[0]).Build());
+        await context.SaveChangesAsync();
+
+        return new ReadingListTestData(unitOfWork, reader.Id, teen.Id, tom.Id, ann.Id);
+    }
+
+    private static ReadingListBuilder List(string title, int userId, Series series, params Chapter[] chapters)
+    {
+        var builder = new ReadingListBuilder(title).WithAppUserId(userId);
+        for (var i = 0; i < chapters.Length; i++)
+        {
+            builder.WithItem(new ReadingListItemBuilder(i, series.Id, chapters[i].VolumeId, chapters[i].Id).Build());
+        }
+
+        return builder;
+    }
+
+    [Fact]
+    public async Task V3_NestedGroup_WriterAndCountOrTitle()
+    {
+        var data = await Setup();
+        var filter = new FilterV3Dto
+        {
+            Entity = FilterEntityType.ReadingList,
+            Root = new FilterGroupDto
+            {
+                Op = FilterCombination.Or,
+                Children =
+                [
+                    new FilterGroupDto
+                    {
+                        Op = FilterCombination.And,
+                        Children =
+                        [
+                            ReadingListFieldKeys.Rule(ReadingListFilterField.Writer, FilterComparison.Contains, $"{data.TomId}"),
+                            ReadingListFieldKeys.Rule(ReadingListFilterField.ItemCount, FilterComparison.Equal, "2"),
+                        ],
+                    },
+                    ReadingListFieldKeys.Rule(ReadingListFilterField.Title, FilterComparison.Equal, "Promoted Teen Ann"),
+                ],
+            },
+        };
+
+        var titles = await RunFilter(data, data.ReaderId, new FilterV3RequestDto { Filter = filter });
+
+        Assert.Equal(["Promoted Teen Ann", "Tom Event"], titles);
+    }
+
+    private static async Task<List<string>> RunV2(ReadingListTestData data, int userId, FilterCombination combination,
+        params ReadingListFilterStatementDto[] statements)
+    {
+        var filter = new ReadingListFilterDto { Combination = combination, Statements = [.. statements] };
+        return await RunFilter(data, userId, new FilterV3RequestDto { Filter = FilterV2ToV3Converter.Convert(filter) });
+    }
+
+    private static async Task<List<string>> RunFilter(ReadingListTestData data, int userId, FilterV3RequestDto request)
+    {
+        var result = await data.UnitOfWork.ReadingListRepository.GetBrowseReadingListDtos(userId, request, new UserParams());
+
+        return result.Select(r => r.Title).Order().ToList();
+    }
+
+    private static ReadingListFilterStatementDto Statement(ReadingListFilterField field, FilterComparison comparison, object value)
+    {
+        return new ReadingListFilterStatementDto { Field = field, Comparison = comparison, Value = value.ToString()! };
+    }
+
+    [Fact]
+    public async Task V2_NoStatements_OwnAndPromotedLists()
+    {
+        var data = await Setup();
+
+        Assert.Equal(["Ann Solo", "Promoted Mature", "Promoted Teen Ann", "Tom Event"], await RunV2(data, data.ReaderId, FilterCombination.And));
+    }
+
+    [Fact]
+    public async Task V2_And_WriterAndItemCount_ReturnsBoth()
+    {
+        var data = await Setup();
+
+        var titles = await RunV2(data, data.ReaderId, FilterCombination.And,
+            Statement(ReadingListFilterField.Writer, FilterComparison.Contains, data.TomId),
+            Statement(ReadingListFilterField.ItemCount, FilterComparison.LessThan, 3));
+
+        Assert.Equal(["Tom Event"], titles);
+    }
+
+    [Fact]
+    public async Task V2_Or_TitleOrWriter_ReturnsEither()
+    {
+        var data = await Setup();
+
+        var titles = await RunV2(data, data.ReaderId, FilterCombination.Or,
+            Statement(ReadingListFilterField.Title, FilterComparison.Matches, "Solo"),
+            Statement(ReadingListFilterField.Writer, FilterComparison.Contains, data.TomId));
+
+        Assert.Equal(["Ann Solo", "Promoted Mature", "Tom Event"], titles);
+    }
+
+    [Fact]
+    public async Task V2_AgeRestrictedUser_DoesNotSeeMatureList()
+    {
+        var data = await Setup();
+
+        var titles = await RunV2(data, data.TeenId, FilterCombination.And,
+            Statement(ReadingListFilterField.Writer, FilterComparison.Contains, data.AnnId));
+
+        Assert.Equal(["Promoted Teen Ann"], titles);
+    }
+
+    private sealed record ReadingListTestData(IUnitOfWork UnitOfWork, int ReaderId, int TeenId, int TomId, int AnnId);
+}

@@ -146,7 +146,7 @@ public class SmartFilterServiceTests(ITestOutputHelper testOutputHelper) : Abstr
         await filters.SaveFilter(userId, new ReadingListFilterDto { Name = "Mine" });
 
         Assert.Equal(FilterEntityType.ReadingList, (await context.AppUserSmartFilter.SingleAsync()).EntityType);
-        Assert.Null(Assert.Single(await filters.GetFiltersV3(userId)).Filter);
+        Assert.Equal(FilterEntityType.ReadingList, SmartFilterV3Encoder.Decode(Assert.Single(await filters.GetFiltersV3(userId)).Filter).Entity);
         Assert.Single(await filters.GetFilters(userId));
     }
 

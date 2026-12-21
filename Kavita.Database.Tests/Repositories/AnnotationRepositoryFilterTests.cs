@@ -1,0 +1,148 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Kavita.API.Database;
+using Kavita.Common.Helpers;
+using Kavita.Models.Builders;
+using Kavita.Models.DTOs.Filtering.v2;
+using Kavita.Models.DTOs.Filtering.v2.FilterFields;
+using Kavita.Models.DTOs.Filtering.v2.Requests;
+using Kavita.Models.Entities;
+using Kavita.Models.Entities.User;
+using Kavita.Services.Builders;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Kavita.Database.Tests.Repositories;
+
+public class AnnotationRepositoryFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(outputHelper)
+{
+    private async Task<AnnotationTestData> Setup()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+
+        var libA = new LibraryBuilder("A")
+            .WithSeries(Series("Batman"))
+            .WithSeries(Series("Superman"))
+            .Build();
+        var libB = new LibraryBuilder("B").WithSeries(Series("Hidden")).Build();
+        context.Library.AddRange(libA, libB);
+        await context.SaveChangesAsync();
+
+        var reader = new AppUserBuilder("reader", "reader@example.com").WithLibrary(libA).Build();
+        reader.UserPreferences.SocialPreferences.ViewOtherAnnotations = true;
+        var sharer = new AppUserBuilder("sharer", "sharer@example.com").WithLibrary(libA).WithLibrary(libB).Build();
+        sharer.UserPreferences.SocialPreferences.ShareAnnotations = true;
+        var privateUser = new AppUserBuilder("private", "private@example.com").WithLibrary(libA).Build();
+        context.AppUser.AddRange(reader, sharer, privateUser);
+        await context.SaveChangesAsync();
+
+        var batman = libA.Series.First(s => s.Name == "Batman");
+        var superman = libA.Series.First(s => s.Name == "Superman");
+        var hidden = libB.Series.First();
+
+        context.AppUserAnnotation.AddRange(
+            Annotation("Mine batman", reader.Id, batman, slot: 1),
+            Annotation("Mine superman spoiler", reader.Id, superman, spoiler: true),
+            Annotation("Shared batman", sharer.Id, batman, slot: 1, likes: [reader.Id]),
+            Annotation("Shared hidden", sharer.Id, hidden),
+            Annotation("Private batman", privateUser.Id, batman));
+        await context.SaveChangesAsync();
+
+        return new AnnotationTestData(unitOfWork, reader.Id, batman.Id);
+    }
+
+    private static Series Series(string name)
+    {
+        return new SeriesBuilder(name)
+            .WithVolume(new VolumeBuilder("1").WithChapter(new ChapterBuilder("1").Build()).Build())
+            .Build();
+    }
+
+    private static AppUserAnnotation Annotation(string text, int userId, Series series, int slot = 0, bool spoiler = false,
+        List<int>? likes = null)
+    {
+        var chapter = series.Volumes[0].Chapters[0];
+        return new AppUserAnnotation
+        {
+            XPath = "/p[1]",
+            SelectedText = text,
+            LibraryId = series.LibraryId,
+            SeriesId = series.Id,
+            VolumeId = chapter.VolumeId,
+            ChapterId = chapter.Id,
+            AppUserId = userId,
+            SelectedSlotIndex = slot,
+            ContainsSpoiler = spoiler,
+            Likes = likes ?? [],
+        };
+    }
+
+    private static async Task<List<string>> RunV2(AnnotationTestData data, FilterCombination combination,
+        params AnnotationFilterStatementDto[] statements)
+    {
+        var filter = new AnnotationFilterDto { Combination = combination, Statements = [.. statements] };
+        var result = await data.UnitOfWork.AnnotationRepository.GetAnnotationDtos(data.ReaderId, filter, new UserParams());
+
+        return result.Select(a => a.SelectedText).Order().ToList();
+    }
+
+    private static AnnotationFilterStatementDto Statement(AnnotationFilterField field, FilterComparison comparison, object value)
+    {
+        return new AnnotationFilterStatementDto { Field = field, Comparison = comparison, Value = value.ToString()! };
+    }
+
+    [Fact]
+    public async Task V2_NoStatements_OwnAndSharedInVisibleLibraries()
+    {
+        var data = await Setup();
+
+        Assert.Equal(["Mine batman", "Mine superman spoiler", "Shared batman"], await RunV2(data, FilterCombination.And));
+    }
+
+    [Fact]
+    public async Task V2_And_SeriesAndSelection_ReturnsBoth()
+    {
+        var data = await Setup();
+
+        var texts = await RunV2(data, FilterCombination.And,
+            Statement(AnnotationFilterField.Series, FilterComparison.Contains, data.BatmanId),
+            Statement(AnnotationFilterField.Selection, FilterComparison.Matches, "Shared"));
+
+        Assert.Equal(["Shared batman"], texts);
+    }
+
+    [Fact]
+    public async Task V2_Or_SpoilerHiddenOrLiked_ReturnsEither()
+    {
+        var data = await Setup();
+
+        var texts = await RunV2(data, FilterCombination.Or,
+            Statement(AnnotationFilterField.Selection, FilterComparison.Matches, "superman"),
+            Statement(AnnotationFilterField.LikedBy, FilterComparison.Contains, data.ReaderId));
+
+        Assert.Equal(["Mine superman spoiler", "Shared batman"], texts);
+    }
+
+    [Fact]
+    public async Task V2_Spoiler_HidesSpoilers()
+    {
+        var data = await Setup();
+
+        var texts = await RunV2(data, FilterCombination.And, Statement(AnnotationFilterField.Spoiler, FilterComparison.Equal, true));
+
+        Assert.Equal(["Mine batman", "Shared batman"], texts);
+    }
+
+    [Fact]
+    public async Task V2_HighlightSlot_OnlyOwnAnnotations()
+    {
+        var data = await Setup();
+
+        var texts = await RunV2(data, FilterCombination.And, Statement(AnnotationFilterField.HighlightSlot, FilterComparison.Contains, 1));
+
+        Assert.Equal(["Mine batman"], texts);
+    }
+
+    private sealed record AnnotationTestData(IUnitOfWork UnitOfWork, int ReaderId, int BatmanId);
+}

@@ -41,7 +41,7 @@ public static class FilterV3Validator
             throw new KavitaException("smart-filter-invalid");
         }
 
-        if (filter.Entity is not (FilterEntityType.Series or FilterEntityType.Chapter))
+        if (filter.Entity is not (FilterEntityType.Series or FilterEntityType.Chapter or FilterEntityType.ReadingList))
         {
             throw new KavitaException("smart-filter-entity-not-supported");
         }
@@ -69,9 +69,13 @@ public static class FilterV3Validator
     /// </summary>
     public static FilterFieldDefinition? FindRow(FilterEntityType entity, string key)
     {
-        if (SeriesFieldTable.ByKey.TryGetValue(key, out var row)) return row;
-
-        return entity == FilterEntityType.Chapter ? ChapterFieldTable.ByKey.GetValueOrDefault(key) : null;
+        return entity switch
+        {
+            FilterEntityType.Series => SeriesFieldTable.ByKey.GetValueOrDefault(key),
+            FilterEntityType.Chapter => SeriesFieldTable.ByKey.GetValueOrDefault(key) ?? ChapterFieldTable.ByKey.GetValueOrDefault(key),
+            FilterEntityType.ReadingList => ReadingListFieldTable.ByKey.GetValueOrDefault(key),
+            _ => null,
+        };
     }
 
     /// <summary>
@@ -100,9 +104,13 @@ public static class FilterV3Validator
 
     private static bool IsSortKey(FilterEntityType entity, string key)
     {
-        return entity == FilterEntityType.Chapter
-            ? ChapterFieldKeys.SortsByKey.ContainsKey(key)
-            : SeriesFieldKeys.SortsByKey.ContainsKey(key);
+        return entity switch
+        {
+            FilterEntityType.Series => SeriesFieldKeys.SortsByKey.ContainsKey(key),
+            FilterEntityType.Chapter => ChapterFieldKeys.SortsByKey.ContainsKey(key),
+            FilterEntityType.ReadingList => ReadingListFieldKeys.SortsByKey.ContainsKey(key),
+            _ => false,
+        };
     }
 
     /// <summary>
@@ -116,22 +124,22 @@ public static class FilterV3Validator
             return true;
         }
 
-        return (scope ?? []).Any(IsAdminOnly) || UsesAdminOnly(filter.Root);
+        return (scope ?? []).Any(rule => IsAdminOnly(filter.Entity, rule)) || UsesAdminOnly(filter.Entity, filter.Root);
     }
 
-    private static bool UsesAdminOnly(FilterGroupDto? group)
+    private static bool UsesAdminOnly(FilterEntityType entity, FilterGroupDto? group)
     {
         return group?.Children != null && group.Children.Any(child => child switch
         {
-            FilterGroupDto nested => UsesAdminOnly(nested),
-            FilterRuleDto rule => IsAdminOnly(rule),
+            FilterGroupDto nested => UsesAdminOnly(entity, nested),
+            FilterRuleDto rule => IsAdminOnly(entity, rule),
             _ => false,
         });
     }
 
-    private static bool IsAdminOnly(FilterRuleDto rule)
+    private static bool IsAdminOnly(FilterEntityType entity, FilterRuleDto rule)
     {
-        return rule.Field != null && FindRow(FilterEntityType.Chapter, rule.Field) is { AdminOnly: true };
+        return rule.Field != null && FindRow(entity, rule.Field) is { AdminOnly: true };
     }
 
     private static int CountTerms(FilterGroupDto? group, FilterEntityType entity, int depth)

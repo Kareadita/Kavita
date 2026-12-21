@@ -118,11 +118,15 @@ public class SmartFilterV3EncoderTests
     }
 
     [Fact]
-    public void Decode_V2ReadingListString_ThrowsNotSupported()
+    public void Decode_V2ReadingListString_ConvertsToV3()
     {
         const string v2 = "name=Generated%20Lists&entityType=ReadingList&stmts=comparison%253D9%25C2%25A6field%253D3%25C2%25A6value%253D0&sortOptions=sortField%3D1%C2%A6isAscending%3DTrue&limitTo=0&combination=1";
 
-        var ex = Assert.Throws<KavitaException>(() => SmartFilterV3Encoder.Decode(v2));
-        Assert.Equal("smart-filter-entity-not-supported", ex.Message);
+        var filter = SmartFilterV3Encoder.Decode(v2);
+
+        Assert.Equal(FilterEntityType.ReadingList, filter.Entity);
+        var rule = Assert.IsType<FilterRuleDto>(Assert.Single(filter.Root.Children));
+        Assert.Equal(("readingList.itemCount", FilterComparison.NotEqual, "0"), (rule.Field, rule.Comparison, rule.Value));
+        Assert.Equal("readingList.title", filter.Sort?.Field);
     }
 }

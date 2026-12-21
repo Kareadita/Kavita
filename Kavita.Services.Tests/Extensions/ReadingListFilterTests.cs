@@ -50,7 +50,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
         await SetupHasTitle(context);
 
         var result = await context.ReadingList
-            .HasTitle(true, FilterComparison.Equal, "Alpha List")
+            .Where(ReadingListFilter.HasTitle(FilterComparison.Equal, "Alpha List")!)
             .ToListAsync();
 
         Assert.Single(result);
@@ -64,7 +64,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
         await SetupHasTitle(context);
 
         var result = await context.ReadingList
-            .HasTitle(true, FilterComparison.NotEqual, "Alpha List")
+            .Where(ReadingListFilter.HasTitle(FilterComparison.NotEqual, "Alpha List")!)
             .ToListAsync();
 
         Assert.Single(result);
@@ -78,7 +78,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
         await SetupHasTitle(context);
 
         var result = await context.ReadingList
-            .HasTitle(true, FilterComparison.BeginsWith, "Alpha")
+            .Where(ReadingListFilter.HasTitle(FilterComparison.BeginsWith, "Alpha")!)
             .ToListAsync();
 
         Assert.Single(result);
@@ -92,7 +92,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
         await SetupHasTitle(context);
 
         var result = await context.ReadingList
-            .HasTitle(true, FilterComparison.EndsWith, "Collection")
+            .Where(ReadingListFilter.HasTitle(FilterComparison.EndsWith, "Collection")!)
             .ToListAsync();
 
         Assert.Single(result);
@@ -106,7 +106,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
         await SetupHasTitle(context);
 
         var result = await context.ReadingList
-            .HasTitle(true, FilterComparison.Matches, "pha Li")
+            .Where(ReadingListFilter.HasTitle(FilterComparison.Matches, "pha Li")!)
             .ToListAsync();
 
         Assert.Single(result);
@@ -114,29 +114,9 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     }
 
     [Fact]
-    public async Task HasTitle_ConditionFalse_ReturnsAll()
+    public void HasTitle_EmptyString_NoCondition()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        await SetupHasTitle(context);
-
-        var result = await context.ReadingList
-            .HasTitle(false, FilterComparison.Equal, "Alpha List")
-            .ToListAsync();
-
-        Assert.Equal(2, result.Count);
-    }
-
-    [Fact]
-    public async Task HasTitle_EmptyString_ReturnsAll()
-    {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        await SetupHasTitle(context);
-
-        var result = await context.ReadingList
-            .HasTitle(true, FilterComparison.Equal, string.Empty)
-            .ToListAsync();
-
-        Assert.Equal(2, result.Count);
+        Assert.Null(ReadingListFilter.HasTitle(FilterComparison.Equal, string.Empty));
     }
 
     #endregion
@@ -178,7 +158,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
         await SetupHasReleaseYear(context);
 
         var result = await context.ReadingList
-            .HasReleaseYear(true, FilterComparison.Equal, 2020)
+            .Where(ReadingListFilter.HasReleaseYear(FilterComparison.Equal, 2020)!)
             .ToListAsync();
 
         Assert.Single(result);
@@ -192,7 +172,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
         await SetupHasReleaseYear(context);
 
         var result = await context.ReadingList
-            .HasReleaseYear(true, FilterComparison.NotEqual, 2020)
+            .Where(ReadingListFilter.HasReleaseYear(FilterComparison.NotEqual, 2020)!)
             .ToListAsync();
 
         Assert.Equal(2, result.Count);
@@ -206,7 +186,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
         await SetupHasReleaseYear(context);
 
         var result = await context.ReadingList
-            .HasReleaseYear(true, FilterComparison.GreaterThan, 2000)
+            .Where(ReadingListFilter.HasReleaseYear(FilterComparison.GreaterThan, 2000)!)
             .ToListAsync();
 
         Assert.Equal(2, result.Count);
@@ -221,7 +201,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
         await SetupHasReleaseYear(context);
 
         var result = await context.ReadingList
-            .HasReleaseYear(true, FilterComparison.GreaterThanEqual, 2020)
+            .Where(ReadingListFilter.HasReleaseYear(FilterComparison.GreaterThanEqual, 2020)!)
             .ToListAsync();
 
         Assert.Equal(2, result.Count);
@@ -236,7 +216,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
         await SetupHasReleaseYear(context);
 
         var result = await context.ReadingList
-            .HasReleaseYear(true, FilterComparison.LessThan, 2025)
+            .Where(ReadingListFilter.HasReleaseYear(FilterComparison.LessThan, 2025)!)
             .ToListAsync();
 
         Assert.Equal(2, result.Count);
@@ -251,7 +231,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
         await SetupHasReleaseYear(context);
 
         var result = await context.ReadingList
-            .HasReleaseYear(true, FilterComparison.LessThanEqual, 2020)
+            .Where(ReadingListFilter.HasReleaseYear(FilterComparison.LessThanEqual, 2020)!)
             .ToListAsync();
 
         Assert.Equal(2, result.Count);
@@ -268,7 +248,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
         var years = DateTime.Now.Year - 2020;
 
         var result = await context.ReadingList
-            .HasReleaseYear(true, FilterComparison.IsInLast, years)
+            .Where(ReadingListFilter.HasReleaseYear(FilterComparison.IsInLast, years)!)
             .ToListAsync();
 
         Assert.Equal(2, result.Count);
@@ -283,7 +263,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
         var years = DateTime.Now.Year - 2020;
 
         var result = await context.ReadingList
-            .HasReleaseYear(true, FilterComparison.IsNotInLast, years)
+            .Where(ReadingListFilter.HasReleaseYear(FilterComparison.IsNotInLast, years)!)
             .ToListAsync();
 
         Assert.Single(result);
@@ -320,24 +300,11 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
         await context.SaveChangesAsync();
 
         var result = await context.ReadingList
-            .HasReleaseYear(true, FilterComparison.IsEmpty, 0)
+            .Where(ReadingListFilter.HasReleaseYear(FilterComparison.IsEmpty, 0)!)
             .ToListAsync();
 
         Assert.Single(result);
         Assert.Equal("No Year", result[0].Title);
-    }
-
-    [Fact]
-    public async Task HasReleaseYear_ConditionFalse_ReturnsAll()
-    {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        await SetupHasReleaseYear(context);
-
-        var result = await context.ReadingList
-            .HasReleaseYear(false, FilterComparison.Equal, 2020)
-            .ToListAsync();
-
-        Assert.Equal(3, result.Count);
     }
 
     #endregion
@@ -400,7 +367,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
         await SetupHasItemCount(context);
 
         var result = await context.ReadingList
-            .HasItemCount(true, FilterComparison.Equal, 2)
+            .Where(ReadingListFilter.HasItemCount(FilterComparison.Equal, 2)!)
             .ToListAsync();
 
         Assert.Single(result);
@@ -414,7 +381,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
         await SetupHasItemCount(context);
 
         var result = await context.ReadingList
-            .HasItemCount(true, FilterComparison.NotEqual, 2)
+            .Where(ReadingListFilter.HasItemCount(FilterComparison.NotEqual, 2)!)
             .ToListAsync();
 
         Assert.Equal(2, result.Count);
@@ -428,7 +395,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
         await SetupHasItemCount(context);
 
         var result = await context.ReadingList
-            .HasItemCount(true, FilterComparison.GreaterThan, 2)
+            .Where(ReadingListFilter.HasItemCount(FilterComparison.GreaterThan, 2)!)
             .ToListAsync();
 
         Assert.Single(result);
@@ -442,7 +409,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
         await SetupHasItemCount(context);
 
         var result = await context.ReadingList
-            .HasItemCount(true, FilterComparison.GreaterThanEqual, 2)
+            .Where(ReadingListFilter.HasItemCount(FilterComparison.GreaterThanEqual, 2)!)
             .ToListAsync();
 
         Assert.Equal(2, result.Count);
@@ -457,7 +424,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
         await SetupHasItemCount(context);
 
         var result = await context.ReadingList
-            .HasItemCount(true, FilterComparison.LessThan, 5)
+            .Where(ReadingListFilter.HasItemCount(FilterComparison.LessThan, 5)!)
             .ToListAsync();
 
         Assert.Equal(2, result.Count);
@@ -472,25 +439,12 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
         await SetupHasItemCount(context);
 
         var result = await context.ReadingList
-            .HasItemCount(true, FilterComparison.LessThanEqual, 2)
+            .Where(ReadingListFilter.HasItemCount(FilterComparison.LessThanEqual, 2)!)
             .ToListAsync();
 
         Assert.Equal(2, result.Count);
         Assert.Contains(result, r => r.Title == "RL Empty");
         Assert.Contains(result, r => r.Title == "RL Two");
-    }
-
-    [Fact]
-    public async Task HasItemCount_ConditionFalse_ReturnsAll()
-    {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        await SetupHasItemCount(context);
-
-        var result = await context.ReadingList
-            .HasItemCount(false, FilterComparison.Equal, 2)
-            .ToListAsync();
-
-        Assert.Equal(3, result.Count);
     }
 
     #endregion
@@ -542,7 +496,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
             .ToListAsync();
 
         var result = await context.ReadingList
-            .HasTags(true, FilterComparison.Contains, tagIds)
+            .Where(ReadingListFilter.HasTags(FilterComparison.Contains, tagIds)!)
             .ToListAsync();
 
         Assert.Equal(2, result.Count);
@@ -562,7 +516,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
             .ToListAsync();
 
         var result = await context.ReadingList
-            .HasTags(true, FilterComparison.NotContains, tagIds)
+            .Where(ReadingListFilter.HasTags(FilterComparison.NotContains, tagIds)!)
             .ToListAsync();
 
         Assert.Single(result);
@@ -580,7 +534,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
             .ToListAsync();
 
         var result = await context.ReadingList
-            .HasTags(true, FilterComparison.MustContains, tagIds)
+            .Where(ReadingListFilter.HasTags(FilterComparison.MustContains, tagIds)!)
             .ToListAsync();
 
         Assert.Single(result);
@@ -594,24 +548,11 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
         await SetupHasTags(context);
 
         var result = await context.ReadingList
-            .HasTags(true, FilterComparison.IsEmpty, new List<int>())
+            .Where(ReadingListFilter.HasTags(FilterComparison.IsEmpty, new List<int>())!)
             .ToListAsync();
 
         Assert.Single(result);
         Assert.Equal("RL No Tags", result[0].Title);
-    }
-
-    [Fact]
-    public async Task HasTags_ConditionFalse_ReturnsAll()
-    {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        await SetupHasTags(context);
-
-        var result = await context.ReadingList
-            .HasTags(false, FilterComparison.Contains, new List<int> { 1 })
-            .ToListAsync();
-
-        Assert.Equal(3, result.Count);
     }
 
     #endregion
@@ -698,7 +639,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
             .ToListAsync();
 
         var result = await context.ReadingList
-            .HasPeople(true, FilterComparison.Contains, writerIds, PersonRole.Writer)
+            .Where(ReadingListFilter.HasPeople(FilterComparison.Contains, writerIds, PersonRole.Writer)!)
             .ToListAsync();
 
         Assert.Equal(2, result.Count);
@@ -718,7 +659,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
             .ToListAsync();
 
         var result = await context.ReadingList
-            .HasPeople(true, FilterComparison.NotContains, writerIds, PersonRole.Writer)
+            .Where(ReadingListFilter.HasPeople(FilterComparison.NotContains, writerIds, PersonRole.Writer)!)
             .ToListAsync();
 
         Assert.Single(result);
@@ -738,7 +679,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
         // MustContains with Writer role — both writer person and artist person must be writers
         // Only writer person is a writer, so only lists containing writer person match
         var result = await context.ReadingList
-            .HasPeople(true, FilterComparison.MustContains, new List<int> { personIds[0] }, PersonRole.Writer)
+            .Where(ReadingListFilter.HasPeople(FilterComparison.MustContains, new List<int> { personIds[0] }, PersonRole.Writer)!)
             .ToListAsync();
 
         Assert.Equal(2, result.Count);
@@ -751,24 +692,11 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
         await SetupHasPeople(context);
 
         var result = await context.ReadingList
-            .HasPeople(true, FilterComparison.IsEmpty, new List<int>(), PersonRole.Writer)
+            .Where(ReadingListFilter.HasPeople(FilterComparison.IsEmpty, new List<int>(), PersonRole.Writer)!)
             .ToListAsync();
 
         Assert.Single(result);
         Assert.Equal("RL No People", result[0].Title);
-    }
-
-    [Fact]
-    public async Task HasPeople_ConditionFalse_ReturnsAll()
-    {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        await SetupHasPeople(context);
-
-        var result = await context.ReadingList
-            .HasPeople(false, FilterComparison.Contains, new List<int> { 1 }, PersonRole.Writer)
-            .ToListAsync();
-
-        Assert.Equal(3, result.Count);
     }
 
     #endregion

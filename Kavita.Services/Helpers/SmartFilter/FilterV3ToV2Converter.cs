@@ -7,6 +7,7 @@ using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v2.FilterFields;
 using Kavita.Models.DTOs.Filtering.v2.Requests;
 using Kavita.Models.DTOs.Filtering.v2.SortOptions;
+using Kavita.Models.DTOs.Filtering.v2.FilterFields;
 using Kavita.Models.DTOs.Filtering.v3;
 
 namespace Kavita.Services.Helpers.SmartFilter;
@@ -21,9 +22,45 @@ public static class FilterV3ToV2Converter
     /// <summary>
     /// Returns null when v2 cannot hold the filter, such as one with nested groups
     /// </summary>
-    public static SeriesFilterV2Dto? Convert(FilterV3Dto filter)
+    public static IFilterDto? Convert(FilterV3Dto filter)
     {
-        if (filter.Entity != FilterEntityType.Series) return null;
+        return filter.Entity switch
+        {
+            FilterEntityType.Series => ConvertSeries(filter),
+            FilterEntityType.ReadingList => ConvertReadingList(filter),
+            _ => null,
+        };
+    }
+
+    private static ReadingListFilterDto? ConvertReadingList(FilterV3Dto filter)
+    {
+        var root = Simplify(filter.Root);
+        if (root.Children.Any(child => child is not FilterRuleDto)) return null;
+
+        var rules = root.Children.Cast<FilterRuleDto>().ToList();
+        // v2 parses one provider
+        var providerKey = ReadingListFieldKeys.Fields[ReadingListFilterField.Provider];
+        if (rules.Any(r => r.Field == providerKey && r.Value.Contains(','))) return null;
+
+        return new ReadingListFilterDto
+        {
+            Name = filter.Name,
+            Combination = root.Op,
+            Statements = [.. rules.Select(r => new ReadingListFilterStatementDto
+            {
+                Field = ReadingListFieldKeys.FieldsByKey[r.Field],
+                Comparison = r.Comparison,
+                Value = r.Value,
+            })],
+            SortOptions = filter.Sort == null
+                ? null
+                : new ReadingListSortOptionDto { SortField = ReadingListFieldKeys.SortsByKey[filter.Sort.Field], IsAscending = filter.Sort.IsAscending },
+            LimitTo = filter.Limit,
+        };
+    }
+
+    private static SeriesFilterV2Dto? ConvertSeries(FilterV3Dto filter)
+    {
         if (HasV3OnlyField(filter.Root)) return null;
         if (filter.Sort != null && SeriesFieldTable.V3OnlySorts.Contains(SeriesFieldKeys.SortsByKey[filter.Sort.Field])) return null;
 

@@ -61,8 +61,8 @@ public class SmartFilterService(IUnitOfWork unitOfWork) : ISmartFilterService
             throw new KavitaException("smart-filter-not-editable-in-v2");
         }
 
-        var encoded = filter is SeriesFilterV2Dto series
-            ? await ValidateAndEncode(user, FilterV2ToV3Converter.Convert(series), ct)
+        var encoded = FilterV2ToV3Converter.IsConvertible(filter)
+            ? await ValidateAndEncode(user, FilterV2ToV3Converter.Convert(filter), ct)
             : SmartFilterHelper.Encode(filter);
 
         await Upsert(user, existing, filter.Name!, encoded, filter.EntityType, ct);

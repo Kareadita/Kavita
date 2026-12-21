@@ -5,6 +5,7 @@ using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Filtering;
+using static Kavita.Database.Extensions.Filters.v3.FilterComparisonSets;
 using static Kavita.Models.DTOs.Filtering.v2.FilterComparison;
 using static Kavita.Models.DTOs.Filtering.v3.FilterFieldCategory;
 
@@ -12,12 +13,6 @@ namespace Kavita.Database.Extensions.Filters.v3;
 
 public static class ChapterFieldTable
 {
-    private static readonly FilterComparison[] Text = [Equal, NotEqual, BeginsWith, EndsWith, Matches];
-    private static readonly FilterComparison[] Number = [Equal, NotEqual, GreaterThan, GreaterThanEqual, LessThan, LessThanEqual];
-    private static readonly FilterComparison[] InList = [Equal, NotEqual, Contains, NotContains];
-    private static readonly FilterComparison[] Empty = [IsEmpty, IsNotEmpty];
-    private static readonly FilterComparison[] IdList = [.. InList, MustContains, .. Empty];
-    private static readonly FilterComparison[] Date = [.. Number, IsBefore, IsAfter];
 
     public static readonly FrozenDictionary<ChapterFilterField, FilterFieldDefinition> Rows = new Dictionary<ChapterFilterField, FilterFieldDefinition>
     {

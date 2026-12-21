@@ -366,6 +366,10 @@ public class PersonRepository(DataContext context, IMapper mapper) : IPersonRepo
         string? query, IList<int>? ids, UserParams userParams, CancellationToken ct = default)
     {
         var ageRating = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
+        var visibleListIds = context.ReadingList
+            .Where(l => l.AppUserId == userId || l.Promoted)
+            .RestrictAgainstAgeRestriction(ageRating)
+            .Select(l => l.Id);
         var credited = entity switch
         {
             FilterEntityType.Series => context.SeriesMetadataPeople.Where(smp => smp.Role == role)
@@ -373,6 +377,11 @@ public class PersonRepository(DataContext context, IMapper mapper) : IPersonRepo
                 .RestrictAgainstAgeRestriction(ageRating)
                 .Select(smp => smp.PersonId),
             FilterEntityType.Chapter => context.ChapterPeople.Where(cp => cp.Role == role)
+                .RestrictByLibrary(context.Library.GetUserLibraries(userId))
+                .RestrictAgainstAgeRestriction(ageRating)
+                .Select(cp => cp.PersonId),
+            FilterEntityType.ReadingList => context.ChapterPeople
+                .Where(cp => cp.Role == role && cp.Chapter.ReadingListItems.Any(i => visibleListIds.Contains(i.ReadingListId)))
                 .RestrictByLibrary(context.Library.GetUserLibraries(userId))
                 .RestrictAgainstAgeRestriction(ageRating)
                 .Select(cp => cp.PersonId),

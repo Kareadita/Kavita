@@ -437,7 +437,17 @@ public class OpdsService(
                 AddPagination(feed, series, $"{prefix}{apiKey}/smart-filters/{request.EntityId}/");
                 break;
             case FilterEntityType.ReadingList:
-                var readingLists = await unitOfWork.ReadingListRepository.GetBrowseReadingListDtos(userId, (ReadingListFilterDto) SmartFilterHelper.Decode(filter.Filter), userParams, ct);
+                PagedList<ReadingListDto> readingLists;
+                try
+                {
+                    var readingListFilter = new FilterV3RequestDto { Filter = SmartFilterV3Encoder.Decode(filter.Filter) };
+                    readingLists = await unitOfWork.ReadingListRepository.GetBrowseReadingListDtos(userId, readingListFilter, userParams, ct);
+                }
+                catch (KavitaException ex)
+                {
+                    throw new OpdsException(await localizationService.TranslateAsync(userId, ex.Message));
+                }
+
                 foreach (var readingList in readingLists)
                 {
                     feed.Entries.Add(CreateReadingListFeedEntry(readingList, prefix, apiKey, baseUrl));

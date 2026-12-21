@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -15,6 +16,7 @@ using Kavita.Common;
 using Kavita.Common.Helpers;
 using Kavita.Models.Constants;
 using Kavita.Models.DTOs.Filtering.v2.Requests;
+using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.DTOs.Person;
 using Kavita.Models.DTOs.ReadingLists;
 using Kavita.Models.DTOs.ReadingLists.Request;
@@ -22,6 +24,7 @@ using Kavita.Models.DTOs.SignalR;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Images;
 using Kavita.Server.Attributes;
+using Kavita.Services.Helpers.SmartFilter;
 using Kavita.Server.Extensions;
 using Kavita.Services.Reading;
 using Microsoft.AspNetCore.Authorization;
@@ -80,14 +83,17 @@ public class ReadingListController(
     /// <summary>
     /// Returns reading lists (paginated) for a given user.
     /// </summary>
+    /// <remarks>Deprecated since v1.0.0, use <c>POST api/filter/v3/reading-lists</c></remarks>
     /// <param name="filter"></param>
     /// <param name="userParams"></param>
     /// <returns></returns>
+    [Obsolete("Use POST api/filter/v3/reading-lists")]
     [HttpPost("all")]
+    [SmartFilterErrors]
     public async Task<ActionResult<PagedList<ReadingListDto>>> GetAllReadingList(ReadingListFilterDto filter, [FromQuery] UserParams userParams)
     {
-        var ct = HttpContext.RequestAborted;
-        var list = await unitOfWork.ReadingListRepository.GetBrowseReadingListDtos(UserId, filter, userParams, HttpContext.RequestAborted);
+        var request = new FilterV3RequestDto { Filter = FilterV2ToV3Converter.Convert(filter) };
+        var list = await unitOfWork.ReadingListRepository.GetBrowseReadingListDtos(UserId, request, userParams, HttpContext.RequestAborted);
         Response.AddPaginationHeader(list.CurrentPage, list.PageSize, list.TotalCount, list.TotalPages);
 
         return Ok(list);

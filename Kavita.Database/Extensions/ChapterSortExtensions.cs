@@ -53,10 +53,4 @@ public static class ChapterSortExtensions
             .ThenBy(c => c.SortOrder)
             .ThenBy(c => c.Id);
     }
-
-    private static IOrderedQueryable<Chapter> OrderByDirection<TKey>(this IQueryable<Chapter> query,
-        Expression<Func<Chapter, TKey>> key, bool isAscending)
-    {
-        return isAscending ? query.OrderBy(key) : query.OrderByDescending(key);
-    }
 }

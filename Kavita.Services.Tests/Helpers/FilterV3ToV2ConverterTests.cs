@@ -103,8 +103,8 @@ public class FilterV3ToV2ConverterTests
                 Group(FilterCombination.Or, Rule("series.genres", "1")), Group(FilterCombination.And, Rule("series.tags", "2"), Rule("series.tags", "3"))),
         });
 
-        Assert.NotNull(v2);
-        Assert.Equal(FilterCombination.And, v2.Combination);
-        Assert.Equal([SeriesFilterField.Libraries, SeriesFilterField.Genres, SeriesFilterField.Tags, SeriesFilterField.Tags], v2.Statements.Select(s => s.Field));
+        var series = Assert.IsType<SeriesFilterV2Dto>(v2);
+        Assert.Equal(FilterCombination.And, series.Combination);
+        Assert.Equal([SeriesFilterField.Libraries, SeriesFilterField.Genres, SeriesFilterField.Tags, SeriesFilterField.Tags], series.Statements.Select(s => s.Field));
     }
 }

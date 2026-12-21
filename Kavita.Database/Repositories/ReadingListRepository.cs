@@ -8,9 +8,9 @@ using AutoMapper.QueryableExtensions;
 using Kavita.API.Repositories;
 using Kavita.Common.Extensions;
 using Kavita.Common.Helpers;
-using Kavita.Database.Converters;
 using Kavita.Database.Extensions;
 using Kavita.Database.Extensions.Filters;
+using Kavita.Database.Extensions.Filters.v3;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v2.FilterFields;
 using Kavita.Models.DTOs.Filtering.v2.Requests;
@@ -282,6 +282,29 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
             .Select(l => new FilterOptionDto(l.Id.ToString(), l.Title));
 
         return await PagedList<FilterOptionDto>.CreateAsync(lists, userParams, ct);
+    }
+
+    public async Task<PagedList<FilterOptionDto>> GetTagFilterOptionsAsync(int userId, string? query, IList<int>? ids, UserParams userParams,
+        CancellationToken ct = default)
+    {
+        var ageRating = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
+        var normalized = query.ToNormalized();
+
+        var visibleTagIds = context.ReadingList
+            .Where(l => l.AppUserId == userId || l.Promoted)
+            .RestrictAgainstAgeRestriction(ageRating)
+            .SelectMany(l => l.Tags)
+            .Select(t => t.Id);
+
+        var tags = context.ReadingListTag
+            .Where(t => visibleTagIds.Contains(t.Id))
+            .WhereIf(ids != null, t => EF.Parameter(ids!).Contains(t.Id))
+            .WhereIf(ids == null && normalized.Length > 0, t => t.NormalizedTitle.Contains(normalized))
+            .OrderBy(t => t.NormalizedTitle)
+            .ThenBy(t => t.Id)
+            .Select(t => new FilterOptionDto(t.Id.ToString(), t.Title));
+
+        return await PagedList<FilterOptionDto>.CreateAsync(tags, userParams, ct);
     }
 
     public async Task<IEnumerable<ReadingListDto>> GetReadingListDtosForSeriesAndUserAsync(int userId, int seriesId,
@@ -573,11 +596,18 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
             .ToListAsync(ct);
     }
 
-    public async Task<PagedList<ReadingListDto>> GetBrowseReadingListDtos(int userId, ReadingListFilterDto filter,
+    public async Task<PagedList<ReadingListDto>> GetBrowseReadingListDtos(int userId, FilterV3RequestDto request,
         UserParams userParams, CancellationToken ct = default)
     {
         var ageRating = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
-        var query = CreateFilteredReadingListQueryable(userId, filter, ageRating, ct);
+        var sort = request.Filter.Sort;
+
+        var query = ReadingListFilterEngine.Apply(context.ReadingList.Where(r => r.AppUserId == userId || r.Promoted), request)
+            .RestrictAgainstAgeRestriction(ageRating)
+            .Sort(sort == null ? null : ReadingListFieldKeys.SortsByKey[sort.Field], sort?.IsAscending ?? true)
+            .ApplyLimit(request.Filter.Limit)
+            .AsNoTracking()
+            .ProjectTo<ReadingListDto>(mapper.ConfigurationProvider);
 
         return await PagedList<ReadingListDto>.CreateAsync(query, userParams.PageNumber, userParams.PageSize, ct);
     }
@@ -623,47 +653,6 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
         }
 
         return null;
-    }
-
-    private IQueryable<ReadingListDto> CreateFilteredReadingListQueryable(int userId, ReadingListFilterDto filter,
-        AgeRestriction ageRating, CancellationToken ct = default)
-    {
-        var query = context.ReadingList
-            .Where(r => r.AppUserId == userId || r.Promoted)
-            .AsNoTracking();
-
-        // Apply filtering based on statements
-        query = FilterQueryBuilder.Apply(filter, query,
-            (stmt, q) => BuildFilterGroup(userId, stmt, q));
-
-        // Apply restrictions
-        query = query.RestrictAgainstAgeRestriction(ageRating);
-
-
-        // Apply sorting and limiting
-        var sortedQuery = query.SortBy(filter.SortOptions);
-
-        var limitedQuery = sortedQuery.ApplyLimit(filter.LimitTo);
-
-        return limitedQuery.ProjectTo<ReadingListDto>(mapper.ConfigurationProvider);
-    }
-
-    private static IQueryable<ReadingList> BuildFilterGroup(int userId, ReadingListFilterStatementDto statement, IQueryable<ReadingList> query)
-    {
-        var value = ReadingListFilterFieldValueConverter.ConvertValue(statement.Field, statement.Value);
-
-        return statement.Field switch
-        {
-            ReadingListFilterField.Title => query.HasTitle(true, statement.Comparison, (string)value),
-            ReadingListFilterField.ReleaseYear => query.HasReleaseYear(true, statement.Comparison, (int) value),
-            ReadingListFilterField.ItemCount => query.HasItemCount(true, statement.Comparison, (int) value),
-            ReadingListFilterField.Tags => query.HasTags(true, statement.Comparison, (IList<int>) value),
-            ReadingListFilterField.Writer => query.HasPeople(true, statement.Comparison, (IList<int>) value, PersonRole.Writer),
-            ReadingListFilterField.Artist => query.HasPeople(true, statement.Comparison, (IList<int>) value, PersonRole.CoverArtist),
-            ReadingListFilterField.Provider => query.HasProvider(true, statement.Comparison, (ReadingListProvider) value),
-            ReadingListFilterField.MissingItemCount => query.HasMissingCount(true, statement.Comparison, (int) value),
-            _ => throw new ArgumentOutOfRangeException(nameof(statement.Field), $"Unexpected value for field: {statement.Field}")
-        };
     }
 
     public async Task<ColorScapeDto?> GetColorScapeAsync(int readingListId, CancellationToken ct = default)

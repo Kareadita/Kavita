@@ -26,12 +26,46 @@ public static class FilterV2ToV3Converter
         return filter.Combination == FilterCombination.Or && filter.Statements.Count > 1 && filter.Statements.Any(s => AlwaysAndFields.Contains(s.Field));
     }
 
+    /// <summary>
+    /// The filter's entity is on v3, so it is stored as v3
+    /// </summary>
+    public static bool IsConvertible(IFilterDto filter) => filter is SeriesFilterV2Dto or ReadingListFilterDto;
+
     public static FilterV3Dto Convert(IFilterDto filter)
     {
         return filter switch
         {
             SeriesFilterV2Dto series => Convert(series),
+            ReadingListFilterDto readingList => Convert(readingList),
             _ => throw new KavitaException("smart-filter-entity-not-supported"),
+        };
+    }
+
+    /// <summary>
+    /// v2 has no groups and nothing applied outside And/Or, so each statement becomes one rule
+    /// </summary>
+    public static FilterV3Dto Convert(ReadingListFilterDto filter)
+    {
+        var statements = filter.Statements?.ToList() ?? [];
+        if (statements.Any(s => s.Value == null || !Enum.IsDefined(s.Field) || !Enum.IsDefined(s.Comparison))
+            || filter.SortOptions != null && !Enum.IsDefined(filter.SortOptions.SortField))
+        {
+            throw new KavitaException("smart-filter-invalid");
+        }
+
+        return new FilterV3Dto
+        {
+            Name = filter.Name,
+            Entity = FilterEntityType.ReadingList,
+            Root = new FilterGroupDto
+            {
+                Op = filter.Combination,
+                Children = [.. statements.Select(s => ReadingListFieldKeys.Rule(s.Field, s.Comparison, s.Value))],
+            },
+            Sort = filter.SortOptions == null
+                ? null
+                : ReadingListFieldKeys.Sort(filter.SortOptions.SortField, filter.SortOptions.IsAscending),
+            Limit = filter.LimitTo,
         };
     }
 

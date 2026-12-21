@@ -6,6 +6,7 @@ using Kavita.Models.DTOs.Filtering.v2.SortFields;
 using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Filtering;
+using static Kavita.Database.Extensions.Filters.v3.FilterComparisonSets;
 using static Kavita.Models.DTOs.Filtering.v2.FilterComparison;
 using static Kavita.Models.DTOs.Filtering.v3.FilterFieldCategory;
 
@@ -13,11 +14,6 @@ namespace Kavita.Database.Extensions.Filters.v3;
 
 public static class SeriesFieldTable
 {
-    private static readonly FilterComparison[] Text = [Equal, NotEqual, BeginsWith, EndsWith, Matches];
-    private static readonly FilterComparison[] Number = [Equal, NotEqual, GreaterThan, GreaterThanEqual, LessThan, LessThanEqual];
-    private static readonly FilterComparison[] InList = [Equal, NotEqual, Contains, NotContains];
-    private static readonly FilterComparison[] Empty = [IsEmpty, IsNotEmpty];
-    private static readonly FilterComparison[] IdList = [.. InList, MustContains, .. Empty];
 
     public static readonly FrozenDictionary<SeriesFilterField, FilterFieldDefinition> Rows = new Dictionary<SeriesFilterField, FilterFieldDefinition>
     {
@@ -31,7 +27,7 @@ public static class SeriesFieldTable
         [SeriesFilterField.Formats] = Row(SeriesFilterField.Formats, Details, FilterValueType.EnumList, InList, FilterOptionSource.Inline),
         [SeriesFilterField.Libraries] = Row(SeriesFilterField.Libraries, Details, FilterValueType.IdList, InList, FilterOptionSource.Search),
         [SeriesFilterField.ReleaseYear] = Row(SeriesFilterField.ReleaseYear, Details, FilterValueType.Year,
-            [.. Number, IsBefore, IsAfter, IsInLast, IsNotInLast, .. Empty]),
+            [.. Year, .. Empty]),
         [SeriesFilterField.Writers] = Person(SeriesFilterField.Writers, People, PersonRole.Writer),
         [SeriesFilterField.Penciller] = Person(SeriesFilterField.Penciller, People, PersonRole.Penciller),
         [SeriesFilterField.Inker] = Person(SeriesFilterField.Inker, People, PersonRole.Inker),
@@ -53,8 +49,8 @@ public static class SeriesFieldTable
             with { HasHint = true, RequiresKavitaPlus = true },
         [SeriesFilterField.ReadProgress] = Row(SeriesFilterField.ReadProgress, Reading, FilterValueType.Number, Number) with { HasHint = true },
         [SeriesFilterField.ReadTime] = Row(SeriesFilterField.ReadTime, Reading, FilterValueType.Number, Number),
-        [SeriesFilterField.ReadingDate] = Row(SeriesFilterField.ReadingDate, Reading, FilterValueType.Date, [.. Number, IsBefore, IsAfter]) with { HasHint = true },
-        [SeriesFilterField.ReadLast] = Row(SeriesFilterField.ReadLast, Reading, FilterValueType.Days, [.. Number, IsBefore, IsAfter]) with { HasHint = true },
+        [SeriesFilterField.ReadingDate] = Row(SeriesFilterField.ReadingDate, Reading, FilterValueType.Date, Date) with { HasHint = true },
+        [SeriesFilterField.ReadLast] = Row(SeriesFilterField.ReadLast, Reading, FilterValueType.Days, Date) with { HasHint = true },
         [SeriesFilterField.WantToRead] = Row(SeriesFilterField.WantToRead, Reading, FilterValueType.Boolean, [Equal]),
         [SeriesFilterField.Path] = Row(SeriesFilterField.Path, Files, FilterValueType.Text, Text),
         [SeriesFilterField.FilePath] = Row(SeriesFilterField.FilePath, Files, FilterValueType.Text, Text),
@@ -71,7 +67,7 @@ public static class SeriesFieldTable
         [SeriesFilterField.HasExternalReviews] = KavitaPlus(SeriesFilterField.HasExternalReviews, FilterValueType.Boolean, [Equal]),
         [SeriesFilterField.HasRecommendations] = KavitaPlus(SeriesFilterField.HasRecommendations, FilterValueType.Boolean, [Equal]),
         [SeriesFilterField.MatchFailed] = KavitaPlus(SeriesFilterField.MatchFailed, FilterValueType.Boolean, [Equal]) with { AdminOnly = true },
-        [SeriesFilterField.MetadataExpires] = KavitaPlus(SeriesFilterField.MetadataExpires, FilterValueType.Date, [.. Number, IsBefore, IsAfter])
+        [SeriesFilterField.MetadataExpires] = KavitaPlus(SeriesFilterField.MetadataExpires, FilterValueType.Date, Date)
             with { AdminOnly = true, HasHint = true },
 
         #endregion

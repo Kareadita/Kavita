@@ -386,9 +386,18 @@
     "filter-field.series.userRating": "My Rating",
     "filter-field.series.wantToRead": "Want to Read",
     "filter-field.series.writers": "Writers",
+    "filter-field.readingList.title": "Title",
+    "filter-field.readingList.releaseYear": "Release Year",
+    "filter-field.readingList.itemCount": "Item Count",
+    "filter-field.readingList.missingItemCount": "Missing Item Count",
+    "filter-field.readingList.provider": "Provider",
+    "filter-field.readingList.writer": "Writer",
+    "filter-field.readingList.artist": "Artist",
+    "filter-field.readingList.tags": "Tags",
 
     "filter-entity.series": "Series",
     "filter-entity.chapter": "Chapter",
+    "filter-entity.readingList": "Reading List",
 
     "filter-field.chapter.averageRating": "Average Rating",
     "filter-field.chapter.characters": "Characters",
@@ -458,6 +467,10 @@
     "filter-sort.chapter.pages": "Pages",
     "filter-sort.chapter.random": "Random",
     "filter-sort.chapter.readingListOrder": "Reading List Order",
+    "filter-sort.readingList.title": "Title",
+    "filter-sort.readingList.releaseYearStart": "Release Year (Start)",
+    "filter-sort.readingList.releaseYearEnd": "Release Year (End)",
+    "filter-sort.readingList.itemCount": "Item Count",
 
     "filter-option.ageRating.notApplicable": "Not Applicable",
     "filter-option.ageRating.unknown": "Unknown",
@@ -487,5 +500,8 @@
     "filter-option.publicationStatus.hiatus": "Hiatus",
     "filter-option.publicationStatus.completed": "Completed",
     "filter-option.publicationStatus.cancelled": "Cancelled",
-    "filter-option.publicationStatus.ended": "Ended"
+    "filter-option.publicationStatus.ended": "Ended",
+    "filter-option.readingListProvider.none": "Kavita",
+    "filter-option.readingListProvider.file": "File",
+    "filter-option.readingListProvider.url": "Url"
 }

@@ -16,6 +16,7 @@ using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v2.FilterFields;
 using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.Entities.Enums;
+using Kavita.Models.Entities.Enums.ReadingList;
 using Kavita.Models.Filtering;
 using Microsoft.Extensions.Caching.Memory;
 using static Kavita.Models.DTOs.Filtering.v2.FilterComparison;
@@ -61,7 +62,27 @@ public class FilterService(IUnitOfWork unitOfWork, ILocalizationService localiza
             return await GetChapterOptions(userId, ChapterFieldKeys.FieldsByKey[request.Field], chapterRow, request, ct);
         }
 
+        if (ReadingListFieldTable.ByKey.GetValueOrDefault(request.Field) is { Options: FilterOptionSource.Search } readingListRow)
+        {
+            return await GetReadingListOptions(userId, ReadingListFieldKeys.FieldsByKey[request.Field], readingListRow, request, ct);
+        }
+
         throw new KavitaException("smart-filter-invalid");
+    }
+
+    private async Task<PagedList<FilterOptionDto>> GetReadingListOptions(int userId, ReadingListFilterField field, FilterFieldDefinition row,
+        FilterOptionsRequestDto request, CancellationToken ct)
+    {
+        var page = Page(request);
+        var ids = ParseIds(request.Ids);
+
+        return field switch
+        {
+            _ when row.Role is { } role => await unitOfWork.PersonRepository.GetFilterOptionsAsync(userId, FilterEntityType.ReadingList, role,
+                request.Query, ids, page, ct),
+            ReadingListFilterField.Tags => await unitOfWork.ReadingListRepository.GetTagFilterOptionsAsync(userId, request.Query, ids, page, ct),
+            _ => throw new ArgumentOutOfRangeException(nameof(field), field, null),
+        };
     }
 
     private async Task<PagedList<FilterOptionDto>> GetSeriesOptions(int userId, SeriesFilterField field, FilterFieldDefinition row,
@@ -112,7 +133,8 @@ public class FilterService(IUnitOfWork unitOfWork, ILocalizationService localiza
     {
         var seriesRows = SeriesFieldTable.Rows.Values.Where(row => isAdmin || !row.AdminOnly).ToList();
         var chapterRows = ChapterFieldTable.Rows.Values.Where(row => isAdmin || !row.AdminOnly).ToList();
-        var allRows = seriesRows.Concat(chapterRows).ToList();
+        var readingListRows = ReadingListFieldTable.Rows.Values.Where(row => isAdmin || !row.AdminOnly).ToList();
+        var allRows = seriesRows.Concat(chapterRows).Concat(readingListRows).ToList();
 
         var fieldLabels = new Dictionary<string, string>();
         foreach (var row in allRows)
@@ -125,11 +147,13 @@ public class FilterService(IUnitOfWork unitOfWork, ILocalizationService localiza
             .Select(s => new SortRow(s.Value, SeriesFieldTable.KavitaPlusSorts.Contains(s.Key)));
         var chapterSorts = ChapterFieldKeys.Sorts.Select(s => new SortRow(s.Value, false,
             s.Key == ChapterSortField.ReadingListOrder ? ChapterFieldKeys.Fields[ChapterFilterField.ReadingLists] : null));
+        var readingListSorts = ReadingListFieldKeys.Sorts.Values.Select(key => new SortRow(key, false));
 
         var entities = new List<FilterEntityCatalogueDto>
         {
             await EntityCatalogue(locale, FilterEntityType.Series, seriesRows, seriesSorts, fieldLabels),
             await EntityCatalogue(locale, FilterEntityType.Chapter, chapterRows, chapterSorts, fieldLabels),
+            await EntityCatalogue(locale, FilterEntityType.ReadingList, readingListRows, readingListSorts, fieldLabels),
         };
 
         var categories = new List<FilterCategoryOptionDto>();
@@ -202,6 +226,13 @@ public class FilterService(IUnitOfWork unitOfWork, ILocalizationService localiza
 
     private async Task<IList<FilterOptionDto>> InlineOptions(string locale, FilterFieldDefinition row, Dictionary<string, string> fieldLabels)
     {
+        if (ReadingListFieldKeys.FieldsByKey.TryGetValue(row.Key, out var readingListField))
+        {
+            return readingListField == ReadingListFilterField.Provider
+                ? await EnumOptions<ReadingListProvider>(locale)
+                : throw new InvalidOperationException($"{row.Key} is inline but has no option list");
+        }
+
         return SeriesFieldKeys.FieldsByKey[row.Key] switch
         {
             SeriesFilterField.AgeRating => await EnumOptions<AgeRating>(locale),

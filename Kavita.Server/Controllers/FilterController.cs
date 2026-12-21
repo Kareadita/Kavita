@@ -18,6 +18,7 @@ using Kavita.Models.DTOs.Dashboard;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v2.Requests;
 using Kavita.Models.DTOs.Filtering.v3;
+using Kavita.Models.DTOs.ReadingLists;
 using Kavita.Models.DTOs.SignalR;
 using Kavita.Models.Entities.User;
 using Kavita.Server.Attributes;
@@ -59,8 +60,10 @@ public class FilterController(
     /// <summary>
     /// Creates or Updates the Reading List filter
     /// </summary>
+    /// <remarks>Deprecated since v1.0.0, use <c>POST api/filter/v3</c></remarks>
     /// <param name="dto"></param>
     /// <returns></returns>
+    [Obsolete("Use POST api/filter/v3")]
     [HttpPost("update/reading-list")]
     [SmartFilterErrors]
     [DisallowRole(PolicyConstants.ReadOnlyRole)]
@@ -242,6 +245,23 @@ public class FilterController(
     }
 
     /// <summary>
+    /// Reading lists matching a v3 filter whose entity is Reading List: the user's own and promoted lists, within their age rating
+    /// </summary>
+    /// <param name="request"></param>
+    /// <param name="userParams"></param>
+    /// <returns></returns>
+    [HttpPost("v3/reading-lists")]
+    [SmartFilterErrors]
+    public async Task<ActionResult<PagedList<ReadingListDto>>> GetReadingListsV3(FilterV3RequestDto request, [FromQuery] UserParams userParams)
+    {
+        var lists = await unitOfWork.ReadingListRepository.GetBrowseReadingListDtos(UserId, request, userParams, HttpContext.RequestAborted);
+
+        Response.AddPaginationHeader(lists.CurrentPage, lists.PageSize, lists.TotalCount, lists.TotalPages);
+
+        return Ok(lists);
+    }
+
+    /// <summary>
     /// Encodes a v3 filter into the string used in URLs and saved filters
     /// </summary>
     /// <param name="dto"></param>
@@ -283,8 +303,10 @@ public class FilterController(
     /// <summary>
     /// Encode a Reading List filter
     /// </summary>
+    /// <remarks>Deprecated since v1.0.0, use <c>POST api/filter/v3/encode</c></remarks>
     /// <param name="dto">This must be entityType ReadingList</param>
     /// <returns></returns>
+    [Obsolete("Use POST api/filter/v3/encode")]
     [HttpPost("encode/reading-list")]
     public ActionResult<string> EncodeRlFilter(ReadingListFilterDto dto)
     {
