@@ -144,6 +144,7 @@ public class FilterService(IUnitOfWork unitOfWork, ILocalizationService localiza
             SeriesFilterField.Genres => await unitOfWork.GenreRepository.GetFilterOptionsAsync(userId, FilterEntityType.Series, request.Query, ids, page, ct),
             SeriesFilterField.Tags => await unitOfWork.TagRepository.GetFilterOptionsAsync(userId, FilterEntityType.Series, request.Query, ids, page, ct),
             SeriesFilterField.CollectionTags => await unitOfWork.CollectionTagRepository.GetFilterOptionsAsync(userId, request.Query, ids, page, ct),
+            SeriesFilterField.ReadingLists => await unitOfWork.ReadingListRepository.GetFilterOptionsAsync(userId, request.Query, ids, page, ct),
             SeriesFilterField.Libraries => await unitOfWork.LibraryRepository.GetFilterOptionsAsync(userId, request.Query, ids, page, ct),
             _ => throw new ArgumentOutOfRangeException(nameof(field), field, null),
         };

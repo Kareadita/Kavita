@@ -48,6 +48,7 @@ public class SeriesFieldKeysTests
             "series.readProgress",
             "series.readTime",
             "series.readingDate",
+            "series.readingLists",
             "series.releaseYear",
             "series.seriesName",
             "series.summary",

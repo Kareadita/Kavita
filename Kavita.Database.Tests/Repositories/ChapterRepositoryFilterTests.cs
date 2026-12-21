@@ -129,6 +129,32 @@ public class ChapterRepositoryFilterTests(ITestOutputHelper outputHelper) : Abst
     }
 
     [Fact]
+    public async Task V3_Series_ReadingListsRule_MatchesSeriesWithAnItem()
+    {
+        var data = await Setup();
+
+        async Task<List<string>> SeriesIn(int listId)
+        {
+            var request = new FilterV3RequestDto
+            {
+                Filter = new FilterV3Dto
+                {
+                    Root = new FilterGroupDto
+                    {
+                        Op = FilterCombination.And,
+                        Children = [SeriesFieldKeys.Rule(SeriesFilterField.ReadingLists, FilterComparison.Contains, listId.ToString())],
+                    },
+                },
+            };
+            var result = await data.UnitOfWork.SeriesRepository.GetSeriesDtoForFilterAsync(data.ReaderId, new UserParams(), request);
+            return result.Select(s => s.Name).Order().ToList();
+        }
+
+        Assert.Equal(["Mature Romance", "Teen Horror"], await SeriesIn(data.ReadersListId));
+        Assert.Empty(await SeriesIn(data.TeensListId));
+    }
+
+    [Fact]
     public async Task V3_Chapter_People_MatchesACreditInAnyRole()
     {
         var data = await Setup();

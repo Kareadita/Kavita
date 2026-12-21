@@ -57,6 +57,8 @@ public static class SeriesFilterEngine
                 .SelectMany(u => u.WantToRead)
                 .Select(w => w.SeriesId)),
             SeriesFilterField.ReadProgress => SeriesFilter.HasReadingProgress(comparison, (float) value, userId),
+            SeriesFilterField.ReadingLists => SeriesFilter.HasReadingLists(comparison, (IList<int>) value, context.ReadingListItem
+                .Where(i => i.ReadingList.Promoted || i.ReadingList.AppUserId == userId)),
             SeriesFilterField.Formats => SeriesFilter.HasFormat(comparison, (IList<MangaFormat>) value),
             SeriesFilterField.ReleaseYear => SeriesFilter.HasReleaseYear(comparison, (int) value),
             SeriesFilterField.ReadTime => SeriesFilter.HasAverageReadTime(comparison, (int) value),

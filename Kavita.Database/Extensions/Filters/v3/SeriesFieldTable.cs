@@ -59,6 +59,7 @@ public static class SeriesFieldTable
         #region V3 Only
 
         [SeriesFilterField.Missing] = V3Row(SeriesFilterField.Missing, Other, FilterValueType.FieldList, [Contains, MustContains], FilterOptionSource.Inline),
+        [SeriesFilterField.ReadingLists] = V3Row(SeriesFilterField.ReadingLists, GenresAndTags, FilterValueType.IdList, IdList, FilterOptionSource.Search),
         [SeriesFilterField.CommunityRating] = V3Row(SeriesFilterField.CommunityRating, Ratings, FilterValueType.Number, [.. Number, .. Empty])
             with { HasHint = true },
         [SeriesFilterField.IsMatched] = KavitaPlus(SeriesFilterField.IsMatched, FilterValueType.Boolean, [Equal]),

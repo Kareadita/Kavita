@@ -106,6 +106,12 @@ public enum SeriesFilterField
     /// <remarks>v3 only, admin only</remarks>
     [Description("Metadata Expires")]
     MetadataExpires = 42,
+    /// <summary>
+    /// A chapter of the series is in the reading list. Only the user's own and promoted lists count
+    /// </summary>
+    /// <remarks>v3 only</remarks>
+    [Description("Reading Lists")]
+    ReadingLists = 43,
 }
 
 

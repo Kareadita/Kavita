@@ -7,6 +7,7 @@ using Kavita.Common.Extensions;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
+using Kavita.Models.Entities.ReadingLists;
 using Microsoft.EntityFrameworkCore;
 using static Kavita.Database.Extensions.Filters.FilterQueryBuilder;
 
@@ -264,6 +265,26 @@ public static class SeriesFilter
         return comparison is FilterComparison.Equal or FilterComparison.Contains
             ? s => EF.Parameter(libraryIds).Contains(s.LibraryId)
             : s => !EF.Parameter(libraryIds).Contains(s.LibraryId);
+    }
+
+    /// <param name="visibleItems">Items of the reading lists the user can see: their own and promoted ones</param>
+    public static Expression<Func<Series, bool>>? HasReadingLists(FilterComparison comparison, IList<int> readingLists,
+        IQueryable<ReadingListItem> visibleItems)
+    {
+        if (readingLists.Count == 0 && comparison is not (FilterComparison.IsEmpty or FilterComparison.IsNotEmpty)) return null;
+
+        return comparison switch
+        {
+            FilterComparison.Equal or FilterComparison.Contains => s =>
+                visibleItems.Any(i => i.SeriesId == s.Id && EF.Parameter(readingLists).Contains(i.ReadingListId)),
+            FilterComparison.NotEqual or FilterComparison.NotContains => s =>
+                !visibleItems.Any(i => i.SeriesId == s.Id && EF.Parameter(readingLists).Contains(i.ReadingListId)),
+            FilterComparison.MustContains => AllOf<Series, int>(readingLists, id => s =>
+                visibleItems.Any(i => i.SeriesId == s.Id && i.ReadingListId == id)),
+            FilterComparison.IsEmpty => s => !visibleItems.Any(i => i.SeriesId == s.Id),
+            FilterComparison.IsNotEmpty => s => visibleItems.Any(i => i.SeriesId == s.Id),
+            _ => throw new ArgumentOutOfRangeException(nameof(comparison), comparison, null),
+        };
     }
 
     public static Expression<Func<Series, bool>> HasWantToRead(bool isOnList, IQueryable<int> wantToReadSeriesIds)

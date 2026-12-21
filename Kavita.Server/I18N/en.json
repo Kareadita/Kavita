@@ -348,6 +348,7 @@
     "filter-field.series.averageRating": "Average Rating",
     "filter-field.series.characters": "Characters",
     "filter-field.series.collectionTags": "Collection Tags",
+    "filter-field.series.readingLists": "Reading Lists",
     "filter-field.series.colorist": "Colorist",
     "filter-field.series.communityRating": "Community Rating",
     "filter-field.series.hasExternalReviews": "Has External Reviews",

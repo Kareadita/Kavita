@@ -94,7 +94,7 @@ public static class SeriesFilterFieldValueConverter
                 .Where(s => !string.IsNullOrEmpty(s))
                 .Select(int.Parse)
                 .ToList(),
-            SeriesFilterField.Libraries => value.Split(',')
+            SeriesFilterField.Libraries or SeriesFilterField.ReadingLists => value.Split(',')
                 .Where(s => !string.IsNullOrEmpty(s))
                 .Select(int.Parse)
                 .ToList(),
