@@ -12,7 +12,9 @@ public static class ChapterSortExtensions
     /// <summary>
     /// Orders chapters by the sort field, then by series and chapter order. Null sorts by <see cref="ChapterSortField.Number"/>
     /// </summary>
-    public static IQueryable<Chapter> Sort(this IQueryable<Chapter> query, int userId, ChapterSortField? field, bool isAscending = true)
+    /// <param name="readingListId">The list <see cref="ChapterSortField.ReadingListOrder"/> follows</param>
+    public static IQueryable<Chapter> Sort(this IQueryable<Chapter> query, int userId, ChapterSortField? field, bool isAscending = true,
+        int? readingListId = null)
     {
         if (field is null or ChapterSortField.Number)
         {
@@ -35,6 +37,10 @@ public static class ChapterSortExtensions
                 .Max(r => (float?) r.Rating), isAscending),
             ChapterSortField.Pages => query.OrderByDirection(c => c.Pages, isAscending),
             ChapterSortField.Random => query.OrderBy(c => EF.Functions.Random()),
+            ChapterSortField.ReadingListOrder when readingListId != null => query.OrderByDirection(c => c.ReadingListItems
+                .Where(i => i.ReadingListId == readingListId)
+                .Select(i => (int?) i.Order)
+                .FirstOrDefault(), isAscending),
             _ => throw new ArgumentOutOfRangeException(nameof(field), field, null),
         };
 

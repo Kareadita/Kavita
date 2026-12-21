@@ -65,12 +65,22 @@ public class ChapterRepositoryFilterTests(ITestOutputHelper outputHelper) : Abst
         var teensList = new ReadingListBuilder("Teen's private").WithAppUserId(teen.Id)
             .WithItem(new ReadingListItemBuilder(0, teenHorror.Id, chapter2.VolumeId, chapter2.Id).Build())
             .Build();
-        context.ReadingList.Add(teensList);
+        var chapter1 = teenHorror.Volumes[0].Chapters.First(c => c.Range == "1");
+        var chapter3 = teenHorror.Volumes[0].Chapters.First(c => c.Range == "3");
+        var matureRomance = libA.Series.First(s => s.Name == "Mature Romance");
+        var romance1 = matureRomance.Volumes[0].Chapters[0];
+        var readersList = new ReadingListBuilder("Reader's event").WithAppUserId(reader.Id)
+            .WithItem(new ReadingListItemBuilder(0, teenHorror.Id, chapter3.VolumeId, chapter3.Id).Build())
+            .WithItem(new ReadingListItemBuilder(1, matureRomance.Id, romance1.VolumeId, romance1.Id).Build())
+            .WithItem(new ReadingListItemBuilder(2, teenHorror.Id, chapter1.VolumeId, chapter1.Id).Build())
+            .Build();
+        context.ReadingList.AddRange(teensList, readersList);
         await context.SaveChangesAsync();
 
         var seriesNames = libA.Series.Concat(libB.Series).ToDictionary(s => s.Id, s => s.Name);
 
-        return new ChapterTestData(unitOfWork, seriesNames, reader.Id, teen.Id, admin.Id, horror.Id, tom.Id, ann.Id, teensList.Id);
+        return new ChapterTestData(unitOfWork, seriesNames, reader.Id, teen.Id, admin.Id, horror.Id, tom.Id, ann.Id,
+            teensList.Id, readersList.Id);
     }
 
     private static Series Series(string name, AgeRating rating, Genre genre, params Chapter[] chapters)
@@ -174,6 +184,62 @@ public class ChapterRepositoryFilterTests(ITestOutputHelper outputHelper) : Abst
     }
 
     [Fact]
+    public async Task V3_Chapter_ReadingListScope_NoSort_DefaultsToListOrder()
+    {
+        var data = await Setup();
+        var request = Request(FilterCombination.And);
+        request.Scope = [Rule(ChapterFilterField.ReadingLists, FilterComparison.Contains, data.ReadersListId)];
+
+        Assert.Equal(["Teen Horror 3", "Mature Romance 1", "Teen Horror 1"], await RunFilter(data, data.ReaderId, request));
+    }
+
+    [Fact]
+    public async Task V3_Chapter_ReadingListInRoot_KeepsListOrder()
+    {
+        var data = await Setup();
+        var request = Request(FilterCombination.And,
+            Rule(ChapterFilterField.ReadingLists, FilterComparison.Contains, data.ReadersListId),
+            Rule(SeriesFilterField.Genres, FilterComparison.Contains, data.HorrorId));
+        request.Filter.Sort = ChapterFieldKeys.Sort(ChapterSortField.ReadingListOrder, isAscending: false);
+
+        Assert.Equal(["Teen Horror 1", "Teen Horror 3"], await RunFilter(data, data.ReaderId, request));
+    }
+
+    [Fact]
+    public void ReadingListOrderSort_WithoutOneNamedList_IsRejected()
+    {
+        var listRule = Rule(ChapterFilterField.ReadingLists, FilterComparison.Contains, 3);
+        var cases = new Dictionary<string, FilterV3RequestDto>
+        {
+            ["no list"] = Request(FilterCombination.And),
+            ["two lists"] = Request(FilterCombination.And, Rule(ChapterFilterField.ReadingLists, FilterComparison.Contains, "3,5")),
+            ["not contains"] = Request(FilterCombination.And, Rule(ChapterFilterField.ReadingLists, FilterComparison.NotContains, 3)),
+            ["root is or"] = Request(FilterCombination.Or, listRule, Rule(ChapterFilterField.Pages, FilterComparison.GreaterThan, 5)),
+            ["nested group"] = Request(FilterCombination.And, new FilterGroupDto { Op = FilterCombination.And, Children = [listRule] }),
+            ["scope and root differ"] = Request(FilterCombination.And, Rule(ChapterFilterField.ReadingLists, FilterComparison.Contains, 5)),
+        };
+        cases["scope and root differ"].Scope = [listRule];
+
+        var accepted = new List<string>();
+        foreach (var (name, request) in cases)
+        {
+            request.Filter.Sort = ChapterFieldKeys.Sort(ChapterSortField.ReadingListOrder);
+            if (Record.Exception(() => FilterV3Validator.Validate(request)) is not KavitaException { Message: "smart-filter-invalid" })
+            {
+                accepted.Add(name);
+            }
+        }
+
+        var sameInScopeAndRoot = Request(FilterCombination.And, listRule);
+        sameInScopeAndRoot.Scope = [listRule];
+        sameInScopeAndRoot.Filter.Sort = ChapterFieldKeys.Sort(ChapterSortField.ReadingListOrder);
+        FilterV3Validator.Validate(sameInScopeAndRoot);
+        FilterV3Validator.Validate(sameInScopeAndRoot.Filter);
+
+        Assert.Empty(accepted);
+    }
+
+    [Fact]
     public async Task V3_SeriesFilter_ChapterRule_IsRejected()
     {
         var data = await Setup();
@@ -223,7 +289,9 @@ public class ChapterRepositoryFilterTests(ITestOutputHelper outputHelper) : Abst
 
         foreach (var sort in ChapterFieldKeys.Sorts.Keys)
         {
-            var request = Request(FilterCombination.And);
+            var request = sort == ChapterSortField.ReadingListOrder
+                ? Request(FilterCombination.And, Rule(ChapterFilterField.ReadingLists, FilterComparison.Contains, data.ReadersListId))
+                : Request(FilterCombination.And);
             request.Filter.Sort = ChapterFieldKeys.Sort(sort);
             try
             {
@@ -284,5 +352,6 @@ public class ChapterRepositoryFilterTests(ITestOutputHelper outputHelper) : Abst
         int HorrorId,
         int TomId,
         int AnnId,
-        int TeensListId);
+        int TeensListId,
+        int ReadersListId);
 }

@@ -25,4 +25,9 @@ public enum ChapterSortField
     Pages = 6,
     [Description("Random")]
     Random = 7,
+    /// <summary>
+    /// The order of the single reading list the filter names. Rejected when it names none or several
+    /// </summary>
+    [Description("Reading List Order")]
+    ReadingListOrder = 8,
 }

@@ -51,6 +51,12 @@ public static class FilterV3Validator
             throw new KavitaException("smart-filter-invalid");
         }
 
+        if (filter.Sort?.Field == ChapterFieldKeys.Sorts[ChapterSortField.ReadingListOrder]
+            && OrderingReadingListId(filter, scope) == null)
+        {
+            throw new KavitaException("smart-filter-invalid");
+        }
+
         var terms = (scope ?? []).Sum(rule => CountTerms(rule, filter.Entity)) + CountTerms(filter.Root, filter.Entity, 1);
         if (terms > MaxTerms)
         {
@@ -66,6 +72,30 @@ public static class FilterV3Validator
         if (SeriesFieldTable.ByKey.TryGetValue(key, out var row)) return row;
 
         return entity == FilterEntityType.Chapter ? ChapterFieldTable.ByKey.GetValueOrDefault(key) : null;
+    }
+
+    /// <summary>
+    /// The reading list that <see cref="ChapterSortField.ReadingListOrder"/> sorts by
+    /// </summary>
+    /// <returns>
+    /// The list id when a <c>chapter.readingLists contains 12</c> rule sits in the scope or directly under an And root,
+    /// so every result is in list 12. Null when no list is named that way, or when two different lists are
+    /// </returns>
+    public static int? OrderingReadingListId(FilterV3Dto filter, IEnumerable<FilterRuleDto>? scope = null)
+    {
+        var listKey = ChapterFieldKeys.Fields[ChapterFilterField.ReadingLists];
+        var rootRules = filter.Root?.Op == FilterCombination.And
+            ? filter.Root.Children.OfType<FilterRuleDto>()
+            : [];
+
+        var ids = (scope ?? [])
+            .Concat(rootRules)
+            .Where(rule => rule.Field == listKey && rule.Comparison is FilterComparison.Contains or FilterComparison.Equal)
+            .SelectMany(rule => SplitList(rule.Value ?? string.Empty))
+            .Distinct()
+            .ToList();
+
+        return ids.Count == 1 && int.TryParse(ids[0], out var id) ? id : null;
     }
 
     private static bool IsSortKey(FilterEntityType entity, string key)

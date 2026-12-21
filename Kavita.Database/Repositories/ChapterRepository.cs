@@ -487,11 +487,15 @@ public class ChapterRepository(DataContext context, IMapper mapper) : IChapterRe
         var ageRating = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
         var userLibraries = context.Library.GetUserLibraries(userId);
         var sort = request.Filter.Sort;
+        var readingListId = FilterV3Validator.OrderingReadingListId(request.Filter, request.Scope);
+        var sortField = sort == null
+            ? readingListId == null ? ChapterSortField.Number : ChapterSortField.ReadingListOrder
+            : ChapterFieldKeys.SortsByKey[sort.Field];
 
         var ordered = ChapterFilterEngine.Apply(context.Chapter, request, context, userId)
             .RestrictByLibrary(userLibraries)
             .RestrictAgainstAgeRestriction(ageRating)
-            .Sort(userId, sort == null ? null : ChapterFieldKeys.SortsByKey[sort.Field], sort?.IsAscending ?? true)
+            .Sort(userId, sortField, sort?.IsAscending ?? true, readingListId)
             .ApplyLimit(request.Filter.Limit);
 
         return await PagedList<StandaloneChapterDto>.CreateByIdAsync(ordered, c => c.Id,

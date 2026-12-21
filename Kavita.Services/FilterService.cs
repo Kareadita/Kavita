@@ -123,7 +123,8 @@ public class FilterService(IUnitOfWork unitOfWork, ILocalizationService localiza
         var seriesSorts = SeriesFieldKeys.Sorts
             .Where(s => isAdmin || !SeriesFieldTable.AdminOnlySorts.Contains(s.Key))
             .Select(s => new SortRow(s.Value, SeriesFieldTable.KavitaPlusSorts.Contains(s.Key)));
-        var chapterSorts = ChapterFieldKeys.Sorts.Values.Select(key => new SortRow(key, false));
+        var chapterSorts = ChapterFieldKeys.Sorts.Select(s => new SortRow(s.Value, false,
+            s.Key == ChapterSortField.ReadingListOrder ? ChapterFieldKeys.Fields[ChapterFilterField.ReadingLists] : null));
 
         var entities = new List<FilterEntityCatalogueDto>
         {
@@ -186,6 +187,7 @@ public class FilterService(IUnitOfWork unitOfWork, ILocalizationService localiza
                 Value = sort.Key,
                 Label = await Label(locale, $"filter-sort.{sort.Key}"),
                 RequiresKavitaPlus = sort.RequiresKavitaPlus,
+                RequiresField = sort.RequiresField,
             });
         }
 
@@ -315,5 +317,5 @@ public class FilterService(IUnitOfWork unitOfWork, ILocalizationService localiza
             : StringComparer.InvariantCultureIgnoreCase;
     }
 
-    private sealed record SortRow(string Key, bool RequiresKavitaPlus);
+    private sealed record SortRow(string Key, bool RequiresKavitaPlus, string? RequiresField = null);
 }

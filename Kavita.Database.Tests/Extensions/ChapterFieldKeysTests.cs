@@ -62,6 +62,7 @@ public class ChapterFieldKeysTests
             "chapter.pages",
             "chapter.random",
             "chapter.readLast",
+            "chapter.readingListOrder",
             "chapter.releaseDate",
             "chapter.userRating",
         ];

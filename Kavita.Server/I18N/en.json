@@ -457,6 +457,7 @@
     "filter-sort.chapter.userRating": "My Rating",
     "filter-sort.chapter.pages": "Pages",
     "filter-sort.chapter.random": "Random",
+    "filter-sort.chapter.readingListOrder": "Reading List Order",
 
     "filter-option.ageRating.notApplicable": "Not Applicable",
     "filter-option.ageRating.unknown": "Unknown",
