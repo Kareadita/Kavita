@@ -2,12 +2,12 @@
   "openapi": "3.0.4",
   "info": {
     "title": "Kavita",
-    "description": "Kavita provides a set of APIs authenticated via an Auth Key passed in the `x-api-key` header. Generate an Auth Key under User Settings → Manage Auth Keys, paste it into the Authorize panel, and all Try It requests will include it. Assume all fields of a payload are required unless marked optional. Built against v0.9.2.0",
+    "description": "Kavita provides a set of APIs authenticated via an Auth Key passed in the `x-api-key` header. Generate an Auth Key under User Settings → Manage Auth Keys, paste it into the Authorize panel, and all Try It requests will include it. Assume all fields of a payload are required unless marked optional. Built against v0.9.2.1",
     "license": {
       "name": "GPL-3.0",
       "url": "https://github.com/Kareadita/Kavita/blob/develop/LICENSE"
     },
-    "version": "0.9.2.0"
+    "version": "0.9.2.1"
   },
   "servers": [
     {
@@ -6471,6 +6471,36 @@
       }
     },
     "/Kobo/{apiKey}/v1/library/tags/{tagId}": {
+      "delete": {
+        "tags": [
+          "Kobo"
+        ],
+        "summary": "Dummy implementation of some tags endpoints (may happen when switching kavita servers)\n            \nNot intended for use beyond Kobo devices",
+        "parameters": [
+          {
+            "name": "tagId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "apiKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
       "get": {
         "tags": [
           "Kobo"
@@ -23743,6 +23773,11 @@
   "components": {
     "schemas": {
       "ALMediaTitle": {
+        "required": [
+          "nativeTitle",
+          "preferredTitle",
+          "romajiTitle"
+        ],
         "type": "object",
         "properties": {
           "englishTitle": {
@@ -23750,21 +23785,23 @@
             "nullable": true
           },
           "romajiTitle": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "nativeTitle": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "preferredTitle": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
       },
       "ActivitySnapshotDto": {
+        "required": [
+          "bootId",
+          "scheduledTotal",
+          "startedUtc"
+        ],
         "type": "object",
         "properties": {
           "bootId": {
@@ -23864,6 +23901,24 @@
           "X18Plus",
           "NotApplicable"
         ],
+        "x-enumNames": [
+          "Unknown",
+          "RatingPending",
+          "EarlyChildhood",
+          "Everyone",
+          "G",
+          "Everyone10Plus",
+          "PG",
+          "KidsToAdults",
+          "Teen",
+          "Mature15Plus",
+          "Mature17Plus",
+          "Mature",
+          "R18Plus",
+          "AdultsOnly",
+          "X18Plus",
+          "NotApplicable"
+        ],
         "x-enum-descriptions": [
           "Unknown",
           "Rating Pending",
@@ -23885,7 +23940,8 @@
       },
       "AgeRatingDto": {
         "required": [
-          "title"
+          "title",
+          "value"
         ],
         "type": "object",
         "properties": {
@@ -23917,9 +23973,17 @@
       },
       "AnnotationDto": {
         "required": [
+          "ageRating",
           "chapterId",
+          "containsSpoiler",
+          "createdUtc",
+          "highlightCount",
+          "id",
+          "lastModifiedUtc",
           "libraryId",
           "ownerUserId",
+          "pageNumber",
+          "selectedSlotIndex",
           "seriesId",
           "volumeId",
           "xPath"
@@ -24032,6 +24096,13 @@
         "additionalProperties": false
       },
       "AnnotationFilterDto": {
+        "required": [
+          "combination",
+          "entityType",
+          "id",
+          "limitTo",
+          "statements"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -24046,8 +24117,7 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AnnotationFilterStatementDto"
-            },
-            "nullable": true
+            }
           },
           "combination": {
             "$ref": "#/components/schemas/FilterCombination"
@@ -24091,6 +24161,17 @@
           "Likes",
           "LikedBy"
         ],
+        "x-enumNames": [
+          "Owner",
+          "Library",
+          "Spoiler",
+          "HighlightSlot",
+          "Selection",
+          "Comment",
+          "Series",
+          "Likes",
+          "LikedBy"
+        ],
         "x-enum-descriptions": [
           "Owner",
           "Library",
@@ -24104,6 +24185,10 @@
         ]
       },
       "AnnotationFilterStatementDto": {
+        "required": [
+          "comparison",
+          "field"
+        ],
         "type": "object",
         "properties": {
           "comparison": {
@@ -24135,6 +24220,12 @@
           "LastModified",
           "Color"
         ],
+        "x-enumNames": [
+          "Owner",
+          "Created",
+          "LastModified",
+          "Color"
+        ],
         "x-enum-descriptions": [
           "Owner",
           "Created",
@@ -24143,6 +24234,10 @@
         ]
       },
       "AnnotationSortOptionDto": {
+        "required": [
+          "isAscending",
+          "sortField"
+        ],
         "type": "object",
         "properties": {
           "sortField": {
@@ -24155,6 +24250,11 @@
         "additionalProperties": false
       },
       "ApiUsageDto": {
+        "required": [
+          "apiName",
+          "last30DaysCount",
+          "lifetimeCount"
+        ],
         "type": "object",
         "properties": {
           "apiName": {
@@ -24179,6 +24279,18 @@
         "additionalProperties": false
       },
       "AppUserCollectionDto": {
+        "required": [
+          "ageRating",
+          "coverImageLocked",
+          "hasCoverImage",
+          "id",
+          "itemCount",
+          "lastSyncUtc",
+          "promoted",
+          "source",
+          "title",
+          "totalSourceCount"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -24186,8 +24298,7 @@
             "format": "int32"
           },
           "title": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "summary": {
             "type": "string",
@@ -24236,6 +24347,16 @@
         "additionalProperties": false
       },
       "AppUserKoboSyncPreferences": {
+        "required": [
+          "collectionSyncEnabled",
+          "createOnDeckCollection",
+          "forwardToKoboStore",
+          "hasManagedCollection",
+          "librarySyncEnabled",
+          "managedCollection",
+          "readingListSyncEnabled",
+          "syncItemLimit"
+        ],
         "type": "object",
         "properties": {
           "syncItemLimit": {
@@ -24295,6 +24416,10 @@
         "additionalProperties": false
       },
       "AppUserOpdsPreferences": {
+        "required": [
+          "embedProgressIndicator",
+          "includeContinueFrom"
+        ],
         "type": "object",
         "properties": {
           "embedProgressIndicator": {
@@ -24307,6 +24432,14 @@
         "additionalProperties": false
       },
       "AppUserSocialPreferences": {
+        "required": [
+          "shareAnnotations",
+          "shareProfile",
+          "shareReviews",
+          "socialIncludeUnknowns",
+          "socialMaxAgeRating",
+          "viewOtherAnnotations"
+        ],
         "type": "object",
         "properties": {
           "shareReviews": {
@@ -24339,6 +24472,14 @@
         "additionalProperties": false
       },
       "AuditLogMatchExternalIdsParamsDto": {
+        "required": [
+          "aniListId",
+          "cbrId",
+          "hardcoverId",
+          "malId",
+          "mangaBakaEditionId",
+          "mangaBakaId"
+        ],
         "type": "object",
         "properties": {
           "aniListId": {
@@ -24354,8 +24495,7 @@
             "format": "int64"
           },
           "mangaBakaEditionId": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "cbrId": {
             "type": "integer",
@@ -24378,6 +24518,11 @@
         "description": "Members:\n- `0` — Success\n- `1` — Failure\n- `2` — Info",
         "format": "int32",
         "x-enum-varnames": [
+          "Success",
+          "Failure",
+          "Info"
+        ],
+        "x-enumNames": [
           "Success",
           "Failure",
           "Info"
@@ -24408,6 +24553,14 @@
           "Global",
           "Volume"
         ],
+        "x-enumNames": [
+          "Series",
+          "Person",
+          "Collection",
+          "Chapter",
+          "Global",
+          "Volume"
+        ],
         "x-enum-descriptions": [
           "Series",
           "Person",
@@ -24419,8 +24572,11 @@
       },
       "AuthKeyDto": {
         "required": [
+          "createdAtUtc",
+          "id",
           "key",
-          "name"
+          "name",
+          "provider"
         ],
         "type": "object",
         "properties": {
@@ -24482,6 +24638,10 @@
           "User",
           "System"
         ],
+        "x-enumNames": [
+          "User",
+          "System"
+        ],
         "x-enum-descriptions": [
           "User",
           "System"
@@ -24505,6 +24665,13 @@
           "OIDC",
           "KoboDevice"
         ],
+        "x-enumNames": [
+          "Unknown",
+          "JWT",
+          "AuthKey",
+          "OIDC",
+          "KoboDevice"
+        ],
         "x-enum-descriptions": [
           "Unknown",
           "JWT",
@@ -24514,6 +24681,11 @@
         ]
       },
       "AuthorChapterDto": {
+        "required": [
+          "chapterId",
+          "libraryId",
+          "seriesId"
+        ],
         "type": "object",
         "properties": {
           "libraryId": {
@@ -24563,6 +24735,13 @@
           "NotApplicable",
           "MissingHttps"
         ],
+        "x-enumNames": [
+          "Success",
+          "InvalidAuthority",
+          "Failure",
+          "NotApplicable",
+          "MissingHttps"
+        ],
         "x-enum-descriptions": [
           "Success",
           "InvalidAuthority",
@@ -24572,6 +24751,9 @@
         ]
       },
       "BookChapterItem": {
+        "required": [
+          "page"
+        ],
         "type": "object",
         "properties": {
           "title": {
@@ -24597,6 +24779,14 @@
         "additionalProperties": false
       },
       "BookInfoDto": {
+        "required": [
+          "isSpecial",
+          "libraryId",
+          "pages",
+          "seriesFormat",
+          "seriesId",
+          "volumeId"
+        ],
         "type": "object",
         "properties": {
           "bookTitle": {
@@ -24661,6 +24851,11 @@
           "Column1",
           "Column2"
         ],
+        "x-enumNames": [
+          "Default",
+          "Column1",
+          "Column2"
+        ],
         "x-enum-descriptions": [
           "Default",
           "1 Column",
@@ -24670,6 +24865,8 @@
       "BookmarkDto": {
         "required": [
           "chapterId",
+          "id",
+          "imageOffset",
           "page",
           "seriesId",
           "volumeId"
@@ -24715,11 +24912,18 @@
         "additionalProperties": false
       },
       "BookmarkInfoDto": {
+        "required": [
+          "libraryId",
+          "libraryType",
+          "pages",
+          "seriesFormat",
+          "seriesId",
+          "seriesName"
+        ],
         "type": "object",
         "properties": {
           "seriesName": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "seriesFormat": {
             "$ref": "#/components/schemas/MangaFormat"
@@ -24758,6 +24962,12 @@
         "additionalProperties": false
       },
       "BookmarkSearchResultDto": {
+        "required": [
+          "chapterId",
+          "libraryId",
+          "seriesId",
+          "volumeId"
+        ],
         "type": "object",
         "properties": {
           "libraryId": {
@@ -24803,6 +25013,12 @@
           "Tablet",
           "Desktop"
         ],
+        "x-enumNames": [
+          "Never",
+          "Mobile",
+          "Tablet",
+          "Desktop"
+        ],
         "x-enum-descriptions": [
           "Never",
           "Mobile",
@@ -24812,6 +25028,9 @@
       },
       "BrowseGenreDto": {
         "required": [
+          "chapterCount",
+          "id",
+          "seriesCount",
           "title"
         ],
         "type": "object",
@@ -24837,7 +25056,15 @@
       },
       "BrowsePersonDto": {
         "required": [
-          "name"
+          "aliases",
+          "aniListId",
+          "chapterCount",
+          "coverImageLocked",
+          "hasCoverImage",
+          "id",
+          "malId",
+          "name",
+          "seriesCount"
         ],
         "type": "object",
         "properties": {
@@ -24846,8 +25073,7 @@
             "format": "int32"
           },
           "name": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "hasCoverImage": {
             "type": "boolean"
@@ -24859,8 +25085,7 @@
             "type": "array",
             "items": {
               "type": "string"
-            },
-            "nullable": true
+            }
           },
           "description": {
             "type": "string",
@@ -24909,6 +25134,9 @@
       },
       "BrowseTagDto": {
         "required": [
+          "chapterCount",
+          "id",
+          "seriesCount",
           "title"
         ],
         "type": "object",
@@ -25007,6 +25235,10 @@
         "additionalProperties": false
       },
       "BulkSetSeriesProfiles": {
+        "required": [
+          "profileIds",
+          "seriesIds"
+        ],
         "type": "object",
         "properties": {
           "profileIds": {
@@ -25014,16 +25246,14 @@
             "items": {
               "type": "integer",
               "format": "int32"
-            },
-            "nullable": true
+            }
           },
           "seriesIds": {
             "type": "array",
             "items": {
               "type": "integer",
               "format": "int32"
-            },
-            "nullable": true
+            }
           }
         },
         "additionalProperties": false
@@ -25070,8 +25300,7 @@
         "type": "object",
         "properties": {
           "email": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "comment": {
             "type": "string",
@@ -25081,6 +25310,22 @@
         "additionalProperties": false
       },
       "CblBookResult": {
+        "required": [
+          "candidates",
+          "chapterId",
+          "chapterNumber",
+          "chapterTitle",
+          "libraryId",
+          "libraryType",
+          "matchedSeriesName",
+          "number",
+          "order",
+          "readingListName",
+          "reason",
+          "series",
+          "seriesId",
+          "volume"
+        ],
         "type": "object",
         "properties": {
           "order": {
@@ -25088,16 +25333,13 @@
             "format": "int32"
           },
           "series": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "volume": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "number": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "libraryId": {
             "type": "integer",
@@ -25108,8 +25350,7 @@
             "format": "int32"
           },
           "readingListName": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "reason": {
             "$ref": "#/components/schemas/CblImportReason"
@@ -25122,36 +25363,37 @@
             "format": "int32"
           },
           "chapterTitle": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "matchedSeriesName": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "libraryType": {
             "$ref": "#/components/schemas/LibraryType"
           },
           "chapterNumber": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "candidates": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CblSeriesCandidate"
-            },
-            "nullable": true
+            }
           }
         },
         "additionalProperties": false
       },
       "CblFinalizeRequestDto": {
+        "required": [
+          "decisions",
+          "fileName",
+          "promote",
+          "provider"
+        ],
         "type": "object",
         "properties": {
           "fileName": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "decisions": {
             "$ref": "#/components/schemas/CblImportDecisions"
@@ -25178,6 +25420,9 @@
         "additionalProperties": false
       },
       "CblImportDecisions": {
+        "required": [
+          "saveAsRemapRules"
+        ],
         "type": "object",
         "properties": {
           "itemResolutions": {
@@ -25221,6 +25466,18 @@
           "Success",
           "InvalidFile"
         ],
+        "x-enumNames": [
+          "ChapterMissing",
+          "VolumeMissing",
+          "SeriesMissing",
+          "NameConflict",
+          "AllSeriesMissing",
+          "EmptyFile",
+          "SeriesCollision",
+          "AllChapterMissing",
+          "Success",
+          "InvalidFile"
+        ],
         "x-enum-descriptions": [
           "Chapter missing",
           "Volume missing",
@@ -25248,6 +25505,11 @@
           "Partial",
           "Success"
         ],
+        "x-enumNames": [
+          "Fail",
+          "Partial",
+          "Success"
+        ],
         "x-enum-descriptions": [
           "Fail",
           "Partial",
@@ -25255,6 +25517,12 @@
         ]
       },
       "CblImportSummaryDto": {
+        "required": [
+          "isPromoted",
+          "isUpdate",
+          "readingListId",
+          "success"
+        ],
         "type": "object",
         "properties": {
           "cblName": {
@@ -25296,6 +25564,11 @@
         "additionalProperties": false
       },
       "CblItemDecision": {
+        "required": [
+          "chapterId",
+          "seriesId",
+          "volumeId"
+        ],
         "type": "object",
         "properties": {
           "seriesId": {
@@ -25339,6 +25612,17 @@
           "UserDecision",
           "Unmatched"
         ],
+        "x-enumNames": [
+          "RemapRule",
+          "ExternalId",
+          "ExactName",
+          "ComicVineNaming",
+          "ArticleStripped",
+          "ReprintStripped",
+          "AlternateSeries",
+          "UserDecision",
+          "Unmatched"
+        ],
         "x-enum-descriptions": [
           "RemapRule",
           "ExternalId",
@@ -25352,11 +25636,14 @@
         ]
       },
       "CblReValidateRequestDto": {
+        "required": [
+          "fileName",
+          "provider"
+        ],
         "type": "object",
         "properties": {
           "fileName": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "provider": {
             "$ref": "#/components/schemas/ReadingListProvider"
@@ -25386,6 +25673,11 @@
           "Volume",
           "Chapter"
         ],
+        "x-enumNames": [
+          "Series",
+          "Volume",
+          "Chapter"
+        ],
         "x-enum-descriptions": [
           "Series",
           "Volume",
@@ -25393,6 +25685,9 @@
         ]
       },
       "CblRepoBrowseResultDto": {
+        "required": [
+          "fromCache"
+        ],
         "type": "object",
         "properties": {
           "items": {
@@ -25425,22 +25720,27 @@
         "additionalProperties": false
       },
       "CblRepoItemDto": {
+        "required": [
+          "alreadySynced",
+          "isDirectory",
+          "name",
+          "path",
+          "sha",
+          "size"
+        ],
         "type": "object",
         "properties": {
           "name": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "path": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "isDirectory": {
             "type": "boolean"
           },
           "sha": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "size": {
             "type": "integer",
@@ -25463,15 +25763,18 @@
         "additionalProperties": false
       },
       "CblSavedFileDto": {
+        "required": [
+          "fileName",
+          "name",
+          "provider"
+        ],
         "type": "object",
         "properties": {
           "name": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "fileName": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "provider": {
             "$ref": "#/components/schemas/ReadingListProvider"
@@ -25492,6 +25795,10 @@
         "additionalProperties": false
       },
       "CblSeriesCandidate": {
+        "required": [
+          "libraryId",
+          "seriesId"
+        ],
         "type": "object",
         "properties": {
           "seriesId": {
@@ -25528,6 +25835,12 @@
         "additionalProperties": false
       },
       "ChapterDetailPlusDto": {
+        "required": [
+          "hasBeenRated",
+          "rating",
+          "ratings",
+          "reviews"
+        ],
         "type": "object",
         "properties": {
           "rating": {
@@ -25541,20 +25854,97 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/UserReviewDto"
-            },
-            "nullable": true
+            }
           },
           "ratings": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/RatingDto"
-            },
-            "nullable": true
+            }
           }
         },
         "additionalProperties": false
       },
       "ChapterDto": {
+        "required": [
+          "ageRating",
+          "ageRatingLocked",
+          "aniListId",
+          "avgHoursToRead",
+          "cbrId",
+          "characterLocked",
+          "characters",
+          "coloristLocked",
+          "colorists",
+          "count",
+          "coverArtistLocked",
+          "coverArtists",
+          "coverImageLocked",
+          "created",
+          "createdUtc",
+          "editorLocked",
+          "editors",
+          "files",
+          "genres",
+          "genresLocked",
+          "hardcoverId",
+          "hasCoverImage",
+          "id",
+          "imprintLocked",
+          "imprints",
+          "inkerLocked",
+          "inkers",
+          "isbn",
+          "isSpecial",
+          "languageLocked",
+          "lastModifiedUtc",
+          "lastReadingProgress",
+          "lastReadingProgressUtc",
+          "lettererLocked",
+          "letterers",
+          "locationLocked",
+          "locations",
+          "malId",
+          "mangaBakaId",
+          "maxHoursToRead",
+          "maxNumber",
+          "metronId",
+          "minHoursToRead",
+          "minNumber",
+          "number",
+          "pages",
+          "pagesRead",
+          "pencillerLocked",
+          "pencillers",
+          "publicationStatus",
+          "publicationStatusLocked",
+          "publisherLocked",
+          "publishers",
+          "range",
+          "releaseDate",
+          "releaseDateLocked",
+          "sortOrder",
+          "sortOrderLocked",
+          "summary",
+          "summaryLocked",
+          "tags",
+          "tagsLocked",
+          "teamLocked",
+          "teams",
+          "title",
+          "titleName",
+          "titleNameLocked",
+          "totalCount",
+          "totalReads",
+          "translatorLocked",
+          "translators",
+          "volumeId",
+          "volumeTitle",
+          "webLinks",
+          "wordCount",
+          "writerLocked",
+          "writers"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -25562,12 +25952,10 @@
             "format": "int32"
           },
           "range": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "number": {
             "type": "string",
-            "nullable": true,
             "deprecated": true
           },
           "minNumber": {
@@ -25590,15 +25978,13 @@
             "type": "boolean"
           },
           "title": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "files": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/MangaFileDto"
-            },
-            "nullable": true
+            }
           },
           "pagesRead": {
             "type": "integer",
@@ -25640,12 +26026,10 @@
             "format": "date-time"
           },
           "titleName": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "summary": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "ageRating": {
             "$ref": "#/components/schemas/AgeRating"
@@ -25655,8 +26039,7 @@
             "format": "int64"
           },
           "volumeTitle": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "minHoursToRead": {
             "type": "integer",
@@ -25671,117 +26054,100 @@
             "format": "float"
           },
           "webLinks": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "isbn": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "writers": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "coverArtists": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "publishers": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "characters": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "pencillers": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "inkers": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "imprints": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "colorists": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "letterers": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "editors": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "translators": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "teams": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "locations": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "genres": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/GenreTagDto"
-            },
-            "nullable": true
+            }
           },
           "tags": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TagDto"
-            },
-            "nullable": true
+            }
           },
           "publicationStatus": {
             "$ref": "#/components/schemas/PublicationStatus"
@@ -25902,23 +26268,36 @@
         "additionalProperties": false
       },
       "ChapterInfoDto": {
+        "required": [
+          "chapterNumber",
+          "chapterTitle",
+          "isSpecial",
+          "libraryId",
+          "libraryType",
+          "pages",
+          "seriesFormat",
+          "seriesId",
+          "seriesName",
+          "seriesTotalPages",
+          "seriesTotalPagesRead",
+          "title",
+          "volumeId",
+          "volumeNumber"
+        ],
         "type": "object",
         "properties": {
           "chapterNumber": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "volumeNumber": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "volumeId": {
             "type": "integer",
             "format": "int32"
           },
           "seriesName": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "seriesFormat": {
             "$ref": "#/components/schemas/MangaFormat"
@@ -25935,8 +26314,7 @@
             "$ref": "#/components/schemas/LibraryType"
           },
           "chapterTitle": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "pages": {
             "type": "integer",
@@ -25954,8 +26332,7 @@
             "nullable": true
           },
           "title": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "seriesTotalPages": {
             "type": "integer",
@@ -25987,6 +26364,11 @@
         "additionalProperties": false
       },
       "ChapterRestoreInfoDto": {
+        "required": [
+          "chapterId",
+          "removedAtUtc",
+          "seriesId"
+        ],
         "type": "object",
         "properties": {
           "chapterId": {
@@ -26026,6 +26408,11 @@
           "Supporting",
           "Background"
         ],
+        "x-enumNames": [
+          "Main",
+          "Supporting",
+          "Background"
+        ],
         "x-enum-descriptions": [
           "Main",
           "Supporting",
@@ -26034,6 +26421,8 @@
       },
       "CheckFoldersDto": {
         "required": [
+          "excludePatterns",
+          "libraryType",
           "roots"
         ],
         "type": "object",
@@ -26049,8 +26438,7 @@
             "type": "array",
             "items": {
               "type": "string"
-            },
-            "nullable": true
+            }
           },
           "libraryType": {
             "$ref": "#/components/schemas/LibraryType"
@@ -26059,6 +26447,12 @@
         "additionalProperties": false
       },
       "ClientDeviceDto": {
+        "required": [
+          "firstSeenUtc",
+          "id",
+          "lastSeenUtc",
+          "ownerUserId"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -26115,6 +26509,14 @@
           "Linux",
           "Android"
         ],
+        "x-enumNames": [
+          "Unknown",
+          "Windows",
+          "MacOs",
+          "Ios",
+          "Linux",
+          "Android"
+        ],
         "x-enum-descriptions": [
           "Unknown",
           "Windows",
@@ -26150,6 +26552,17 @@
           "Kobo",
           "Tooling"
         ],
+        "x-enumNames": [
+          "Unknown",
+          "WebBrowser",
+          "WebApp",
+          "KoReader",
+          "Panels",
+          "Librera",
+          "OpdsClient",
+          "Kobo",
+          "Tooling"
+        ],
         "x-enum-descriptions": [
           "Unknown",
           "Web Browser",
@@ -26163,6 +26576,10 @@
         ]
       },
       "ClientDeviceTypeStatCount": {
+        "required": [
+          "count",
+          "value"
+        ],
         "type": "object",
         "properties": {
           "value": {
@@ -26176,15 +26593,20 @@
         "additionalProperties": false
       },
       "ClientInfoDto": {
+        "required": [
+          "authType",
+          "clientType",
+          "ipAddress",
+          "platform",
+          "userAgent"
+        ],
         "type": "object",
         "properties": {
           "userAgent": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "ipAddress": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "authType": {
             "$ref": "#/components/schemas/AuthenticationType"
@@ -26229,6 +26651,9 @@
         "additionalProperties": false
       },
       "CollectionTagBulkAddDto": {
+        "required": [
+          "collectionTagId"
+        ],
         "type": "object",
         "properties": {
           "collectionTagId": {
@@ -26349,6 +26774,11 @@
           "Keep",
           "Replace"
         ],
+        "x-enumNames": [
+          "Manual",
+          "Keep",
+          "Replace"
+        ],
         "x-enum-descriptions": [
           "Manual",
           "Keep",
@@ -26356,6 +26786,10 @@
         ]
       },
       "CopySettingsFromLibraryDto": {
+        "required": [
+          "includeType",
+          "sourceLibraryId"
+        ],
         "type": "object",
         "properties": {
           "sourceLibraryId": {
@@ -26387,6 +26821,12 @@
         "description": "Members:\n- `1` — Default\n- `2` — Medium\n- `3` — Large\n- `4` — XLarge",
         "format": "int32",
         "x-enum-varnames": [
+          "Default",
+          "Medium",
+          "Large",
+          "XLarge"
+        ],
+        "x-enumNames": [
           "Default",
           "Medium",
           "Large",
@@ -26453,8 +26893,7 @@
             "format": "int32"
           },
           "title": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "bookScrollId": {
             "type": "string",
@@ -26478,11 +26917,14 @@
         "additionalProperties": false
       },
       "CreateRemapRuleDto": {
+        "required": [
+          "cblSeriesName",
+          "seriesId"
+        ],
         "type": "object",
         "properties": {
           "cblSeriesName": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "seriesId": {
             "type": "integer",
@@ -26510,6 +26952,10 @@
         "additionalProperties": false
       },
       "DailyBucketDto": {
+        "required": [
+          "count",
+          "date"
+        ],
         "type": "object",
         "properties": {
           "date": {
@@ -26525,7 +26971,13 @@
       },
       "DashboardStreamDto": {
         "required": [
-          "name"
+          "entityType",
+          "id",
+          "isProvided",
+          "name",
+          "order",
+          "streamType",
+          "visible"
         ],
         "type": "object",
         "properties": {
@@ -26534,8 +26986,7 @@
             "format": "int32"
           },
           "name": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "isProvided": {
             "type": "boolean"
@@ -26581,6 +27032,12 @@
           "NewlyAdded",
           "SmartFilter"
         ],
+        "x-enumNames": [
+          "OnDeck",
+          "RecentlyUpdated",
+          "NewlyAdded",
+          "SmartFilter"
+        ],
         "x-enum-descriptions": [
           "OnDeck",
           "RecentlyUpdated",
@@ -26589,6 +27046,11 @@
         ]
       },
       "DateTimeStatCountWithFormat": {
+        "required": [
+          "count",
+          "format",
+          "value"
+        ],
         "type": "object",
         "properties": {
           "value": {
@@ -26627,6 +27089,15 @@
           "Friday",
           "Saturday"
         ],
+        "x-enumNames": [
+          "Sunday",
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday"
+        ],
         "x-enum-descriptions": [
           "Sunday",
           "Monday",
@@ -26638,6 +27109,10 @@
         ]
       },
       "DayOfWeekStatCount": {
+        "required": [
+          "count",
+          "value"
+        ],
         "type": "object",
         "properties": {
           "value": {
@@ -26721,6 +27196,9 @@
         "additionalProperties": false
       },
       "DeviceClientBreakdownDto": {
+        "required": [
+          "totalCount"
+        ],
         "type": "object",
         "properties": {
           "records": {
@@ -26767,6 +27245,10 @@
         "additionalProperties": false
       },
       "DownloadableSiteThemeDto": {
+        "required": [
+          "alreadyDownloaded",
+          "isCompatible"
+        ],
         "type": "object",
         "properties": {
           "name": {
@@ -26831,6 +27313,11 @@
           "Volume",
           "Other"
         ],
+        "x-enumNames": [
+          "Chapter",
+          "Volume",
+          "Other"
+        ],
         "x-enum-descriptions": [
           "Chapter",
           "Volume",
@@ -26838,6 +27325,10 @@
         ]
       },
       "EmailDeviceDto": {
+        "required": [
+          "id",
+          "platform"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -26874,6 +27365,12 @@
           "Kindle",
           "Kobo"
         ],
+        "x-enumNames": [
+          "Custom",
+          "PocketBook",
+          "Kindle",
+          "Kobo"
+        ],
         "x-enum-descriptions": [
           "Custom",
           "PocketBook",
@@ -26882,6 +27379,11 @@
         ]
       },
       "EmailHistoryDto": {
+        "required": [
+          "id",
+          "sendDate",
+          "sent"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -26911,6 +27413,9 @@
         "additionalProperties": false
       },
       "EmailTestResultDto": {
+        "required": [
+          "successful"
+        ],
         "type": "object",
         "properties": {
           "successful": {
@@ -26928,6 +27433,13 @@
         "additionalProperties": false
       },
       "EmptyLibraryDto": {
+        "required": [
+          "fileTypes",
+          "folderChecks",
+          "isScanning",
+          "libraryId",
+          "libraryName"
+        ],
         "type": "object",
         "properties": {
           "libraryId": {
@@ -26935,8 +27447,7 @@
             "format": "int32"
           },
           "libraryName": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "outcome": {
             "$ref": "#/components/schemas/ScanOutcome"
@@ -26945,15 +27456,13 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/FileTypeGroup"
-            },
-            "nullable": true
+            }
           },
           "folderChecks": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/FolderCheckDto"
-            },
-            "nullable": true
+            }
           },
           "isScanning": {
             "type": "boolean"
@@ -26977,6 +27486,12 @@
           "AVIF",
           "JPEG"
         ],
+        "x-enumNames": [
+          "PNG",
+          "WEBP",
+          "AVIF",
+          "JPEG"
+        ],
         "x-enum-descriptions": [
           "PNG",
           "WebP",
@@ -26985,6 +27500,10 @@
         ]
       },
       "EpubFontDto": {
+        "required": [
+          "id",
+          "provider"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -27018,15 +27537,19 @@
         "additionalProperties": false
       },
       "ExternalChapterDto": {
+        "required": [
+          "criticReviews",
+          "issueNumber",
+          "title",
+          "userReviews"
+        ],
         "type": "object",
         "properties": {
           "title": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "issueNumber": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "criticRating": {
             "type": "number",
@@ -27086,15 +27609,13 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/UserReviewDto"
-            },
-            "nullable": true
+            }
           },
           "userReviews": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/UserReviewDto"
-            },
-            "nullable": true
+            }
           }
         },
         "additionalProperties": false
@@ -27125,6 +27646,17 @@
           "Audiobook",
           "Other"
         ],
+        "x-enumNames": [
+          "Series",
+          "Volume",
+          "VolumeBack",
+          "Chapter",
+          "Issue",
+          "Banner",
+          "Season",
+          "Audiobook",
+          "Other"
+        ],
         "x-enum-descriptions": [
           "Series",
           "Volume",
@@ -27144,8 +27676,7 @@
         "type": "object",
         "properties": {
           "url": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "type": {
             "$ref": "#/components/schemas/ExternalCoverImageType"
@@ -27166,7 +27697,10 @@
         "required": [
           "format",
           "id",
-          "title"
+          "mainCount",
+          "title",
+          "totalCount",
+          "type"
         ],
         "type": "object",
         "properties": {
@@ -27205,6 +27739,9 @@
         "additionalProperties": false
       },
       "ExternalMetadataIdsDto": {
+        "required": [
+          "isStandAlone"
+        ],
         "type": "object",
         "properties": {
           "malId": {
@@ -27254,11 +27791,28 @@
         "additionalProperties": false
       },
       "ExternalSeriesDetailDto": {
+        "required": [
+          "ageRating",
+          "averageScore",
+          "chapters",
+          "editions",
+          "genres",
+          "isStandAlone",
+          "localizedTitles",
+          "name",
+          "plusMediaFormat",
+          "provider",
+          "ratings",
+          "staff",
+          "synonyms",
+          "tags",
+          "titles",
+          "volumes"
+        ],
         "type": "object",
         "properties": {
           "name": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "titles": {
             "$ref": "#/components/schemas/ALMediaTitle"
@@ -27270,8 +27824,7 @@
               "items": {
                 "$ref": "#/components/schemas/LocalizedTitleDto"
               }
-            },
-            "nullable": true
+            }
           },
           "aniListId": {
             "type": "integer",
@@ -27305,8 +27858,7 @@
             "type": "array",
             "items": {
               "type": "string"
-            },
-            "nullable": true
+            }
           },
           "plusMediaFormat": {
             "$ref": "#/components/schemas/PlusMediaFormat"
@@ -27323,22 +27875,19 @@
             "type": "array",
             "items": {
               "type": "string"
-            },
-            "nullable": true
+            }
           },
           "staff": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SeriesStaffDto"
-            },
-            "nullable": true
+            }
           },
           "tags": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/MetadataTagDto"
-            },
-            "nullable": true
+            }
           },
           "summary": {
             "type": "string",
@@ -27394,8 +27943,7 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/RatingDto"
-            },
-            "nullable": true
+            }
           },
           "publisher": {
             "type": "string",
@@ -27412,31 +27960,31 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ExternalEditionDto"
-            },
-            "nullable": true
+            }
           }
         },
         "additionalProperties": false
       },
       "ExternalSeriesDto": {
         "required": [
+          "ageRating",
           "coverUrl",
+          "metadataProvider",
           "name",
+          "provider",
+          "recommendationSource",
           "url"
         ],
         "type": "object",
         "properties": {
           "name": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "coverUrl": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "url": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "summary": {
             "type": "string",
@@ -27478,6 +28026,9 @@
         "additionalProperties": false
       },
       "ExternalSeriesMatchDto": {
+        "required": [
+          "matchRating"
+        ],
         "type": "object",
         "properties": {
           "series": {
@@ -27519,40 +28070,45 @@
         "additionalProperties": false
       },
       "FieldMappingsDto": {
+        "required": [
+          "ageRatingMappings",
+          "blacklist",
+          "fieldMappings",
+          "whitelist"
+        ],
         "type": "object",
         "properties": {
           "blacklist": {
             "type": "array",
             "items": {
               "type": "string"
-            },
-            "nullable": true
+            }
           },
           "whitelist": {
             "type": "array",
             "items": {
               "type": "string"
-            },
-            "nullable": true
+            }
           },
           "ageRatingMappings": {
             "type": "object",
             "additionalProperties": {
               "$ref": "#/components/schemas/AgeRating"
-            },
-            "nullable": true
+            }
           },
           "fieldMappings": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/MetadataFieldMappingDto"
-            },
-            "nullable": true
+            }
           }
         },
         "additionalProperties": false
       },
       "FieldMappingsImportResultDto": {
+        "required": [
+          "success"
+        ],
         "type": "object",
         "properties": {
           "success": {
@@ -27572,6 +28128,12 @@
         "additionalProperties": false
       },
       "FileDimensionDto": {
+        "required": [
+          "height",
+          "isWide",
+          "pageNumber",
+          "width"
+        ],
         "type": "object",
         "properties": {
           "width": {
@@ -27597,6 +28159,10 @@
         "additionalProperties": false
       },
       "FileExtensionBreakdownDto": {
+        "required": [
+          "fileBreakdown",
+          "totalFileSize"
+        ],
         "type": "object",
         "properties": {
           "totalFileSize": {
@@ -27607,13 +28173,17 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/FileExtensionDto"
-            },
-            "nullable": true
+            }
           }
         },
         "additionalProperties": false
       },
       "FileExtensionDto": {
+        "required": [
+          "format",
+          "totalFiles",
+          "totalSize"
+        ],
         "type": "object",
         "properties": {
           "extension": {
@@ -27635,6 +28205,11 @@
         "additionalProperties": false
       },
       "FileTypeCountDto": {
+        "required": [
+          "count",
+          "excluded",
+          "fileTypeGroup"
+        ],
         "type": "object",
         "properties": {
           "fileTypeGroup": {
@@ -27667,6 +28242,12 @@
           "Pdf",
           "Images"
         ],
+        "x-enumNames": [
+          "Archive",
+          "Epub",
+          "Pdf",
+          "Images"
+        ],
         "x-enum-descriptions": [
           "Archive",
           "EPub",
@@ -27683,6 +28264,10 @@
         "description": "Members:\n- `0` — Or\n- `1` — And",
         "format": "int32",
         "x-enum-varnames": [
+          "Or",
+          "And"
+        ],
+        "x-enumNames": [
           "Or",
           "And"
         ],
@@ -27716,6 +28301,26 @@
         "description": "Members:\n- `0` — Equal\n- `1` — GreaterThan\n- `2` — GreaterThanEqual\n- `3` — LessThan\n- `4` — LessThanEqual\n- `5` — Contains\n- `6` — MustContains\n- `7` — Matches\n- `8` — NotContains\n- `9` — NotEqual\n- `10` — BeginsWith\n- `11` — EndsWith\n- `12` — IsBefore\n- `13` — IsAfter\n- `14` — IsInLast\n- `15` — IsNotInLast\n- `16` — IsEmpty\n- `17` — IsNotEmpty",
         "format": "int32",
         "x-enum-varnames": [
+          "Equal",
+          "GreaterThan",
+          "GreaterThanEqual",
+          "LessThan",
+          "LessThanEqual",
+          "Contains",
+          "MustContains",
+          "Matches",
+          "NotContains",
+          "NotEqual",
+          "BeginsWith",
+          "EndsWith",
+          "IsBefore",
+          "IsAfter",
+          "IsInLast",
+          "IsNotInLast",
+          "IsEmpty",
+          "IsNotEmpty"
+        ],
+        "x-enumNames": [
           "Equal",
           "GreaterThan",
           "GreaterThanEqual",
@@ -27772,6 +28377,12 @@
           "Person",
           "Annotation"
         ],
+        "x-enumNames": [
+          "Series",
+          "ReadingList",
+          "Person",
+          "Annotation"
+        ],
         "x-enum-descriptions": [
           "Series",
           "Reading List",
@@ -27781,13 +28392,20 @@
       },
       "FolderCheckDto": {
         "required": [
-          "path"
+          "countCapped",
+          "exists",
+          "fileCounts",
+          "hasFilesAtRoot",
+          "isEmpty",
+          "path",
+          "readable",
+          "timedOut",
+          "unreadableFolderCount"
         ],
         "type": "object",
         "properties": {
           "path": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "exists": {
             "type": "boolean"
@@ -27805,8 +28423,7 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/FileTypeCountDto"
-            },
-            "nullable": true
+            }
           },
           "countCapped": {
             "type": "boolean"
@@ -27833,6 +28450,10 @@
           "Errors",
           "MissedChange"
         ],
+        "x-enumNames": [
+          "Errors",
+          "MissedChange"
+        ],
         "x-enum-descriptions": [
           "Errors",
           "MissedChange"
@@ -27850,6 +28471,13 @@
         "description": "Members:\n- `0` — Off\n- `1` — File Watcher (FileWatcher)\n- `2` — Polling\n- `3` — Trial\n- `4` — Failed",
         "format": "int32",
         "x-enum-varnames": [
+          "Off",
+          "FileWatcher",
+          "Polling",
+          "Trial",
+          "Failed"
+        ],
+        "x-enumNames": [
           "Off",
           "FileWatcher",
           "Polling",
@@ -27880,6 +28508,12 @@
           "FileWatcher",
           "Polling"
         ],
+        "x-enumNames": [
+          "Off",
+          "Automatic",
+          "FileWatcher",
+          "Polling"
+        ],
         "x-enum-descriptions": [
           "Off",
           "Automatic",
@@ -27888,6 +28522,14 @@
         ]
       },
       "FolderWatchStatusDto": {
+        "required": [
+          "enableFolderWatching",
+          "method",
+          "mode",
+          "needsLibraryScan",
+          "successes",
+          "successesNeeded"
+        ],
         "type": "object",
         "properties": {
           "mode": {
@@ -27921,6 +28563,10 @@
         "additionalProperties": false
       },
       "FontDeleteResultDto": {
+        "required": [
+          "deleted",
+          "inUse"
+        ],
         "type": "object",
         "properties": {
           "deleted": {
@@ -27944,6 +28590,10 @@
           "System",
           "User"
         ],
+        "x-enumNames": [
+          "System",
+          "User"
+        ],
         "x-enum-descriptions": [
           "System",
           "User"
@@ -27951,6 +28601,7 @@
       },
       "GenreTagDto": {
         "required": [
+          "id",
           "title"
         ],
         "type": "object",
@@ -27967,6 +28618,9 @@
         "additionalProperties": false
       },
       "GenreTagDtoStatCount": {
+        "required": [
+          "count"
+        ],
         "type": "object",
         "properties": {
           "value": {
@@ -27980,6 +28634,10 @@
         "additionalProperties": false
       },
       "GithubRateLimitDto": {
+        "required": [
+          "isExhausted",
+          "isLow"
+        ],
         "type": "object",
         "properties": {
           "remaining": {
@@ -28009,6 +28667,17 @@
         "additionalProperties": false
       },
       "GroupedSeriesDto": {
+        "required": [
+          "chapterId",
+          "count",
+          "created",
+          "format",
+          "id",
+          "libraryId",
+          "libraryType",
+          "seriesId",
+          "volumeId"
+        ],
         "type": "object",
         "properties": {
           "seriesName": {
@@ -28057,6 +28726,11 @@
         "additionalProperties": false
       },
       "HighlightSlot": {
+        "required": [
+          "color",
+          "id",
+          "slotNumber"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -28074,6 +28748,13 @@
         "additionalProperties": false
       },
       "HourEstimateRangeDto": {
+        "required": [
+          "avgHours",
+          "maxHours",
+          "minHours",
+          "pageCount",
+          "wordCount"
+        ],
         "type": "object",
         "properties": {
           "minHours": {
@@ -28100,6 +28781,12 @@
         "additionalProperties": false
       },
       "IFilterDto": {
+        "required": [
+          "combination",
+          "entityType",
+          "id",
+          "limitTo"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -28135,6 +28822,10 @@
           "Kavita",
           "OpenIdConnect"
         ],
+        "x-enumNames": [
+          "Kavita",
+          "OpenIdConnect"
+        ],
         "x-enum-descriptions": [
           "Kavita",
           "OpenID Connect"
@@ -28164,12 +28855,24 @@
           "Replace",
           "Merge"
         ],
+        "x-enumNames": [
+          "Replace",
+          "Merge"
+        ],
         "x-enum-descriptions": [
           "Replace",
           "Merge"
         ]
       },
       "ImportSettingsDto": {
+        "required": [
+          "ageRatings",
+          "blacklist",
+          "fieldMappings",
+          "importMode",
+          "resolution",
+          "whitelist"
+        ],
         "type": "object",
         "properties": {
           "importMode": {
@@ -28201,6 +28904,10 @@
         "additionalProperties": false
       },
       "Int32StatCount": {
+        "required": [
+          "count",
+          "value"
+        ],
         "type": "object",
         "properties": {
           "value": {
@@ -28246,6 +28953,10 @@
         "additionalProperties": false
       },
       "InviteUserResponse": {
+        "required": [
+          "emailSent",
+          "invalidEmail"
+        ],
         "type": "object",
         "properties": {
           "emailLink": {
@@ -28290,6 +29001,9 @@
         "additionalProperties": false
       },
       "JumpKeyDto": {
+        "required": [
+          "size"
+        ],
         "type": "object",
         "properties": {
           "size": {
@@ -28308,6 +29022,10 @@
         "additionalProperties": false
       },
       "KavitaLocale": {
+        "required": [
+          "isRtL",
+          "translationCompletion"
+        ],
         "type": "object",
         "properties": {
           "fileName": {
@@ -28356,6 +29074,16 @@
           "Recommendations",
           "Reviews"
         ],
+        "x-enumNames": [
+          "CoverRequests",
+          "MetadataSync",
+          "SeriesMatched",
+          "Scrobbles",
+          "MalStackImport",
+          "WantToRead",
+          "Recommendations",
+          "Reviews"
+        ],
         "x-enum-descriptions": [
           "CoverRequests",
           "MetadataSync",
@@ -28385,6 +29113,13 @@
           "Sync",
           "System"
         ],
+        "x-enumNames": [
+          "Match",
+          "Metadata",
+          "Scrobble",
+          "Sync",
+          "System"
+        ],
         "x-enum-descriptions": [
           "Match",
           "Metadata",
@@ -28394,6 +29129,15 @@
         ]
       },
       "KavitaPlusAuditEntryDto": {
+        "required": [
+          "canRetry",
+          "category",
+          "createdUtc",
+          "eventType",
+          "id",
+          "status",
+          "subjectType"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -28587,6 +29331,14 @@
         "additionalProperties": false
       },
       "KavitaPlusAuditSeriesInfoDto": {
+        "required": [
+          "isMatched",
+          "isStandAlone",
+          "libraryId",
+          "recentEvents",
+          "seriesId",
+          "seriesName"
+        ],
         "type": "object",
         "properties": {
           "seriesId": {
@@ -28598,8 +29350,7 @@
             "format": "int32"
           },
           "seriesName": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "isMatched": {
             "type": "boolean"
@@ -28658,13 +29409,22 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/KavitaPlusAuditEntryDto"
-            },
-            "nullable": true
+            }
           }
         },
         "additionalProperties": false
       },
       "KavitaPlusAuditStatsDto": {
+        "required": [
+          "blacklistedSeriesCount",
+          "events24H",
+          "failures24H",
+          "matchedSeriesCount",
+          "scrobbleQueueCount",
+          "staleMatchesCount",
+          "totalEligibleSeriesCount",
+          "unresolvedMatchFailures"
+        ],
         "type": "object",
         "properties": {
           "events24H": {
@@ -28757,6 +29517,9 @@
         "additionalProperties": false
       },
       "KavitaPlusAuditSystemDetailsDto": {
+        "required": [
+          "provider"
+        ],
         "type": "object",
         "properties": {
           "provider": {
@@ -28784,6 +29547,12 @@
         "description": "Members:\n- `0` — Day\n- `1` — Week\n- `2` — Month\n- `3` — Year",
         "format": "int32",
         "x-enum-varnames": [
+          "Day",
+          "Week",
+          "Month",
+          "Year"
+        ],
+        "x-enumNames": [
           "Day",
           "Week",
           "Month",
@@ -28862,6 +29631,37 @@
           "SystemTokenRefresh",
           "SystemProviderInfoSync"
         ],
+        "x-enumNames": [
+          "SeriesMatched",
+          "SeriesMatchFailed",
+          "SeriesBlacklisted",
+          "SeriesMatchFixed",
+          "SeriesDontMatchSet",
+          "SeriesMetadataProviderOverrideSet",
+          "MetadataFetched",
+          "MetadataUpdated",
+          "CoverUpdated",
+          "ChapterMetadataUpdated",
+          "ChapterCoverUpdated",
+          "VolumeCoverUpdated",
+          "PersonCoverUpdated",
+          "PersonAliasAdded",
+          "CollectionSynced",
+          "CollectionItemAdded",
+          "ScrobbleEventCreated",
+          "ScrobbleEventUpdated",
+          "ScrobbleEventSent",
+          "ScrobbleEventFailed",
+          "ScrobbleRateLimitHit",
+          "ScrobbleEventSkipped",
+          "ScrobbleHoldRemoved",
+          "ScrobbleHoldAdded",
+          "SyncStarted",
+          "SyncCompleted",
+          "SyncFailed",
+          "SystemTokenRefresh",
+          "SystemProviderInfoSync"
+        ],
         "x-enum-descriptions": [
           "SeriesMatched",
           "SeriesMatchFailed",
@@ -28895,6 +29695,9 @@
         ]
       },
       "KavitaPlusLicenseUsageDto": {
+        "required": [
+          "generatedAtUtc"
+        ],
         "type": "object",
         "properties": {
           "generatedAtUtc": {
@@ -28912,6 +29715,11 @@
         "additionalProperties": false
       },
       "KavitaPlusMyAuditStatsDto": {
+        "required": [
+          "events24H",
+          "failures24H",
+          "scrobbleQueueCount"
+        ],
         "type": "object",
         "properties": {
           "events24H": {
@@ -28930,6 +29738,11 @@
         "additionalProperties": false
       },
       "KavitaPlusProductInfoDto": {
+        "required": [
+          "billingInterval",
+          "priceAmount",
+          "priceCurrency"
+        ],
         "type": "object",
         "properties": {
           "productName": {
@@ -28941,8 +29754,7 @@
             "format": "int64"
           },
           "priceCurrency": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "billingInterval": {
             "$ref": "#/components/schemas/KavitaPlusBillingInterval"
@@ -28962,12 +29774,21 @@
           "Degraded",
           "Down"
         ],
+        "x-enumNames": [
+          "Degraded",
+          "Down"
+        ],
         "x-enum-descriptions": [
           "Degraded",
           "Down"
         ]
       },
       "KavitaPlusProviderHealthSnapshotDto": {
+        "required": [
+          "avgLatencyMs",
+          "provider",
+          "status"
+        ],
         "type": "object",
         "properties": {
           "provider": {
@@ -29002,6 +29823,12 @@
           "Degraded",
           "Down"
         ],
+        "x-enumNames": [
+          "Unknown",
+          "Operational",
+          "Degraded",
+          "Down"
+        ],
         "x-enum-descriptions": [
           "Unknown",
           "Operational",
@@ -29010,6 +29837,10 @@
         ]
       },
       "KavitaPlusProviderIncidentDto": {
+        "required": [
+          "startedAtUtc",
+          "type"
+        ],
         "type": "object",
         "properties": {
           "startedAtUtc": {
@@ -29028,6 +29859,11 @@
         "additionalProperties": false
       },
       "KavitaPlusRegisterResultDto": {
+        "required": [
+          "errorCode",
+          "isSubscriptionActive",
+          "success"
+        ],
         "type": "object",
         "properties": {
           "success": {
@@ -29048,27 +29884,42 @@
           1,
           2,
           3,
-          4
+          4,
+          5
         ],
         "type": "integer",
-        "description": "Members:\n- `0` — None\n- `1` — Registration Failed (RegistrationFailed)\n- `2` — Already Registered (AlreadyRegistered)\n- `3` — Subscription Inactive (SubscriptionInactive)\n- `4` — Internal Error (InternalError)",
+        "description": "Members:\n- `0` — None\n- `1` — Registration Failed (RegistrationFailed)\n- `2` — Already Registered (AlreadyRegistered)\n- `3` — Subscription Inactive (SubscriptionInactive)\n- `4` — Internal Error (InternalError)\n- `5` — Blocked",
         "format": "int32",
         "x-enum-varnames": [
           "None",
           "RegistrationFailed",
           "AlreadyRegistered",
           "SubscriptionInactive",
-          "InternalError"
+          "InternalError",
+          "Blocked"
+        ],
+        "x-enumNames": [
+          "None",
+          "RegistrationFailed",
+          "AlreadyRegistered",
+          "SubscriptionInactive",
+          "InternalError",
+          "Blocked"
         ],
         "x-enum-descriptions": [
           "None",
           "Registration Failed",
           "Already Registered",
           "Subscription Inactive",
-          "Internal Error"
+          "Internal Error",
+          "Blocked"
         ]
       },
       "KavitaPlusScrobbleDetailsDto": {
+        "required": [
+          "libraryType",
+          "provider"
+        ],
         "type": "object",
         "properties": {
           "scrobbleEventType": {
@@ -29132,6 +29983,13 @@
           "Cancelling",
           "Expired"
         ],
+        "x-enumNames": [
+          "Active",
+          "Cancelled",
+          "Paused",
+          "Cancelling",
+          "Expired"
+        ],
         "x-enum-descriptions": [
           "Active",
           "Cancelled",
@@ -29167,6 +30025,11 @@
           "Supported",
           "NotSupported"
         ],
+        "x-enumNames": [
+          "Checking",
+          "Supported",
+          "NotSupported"
+        ],
         "x-enum-descriptions": [
           "Checking",
           "Supported",
@@ -29184,6 +30047,12 @@
         "description": "Members:\n- `0` — Disabled\n- `1` — File Missing (FileMissing)\n- `2` — Hash Mismatch (HashMismatch)\n- `3` — Version Check Failed (VersionCheckFailed)",
         "format": "int32",
         "x-enum-varnames": [
+          "Disabled",
+          "FileMissing",
+          "HashMismatch",
+          "VersionCheckFailed"
+        ],
+        "x-enumNames": [
           "Disabled",
           "FileMissing",
           "HashMismatch",
@@ -29208,12 +30077,21 @@
           "Shipped",
           "Custom"
         ],
+        "x-enumNames": [
+          "Shipped",
+          "Custom"
+        ],
         "x-enum-descriptions": [
           "Shipped",
           "Custom"
         ]
       },
       "KepubifyStatusDto": {
+        "required": [
+          "path",
+          "source",
+          "status"
+        ],
         "type": "object",
         "properties": {
           "status": {
@@ -29223,8 +30101,7 @@
             "$ref": "#/components/schemas/KepubifySource"
           },
           "path": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "reason": {
             "$ref": "#/components/schemas/KepubifyOffReason"
@@ -29234,13 +30111,16 @@
       },
       "KeyBind": {
         "required": [
-          "key"
+          "alt",
+          "control",
+          "key",
+          "meta",
+          "shift"
         ],
         "type": "object",
         "properties": {
           "key": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "control": {
             "type": "boolean"
@@ -29278,6 +30158,11 @@
           "Margins",
           "MarginsAndPageNumbers"
         ],
+        "x-enumNames": [
+          "Off",
+          "Margins",
+          "MarginsAndPageNumbers"
+        ],
         "x-enum-descriptions": [
           "Off",
           "Margins",
@@ -29306,6 +30191,15 @@
           "Sage",
           "Elipsa"
         ],
+        "x-enumNames": [
+          "Custom",
+          "LibraColour",
+          "ClaraColour",
+          "LibraTwo",
+          "ClaraBw",
+          "Sage",
+          "Elipsa"
+        ],
         "x-enum-descriptions": [
           "Custom",
           "Libra Colour",
@@ -29322,6 +30216,8 @@
           "id",
           "imageSteps",
           "isGreyscale",
+          "koboDeviceId",
+          "koboModelId",
           "preset",
           "width"
         ],
@@ -29353,12 +30249,10 @@
             "type": "boolean"
           },
           "koboDeviceId": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "koboModelId": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "imageSteps": {
             "$ref": "#/components/schemas/KoboImageStepDto"
@@ -29440,6 +30334,12 @@
           "Rotate",
           "SplitAndRotate"
         ],
+        "x-enumNames": [
+          "Leave",
+          "Split",
+          "Rotate",
+          "SplitAndRotate"
+        ],
         "x-enum-descriptions": [
           "Leave",
           "Split",
@@ -29448,6 +30348,12 @@
         ]
       },
       "KoboSyncPointDto": {
+        "required": [
+          "deviceId",
+          "id",
+          "lastSync",
+          "removedChapterCount"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -29455,8 +30361,7 @@
             "format": "int32"
           },
           "deviceId": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "clientDevice": {
             "$ref": "#/components/schemas/ClientDeviceDto"
@@ -29476,6 +30381,10 @@
         "additionalProperties": false
       },
       "KoboSyncSourcesDto": {
+        "required": [
+          "collectionIds",
+          "readingListIds"
+        ],
         "type": "object",
         "properties": {
           "collectionIds": {
@@ -29483,21 +30392,23 @@
             "items": {
               "type": "integer",
               "format": "int32"
-            },
-            "nullable": true
+            }
           },
           "readingListIds": {
             "type": "array",
             "items": {
               "type": "integer",
               "format": "int32"
-            },
-            "nullable": true
+            }
           }
         },
         "additionalProperties": false
       },
       "KoreaderBookDto": {
+        "required": [
+          "percentage",
+          "timestamp"
+        ],
         "type": "object",
         "properties": {
           "document": {
@@ -29528,6 +30439,9 @@
         "additionalProperties": false
       },
       "KoreaderProgressUpdateDto": {
+        "required": [
+          "timestamp"
+        ],
         "type": "object",
         "properties": {
           "document": {
@@ -29573,6 +30487,11 @@
           "Double",
           "DoubleReversed"
         ],
+        "x-enumNames": [
+          "Single",
+          "Double",
+          "DoubleReversed"
+        ],
         "x-enum-descriptions": [
           "Single",
           "Double",
@@ -29580,6 +30499,29 @@
         ]
       },
       "LibraryDto": {
+        "required": [
+          "allowMetadataMatching",
+          "allowScrobbling",
+          "collapseSeriesRelationships",
+          "defaultLanguage",
+          "enableMetadata",
+          "excludePatterns",
+          "folders",
+          "folderWatchMode",
+          "hasCoverImage",
+          "id",
+          "includeInDashboard",
+          "includeInRecommended",
+          "includeInSearch",
+          "inheritWebLinksFromFirstChapter",
+          "lastScanned",
+          "libraryFileTypes",
+          "manageCollections",
+          "manageReadingLists",
+          "metadataProvider",
+          "removePrefixForSortName",
+          "type"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -29622,8 +30564,7 @@
             "type": "array",
             "items": {
               "type": "string"
-            },
-            "nullable": true
+            }
           },
           "collapseSeriesRelationships": {
             "type": "boolean"
@@ -29632,15 +30573,13 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/FileTypeGroup"
-            },
-            "nullable": true
+            }
           },
           "excludePatterns": {
             "type": "array",
             "items": {
               "type": "string"
-            },
-            "nullable": true
+            }
           },
           "allowMetadataMatching": {
             "type": "boolean"
@@ -29655,8 +30594,7 @@
             "type": "boolean"
           },
           "defaultLanguage": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "metadataProvider": {
             "$ref": "#/components/schemas/MetadataProvider"
@@ -29668,6 +30606,9 @@
         "additionalProperties": false
       },
       "LibraryDtoStatCount": {
+        "required": [
+          "count"
+        ],
         "type": "object",
         "properties": {
           "value": {
@@ -29681,6 +30622,10 @@
         "additionalProperties": false
       },
       "LibraryEmptyStateDto": {
+        "required": [
+          "hasSeries",
+          "libraries"
+        ],
         "type": "object",
         "properties": {
           "hasSeries": {
@@ -29690,13 +30635,25 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/EmptyLibraryDto"
-            },
-            "nullable": true
+            }
           }
         },
         "additionalProperties": false
       },
       "LibraryScanEndedEventBodyDto": {
+        "required": [
+          "chaptersAdded",
+          "chaptersRemoved",
+          "chaptersUpdated",
+          "endsJob",
+          "libraryId",
+          "newProblemFiles",
+          "outcome",
+          "problemFiles",
+          "seriesAdded",
+          "seriesFailed",
+          "seriesRemoved"
+        ],
         "type": "object",
         "properties": {
           "libraryId": {
@@ -29782,6 +30739,14 @@
           "LightNovel",
           "ComicVine"
         ],
+        "x-enumNames": [
+          "Manga",
+          "Comic",
+          "Book",
+          "Image",
+          "LightNovel",
+          "ComicVine"
+        ],
         "x-enum-descriptions": [
           "Manga",
           "Comic (Flexible)",
@@ -29792,6 +30757,20 @@
         ]
       },
       "LicenseInfoDto": {
+        "required": [
+          "expirationDate",
+          "hasActiveDiscount",
+          "hasDiscordSet",
+          "hasLicense",
+          "installId",
+          "isActive",
+          "isCancelled",
+          "isValidVersion",
+          "pastDue",
+          "registeredEmail",
+          "state",
+          "totalMonthsSubbed"
+        ],
         "type": "object",
         "properties": {
           "state": {
@@ -29840,8 +30819,7 @@
             "type": "boolean"
           },
           "registeredEmail": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "totalMonthsSubbed": {
             "type": "integer",
@@ -29851,8 +30829,7 @@
             "type": "boolean"
           },
           "installId": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "pastDue": {
             "type": "boolean"
@@ -29873,6 +30850,10 @@
         "additionalProperties": false
       },
       "LocalizedTitleDto": {
+        "required": [
+          "isOfficial",
+          "isPrimary"
+        ],
         "type": "object",
         "properties": {
           "title": {
@@ -29889,15 +30870,17 @@
         "additionalProperties": false
       },
       "LoginDto": {
+        "required": [
+          "password",
+          "username"
+        ],
         "type": "object",
         "properties": {
           "username": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "password": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "apiKey": {
             "type": "string",
@@ -29909,6 +30892,7 @@
       "MalStackDto": {
         "required": [
           "author",
+          "existingId",
           "restackCount",
           "seriesCount",
           "stackId",
@@ -29918,16 +30902,14 @@
         "type": "object",
         "properties": {
           "title": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "stackId": {
             "type": "integer",
             "format": "int64"
           },
           "url": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "author": {
             "type": "string",
@@ -29949,6 +30931,10 @@
         "additionalProperties": false
       },
       "ManageMatchFilterDto": {
+        "required": [
+          "libraryType",
+          "matchStateOption"
+        ],
         "type": "object",
         "properties": {
           "matchStateOption": {
@@ -29966,6 +30952,10 @@
         "additionalProperties": false
       },
       "ManageMatchSeriesDto": {
+        "required": [
+          "isMatched",
+          "validUntilUtc"
+        ],
         "type": "object",
         "properties": {
           "series": {
@@ -29982,15 +30972,27 @@
         "additionalProperties": false
       },
       "MangaFileDto": {
+        "required": [
+          "bytes",
+          "chapterId",
+          "created",
+          "filePath",
+          "format",
+          "id",
+          "pages"
+        ],
         "type": "object",
         "properties": {
           "id": {
             "type": "integer",
             "format": "int32"
           },
+          "chapterId": {
+            "type": "integer",
+            "format": "int32"
+          },
           "filePath": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "pages": {
             "type": "integer",
@@ -30036,6 +31038,13 @@
           "Epub",
           "Pdf"
         ],
+        "x-enumNames": [
+          "Image",
+          "Archive",
+          "Unknown",
+          "Epub",
+          "Pdf"
+        ],
         "x-enum-descriptions": [
           "Image",
           "Archive",
@@ -30045,6 +31054,10 @@
         ]
       },
       "MangaFormatStatCount": {
+        "required": [
+          "count",
+          "value"
+        ],
         "type": "object",
         "properties": {
           "value": {
@@ -30058,6 +31071,11 @@
         "additionalProperties": false
       },
       "MarkChapterReadDto": {
+        "required": [
+          "chapterId",
+          "generateReadingSession",
+          "seriesId"
+        ],
         "type": "object",
         "properties": {
           "seriesId": {
@@ -30075,6 +31093,9 @@
         "additionalProperties": false
       },
       "MarkMultipleSeriesAsReadDto": {
+        "required": [
+          "generateReadingSession"
+        ],
         "type": "object",
         "properties": {
           "seriesIds": {
@@ -30092,6 +31113,10 @@
         "additionalProperties": false
       },
       "MarkReadDto": {
+        "required": [
+          "generateReadingSession",
+          "seriesId"
+        ],
         "type": "object",
         "properties": {
           "seriesId": {
@@ -30105,6 +31130,11 @@
         "additionalProperties": false
       },
       "MarkVolumeReadDto": {
+        "required": [
+          "generateReadingSession",
+          "seriesId",
+          "volumeId"
+        ],
         "type": "object",
         "properties": {
           "seriesId": {
@@ -30122,6 +31152,10 @@
         "additionalProperties": false
       },
       "MarkVolumesReadDto": {
+        "required": [
+          "generateReadingSession",
+          "seriesId"
+        ],
         "type": "object",
         "properties": {
           "seriesId": {
@@ -30151,6 +31185,10 @@
         "additionalProperties": false
       },
       "MatchSeriesDto": {
+        "required": [
+          "isStandAlone",
+          "seriesId"
+        ],
         "type": "object",
         "properties": {
           "seriesId": {
@@ -30171,6 +31209,15 @@
         "additionalProperties": false
       },
       "MatchSeriesInfoDto": {
+        "required": [
+          "hasMatch",
+          "isLegacy",
+          "isStandalone",
+          "libraryType",
+          "metadataProvider",
+          "plusMediaFormat",
+          "seriesFormat"
+        ],
         "type": "object",
         "properties": {
           "hasMatch": {
@@ -30222,6 +31269,9 @@
         "additionalProperties": false
       },
       "MatchSeriesResultDto": {
+        "required": [
+          "provider"
+        ],
         "type": "object",
         "properties": {
           "provider": {
@@ -30255,6 +31305,13 @@
           "Error",
           "DontMatch"
         ],
+        "x-enumNames": [
+          "All",
+          "Matched",
+          "NotMatched",
+          "Error",
+          "DontMatch"
+        ],
         "x-enum-descriptions": [
           "All",
           "Matched",
@@ -30264,6 +31321,12 @@
         ]
       },
       "MatchedExternalSeriesCountDto": {
+        "required": [
+          "dontMatchCount",
+          "erroredCount",
+          "notMatchedCount",
+          "totalCount"
+        ],
         "type": "object",
         "properties": {
           "totalCount": {
@@ -30287,8 +31350,15 @@
       },
       "MediaErrorDto": {
         "required": [
+          "createdUtc",
+          "details",
           "extension",
-          "filePath"
+          "filePath",
+          "id",
+          "isDismissed",
+          "lastSeenUtc",
+          "producer",
+          "reason"
         ],
         "type": "object",
         "properties": {
@@ -30297,16 +31367,13 @@
             "format": "int32"
           },
           "extension": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "filePath": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "details": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "producer": {
             "$ref": "#/components/schemas/MediaErrorProducer"
@@ -30362,6 +31429,12 @@
           "Scanner",
           "Kepubify"
         ],
+        "x-enumNames": [
+          "BookService",
+          "ArchiveService",
+          "Scanner",
+          "Kepubify"
+        ],
         "x-enum-descriptions": [
           "BookService",
           "ArchiveService",
@@ -30403,6 +31476,21 @@
           "AmbiguousSeries",
           "KepubConversionFailed"
         ],
+        "x-enumNames": [
+          "Unknown",
+          "ParseFailed",
+          "NoSeriesName",
+          "UnreadableArchive",
+          "CorruptEpub",
+          "NoPages",
+          "CoverFailed",
+          "WordCountFailed",
+          "IoError",
+          "MetadataUnreadable",
+          "EpubNotStrict",
+          "AmbiguousSeries",
+          "KepubConversionFailed"
+        ],
         "x-enum-descriptions": [
           "Unknown",
           "Parse Failed",
@@ -30420,6 +31508,15 @@
         ]
       },
       "MemberDto": {
+        "required": [
+          "created",
+          "createdUtc",
+          "id",
+          "identityProvider",
+          "isPending",
+          "lastActive",
+          "lastActiveUtc"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -30477,6 +31574,11 @@
         "additionalProperties": false
       },
       "MemberInfoDto": {
+        "required": [
+          "created",
+          "createdUtc",
+          "id"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -30516,6 +31618,13 @@
           "Action",
           "Error"
         ],
+        "x-enumNames": [
+          "Silent",
+          "Activity",
+          "Info",
+          "Action",
+          "Error"
+        ],
         "x-enum-descriptions": [
           "Silent",
           "Activity",
@@ -30542,6 +31651,13 @@
           "ManualMatch",
           "ScheduledRefresh"
         ],
+        "x-enumNames": [
+          "Unknown",
+          "SeriesAdded",
+          "OnDemand",
+          "ManualMatch",
+          "ScheduledRefresh"
+        ],
         "x-enum-descriptions": [
           "Unknown",
           "Series Added",
@@ -30551,6 +31667,9 @@
         ]
       },
       "MetadataFieldChangeDto": {
+        "required": [
+          "field"
+        ],
         "type": "object",
         "properties": {
           "field": {
@@ -30603,6 +31722,23 @@
           "LocalizedName",
           "Name"
         ],
+        "x-enumNames": [
+          "Relationships",
+          "Characters",
+          "Artists",
+          "Writers",
+          "Tags",
+          "Genres",
+          "PublicationStatus",
+          "AgeRating",
+          "ExternalIds",
+          "Summary",
+          "Title",
+          "ReleaseDate",
+          "ReleaseYear",
+          "LocalizedName",
+          "Name"
+        ],
         "x-enum-descriptions": [
           "Relationships",
           "Characters",
@@ -30622,6 +31758,12 @@
         ]
       },
       "MetadataFieldMappingDto": {
+        "required": [
+          "destinationType",
+          "excludeFromSource",
+          "id",
+          "sourceType"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -30660,6 +31802,10 @@
           "Genre",
           "Tag"
         ],
+        "x-enumNames": [
+          "Genre",
+          "Tag"
+        ],
         "x-enum-descriptions": [
           "Genre",
           "Tag"
@@ -30675,6 +31821,11 @@
         "description": "Members:\n- `2` — Hardcover\n- `3` — Mangabaka\n- `4` — ComicBookRoundup",
         "format": "int32",
         "x-enum-varnames": [
+          "Hardcover",
+          "Mangabaka",
+          "ComicBookRoundup"
+        ],
+        "x-enumNames": [
           "Hardcover",
           "Mangabaka",
           "ComicBookRoundup"
@@ -30729,6 +31880,26 @@
           "ChapterAgeRating",
           "VolumeCovers"
         ],
+        "x-enumNames": [
+          "Summary",
+          "PublicationStatus",
+          "StartDate",
+          "Genres",
+          "Tags",
+          "LocalizedName",
+          "Covers",
+          "AgeRating",
+          "People",
+          "Name",
+          "SortName",
+          "ChapterTitle",
+          "ChapterSummary",
+          "ChapterReleaseDate",
+          "ChapterPublisher",
+          "ChapterCovers",
+          "ChapterAgeRating",
+          "VolumeCovers"
+        ],
         "x-enum-descriptions": [
           "Summary",
           "PublicationStatus",
@@ -30751,35 +31922,62 @@
         ]
       },
       "MetadataSettingsDto": {
+        "required": [
+          "ageRatingMappings",
+          "blacklist",
+          "enableAgeRating",
+          "enableChapterCoverImage",
+          "enableChapterPublisher",
+          "enableChapterReleaseDate",
+          "enableChapterSummary",
+          "enableChapterTitle",
+          "enableCoverImage",
+          "enabled",
+          "enableExtendedMetadataProcessing",
+          "enableGenres",
+          "enableLocalizedName",
+          "enableName",
+          "enablePeople",
+          "enablePublicationStatus",
+          "enableRelationships",
+          "enableStartDate",
+          "enableSummary",
+          "enableTags",
+          "enableVolumeCoverImage",
+          "externalAgeRatingMappings",
+          "fieldMappings",
+          "firstLastPeopleNaming",
+          "globalLanguageTitleSettings",
+          "libraryLanguageTitleOverrides",
+          "overrides",
+          "personRoles",
+          "whitelist"
+        ],
         "type": "object",
         "properties": {
           "blacklist": {
             "type": "array",
             "items": {
               "type": "string"
-            },
-            "nullable": true
+            }
           },
           "whitelist": {
             "type": "array",
             "items": {
               "type": "string"
-            },
-            "nullable": true
+            }
           },
           "ageRatingMappings": {
             "type": "object",
             "additionalProperties": {
               "$ref": "#/components/schemas/AgeRating"
-            },
-            "nullable": true
+            }
           },
           "fieldMappings": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/MetadataFieldMappingDto"
-            },
-            "nullable": true
+            }
           },
           "enabled": {
             "type": "boolean"
@@ -30845,8 +32043,7 @@
             "type": "object",
             "additionalProperties": {
               "$ref": "#/components/schemas/AgeRating"
-            },
-            "nullable": true
+            }
           },
           "globalLanguageTitleSettings": {
             "$ref": "#/components/schemas/SeriesNameLanguageDto"
@@ -30855,22 +32052,19 @@
             "type": "object",
             "additionalProperties": {
               "$ref": "#/components/schemas/SeriesNameLanguageDto"
-            },
-            "nullable": true
+            }
           },
           "overrides": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/MetadataSettingField"
-            },
-            "nullable": true
+            }
           },
           "personRoles": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonRole"
-            },
-            "nullable": true
+            }
           },
           "filterAboveWeight": {
             "$ref": "#/components/schemas/TagWeight"
@@ -30879,6 +32073,11 @@
         "additionalProperties": false
       },
       "MetadataTagDto": {
+        "required": [
+          "isAdult",
+          "isGeneralSpoiler",
+          "isMediaSpoiler"
+        ],
         "type": "object",
         "properties": {
           "name": {
@@ -30915,6 +32114,10 @@
         "additionalProperties": false
       },
       "MostReadAuthorsDto": {
+        "required": [
+          "authorId",
+          "totalChaptersRead"
+        ],
         "type": "object",
         "properties": {
           "authorId": {
@@ -30940,6 +32143,10 @@
         "additionalProperties": false
       },
       "NextExpectedChapterDto": {
+        "required": [
+          "chapterNumber",
+          "volumeNumber"
+        ],
         "type": "object",
         "properties": {
           "chapterNumber": {
@@ -30980,6 +32187,13 @@
           "MyAnimeList",
           "Hardcover"
         ],
+        "x-enumNames": [
+          "Discord",
+          "MangaBaka",
+          "AniList",
+          "MyAnimeList",
+          "Hardcover"
+        ],
         "x-enum-descriptions": [
           "Discord",
           "MangaBaka",
@@ -30989,6 +32203,25 @@
         ]
       },
       "OidcConfigDto": {
+        "required": [
+          "authority",
+          "autoLogin",
+          "clientId",
+          "customScopes",
+          "defaultAgeRestriction",
+          "defaultIncludeUnknowns",
+          "defaultLibraries",
+          "defaultRoles",
+          "disablePasswordAuthentication",
+          "enabled",
+          "providerName",
+          "provisionAccounts",
+          "requireVerifiedEmail",
+          "rolesClaim",
+          "rolesPrefix",
+          "secret",
+          "syncUserSettings"
+        ],
         "type": "object",
         "properties": {
           "autoLogin": {
@@ -30998,20 +32231,16 @@
             "type": "boolean"
           },
           "providerName": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "authority": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "clientId": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "secret": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "provisionAccounts": {
             "type": "boolean"
@@ -31023,34 +32252,29 @@
             "type": "boolean"
           },
           "rolesPrefix": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "rolesClaim": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "customScopes": {
             "type": "array",
             "items": {
               "type": "string"
-            },
-            "nullable": true
+            }
           },
           "defaultRoles": {
             "type": "array",
             "items": {
               "type": "string"
-            },
-            "nullable": true
+            }
           },
           "defaultLibraries": {
             "type": "array",
             "items": {
               "type": "integer",
               "format": "int32"
-            },
-            "nullable": true
+            }
           },
           "defaultAgeRestriction": {
             "$ref": "#/components/schemas/AgeRating"
@@ -31066,6 +32290,12 @@
         "additionalProperties": false
       },
       "OidcPublicConfigDto": {
+        "required": [
+          "autoLogin",
+          "disablePasswordAuthentication",
+          "enabled",
+          "providerName"
+        ],
         "type": "object",
         "properties": {
           "autoLogin": {
@@ -31075,8 +32305,7 @@
             "type": "boolean"
           },
           "providerName": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "enabled": {
             "type": "boolean"
@@ -31093,6 +32322,10 @@
         "description": "Members:\n- `0` — Cards\n- `1` — List",
         "format": "int32",
         "x-enum-varnames": [
+          "Cards",
+          "List"
+        ],
+        "x-enumNames": [
           "Cards",
           "List"
         ],
@@ -31117,6 +32350,12 @@
           "NoSplit",
           "FitSplit"
         ],
+        "x-enumNames": [
+          "SplitLeftToRight",
+          "SplitRightToLeft",
+          "NoSplit",
+          "FitSplit"
+        ],
         "x-enum-descriptions": [
           "SplitLeftToRight",
           "SplitRightToLeft",
@@ -31125,6 +32364,9 @@
         ]
       },
       "ParseBulkRequestDto": {
+        "required": [
+          "libraryType"
+        ],
         "type": "object",
         "properties": {
           "names": {
@@ -31141,6 +32383,9 @@
         "additionalProperties": false
       },
       "ParseBulkResponseDto": {
+        "required": [
+          "errorCounts"
+        ],
         "type": "object",
         "properties": {
           "results": {
@@ -31167,6 +32412,12 @@
         "additionalProperties": false
       },
       "ParseResultDto": {
+        "required": [
+          "maxChapterNumber",
+          "maxVolumeNumber",
+          "minChapterNumber",
+          "minVolumeNumber"
+        ],
         "type": "object",
         "properties": {
           "seriesName": {
@@ -31210,6 +32461,11 @@
           "High",
           "Ultra"
         ],
+        "x-enumNames": [
+          "Default",
+          "High",
+          "Ultra"
+        ],
         "x-enum-descriptions": [
           "Default",
           "High",
@@ -31226,6 +32482,11 @@
         "description": "Members:\n- `0` — Vertical\n- `1` — Horizontal\n- `3` — Page",
         "format": "int32",
         "x-enum-varnames": [
+          "Vertical",
+          "Horizontal",
+          "Page"
+        ],
+        "x-enumNames": [
           "Vertical",
           "Horizontal",
           "Page"
@@ -31250,6 +32511,11 @@
           "Odd",
           "Even"
         ],
+        "x-enumNames": [
+          "None",
+          "Odd",
+          "Even"
+        ],
         "x-enum-descriptions": [
           "None",
           "Odd",
@@ -31265,6 +32531,10 @@
         "description": "Members:\n- `0` — Dark\n- `1` — Light",
         "format": "int32",
         "x-enum-varnames": [
+          "Dark",
+          "Light"
+        ],
+        "x-enumNames": [
           "Dark",
           "Light"
         ],
@@ -31298,6 +32568,12 @@
       },
       "PersonDto": {
         "required": [
+          "aliases",
+          "aniListId",
+          "coverImageLocked",
+          "hasCoverImage",
+          "id",
+          "malId",
           "name"
         ],
         "type": "object",
@@ -31307,8 +32583,7 @@
             "format": "int32"
           },
           "name": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "hasCoverImage": {
             "type": "boolean"
@@ -31320,8 +32595,7 @@
             "type": "array",
             "items": {
               "type": "string"
-            },
-            "nullable": true
+            }
           },
           "description": {
             "type": "string",
@@ -31361,6 +32635,9 @@
         "additionalProperties": false
       },
       "PersonDtoStatCount": {
+        "required": [
+          "count"
+        ],
         "type": "object",
         "properties": {
           "value": {
@@ -31374,6 +32651,13 @@
         "additionalProperties": false
       },
       "PersonFilterDto": {
+        "required": [
+          "combination",
+          "entityType",
+          "id",
+          "limitTo",
+          "statements"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -31388,8 +32672,7 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonFilterStatementDto"
-            },
-            "nullable": true
+            }
           },
           "combination": {
             "$ref": "#/components/schemas/FilterCombination"
@@ -31425,6 +32708,13 @@
           "ChapterCount",
           "Library"
         ],
+        "x-enumNames": [
+          "Role",
+          "Name",
+          "SeriesCount",
+          "ChapterCount",
+          "Library"
+        ],
         "x-enum-descriptions": [
           "Role",
           "Name",
@@ -31434,6 +32724,10 @@
         ]
       },
       "PersonFilterStatementDto": {
+        "required": [
+          "comparison",
+          "field"
+        ],
         "type": "object",
         "properties": {
           "comparison": {
@@ -31501,6 +32795,21 @@
           "Team",
           "Location"
         ],
+        "x-enumNames": [
+          "Writer",
+          "Penciller",
+          "Inker",
+          "Colorist",
+          "Letterer",
+          "CoverArtist",
+          "Editor",
+          "Publisher",
+          "Character",
+          "Translator",
+          "Imprint",
+          "Team",
+          "Location"
+        ],
         "x-enum-descriptions": [
           "Writer",
           "Penciller",
@@ -31531,6 +32840,11 @@
           "SeriesCount",
           "ChapterCount"
         ],
+        "x-enumNames": [
+          "Name",
+          "SeriesCount",
+          "ChapterCount"
+        ],
         "x-enum-descriptions": [
           "Name",
           "SeriesCount",
@@ -31538,6 +32852,10 @@
         ]
       },
       "PersonSortOptionDto": {
+        "required": [
+          "isAscending",
+          "sortField"
+        ],
         "type": "object",
         "properties": {
           "sortField": {
@@ -31571,8 +32889,7 @@
             "format": "int32"
           },
           "title": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "bookScrollId": {
             "type": "string",
@@ -31607,6 +32924,13 @@
           "Book",
           "Unknown"
         ],
+        "x-enumNames": [
+          "Manga",
+          "Comic",
+          "LightNovel",
+          "Book",
+          "Unknown"
+        ],
         "x-enum-descriptions": [
           "Manga",
           "Comic",
@@ -31616,6 +32940,15 @@
         ]
       },
       "ProfileStatBarDto": {
+        "required": [
+          "authorsRead",
+          "booksRead",
+          "comicsRead",
+          "pagesRead",
+          "ratings",
+          "reviews",
+          "wordsRead"
+        ],
         "type": "object",
         "properties": {
           "booksRead": {
@@ -31652,6 +32985,7 @@
       "ProgressDto": {
         "required": [
           "chapterId",
+          "lastModifiedUtc",
           "libraryId",
           "pageNum",
           "seriesId",
@@ -31695,6 +33029,9 @@
         "additionalProperties": false
       },
       "PromoteCollectionsDto": {
+        "required": [
+          "promoted"
+        ],
         "type": "object",
         "properties": {
           "collectionIds": {
@@ -31712,6 +33049,9 @@
         "additionalProperties": false
       },
       "PromoteReadingListsDto": {
+        "required": [
+          "promoted"
+        ],
         "type": "object",
         "properties": {
           "readingListIds": {
@@ -31746,6 +33086,13 @@
           "Cancelled",
           "Ended"
         ],
+        "x-enumNames": [
+          "OnGoing",
+          "Hiatus",
+          "Completed",
+          "Cancelled",
+          "Ended"
+        ],
         "x-enum-descriptions": [
           "Ongoing",
           "Hiatus",
@@ -31755,6 +33102,10 @@
         ]
       },
       "PublicationStatusStatCount": {
+        "required": [
+          "count",
+          "value"
+        ],
         "type": "object",
         "properties": {
           "value": {
@@ -31781,6 +33132,11 @@
           "Search",
           "Dashboard"
         ],
+        "x-enumNames": [
+          "None",
+          "Search",
+          "Dashboard"
+        ],
         "x-enum-descriptions": [
           "None",
           "Search",
@@ -31799,12 +33155,21 @@
           "User",
           "Critic"
         ],
+        "x-enumNames": [
+          "User",
+          "Critic"
+        ],
         "x-enum-descriptions": [
           "User",
           "Critic"
         ]
       },
       "RatingDto": {
+        "required": [
+          "authority",
+          "averageScore",
+          "provider"
+        ],
         "type": "object",
         "properties": {
           "averageScore": {
@@ -31825,6 +33190,11 @@
         "additionalProperties": false
       },
       "ReadStatusTransitionRule": {
+        "required": [
+          "days",
+          "enabled",
+          "transitionStatus"
+        ],
         "type": "object",
         "properties": {
           "enabled": {
@@ -31848,6 +33218,9 @@
         "additionalProperties": false
       },
       "ReadTimeByHourDto": {
+        "required": [
+          "dataSince"
+        ],
         "type": "object",
         "properties": {
           "dataSince": {
@@ -31878,6 +33251,11 @@
           "UpDown",
           "Webtoon"
         ],
+        "x-enumNames": [
+          "LeftRight",
+          "UpDown",
+          "Webtoon"
+        ],
         "x-enum-descriptions": [
           "Left and Right",
           "Up and Down",
@@ -31885,6 +33263,22 @@
         ]
       },
       "ReadingActivityDataDto": {
+        "required": [
+          "chapterId",
+          "chapterTitle",
+          "endPage",
+          "libraryId",
+          "libraryName",
+          "pagesRead",
+          "seriesId",
+          "seriesName",
+          "startPage",
+          "startTimeUtc",
+          "totalPages",
+          "totalWords",
+          "volumeId",
+          "wordsRead"
+        ],
         "type": "object",
         "properties": {
           "chapterId": {
@@ -31937,16 +33331,13 @@
             "format": "int32"
           },
           "libraryName": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "seriesName": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "chapterTitle": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "clientInfo": {
             "$ref": "#/components/schemas/ClientInfoDto"
@@ -31955,6 +33346,13 @@
         "additionalProperties": false
       },
       "ReadingActivityGraphEntryDto": {
+        "required": [
+          "date",
+          "totalChaptersFullyRead",
+          "totalPages",
+          "totalTimeReadingSeconds",
+          "totalWords"
+        ],
         "type": "object",
         "properties": {
           "date": {
@@ -31992,12 +33390,28 @@
           "LeftToRight",
           "RightToLeft"
         ],
+        "x-enumNames": [
+          "LeftToRight",
+          "RightToLeft"
+        ],
         "x-enum-descriptions": [
           "LeftToRight",
           "RightToLeft"
         ]
       },
       "ReadingHistoryChapterItemDto": {
+        "required": [
+          "chapterId",
+          "completed",
+          "durationSeconds",
+          "endPage",
+          "endTimeUtc",
+          "pagesRead",
+          "startPage",
+          "startTimeUtc",
+          "totalPages",
+          "wordsRead"
+        ],
         "type": "object",
         "properties": {
           "chapterId": {
@@ -32047,6 +33461,20 @@
         "additionalProperties": false
       },
       "ReadingHistoryItemDto": {
+        "required": [
+          "durationSeconds",
+          "endTimeUtc",
+          "isGeneratedSession",
+          "libraryId",
+          "localDate",
+          "pagesRead",
+          "seriesFormat",
+          "seriesId",
+          "sessionId",
+          "startTimeUtc",
+          "totalPages",
+          "wordsRead"
+        ],
         "type": "object",
         "properties": {
           "sessionDataIds": {
@@ -32123,7 +33551,23 @@
       },
       "ReadingListDto": {
         "required": [
-          "ageRating"
+          "ageRating",
+          "canSync",
+          "coverImageLocked",
+          "endingMonth",
+          "endingYear",
+          "hasCoverImage",
+          "id",
+          "itemCount",
+          "ownerUserName",
+          "promoted",
+          "provider",
+          "startingMonth",
+          "startingYear",
+          "summary",
+          "tags",
+          "title",
+          "totalItemsAtImport"
         ],
         "type": "object",
         "properties": {
@@ -32132,12 +33576,10 @@
             "format": "int32"
           },
           "title": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "summary": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "promoted": {
             "type": "boolean"
@@ -32169,8 +33611,7 @@
             "$ref": "#/components/schemas/AgeRating"
           },
           "ownerUserName": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "sourcePath": {
             "type": "string",
@@ -32205,8 +33646,7 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ReadingListTagDto"
-            },
-            "nullable": true
+            }
           },
           "canSync": {
             "type": "boolean"
@@ -32218,6 +33658,13 @@
         "additionalProperties": false
       },
       "ReadingListFilterDto": {
+        "required": [
+          "combination",
+          "entityType",
+          "id",
+          "limitTo",
+          "statements"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -32232,8 +33679,7 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ReadingListFilterStatementDto"
-            },
-            "nullable": true
+            }
           },
           "combination": {
             "$ref": "#/components/schemas/FilterCombination"
@@ -32275,6 +33721,16 @@
           "Provider",
           "MissingItemCount"
         ],
+        "x-enumNames": [
+          "Title",
+          "ReleaseYear",
+          "ItemCount",
+          "Tags",
+          "Writer",
+          "Artist",
+          "Provider",
+          "MissingItemCount"
+        ],
         "x-enum-descriptions": [
           "Title",
           "ReleaseYear",
@@ -32287,6 +33743,10 @@
         ]
       },
       "ReadingListFilterStatementDto": {
+        "required": [
+          "comparison",
+          "field"
+        ],
         "type": "object",
         "properties": {
           "comparison": {
@@ -32303,6 +33763,14 @@
         "additionalProperties": false
       },
       "ReadingListInfoDto": {
+        "required": [
+          "avgHoursToRead",
+          "isAllEpub",
+          "maxHoursToRead",
+          "minHoursToRead",
+          "pages",
+          "wordCount"
+        ],
         "type": "object",
         "properties": {
           "pages": {
@@ -32332,6 +33800,16 @@
         "additionalProperties": false
       },
       "ReadingListItemChapterDto": {
+        "required": [
+          "id",
+          "isSpecial",
+          "maxNumber",
+          "minNumber",
+          "pages",
+          "range",
+          "releaseDate",
+          "sortOrder"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -32339,8 +33817,7 @@
             "format": "int32"
           },
           "range": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "titleName": {
             "type": "string",
@@ -32395,6 +33872,23 @@
         "additionalProperties": false
       },
       "ReadingListItemDto": {
+        "required": [
+          "chapter",
+          "chapterId",
+          "fileSize",
+          "id",
+          "isSpecial",
+          "libraryId",
+          "libraryType",
+          "order",
+          "pagesRead",
+          "pagesTotal",
+          "readingListId",
+          "seriesFormat",
+          "seriesId",
+          "volume",
+          "volumeId"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -32506,6 +34000,13 @@
         "additionalProperties": false
       },
       "ReadingListItemVolumeDto": {
+        "required": [
+          "id",
+          "maxNumber",
+          "minNumber",
+          "name",
+          "seriesId"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -32513,8 +34014,7 @@
             "format": "int32"
           },
           "name": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "minNumber": {
             "type": "number",
@@ -32545,6 +34045,11 @@
           "File",
           "Url"
         ],
+        "x-enumNames": [
+          "None",
+          "File",
+          "Url"
+        ],
         "x-enum-descriptions": [
           "Kavita",
           "File",
@@ -32567,6 +34072,12 @@
           "ReleaseYearEnd",
           "ItemCount"
         ],
+        "x-enumNames": [
+          "Title",
+          "ReleaseYearStart",
+          "ReleaseYearEnd",
+          "ItemCount"
+        ],
         "x-enum-descriptions": [
           "Title",
           "ReleaseYearStart",
@@ -32575,6 +34086,10 @@
         ]
       },
       "ReadingListSortOptionDto": {
+        "required": [
+          "isAscending",
+          "sortField"
+        ],
         "type": "object",
         "properties": {
           "sortField": {
@@ -32588,6 +34103,7 @@
       },
       "ReadingListTagDto": {
         "required": [
+          "id",
           "normalizedTitle",
           "title"
         ],
@@ -32609,6 +34125,14 @@
         "additionalProperties": false
       },
       "ReadingPaceDto": {
+        "required": [
+          "booksRead",
+          "comicsRead",
+          "daysInRange",
+          "hoursRead",
+          "pagesRead",
+          "wordsRead"
+        ],
         "type": "object",
         "properties": {
           "hoursRead": {
@@ -32652,6 +34176,11 @@
           "User",
           "Implicit"
         ],
+        "x-enumNames": [
+          "Default",
+          "User",
+          "Implicit"
+        ],
         "x-enum-descriptions": [
           "Default",
           "User",
@@ -32659,6 +34188,12 @@
         ]
       },
       "ReadingSessionDto": {
+        "required": [
+          "id",
+          "isActive",
+          "startTimeUtc",
+          "userId"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -32697,7 +34232,10 @@
       },
       "RecentJobDto": {
         "required": [
-          "correlationId"
+          "completed",
+          "correlationId",
+          "endedUtc",
+          "startedUtc"
         ],
         "type": "object",
         "properties": {
@@ -32767,6 +34305,11 @@
           "UserBased",
           "Personalized"
         ],
+        "x-enumNames": [
+          "Similar",
+          "UserBased",
+          "Personalized"
+        ],
         "x-enum-descriptions": [
           "Similar",
           "UserBased",
@@ -32775,7 +34318,8 @@
       },
       "RecommendedSeriesDto": {
         "required": [
-          "series"
+          "series",
+          "source"
         ],
         "type": "object",
         "properties": {
@@ -32789,6 +34333,12 @@
         "additionalProperties": false
       },
       "RefreshSeriesDto": {
+        "required": [
+          "forceColorscape",
+          "forceUpdate",
+          "libraryId",
+          "seriesId"
+        ],
         "type": "object",
         "properties": {
           "libraryId": {
@@ -32832,6 +34382,9 @@
         "additionalProperties": false
       },
       "RelatedSeriesDto": {
+        "required": [
+          "sourceSeriesId"
+        ],
         "type": "object",
         "properties": {
           "sourceSeriesId": {
@@ -32984,6 +34537,23 @@
           "Annual",
           "Cameo"
         ],
+        "x-enumNames": [
+          "Prequel",
+          "Sequel",
+          "SpinOff",
+          "Adaptation",
+          "SideStory",
+          "Character",
+          "Contains",
+          "Other",
+          "AlternativeSetting",
+          "AlternativeVersion",
+          "Doujinshi",
+          "Parent",
+          "Edition",
+          "Annual",
+          "Cameo"
+        ],
         "x-enum-descriptions": [
           "Prequel",
           "Sequel",
@@ -33003,6 +34573,23 @@
         ]
       },
       "RemapRuleDto": {
+        "required": [
+          "appUserId",
+          "cblSeriesName",
+          "chapterIsSpecial",
+          "chapterRange",
+          "chapterTitleName",
+          "createdByUserName",
+          "createdUtc",
+          "id",
+          "isGlobal",
+          "kind",
+          "libraryType",
+          "normalizedCblSeriesName",
+          "seriesId",
+          "seriesNameAtMapping",
+          "volumeNumber"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -33010,12 +34597,10 @@
             "format": "int32"
           },
           "normalizedCblSeriesName": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "cblSeriesName": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "cblVolume": {
             "type": "string",
@@ -33035,8 +34620,7 @@
             "nullable": true
           },
           "volumeNumber": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "chapterId": {
             "type": "integer",
@@ -33047,12 +34631,10 @@
             "$ref": "#/components/schemas/CblRemapRuleKind"
           },
           "chapterRange": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "chapterTitleName": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "chapterIsSpecial": {
             "type": "boolean"
@@ -33061,8 +34643,7 @@
             "$ref": "#/components/schemas/LibraryType"
           },
           "seriesNameAtMapping": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "appUserId": {
             "type": "integer",
@@ -33072,8 +34653,7 @@
             "type": "boolean"
           },
           "createdByUserName": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "createdUtc": {
             "type": "string",
@@ -33083,6 +34663,9 @@
         "additionalProperties": false
       },
       "RemoveBookmarkForSeriesDto": {
+        "required": [
+          "seriesId"
+        ],
         "type": "object",
         "properties": {
           "seriesId": {
@@ -33111,6 +34694,12 @@
         "additionalProperties": false
       },
       "RereadChapterDto": {
+        "required": [
+          "chapterId",
+          "libraryId",
+          "seriesId",
+          "volumeId"
+        ],
         "type": "object",
         "properties": {
           "libraryId": {
@@ -33141,7 +34730,10 @@
       },
       "RereadDto": {
         "required": [
-          "shouldPrompt"
+          "daysSinceLastRead",
+          "fullReread",
+          "shouldPrompt",
+          "timePrompt"
         ],
         "type": "object",
         "properties": {
@@ -33169,6 +34761,7 @@
       },
       "ResetPasswordDto": {
         "required": [
+          "logoutOtherDevices",
           "password",
           "userName"
         ],
@@ -33207,6 +34800,11 @@
           "Friends",
           "Public"
         ],
+        "x-enumNames": [
+          "Private",
+          "Friends",
+          "Public"
+        ],
         "x-enum-descriptions": [
           "Private",
           "Friends",
@@ -33214,6 +34812,12 @@
         ]
       },
       "RgbaColor": {
+        "required": [
+          "a",
+          "b",
+          "g",
+          "r"
+        ],
         "type": "object",
         "properties": {
           "r": {
@@ -33260,6 +34864,9 @@
         "additionalProperties": false
       },
       "RunMetadataMappingsRequestDto": {
+        "required": [
+          "allLibraries"
+        ],
         "type": "object",
         "properties": {
           "allLibraries": {
@@ -33300,6 +34907,12 @@
           "Original",
           "Automatic"
         ],
+        "x-enumNames": [
+          "FitToHeight",
+          "FitToWidth",
+          "Original",
+          "Automatic"
+        ],
         "x-enum-descriptions": [
           "FitToHeight",
           "FitToWidth",
@@ -33308,6 +34921,9 @@
         ]
       },
       "ScanFolderDto": {
+        "required": [
+          "abortOnNoSeriesMatch"
+        ],
         "type": "object",
         "properties": {
           "apiKey": {
@@ -33325,11 +34941,14 @@
         "additionalProperties": false
       },
       "ScanIssueSummaryItemDto": {
+        "required": [
+          "filePath",
+          "reason"
+        ],
         "type": "object",
         "properties": {
           "filePath": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "reason": {
             "$ref": "#/components/schemas/MediaErrorReason"
@@ -33366,6 +34985,14 @@
           "RootMissing",
           "Failed"
         ],
+        "x-enumNames": [
+          "Completed",
+          "CompletedEmpty",
+          "RootEmpty",
+          "RootUnreadable",
+          "RootMissing",
+          "Failed"
+        ],
         "x-enum-descriptions": [
           "Completed",
           "Completed Empty",
@@ -33377,7 +35004,9 @@
       },
       "ScheduledFolderScanDto": {
         "required": [
-          "folders"
+          "folderCount",
+          "folders",
+          "fromFolderWatcher"
         ],
         "type": "object",
         "properties": {
@@ -33410,7 +35039,8 @@
       },
       "ScheduledScanDto": {
         "required": [
-          "jobId"
+          "jobId",
+          "runAtUtc"
         ],
         "type": "object",
         "properties": {
@@ -33436,6 +35066,12 @@
         "additionalProperties": false
       },
       "ScrobbleErrorDto": {
+        "required": [
+          "created",
+          "libraryId",
+          "provider",
+          "seriesId"
+        ],
         "type": "object",
         "properties": {
           "comment": {
@@ -33470,6 +35106,18 @@
         "additionalProperties": false
       },
       "ScrobbleEventDto": {
+        "required": [
+          "createdUtc",
+          "id",
+          "isErrored",
+          "isProcessed",
+          "lastModifiedUtc",
+          "libraryId",
+          "scrobbleEventType",
+          "scrobbleProvider",
+          "seriesId",
+          "seriesName"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -33477,8 +35125,7 @@
             "format": "int64"
           },
           "seriesName": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "seriesId": {
             "type": "integer",
@@ -33534,6 +35181,11 @@
         "additionalProperties": false
       },
       "ScrobbleEventFilter": {
+        "required": [
+          "field",
+          "includeReviews",
+          "isDescending"
+        ],
         "type": "object",
         "properties": {
           "field": {
@@ -33574,6 +35226,15 @@
           "IsProcessed",
           "ScrobbleEventFilter"
         ],
+        "x-enumNames": [
+          "None",
+          "Created",
+          "LastModified",
+          "Type",
+          "Series",
+          "IsProcessed",
+          "ScrobbleEventFilter"
+        ],
         "x-enum-descriptions": [
           "None",
           "Created",
@@ -33604,6 +35265,14 @@
           "Review",
           "ReadStatusUpdate"
         ],
+        "x-enumNames": [
+          "ChapterRead",
+          "AddWantToRead",
+          "RemoveWantToRead",
+          "ScoreUpdated",
+          "Review",
+          "ReadStatusUpdate"
+        ],
         "x-enum-descriptions": [
           "Chapter Read",
           "Add to Want to Read",
@@ -33614,6 +35283,12 @@
         ]
       },
       "ScrobbleHoldDto": {
+        "required": [
+          "created",
+          "createdUtc",
+          "libraryId",
+          "seriesId"
+        ],
         "type": "object",
         "properties": {
           "seriesName": {
@@ -33659,6 +35334,14 @@
           "Hardcover",
           "MangaBaka"
         ],
+        "x-enumNames": [
+          "Kavita",
+          "AniList",
+          "Mal",
+          "Cbr",
+          "Hardcover",
+          "MangaBaka"
+        ],
         "x-enum-descriptions": [
           "Kavita",
           "AniList",
@@ -33669,6 +35352,13 @@
         ]
       },
       "ScrobbleProviderDto": {
+        "required": [
+          "hasRunScrobbleEventGeneration",
+          "lastSyncedUtc",
+          "provider",
+          "scrobbleEventGenerationRan",
+          "validUntilUtc"
+        ],
         "type": "object",
         "properties": {
           "provider": {
@@ -33708,6 +35398,15 @@
         "additionalProperties": false
       },
       "ScrobbleProviderSettingsDto": {
+        "required": [
+          "allLibraries",
+          "highestAgeRating",
+          "progressScrobbling",
+          "ratingScrobbling",
+          "reviewScrobbleTarget",
+          "reviewsScrobbling",
+          "wantToReadSync"
+        ],
         "type": "object",
         "properties": {
           "progressScrobbling": {
@@ -33768,6 +35467,14 @@
           "Dropped",
           "OnHold"
         ],
+        "x-enumNames": [
+          "Ignore",
+          "WantToRead",
+          "Read",
+          "UnRead",
+          "Dropped",
+          "OnHold"
+        ],
         "x-enum-descriptions": [
           "Ignore",
           "Want to Read",
@@ -33778,6 +35485,14 @@
         ]
       },
       "SearchResultDto": {
+        "required": [
+          "chapterCount",
+          "format",
+          "libraryId",
+          "releaseYear",
+          "seriesId",
+          "volumeCount"
+        ],
         "type": "object",
         "properties": {
           "seriesId": {
@@ -33910,6 +35625,10 @@
         "additionalProperties": false
       },
       "SendSeriesToEmailDeviceDto": {
+        "required": [
+          "deviceId",
+          "seriesId"
+        ],
         "type": "object",
         "properties": {
           "deviceId": {
@@ -33924,6 +35643,9 @@
         "additionalProperties": false
       },
       "SendToEmailDeviceDto": {
+        "required": [
+          "deviceId"
+        ],
         "type": "object",
         "properties": {
           "deviceId": {
@@ -33958,21 +35680,20 @@
       "SeriesCharacter": {
         "required": [
           "description",
+          "name",
+          "role",
           "url"
         ],
         "type": "object",
         "properties": {
           "name": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "description": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "url": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "imageUrl": {
             "type": "string",
@@ -33985,35 +35706,40 @@
         "additionalProperties": false
       },
       "SeriesDetailDto": {
+        "required": [
+          "chapters",
+          "libraryType",
+          "specials",
+          "storylineChapters",
+          "totalCount",
+          "unreadCount",
+          "volumes"
+        ],
         "type": "object",
         "properties": {
           "specials": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ChapterDto"
-            },
-            "nullable": true
+            }
           },
           "chapters": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ChapterDto"
-            },
-            "nullable": true
+            }
           },
           "volumes": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/VolumeDto"
-            },
-            "nullable": true
+            }
           },
           "storylineChapters": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ChapterDto"
-            },
-            "nullable": true
+            }
           },
           "libraryType": {
             "$ref": "#/components/schemas/LibraryType"
@@ -34030,6 +35756,9 @@
         "additionalProperties": false
       },
       "SeriesDetailPlusDto": {
+        "required": [
+          "reviews"
+        ],
         "type": "object",
         "properties": {
           "recommendations": {
@@ -34039,8 +35768,7 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/UserReviewDto"
-            },
-            "nullable": true
+            }
           },
           "ratings": {
             "type": "array",
@@ -34056,6 +35784,42 @@
         "additionalProperties": false
       },
       "SeriesDto": {
+        "required": [
+          "aniListId",
+          "avgHoursToRead",
+          "cbrId",
+          "coverImageLocked",
+          "created",
+          "dontMatch",
+          "folderPath",
+          "format",
+          "hardcoverId",
+          "hasCoverImage",
+          "hasUserRated",
+          "id",
+          "isBlacklisted",
+          "isStandAlone",
+          "lastChapterAdded",
+          "lastChapterAddedUtc",
+          "lastFolderScanned",
+          "latestReadDate",
+          "libraryId",
+          "libraryName",
+          "localizedNameLocked",
+          "malId",
+          "mangaBakaEditionId",
+          "mangaBakaId",
+          "maxHoursToRead",
+          "metronId",
+          "minHoursToRead",
+          "nameLocked",
+          "pages",
+          "pagesRead",
+          "sortNameLocked",
+          "totalReads",
+          "userRating",
+          "wordCount"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -34137,8 +35901,7 @@
             "format": "int32"
           },
           "libraryName": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "minHoursToRead": {
             "type": "integer",
@@ -34153,8 +35916,7 @@
             "format": "float"
           },
           "folderPath": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "lowestFolderPath": {
             "type": "string",
@@ -34204,8 +35966,7 @@
             "format": "int32"
           },
           "mangaBakaEditionId": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "cbrId": {
             "type": "integer",
@@ -34215,6 +35976,9 @@
         "additionalProperties": false
       },
       "SeriesDtoStatCount": {
+        "required": [
+          "count"
+        ],
         "type": "object",
         "properties": {
           "value": {
@@ -34305,6 +36069,43 @@
           "FileSize",
           "CollapseSeriesRelationships"
         ],
+        "x-enumNames": [
+          "Summary",
+          "SeriesName",
+          "PublicationStatus",
+          "Languages",
+          "AgeRating",
+          "UserRating",
+          "Tags",
+          "CollectionTags",
+          "Translators",
+          "Characters",
+          "Publisher",
+          "Editor",
+          "CoverArtist",
+          "Letterer",
+          "Colorist",
+          "Inker",
+          "Penciller",
+          "Writers",
+          "Genres",
+          "Libraries",
+          "ReadProgress",
+          "Formats",
+          "ReleaseYear",
+          "ReadTime",
+          "Path",
+          "FilePath",
+          "WantToRead",
+          "ReadingDate",
+          "AverageRating",
+          "Imprint",
+          "Team",
+          "Location",
+          "ReadLast",
+          "FileSize",
+          "CollapseSeriesRelationships"
+        ],
         "x-enum-descriptions": [
           "Summary",
           "SeriesName",
@@ -34344,6 +36145,10 @@
         ]
       },
       "SeriesFilterStatementDto": {
+        "required": [
+          "comparison",
+          "field"
+        ],
         "type": "object",
         "properties": {
           "comparison": {
@@ -34360,6 +36165,13 @@
         "additionalProperties": false
       },
       "SeriesFilterV2Dto": {
+        "required": [
+          "combination",
+          "entityType",
+          "id",
+          "limitTo",
+          "statements"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -34374,8 +36186,7 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SeriesFilterStatementDto"
-            },
-            "nullable": true
+            }
           },
           "combination": {
             "$ref": "#/components/schemas/FilterCombination"
@@ -34394,6 +36205,53 @@
         "additionalProperties": false
       },
       "SeriesMetadataDto": {
+        "required": [
+          "ageRating",
+          "ageRatingLocked",
+          "characterLocked",
+          "characters",
+          "coloristLocked",
+          "colorists",
+          "coverArtistLocked",
+          "coverArtists",
+          "editorLocked",
+          "editors",
+          "genres",
+          "genresLocked",
+          "id",
+          "imprintLocked",
+          "imprints",
+          "inkerLocked",
+          "inkers",
+          "language",
+          "languageLocked",
+          "lettererLocked",
+          "letterers",
+          "locationLocked",
+          "locations",
+          "maxCount",
+          "pencillerLocked",
+          "pencillers",
+          "publicationStatus",
+          "publicationStatusLocked",
+          "publisherLocked",
+          "publishers",
+          "releaseYear",
+          "releaseYearLocked",
+          "seriesId",
+          "summary",
+          "summaryLocked",
+          "tags",
+          "tagsLocked",
+          "teamLocked",
+          "teams",
+          "totalCount",
+          "translatorLocked",
+          "translators",
+          "webLinks",
+          "writerLocked",
+          "writers"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -34401,113 +36259,97 @@
             "format": "int32"
           },
           "summary": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "genres": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/GenreTagDto"
-            },
-            "nullable": true
+            }
           },
           "tags": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TagDto"
-            },
-            "nullable": true
+            }
           },
           "writers": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "coverArtists": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "publishers": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "characters": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "pencillers": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "inkers": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "imprints": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "colorists": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "letterers": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "editors": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "translators": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "teams": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "locations": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "ageRating": {
             "$ref": "#/components/schemas/AgeRating"
@@ -34517,8 +36359,7 @@
             "format": "int32"
           },
           "language": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "maxCount": {
             "type": "integer",
@@ -34532,8 +36373,7 @@
             "$ref": "#/components/schemas/PublicationStatus"
           },
           "webLinks": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "languageLocked": {
             "type": "boolean"
@@ -34603,20 +36443,31 @@
         "additionalProperties": false
       },
       "SeriesNameLanguageDto": {
+        "required": [
+          "localizedName",
+          "name"
+        ],
         "type": "object",
         "properties": {
           "name": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "localizedName": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
       },
       "SeriesRelationship": {
+        "required": [
+          "aniListId",
+          "format",
+          "metadataProvider",
+          "provider",
+          "relation",
+          "series",
+          "seriesName"
+        ],
         "type": "object",
         "properties": {
           "aniListId": {
@@ -34684,6 +36535,19 @@
           "UserRating",
           "UnreadChapterCount"
         ],
+        "x-enumNames": [
+          "SortName",
+          "CreatedDate",
+          "LastModifiedDate",
+          "LastChapterAdded",
+          "TimeToRead",
+          "ReleaseYear",
+          "ReadProgress",
+          "AverageRating",
+          "Random",
+          "UserRating",
+          "UnreadChapterCount"
+        ],
         "x-enum-descriptions": [
           "SortName",
           "CreatedDate",
@@ -34699,6 +36563,10 @@
         ]
       },
       "SeriesSortOptionDto": {
+        "required": [
+          "isAscending",
+          "sortField"
+        ],
         "type": "object",
         "properties": {
           "sortField": {
@@ -34719,8 +36587,7 @@
         "type": "object",
         "properties": {
           "name": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "firstName": {
             "type": "string",
@@ -34731,12 +36598,10 @@
             "nullable": true
           },
           "url": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "role": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "imageUrl": {
             "type": "string",
@@ -34756,13 +36621,14 @@
       "ServerInfoSlimDto": {
         "required": [
           "installId",
+          "isDocker",
+          "isWindows",
           "kavitaVersion"
         ],
         "type": "object",
         "properties": {
           "installId": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "isDocker": {
             "type": "boolean"
@@ -34771,8 +36637,7 @@
             "type": "boolean"
           },
           "kavitaVersion": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "firstInstallDate": {
             "type": "string",
@@ -34787,43 +36652,67 @@
         "additionalProperties": false
       },
       "ServerSettingDto": {
+        "required": [
+          "allowStatCollection",
+          "baseUrl",
+          "bookmarksDirectory",
+          "cacheDirectory",
+          "cacheSize",
+          "coverImageSize",
+          "enableFolderWatching",
+          "enableKepubify",
+          "enableKobo",
+          "enableOpds",
+          "encodeMediaAs",
+          "hostName",
+          "installId",
+          "installVersion",
+          "ipAddresses",
+          "loggingLevel",
+          "oidcConfig",
+          "onDeckProgressDays",
+          "onDeckUpdateDays",
+          "pdfRenderResolution",
+          "port",
+          "smtpConfig",
+          "statsApiHits",
+          "taskBackup",
+          "taskCblSync",
+          "taskCleanup",
+          "taskCompositeCovers",
+          "taskScan",
+          "totalBackups",
+          "totalLogs"
+        ],
         "type": "object",
         "properties": {
           "cacheDirectory": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "taskScan": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "taskBackup": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "taskCleanup": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "taskCblSync": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "taskCompositeCovers": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "loggingLevel": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "port": {
             "type": "integer",
             "format": "int32"
           },
           "ipAddresses": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "allowStatCollection": {
             "type": "boolean"
@@ -34832,20 +36721,16 @@
             "type": "boolean"
           },
           "baseUrl": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "bookmarksDirectory": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "installVersion": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "installId": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "encodeMediaAs": {
             "$ref": "#/components/schemas/EncodeFormat"
@@ -34866,8 +36751,7 @@
             "format": "int32"
           },
           "hostName": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "cacheSize": {
             "type": "integer",
@@ -34916,6 +36800,17 @@
         "additionalProperties": false
       },
       "ServerStatisticsDto": {
+        "required": [
+          "chapterCount",
+          "seriesCount",
+          "totalFiles",
+          "totalGenres",
+          "totalPeople",
+          "totalReadingTime",
+          "totalSize",
+          "totalTags",
+          "volumeCount"
+        ],
         "type": "object",
         "properties": {
           "chapterCount": {
@@ -34959,7 +36854,14 @@
       },
       "SideNavStreamDto": {
         "required": [
-          "name"
+          "entityType",
+          "externalSourceId",
+          "id",
+          "isProvided",
+          "name",
+          "order",
+          "streamType",
+          "visible"
         ],
         "type": "object",
         "properties": {
@@ -34968,8 +36870,7 @@
             "format": "int32"
           },
           "name": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "isProvided": {
             "type": "boolean"
@@ -35040,6 +36941,17 @@
           "WantToRead",
           "BrowsePeople"
         ],
+        "x-enumNames": [
+          "Collections",
+          "ReadingLists",
+          "Bookmarks",
+          "Library",
+          "SmartFilter",
+          "ExternalSource",
+          "AllSeries",
+          "WantToRead",
+          "BrowsePeople"
+        ],
         "x-enum-descriptions": [
           "Collections",
           "ReadingLists",
@@ -35054,30 +36966,30 @@
       },
       "SignalRMessageDto": {
         "required": [
-          "name"
+          "eventTimeUtc",
+          "eventType",
+          "name",
+          "progress",
+          "subTitle",
+          "title"
         ],
         "type": "object",
         "properties": {
           "body": { },
           "name": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "title": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "subTitle": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "eventType": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "progress": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "eventTimeUtc": {
             "type": "string",
@@ -35100,8 +37012,11 @@
       "SiteThemeDto": {
         "required": [
           "fileName",
+          "id",
+          "isDefault",
           "name",
-          "normalizedName"
+          "normalizedName",
+          "provider"
         ],
         "type": "object",
         "properties": {
@@ -35158,6 +37073,7 @@
         "required": [
           "entityType",
           "filter",
+          "id",
           "name"
         ],
         "type": "object",
@@ -35181,6 +37097,12 @@
         "additionalProperties": false
       },
       "SmtpConfigDto": {
+        "required": [
+          "customizedTemplates",
+          "enableSsl",
+          "port",
+          "sizeLimit"
+        ],
         "type": "object",
         "properties": {
           "senderAddress": {
@@ -35221,6 +37143,9 @@
         "additionalProperties": false
       },
       "SpreadStatsDto": {
+        "required": [
+          "totalCount"
+        ],
         "type": "object",
         "properties": {
           "buckets": {
@@ -35238,6 +37163,88 @@
         "additionalProperties": false
       },
       "StandaloneChapterDto": {
+        "required": [
+          "ageRating",
+          "ageRatingLocked",
+          "aniListId",
+          "avgHoursToRead",
+          "cbrId",
+          "characterLocked",
+          "characters",
+          "coloristLocked",
+          "colorists",
+          "count",
+          "coverArtistLocked",
+          "coverArtists",
+          "coverImageLocked",
+          "created",
+          "createdUtc",
+          "editorLocked",
+          "editors",
+          "files",
+          "genres",
+          "genresLocked",
+          "hardcoverId",
+          "hasCoverImage",
+          "id",
+          "imprintLocked",
+          "imprints",
+          "inkerLocked",
+          "inkers",
+          "isbn",
+          "isSpecial",
+          "languageLocked",
+          "lastModifiedUtc",
+          "lastReadingProgress",
+          "lastReadingProgressUtc",
+          "lettererLocked",
+          "letterers",
+          "libraryId",
+          "libraryType",
+          "locationLocked",
+          "locations",
+          "malId",
+          "mangaBakaId",
+          "maxHoursToRead",
+          "maxNumber",
+          "metronId",
+          "minHoursToRead",
+          "minNumber",
+          "number",
+          "pages",
+          "pagesRead",
+          "pencillerLocked",
+          "pencillers",
+          "publicationStatus",
+          "publicationStatusLocked",
+          "publisherLocked",
+          "publishers",
+          "range",
+          "releaseDate",
+          "releaseDateLocked",
+          "seriesId",
+          "sortOrder",
+          "sortOrderLocked",
+          "summary",
+          "summaryLocked",
+          "tags",
+          "tagsLocked",
+          "teamLocked",
+          "teams",
+          "title",
+          "titleName",
+          "titleNameLocked",
+          "totalCount",
+          "totalReads",
+          "translatorLocked",
+          "translators",
+          "volumeId",
+          "volumeTitle",
+          "webLinks",
+          "wordCount",
+          "writerLocked",
+          "writers"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -35245,12 +37252,10 @@
             "format": "int32"
           },
           "range": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "number": {
             "type": "string",
-            "nullable": true,
             "deprecated": true
           },
           "minNumber": {
@@ -35273,15 +37278,13 @@
             "type": "boolean"
           },
           "title": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "files": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/MangaFileDto"
-            },
-            "nullable": true
+            }
           },
           "pagesRead": {
             "type": "integer",
@@ -35323,12 +37326,10 @@
             "format": "date-time"
           },
           "titleName": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "summary": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "ageRating": {
             "$ref": "#/components/schemas/AgeRating"
@@ -35350,117 +37351,100 @@
             "format": "float"
           },
           "webLinks": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "isbn": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "writers": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "coverArtists": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "publishers": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "characters": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "pencillers": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "inkers": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "imprints": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "colorists": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "letterers": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "editors": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "translators": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "teams": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "locations": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "genres": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/GenreTagDto"
-            },
-            "nullable": true
+            }
           },
           "tags": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TagDto"
-            },
-            "nullable": true
+            }
           },
           "publicationStatus": {
             "$ref": "#/components/schemas/PublicationStatus"
@@ -35589,13 +37573,17 @@
             "$ref": "#/components/schemas/LibraryType"
           },
           "volumeTitle": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
       },
       "StatBucketDto": {
+        "required": [
+          "count",
+          "percentage",
+          "rangeStart"
+        ],
         "type": "object",
         "properties": {
           "rangeStart": {
@@ -35619,6 +37607,11 @@
         "additionalProperties": false
       },
       "StringBreakDownDto": {
+        "required": [
+          "missing",
+          "total",
+          "totalOptions"
+        ],
         "type": "object",
         "properties": {
           "data": {
@@ -35644,6 +37637,9 @@
         "additionalProperties": false
       },
       "StringStatCount": {
+        "required": [
+          "count"
+        ],
         "type": "object",
         "properties": {
           "value": {
@@ -35658,6 +37654,85 @@
         "additionalProperties": false
       },
       "TachiyomiChapterDto": {
+        "required": [
+          "ageRating",
+          "ageRatingLocked",
+          "aniListId",
+          "avgHoursToRead",
+          "cbrId",
+          "characterLocked",
+          "characters",
+          "coloristLocked",
+          "colorists",
+          "count",
+          "coverArtistLocked",
+          "coverArtists",
+          "coverImageLocked",
+          "created",
+          "createdUtc",
+          "editorLocked",
+          "editors",
+          "files",
+          "genres",
+          "genresLocked",
+          "hardcoverId",
+          "hasCoverImage",
+          "id",
+          "imprintLocked",
+          "imprints",
+          "inkerLocked",
+          "inkers",
+          "isbn",
+          "isSpecial",
+          "languageLocked",
+          "lastModifiedUtc",
+          "lastReadingProgress",
+          "lastReadingProgressUtc",
+          "lettererLocked",
+          "letterers",
+          "locationLocked",
+          "locations",
+          "malId",
+          "mangaBakaId",
+          "maxHoursToRead",
+          "maxNumber",
+          "metronId",
+          "minHoursToRead",
+          "minNumber",
+          "number",
+          "pages",
+          "pagesRead",
+          "pencillerLocked",
+          "pencillers",
+          "publicationStatus",
+          "publicationStatusLocked",
+          "publisherLocked",
+          "publishers",
+          "range",
+          "releaseDate",
+          "releaseDateLocked",
+          "sortOrder",
+          "sortOrderLocked",
+          "summary",
+          "summaryLocked",
+          "tags",
+          "tagsLocked",
+          "teamLocked",
+          "teams",
+          "title",
+          "titleName",
+          "titleNameLocked",
+          "totalCount",
+          "totalReads",
+          "translatorLocked",
+          "translators",
+          "volumeId",
+          "volumeTitle",
+          "webLinks",
+          "wordCount",
+          "writerLocked",
+          "writers"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -35665,8 +37740,7 @@
             "format": "int32"
           },
           "range": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "minNumber": {
             "type": "number",
@@ -35688,15 +37762,13 @@
             "type": "boolean"
           },
           "title": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "files": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/MangaFileDto"
-            },
-            "nullable": true
+            }
           },
           "pagesRead": {
             "type": "integer",
@@ -35738,12 +37810,10 @@
             "format": "date-time"
           },
           "titleName": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "summary": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "ageRating": {
             "$ref": "#/components/schemas/AgeRating"
@@ -35753,8 +37823,7 @@
             "format": "int64"
           },
           "volumeTitle": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "minHoursToRead": {
             "type": "integer",
@@ -35769,117 +37838,100 @@
             "format": "float"
           },
           "webLinks": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "isbn": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "writers": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "coverArtists": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "publishers": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "characters": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "pencillers": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "inkers": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "imprints": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "colorists": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "letterers": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "editors": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "translators": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "teams": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "locations": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "genres": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/GenreTagDto"
-            },
-            "nullable": true
+            }
           },
           "tags": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TagDto"
-            },
-            "nullable": true
+            }
           },
           "publicationStatus": {
             "$ref": "#/components/schemas/PublicationStatus"
@@ -35997,14 +38049,14 @@
             "format": "int32"
           },
           "number": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
       },
       "TagDto": {
         "required": [
+          "id",
           "title"
         ],
         "type": "object",
@@ -36021,6 +38073,9 @@
         "additionalProperties": false
       },
       "TagDtoStatCount": {
+        "required": [
+          "count"
+        ],
         "type": "object",
         "properties": {
           "value": {
@@ -36051,6 +38106,13 @@
           "Incidental",
           "Unweighted"
         ],
+        "x-enumNames": [
+          "Core",
+          "Defining",
+          "Recurrent",
+          "Incidental",
+          "Unweighted"
+        ],
         "x-enum-descriptions": [
           "Core",
           "Defining",
@@ -36068,6 +38130,10 @@
         "description": "Members:\n- `1` — System\n- `2` — Custom",
         "format": "int32",
         "x-enum-varnames": [
+          "System",
+          "Custom"
+        ],
+        "x-enumNames": [
           "System",
           "Custom"
         ],
@@ -36091,6 +38157,10 @@
         "additionalProperties": false
       },
       "TokenValidityInfoDto": {
+        "required": [
+          "provider",
+          "validUntilUtc"
+        ],
         "type": "object",
         "properties": {
           "provider": {
@@ -36104,6 +38174,12 @@
         "additionalProperties": false
       },
       "TopReadDto": {
+        "required": [
+          "booksTime",
+          "comicsTime",
+          "mangaTime",
+          "userId"
+        ],
         "type": "object",
         "properties": {
           "userId": {
@@ -36130,6 +38206,9 @@
         "additionalProperties": false
       },
       "UndoKoboRemoveBookDto": {
+        "required": [
+          "syncPointId"
+        ],
         "type": "object",
         "properties": {
           "syncPointId": {
@@ -36150,6 +38229,7 @@
       "UpcomingTaskDto": {
         "required": [
           "cron",
+          "nextRunUtc",
           "taskId"
         ],
         "type": "object",
@@ -36186,6 +38266,53 @@
         "additionalProperties": false
       },
       "UpdateChapterDto": {
+        "required": [
+          "ageRating",
+          "ageRatingLocked",
+          "characterLocked",
+          "characters",
+          "coloristLocked",
+          "colorists",
+          "coverArtistLocked",
+          "coverArtists",
+          "editorLocked",
+          "editors",
+          "genres",
+          "genresLocked",
+          "id",
+          "imprintLocked",
+          "imprints",
+          "inkerLocked",
+          "inkers",
+          "isbn",
+          "isbnLocked",
+          "languageLocked",
+          "lettererLocked",
+          "letterers",
+          "locationLocked",
+          "locations",
+          "pencillerLocked",
+          "pencillers",
+          "publisherLocked",
+          "publishers",
+          "releaseDate",
+          "releaseDateLocked",
+          "sortOrder",
+          "sortOrderLocked",
+          "summary",
+          "summaryLocked",
+          "tags",
+          "tagsLocked",
+          "teamLocked",
+          "teams",
+          "titleName",
+          "titleNameLocked",
+          "translatorLocked",
+          "translators",
+          "webLinks",
+          "writerLocked",
+          "writers"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -36193,113 +38320,97 @@
             "format": "int32"
           },
           "summary": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "genres": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/GenreTagDto"
-            },
-            "nullable": true
+            }
           },
           "tags": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TagDto"
-            },
-            "nullable": true
+            }
           },
           "writers": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "coverArtists": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "publishers": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "characters": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "pencillers": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "inkers": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "imprints": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "colorists": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "letterers": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "editors": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "translators": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "teams": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "locations": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           },
           "ageRating": {
             "$ref": "#/components/schemas/AgeRating"
@@ -36379,20 +38490,17 @@
             "type": "boolean"
           },
           "webLinks": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "isbn": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "releaseDate": {
             "type": "string",
             "format": "date-time"
           },
           "titleName": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "aniListId": {
             "type": "integer",
@@ -36450,6 +38558,9 @@
         "additionalProperties": false
       },
       "UpdateDefaultThemeDto": {
+        "required": [
+          "themeId"
+        ],
         "type": "object",
         "properties": {
           "themeId": {
@@ -36501,6 +38612,9 @@
         "additionalProperties": false
       },
       "UpdateKepubifyDto": {
+        "required": [
+          "enabled"
+        ],
         "type": "object",
         "properties": {
           "enabled": {
@@ -36523,6 +38637,7 @@
           "inheritWebLinksFromFirstChapter",
           "manageCollections",
           "manageReadingLists",
+          "metadataProvider",
           "name",
           "removePrefixForSortName",
           "type"
@@ -36627,12 +38742,10 @@
         "type": "object",
         "properties": {
           "license": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "email": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "discordId": {
             "type": "string",
@@ -36644,6 +38757,11 @@
       "UpdateNotificationDto": {
         "required": [
           "currentVersion",
+          "isDocker",
+          "isOnNightlyInRelease",
+          "isPrerelease",
+          "isReleaseEqual",
+          "isReleaseNewer",
           "publishDate",
           "updateBody",
           "updateTitle",
@@ -36763,6 +38881,7 @@
       },
       "UpdatePersonDto": {
         "required": [
+          "aliases",
           "coverImageLocked",
           "id",
           "name"
@@ -36784,8 +38903,7 @@
             "type": "array",
             "items": {
               "type": "string"
-            },
-            "nullable": true
+            }
           },
           "description": {
             "type": "string",
@@ -36813,6 +38931,10 @@
         "additionalProperties": false
       },
       "UpdateRatingDto": {
+        "required": [
+          "seriesId",
+          "userRating"
+        ],
         "type": "object",
         "properties": {
           "seriesId": {
@@ -36832,6 +38954,11 @@
         "additionalProperties": false
       },
       "UpdateReadingListByChapterDto": {
+        "required": [
+          "chapterId",
+          "readingListId",
+          "seriesId"
+        ],
         "type": "object",
         "properties": {
           "chapterId": {
@@ -36850,6 +38977,10 @@
         "additionalProperties": false
       },
       "UpdateReadingListByMultipleDto": {
+        "required": [
+          "readingListId",
+          "seriesId"
+        ],
         "type": "object",
         "properties": {
           "seriesId": {
@@ -36880,6 +39011,9 @@
         "additionalProperties": false
       },
       "UpdateReadingListByMultipleSeriesDto": {
+        "required": [
+          "readingListId"
+        ],
         "type": "object",
         "properties": {
           "readingListId": {
@@ -36898,6 +39032,10 @@
         "additionalProperties": false
       },
       "UpdateReadingListBySeriesDto": {
+        "required": [
+          "readingListId",
+          "seriesId"
+        ],
         "type": "object",
         "properties": {
           "seriesId": {
@@ -36912,6 +39050,11 @@
         "additionalProperties": false
       },
       "UpdateReadingListByVolumeDto": {
+        "required": [
+          "readingListId",
+          "seriesId",
+          "volumeId"
+        ],
         "type": "object",
         "properties": {
           "volumeId": {
@@ -36931,7 +39074,13 @@
       },
       "UpdateReadingListDto": {
         "required": [
-          "readingListId"
+          "coverImageLocked",
+          "endingMonth",
+          "endingYear",
+          "promoted",
+          "readingListId",
+          "startingMonth",
+          "startingYear"
         ],
         "type": "object",
         "properties": {
@@ -36981,6 +39130,7 @@
       },
       "UpdateReadingListPosition": {
         "required": [
+          "fromPosition",
           "readingListId",
           "readingListItemId",
           "toPosition"
@@ -37007,6 +39157,9 @@
         "additionalProperties": false
       },
       "UpdateRelatedSeriesDto": {
+        "required": [
+          "seriesId"
+        ],
         "type": "object",
         "properties": {
           "seriesId": {
@@ -37186,6 +39339,13 @@
         "additionalProperties": false
       },
       "UpdateSeriesDto": {
+        "required": [
+          "coverImageLocked",
+          "id",
+          "localizedNameLocked",
+          "nameLocked",
+          "sortNameLocked"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -37283,6 +39443,12 @@
         "additionalProperties": false
       },
       "UpdateStreamPositionDto": {
+        "required": [
+          "fromPosition",
+          "id",
+          "positionIncludesInvisible",
+          "toPosition"
+        ],
         "type": "object",
         "properties": {
           "streamName": {
@@ -37308,6 +39474,10 @@
         "additionalProperties": false
       },
       "UpdateUserDto": {
+        "required": [
+          "identityProvider",
+          "userId"
+        ],
         "type": "object",
         "properties": {
           "userId": {
@@ -37347,6 +39517,10 @@
         "additionalProperties": false
       },
       "UpdateUserReviewDto": {
+        "required": [
+          "body",
+          "seriesId"
+        ],
         "type": "object",
         "properties": {
           "seriesId": {
@@ -37359,8 +39533,7 @@
             "nullable": true
           },
           "body": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -37379,6 +39552,9 @@
         "additionalProperties": false
       },
       "UpdateVolumeDto": {
+        "required": [
+          "id"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -37438,7 +39614,8 @@
       },
       "UploadCoverFileDto": {
         "required": [
-          "id"
+          "id",
+          "lockCover"
         ],
         "type": "object",
         "properties": {
@@ -37474,6 +39651,19 @@
         "additionalProperties": false
       },
       "UserDto": {
+        "required": [
+          "authKeys",
+          "created",
+          "createdUtc",
+          "email",
+          "hasCoverImage",
+          "id",
+          "identityProvider",
+          "kavitaVersion",
+          "roles",
+          "token",
+          "username"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -37485,23 +39675,19 @@
             "nullable": true
           },
           "username": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "email": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "roles": {
             "type": "array",
             "items": {
               "type": "string"
-            },
-            "nullable": true
+            }
           },
           "token": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "refreshToken": {
             "type": "string",
@@ -37518,8 +39704,7 @@
             "$ref": "#/components/schemas/AgeRestrictionDto"
           },
           "kavitaVersion": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "identityProvider": {
             "$ref": "#/components/schemas/IdentityProvider"
@@ -37536,8 +39721,7 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AuthKeyDto"
-            },
-            "nullable": true
+            }
           },
           "hasCoverImage": {
             "type": "boolean"
@@ -37546,6 +39730,10 @@
         "additionalProperties": false
       },
       "UserParams": {
+        "required": [
+          "pageNumber",
+          "pageSize"
+        ],
         "type": "object",
         "properties": {
           "pageNumber": {
@@ -37561,12 +39749,14 @@
       },
       "UserPreferencesDto": {
         "required": [
+          "aniListScrobblingEnabled",
           "blurUnreadSummaries",
           "bookReaderHighlightSlots",
           "collapseSeriesRelationships",
           "colorScapeEnabled",
           "customKeyBinds",
           "dataSaver",
+          "globalPageLayoutMode",
           "koboSyncPreferences",
           "locale",
           "noTransitions",
@@ -37576,7 +39766,8 @@
           "promptForDownloadSize",
           "promptForRereadsAfter",
           "socialPreferences",
-          "theme"
+          "theme",
+          "wantToReadSync"
         ],
         "type": "object",
         "properties": {
@@ -37771,6 +39962,10 @@
         "additionalProperties": false
       },
       "UserRatingAndReviewDto": {
+        "required": [
+          "hasBeenRated",
+          "rating"
+        ],
         "type": "object",
         "properties": {
           "rating": {
@@ -37788,6 +39983,12 @@
         "additionalProperties": false
       },
       "UserReadStatistics": {
+        "required": [
+          "avgHoursPerWeekSpentReading",
+          "timeSpentReading",
+          "totalPagesRead",
+          "totalWordsRead"
+        ],
         "type": "object",
         "properties": {
           "totalPagesRead": {
@@ -37830,7 +40031,10 @@
           "bookReaderTapToPaginate",
           "bookReaderThemeName",
           "bookReaderWritingStyle",
+          "disableWidthOverride",
           "emulateBook",
+          "id",
+          "kind",
           "layoutMode",
           "pageSplitOption",
           "pdfScrollMode",
@@ -37840,7 +40044,8 @@
           "readingDirection",
           "scalingOption",
           "showScreenHints",
-          "swipeToPaginate"
+          "swipeToPaginate",
+          "userId"
         ],
         "type": "object",
         "properties": {
@@ -37976,6 +40181,19 @@
         "additionalProperties": false
       },
       "UserReviewDto": {
+        "required": [
+          "authority",
+          "body",
+          "isExternal",
+          "libraryId",
+          "provider",
+          "rating",
+          "score",
+          "seriesId",
+          "totalVotes",
+          "userId",
+          "username"
+        ],
         "type": "object",
         "properties": {
           "tagline": {
@@ -37983,8 +40201,7 @@
             "nullable": true
           },
           "body": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "bodyJustText": {
             "type": "string",
@@ -38004,8 +40221,7 @@
             "format": "int32"
           },
           "username": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "userId": {
             "type": "integer",
@@ -38044,6 +40260,17 @@
         "additionalProperties": false
       },
       "UserReviewExtendedDto": {
+        "required": [
+          "body",
+          "createdUtc",
+          "id",
+          "libraryId",
+          "rating",
+          "series",
+          "seriesId",
+          "username",
+          "writers"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -38051,8 +40278,7 @@
             "format": "int32"
           },
           "body": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "seriesId": {
             "type": "integer",
@@ -38068,8 +40294,7 @@
             "format": "int32"
           },
           "username": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "rating": {
             "type": "number",
@@ -38089,13 +40314,15 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonDto"
-            },
-            "nullable": true
+            }
           }
         },
         "additionalProperties": false
       },
       "UserTokenInfoDto": {
+        "required": [
+          "userId"
+        ],
         "type": "object",
         "properties": {
           "userId": {
@@ -38117,6 +40344,31 @@
         "additionalProperties": false
       },
       "VolumeDto": {
+        "required": [
+          "aniListId",
+          "avgHoursToRead",
+          "cbrId",
+          "coverImageLocked",
+          "created",
+          "createdUtc",
+          "hardcoverId",
+          "hasCoverImage",
+          "id",
+          "lastModified",
+          "lastModifiedUtc",
+          "malId",
+          "mangaBakaId",
+          "maxHoursToRead",
+          "maxNumber",
+          "metronId",
+          "minHoursToRead",
+          "minNumber",
+          "number",
+          "pages",
+          "pagesRead",
+          "seriesId",
+          "wordCount"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -38240,12 +40492,20 @@
           "Horizontal",
           "Vertical"
         ],
+        "x-enumNames": [
+          "Horizontal",
+          "Vertical"
+        ],
         "x-enum-descriptions": [
           "Horizontal",
           "Vertical"
         ]
       },
       "YearMonthGroupingDto": {
+        "required": [
+          "month",
+          "year"
+        ],
         "type": "object",
         "properties": {
           "year": {
@@ -38260,6 +40520,9 @@
         "additionalProperties": false
       },
       "YearMonthGroupingDtoStatCount": {
+        "required": [
+          "count"
+        ],
         "type": "object",
         "properties": {
           "value": {
