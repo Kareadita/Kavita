@@ -11,7 +11,12 @@
         "on-deck-title": "На очереди",
         "recently-updated-title": "Недавно обновленные произведения",
         "recently-added-title": "Недавно добавленные произведения",
-        "more-in-genre-title": "Больше в {{genre}}"
+        "more-in-genre-title": "Больше в {{genre}}",
+        "no-streams-title": "Ваша панель управления пуста",
+        "no-streams-description": "Каждый поток панели мониторинга скрыт. Включите его снова, чтобы увидеть свою серию здесь.",
+        "all-streams-empty-title": "Сейчас нечего показывать",
+        "all-streams-empty-description": "Разделы панели управления пусты. Начните читать что-нибудь или измените отображаемые разделы.",
+        "customize-dashboard": "Настроить панель управления"
     },
     "edit-user": {
         "edit": "{{common.edit}}",
@@ -30,7 +35,8 @@
         "identity-provider-tooltip": "Пользователи Kavita никогда не синхронизируются с учётными записями OIDC.",
         "libraries-label": "{{common.libraries}}",
         "roles-label": "{{common.roles}}",
-        "warning-read-only": "Аккаунты Read Only имеют ограниченные права"
+        "warning-read-only": "Аккаунты Read Only имеют ограниченные права",
+        "username-pattern-validation": "{{validation.username-pattern-validation}}"
     },
     "scrobble-event-type-pipe": {
         "chapter-read": "Прогресс чтения",
@@ -41,7 +47,8 @@
         "read-status-update": "Обновление статуса прочтения"
     },
     "spoiler": {
-        "click-to-show": "Спойлер, нажмите, чтобы показать"
+        "click-to-show": "Спойлер, нажмите, чтобы показать",
+        "labelled-click-to-show": "Спойлер: {{label}}, нажмите, чтобы открыть"
     },
     "review-card-modal": {
         "close": "{{common.close}}",
@@ -192,7 +199,8 @@
         "warning": "Предупреждение",
         "client-devices-header": "Клиентские устройства",
         "sendto-device-header": "Устройства на базе Email",
-        "no-data-description": "У вас пока нет устройств для отправки по почте."
+        "no-data-description": "У вас пока нет устройств для отправки по почте.",
+        "client-devices-description": "К Kavita подключается любым другим способом: веб-приложение и браузеры, электронные книги, такие как Kobo, приложения для чтения через синхронизацию OPDS или KOReader, а также сценарии или инструменты, использующие ключ аутентификации. Каждый из них появляется здесь после первого подключения."
     },
     "edit-device-modal": {
         "device-name-label": "{{manage-devices.name-label}}",
@@ -212,7 +220,8 @@
         "reset": "{{common.reset}}",
         "save": "{{common.save}}",
         "passwords-must-match": "Пароли должны совпадать",
-        "permission-error": "У вас нет прав на изменение своего пароля. Обратитесь к администратору сервера."
+        "permission-error": "У вас нет прав на изменение своего пароля. Обратитесь к администратору сервера.",
+        "logout-other-devices-label": "Выйти из других устройств"
     },
     "change-email": {
         "email-title": "Email",
@@ -299,7 +308,9 @@
         "cancel": "{{common.cancel}}",
         "help": "{{common.help}}",
         "instructions": "Выберите папку, чтобы открыть её. Не видите нужную? Попробуйте проверить корневой каталог / .",
-        "type-header": "Тип"
+        "type-header": "Тип",
+        "instructions-windows": "Выберите папку, чтобы войти в нее.",
+        "select": "Выбирать"
     },
     "library-access-modal": {
         "select-all": "{{common.select-all}}",
@@ -367,7 +378,8 @@
         "save": "{{common.save}}",
         "error-label": "Ошибка: ",
         "title": "Сбросить пароль для: {{username}}",
-        "new-password-label": "Новый пароль"
+        "new-password-label": "Новый пароль",
+        "logout-other-devices-label": "Принудительный выход пользователя из системы везде"
     },
     "all-series": {
         "series-count": "{{common.series-count}}",
@@ -426,7 +438,10 @@
         "force-selected-one-column": "Режим компоновки переключён на одну колонку из-за нехватки места для отображения двух колонок",
         "forced-vertical-switch": "Режим вёрстки переключён, так как вёрстка в две колонки не работает с вертикальным стилем написания",
         "close-reader-alt": "Закрыть читалку",
-        "shortcuts-menu-alt": "{{manga-reader.shortcuts-menu-alt}}"
+        "shortcuts-menu-alt": "{{manga-reader.shortcuts-menu-alt}}",
+        "bookmarks-alt": "{{view-bookmark-drawer.title}}",
+        "annotations-alt": "{{view-annotations-drawer.title}}",
+        "toc-alt": "{{view-toc-drawer.title}}"
     },
     "confirm-email": {
         "username-label": "{{common.username}}",
@@ -436,7 +451,8 @@
         "title": "Зарегистрироваться",
         "description": "Заполните форму для завершения регистрации",
         "register": "Зарегистрироваться",
-        "error-label": "Ошибка:"
+        "error-label": "Ошибка:",
+        "username-pattern-validation": "{{validation.username-pattern-validation}}"
     },
     "confirm-reset-password": {
         "password-label": "{{common.password}}",
@@ -453,7 +469,9 @@
         "title": "Зарегистрироваться",
         "description": "Заполните форму для регистрации учётной записи администратора",
         "email-tooltip": "Адрес электронной почты не обязательно должен быть реальным, но он предоставляет доступ к забытому паролю. Он не отправляется за пределы сервера, если только Kavita не отправит вам электронное письмо.",
-        "register": "Зарегистрироваться"
+        "register": "Зарегистрироваться",
+        "email-help": "Обеспечивает функцию «Забыли пароль и электронную почту»",
+        "username-pattern-validation": "{{validation.username-pattern-validation}}"
     },
     "series-detail": {
         "close": "{{common.close}}",
@@ -595,7 +613,18 @@
         "watch-status-label": "Состояние",
         "watch-status-retry": "Повторить",
         "watch-status-retried": "{{name}} снова отслеживает изменения",
-        "watch-status-replace-caveat": "Файлы, заменённые на месте, появятся при следующем плановом сканировании."
+        "watch-status-replace-caveat": "Файлы, заменённые на месте, появятся при следующем плановом сканировании.",
+        "no-kavitaplus-metadata": "Библиотеки {{type}} не могут получать метаданные из Kavita+.",
+        "no-kavitaplus-scrobbling": "Библиотеки {{type}} не могут передавать информацию о ходе чтения поставщикам Kavita+.",
+        "no-folder-label": "Папка еще не выбрана. Выберите папку, в которой хранятся папки ваших серий.",
+        "choose-folder": "Выберите папку",
+        "remove-folder-alt": "Удалить {{folder}}",
+        "folder-warnings-announcement": "Папки, требующие внимания: {{count}}. Подробности находятся под каждой папкой.",
+        "folder-guide": "Кавита лучше всего работает с каждой серией в отдельной папке, названной вменяемым образом. Сначала прочитайте {{guideLink}}, иначе файлы могут не отображаться после сканирования.",
+        "folder-guide-link": "папка и руководство по именованию",
+        "manage-reading-list-recommendation": "Рекомендуется: оставьте это значение и вместо этого создайте списки чтения с помощью {{managerLink}}.",
+        "reading-list-manager-link": "Менеджер списка чтения",
+        "kavitaplus-section-title": "Кавита+"
     },
     "reader-settings": {
         "font-family-label": "{{manage-reading-profiles.font-family-label}}",
@@ -885,7 +914,8 @@
         "title": "Ошибки отправки прогресса",
         "no-data": "Нет проблем",
         "description": "Здесь собраны проблемы, возникшие при отправке прогресса. Таблицу можно очистить в любой момент и дождаться следующей отправки. Если произведение значится неизвестным, обычно помогает поправить его название, локализованное название или добавить веб-ссылку на поставщика.",
-        "generic": "Произошла неизвестная ошибка"
+        "generic": "Произошла неизвестная ошибка",
+        "provider-header": "Поставщик"
     },
     "manage-settings": {
         "host-name-label": "{{manage-email-settings.host-name-label}}",
@@ -932,7 +962,17 @@
         "folder-watching-label": "Просмотр каталогов",
         "folder-watching-tooltip": "Позволяет Kavita отслеживать папки библиотек, обнаруживать изменения и запускать сканирование по ним. Это позволяет обновлять контент без ручного запуска сканирования и ожидания ночных сканов. Папка сканируется через 30 секунд после последнего изменения. Способ наблюдения каждая библиотека выбирает на вкладке «Папка».",
         "enable-folder-watching": "Следить за папками",
-        "min-cache-validation": "Размер файла должен составлять не менее 50MB."
+        "min-cache-validation": "Размер файла должен составлять не менее 50MB.",
+        "kobo-label": "Включить Кобо Синхронизацию",
+        "kobo-tooltip": "Включите поддержку Kobo Sync для всех пользователей на сервере. Обложки и загрузки могут не работать, если не указано имя хоста.",
+        "kobo-defaults-label": "Настройки Кобо по умолчанию",
+        "kobo-defaults-tooltip": "Настройки изображения, с которых Kobo запускается при первой синхронизации, и переключатель, который отключает обработку изображений для каждого Kobo.",
+        "kepubify-restart-required": "Пользовательский kepubify можно установить как KepubifyPath в appsettings.json. Чтобы изменить его, необходимо вручную перезапустить Kavita.",
+        "enable-kepubify-label": "Конвертировать Epubs в Kepub для Kobo",
+        "enable-kepubify-tooltip": "Устройства Kobo получают файлы kepub, которые позволяют синхронизировать прогресс чтения с точной позицией. Если этот параметр отключен, книги синхронизируются с Kobo как обычный epub, а прогресс чтения синхронизируется только с главой.",
+        "kepubify-off-alert": "Преобразование Kepub отключено. Книги синхронизируются с Kobo как обычный epub, а прогресс чтения синхронизируется только с главой.",
+        "kepubify-status-label": "{{source}}: {{path}}",
+        "kobo-no-hostname-warning": "У вас не установлено имя хоста, это может вызвать проблемы при использовании Kobo Sync."
     },
     "manage-tasks-settings": {
         "reset-to-default": "{{common.reset-to-default}}",
@@ -978,7 +1018,13 @@
         "convert-media-task-success": "Преобразование медиафайлов в целевую кодировку было поставлено в очередь",
         "adhoc-tasks-title": "Ad-hoc задачи",
         "cbl-sync-label": "Синхронизация списков чтения",
-        "cbl-sync-tooltip": "Как часто Kavita проверяет обновления списков чтения CBL. По умолчанию — ежедневно в 4 утра."
+        "cbl-sync-tooltip": "Как часто Kavita проверяет обновления списков чтения CBL. По умолчанию — ежедневно в 4 утра.",
+        "composite-covers-label": "Список чтения и обложки сборников",
+        "composite-covers-tooltip": "Как часто Kavita будет перестраивать список чтения и обложки коллекций, которые она создает из своих элементов, подбирая элементы, добавленные или удаленные с момента последнего запуска. Рекомендуется запускать после синхронизации списка чтения. По умолчанию ежедневно в 5 утра.",
+        "debug-export-task": "Создать экспорт отладки",
+        "debug-export-task-desc": "Очищенная копия вашей базы данных, журналов и системной информации для отправки с отчетом об ошибке.",
+        "debug-export-task-confirm": "При этом создается zip-архив вашей базы данных, журналы за последние 5 дней и некоторая системная информация (ОС, скорость диска, статус Kavita+), которую команда Kavita может использовать для отладки. Пароли, ключи API, адреса электронной почты, имена пользователей и IP-адреса заменяются до того, как что-либо будет записано. Пути к файлам, названия библиотек и серий сохраняются как есть, поскольку от них часто зависят ошибки.",
+        "debug-export-task-success": "Начался экспорт отладки. Вы получите уведомление о загрузке, когда оно будет готово."
     },
     "manage-users": {
         "all-libraries": "Все библиотеки",
@@ -1080,7 +1126,8 @@
         "my-activity": "Моя активность",
         "remap-rules": "Правила переназначения",
         "admin-manage-kavitaplus-activity": "Активность Kavita+",
-        "scrobble-settings": "Подключения"
+        "scrobble-settings": "Подключения",
+        "kobo": "Кобо Синк"
     },
     "collection-detail": {
         "item-count": "{{common.item-count}}",
@@ -1205,7 +1252,16 @@
         "hide-label": "Скрыть",
         "show-problem-files-label": "Показать проблемные файлы",
         "hide-problem-files-label": "Скрыть проблемные файлы",
-        "scan-series-failed-label": "Серий с ошибкой: {{count}}"
+        "scan-series-failed-label": "Серий с ошибкой: {{count}}",
+        "scan-failed-label": "Сканирование не удалось",
+        "scan-libraries-failed-label": "Ошибка библиотек: {{count}}",
+        "scan-no-series-label": "Не нашел ни одной серии",
+        "no-series-found-alt": "Сканирование {{library}} не обнаружило серий",
+        "finishing-up-count-label": "Завершение: {{current}} из серии {{total}}.",
+        "missing-roots-label": "Корневые папки не найдены, серии только там сохранились. Исправьте или удалите их в настройках библиотеки: {{folders}}",
+        "no-series-found-label": "Папки могут содержать типы файлов, которые эта библиотека не читает, файлы непосредственно в корне или файлы, которые шаблоны исключения пропускают.",
+        "library-no-series-found-label": "Серии не нашел. Папки могут содержать типы файлов, которые эта библиотека не читает, файлы непосредственно в корне или файлы, которые шаблоны исключения пропускают.",
+        "open-library-settings": "Открыть настройки библиотеки"
     },
     "shortcuts-modal": {
         "close": "{{common.close}}",
@@ -1624,7 +1680,10 @@
         "popular-reading-lists-title": "Самые читаемые Читательские списки",
         "total-read-time-label": "Общее время чтения",
         "total-read-time-tooltip": "Общее время чтения: {{count}}",
-        "popular-decades-title": "Популярные Десятилетия"
+        "popular-decades-title": "Популярные Десятилетия",
+        "stats-loading": "Подсчет цифр. В больших библиотеках это может занять некоторое время.",
+        "stats-load-error-title": "Не удалось загрузить итоговые данные сервера",
+        "stats-load-error-description": "Очень большие библиотеки или медленные диски могут сэкономить это время. Обновите страницу, чтобы повторить попытку."
     },
     "customize-dashboard-modal": {
         "description": "Вы можете настроить разные аспекты Kavita, меняя порядок элементов, управляя видимостью и привязывая умные фильтры/внешние источники к главной странице или боковой панели.",
@@ -1634,7 +1693,12 @@
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
-        "smart-filter-title": "{{customize-dashboard-modal.title-smart-filters}}"
+        "smart-filter-title": "{{customize-dashboard-modal.title-smart-filters}}",
+        "no-smart-filters-title": "Умных фильтров пока нет",
+        "no-smart-filters-description": "Сохраните отфильтрованное представление как интеллектуальный фильтр, а затем добавьте его сюда, чтобы отобразить на информационной панели.",
+        "go-to-smart-filters": "Перейти к смарт-фильтрам",
+        "all-smart-filters-added": "Каждый умный фильтр уже находится на вашей панели управления.",
+        "no-data-filtered": "{{common.no-data-filtered}}"
     },
     "customize-sidenav-streams": {
         "add": "{{common.add}}",
@@ -1644,7 +1708,16 @@
         "reorder-when-filter-present": "Вы не можете изменять порядок методом перетаскивания при активном фильтре. Используйте {{customize-sidenav-streams.order-numbers-label}}",
         "order-numbers-label": "{{reading-list-detail.order-numbers-label}}",
         "smart-filters-title": "Умные фильтры",
-        "bulk-mode-label": "Массовый режим"
+        "bulk-mode-label": "Массовый режим",
+        "no-smart-filters-title": "Умных фильтров пока нет",
+        "no-smart-filters-description": "Сохраните отфильтрованное представление как интеллектуальный фильтр, затем добавьте его сюда, чтобы оно отображалось в боковой панели навигации.",
+        "go-to-smart-filters": "Перейти к смарт-фильтрам",
+        "all-smart-filters-added": "Каждый умный фильтр уже есть в вашей боковой навигации.",
+        "no-external-sources-title": "Внешних источников пока нет",
+        "no-external-sources-description": "Добавьте еще один сервер Kavita, а затем добавьте его сюда, чтобы перейти к нему со стороны боковой панели навигации.",
+        "go-to-external-sources": "Перейти к внешним источникам",
+        "all-external-sources-added": "Каждый внешний источник уже есть в вашей боковой навигации.",
+        "no-data-filtered": "{{common.no-data-filtered}}"
     },
     "manage-external-sources": {
         "clear": "{{common.clear}}",
@@ -1652,7 +1725,15 @@
         "add-source": "Добавить",
         "help-link": "Дополнительная информация",
         "description": "Улучшите свой опыт, добавив внешние серверы и удобно включив их в вашу боковую панель для быстрого доступа как к вашему собственному серверу, так и к серверам ваших друзей.",
-        "no-data": "Внешние источники отсутствуют"
+        "no-data": "Внешние источники отсутствуют",
+        "no-data-description": "Добавьте сюда еще один сервер Kavita, затем поместите его в боковую навигацию, чтобы перейти к нему одним щелчком мыши.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}",
+        "in-side-nav": "В боковой навигации",
+        "edit-alt": "Изменить {{name}}",
+        "delete-alt": "Удалить {{name}}",
+        "confirm-delete": "Удалить {{name}}?",
+        "confirm-delete-in-side-nav": "Удалить {{name}}? Он также удален из вашей боковой навигации."
     },
     "manage-smart-filters": {
         "delete": "{{common.delete}}",
@@ -1668,7 +1749,12 @@
         "name-label": "Имя",
         "filter-name-unique": "Имена умных фильтров должны быть уникальными",
         "entity-type-label": "Тип объекта",
-        "no-content": "У этого умного фильтра нет результатов на панели управления"
+        "no-content": "У этого умного фильтра нет результатов на панели управления",
+        "no-data-description": "Откройте «Все серии» (или «Списки чтения», «Просмотр людей», «Аннотации»), настройте фильтр, дайте ему имя и нажмите «Сохранить».",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}",
+        "go-to-all-series": "Перейти ко всем сериям",
+        "all-types": "Все"
     },
     "stream-pipe": {
         "on-deck": "{{dashboard.on-deck-title}}",
@@ -1810,7 +1896,8 @@
         "view-series-tooltip": "TODO",
         "customize-tooltip": "TODO",
         "mark-visible-tooltip": "TODO",
-        "mark-invisible-tooltip": "TODO"
+        "mark-invisible-tooltip": "TODO",
+        "kobo-sync": "Кобо Синк"
     },
     "validation": {
         "required-field": "Это поле обязательно для заполнения",
@@ -1825,7 +1912,8 @@
         "min": "Значение должно быть больше {{min}}",
         "max": "Значение должно быть меньше {{max}}",
         "invalid-amazon-code": "ASIN должен начинаться с B0 или BT",
-        "invalid-asin": "Это не похоже на корректный ASIN"
+        "invalid-asin": "Это не похоже на корректный ASIN",
+        "username-pattern-validation": "В имени пользователя можно использовать только буквы A-Z, цифры и -. _ @ + /"
     },
     "entity-type": {
         "volume": "том",
@@ -1876,7 +1964,9 @@
         "issue-count": "{{num}} вып.",
         "confirm": "Подтвердить",
         "selected": "Выбрано",
-        "libraries": "Библиотеки"
+        "libraries": "Библиотеки",
+        "no-data-filtered": "Нет товаров, соответствующих вашему текущему фильтру.",
+        "no-data-filtered-description": "Измените или очистите фильтр, чтобы увидеть больше."
     },
     "preferences": {
         "original": "Оригинал",
@@ -2052,7 +2142,22 @@
         "reading-list-sync-enqueued": "Список чтения поставлен в очередь на синхронизацию.",
         "confirm-rerun-backfill": "Вы уже хотя бы раз переносили историю для {{provider}}. Повторный перенос может задержать отправку недавно прочитанного. Продолжить?",
         "change-email-success": "На новый адрес отправлена ссылка для подтверждения. Перейдите по ней, чтобы завершить смену.",
-        "change-email-error": "Не удалось сменить адрес. Попробуйте ещё раз, а если это повторится — напишите в поддержку."
+        "change-email-error": "Не удалось сменить адрес. Попробуйте ещё раз, а если это повторится — напишите в поддержку.",
+        "debug-export-downloading": "Загрузка экспорта отладки",
+        "confirm-delete-kobo-reading-list": "Вы уверены, что хотите удалить список чтения? Он используется для синхронизации мультимедиа с вашим Kobo.",
+        "confirm-delete-reading-lists": "Вы уверены, что хотите удалить несколько списков чтения?",
+        "confirm-delete-reading-lists-kobo": "Вы уверены, что хотите удалить несколько списков чтения? Один из них используется для синхронизации медиафайлов с Kobo.",
+        "reading-profile-switched": "Использование профиля чтения {{name}}",
+        "reading-profile-switched-series": "Использование ваших настроек для {{seriesName}}",
+        "reading-profile-switch-failed": "Не удалось загрузить профиль чтения для {{seriesName}}, настройки не сохранятся.",
+        "kobo-sync-point": {
+            "confirm-delete": "Забыли это устройство? Его настройки преобразования также удаляются, и при следующем подключении начинается новая синхронизация.",
+            "deleted": "Устройство забыто",
+            "restored": "Главы восстановлены",
+            "copied": "Идентификатор устройства скопирован в буфер обмена."
+        },
+        "confirm-delete-kobo-collection": "Вы уверены, что хотите удалить коллекцию? Он используется для синхронизации мультимедиа с вашим Kobo.",
+        "confirm-delete-collections-kobo": "Вы уверены, что хотите удалить несколько коллекций? Один из них используется для синхронизации медиафайлов с Kobo."
     },
     "tabs": {
         "devices-tab": "Устройства",
@@ -2739,7 +2844,9 @@
         "is-standalone-tooltip": "Включите, если это одна книга, а у Hardcover нет записи о серии для неё",
         "volume-count": "{{match-series-result-item.volume-count}}",
         "chapter-count": "{{match-series-result-item.chapter-count}}",
-        "special-count": "{{match-series-result-item.special-count}}"
+        "special-count": "{{match-series-result-item.special-count}}",
+        "bad-match": "Плохой матч",
+        "bad-match-tooltip": "Очистите все внешние идентификаторы и повторите поиск."
     },
     "errors": {
         "user-not-auth": "Пользователь не аутентифицирован",
@@ -2773,7 +2880,10 @@
             "failed-to-update-username": "Не удалось обновить имя пользователя",
             "email-in-use": "Email уже используется другим аккаунтом",
             "syncing-user": "Не удалось синхронизировать ваш аккаунт из OIDC, пожалуйста свяжитесь с администратором",
-            "role-not-assigned": "У вас нету требуемых ролей чтобы получить доступ к этому приложению"
+            "role-not-assigned": "У вас нету требуемых ролей чтобы получить доступ к этому приложению",
+            "invalid-token": "Ваш поставщик удостоверений вернул токен, который не удалось проверить. Обратитесь к администратору.",
+            "signing-key-invalid": "Сертификат подписи вашего поставщика удостоверений недействителен или срок его действия истек. Обратитесь к администратору.",
+            "generic": "Что-то пошло не так при входе в систему через OIDC. Повторите попытку или обратитесь к администратору."
         },
         "required-if-other-invalid": "{{other}} заполнено неверно",
         "import-fields": {
@@ -2889,24 +2999,36 @@
         "sort-label": "Сортировка",
         "name-label": "Имя",
         "series-count-label": "Количество произведений",
-        "issue-count-label": "Кол-во выпусков"
+        "issue-count-label": "Кол-во выпусков",
+        "no-data": "{{common.no-data}}",
+        "no-data-description": "Люди появляются здесь, когда в метаданных отсканированного файла упоминается писатель, художник или другая роль.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}"
     },
     "browse-genres": {
         "title": "Просмотр жанров",
         "genre-count": "Жанров: {{num}}",
         "issue-count": "{{common.issue-count}}",
-        "series-count": "{{common.series-count}}"
+        "series-count": "{{common.series-count}}",
+        "no-data": "{{common.no-data}}",
+        "no-data-description": "Жанры появляются здесь, если в метаданных отсканированной серии есть один из них или Kavita+ добавляет его."
     },
     "browse-tags": {
         "title": "Просмотр меток",
         "genre-count": "Метки: {{num}}",
         "issue-count": "{{common.issue-count}}",
-        "series-count": "{{common.series-count}}"
+        "series-count": "{{common.series-count}}",
+        "no-data": "{{common.no-data}}",
+        "no-data-description": "Теги отображаются здесь, если они есть в метаданных отсканированной серии или Kavita+ добавляет их."
     },
     "all-annotations": {
         "title": "Все аннотации",
         "annotations-count": "Аннотации: {{num}}",
-        "export": "Экспорт"
+        "export": "Экспорт",
+        "no-data": "{{common.no-data}}",
+        "no-data-description": "Выделите текст в программе чтения книг, чтобы добавить аннотацию.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}"
     },
     "person-detail": {
         "aka-title": "Также известный как ",
@@ -2994,7 +3116,9 @@
         "copy-key": "{{common.copy}}",
         "clients-opds-error": "Не удалось загрузить OPDS-ссылку для ключа: {{key}}",
         "no-data-description": "У вас пока нет ключей авторизации.",
-        "no-data": "{{common.no-data}}"
+        "no-data": "{{common.no-data}}",
+        "rotate-all": "Повернуть все",
+        "confirm-rotate-all": "Вы уверены, что хотите поменять все ключи авторизации?"
     },
     "create-auth-key": {
         "create-title": "Создать ключ авторизации",
@@ -3032,7 +3156,8 @@
         "client-devices-header": "{{manage-devices.client-devices-header}}",
         "client-devices-this-month-header": "Клиентские устройства в этом месяце",
         "client-devices-mobile-vs-pc-header": "Мобильный vs ПК в этом месяце",
-        "no-data": "{{common.no-data}}"
+        "no-data": "{{common.no-data}}",
+        "client-devices-description": "{{manage-devices.client-devices-description}}"
     },
     "most-active-users": {
         "title": "Самые активные читатели",
@@ -3148,7 +3273,8 @@
         "unknown": "Неизвестно",
         "oidc": "OIDC",
         "jwt": "JWT",
-        "auth-key": "Ключ авторизации"
+        "auth-key": "Ключ авторизации",
+        "kobo": "Кобо"
     },
     "client-device-platform-pipe": {
         "unknown": "{{client-device-auth-type-pipe.unknown}}"
@@ -3160,7 +3286,9 @@
         "koreader": "KOReader",
         "opds-client": "Клиент OPDS",
         "panels": "Панели",
-        "librera": "Librera"
+        "librera": "Librera",
+        "kobo": "Кобо",
+        "tooling": "Оснастка"
     },
     "collection-owner": {
         "collection-created-label": "Создано: {{owner}}",
@@ -3205,7 +3333,13 @@
         "dark-theme-alt": "Тёмная тема",
         "close-reader-alt": "Закрыть читалку",
         "toggle-incognito": "Выключить режим инкогнито",
-        "shortcuts-menu-alt": "{{manga-reader.shortcuts-menu-alt}}"
+        "shortcuts-menu-alt": "{{manga-reader.shortcuts-menu-alt}}",
+        "prev-chapter-alt": "Предыдущая глава",
+        "next-chapter-alt": "Следующая глава",
+        "first-page-alt": "{{manga-reader.first-page-tooltip}}",
+        "prev-page-alt": "{{manga-reader.prev-page-tooltip}}",
+        "next-page-alt": "{{manga-reader.next-page-tooltip}}",
+        "last-page-alt": "{{manga-reader.last-page-tooltip}}"
     },
     "pdf-layout-mode-pipe": {
         "single": "Одна страница",
@@ -3310,7 +3444,11 @@
     },
     "profile-review-list": {
         "filter-label": "Фильтровать по произведению",
-        "clear-rating-alt": "Очистить фильтр по оценке"
+        "clear-rating-alt": "Очистить фильтр по оценке",
+        "no-data-title": "Нет отзывов для отображения",
+        "no-data-description": "Отзывов пока нет, или пользователь ими не делится.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}"
     },
     "profile-stat-bar": {
         "books-read-label": "Книг прочитано",
@@ -3347,7 +3485,8 @@
         "page-info": "Страница {{current}} из {{total}} (всего {{items}} записей)",
         "pagination-label": "Страницы активности",
         "num-more": "ещё {{num}}",
-        "generated-session-tooltip": "Этот сеанс чтения создан автоматически по оценке"
+        "generated-session-tooltip": "Этот сеанс чтения создан автоматически по оценке",
+        "no-data-description": "Сеансы чтения отображаются здесь, когда что-то прочитано."
     },
     "user-stats-info-cards": {
         "pages-read-by-year-title": "Страницы прочитанные за год",
@@ -3408,7 +3547,9 @@
     "profile-overview": {
         "currently-reading": "В данный момент читает",
         "want-to-read": "{{side-nav.want-to-read}}",
-        "just-finished-reading": "Только закончил читать"
+        "just-finished-reading": "Только закончил читать",
+        "no-data": "Здесь пока ничего",
+        "no-data-description": "Серии появляются здесь, когда они прочитаны, закончены или добавлены в раздел «Хочу прочитать»."
     },
     "activity-graph": {
         "title": "Читательская активность",
@@ -4100,7 +4241,9 @@
         "no-matches": "Не нашлось совпадений, достаточно надёжных для автоматического выбора",
         "too-many-matches": "Нашлось несколько надёжных совпадений — нужно выбрать вручную",
         "series-missing-required-ids": "Отправить прогресс нельзя: у произведения нет нужных внешних ID",
-        "chapter-missing-required-ids": "Отправить прогресс нельзя: у главы нет нужных внешних ID"
+        "chapter-missing-required-ids": "Отправить прогресс нельзя: у главы нет нужных внешних ID",
+        "api-unavailable": "Кавита+ или провайдер недоступен",
+        "missing-provider-id": "Невозможно прокрутку, так как в этой серии отсутствует внешний идентификатор этого поставщика."
     },
     "metadata-provider-title-pipe": {
         "hardcover": "Hardcover",
@@ -4348,7 +4491,11 @@
         "book-theme-progress": "Обрабатываем тему книги «{{themeName}}»",
         "update-available": "Доступна Kavita {{version}}",
         "scrobbling-key-expired": "Подключение к {{provider}} истекло",
-        "external-match-rate-limit": "Достигнут предел запросов Kavita+"
+        "external-match-rate-limit": "Достигнут предел запросов Kavita+",
+        "debug-export-progress": "Создание экспорта отладки",
+        "cover-update-series-progress": "Обновление обложек: {{seriesName}}",
+        "convert-media-progress": "Преобразование медиа",
+        "scrobble-sync-completed": "Скробблинг завершен: {{sent}} отправлен, {{failed}} не выполнен."
     },
     "event-message-pipe": {
         "root-folders-inaccessible-label": "Папки библиотеки недоступны",
@@ -4394,7 +4541,20 @@
         "backup-exists-label": "{{event-message-pipe.backup-folder-unwritable-label}}",
         "folder-watch-fallback-label": "Библиотека теперь использует опрос",
         "folder-watch-fallback-errors-description": "При наблюдении за {{folder}} возникло слишком много ошибок, поэтому {{libraryName}} переключена на опрос. Чтобы снова включить наблюдение, используйте «Повторить» на вкладке «Папка» библиотеки.",
-        "folder-watch-fallback-missed-change-description": "Наблюдатель пропустил изменение в {{folder}}, поэтому {{libraryName}} переключена на опрос. Чтобы снова включить наблюдение, используйте «Повторить» на вкладке «Папка» библиотеки."
+        "folder-watch-fallback-missed-change-description": "Наблюдатель пропустил изменение в {{folder}}, поэтому {{libraryName}} переключена на опрос. Чтобы снова включить наблюдение, используйте «Повторить» на вкладке «Папка» библиотеки.",
+        "scan-series-failed-label": "Сканирование «{{seriesName}}» в {{libraryName}} не удалось.",
+        "debug-export-ready-label": "Экспорт отладки готов",
+        "debug-export-ready-description": "{{size}}, сохраняется до {{time}}.",
+        "debug-export-failed-label": "Ошибка экспорта отладки",
+        "image-migration-summary-label": "Перенос изображения завершен.",
+        "media-conversion-summary-label": "Конвертация медиа завершена",
+        "image-cleanup-summary-description": "Очищены изображения {{corrected}}, удалены {{deleted}} и сохранены {{size}}.",
+        "image-cleanup-summary-skipped-description": "Очищены изображения {{corrected}}, удалены {{deleted}} и сохранены {{size}}. {{missing}} отсутствовали, а {{unreadable}} не удалось прочитать. В журнале перечислен каждый из них.",
+        "bookmark-directory-moved-label": "Закладки перемещены",
+        "bookmark-directory-moved-description": "Изображения закладок {{moved}} перенесены в {{path}}.",
+        "bookmark-directory-moved-skipped-description": "Изображения закладок {{moved}} перенесены в {{path}}. {{skipped}} остался в старой папке, поскольку в {{path}} уже был файл с таким же именем. В журнале перечислен каждый из них.",
+        "kepubify-checked-failed-label": "Kepubify отключен",
+        "kepubify-checked-failed-description": "{{path}}: {{reason}}. Книги синхронизируются с Kobo в формате epub."
     },
     "event-action-pipe": {
         "reconnect": "Подключиться заново",
@@ -4406,7 +4566,9 @@
         "rescan": "Сканировать заново",
         "scan-now": "Сканировать сейчас",
         "details": "Подробности",
-        "open-media-issues": "Открыть проблемы с файлами"
+        "open-media-issues": "Открыть проблемы с файлами",
+        "download": "Скачать",
+        "open-scrobble-failures": "Просмотр сбоев"
     },
     "activity-age-pipe": {
         "now": "сейчас",
@@ -4422,7 +4584,8 @@
         "scan-libraries": "Сканировать все библиотеки",
         "cleanup": "Наведение порядка",
         "backup": "Резервное копирование",
-        "sync-cbl": "Синхронизация списков чтения"
+        "sync-cbl": "Синхронизация списков чтения",
+        "refresh-composite-covers": "Обновить список чтения и обложки сборников."
     },
     "download-queue-drawer": {
         "title": "Загрузки",
@@ -4590,7 +4753,8 @@
     "media-error-producer-pipe": {
         "book-service": "Обработка книг",
         "archive-service": "Обработка архивов",
-        "scanner": "Сканер"
+        "scanner": "Сканер",
+        "kepubify": "Конверсия Кепаба"
     },
     "media-error-reason-pipe": {
         "unknown": "Неизвестная ошибка",
@@ -4604,7 +4768,8 @@
         "io-error": "Нет доступа к файлу (диск, сеть или права)",
         "metadata-unreadable": "Не удалось прочитать встроенные метаданные, импортировано без них",
         "epub-not-strict": "В EPUB есть ошибки структуры, импортировано в щадящем режиме",
-        "ambiguous-series": "Подходит под несколько произведений — поправьте тег SeriesSort или LocalizedSeries"
+        "ambiguous-series": "Подходит под несколько произведений — поправьте тег SeriesSort или LocalizedSeries",
+        "kepub-conversion-failed": "Невозможно преобразовать в kepub, вместо этого устройства Kobo получают обычный epub."
     },
     "folder-watch-mode-pipe": {
         "off": "Выкл.",
@@ -4641,5 +4806,269 @@
     },
     "download-queue-widget": {
         "title": "{{download-queue-drawer.title}}"
+    },
+    "dashboard-empty-state": {
+        "no-libraries-title": "Библиотек пока нет",
+        "no-libraries-description": "Добавьте библиотеку, указав папку с вашими книгами, мангой или комиксами, и Kavita отсканирует ее.",
+        "add-library": "Добавить библиотеку",
+        "not-granted-title": "Нет библиотек для отображения",
+        "not-granted-description": "Вам не предоставлен доступ ни к одной библиотеке.",
+        "no-series-title": "Серии пока нет",
+        "no-series-description": "В ваших библиотеках еще не нашли ничего, что можно было бы прочитать. Вот с чем столкнулся каждый.",
+        "edit-folders": "Редактировать папки",
+        "open-settings": "Открыть настройки библиотеки",
+        "scan-again": "Сканировать еще раз",
+        "scan-in-progress": "Сканирование этой библиотеки поставлено в очередь или выполняется. Это обновляется, когда оно заканчивается.",
+        "docker-mapping-hint": "В Docker убедитесь, что папка сопоставлена ​​с контейнером.",
+        "docker-guide-link": "Руководство по докеру",
+        "nothing-yet-title": "Здесь пока ничего",
+        "nothing-yet-description": "В ваших библиотеках пока нечего читать."
+    },
+    "client-device-item": {
+        "auth-type-label": "Тип аутентификации",
+        "app-version": "v{{version}}",
+        "first-seen-tooltip": "Впервые увидел {{date}}",
+        "active": "Активный",
+        "name-alt": "Имя устройства",
+        "save": "{{common.save}}",
+        "configure": "Настроить",
+        "configure-alt": "Настроить {{device}}",
+        "actions-alt": "Действия для {{device}}"
+    },
+    "client-device-groups": {
+        "count-alt": "Устройства: {{count}}",
+        "e-readers-title": "Электронные книги",
+        "e-readers-hint": "Кобо",
+        "browsers-title": "Браузеры",
+        "browsers-hint": "Веб-приложение и обычные браузеры",
+        "reading-apps-title": "Чтение приложений",
+        "reading-apps-hint": "KOReader, Панели, Либрера, OPDS",
+        "tooling-title": "Оснастка",
+        "tooling-hint": "Скрипты и инструменты API, такие как Postman, Curl, Python и PowerShell.",
+        "unknown-title": "Неизвестный",
+        "unknown-hint": "В пользовательском агенте нет ничего, что распознает Кавита."
+    },
+    "library-detail": {
+        "no-data": "В этой библиотеке пока нет серий",
+        "no-data-description": "Здесь ничего не найдено. Просканируйте библиотеку или проверьте ее папки, если вы ожидали что-то увидеть.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}"
+    },
+    "folder-check-warnings": {
+        "folder-missing": "Эта папка не существует на сервере.",
+        "folder-unreadable": "Кавита не может прочитать эту папку. Проверьте его разрешения.",
+        "folder-empty": "Эта папка пуста на сервере.",
+        "folder-files-at-root": "Файлы находятся прямо в этой корневой папке, куда Кавита никогда не заглядывает. Кавита сканирует папки только из корня.",
+        "folder-no-supported-files": "В этой папке не найдено файлов, которые может прочитать Кавита. Kavita читает архивы (.cbz, .cbr, .zip, .rar, .7z, .cb7, .cbt), EPUB, PDF и изображения (.png, .jpg, .webp, .gif, .avif).",
+        "folder-wrong-types": "Найден {{found}}, но эта библиотека читает только {{reads}}.",
+        "folder-some-skipped": "Файлы {{read}} будут прочитаны. {{skipped}} будет пропущен.",
+        "folder-all-excluded": "Все файлы {{count}} соответствуют вашим шаблонам исключения.",
+        "folder-unreadable-subfolders": "Kavita не может открыть {{count}} папок внутри этой папки, поэтому их файлы не учитываются. Проверьте их разрешения.",
+        "folder-timed-out": "Эта папка работала слишком медленно для чтения и истекло время ожидания. Некоторые файлы могут быть не засчитаны.",
+        "file-type-count": "{{count}} {{type}} файлы",
+        "file-type-count-capped": "{{count}}+ {{type}} файлы",
+        "turn-on-file-type": "Включите {{type}} в типах файлов.",
+        "change-library-type": "Изменить тип библиотеки",
+        "edit-exclude-patterns": "Изменить шаблоны исключения",
+        "folder-guide-link": "Руководство по папкам",
+        "docker-mapping-hint": "Убедитесь, что эта папка сопоставлена ​​с контейнером.",
+        "docker-permissions-hint": "Проверьте PUID и PGID, под которыми работает контейнер.",
+        "docker-guide-link": "Руководство по докеру"
+    },
+    "kepubify-source-pipe": {
+        "shipped": "Отправлено",
+        "custom": "Пользовательский kepubify из appsettings.json"
+    },
+    "kobo-device-preset-pipe": {
+        "custom": "Обычай",
+        "libra-colour": "Цвет Весов",
+        "clara-colour": "Клара Колор",
+        "libra-two": "Весы 2 / Весы H2O",
+        "clara-bw": "Клара BW / Клара 2E / Клара HD",
+        "sage": "Мудрец / Форма",
+        "elipsa": "Элипса / Аура ONE"
+    },
+    "kobo-crop-mode-pipe": {
+        "off": "Выключенный",
+        "margins": "Поля",
+        "margins-and-page-numbers": "Поля и номера страниц"
+    },
+    "kobo-spread-mode-pipe": {
+        "leave": "Оставить как есть",
+        "split": "Расколоть",
+        "rotate": "Поворот",
+        "split-and-rotate": "Разделить и повернуть"
+    },
+    "reading-direction-override-pipe": {
+        "use-reading-profile": "Использовать профиль чтения",
+        "left-to-right": "{{preferences.left-to-right}}",
+        "right-to-left": "{{preferences.right-to-left}}"
+    },
+    "kepubify-check-status-pipe": {
+        "checking": "Проверяем кепубифай…",
+        "supported": "Преобразование Kepub работает",
+        "not-supported": "Преобразование Kepub отключено"
+    },
+    "kepubify-off-reason-pipe": {
+        "disabled": "Отключено в настройках",
+        "file-missing": "Файл kepubify не существует",
+        "hash-mismatch": "Поставленный kepubify не соответствует ни одному известному выпуску, поэтому он был отключен. Замените файл или установите KepubifyPath в appsettings.json, затем снова включите его.",
+        "version-check-failed": "В файле не указана версия kepubify."
+    },
+    "manage-kobo": {
+        "kobo-sync-settings-title": "Синхронизировать настройки",
+        "setup-title": "Настройте свой Кобо",
+        "description": "Настройте способ синхронизации вашего контента из Kavita с вашим Kobo. Вы можете узнать, как настроить свое устройство {{wikiLink}}.",
+        "wiki": "здесь",
+        "kobo-sync-disabled-alert": "Kobo Sync отключен вашим администратором.",
+        "kobo-sync-no-download-role": "Kobo Sync требует роли Download. Обратитесь за помощью к администратору.",
+        "kobo-sync-no-host-name": "Kobo Sync требует указания имени хоста. Обратитесь за помощью к администратору.",
+        "kobo-sync-no-host-name-admin-action": "Настройте имя хоста, чтобы Kobo Sync мог использовать каждый.",
+        "hostname-label": "{{manage-email-settings.host-name-label}}",
+        "hostname-tooltip": "Это сообщает Кобо, как добраться до сервера Kavita.",
+        "sync-item-limit-label": "Предел синхронизации элементов",
+        "sync-item-limit-tooltip": "Максимальное количество элементов, отправляемых на устройство за один запрос синхронизации. От 25 до 100.",
+        "forward-to-kobo-store-label": "Вперед в Кобо",
+        "forward-to-kobo-store-tooltip": "Включите функции Kobo Store на своей электронной книге, включая покупку книг, Discover и просмотр покупок Kobo рядом с вашей библиотекой Kavita. Отключите, чтобы ваше устройство не связывалось с серверами Kobo.",
+        "create-on-deck-collection-label": "На палубе тег",
+        "create-on-deck-collection-tooltip": "Синхронизируйте On Deck с Kobo как тег",
+        "sync-sources-title": "Синхронизировать источники",
+        "sync-sources-tooltip": "Настройте, какие книги/главы следует синхронизировать с вашим Kobo. Все синхронизируется для каждого источника, если не выбраны определенные элементы.",
+        "sync-libraries-label": "Библиотеки",
+        "sync-libraries-tooltip": "Включите синхронизацию глав в ваших библиотеках.",
+        "sync-libraries-selection-label": "Библиотеки для синхронизации",
+        "sync-reading-lists-label": "Списки чтения",
+        "sync-reading-lists-tooltip": "Включите синхронизацию списков чтения с вашим кобо в виде тегов.",
+        "sync-reading-lists-selection-label": "Чтение списков для синхронизации",
+        "sync-collections-label": "Коллекции",
+        "sync-collections-tooltip": "Включите синхронизацию коллекций с вашим кобо в виде тегов.",
+        "sync-collections-selection-label": "Коллекции для синхронизации",
+        "sync-smart-filters-label": "Синхронизировать смарт-фильтры",
+        "sync-smart-filters-tooltip": "Вскоре. Смарт-фильтры пока нельзя использовать в качестве источника синхронизации Kobo.",
+        "managed-collection-label": "Управляемая коллекция",
+        "managed-collection-tooltip": "Коллекция используется для добавления рекомендаций при «покупке» их на вашем Kobo. Требуется для работы функции",
+        "kobo-devices-title": "Кобо устройства",
+        "kobo-devices-description": "Здесь перечислены все Кобо, которые синхронизируются с вашей учетной записью. Используйте шестеренку, чтобы переименовать его или изменить способ преобразования комиксов для его экрана. Забудьте устройство, чтобы начать новую синхронизацию.",
+        "device-label": "Устройство",
+        "copy-device-id-alt": "Скопировать идентификатор устройства",
+        "display-label": "Отображать",
+        "size-value": "{{width}}×{{height}}",
+        "color-label": "Цвет",
+        "grayscale-label": "Оттенки серого",
+        "no-profile-label": "Еще не настроено",
+        "no-profile-tooltip": "Настройки преобразования появятся после повторной синхронизации Kobo.",
+        "configure-tooltip": "Настроить",
+        "configure-alt": "Настроить {{device}}",
+        "forget-device-tooltip": "Забыть устройство",
+        "forget-device-alt": "Забудьте {{device}}",
+        "removed-chapters-label": "Главы удалены",
+        "view-removed-chapters-tooltip": "Просмотр глав, удаленных на этом устройстве",
+        "view-removed-chapters-alt": "Просмотр удаленных глав, {{count}}",
+        "last-sync-label": "Последняя синхронизация",
+        "no-devices-title": "Нет устройств Kobo",
+        "no-devices-description": "Устройство появляется здесь после первой синхронизации с вашей учетной записью.",
+        "load-error-title": "Не удалось загрузить настройки Kobo.",
+        "load-error-description": "Обновите страницу, чтобы повторить попытку.",
+        "kobo-sync-url-label": "URL-адрес синхронизации Кобо",
+        "image-only": "{{manage-auth-keys.image-only}}",
+        "opds": "{{manage-auth-keys.opds}}",
+        "host-name-label": "{{manage-settings.host-name-label}}",
+        "host-name-tooltip": "{{manage-settings.host-name-tooltip}}"
+    },
+    "restore-chapters-modal": {
+        "title": "Удалены главы",
+        "description": "Эти главы были удалены на вашем Kobo и пропускаются во время синхронизации. Еще раз выберите главы, которые хотите синхронизировать, а затем восстановите",
+        "no-data": "{{common.no-data}}",
+        "no-data-description": "Для этого устройства нет глав, доступных для восстановления.",
+        "selected-count": "{{selected}} из {{total}} выбрано",
+        "select-all": "{{common.select-all}}",
+        "clear-selection": "Прозрачный",
+        "load-error-title": "Не удалось загрузить сведения о главе.",
+        "load-error-description": "Закройте диалог и повторите попытку.",
+        "cancel": "{{common.cancel}}",
+        "close": "{{common.close}}",
+        "restore-selected": "Восстановить выбранное ({{count}})",
+        "series-label": "Название серии",
+        "chapter-title-label": "Название главы",
+        "removed-at-label": "Удаленный",
+        "select-chapter-alt": "Выберите {{title}}",
+        "unselect-chapter-alt": "Отменить выбор {{title}}"
+    },
+    "edit-kobo-settings-modal": {
+        "title": "Настроить {{name}}",
+        "admin-title": "Настройки Кобо по умолчанию",
+        "admin-applies-title": "Применяется к новым Кобо",
+        "admin-applies-body": "Синхронизация Kobo в первый раз начинается с этих настроек изображения, а его собственная модель задает размер и цвет экрана. Кобосы уже настроены, сохраняют свои настройки.",
+        "processing-off-title": "Обработка изображений отключена",
+        "processing-off-body": "Администратор отключил обработку изображений на этом сервере, поэтому эти настройки изображения не используются и пока не могут быть изменены.",
+        "disable-image-processing-label": "Отключить обработку изображений",
+        "disable-image-processing-tooltip": "Размер загрузок Kobo изменяется только в оттенках серого для черно-белых экранов и сжимается. Используйте его, если создание книг слишком медленное для этого сервера. Пользователи не могут изменять настройки изображения, пока он включен.",
+        "close": "{{common.close}}",
+        "cancel": "{{common.cancel}}",
+        "save": "{{common.save}}",
+        "changes-apply-title": "Изменения касаются новых загрузок.",
+        "changes-apply-body": "Книга, уже хранящаяся на вашем Kobo, сохраняет свои старые настройки. Удалите его из Kobo и загрузите снова, чтобы сохранить изменения.",
+        "name-label": "Имя",
+        "name-tooltip": "Показано здесь и на странице «Устройства».",
+        "duplicate-name-validation": "Другое из ваших устройств уже использует это имя.",
+        "model-label": "Модель",
+        "device-id-label": "Идентификатор устройства",
+        "copy-device-id-alt": "Скопировать идентификатор устройства",
+        "preset-label": "Предустановка",
+        "preset-tooltip": "Устанавливает размер и цвет экрана для модели Kobo. Выберите «Пользовательский», чтобы установить их самостоятельно.",
+        "width-label": "Ширина",
+        "height-label": "Высота",
+        "size-tooltip": "Размер экрана в пикселях. Страницы помещаются в него.",
+        "greyscale-label": "Оттенки серого",
+        "greyscale-tooltip": "Сделайте страницы серыми. Используйте это для черно-белого экрана, это также уменьшает файлы.",
+        "reading-direction-label": "Направление чтения",
+        "reading-direction-tooltip": "Порядок страниц комиксов и манги на этом Кобо. По умолчанию каждая серия использует свой профиль чтения.",
+        "image-processing-title": "Обработка изображений",
+        "quality-label": "Качество изображения",
+        "quality-tooltip": "Качество JPEG каждой страницы. Выше выглядит лучше, но файлы большего размера.",
+        "crop-margins-label": "Урожайность",
+        "crop-margins-tooltip": "Обрезает пустую рамку вокруг каждой страницы, чтобы изображение занимало большую часть экрана, но не более чем на 10 % с каждой стороны.",
+        "spreads-label": "Двухстраничные развороты",
+        "spreads-tooltip": "Разделение разрезает разворот на две страницы в порядке чтения. Поворот поворачивает его вбок, чтобы заполнить экран. Очень широкие страницы поворачиваются, а не разделяются.",
+        "allow-upscale-label": "Увеличить маленькие страницы",
+        "allow-upscale-tooltip": "Увеличьте страницы размером меньше экрана. Когда параметр выключен, они сохраняют свой размер, и Кобо масштабирует их.",
+        "auto-contrast-label": "Автоконтраст",
+        "auto-contrast-tooltip": "Растягивает каждую страницу так, чтобы самый темный серый цвет стал черным, а самый светлый — белым.",
+        "black-level-label": "Уровень черного",
+        "black-level-tooltip": "Игнорирует случайные темные пятна при поиске черной точки. Нужен автоконтраст.",
+        "gamma-label": "Настройка гаммы",
+        "gamma-tooltip": "Значение ниже 1 осветляет среднесерые цвета, значение выше 1 — затемняет их.",
+        "gamma-value-alt": "Гамма"
+    },
+    "chapter-cap": {
+        "next-scroll-hint": "Прокрутите или нажмите, чтобы прочитать",
+        "prev-scroll-hint": "Прокрутите вверх или нажмите, чтобы прочитать",
+        "click-hint": "Нажмите, чтобы прочитать",
+        "finish-hint": "Нажмите, чтобы закончить",
+        "finish-scroll-hint": "Прокрутите или нажмите, чтобы закончить",
+        "end-of-series": "Конец серии",
+        "end-of-reading-list": "Конец списка для чтения"
+    },
+    "edit-external-source-modal": {
+        "add-title": "Добавить внешний источник",
+        "edit-title": "Изменить {{name}}",
+        "name-label": "Имя",
+        "host-label": "Хозяин",
+        "api-key-label": "API-ключ",
+        "api-key-help": "Не требуется автоматический вход в систему, когда хост использует OIDC.",
+        "name-not-unique": "У вас уже есть внешний источник с таким названием.",
+        "host-not-unique": "У вас уже есть внешний источник с этим хостом.",
+        "save": "{{common.save}}",
+        "cancel": "{{common.cancel}}",
+        "close": "{{common.close}}"
+    },
+    "scan-outcome-message-pipe": {
+        "not-scanned": "Кавита не располагает сведениями о том, как прошло последнее сканирование этой библиотеки. Отсканируйте его, чтобы узнать, почему нет серий.",
+        "completed": "В этой библиотеке есть серии, но у вашего аккаунта нет к ним доступа.",
+        "completed-empty": "Последнее сканирование не обнаружило серий в этой библиотеке.",
+        "root-empty": "Папка в этой библиотеке пуста на сервере.",
+        "root-unreadable": "Кавита не может прочитать папку в этой библиотеке. Проверьте его разрешения.",
+        "root-missing": "Папка в этой библиотеке не существует на сервере.",
+        "failed": "Последнее сканирование этой библиотеки не удалось. Сканируйте его еще раз и проверьте журналы, если снова произойдет сбой."
     }
 }
