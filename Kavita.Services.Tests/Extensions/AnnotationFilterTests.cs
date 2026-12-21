@@ -88,7 +88,7 @@ public class AnnotationFilterTests(ITestOutputHelper outputHelper) : AbstractDbT
         await SetupIsLikedBy(context);
 
         var result = await context.AppUserAnnotation
-            .IsLikedBy(true, FilterComparison.Equal, new List<int> { 1 })
+            .Where(AnnotationFilter.IsLikedBy(FilterComparison.Equal, new List<int> { 1 })!)
             .ToListAsync();
 
         Assert.Single(result);
@@ -103,7 +103,7 @@ public class AnnotationFilterTests(ITestOutputHelper outputHelper) : AbstractDbT
 
         // NotEqual user 1 should return A2 (liked by 2 only) and A3 (no likes)
         var result = await context.AppUserAnnotation
-            .IsLikedBy(true, FilterComparison.NotEqual, new List<int> { 1 })
+            .Where(AnnotationFilter.IsLikedBy(FilterComparison.NotEqual, new List<int> { 1 })!)
             .ToListAsync();
 
         Assert.Equal(2, result.Count);
@@ -118,11 +118,11 @@ public class AnnotationFilterTests(ITestOutputHelper outputHelper) : AbstractDbT
 
         // This is the regression test: Equal and NotEqual must return disjoint sets
         var equalResult = await context.AppUserAnnotation
-            .IsLikedBy(true, FilterComparison.Equal, new List<int> { 1 })
+            .Where(AnnotationFilter.IsLikedBy(FilterComparison.Equal, new List<int> { 1 })!)
             .ToListAsync();
 
         var notEqualResult = await context.AppUserAnnotation
-            .IsLikedBy(true, FilterComparison.NotEqual, new List<int> { 1 })
+            .Where(AnnotationFilter.IsLikedBy(FilterComparison.NotEqual, new List<int> { 1 })!)
             .ToListAsync();
 
         var equalIds = equalResult.Select(a => a.Id).ToHashSet();
@@ -142,7 +142,7 @@ public class AnnotationFilterTests(ITestOutputHelper outputHelper) : AbstractDbT
 
         // Contains [1, 2] should return A1 (has both) and A2 (has 2)
         var result = await context.AppUserAnnotation
-            .IsLikedBy(true, FilterComparison.Contains, new List<int> { 1, 2 })
+            .Where(AnnotationFilter.IsLikedBy(FilterComparison.Contains, new List<int> { 1, 2 })!)
             .ToListAsync();
 
         Assert.Equal(2, result.Count);
@@ -158,7 +158,7 @@ public class AnnotationFilterTests(ITestOutputHelper outputHelper) : AbstractDbT
 
         // NotContains [1, 2] should return only A3 (no likes)
         var result = await context.AppUserAnnotation
-            .IsLikedBy(true, FilterComparison.NotContains, new List<int> { 1, 2 })
+            .Where(AnnotationFilter.IsLikedBy(FilterComparison.NotContains, new List<int> { 1, 2 })!)
             .ToListAsync();
 
         Assert.Single(result);
@@ -173,7 +173,7 @@ public class AnnotationFilterTests(ITestOutputHelper outputHelper) : AbstractDbT
 
         // MustContains [1, 2] should return only A1 (which has both 1 and 2)
         var result = await context.AppUserAnnotation
-            .IsLikedBy(true, FilterComparison.MustContains, new List<int> { 1, 2 })
+            .Where(AnnotationFilter.IsLikedBy(FilterComparison.MustContains, new List<int> { 1, 2 })!)
             .ToListAsync();
 
         Assert.Single(result);
@@ -188,7 +188,7 @@ public class AnnotationFilterTests(ITestOutputHelper outputHelper) : AbstractDbT
 
         // MustContains [2] should return A1 and A2 (both contain user 2)
         var result = await context.AppUserAnnotation
-            .IsLikedBy(true, FilterComparison.MustContains, new List<int> { 2 })
+            .Where(AnnotationFilter.IsLikedBy(FilterComparison.MustContains, new List<int> { 2 })!)
             .ToListAsync();
 
         Assert.Equal(2, result.Count);
@@ -204,36 +204,16 @@ public class AnnotationFilterTests(ITestOutputHelper outputHelper) : AbstractDbT
 
         // MustContains [1, 2, 99] - no annotation has all three
         var result = await context.AppUserAnnotation
-            .IsLikedBy(true, FilterComparison.MustContains, new List<int> { 1, 2, 99 })
+            .Where(AnnotationFilter.IsLikedBy(FilterComparison.MustContains, new List<int> { 1, 2, 99 })!)
             .ToListAsync();
 
         Assert.Empty(result);
     }
 
     [Fact]
-    public async Task IsLikedBy_ConditionFalse_ReturnsAll()
+    public void IsLikedBy_EmptyList_NoCondition()
     {
-        var (_, context, _) = await CreateDatabase();
-        await SetupIsLikedBy(context);
-
-        var result = await context.AppUserAnnotation
-            .IsLikedBy(false, FilterComparison.Equal, new List<int> { 1 })
-            .ToListAsync();
-
-        Assert.Equal(3, result.Count);
-    }
-
-    [Fact]
-    public async Task IsLikedBy_EmptyList_ReturnsAll()
-    {
-        var (_, context, _) = await CreateDatabase();
-        await SetupIsLikedBy(context);
-
-        var result = await context.AppUserAnnotation
-            .IsLikedBy(true, FilterComparison.Contains, new List<int>())
-            .ToListAsync();
-
-        Assert.Equal(3, result.Count);
+        Assert.Null(AnnotationFilter.IsLikedBy(FilterComparison.Contains, new List<int>()));
     }
 
     #endregion

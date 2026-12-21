@@ -10,9 +10,11 @@ using Kavita.Common;
 using Kavita.Common.Helpers;
 using Kavita.Models.Constants;
 using Kavita.Models.DTOs.Filtering.v2.Requests;
+using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.DTOs.Reader;
 using Kavita.Server.Attributes;
 using Kavita.Server.Extensions;
+using Kavita.Services.Helpers.SmartFilter;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Kavita.Server.Controllers;
@@ -27,16 +29,20 @@ public class AnnotationController(
     /// <summary>
     /// Returns a list of annotations for browsing
     /// </summary>
+    /// <remarks>Deprecated since v1.0.0, use <c>POST api/filter/v3/annotations</c></remarks>
     /// <param name="filter"></param>
     /// <param name="userParams"></param>
     /// <returns></returns>
+    [Obsolete("Use POST api/filter/v3/annotations")]
     [HttpPost("all-filtered")]
+    [SmartFilterErrors]
     public async Task<ActionResult<PagedList<AnnotationDto>>> GetAnnotationsForBrowse(AnnotationFilterDto filter, [FromQuery] UserParams? userParams)
     {
         var ct = HttpContext.RequestAborted;
         userParams ??= UserParams.Default;
 
-        var list = await unitOfWork.AnnotationRepository.GetAnnotationDtos(UserId, filter, userParams, ct);
+        var request = new FilterV3RequestDto { Filter = FilterV2ToV3Converter.Convert(filter) };
+        var list = await unitOfWork.AnnotationRepository.GetAnnotationDtos(UserId, request, userParams, ct);
         Response.AddPaginationHeader(list.CurrentPage, list.PageSize, list.TotalCount, list.TotalPages);
 
         return Ok(list);
@@ -242,13 +248,15 @@ public class AnnotationController(
     /// </summary>
     /// <returns></returns>
     [HttpPost("export-filter")]
+    [SmartFilterErrors]
     [DisallowRole(PolicyConstants.ReadOnlyRole)]
     public async Task<IActionResult> ExportAnnotationsFilter(AnnotationFilterDto filter, [FromQuery] UserParams? userParams)
     {
         var ct = HttpContext.RequestAborted;
         userParams ??= UserParams.Default;
 
-        var list = await unitOfWork.AnnotationRepository.GetAnnotationDtos(UserId, filter, userParams, ct);
+        var request = new FilterV3RequestDto { Filter = FilterV2ToV3Converter.Convert(filter) };
+        var list = await unitOfWork.AnnotationRepository.GetAnnotationDtos(UserId, request, userParams, ct);
         var annotations = list.Select(a => a.Id).ToList();
 
         var json = await annotationService.ExportAnnotations(UserId, annotations, ct);

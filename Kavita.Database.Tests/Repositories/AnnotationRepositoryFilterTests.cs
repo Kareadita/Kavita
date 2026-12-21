@@ -3,13 +3,16 @@ using System.Linq;
 using System.Threading.Tasks;
 using Kavita.API.Database;
 using Kavita.Common.Helpers;
+using Kavita.Database.Extensions.Filters.v3;
 using Kavita.Models.Builders;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v2.FilterFields;
 using Kavita.Models.DTOs.Filtering.v2.Requests;
+using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.User;
 using Kavita.Services.Builders;
+using Kavita.Services.Helpers.SmartFilter;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -46,6 +49,7 @@ public class AnnotationRepositoryFilterTests(ITestOutputHelper outputHelper) : A
             Annotation("Mine superman spoiler", reader.Id, superman, spoiler: true),
             Annotation("Shared batman", sharer.Id, batman, slot: 1, likes: [reader.Id]),
             Annotation("Shared hidden", sharer.Id, hidden),
+            Annotation("Shared superman slot 2", sharer.Id, superman, slot: 2),
             Annotation("Private batman", privateUser.Id, batman));
         await context.SaveChangesAsync();
 
@@ -82,7 +86,24 @@ public class AnnotationRepositoryFilterTests(ITestOutputHelper outputHelper) : A
         params AnnotationFilterStatementDto[] statements)
     {
         var filter = new AnnotationFilterDto { Combination = combination, Statements = [.. statements] };
-        var result = await data.UnitOfWork.AnnotationRepository.GetAnnotationDtos(data.ReaderId, filter, new UserParams());
+        return await Run(data, new FilterV3RequestDto { Filter = FilterV2ToV3Converter.Convert(filter) });
+    }
+
+    private static Task<List<string>> RunFilter(AnnotationTestData data, FilterCombination combination, params FilterNodeDto[] rules)
+    {
+        return Run(data, new FilterV3RequestDto
+        {
+            Filter = new FilterV3Dto
+            {
+                Entity = FilterEntityType.Annotation,
+                Root = new FilterGroupDto { Op = combination, Children = [.. rules] },
+            },
+        });
+    }
+
+    private static async Task<List<string>> Run(AnnotationTestData data, FilterV3RequestDto request)
+    {
+        var result = await data.UnitOfWork.AnnotationRepository.GetAnnotationDtos(data.ReaderId, request, new UserParams());
 
         return result.Select(a => a.SelectedText).Order().ToList();
     }
@@ -97,7 +118,7 @@ public class AnnotationRepositoryFilterTests(ITestOutputHelper outputHelper) : A
     {
         var data = await Setup();
 
-        Assert.Equal(["Mine batman", "Mine superman spoiler", "Shared batman"], await RunV2(data, FilterCombination.And));
+        Assert.Equal(["Mine batman", "Mine superman spoiler", "Shared batman", "Shared superman slot 2"], await RunV2(data, FilterCombination.And));
     }
 
     [Fact]
@@ -121,7 +142,7 @@ public class AnnotationRepositoryFilterTests(ITestOutputHelper outputHelper) : A
             Statement(AnnotationFilterField.Selection, FilterComparison.Matches, "superman"),
             Statement(AnnotationFilterField.LikedBy, FilterComparison.Contains, data.ReaderId));
 
-        Assert.Equal(["Mine superman spoiler", "Shared batman"], texts);
+        Assert.Equal(["Mine superman spoiler", "Shared batman", "Shared superman slot 2"], texts);
     }
 
     [Fact]
@@ -131,7 +152,7 @@ public class AnnotationRepositoryFilterTests(ITestOutputHelper outputHelper) : A
 
         var texts = await RunV2(data, FilterCombination.And, Statement(AnnotationFilterField.Spoiler, FilterComparison.Equal, true));
 
-        Assert.Equal(["Mine batman", "Shared batman"], texts);
+        Assert.Equal(["Mine batman", "Shared batman", "Shared superman slot 2"], texts);
     }
 
     [Fact]
@@ -142,6 +163,40 @@ public class AnnotationRepositoryFilterTests(ITestOutputHelper outputHelper) : A
         var texts = await RunV2(data, FilterCombination.And, Statement(AnnotationFilterField.HighlightSlot, FilterComparison.Contains, 1));
 
         Assert.Equal(["Mine batman"], texts);
+    }
+
+    [Fact]
+    public async Task V3_HighlightSlotInOr_OnlyOwnSlots()
+    {
+        var data = await Setup();
+
+        var texts = await RunFilter(data, FilterCombination.Or,
+            AnnotationFieldKeys.Rule(AnnotationFilterField.HighlightSlot, FilterComparison.Contains, "1"),
+            AnnotationFieldKeys.Rule(AnnotationFilterField.Selection, FilterComparison.Matches, "Shared batman"));
+
+        Assert.Equal(["Mine batman", "Shared batman"], texts);
+    }
+
+    [Fact]
+    public async Task V3_HighlightSlotNotContains_StillOnlyOwn()
+    {
+        var data = await Setup();
+
+        var texts = await RunFilter(data, FilterCombination.And,
+            AnnotationFieldKeys.Rule(AnnotationFilterField.HighlightSlot, FilterComparison.NotContains, "1"));
+
+        Assert.Equal(["Mine superman spoiler"], texts);
+    }
+
+    [Fact]
+    public async Task V3_SpoilerTrue_MatchesSpoilers()
+    {
+        var data = await Setup();
+
+        var texts = await RunFilter(data, FilterCombination.And,
+            AnnotationFieldKeys.Rule(AnnotationFilterField.Spoiler, FilterComparison.Equal, "true"));
+
+        Assert.Equal(["Mine superman spoiler"], texts);
     }
 
     private sealed record AnnotationTestData(IUnitOfWork UnitOfWork, int ReaderId, int BatmanId);
