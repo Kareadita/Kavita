@@ -307,5 +307,5 @@
     "cbl-repo-download-failed": "Невозможно загрузить {0} из репозитория CBL.",
     "github-unavailable": "GitHub недоступен, повторите попытку позже.",
     "kobo-sync-disabled": "KoboSync не включен на этом сервере",
-    "kobo-sync-on-deck-tag": "На палубе"
+    "kobo-sync-on-deck-tag": "На очереди"
 }
