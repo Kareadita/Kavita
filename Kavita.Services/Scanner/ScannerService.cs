@@ -966,19 +966,11 @@ public class ScannerService(
                 try
                 {
                     await metadataServiceScoped.GenerateCoversForSeries(serverSettings, libraryId, work.SeriesId, false, false);
-                }
-                catch (Exception ex)
-                {
-                    logger.LogError(ex, "[ScannerService] There was an issue generating covers for series {SeriesId} in {LibraryName}", work.SeriesId, libraryName);
-                }
-
-                try
-                {
                     await wordCountAnalyzerServiceScoped.ScanSeries(libraryId, work.SeriesId, forceUpdate);
                 }
                 catch (Exception ex)
                 {
-                    logger.LogError(ex, "[ScannerService] There was an issue calculating word count for series {SeriesId} in {LibraryName}", work.SeriesId, libraryName);
+                    logger.LogError(ex, "[ScannerService] There was an issue generating covers or counting words for series {SeriesId} in {LibraryName}. Retry the task from the UI.", work.SeriesId, libraryName);
                 }
             }
             finally
