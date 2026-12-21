@@ -622,7 +622,7 @@
         "folder-warnings-announcement": "Папки, требующие внимания: {{count}}. Подробности находятся под каждой папкой.",
         "folder-guide": "Кавита лучше всего работает с каждой серией в отдельной папке, названной вменяемым образом. Сначала прочитайте {{guideLink}}, иначе файлы могут не отображаться после сканирования.",
         "folder-guide-link": "папка и руководство по именованию",
-        "manage-reading-list-recommendation": "Рекомендуется: оставьте это значение и вместо этого создайте списки чтения с помощью {{managerLink}}.",
+        "manage-reading-list-recommendation": "Рекомендуется оставить эту настройку выключенной и создавать списки чтения с помощью {{managerLink}}.",
         "reading-list-manager-link": "Менеджер списка чтения",
         "kavitaplus-section-title": "Кавита+"
     },
@@ -1683,7 +1683,7 @@
         "popular-decades-title": "Популярные Десятилетия",
         "stats-loading": "Подсчет цифр. В больших библиотеках это может занять некоторое время.",
         "stats-load-error-title": "Не удалось загрузить итоговые данные сервера",
-        "stats-load-error-description": "Очень большие библиотеки или медленные диски могут сэкономить это время. Обновите страницу, чтобы повторить попытку."
+        "stats-load-error-description": "Очень большие библиотеки или медленные диски могут привести к превышению времени ожидания. Обновите страницу, чтобы повторить попытку."
     },
     "customize-dashboard-modal": {
         "description": "Вы можете настроить разные аспекты Kavita, меняя порядок элементов, управляя видимостью и привязывая умные фильтры/внешние источники к главной странице или боковой панели.",
@@ -1965,7 +1965,7 @@
         "confirm": "Подтвердить",
         "selected": "Выбрано",
         "libraries": "Библиотеки",
-        "no-data-filtered": "Нет товаров, соответствующих вашему текущему фильтру.",
+        "no-data-filtered": "Нет элементов, соответствующих текущему фильтру.",
         "no-data-filtered-description": "Измените или очистите фильтр, чтобы увидеть больше."
     },
     "preferences": {
@@ -2845,7 +2845,7 @@
         "volume-count": "{{match-series-result-item.volume-count}}",
         "chapter-count": "{{match-series-result-item.chapter-count}}",
         "special-count": "{{match-series-result-item.special-count}}",
-        "bad-match": "Плохой матч",
+        "bad-match": "Неверное сопоставление",
         "bad-match-tooltip": "Очистите все внешние идентификаторы и повторите поиск."
     },
     "errors": {
@@ -3117,7 +3117,7 @@
         "clients-opds-error": "Не удалось загрузить OPDS-ссылку для ключа: {{key}}",
         "no-data-description": "У вас пока нет ключей авторизации.",
         "no-data": "{{common.no-data}}",
-        "rotate-all": "Повернуть все",
+        "rotate-all": "Заменить все ключи",
         "confirm-rotate-all": "Вы уверены, что хотите поменять все ключи авторизации?"
     },
     "create-auth-key": {
@@ -4243,7 +4243,7 @@
         "series-missing-required-ids": "Отправить прогресс нельзя: у произведения нет нужных внешних ID",
         "chapter-missing-required-ids": "Отправить прогресс нельзя: у главы нет нужных внешних ID",
         "api-unavailable": "Кавита+ или провайдер недоступен",
-        "missing-provider-id": "Невозможно прокрутку, так как в этой серии отсутствует внешний идентификатор этого поставщика."
+        "missing-provider-id": "Невозможно отправить прогресс: у этого произведения нет внешнего идентификатора для данного поставщика."
     },
     "metadata-provider-title-pipe": {
         "hardcover": "Hardcover",
@@ -4754,7 +4754,7 @@
         "book-service": "Обработка книг",
         "archive-service": "Обработка архивов",
         "scanner": "Сканер",
-        "kepubify": "Конверсия Кепаба"
+        "kepubify": "Преобразование Kepub"
     },
     "media-error-reason-pipe": {
         "unknown": "Неизвестная ошибка",
@@ -4876,17 +4876,17 @@
         "docker-guide-link": "Руководство по докеру"
     },
     "kepubify-source-pipe": {
-        "shipped": "Отправлено",
+        "shipped": "Встроенный kepubify",
         "custom": "Пользовательский kepubify из appsettings.json"
     },
     "kobo-device-preset-pipe": {
-        "custom": "Обычай",
-        "libra-colour": "Цвет Весов",
-        "clara-colour": "Клара Колор",
-        "libra-two": "Весы 2 / Весы H2O",
-        "clara-bw": "Клара BW / Клара 2E / Клара HD",
-        "sage": "Мудрец / Форма",
-        "elipsa": "Элипса / Аура ONE"
+        "custom": "Пользовательский",
+        "libra-colour": "Libra Colour",
+        "clara-colour": "Clara Colour",
+        "libra-two": "Libra 2 / Libra H2O",
+        "clara-bw": "Clara BW / Clara 2E / Clara HD",
+        "sage": "Sage / Forma",
+        "elipsa": "Elipsa / Aura ONE"
     },
     "kobo-crop-mode-pipe": {
         "off": "Выключенный",
@@ -4930,8 +4930,8 @@
         "sync-item-limit-tooltip": "Максимальное количество элементов, отправляемых на устройство за один запрос синхронизации. От 25 до 100.",
         "forward-to-kobo-store-label": "Вперед в Кобо",
         "forward-to-kobo-store-tooltip": "Включите функции Kobo Store на своей электронной книге, включая покупку книг, Discover и просмотр покупок Kobo рядом с вашей библиотекой Kavita. Отключите, чтобы ваше устройство не связывалось с серверами Kobo.",
-        "create-on-deck-collection-label": "На палубе тег",
-        "create-on-deck-collection-tooltip": "Синхронизируйте On Deck с Kobo как тег",
+        "create-on-deck-collection-label": "Тег «На очереди»",
+        "create-on-deck-collection-tooltip": "Синхронизировать «На очереди» с Kobo как тег",
         "sync-sources-title": "Синхронизировать источники",
         "sync-sources-tooltip": "Настройте, какие книги/главы следует синхронизировать с вашим Kobo. Все синхронизируется для каждого источника, если не выбраны определенные элементы.",
         "sync-libraries-label": "Библиотеки",
@@ -4982,7 +4982,7 @@
         "no-data-description": "Для этого устройства нет глав, доступных для восстановления.",
         "selected-count": "{{selected}} из {{total}} выбрано",
         "select-all": "{{common.select-all}}",
-        "clear-selection": "Прозрачный",
+        "clear-selection": "Снять выделение",
         "load-error-title": "Не удалось загрузить сведения о главе.",
         "load-error-description": "Закройте диалог и повторите попытку.",
         "cancel": "{{common.cancel}}",
@@ -5026,7 +5026,7 @@
         "image-processing-title": "Обработка изображений",
         "quality-label": "Качество изображения",
         "quality-tooltip": "Качество JPEG каждой страницы. Выше выглядит лучше, но файлы большего размера.",
-        "crop-margins-label": "Урожайность",
+        "crop-margins-label": "Обрезка полей",
         "crop-margins-tooltip": "Обрезает пустую рамку вокруг каждой страницы, чтобы изображение занимало большую часть экрана, но не более чем на 10 % с каждой стороны.",
         "spreads-label": "Двухстраничные развороты",
         "spreads-tooltip": "Разделение разрезает разворот на две страницы в порядке чтения. Поворот поворачивает его вбок, чтобы заполнить экран. Очень широкие страницы поворачиваются, а не разделяются.",
@@ -5053,9 +5053,9 @@
         "add-title": "Добавить внешний источник",
         "edit-title": "Изменить {{name}}",
         "name-label": "Имя",
-        "host-label": "Хозяин",
+        "host-label": "Адрес сервера",
         "api-key-label": "API-ключ",
-        "api-key-help": "Не требуется автоматический вход в систему, когда хост использует OIDC.",
+        "api-key-help": "API-ключ не нужен для автоматического входа, если сервер использует OIDC.",
         "name-not-unique": "У вас уже есть внешний источник с таким названием.",
         "host-not-unique": "У вас уже есть внешний источник с этим хостом.",
         "save": "{{common.save}}",
