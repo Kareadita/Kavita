@@ -1648,6 +1648,15 @@ export class MangaReaderComponent implements OnInit, AfterViewInit, OnDestroy {
         return;
       }
 
+      // The bottom pull-to-load sentinel fires this same call when the user overshoots the end of
+      // the final chapter with flung momentum. Kicking the reader out to the series page (with the
+      // rate modal) on an overshoot feels like being ejected mid-read; keep the reader open there
+      // and only exit on explicit navigation (toolbar button / keyboard next-chapter).
+      if (saveMaxProgress) {
+        this.toastr.warning(translate('toasts.no-next-chapter', {entity: this.entityTitleService.formatChapterName(this.libraryType).toLowerCase()}));
+        return;
+      }
+
       if (this.readingListMode) {
         this.closeReader();
         return;
