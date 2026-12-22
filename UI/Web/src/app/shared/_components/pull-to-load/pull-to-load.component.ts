@@ -1,4 +1,5 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -143,6 +144,8 @@ export class PullToLoadComponent {
     this.destroyRef.onDestroy(() => {
       this.teardown();
     });
+
+    afterNextRender(() => this.installProbe(), {manualCleanup: true});
   }
 
   /**
@@ -321,6 +324,21 @@ export class PullToLoadComponent {
       return;
     }
 
+    // Scroll-through completion: the trigger sentinel is fully inside the scroll container's
+    // client box. This is the scroll-mechanical definition of "the strip has been pulled out
+    // in full": where the visual viewport is occluded (Android dynamic toolbars) the primary
+    // bounds above never let the sentinel read as visible, yet a strip fully exposed inside
+    // the scroller means the user has physically scrolled through all of it. On unoccluded
+    // geometries this is equivalent to the primary check — desktop behaviour is unchanged.
+    const sentinelRect = this.triggerSentinel().nativeElement.getBoundingClientRect();
+    const scroller = this.scrollBox();
+    if (this.direction() === 'up'
+      ? sentinelRect.bottom <= scroller.clientHeight + 2
+      : sentinelRect.top >= -2) {
+      this.fire();
+      return;
+    }
+
     if (this.progress() >= TRIGGER_EDGE_PROGRESS && this.isPinnedToScrollEdge()) {
       this.fire();
     }
@@ -485,7 +503,19 @@ export class PullToLoadComponent {
   private getVisibleBounds(): [number, number, number, number] {
     const scrollEl = this.resolveScrollElement();
     if (scrollEl instanceof Window) {
-      return [0, 0, this.document.documentElement.clientHeight, this.document.documentElement.clientWidth];
+      // documentElement.clientHeight goes stale on browsers with dynamic toolbars
+      // (measured on the OPPO Find N6 under Opera: html keeps the pre-hide height while the
+      // body scroller grows), and the visual viewport can differ from layout metrics on
+      // every mobile browser. The scroll container's client box and the visual viewport are
+      // the two trustworthy measurements, so the visible bounds are their intersection —
+      // otherwise the pull-to-load strip can never fill no matter how far the user drags.
+      const scroller = this.scrollBox();
+      const vv = window.visualViewport;
+      const top = vv ? Math.max(0, vv.offsetTop) : 0;
+      const left = vv ? Math.max(0, vv.offsetLeft) : 0;
+      const bottom = vv ? Math.min(scroller.clientHeight, vv.height + vv.offsetTop) : scroller.clientHeight;
+      const right = vv ? Math.min(scroller.clientWidth, vv.width + vv.offsetLeft) : scroller.clientWidth;
+      return [top, left, bottom, right];
     }
     const r = scrollEl.getBoundingClientRect();
     return [r.top, r.left, r.bottom, r.right];
@@ -536,5 +566,83 @@ export class PullToLoadComponent {
     this.teardownScrollListener();
     this.clearArmTimeout();
     this.clearFireTimeout();
+  }
+
+  /**
+   * Field instrumentation kept in the shipped bundle (default OFF):
+   * window.__ptlProbes is always available for automated tests; the on-screen green panel
+   * renders only when the URL hash contains #probe or localStorage['__ptlPanel'] === '1'.
+   * Read-only: never alters the state machine.
+   */
+  private probeTimer: ReturnType<typeof setInterval> | null = null;
+
+  private probeSnapshot(): Record<string, number | boolean | string | null> {
+    const sb = this.scrollBox();
+    const rect = this.container().nativeElement.getBoundingClientRect();
+    const vv = window.visualViewport;
+    const [bTop, bBottom] = this.getScrollBounds();
+    return {
+      dir: this.direction(),
+      state: ['Idle', 'Armed', 'Triggered'][this.state()],
+      prog: +(this.progress() * 100).toFixed(1),
+      stuck: Math.round(this.stuckPullPx),
+      sent: this.isFullyVisible(this.triggerSentinel().nativeElement),
+      top: Math.round(sb.scrollTop),
+      max: sb.scrollHeight - sb.clientHeight,
+      rem: Math.round(sb.scrollHeight - sb.clientHeight - sb.scrollTop),
+      sh: sb.scrollHeight,
+      ch: sb.clientHeight,
+      ih: Math.round(window.innerHeight),
+      dpr: window.devicePixelRatio,
+      vvH: vv ? Math.round(vv.height) : -1,
+      vvY: vv ? Math.round(vv.offsetTop) : -1,
+      vvS: vv ? +vv.scale.toFixed(2) : -1,
+      docCH: this.document.documentElement.clientHeight,
+      bTop: Math.round(bTop),
+      bBot: Math.round(bBottom),
+      stripT: Math.round(rect.top),
+      stripB: Math.round(rect.bottom),
+      stripH: Math.round(rect.height),
+      armedRem: this.armedHeightRem(),
+      mob: this.breakpointService.isMobile(),
+    };
+  }
+
+  private installProbe() {
+    const w = window as unknown as {__ptlProbes?: Array<() => Record<string, unknown>>};
+    w.__ptlProbes = w.__ptlProbes ?? [];
+    w.__ptlProbes.push(() => this.probeSnapshot());
+    const panelOn = /#probe/.test(location.hash) || (() => {
+      try {
+        return this.document.defaultView?.localStorage.getItem('__ptlPanel') === '1';
+      } catch {
+        return false;
+      }
+    })();
+    if (!panelOn || this.direction() !== 'up') return; // single panel: the bottom (next-chapter) strip
+
+    const panel = this.document.createElement('div');
+    panel.setAttribute(
+      'style',
+      'position:fixed;right:6px;bottom:70px;z-index:2147483647;font:10px monospace;' +
+        'color:#0f0;background:rgba(0,0,0,.78);padding:4px 6px;white-space:pre;' +
+        'pointer-events:none;line-height:1.35;border-radius:4px;',
+    );
+    this.document.body.appendChild(panel);
+    this.probeTimer = setInterval(() => {
+      const s = this.probeSnapshot();
+      panel.textContent =
+        `PTL ${s.dir} ${s.state} P${s.prog}% stk${s.stuck} sent:${s.sent}\n` +
+        `top ${s.top}/${s.max} rem ${s.rem} sh ${s.sh} ch ${s.ch}\n` +
+        `ih ${s.ih} dpr ${s.dpr} vv ${s.vvH}/${s.vvY}x${s.vvS} docCH ${s.docCH}\n` +
+        `strip ${s.stripT}..${s.stripB} h${s.stripH} bBot ${s.bBot} armed ${s.armedRem}${s.mob ? 'M' : 'D'}`;
+    }, 150);
+    this.destroyRef.onDestroy(() => {
+      if (this.probeTimer !== null) {
+        clearInterval(this.probeTimer);
+        this.probeTimer = null;
+      }
+      panel.remove();
+    });
   }
 }
