@@ -40,6 +40,16 @@ const TRIGGER_EDGE_PROGRESS = 0.35;
 /** How close to the container edge (px) counts as pinned for the edge-fallback trigger. */
 const SCROLL_EDGE_TOLERANCE_PX = 16;
 
+/**
+ * Pull distance (px) dragged against a scroll position that refuses to move before the
+ * stuck-gesture trigger fires. Some mobile browsers (e.g. Opera on certain devices) clamp
+ * touch scrolling to the visual viewport, leaving the last stretch of the document
+ * unreachable: scrollTop never reaches the scroll range end, so the pinned-edge check can
+ * never hold. Dragging hard with scrollTop frozen is physically only possible at a scroll
+ * boundary, so continued pull past this distance is the same intent as a full pull-through.
+ */
+const STUCK_GESTURE_MIN_PX = 24;
+
 export const enum PullState {
   Idle,
   Armed,
@@ -109,6 +119,12 @@ export class PullToLoadComponent {
   private fireTimeoutId: ReturnType<typeof setTimeout> | null = null;
   private scrollListener: (() => void) | null = null;
   private isCompensatingScroll = false;
+  /** Accumulated pull distance dragged against a frozen scroll position (stuck-gesture trigger). */
+  private stuckPullPx = 0;
+  /** Scroll offset the current stuck-pull streak started at, or null when re-baselining. */
+  private stuckBaseTop: number | null = null;
+  /** Y of the last touchmove, to measure per-move drag deltas. */
+  private lastTouchY: number | null = null;
 
   constructor() {
     effect(() => {
@@ -130,16 +146,83 @@ export class PullToLoadComponent {
    * Attaches a single scroll listener that drives the entire state machine:
    * Idle: checks if the resting-height container is fully visible -> arms after delay
    * Armed: tracks scroll-through progress -> fires when sentinel is visible
+   * Passive touch/wheel listeners add the stuck-gesture fallback: a drag that keeps pulling
+   * while scrollTop is frozen can only happen at a (browser enforced) scroll boundary, so it
+   * counts as completed pull-through once past TRIGGER_EDGE_PROGRESS of the armed region.
    */
   private setupScrollListener() {
     this.teardownScrollListener();
 
     const scrollEl = this.resolveScrollElement();
-    const scrollTarget = scrollEl instanceof Window ? this.document.body : scrollEl;
+    const scrollTarget: HTMLElement | Window = scrollEl instanceof Window ? this.document.body : scrollEl;
 
     const onScroll = () => this.onScroll();
+    const onTouchStart = (event: TouchEvent) => {
+      this.lastTouchY = event.touches[0]?.clientY ?? null;
+      this.resetStuckTracking();
+    };
+    const onTouchMove = (event: TouchEvent) => {
+      const y = event.touches[0]?.clientY;
+      if (y === undefined) return;
+      const prevY = this.lastTouchY ?? y;
+      this.lastTouchY = y;
+      // 'up' strips pull forward with an upward finger drag, 'down' strips with a downward one
+      const pullPx = (this.direction() === 'up' ? prevY - y : y - prevY);
+      this.onGestureDelta(Math.max(0, pullPx));
+    };
+    const onTouchEnd = () => {
+      this.lastTouchY = null;
+      this.resetStuckTracking();
+    };
+    const onWheel = (event: WheelEvent) => {
+      const pullPx = this.direction() === 'up' ? event.deltaY : -event.deltaY;
+      this.onGestureDelta(Math.max(0, pullPx));
+    };
+
     scrollTarget.addEventListener('scroll', onScroll, {passive: true});
-    this.scrollListener = () => scrollTarget.removeEventListener('scroll', onScroll);
+    scrollTarget.addEventListener('touchstart', onTouchStart, {passive: true});
+    scrollTarget.addEventListener('touchmove', onTouchMove, {passive: true});
+    scrollTarget.addEventListener('touchend', onTouchEnd, {passive: true});
+    scrollTarget.addEventListener('touchcancel', onTouchEnd, {passive: true});
+    scrollTarget.addEventListener('wheel', onWheel, {passive: true});
+
+    this.scrollListener = () => {
+      scrollTarget.removeEventListener('scroll', onScroll);
+      scrollTarget.removeEventListener('touchstart', onTouchStart);
+      scrollTarget.removeEventListener('touchmove', onTouchMove);
+      scrollTarget.removeEventListener('touchend', onTouchEnd);
+      scrollTarget.removeEventListener('touchcancel', onTouchEnd);
+      scrollTarget.removeEventListener('wheel', onWheel);
+    };
+  }
+
+  /**
+   * A gesture segment of pullPx px in the trigger direction. While the page still scrolls,
+   * every segment just re-baselines; only when scrollTop refuses to move does the pull
+   * accumulate, and enough accumulation at real progress fires the trigger.
+   */
+  private onGestureDelta(pullPx: number) {
+    if (pullPx <= 0 || this.disabled() || this.isCompensatingScroll || this.state() !== PullState.Armed) {
+      this.resetStuckTracking();
+      return;
+    }
+
+    const top = this.currentScrollTop();
+    if (this.stuckBaseTop === null || Math.abs(top - this.stuckBaseTop) > 1) {
+      this.stuckBaseTop = top;
+      this.stuckPullPx = 0;
+      return;
+    }
+
+    this.stuckPullPx += pullPx;
+    if (this.stuckPullPx >= STUCK_GESTURE_MIN_PX && this.progress() >= TRIGGER_EDGE_PROGRESS) {
+      this.fire();
+    }
+  }
+
+  private resetStuckTracking() {
+    this.stuckPullPx = 0;
+    this.stuckBaseTop = null;
   }
 
   private onScroll() {
@@ -241,23 +324,30 @@ export class PullToLoadComponent {
   }
 
   /**
+   * The box whose scrollTop actually tracks the reader's scroll. For page scroll this may be
+   * documentElement or, in the reader's fixed-height overflow layout, body — whichever one can
+   * actually scroll. Reading raw offsets from it is immune to any layout/visual viewport
+   * coordinate mismatch.
+   */
+  private scrollBox(): HTMLElement {
+    const scrollEl = this.resolveScrollElement();
+    if (!(scrollEl instanceof Window)) return scrollEl;
+    const body = this.document.body;
+    return body && body.scrollHeight > body.clientHeight ? body : this.document.documentElement;
+  }
+
+  private currentScrollTop(): number {
+    return this.scrollBox().scrollTop;
+  }
+
+  /**
    * True when the scroll position cannot go further in the trigger direction:
    * for 'up' strips pinned at the bottom of the scroll range, for 'down' strips
    * pinned at the top. Reads raw scroll offsets so it is immune to any mismatch
    * between layout/visual viewport coordinate systems.
    */
   private isPinnedToScrollEdge(): boolean {
-    const scrollEl = this.resolveScrollElement();
-    let element: HTMLElement;
-    if (scrollEl instanceof Window) {
-      const doc = this.document.documentElement;
-      // Page scroll may live on documentElement or, with fixed-height overflow
-      // layouts (the reader), on body. Prefer whichever box can actually scroll.
-      const body = this.document.body;
-      element = body && body.scrollHeight > body.clientHeight ? body : doc;
-    } else {
-      element = scrollEl;
-    }
+    const element = this.scrollBox();
 
     const maxScroll = element.scrollHeight - element.clientHeight;
     if (maxScroll <= 0) return true;
