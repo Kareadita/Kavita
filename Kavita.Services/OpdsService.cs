@@ -211,7 +211,8 @@ public class OpdsService(
         var userId = UnpackRequest(request, out var apiKey, out var prefix, out _);
 
         var filters = await unitOfWork.AppUserSmartFilterRepository
-            .GetPagedDtosByUserIdAsync(userId, [FilterEntityType.Series, FilterEntityType.ReadingList], GetUserParams(request.PageNumber), ct);
+            .GetPagedDtosByUserIdAsync(userId, [FilterEntityType.Series, FilterEntityType.ReadingList, FilterEntityType.Chapter],
+                GetUserParams(request.PageNumber), ct);
         var feed = CreateFeed(await localizationService.TranslateAsync(userId, "smartFilters"), $"{apiKey}/smart-filters", apiKey, prefix);
         SetFeedId(feed, "smartFilters");
 
@@ -454,6 +455,21 @@ public class OpdsService(
                 }
                 AddPagination(feed, readingLists, $"{prefix}{apiKey}/smart-filters/{request.EntityId}/");
                 break;
+            case FilterEntityType.Chapter:
+                PagedList<StandaloneChapterDto> chapters;
+                try
+                {
+                    var chapterFilter = new FilterV3RequestDto { Filter = SmartFilterV3Encoder.Decode(filter.Filter) };
+                    chapters = await unitOfWork.ChapterRepository.GetChapterDtoForFilterAsync(userId, userParams, chapterFilter, ct);
+                }
+                catch (KavitaException ex)
+                {
+                    throw new OpdsException(await localizationService.TranslateAsync(userId, ex.Message));
+                }
+
+                await AddChapterEntries(feed, chapters, userId, request, ct);
+                AddPagination(feed, chapters, $"{prefix}{apiKey}/smart-filters/{request.EntityId}/");
+                break;
             case FilterEntityType.Person:
                 throw new OpdsException("OPDS feed generation is not implemented for Person smart filters");
             case FilterEntityType.Annotation:
@@ -461,6 +477,28 @@ public class OpdsService(
         }
 
         return feed;
+    }
+
+    private async Task AddChapterEntries(Feed feed, IList<StandaloneChapterDto> chapters, int userId, IOpdsRequest request,
+        CancellationToken ct)
+    {
+        if (chapters.Count == 0) return;
+
+        var seriesById = (await unitOfWork.SeriesRepository
+                .GetSeriesDtoForIdsAsync(chapters.Select(c => c.SeriesId).Distinct(), userId, ct))
+            .ToDictionary(s => s.Id);
+        var volumesById = (await unitOfWork.VolumeRepository
+                .GetVolumesDtosAsync(chapters.Select(c => c.VolumeId).Distinct(), ct))
+            .ToDictionary(v => v.Id);
+        var namingContexts = await LocalizedNamingContext.CreateAsync(namingService, localizationService, userId,
+            chapters.Select(c => c.LibraryType).Distinct());
+
+        foreach (var chapter in chapters)
+        {
+            volumesById.TryGetValue(chapter.VolumeId, out var volume);
+            feed.Entries.Add(CreateChapterFeedEntry(seriesById[chapter.SeriesId], volume, chapter,
+                namingContexts[chapter.LibraryType], request));
+        }
     }
 
     public async Task<Feed> GetSeriesFromCollection(OpdsItemsFromEntityIdRequest request, CancellationToken ct = default)

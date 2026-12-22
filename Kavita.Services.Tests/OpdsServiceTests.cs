@@ -17,7 +17,9 @@ using Kavita.Database;
 using Kavita.Database.Tests;
 using Kavita.Models.Builders;
 using Kavita.Models.Constants;
+using Kavita.Database.Extensions.Filters.v3;
 using Kavita.Models.DTOs.Filtering.v2;
+using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.DTOs.OPDS;
 using Kavita.Models.DTOs.OPDS.Requests;
 using Kavita.Models.DTOs.Progress;
@@ -26,6 +28,7 @@ using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.ReadingLists;
 using Kavita.Models.Entities.User;
 using Kavita.Services.Builders;
+using Kavita.Services.Helpers.SmartFilter;
 using Kavita.Services.Reading;
 using Kavita.Services.ReadingLists;
 using Kavita.Services.Scanner;
@@ -822,6 +825,68 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
 
         Assert.Equal(OpdsService.PageSize, feed.Entries.Count);
         ValidatePaginationLinks(feed, OpdsService.FirstPageNumber, expectNext: true, expectPrev: false);
+    }
+
+    [Fact]
+    public async Task ResolveSmartFilter_Chapter_KeepsReadingListOrder()
+    {
+        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (opdsService, _) = SetupService(unitOfWork, mapper);
+        var user = await SetupSeriesAndUser(context, unitOfWork, 3);
+        var readingList = await CreateReadingList(context, unitOfWork, "Event", user.Id, [(3, 3, 5), (1, 1, 1), (2, 2, 3)]);
+        var smartFilter = await CreateSmartFilter(context, user.Id, "Event Order",
+            ChapterFilter(ChapterFieldKeys.Rule(ChapterFilterField.ReadingLists, FilterComparison.Contains, readingList.Id.ToString())),
+            FilterEntityType.Chapter);
+
+        var feed = await opdsService.ResolveSmartFilter(await SmartFilterRequest(unitOfWork, user, smartFilter.Id));
+
+        Assert.Equal(["5", "1", "3"], feed.Entries.Select(e => e.Id));
+    }
+
+    [Fact]
+    public async Task GetSmartFilters_ListsChapterFilters()
+    {
+        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (opdsService, _) = SetupService(unitOfWork, mapper);
+        var user = await SetupSeriesAndUser(context, unitOfWork);
+        await CreateSmartFilter(context, user.Id, "Series", "combination=0");
+        await CreateSmartFilter(context, user.Id, "Chapters", ChapterFilter(), FilterEntityType.Chapter);
+        await CreateSmartFilter(context, user.Id, "People", "combination=0", FilterEntityType.Person);
+
+        var feed = await opdsService.GetSmartFilters(new OpdsPaginatedCatalogueRequest
+        {
+            ApiKey = user.GetOpdsAuthKey(),
+            Prefix = OpdsService.DefaultApiPrefix,
+            BaseUrl = string.Empty,
+            UserId = user.Id,
+            Preferences = await unitOfWork.UserRepository.GetOpdsPreferences(user.Id),
+            PageNumber = OpdsService.FirstPageNumber
+        });
+
+        Assert.Equal(["Chapters", "Series"], feed.Entries.Select(e => e.Title).Order());
+    }
+
+    private static string ChapterFilter(params FilterNodeDto[] rules)
+    {
+        return SmartFilterV3Encoder.Encode(new FilterV3Dto
+        {
+            Entity = FilterEntityType.Chapter,
+            Root = new FilterGroupDto { Op = FilterCombination.And, Children = [.. rules] },
+        });
+    }
+
+    private static async Task<OpdsItemsFromEntityIdRequest> SmartFilterRequest(IUnitOfWork unitOfWork, AppUser user, int smartFilterId)
+    {
+        return new OpdsItemsFromEntityIdRequest
+        {
+            ApiKey = user.GetOpdsAuthKey(),
+            Prefix = OpdsService.DefaultApiPrefix,
+            BaseUrl = string.Empty,
+            UserId = user.Id,
+            Preferences = await unitOfWork.UserRepository.GetOpdsPreferences(user.Id),
+            EntityId = smartFilterId,
+            PageNumber = OpdsService.FirstPageNumber
+        };
     }
 
     [Fact]
