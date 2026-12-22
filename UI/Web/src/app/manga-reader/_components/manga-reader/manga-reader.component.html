@@ -123,7 +123,7 @@
                                    (pageNumChange)="handleWebtoonPageChange($event)"
                                    [totalPages]="maxPages()"
                                    [urlProvider]="getPageUrl"
-                                   (loadNextChapter)="loadNextChapter(true)"
+                                   (loadNextChapter)="loadNextChapter(true, $event)"
                                    (loadPrevChapter)="loadPrevChapter()"
                                    [bookmarkPage]="showBookmarkEffectEvent"
                                    [fullscreenToggled]="fullscreenEvent"

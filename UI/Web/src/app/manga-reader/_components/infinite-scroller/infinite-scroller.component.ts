@@ -127,7 +127,8 @@ export class InfiniteScrollerComponent implements OnInit {
   readingProfile = input.required<ReadingProfile>();
   chapterId = input.required<number>();
 
-  readonly loadNextChapter = output<void>();
+  /** 'pull': scroll-through at the chapter end; 'click': explicit press on the preview card. */
+  readonly loadNextChapter = output<'pull' | 'click'>();
   readonly loadPrevChapter = output<void>();
 
   goToPage = input<BehaviorSubject<number>>();
@@ -193,6 +194,8 @@ export class InfiniteScrollerComponent implements OnInit {
    * settles, as long as the user is still at the bottom of the chapter.
    */
   private pendingBottomNextChapter = false;
+  /** Provenance of the deferred request, replayed unchanged when settlePage/setPageNum honors it. */
+  private pendingBottomNextChapterOrigin: 'pull' | 'click' = 'pull';
   /**
    * An IntersectionObserver prefetch window was skipped (pending pages or active scrolling) and
    * therefore never replayed - entries only fire on visibility flips. Replay the skipped window
@@ -394,6 +397,10 @@ export class InfiniteScrollerComponent implements OnInit {
       goToPage.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(page => {
         const isSamePage = this.pageNum() === page;
         if (isSamePage) { return; }
+        // A page jump supersedes any deferred bottom request: the viewport only moves to the
+        // target page once pending images settle, so honoring the request in between would
+        // switch chapters instead of jumping to the page the user picked.
+        this.pendingBottomNextChapter = false;
         this.debugLog('[GoToPage] jump has occurred from ' + this.pageNum() + ' to ' + page);
 
         if (this.pageNum() < page) {
@@ -720,6 +727,22 @@ export class InfiniteScrollerComponent implements OnInit {
       }
     }
 
+    // Complete a waiting jump before growing the queue: extending prefetch first enqueues new
+    // pending pages, and their requests could hold the deferred scroll indefinitely - every
+    // settle may extend the window again, restarting the wait.
+    if (this.allImagesLoaded() && this.scrollToCurrentPageWhenSettled) {
+      this.scrollToCurrentPageWhenSettled = false;
+
+      this.debugLog('[Initialization] All pending images have settled');
+      this.debugLog('[Image Load] ! Loaded current page !', this.pageNum());
+      this.currentPageElem = this.document.querySelector('img#page-' + this.pageNum());
+      if (this.currentPageElem && !this.isElementVisible(this.currentPageElem)) {
+        this.scrollToCurrentPage();
+      } else {
+        this.jumpPending = false;
+      }
+    }
+
     if (this.allImagesLoaded() && (this.skippedIntersectionPrefetch || this.highestVisibleQueuedPage() >= this.highestQueuedPage())) {
       // Two independent starvation sources end here: (1) a prefetch window lost to the
       // IntersectionObserver skip above - visibility flips are consumed once and never redelivered;
@@ -732,18 +755,6 @@ export class InfiniteScrollerComponent implements OnInit {
       const edge = this.highestVisibleQueuedPage();
       this.debugLog('[Image Load] Extending prefetch window at queue edge', edge);
       this.prefetchWebtoonImages(edge >= 0 ? edge : undefined);
-    }
-
-    if (!this.allImagesLoaded() || !this.scrollToCurrentPageWhenSettled) return;
-    this.scrollToCurrentPageWhenSettled = false;
-
-    this.debugLog('[Initialization] All pending images have settled');
-    this.debugLog('[Image Load] ! Loaded current page !', this.pageNum());
-    this.currentPageElem = this.document.querySelector('img#page-' + this.pageNum());
-    if (this.currentPageElem && !this.isElementVisible(this.currentPageElem)) {
-      this.scrollToCurrentPage();
-    } else {
-      this.jumpPending = false;
     }
   }
 
@@ -851,15 +862,19 @@ export class InfiniteScrollerComponent implements OnInit {
 
   /**
    * Move to the next chapter and set the page
+   * @param origin 'pull' when the bottom pull-to-load completed the scroll-through,
+   *               'click' when the end card was explicitly pressed. Deferred requests replay it unchanged.
    */
-  moveToNextChapter() {
+  moveToNextChapter(origin: 'pull' | 'click' = 'pull') {
     if (!this.allImagesLoaded()) {
       // Don't drop the request: switch once the pending pages settle (see settlePage). Dropping
       // here left the bottom sentinel silently dead whenever images were still loading.
       this.pendingBottomNextChapter = true;
+      this.pendingBottomNextChapterOrigin = origin;
       return;
     }
 
+    this.pendingBottomNextChapterOrigin = origin;
     this.gotoNextChapterFromBottom();
   }
 
@@ -868,9 +883,11 @@ export class InfiniteScrollerComponent implements OnInit {
    */
   private gotoNextChapterFromBottom() {
     this.pendingBottomNextChapter = false;
+    const origin = this.pendingBottomNextChapterOrigin;
+    this.pendingBottomNextChapterOrigin = 'pull';
 
     this.setPageNum(this.totalPages());
-    this.loadNextChapter.emit(undefined);
+    this.loadNextChapter.emit(origin);
   }
 
   /**
@@ -917,6 +934,13 @@ export class InfiniteScrollerComponent implements OnInit {
     // re-attempted every time scrolling updates the page, so a user who drifts off the bottom
     // edge while waiting and then comes back still gets the switch they asked for.
     // gotoNextChapterFromBottom clears the flag before re-entering, so this cannot recurse.
+    if (this.pendingBottomNextChapter && this.isFarFromScrollBottom()) {
+      // The user has clearly moved on to re-read the chapter; the old bottom request is stale.
+      // Without this drop it survives a far scroll-away (no further image settles to run the
+      // settlePage staleness check) and fires when they next return to the bottom.
+      this.debugLog('[Scroll] Dropping stale deferred next chapter request');
+      this.pendingBottomNextChapter = false;
+    }
     if (this.pendingBottomNextChapter && this.allImagesLoaded() && this.isAtScrollBottom()) {
       this.debugLog('[Scroll] Honoring deferred next chapter request at chapter end');
       this.gotoNextChapterFromBottom();

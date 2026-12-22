@@ -40,7 +40,8 @@ export class ChapterCapComponent {
   readonly backgroundColor = input<string | undefined>(undefined);
   readonly textColor = input<string | undefined>(undefined);
 
-  readonly activated = output<void>();
+  /** 'pull': the pull-to-load gesture completed the scroll-through; 'click': the preview card was pressed. */
+  readonly activated = output<'pull' | 'click'>();
 
   readonly pullState = computed(() => this.pullToLoad()?.state() ?? PullState.Idle);
 }

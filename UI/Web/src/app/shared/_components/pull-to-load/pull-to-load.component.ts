@@ -40,6 +40,9 @@ const TRIGGER_EDGE_PROGRESS = 0.35;
 /** How close to the container edge (px) counts as pinned for the edge-fallback trigger. */
 const SCROLL_EDGE_TOLERANCE_PX = 16;
 
+/** Pixel height assumed for one wheel line when WheelEvent.deltaMode reports LINE units. */
+const WHEEL_LINE_PX = 40;
+
 /**
  * Pull distance (px) dragged against a scroll position that refuses to move before the
  * stuck-gesture trigger fires. Some mobile browsers (e.g. Opera on certain devices) clamp
@@ -179,7 +182,15 @@ export class PullToLoadComponent {
       this.lastTouchY = null;
     };
     const onWheel = (event: WheelEvent) => {
-      const pullPx = this.direction() === 'up' ? event.deltaY : -event.deltaY;
+      // deltaY is measured in lines or pages on some browsers/OSes (deltaMode 1/2); convert to
+      // pixels so the touch-derived thresholds behave the same for wheel input.
+      let delta = event.deltaY;
+      if (event.deltaMode === WheelEvent.DOM_DELTA_LINE) {
+        delta *= WHEEL_LINE_PX;
+      } else if (event.deltaMode === WheelEvent.DOM_DELTA_PAGE) {
+        delta *= scrollEl instanceof Window ? window.innerHeight : scrollEl.clientHeight;
+      }
+      const pullPx = this.direction() === 'up' ? delta : -delta;
       this.onGestureDelta(Math.max(0, pullPx));
     };
 
@@ -230,6 +241,12 @@ export class PullToLoadComponent {
     }
 
     this.stuckPullPx += pullPx;
+    if (this.stuckPullPx >= STUCK_GESTURE_MIN_PX) {
+      // At a frozen edge scroll events stop, so progress() is whatever the last scroll left
+      // behind - 0 right after arming, or stale after a dynamic toolbar shift. Recompute from
+      // current geometry once the accumulation is large enough for the extra rect read to pay off.
+      this.updateProgress();
+    }
     if (this.stuckPullPx >= STUCK_GESTURE_MIN_PX && this.progress() >= TRIGGER_EDGE_PROGRESS) {
       this.fire();
     }

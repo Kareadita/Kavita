@@ -43,7 +43,7 @@
   <app-chapter-cap #endCap position="end" [info]="capInfo()" [visible]="showEndCap()" [compact]="true"
                    [scrollContainer]="scrollElement()"
                    [backgroundColor]="backgroundColor()" [textColor]="capTextColor()"
-                   (activated)="moveToNextChapter()" />
+                   (activated)="moveToNextChapter($event)" />
 
 
 </ng-container>
