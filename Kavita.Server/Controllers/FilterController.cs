@@ -162,15 +162,13 @@ public class FilterController(
     /// Creates a Smart Filter, or updates the one with the same name
     /// </summary>
     /// <param name="dto"></param>
-    /// <returns></returns>
+    /// <returns>The filter as saved, with its id</returns>
     [HttpPost("v3")]
     [DisallowRole(PolicyConstants.ReadOnlyRole)]
     [SmartFilterErrors]
-    public async Task<ActionResult> SaveFilterV3(FilterV3Dto dto)
+    public async Task<ActionResult<SmartFilterV3Dto>> SaveFilterV3(FilterV3Dto dto)
     {
-        await smartFilterService.SaveFilter(UserId, dto, HttpContext.RequestAborted);
-
-        return Ok();
+        return Ok(await smartFilterService.SaveFilter(UserId, dto, HttpContext.RequestAborted));
     }
 
     /// <summary>
@@ -209,6 +207,20 @@ public class FilterController(
     }
 
     /// <summary>
+    /// How many results a v3 filter gives the authenticated user, for any entity. Equals the total in the <c>Pagination</c>
+    /// header of the matching results route
+    /// </summary>
+    /// <param name="request"></param>
+    /// <param name="context">Leaves out libraries hidden from this part of the UI. Only Series and Chapter filters use it</param>
+    /// <returns></returns>
+    [HttpPost("v3/count")]
+    [SmartFilterErrors]
+    public async Task<ActionResult<int>> GetCountV3(FilterV3RequestDto request, [FromQuery] QueryContext context = QueryContext.None)
+    {
+        return Ok(await filterService.GetCount(UserId, request, context, HttpContext.RequestAborted));
+    }
+
+    /// <summary>
     /// Series matching a v3 filter
     /// </summary>
     /// <param name="request"></param>
@@ -238,12 +250,14 @@ public class FilterController(
     /// </summary>
     /// <param name="request"></param>
     /// <param name="userParams"></param>
+    /// <param name="context">Leaves out libraries hidden from this part of the UI</param>
     /// <returns></returns>
     [HttpPost("v3/chapters")]
     [SmartFilterErrors]
-    public async Task<ActionResult<PagedList<StandaloneChapterDto>>> GetChaptersV3(FilterV3RequestDto request, [FromQuery] UserParams userParams)
+    public async Task<ActionResult<PagedList<StandaloneChapterDto>>> GetChaptersV3(FilterV3RequestDto request, [FromQuery] UserParams userParams,
+        [FromQuery] QueryContext context = QueryContext.None)
     {
-        var chapters = await unitOfWork.ChapterRepository.GetChapterDtoForFilterAsync(UserId, userParams, request, HttpContext.RequestAborted);
+        var chapters = await unitOfWork.ChapterRepository.GetChapterDtoForFilterAsync(UserId, userParams, request, context, HttpContext.RequestAborted);
 
         Response.AddPaginationHeader(chapters.CurrentPage, chapters.PageSize, chapters.TotalCount, chapters.TotalPages);
 
@@ -384,12 +398,14 @@ public class FilterController(
     /// <summary>
     /// Decodes the Filter
     /// </summary>
-    /// <remarks>Decoded filter will always have the same shape of <see cref="IFilterDto{TStatement,TSortOption}"/>.
+    /// <remarks>Deprecated since v1.0.0, use <c>POST api/filter/v3/decode</c>.
+    /// Decoded filter will always have the same shape of <see cref="IFilterDto{TStatement,TSortOption}"/>.
     /// The concrete class is driven by <c>EntityType</c>.
     /// Classes: <see cref="SeriesFilterV2Dto"/>, <see cref="PersonFilterDto"/>, <see cref="AnnotationFilterDto"/>, <see cref="ReadingListFilterDto"/>
     /// </remarks>
     /// <param name="dto"></param>
     /// <returns></returns>
+    [Obsolete("Use POST api/filter/v3/decode")]
     [HttpPost("decode")]
     public ActionResult<IFilterDto> DecodeFilter(DecodeFilterDto dto)
     {

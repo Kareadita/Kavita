@@ -59,8 +59,8 @@ public static class ReadingListFilter
         var values = providers.Select(p => (ReadingListProvider) p).ToList();
         return comparison switch
         {
-            FilterComparison.Equal => r => EF.Parameter(values).Contains(r.Provider),
-            FilterComparison.NotEqual => r => !EF.Parameter(values).Contains(r.Provider),
+            FilterComparison.Equal or FilterComparison.Contains => r => EF.Parameter(values).Contains(r.Provider),
+            FilterComparison.NotEqual or FilterComparison.NotContains => r => !EF.Parameter(values).Contains(r.Provider),
             _ => throw new ArgumentOutOfRangeException(nameof(comparison), comparison, null),
         };
     }

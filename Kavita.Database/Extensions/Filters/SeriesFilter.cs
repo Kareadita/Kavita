@@ -30,11 +30,9 @@ public static class SeriesFilter
         {
             FilterComparison.IsEmpty => s => s.Metadata.Language == null || s.Metadata.Language == string.Empty,
             FilterComparison.IsNotEmpty => s => s.Metadata.Language != null && s.Metadata.Language != string.Empty,
-            FilterComparison.Equal => s => s.Metadata.Language.Equals(languages[0]),
-            FilterComparison.Contains => s => EF.Parameter(languages).Contains(s.Metadata.Language),
+            FilterComparison.Equal or FilterComparison.Contains => s => EF.Parameter(languages).Contains(s.Metadata.Language),
             FilterComparison.MustContains => s => languages.All(s2 => s2.Equals(s.Metadata.Language)),
-            FilterComparison.NotContains => s => !EF.Parameter(languages).Contains(s.Metadata.Language),
-            FilterComparison.NotEqual => s => !s.Metadata.Language.Equals(languages[0]),
+            FilterComparison.NotEqual or FilterComparison.NotContains => s => !EF.Parameter(languages).Contains(s.Metadata.Language),
             FilterComparison.Matches => s => EF.Functions.Like(s.Metadata.Language, $"{languages[0]}%"),
             _ => throw new ArgumentOutOfRangeException(nameof(comparison), comparison, null)
         };
@@ -90,14 +88,12 @@ public static class SeriesFilter
         var firstRating = ratings[0];
         return comparison switch
         {
-            FilterComparison.Equal => s => s.Metadata.AgeRating == firstRating,
             FilterComparison.GreaterThan => s => s.Metadata.AgeRating > firstRating,
             FilterComparison.GreaterThanEqual => s => s.Metadata.AgeRating >= firstRating,
             FilterComparison.LessThan => s => s.Metadata.AgeRating < firstRating,
             FilterComparison.LessThanEqual => s => s.Metadata.AgeRating <= firstRating,
-            FilterComparison.Contains => s => EF.Parameter(ratings).Contains(s.Metadata.AgeRating),
-            FilterComparison.NotContains => s => !EF.Parameter(ratings).Contains(s.Metadata.AgeRating),
-            FilterComparison.NotEqual => s => s.Metadata.AgeRating != firstRating,
+            FilterComparison.Equal or FilterComparison.Contains => s => EF.Parameter(ratings).Contains(s.Metadata.AgeRating),
+            FilterComparison.NotEqual or FilterComparison.NotContains => s => !EF.Parameter(ratings).Contains(s.Metadata.AgeRating),
             _ => throw new ArgumentOutOfRangeException(nameof(comparison), comparison, null)
         };
     }
@@ -113,13 +109,10 @@ public static class SeriesFilter
     {
         if (pubStatues.Count == 0) return null;
 
-        var firstStatus = pubStatues[0];
         return comparison switch
         {
-            FilterComparison.Equal => s => s.Metadata.PublicationStatus == firstStatus,
-            FilterComparison.Contains => s => EF.Parameter(pubStatues).Contains(s.Metadata.PublicationStatus),
-            FilterComparison.NotContains => s => !EF.Parameter(pubStatues).Contains(s.Metadata.PublicationStatus),
-            FilterComparison.NotEqual => s => s.Metadata.PublicationStatus != firstStatus,
+            FilterComparison.Equal or FilterComparison.Contains => s => EF.Parameter(pubStatues).Contains(s.Metadata.PublicationStatus),
+            FilterComparison.NotEqual or FilterComparison.NotContains => s => !EF.Parameter(pubStatues).Contains(s.Metadata.PublicationStatus),
             _ => throw new ArgumentOutOfRangeException(nameof(comparison), comparison, null)
         };
     }

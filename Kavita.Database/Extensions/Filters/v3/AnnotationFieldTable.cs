@@ -17,7 +17,7 @@ public static class AnnotationFieldTable
     {
         [AnnotationFilterField.Owner] = Row(AnnotationFilterField.Owner, FilterValueType.IdList, [.. InList, MustContains], FilterOptionSource.Search),
         [AnnotationFilterField.Library] = Row(AnnotationFilterField.Library, FilterValueType.IdList, [.. InList, MustContains], FilterOptionSource.Search),
-        [AnnotationFilterField.Spoiler] = Row(AnnotationFilterField.Spoiler, FilterValueType.Boolean, [Equal]),
+        [AnnotationFilterField.Spoiler] = Row(AnnotationFilterField.Spoiler, FilterValueType.Boolean, [Equal], FilterOptionSource.Inline),
         [AnnotationFilterField.HighlightSlot] = Row(AnnotationFilterField.HighlightSlot, FilterValueType.IdList, [.. InList, MustContains], FilterOptionSource.Search),
         [AnnotationFilterField.Selection] = Row(AnnotationFilterField.Selection, FilterValueType.Text, Text),
         [AnnotationFilterField.Comment] = Row(AnnotationFilterField.Comment, FilterValueType.Text, Text),

@@ -476,25 +476,16 @@ public class ChapterRepository(DataContext context, IMapper mapper) : IChapterRe
     }
 
     public async Task<PagedList<StandaloneChapterDto>> GetChapterDtoForFilterAsync(int userId, UserParams userParams,
-        FilterV3RequestDto request, CancellationToken ct = default)
+        FilterV3RequestDto request, QueryContext queryContext = QueryContext.None, CancellationToken ct = default)
     {
-        if (FilterV3Validator.UsesAdminOnly(request.Filter, request.Scope)
-            && !await context.UserRoles.AnyAsync(ur => ur.UserId == userId && ur.Role.Name == PolicyConstants.AdminRole, ct))
-        {
-            throw new KavitaException("smart-filter-invalid");
-        }
-
-        var ageRating = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
-        var userLibraries = context.Library.GetUserLibraries(userId);
+        var filtered = await FilteredChapters(userId, request, queryContext, ct);
         var sort = request.Filter.Sort;
         var readingListId = FilterV3Validator.OrderingReadingListId(request.Filter, request.Scope);
         var sortField = sort == null
             ? readingListId == null ? ChapterSortField.Number : ChapterSortField.ReadingListOrder
             : ChapterFieldKeys.SortsByKey[sort.Field];
 
-        var ordered = ChapterFilterEngine.Apply(context.Chapter, request, context, userId)
-            .RestrictByLibrary(userLibraries)
-            .RestrictAgainstAgeRestriction(ageRating)
+        var ordered = filtered
             .Sort(userId, sortField, sort?.IsAscending ?? true, readingListId)
             .ApplyLimit(request.Filter.Limit);
 
@@ -504,6 +495,31 @@ public class ChapterRepository(DataContext context, IMapper mapper) : IChapterRe
                 .Where(c => EF.Parameter(pageIds).Contains(c.Id))
                 .ProjectToWithProgress<Chapter, StandaloneChapterDto>(mapper.ConfigurationProvider, userId),
             c => c.Id, userParams, ct);
+    }
+
+    public async Task<int> GetFilterCountAsync(int userId, FilterV3RequestDto request, QueryContext queryContext = QueryContext.None,
+        CancellationToken ct = default)
+    {
+        return await (await FilteredChapters(userId, request, queryContext, ct)).CountWithLimitAsync(request.Filter.Limit, ct);
+    }
+
+    /// <summary>
+    /// Chapters matching the filter that the user can see. Sort and limit are the caller's job
+    /// </summary>
+    private async Task<IQueryable<Chapter>> FilteredChapters(int userId, FilterV3RequestDto request, QueryContext queryContext,
+        CancellationToken ct)
+    {
+        if (FilterV3Validator.UsesAdminOnly(request.Filter, request.Scope)
+            && !await context.UserRoles.AnyAsync(ur => ur.UserId == userId && ur.Role.Name == PolicyConstants.AdminRole, ct))
+        {
+            throw new KavitaException("smart-filter-invalid");
+        }
+
+        var ageRating = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
+
+        return ChapterFilterEngine.Apply(context.Chapter, request, context, userId)
+            .RestrictByLibrary(context.Library.GetUserLibraries(userId, queryContext))
+            .RestrictAgainstAgeRestriction(ageRating);
     }
 
     public async Task<IEnumerable<int>> GetChapterIdsInSeries(int seriesId, IEnumerable<int> chapterIds, CancellationToken ct = default)

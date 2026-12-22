@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
-using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.Helpers;
 
 namespace Kavita.Models.DTOs.Filtering.v3;
@@ -21,10 +20,10 @@ public sealed record FieldDefinitionDto
     [JsonConverter(typeof(CamelCaseEnumConverter<FilterValueType>))]
     public FilterValueType ValueType { get; init; }
     /// <summary>
-    /// The comparisons this field allows; labels are in <see cref="FieldCatalogueDto.Comparisons"/>
+    /// The comparisons to offer for this field, in display order and worded to read as a sentence: "Writers" "is any of".
+    /// Rules may also use a comparison that does the same as one listed here, such as <c>equal</c> for <c>contains</c> on a list
     /// </summary>
-    [JsonConverter(typeof(CamelCaseEnumListConverter<FilterComparison>))]
-    public required IList<FilterComparison> Comparisons { get; init; }
+    public required IList<FilterComparisonOptionDto> Comparisons { get; init; }
     public required FieldOptionsDto Options { get; init; }
     /// <summary>
     /// The unit or format the value is written in, such as "Days ago"

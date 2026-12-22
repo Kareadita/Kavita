@@ -53,6 +53,10 @@ public interface IPersonRepository
     /// People with a credit on a series the user can see within their age rating. Rules, sorts and counts use only those credits
     /// </summary>
     Task<PagedList<BrowsePersonDto>> GetBrowsePersonDtos(int userId, FilterV3RequestDto request, UserParams userParams, CancellationToken ct = default);
+    /// <summary>
+    /// The total <see cref="GetBrowsePersonDtos"/> gives for the same filter, without sorting or loading rows
+    /// </summary>
+    Task<int> GetFilterCountAsync(int userId, FilterV3RequestDto request, CancellationToken ct = default);
     Task<Person?> GetPersonById(int personId, PersonIncludes includes = PersonIncludes.None, CancellationToken ct = default);
     Task<PersonDto?> GetPersonDtoByName(string name, int userId, PersonIncludes includes = PersonIncludes.Aliases, CancellationToken ct = default);
 

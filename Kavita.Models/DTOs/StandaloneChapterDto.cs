@@ -5,11 +5,12 @@ namespace Kavita.Models.DTOs;
 #nullable enable
 
 /// <summary>
-/// Used on Person Profile page
+/// A chapter shown away from its series, such as on the Person Profile page or in Chapter filter results
 /// </summary>
 public class StandaloneChapterDto : ChapterDto
 {
     public int SeriesId { get; set; }
+    public string SeriesName { get; set; } = string.Empty;
     public int LibraryId { get; set; }
     [EnumDataType(typeof(LibraryType))]
     public LibraryType LibraryType { get; set; }

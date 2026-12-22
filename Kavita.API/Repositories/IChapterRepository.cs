@@ -84,7 +84,12 @@ public interface IChapterRepository
     /// </summary>
     /// <exception cref="KavitaException">The filter is invalid or too large. The message is a localization key</exception>
     Task<PagedList<StandaloneChapterDto>> GetChapterDtoForFilterAsync(int userId, UserParams userParams, FilterV3RequestDto request,
-        CancellationToken ct = default);
+        QueryContext queryContext = QueryContext.None, CancellationToken ct = default);
+    /// <summary>
+    /// The total <see cref="GetChapterDtoForFilterAsync"/> gives for the same filter, without sorting or loading rows
+    /// </summary>
+    /// <exception cref="KavitaException">The filter is invalid or too large. The message is a localization key</exception>
+    Task<int> GetFilterCountAsync(int userId, FilterV3RequestDto request, QueryContext queryContext = QueryContext.None, CancellationToken ct = default);
     Task<(int VolumeId, int SeriesId, int LibraryId)?> GetParentIdsForChapter(int chapterId, CancellationToken ct = default);
     Task<LibraryType?> GetLibraryTypeAsync(int chapterId, CancellationToken ct = default);
     Task<IEnumerable<int>> GetChapterIdsInSeries(int seriesId, IEnumerable<int> chapterIds, CancellationToken ct = default);

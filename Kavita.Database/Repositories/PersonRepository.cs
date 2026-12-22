@@ -124,11 +124,7 @@ public class PersonRepository(DataContext context, IMapper mapper) : IPersonRepo
         var visibleSeriesIds = await context.GetVisibleSeriesIds(userId, ct);
         var sort = request.Filter.Sort;
 
-        var people = context.Person
-            .Where(p => p.SeriesMetadataPeople.Any(smp => visibleSeriesIds.Contains(smp.SeriesMetadata.SeriesId)) ||
-                        p.ChapterPeople.Any(cp => visibleSeriesIds.Contains(cp.Chapter.Volume.SeriesId)));
-
-        var query = PersonFilterEngine.Apply(people, request, visibleSeriesIds)
+        var query = FilteredPeople(request, visibleSeriesIds)
             .AsNoTracking()
             .Select(p => new BrowsePersonDto
             {
@@ -151,6 +147,25 @@ public class PersonRepository(DataContext context, IMapper mapper) : IPersonRepo
             .ApplyLimit(request.Filter.Limit);
 
         return await PagedList<BrowsePersonDto>.CreateAsync(query, userParams.PageNumber, userParams.PageSize, ct);
+    }
+
+    public async Task<int> GetFilterCountAsync(int userId, FilterV3RequestDto request, CancellationToken ct = default)
+    {
+        var visibleSeriesIds = await context.GetVisibleSeriesIds(userId, ct);
+
+        return await FilteredPeople(request, visibleSeriesIds).CountWithLimitAsync(request.Filter.Limit, ct);
+    }
+
+    /// <summary>
+    /// People matching the filter with a credit on a visible series. Sort and limit are the caller's job
+    /// </summary>
+    private IQueryable<Person> FilteredPeople(FilterV3RequestDto request, IQueryable<int> visibleSeriesIds)
+    {
+        var people = context.Person
+            .Where(p => p.SeriesMetadataPeople.Any(smp => visibleSeriesIds.Contains(smp.SeriesMetadata.SeriesId)) ||
+                        p.ChapterPeople.Any(cp => visibleSeriesIds.Contains(cp.Chapter.Volume.SeriesId)));
+
+        return PersonFilterEngine.Apply(people, request, visibleSeriesIds);
     }
 
     public async Task<Person?> GetPersonById(int personId, PersonIncludes includes = PersonIncludes.None,

@@ -7,7 +7,6 @@ using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Filtering;
 using static Kavita.Database.Extensions.Filters.v3.FilterComparisonSets;
-using static Kavita.Models.DTOs.Filtering.v2.FilterComparison;
 using static Kavita.Models.DTOs.Filtering.v3.FilterFieldCategory;
 
 namespace Kavita.Database.Extensions.Filters.v3;
@@ -21,8 +20,7 @@ public static class ReadingListFieldTable
             [.. Year, .. Empty]),
         [ReadingListFilterField.ItemCount] = Row(ReadingListFilterField.ItemCount, Details, FilterValueType.Number, Number),
         [ReadingListFilterField.MissingItemCount] = Row(ReadingListFilterField.MissingItemCount, Details, FilterValueType.Number, Number),
-        [ReadingListFilterField.Provider] = Row(ReadingListFilterField.Provider, Details, FilterValueType.EnumList, [Equal, NotEqual],
-            FilterOptionSource.Inline),
+        [ReadingListFilterField.Provider] = Row(ReadingListFilterField.Provider, Details, FilterValueType.EnumList, InList, FilterOptionSource.Inline),
         [ReadingListFilterField.Writer] = Person(ReadingListFilterField.Writer, PersonRole.Writer),
         [ReadingListFilterField.Artist] = Person(ReadingListFilterField.Artist, PersonRole.CoverArtist),
         [ReadingListFilterField.Tags] = Row(ReadingListFilterField.Tags, GenresAndTags, FilterValueType.IdList, IdList, FilterOptionSource.Search),

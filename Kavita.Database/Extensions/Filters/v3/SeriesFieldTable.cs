@@ -50,7 +50,7 @@ public static class SeriesFieldTable
         [SeriesFilterField.ReadTime] = Row(SeriesFilterField.ReadTime, Reading, FilterValueType.Number, Number),
         [SeriesFilterField.ReadingDate] = Row(SeriesFilterField.ReadingDate, Reading, FilterValueType.Date, Date) with { HasHint = true },
         [SeriesFilterField.ReadLast] = Row(SeriesFilterField.ReadLast, Reading, FilterValueType.Days, Date) with { HasHint = true },
-        [SeriesFilterField.WantToRead] = Row(SeriesFilterField.WantToRead, Reading, FilterValueType.Boolean, [Equal]),
+        [SeriesFilterField.WantToRead] = Row(SeriesFilterField.WantToRead, Reading, FilterValueType.Boolean, [Equal], FilterOptionSource.Inline),
         [SeriesFilterField.Path] = Row(SeriesFilterField.Path, Files, FilterValueType.Text, Text),
         [SeriesFilterField.FilePath] = Row(SeriesFilterField.FilePath, Files, FilterValueType.Text, Text),
         [SeriesFilterField.FileSize] = Row(SeriesFilterField.FileSize, Files, FilterValueType.FileSize,
@@ -62,11 +62,12 @@ public static class SeriesFieldTable
         [SeriesFilterField.ReadingLists] = V3Row(SeriesFilterField.ReadingLists, GenresAndTags, FilterValueType.IdList, IdList, FilterOptionSource.Search),
         [SeriesFilterField.CommunityRating] = V3Row(SeriesFilterField.CommunityRating, Ratings, FilterValueType.Number, [.. Number, .. Empty])
             with { HasHint = true },
-        [SeriesFilterField.IsMatched] = KavitaPlus(SeriesFilterField.IsMatched, FilterValueType.Boolean, [Equal]),
+        [SeriesFilterField.IsMatched] = KavitaPlus(SeriesFilterField.IsMatched, FilterValueType.Boolean, [Equal], FilterOptionSource.Inline),
         [SeriesFilterField.Provider] = KavitaPlus(SeriesFilterField.Provider, FilterValueType.EnumList, InList, FilterOptionSource.Inline),
-        [SeriesFilterField.HasExternalReviews] = KavitaPlus(SeriesFilterField.HasExternalReviews, FilterValueType.Boolean, [Equal]),
-        [SeriesFilterField.HasRecommendations] = KavitaPlus(SeriesFilterField.HasRecommendations, FilterValueType.Boolean, [Equal]),
-        [SeriesFilterField.MatchFailed] = KavitaPlus(SeriesFilterField.MatchFailed, FilterValueType.Boolean, [Equal]) with { AdminOnly = true },
+        [SeriesFilterField.HasExternalReviews] = KavitaPlus(SeriesFilterField.HasExternalReviews, FilterValueType.Boolean, [Equal], FilterOptionSource.Inline),
+        [SeriesFilterField.HasRecommendations] = KavitaPlus(SeriesFilterField.HasRecommendations, FilterValueType.Boolean, [Equal], FilterOptionSource.Inline),
+        [SeriesFilterField.MatchFailed] = KavitaPlus(SeriesFilterField.MatchFailed, FilterValueType.Boolean, [Equal], FilterOptionSource.Inline)
+            with { AdminOnly = true },
         [SeriesFilterField.MetadataExpires] = KavitaPlus(SeriesFilterField.MetadataExpires, FilterValueType.Date, Date)
             with { AdminOnly = true, HasHint = true },
 

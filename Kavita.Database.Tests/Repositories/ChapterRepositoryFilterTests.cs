@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Kavita.API.Database;
+using Kavita.API.Repositories;
 using Kavita.Common;
 using Kavita.Common.Helpers;
 using Kavita.Database.Extensions.Filters.v3;
@@ -128,6 +129,22 @@ public class ChapterRepositoryFilterTests(ITestOutputHelper outputHelper) : Abst
             Rule(SeriesFilterField.Genres, FilterComparison.Contains, data.HorrorId)));
 
         Assert.Equal(["Teen Horror 1", "Teen Horror 3", "Unrated Horror 1"], names);
+    }
+
+    [Fact]
+    public async Task V3_Chapter_DashboardContext_LeavesOutHiddenLibraries()
+    {
+        var data = await Setup();
+        var context = data.UnitOfWork.DataContext;
+        (await context.Library.SingleAsync(l => l.Name == "A")).IncludeInDashboard = false;
+        await context.SaveChangesAsync();
+        var request = Request(FilterCombination.And);
+
+        var dashboard = await data.UnitOfWork.ChapterRepository.GetChapterDtoForFilterAsync(data.AdminId, new UserParams(), request, QueryContext.Dashboard);
+
+        Assert.Equal("Hidden Horror", Assert.Single(dashboard).SeriesName);
+        Assert.Equal(1, await data.UnitOfWork.ChapterRepository.GetFilterCountAsync(data.AdminId, request, QueryContext.Dashboard));
+        Assert.Equal(6, (await RunFilter(data, data.AdminId, request)).Count);
     }
 
     [Fact]

@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Kavita.API.Database;
+using Kavita.API.Repositories;
 using Kavita.API.Services;
 using Kavita.Common;
 using Kavita.Common.EnvironmentInfo;
@@ -25,13 +26,6 @@ namespace Kavita.Services;
 
 public class FilterService(IUnitOfWork unitOfWork, ILocalizationService localizationService, IMemoryCache cache) : IFilterService
 {
-    internal static readonly FilterComparison[] ComparisonOrder =
-    [
-        Equal, NotEqual, GreaterThan, GreaterThanEqual, LessThan, LessThanEqual,
-        Contains, MustContains, NotContains, BeginsWith, EndsWith, Matches,
-        IsBefore, IsAfter, IsInLast, IsNotInLast, IsEmpty, IsNotEmpty,
-    ];
-
     private static readonly MemoryCacheEntryOptions CacheOptions = new MemoryCacheEntryOptions()
         .SetSize(1)
         .SetAbsoluteExpiration(TimeSpan.FromHours(24));
@@ -78,6 +72,19 @@ public class FilterService(IUnitOfWork unitOfWork, ILocalizationService localiza
         }
 
         throw new KavitaException("smart-filter-invalid");
+    }
+
+    public Task<int> GetCount(int userId, FilterV3RequestDto request, QueryContext context = QueryContext.None, CancellationToken ct = default)
+    {
+        return request.Filter.Entity switch
+        {
+            FilterEntityType.Series => unitOfWork.SeriesRepository.GetFilterCountAsync(userId, request, context, ct),
+            FilterEntityType.Chapter => unitOfWork.ChapterRepository.GetFilterCountAsync(userId, request, context, ct),
+            FilterEntityType.ReadingList => unitOfWork.ReadingListRepository.GetFilterCountAsync(userId, request, ct),
+            FilterEntityType.Person => unitOfWork.PersonRepository.GetFilterCountAsync(userId, request, ct),
+            FilterEntityType.Annotation => unitOfWork.AnnotationRepository.GetFilterCountAsync(userId, request, ct),
+            _ => throw new KavitaException("smart-filter-entity-not-supported"),
+        };
     }
 
     private async Task<PagedList<FilterOptionDto>> GetAnnotationOptions(int userId, AnnotationFilterField field, FilterOptionsRequestDto request,
@@ -215,19 +222,50 @@ public class FilterService(IUnitOfWork unitOfWork, ILocalizationService localiza
             categories.Add(new FilterCategoryOptionDto { Value = category, Label = await Label(locale, $"filter-category.{Camel(category)}") });
         }
 
-        var comparisons = new List<FilterComparisonOptionDto>();
-        foreach (var comparison in ComparisonOrder)
-        {
-            comparisons.Add(new FilterComparisonOptionDto { Value = comparison, Label = await Label(locale, $"filter-comparison.{Camel(comparison)}") });
-        }
-
         return new FieldCatalogueDto
         {
             Version = version,
             Locale = locale,
             Categories = categories,
-            Comparisons = comparisons,
             Entities = entities,
+        };
+    }
+
+    /// <summary>
+    /// The comparisons the field offers, worded for its value type: Contains is "is any of" on genres, Equal is "exactly" on pages
+    /// </summary>
+    private async Task<IList<FilterComparisonOptionDto>> ComparisonOptions(string locale, FilterFieldDefinition row)
+    {
+        var wording = Wording(row.ValueType);
+
+        var options = new List<FilterComparisonOptionDto>();
+        foreach (var comparison in row.Comparisons
+                     .Where(c => FilterComparisonSets.Offered(row.ValueType, c) == c)
+                     .OrderBy(c => Array.IndexOf(wording.Order, c)))
+        {
+            var key = comparison is IsEmpty or IsNotEmpty ? Camel(comparison) : $"{wording.Name}.{Camel(comparison)}";
+            options.Add(new FilterComparisonOptionDto { Value = comparison, Label = await Label(locale, $"filter-comparison.{key}") });
+        }
+
+        return options;
+    }
+
+    private static ComparisonWording Wording(FilterValueType valueType)
+    {
+        return valueType switch
+        {
+            FilterValueType.Text => new ComparisonWording("text",
+                [Matches, Equal, NotEqual, BeginsWith, EndsWith, IsEmpty, IsNotEmpty]),
+            FilterValueType.Number or FilterValueType.FileSize or FilterValueType.Days => new ComparisonWording("number",
+                [LessThan, LessThanEqual, GreaterThan, GreaterThanEqual, Equal, NotEqual, IsEmpty, IsNotEmpty]),
+            FilterValueType.Date => new ComparisonWording("date",
+                [IsAfter, IsBefore, GreaterThanEqual, LessThanEqual, Equal, NotEqual, IsEmpty, IsNotEmpty]),
+            FilterValueType.Year => new ComparisonWording("year",
+                [Equal, NotEqual, IsAfter, IsBefore, GreaterThanEqual, LessThanEqual, IsInLast, IsNotInLast, IsEmpty, IsNotEmpty]),
+            FilterValueType.Boolean => new ComparisonWording("boolean", [Equal]),
+            FilterValueType.IdList or FilterValueType.EnumList or FilterValueType.TextList or FilterValueType.FieldList => new ComparisonWording("list",
+                [Contains, MustContains, NotContains, LessThan, LessThanEqual, GreaterThan, GreaterThanEqual, Matches, IsEmpty, IsNotEmpty]),
+            _ => throw new ArgumentOutOfRangeException(nameof(valueType), valueType, null),
         };
     }
 
@@ -245,7 +283,7 @@ public class FilterService(IUnitOfWork unitOfWork, ILocalizationService localiza
                 Label = fieldLabels[row.Key],
                 Category = row.Category,
                 ValueType = row.ValueType,
-                Comparisons = ComparisonOrder.Where(row.Comparisons.Contains).ToList(),
+                Comparisons = await ComparisonOptions(locale, row),
                 Options = new FieldOptionsDto
                 {
                     Source = row.Options,
@@ -279,6 +317,15 @@ public class FilterService(IUnitOfWork unitOfWork, ILocalizationService localiza
 
     private async Task<IList<FilterOptionDto>> InlineOptions(string locale, FilterFieldDefinition row, Dictionary<string, string> fieldLabels)
     {
+        if (row.ValueType == FilterValueType.Boolean)
+        {
+            return
+            [
+                new FilterOptionDto("true", await Label(locale, $"filter-option.{row.Key}.true")),
+                new FilterOptionDto("false", await Label(locale, $"filter-option.{row.Key}.false")),
+            ];
+        }
+
         if (ReadingListFieldKeys.FieldsByKey.TryGetValue(row.Key, out var readingListField))
         {
             return readingListField == ReadingListFilterField.Provider
@@ -409,4 +456,8 @@ public class FilterService(IUnitOfWork unitOfWork, ILocalizationService localiza
     }
 
     private sealed record SortRow(string Key, bool RequiresKavitaPlus, string? RequiresField = null);
+
+    /// <param name="Name">The part of the <c>filter-comparison.</c> locale key that names the group of labels</param>
+    /// <param name="Order">Display order. A comparison a field offers has to be listed</param>
+    private sealed record ComparisonWording(string Name, FilterComparison[] Order);
 }

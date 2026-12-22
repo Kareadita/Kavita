@@ -21,7 +21,7 @@ public static class ChapterFieldTable
         [ChapterFilterField.Language] = Row(ChapterFilterField.Language, Details, FilterValueType.TextList,
             [.. InList, Matches, .. Empty], FilterOptionSource.Search),
         [ChapterFilterField.Pages] = Row(ChapterFilterField.Pages, Details, FilterValueType.Number, Number),
-        [ChapterFilterField.IsSpecial] = Row(ChapterFilterField.IsSpecial, Details, FilterValueType.Boolean, [Equal]),
+        [ChapterFilterField.IsSpecial] = Row(ChapterFilterField.IsSpecial, Details, FilterValueType.Boolean, [Equal], FilterOptionSource.Inline),
         [ChapterFilterField.Isbn] = Row(ChapterFilterField.Isbn, Details, FilterValueType.Text, [.. Text, .. Empty]),
         [ChapterFilterField.DateAdded] = Row(ChapterFilterField.DateAdded, Details, FilterValueType.Date, Date),
         [ChapterFilterField.People] = Row(ChapterFilterField.People, People, FilterValueType.IdList, IdList, FilterOptionSource.Search),
@@ -49,7 +49,7 @@ public static class ChapterFieldTable
         [ChapterFilterField.ReadProgress] = Row(ChapterFilterField.ReadProgress, Reading, FilterValueType.Number, Number) with { HasHint = true },
         [ChapterFilterField.ReadingDate] = Row(ChapterFilterField.ReadingDate, Reading, FilterValueType.Date, Date) with { HasHint = true },
         [ChapterFilterField.ReadLast] = Row(ChapterFilterField.ReadLast, Reading, FilterValueType.Days, Date) with { HasHint = true },
-        [ChapterFilterField.HasBookmark] = Row(ChapterFilterField.HasBookmark, Reading, FilterValueType.Boolean, [Equal]),
+        [ChapterFilterField.HasBookmark] = Row(ChapterFilterField.HasBookmark, Reading, FilterValueType.Boolean, [Equal], FilterOptionSource.Inline),
     }.ToFrozenDictionary();
 
     public static readonly FrozenDictionary<string, FilterFieldDefinition> ByKey = Rows.Values.ToFrozenDictionary(row => row.Key);

@@ -47,10 +47,8 @@ public static class ChapterFilter
 
         return comparison switch
         {
-            FilterComparison.Equal => c => c.Language == languages[0],
-            FilterComparison.NotEqual => c => c.Language != languages[0],
-            FilterComparison.Contains => c => EF.Parameter(languages).Contains(c.Language),
-            FilterComparison.NotContains => c => !EF.Parameter(languages).Contains(c.Language),
+            FilterComparison.Equal or FilterComparison.Contains => c => EF.Parameter(languages).Contains(c.Language),
+            FilterComparison.NotEqual or FilterComparison.NotContains => c => !EF.Parameter(languages).Contains(c.Language),
             FilterComparison.Matches => c => EF.Functions.Like(c.Language, languages[0] + "%"),
             FilterComparison.IsEmpty => c => c.Language == null || c.Language == string.Empty,
             FilterComparison.IsNotEmpty => c => c.Language != null && c.Language != string.Empty,

@@ -649,11 +649,26 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
     public async Task<PagedList<SeriesDto>> GetSeriesDtoForFilterAsync(int userId, UserParams userParams,
         FilterV3RequestDto request, QueryContext queryContext = QueryContext.None, CancellationToken ct = default)
     {
-        var query = await CreateFilteredQueryableAsync(userId, request, queryContext, ct);
+        var filtered = await FilteredSeries(userId, request, queryContext, ct);
+        var sort = request.Filter.Sort;
 
-        var retSeries = query.ProjectToWithProgress<Series, SeriesDto>(mapper, userId);
+        var retSeries = filtered
+            .Sort(userId, sort == null ? null : new SeriesSortOptionDto
+            {
+                SortField = SeriesFieldKeys.SortsByKey[sort.Field],
+                IsAscending = sort.IsAscending,
+            })
+            .AsSplitQuery()
+            .ApplyLimit(request.Filter.Limit)
+            .ProjectToWithProgress<Series, SeriesDto>(mapper, userId);
 
         return await PagedList<SeriesDto>.CreateAsync(retSeries, userParams.PageNumber, userParams.PageSize, ct);
+    }
+
+    public async Task<int> GetFilterCountAsync(int userId, FilterV3RequestDto request, QueryContext queryContext = QueryContext.None,
+        CancellationToken ct = default)
+    {
+        return await (await FilteredSeries(userId, request, queryContext, ct)).CountWithLimitAsync(request.Filter.Limit, ct);
     }
 
     public async Task<SeriesDetailRequestV3Dto?> GetKavitaPlusSeriesDetailRequestV3Dto(int seriesId, CancellationToken ct = default)
@@ -757,7 +772,10 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
         return await PagedList<SeriesDto>.CreateAsync(query, userParams.PageNumber, userParams.PageSize, ct);
     }
 
-    private async Task<IQueryable<Series>> CreateFilteredQueryableAsync(int userId, FilterV3RequestDto request,
+    /// <summary>
+    /// Series matching the filter that the user can see. Sort and limit are the caller's job
+    /// </summary>
+    private async Task<IQueryable<Series>> FilteredSeries(int userId, FilterV3RequestDto request,
         QueryContext queryContext, CancellationToken ct = default)
     {
         if (FilterV3Validator.UsesAdminOnly(request.Filter, request.Scope)
@@ -775,7 +793,7 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
         // When the user has no access, just return instantly
         if (userLibraries.Count == 0)
         {
-            return query.Where(s => false);
+            return SeriesFilterEngine.Apply(query, request, context, userId).Where(s => false);
         }
 
         var onlyParentSeries = request.Filter.CollapseSeriesRelationships
@@ -784,21 +802,12 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
                                    .Select(u => u.CollapseSeriesRelationships)
                                    .SingleOrDefaultAsync(ct);
 
-        var sort = request.Filter.Sort;
-
         return SeriesFilterEngine.Apply(query, request, context, userId)
             .WhereIf(onlyParentSeries, s =>
                 s.RelationOf.Count == 0 ||
                 s.RelationOf.All(p => p.RelationKind == RelationKind.Prequel))
             .WhereIf(allLibraryCount != userLibraries.Count, s => EF.Parameter(userLibraries).Contains(s.LibraryId))
-            .RestrictAgainstAgeRestriction(userRating)
-            .Sort(userId, sort == null ? null : new SeriesSortOptionDto
-            {
-                SortField = SeriesFieldKeys.SortsByKey[sort.Field],
-                IsAscending = sort.IsAscending,
-            })
-            .AsSplitQuery()
-            .ApplyLimit(request.Filter.Limit);
+            .RestrictAgainstAgeRestriction(userRating);
     }
 
     public async Task<SeriesMetadataDto?> GetSeriesMetadataAsync(int seriesId, CancellationToken ct = default)

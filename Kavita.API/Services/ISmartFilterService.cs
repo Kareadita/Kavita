@@ -20,5 +20,6 @@ public interface ISmartFilterService
     /// <exception cref="Kavita.Common.KavitaException">The message is a localization key</exception>
     Task SaveFilter(int userId, IFilterDto filter, CancellationToken ct = default);
     /// <inheritdoc cref="SaveFilter(int, IFilterDto, CancellationToken)"/>
-    Task SaveFilter(int userId, FilterV3Dto filter, CancellationToken ct = default);
+    /// <returns>The filter as saved</returns>
+    Task<SmartFilterV3Dto> SaveFilter(int userId, FilterV3Dto filter, CancellationToken ct = default);
 }

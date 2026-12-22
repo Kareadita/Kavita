@@ -83,6 +83,10 @@ public interface IReadingListRepository
 
     Task<List<ReadingListTagDto>> GetAllReadingListTagDtosAsync(int userId, CancellationToken ct = default);
     Task<PagedList<ReadingListDto>> GetBrowseReadingListDtos(int userId, FilterV3RequestDto request, UserParams userParams, CancellationToken ct = default);
+    /// <summary>
+    /// The total <see cref="GetBrowseReadingListDtos"/> gives for the same filter, without sorting or loading rows
+    /// </summary>
+    Task<int> GetFilterCountAsync(int userId, FilterV3RequestDto request, CancellationToken ct = default);
     Task<ReadingList?> GetReadingListBySourcePathStemAsync(string sourcePathStem, int userId, ReadingListProvider provider, ReadingListIncludes includes = ReadingListIncludes.Items, CancellationToken ct = default);
     /// <summary>
     /// Finds a remote (Url provider) list by its full source: the repo path when given, otherwise the download URL

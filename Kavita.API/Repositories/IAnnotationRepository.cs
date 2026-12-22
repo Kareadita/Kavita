@@ -24,6 +24,10 @@ public interface IAnnotationRepository
     Task<IList<FullAnnotationDto>> GetFullAnnotations(int userId, IList<int> annotationIds, CancellationToken ct = default);
     Task<PagedList<AnnotationDto>> GetAnnotationDtos(int userId, FilterV3RequestDto request, UserParams userParams, CancellationToken ct = default);
     /// <summary>
+    /// The total <see cref="GetAnnotationDtos"/> gives for the same filter, without sorting or loading rows
+    /// </summary>
+    Task<int> GetFilterCountAsync(int userId, FilterV3RequestDto request, CancellationToken ct = default);
+    /// <summary>
     /// The user and the users whose annotations they can see
     /// </summary>
     Task<PagedList<FilterOptionDto>> GetOwnerFilterOptionsAsync(int userId, string? query, IList<int>? ids, UserParams userParams, CancellationToken ct = default);

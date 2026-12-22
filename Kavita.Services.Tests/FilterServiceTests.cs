@@ -3,6 +3,7 @@ using Kavita.API.Database;
 using Kavita.API.Services;
 using Kavita.API.Store;
 using Kavita.Common;
+using Kavita.Common.Helpers;
 using Kavita.Database.Tests;
 using Kavita.Models.Builders;
 using Kavita.Models.DTOs.Filtering.v2;
@@ -84,11 +85,20 @@ public class FilterServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
             new ReadingListBuilder("Mature Promoted").WithAppUserId(reader.Id).WithPromoted(true).WithRating(AgeRating.Mature17Plus).Build(),
             new ReadingListBuilder("Promoted List").WithAppUserId(teen.Id).WithPromoted(true).WithRating(AgeRating.Teen).Build(),
             new ReadingListBuilder("Teen Private").WithAppUserId(teen.Id).WithRating(AgeRating.Teen).Build());
+        context.AppUserAnnotation.AddRange(lib1.Series.Concat(lib0.Series).Select(series => new AppUserAnnotation
+        {
+            XPath = "/p[1]",
+            AppUserId = reader.Id,
+            LibraryId = series.LibraryId,
+            SeriesId = series.Id,
+            VolumeId = series.Volumes[0].Id,
+            ChapterId = series.Volumes[0].Chapters[0].Id,
+        }));
         await context.SaveChangesAsync();
 
         var service = new FilterService(unitOfWork, Substitute.For<ILocalizationService>(), new MemoryCache(new MemoryCacheOptions()));
 
-        return new OptionTestData(service, reader.Id, teen.Id, king.Id, taylor.Id, adult.Id, hiddenGenre.Id);
+        return new OptionTestData(service, unitOfWork, reader.Id, teen.Id, king.Id, taylor.Id, adult.Id, hiddenGenre.Id);
     }
 
     private static FilterService CreateCatalogueService(string locale = "en")
@@ -204,7 +214,7 @@ public class FilterServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
         var fields = catalogue.Entities.SelectMany(e => e.Fields).ToList();
 
         var labels = catalogue.Categories.Select(c => c.Label)
-            .Concat(catalogue.Comparisons.Select(c => c.Label))
+            .Concat(fields.SelectMany(f => f.Comparisons).Select(c => c.Label))
             .Concat(catalogue.Entities.Select(e => e.Label))
             .Concat(fields.Select(f => f.Label))
             .Concat(fields.Where(f => f.Hint != null).Select(f => f.Hint!))
@@ -214,11 +224,73 @@ public class FilterServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
         Assert.DoesNotContain(labels, label => label.StartsWith("filter-"));
     }
 
+    [Fact]
+    public async Task Catalogue_ListFields_OfferEachChoiceOnce()
+    {
+        var fields = (await CreateCatalogueService().GetCatalogue(1, isAdmin: true)).Entities.SelectMany(e => e.Fields).ToList();
+
+        // Two comparisons with one label would be the same choice listed twice
+        Assert.All(fields, field =>
+        {
+            Assert.NotEmpty(field.Comparisons);
+            Assert.Distinct(field.Comparisons.Select(c => c.Label));
+        });
+
+        var listFields = fields.Where(f => f.ValueType is FilterValueType.IdList or FilterValueType.EnumList or FilterValueType.TextList);
+        Assert.All(listFields, field =>
+        {
+            Assert.Contains(field.Comparisons, c => c.Value == FilterComparison.Contains);
+            Assert.DoesNotContain(field.Comparisons, c => c.Value is FilterComparison.Equal or FilterComparison.NotEqual);
+        });
+    }
 
     [Fact]
-    public void ComparisonOrder_HasEveryComparisonOnce()
+    public async Task Catalogue_BooleanFields_HaveAPhraseForTrueAndFalse()
     {
-        Assert.Equal(Enum.GetValues<FilterComparison>().Order(), FilterService.ComparisonOrder.Order());
+        var catalogue = await CreateCatalogueService().GetCatalogue(1, isAdmin: true);
+        var fields = catalogue.Entities.SelectMany(e => e.Fields).Where(f => f.ValueType == FilterValueType.Boolean).ToList();
+
+        Assert.NotEmpty(fields);
+        Assert.All(fields, field =>
+        {
+            Assert.Equal(FilterOptionSource.Inline, field.Options.Source);
+            Assert.Equal(["true", "false"], field.Options.Values.Select(o => o.Value));
+            Assert.Distinct(field.Options.Values.Select(o => o.Label));
+        });
+    }
+
+    [Theory]
+    [InlineData(FilterEntityType.Series, 2, 1)]
+    [InlineData(FilterEntityType.Chapter, 2, 1)]
+    [InlineData(FilterEntityType.ReadingList, 3, 2)]
+    [InlineData(FilterEntityType.Person, 5, 3)]
+    [InlineData(FilterEntityType.Annotation, 2, 0)]
+    public async Task Count_EqualsThePageTotal(FilterEntityType entity, int reader, int teen)
+    {
+        var data = await Setup();
+        var all = new FilterV3RequestDto { Filter = new FilterV3Dto { Entity = entity } };
+        var limited = new FilterV3RequestDto { Filter = new FilterV3Dto { Entity = entity, Limit = 1 } };
+
+        Assert.Equal(reader, await PageTotal(data, data.ReaderId, all));
+        Assert.Equal(reader, await data.Service.GetCount(data.ReaderId, all));
+        Assert.Equal(teen, await PageTotal(data, data.TeenId, all));
+        Assert.Equal(teen, await data.Service.GetCount(data.TeenId, all));
+        Assert.Equal(1, await PageTotal(data, data.ReaderId, limited));
+        Assert.Equal(1, await data.Service.GetCount(data.ReaderId, limited));
+    }
+
+    private static async Task<int> PageTotal(OptionTestData data, int userId, FilterV3RequestDto request)
+    {
+        var page = new UserParams();
+        return request.Filter.Entity switch
+        {
+            FilterEntityType.Series => (await data.UnitOfWork.SeriesRepository.GetSeriesDtoForFilterAsync(userId, page, request)).TotalCount,
+            FilterEntityType.Chapter => (await data.UnitOfWork.ChapterRepository.GetChapterDtoForFilterAsync(userId, page, request)).TotalCount,
+            FilterEntityType.ReadingList => (await data.UnitOfWork.ReadingListRepository.GetBrowseReadingListDtos(userId, request, page)).TotalCount,
+            FilterEntityType.Person => (await data.UnitOfWork.PersonRepository.GetBrowsePersonDtos(userId, request, page)).TotalCount,
+            FilterEntityType.Annotation => (await data.UnitOfWork.AnnotationRepository.GetAnnotationDtos(userId, request, page)).TotalCount,
+            _ => throw new ArgumentOutOfRangeException(nameof(request), request.Filter.Entity, null),
+        };
     }
 
     [Fact]
@@ -239,5 +311,5 @@ public class FilterServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
         Assert.Equal(used, catalogue.Categories.Select(c => c.Value));
     }
 
-    private sealed record OptionTestData(FilterService Service, int ReaderId, int TeenId, int KingId, int TaylorId, int AdultId, int HiddenGenreId);
+    private sealed record OptionTestData(FilterService Service, IUnitOfWork UnitOfWork, int ReaderId, int TeenId, int KingId, int TaylorId, int AdultId, int HiddenGenreId);
 }

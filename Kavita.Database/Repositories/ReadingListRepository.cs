@@ -599,17 +599,31 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
     public async Task<PagedList<ReadingListDto>> GetBrowseReadingListDtos(int userId, FilterV3RequestDto request,
         UserParams userParams, CancellationToken ct = default)
     {
-        var ageRating = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
         var sort = request.Filter.Sort;
 
-        var query = ReadingListFilterEngine.Apply(context.ReadingList.Where(r => r.AppUserId == userId || r.Promoted), request)
-            .RestrictAgainstAgeRestriction(ageRating)
+        var query = (await FilteredReadingLists(userId, request, ct))
             .Sort(sort == null ? null : ReadingListFieldKeys.SortsByKey[sort.Field], sort?.IsAscending ?? true)
             .ApplyLimit(request.Filter.Limit)
             .AsNoTracking()
             .ProjectTo<ReadingListDto>(mapper.ConfigurationProvider);
 
         return await PagedList<ReadingListDto>.CreateAsync(query, userParams.PageNumber, userParams.PageSize, ct);
+    }
+
+    public async Task<int> GetFilterCountAsync(int userId, FilterV3RequestDto request, CancellationToken ct = default)
+    {
+        return await (await FilteredReadingLists(userId, request, ct)).CountWithLimitAsync(request.Filter.Limit, ct);
+    }
+
+    /// <summary>
+    /// The user's own and promoted lists matching the filter, within their age rating. Sort and limit are the caller's job
+    /// </summary>
+    private async Task<IQueryable<ReadingList>> FilteredReadingLists(int userId, FilterV3RequestDto request, CancellationToken ct)
+    {
+        var ageRating = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
+
+        return ReadingListFilterEngine.Apply(context.ReadingList.Where(r => r.AppUserId == userId || r.Promoted), request)
+            .RestrictAgainstAgeRestriction(ageRating);
     }
 
     /// <summary>

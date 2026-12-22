@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Threading;
+using System.Threading.Tasks;
 using Kavita.Common;
 using Kavita.Common.Extensions;
 using Kavita.Database.Extensions.Filters.v3;
@@ -228,5 +230,15 @@ public static class FilterQueryBuilder
     public static IQueryable<T> ApplyLimit<T>(this IQueryable<T> query, int limit)
     {
         return limit <= 0 ? query : query.Take(limit);
+    }
+
+    /// <summary>
+    /// How many rows the query gives once <see cref="ApplyLimit{T}"/> is applied, without needing a sort
+    /// </summary>
+    public static async Task<int> CountWithLimitAsync<T>(this IQueryable<T> query, int limit, CancellationToken ct = default)
+    {
+        var count = await query.CountAsync(ct);
+
+        return limit <= 0 ? count : Math.Min(count, limit);
     }
 }

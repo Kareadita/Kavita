@@ -1,5 +1,6 @@
 using System.Threading;
 using System.Threading.Tasks;
+using Kavita.API.Repositories;
 using Kavita.Common.Helpers;
 using Kavita.Models.DTOs.Filtering.v3;
 
@@ -17,4 +18,14 @@ public interface IFilterService
     /// </summary>
     /// <exception cref="Kavita.Common.KavitaException">smart-filter-invalid when the field is unknown or not searched</exception>
     Task<PagedList<FilterOptionDto>> GetOptions(int userId, FilterOptionsRequestDto request, CancellationToken ct = default);
+
+    /// <summary>
+    /// How many results the filter gives the user, for any entity
+    /// </summary>
+    /// <param name="userId"></param>
+    /// <param name="request"></param>
+    /// <param name="context">Leaves out libraries hidden from this part of the UI. Only Series and Chapter filters use it</param>
+    /// <param name="ct"></param>
+    /// <exception cref="Kavita.Common.KavitaException">The message is a localization key</exception>
+    Task<int> GetCount(int userId, FilterV3RequestDto request, QueryContext context = QueryContext.None, CancellationToken ct = default);
 }

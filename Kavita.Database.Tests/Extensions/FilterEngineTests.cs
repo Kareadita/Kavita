@@ -3,9 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Kavita.Database.Extensions.Filters.v3;
+using Kavita.Models.Builders;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v3;
+using Kavita.Models.Entities;
+using Kavita.Models.Entities.Enums;
 using Kavita.Models.Filtering;
+using Kavita.Services.Builders;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 using Xunit.Abstractions;
@@ -69,6 +73,78 @@ public class FilterEngineTests(ITestOutputHelper outputHelper) : AbstractDbTest(
         Assert.True(failures.Count == 0, string.Join(Environment.NewLine, failures));
     }
 
+    /// <summary>
+    /// The catalogue leaves out comparisons that do the same as another, such as Equal on a list field, which it offers as
+    /// "is any of". A saved rule that uses one has to match what the offered one matches, for one value and for two.
+    /// Identical SQL settles it, otherwise the rows are compared
+    /// </summary>
+    [Fact]
+    public async Task ComparisonsLeftOut_MatchTheOneOffered()
+    {
+        var (_, context, _) = await CreateDatabase();
+        context.Library.Add(new LibraryBuilder("A")
+            .WithSeries(ListSeries("First", "en", AgeRating.RatingPending, PublicationStatus.Hiatus))
+            .WithSeries(ListSeries("Second", "ja", AgeRating.EarlyChildhood, PublicationStatus.Completed))
+            .WithSeries(ListSeries("Neither", "ko", AgeRating.Everyone, PublicationStatus.Ended))
+            .WithSeries(ListSeries("Unset", null, AgeRating.Unknown, PublicationStatus.OnGoing))
+            .Build());
+        await context.SaveChangesAsync();
+        var failures = new List<string>();
+
+        foreach (var (entity, row) in AllRows())
+        {
+            foreach (var leftOut in row.Comparisons)
+            {
+                var offered = FilterComparisonSets.Offered(row.ValueType, leftOut);
+                if (offered == leftOut) continue;
+                if (!row.Comparisons.Contains(offered))
+                {
+                    failures.Add($"{row.Key} allows {leftOut} but not {offered}, so the catalogue offers neither");
+                    continue;
+                }
+
+                var value = Rule(row, leftOut).Value;
+                foreach (var tried in new[] { value, value.Split(',')[0] }.Distinct())
+                {
+                    var leftOutIds = Ids(context, Request(entity, Group(FilterCombination.And, Rule(row, leftOut) with { Value = tried })));
+                    var offeredIds = Ids(context, Request(entity, Group(FilterCombination.And, Rule(row, offered) with { Value = tried })));
+                    if (leftOutIds.ToQueryString() == offeredIds.ToQueryString()) continue;
+
+                    var leftOutRows = await leftOutIds.OrderBy(id => id).ToListAsync();
+                    var offeredRows = await offeredIds.OrderBy(id => id).ToListAsync();
+                    if (!leftOutRows.SequenceEqual(offeredRows))
+                    {
+                        failures.Add($"{row.Key} \"{tried}\": {leftOut} gives [{string.Join(",", leftOutRows)}], {offered} gives [{string.Join(",", offeredRows)}]");
+                    }
+                }
+            }
+        }
+
+        Assert.True(failures.Count == 0, string.Join(Environment.NewLine, failures));
+    }
+
+    private static Series ListSeries(string name, string? language, AgeRating ageRating, PublicationStatus status)
+    {
+        var chapter = new ChapterBuilder("1").Build();
+        chapter.Language = language;
+        var metadata = new SeriesMetadataBuilder().WithAgeRating(ageRating).WithPublicationStatus(status).Build();
+        metadata.Language = language;
+
+        return new SeriesBuilder(name)
+            .WithMetadata(metadata)
+            .WithVolume(new VolumeBuilder("1").WithChapter(chapter).Build())
+            .Build();
+    }
+
+    private static IEnumerable<(FilterEntityType Entity, FilterFieldDefinition Row)> AllRows()
+    {
+        return SeriesFieldTable.Rows.Values.Select(r => (FilterEntityType.Series, r))
+            .Concat(ChapterFieldTable.Rows.Values.Select(r => (FilterEntityType.Chapter, r)))
+            .Concat(ReadingListFieldTable.Rows.Values.Select(r => (FilterEntityType.ReadingList, r)))
+            .Concat(PersonFieldTable.Rows.Values.Select(r => (FilterEntityType.Person, r)))
+            .Concat(AnnotationFieldTable.Rows.Values.Select(r => (FilterEntityType.Annotation, r)));
+    }
+
     private static IEnumerable<(FilterEntityType Entity, FilterFieldDefinition Row, FilterComparison Comparison)> Cases()
     {
         var rows = SeriesFieldTable.Rows.Values.Select(r => (FilterEntityType.Series, r))
@@ -85,9 +161,15 @@ public class FilterEngineTests(ITestOutputHelper outputHelper) : AbstractDbTest(
 
     private static IQueryable<int> Ids(DataContext context, FilterV3RequestDto request)
     {
-        return request.Filter.Entity == FilterEntityType.Chapter
-            ? ChapterFilterEngine.Apply(context.Chapter, request, context, 1).Select(c => c.Id)
-            : SeriesFilterEngine.Apply(context.Series, request, context, 1).Select(s => s.Id);
+        return request.Filter.Entity switch
+        {
+            FilterEntityType.Series => SeriesFilterEngine.Apply(context.Series, request, context, 1).Select(s => s.Id),
+            FilterEntityType.Chapter => ChapterFilterEngine.Apply(context.Chapter, request, context, 1).Select(c => c.Id),
+            FilterEntityType.ReadingList => ReadingListFilterEngine.Apply(context.ReadingList, request).Select(r => r.Id),
+            FilterEntityType.Person => PersonFilterEngine.Apply(context.Person, request, context.Series.Select(s => s.Id)).Select(p => p.Id),
+            FilterEntityType.Annotation => AnnotationFilterEngine.Apply(context.AppUserAnnotation, request, 1).Select(a => a.Id),
+            _ => throw new ArgumentOutOfRangeException(nameof(request), request.Filter.Entity, null),
+        };
     }
 
     private static FilterRuleDto Rule(FilterFieldDefinition row, FilterComparison comparison)

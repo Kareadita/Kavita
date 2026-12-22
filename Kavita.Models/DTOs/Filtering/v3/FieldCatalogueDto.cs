@@ -14,9 +14,5 @@ public sealed record FieldCatalogueDto
     /// In display order. Only categories that hold a field of some entity
     /// </summary>
     public required IList<FilterCategoryOptionDto> Categories { get; init; }
-    /// <summary>
-    /// Every comparison in display order. A field lists the ones it allows
-    /// </summary>
-    public required IList<FilterComparisonOptionDto> Comparisons { get; init; }
     public required IList<FilterEntityCatalogueDto> Entities { get; init; }
 }

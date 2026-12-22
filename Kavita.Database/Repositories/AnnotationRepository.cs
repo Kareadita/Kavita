@@ -78,16 +78,28 @@ public class AnnotationRepository(DataContext context, IMapper mapper) : IAnnota
     public async Task<PagedList<AnnotationDto>> GetAnnotationDtos(int userId, FilterV3RequestDto request,
         UserParams userParams, CancellationToken ct = default)
     {
-        var visible = await VisibleAnnotations(userId, ct);
         var sort = request.Filter.Sort;
 
-        var query = AnnotationFilterEngine.Apply(visible, request, userId)
+        var query = (await FilteredAnnotations(userId, request, ct))
             .AsNoTracking()
             .Sort(sort == null ? null : AnnotationFieldKeys.SortsByKey[sort.Field], sort?.IsAscending ?? true)
             .ApplyLimit(request.Filter.Limit)
             .ProjectTo<AnnotationDto>(mapper.ConfigurationProvider);
 
         return await PagedList<AnnotationDto>.CreateAsync(query, userParams, ct);
+    }
+
+    public async Task<int> GetFilterCountAsync(int userId, FilterV3RequestDto request, CancellationToken ct = default)
+    {
+        return await (await FilteredAnnotations(userId, request, ct)).CountWithLimitAsync(request.Filter.Limit, ct);
+    }
+
+    /// <summary>
+    /// Annotations matching the filter that the user can see. Sort and limit are the caller's job
+    /// </summary>
+    private async Task<IQueryable<AppUserAnnotation>> FilteredAnnotations(int userId, FilterV3RequestDto request, CancellationToken ct)
+    {
+        return AnnotationFilterEngine.Apply(await VisibleAnnotations(userId, ct), request, userId);
     }
 
     public async Task<PagedList<FilterOptionDto>> GetOwnerFilterOptionsAsync(int userId, string? query, IList<int>? ids,

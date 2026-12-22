@@ -40,15 +40,7 @@ public class SmartFilterService(IUnitOfWork unitOfWork) : ISmartFilterService
     {
         var filters = await unitOfWork.AppUserSmartFilterRepository.GetAllDtosByUserId(userId, ct);
 
-        return filters
-            .Select(f => new SmartFilterV3Dto
-            {
-                Id = f.Id,
-                Name = f.Name,
-                Entity = f.EntityType,
-                Filter = StoredSmartFilterHelper.ToV3(f.Filter, f.Name),
-            })
-            .ToList();
+        return filters.Select(f => ToV3Dto(f.Id, f.Name, f.EntityType, f.Filter)).ToList();
     }
 
     public async Task SaveFilter(int userId, IFilterDto filter, CancellationToken ct = default)
@@ -68,11 +60,18 @@ public class SmartFilterService(IUnitOfWork unitOfWork) : ISmartFilterService
         await Upsert(user, existing, filter.Name!, encoded, filter.EntityType, ct);
     }
 
-    public async Task SaveFilter(int userId, FilterV3Dto filter, CancellationToken ct = default)
+    public async Task<SmartFilterV3Dto> SaveFilter(int userId, FilterV3Dto filter, CancellationToken ct = default)
     {
         var user = await GetUser(userId, filter.Name, ct);
 
-        await Upsert(user, FindByName(user, filter.Name!), filter.Name!, await ValidateAndEncode(user, filter, ct), filter.Entity, ct);
+        var saved = await Upsert(user, FindByName(user, filter.Name!), filter.Name!, await ValidateAndEncode(user, filter, ct), filter.Entity, ct);
+
+        return ToV3Dto(saved.Id, saved.Name, saved.EntityType, saved.Filter);
+    }
+
+    private static SmartFilterV3Dto ToV3Dto(int id, string name, FilterEntityType entity, string filter)
+    {
+        return new SmartFilterV3Dto { Id = id, Name = name, Entity = entity, Filter = StoredSmartFilterHelper.ToV3(filter, name) };
     }
 
     private async Task<AppUser> GetUser(int userId, string? filterName, CancellationToken ct)
@@ -104,20 +103,24 @@ public class SmartFilterService(IUnitOfWork unitOfWork) : ISmartFilterService
         return SmartFilterV3Encoder.Encode(filter);
     }
 
-    private async Task Upsert(AppUser user, AppUserSmartFilter? existing, string name, string encoded, FilterEntityType entityType, CancellationToken ct)
+    private async Task<AppUserSmartFilter> Upsert(AppUser user, AppUserSmartFilter? existing, string name, string encoded, FilterEntityType entityType,
+        CancellationToken ct)
     {
         if (existing != null)
         {
             existing.Filter = encoded;
             existing.EntityType = entityType;
             unitOfWork.AppUserSmartFilterRepository.Update(existing);
-        }
-        else
-        {
-            user.SmartFilters.Add(new AppUserSmartFilter { Name = name, Filter = encoded, EntityType = entityType });
-            unitOfWork.UserRepository.Update(user);
+            await unitOfWork.CommitAsync(ct);
+
+            return existing;
         }
 
+        var created = new AppUserSmartFilter { Name = name, Filter = encoded, EntityType = entityType };
+        user.SmartFilters.Add(created);
+        unitOfWork.UserRepository.Update(user);
         await unitOfWork.CommitAsync(ct);
+
+        return created;
     }
 }

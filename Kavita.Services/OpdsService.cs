@@ -460,7 +460,7 @@ public class OpdsService(
                 try
                 {
                     var chapterFilter = new FilterV3RequestDto { Filter = SmartFilterV3Encoder.Decode(filter.Filter) };
-                    chapters = await unitOfWork.ChapterRepository.GetChapterDtoForFilterAsync(userId, userParams, chapterFilter, ct);
+                    chapters = await unitOfWork.ChapterRepository.GetChapterDtoForFilterAsync(userId, userParams, chapterFilter, ct: ct);
                 }
                 catch (KavitaException ex)
                 {

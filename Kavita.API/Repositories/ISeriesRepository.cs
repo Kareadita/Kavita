@@ -140,6 +140,11 @@ public interface ISeriesRepository
     /// <exception cref="KavitaException">The filter is invalid or too large. The message is a localization key</exception>
     Task<PagedList<SeriesDto>> GetSeriesDtoForFilterAsync(int userId, UserParams userParams, FilterV3RequestDto request,
         QueryContext queryContext = QueryContext.None, CancellationToken ct = default);
+    /// <summary>
+    /// The total <see cref="GetSeriesDtoForFilterAsync"/> gives for the same filter, without sorting or loading rows
+    /// </summary>
+    /// <exception cref="KavitaException">The filter is invalid or too large. The message is a localization key</exception>
+    Task<int> GetFilterCountAsync(int userId, FilterV3RequestDto request, QueryContext queryContext = QueryContext.None, CancellationToken ct = default);
     Task<SeriesDetailRequestV3Dto?> GetKavitaPlusSeriesDetailRequestV3Dto(int seriesId, CancellationToken ct = default);
     /// <summary>
     /// Returns the <see cref="MetadataProvider"/> the Series matches against (its override, else the Library's default), or null if the Series doesn't exist

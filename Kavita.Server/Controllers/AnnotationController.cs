@@ -246,16 +246,34 @@ public class AnnotationController(
     /// <summary>
     /// Exports annotations for the given users
     /// </summary>
+    /// <remarks>Deprecated since v1.0.0, use <c>POST api/annotation/v3/export-filter</c></remarks>
     /// <returns></returns>
+    [Obsolete("Use POST api/annotation/v3/export-filter")]
     [HttpPost("export-filter")]
     [SmartFilterErrors]
     [DisallowRole(PolicyConstants.ReadOnlyRole)]
-    public async Task<IActionResult> ExportAnnotationsFilter(AnnotationFilterDto filter, [FromQuery] UserParams? userParams)
+    public Task<IActionResult> ExportAnnotationsFilter(AnnotationFilterDto filter, [FromQuery] UserParams? userParams)
+    {
+        return ExportFiltered(new FilterV3RequestDto { Filter = FilterV2ToV3Converter.Convert(filter) }, userParams ?? UserParams.Default);
+    }
+
+    /// <summary>
+    /// Exports the annotations matching a v3 filter whose entity is Annotation, as a JSON file
+    /// </summary>
+    /// <param name="request"></param>
+    /// <param name="userParams"></param>
+    /// <returns></returns>
+    [HttpPost("v3/export-filter")]
+    [SmartFilterErrors]
+    [DisallowRole(PolicyConstants.ReadOnlyRole)]
+    public Task<IActionResult> ExportAnnotationsFilterV3(FilterV3RequestDto request, [FromQuery] UserParams userParams)
+    {
+        return ExportFiltered(request, userParams);
+    }
+
+    private async Task<IActionResult> ExportFiltered(FilterV3RequestDto request, UserParams userParams)
     {
         var ct = HttpContext.RequestAborted;
-        userParams ??= UserParams.Default;
-
-        var request = new FilterV3RequestDto { Filter = FilterV2ToV3Converter.Convert(filter) };
         var list = await unitOfWork.AnnotationRepository.GetAnnotationDtos(UserId, request, userParams, ct);
         var annotations = list.Select(a => a.Id).ToList();
 
