@@ -355,10 +355,12 @@ public class PersonRepository(DataContext context, IMapper mapper) : IPersonRepo
 
         var normalized = query.ToNormalized();
         var people = context.Person
-            .Where(p => credited.Contains(p.Id))
             .WhereIf(ids != null, p => EF.Parameter(ids!).Contains(p.Id))
             .WhereIf(ids == null && normalized.Length > 0, p =>
                 p.NormalizedName.Contains(normalized) || p.Aliases.Any(a => a.NormalizedAlias.Contains(normalized)))
+            // SQLite checks conditions in this order, so credits come after the name. Any, not Contains: it checks one person at a
+            // time and stops at a full page, where Contains lists every credited person first
+            .Where(p => credited.Any(personId => personId == p.Id))
             .OrderBy(p => p.NormalizedName)
             .ThenBy(p => p.Id)
             .Select(p => new FilterOptionDto(p.Id.ToString(), p.Name));

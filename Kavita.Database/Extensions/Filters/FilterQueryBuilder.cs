@@ -109,6 +109,11 @@ public static class FilterQueryBuilder
         return Expression.Lambda<Func<TEntity, bool>>(Expression.OrElse(left.Body, body), left.Parameters);
     }
 
+    public static Expression<Func<TEntity, bool>> Not<TEntity>(Expression<Func<TEntity, bool>> condition)
+    {
+        return Expression.Lambda<Func<TEntity, bool>>(Expression.Not(condition.Body), condition.Parameters);
+    }
+
     /// <summary>
     /// The condition holds for every id, as with "must contain" on a list
     /// </summary>

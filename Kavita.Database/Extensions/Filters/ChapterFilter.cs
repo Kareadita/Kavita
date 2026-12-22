@@ -2,9 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
+using Kavita.Common.Extensions;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
+using Kavita.Models.Entities.Person;
+using Kavita.Models.Entities.Progress;
 using Microsoft.EntityFrameworkCore;
 using static Kavita.Database.Extensions.Filters.FilterQueryBuilder;
 
@@ -56,48 +59,66 @@ public static class ChapterFilter
     }
 
     /// <param name="role">Null for a credit in any role</param>
-    public static Expression<Func<Chapter, bool>>? HasPeople(FilterComparison comparison, IList<int> people, PersonRole? role)
+    public static Expression<Func<Chapter, bool>>? HasPeople(FilterComparison comparison, IList<int> people, PersonRole? role,
+        IQueryable<ChapterPeople> credits)
     {
         if (people.Count == 0 && comparison is not (FilterComparison.IsEmpty or FilterComparison.IsNotEmpty)) return null;
 
+        var creditedIds = credits
+            .Where(p => (role == null || p.Role == role) && EF.Parameter(people).Contains(p.PersonId))
+            .Select(p => p.ChapterId);
+
         return comparison switch
         {
-            FilterComparison.Equal or FilterComparison.Contains => c =>
-                c.People.Any(p => (role == null || p.Role == role) && EF.Parameter(people).Contains(p.PersonId)),
-            FilterComparison.NotEqual or FilterComparison.NotContains => c =>
-                !c.People.Any(p => (role == null || p.Role == role) && EF.Parameter(people).Contains(p.PersonId)),
-            FilterComparison.MustContains => AllOf<Chapter, int>(people, id => c =>
-                c.People.Any(p => (role == null || p.Role == role) && p.PersonId == id)),
+            FilterComparison.Equal or FilterComparison.Contains => c => creditedIds.Contains(c.Id),
+            FilterComparison.NotEqual or FilterComparison.NotContains => c => !creditedIds.Contains(c.Id),
+            FilterComparison.MustContains => AllOf<Chapter, int>(people, id =>
+            {
+                var personIds = credits.Where(p => (role == null || p.Role == role) && p.PersonId == id).Select(p => p.ChapterId);
+                return c => personIds.Contains(c.Id);
+            }),
             FilterComparison.IsEmpty => c => !c.People.Any(p => role == null || p.Role == role),
             FilterComparison.IsNotEmpty => c => c.People.Any(p => role == null || p.Role == role),
             _ => throw new ArgumentOutOfRangeException(nameof(comparison), comparison, null),
         };
     }
 
-    public static Expression<Func<Chapter, bool>>? HasGenre(FilterComparison comparison, IList<int> genres)
+    public static Expression<Func<Chapter, bool>>? HasGenre(FilterComparison comparison, IList<int> genreIds, IQueryable<Genre> genres)
     {
-        if (genres.Count == 0 && comparison is not (FilterComparison.IsEmpty or FilterComparison.IsNotEmpty)) return null;
+        if (genreIds.Count == 0 && comparison is not (FilterComparison.IsEmpty or FilterComparison.IsNotEmpty)) return null;
+
+        var chapterIds = genres.Where(g => EF.Parameter(genreIds).Contains(g.Id)).SelectMany(g => g.Chapters).Select(c => c.Id);
 
         return comparison switch
         {
-            FilterComparison.Equal or FilterComparison.Contains => c => c.Genres.Any(g => EF.Parameter(genres).Contains(g.Id)),
-            FilterComparison.NotEqual or FilterComparison.NotContains => c => !c.Genres.Any(g => EF.Parameter(genres).Contains(g.Id)),
-            FilterComparison.MustContains => AllOf<Chapter, int>(genres, id => c => c.Genres.Any(g => g.Id == id)),
+            FilterComparison.Equal or FilterComparison.Contains => c => chapterIds.Contains(c.Id),
+            FilterComparison.NotEqual or FilterComparison.NotContains => c => !chapterIds.Contains(c.Id),
+            FilterComparison.MustContains => AllOf<Chapter, int>(genreIds, id =>
+            {
+                var genreChapterIds = genres.Where(g => g.Id == id).SelectMany(g => g.Chapters).Select(c => c.Id);
+                return c => genreChapterIds.Contains(c.Id);
+            }),
             FilterComparison.IsEmpty => c => !c.Genres.Any(),
             FilterComparison.IsNotEmpty => c => c.Genres.Any(),
             _ => throw new ArgumentOutOfRangeException(nameof(comparison), comparison, null),
         };
     }
 
-    public static Expression<Func<Chapter, bool>>? HasTags(FilterComparison comparison, IList<int> tags)
+    public static Expression<Func<Chapter, bool>>? HasTags(FilterComparison comparison, IList<int> tagIds, IQueryable<Tag> tags)
     {
-        if (tags.Count == 0 && comparison is not (FilterComparison.IsEmpty or FilterComparison.IsNotEmpty)) return null;
+        if (tagIds.Count == 0 && comparison is not (FilterComparison.IsEmpty or FilterComparison.IsNotEmpty)) return null;
+
+        var chapterIds = tags.Where(t => EF.Parameter(tagIds).Contains(t.Id)).SelectMany(t => t.Chapters).Select(c => c.Id);
 
         return comparison switch
         {
-            FilterComparison.Equal or FilterComparison.Contains => c => c.Tags.Any(t => EF.Parameter(tags).Contains(t.Id)),
-            FilterComparison.NotEqual or FilterComparison.NotContains => c => !c.Tags.Any(t => EF.Parameter(tags).Contains(t.Id)),
-            FilterComparison.MustContains => AllOf<Chapter, int>(tags, id => c => c.Tags.Any(t => t.Id == id)),
+            FilterComparison.Equal or FilterComparison.Contains => c => chapterIds.Contains(c.Id),
+            FilterComparison.NotEqual or FilterComparison.NotContains => c => !chapterIds.Contains(c.Id),
+            FilterComparison.MustContains => AllOf<Chapter, int>(tagIds, id =>
+            {
+                var tagChapterIds = tags.Where(t => t.Id == id).SelectMany(t => t.Chapters).Select(c => c.Id);
+                return c => tagChapterIds.Contains(c.Id);
+            }),
             FilterComparison.IsEmpty => c => !c.Tags.Any(),
             FilterComparison.IsNotEmpty => c => c.Tags.Any(),
             _ => throw new ArgumentOutOfRangeException(nameof(comparison), comparison, null),
@@ -156,11 +177,42 @@ public static class ChapterFilter
     /// <summary>
     /// Percent of the chapter's pages the user has read. A chapter with no pages counts as 0%
     /// </summary>
-    public static Expression<Func<Chapter, bool>> HasReadProgress(FilterComparison comparison, float percent, int userId)
+    /// <remarks>
+    /// A chapter without a progress row is at 0%, so only the user's opened chapters are summed: the ones that match when 0%
+    /// does not, or the ones to leave out when it does
+    /// </remarks>
+    public static Expression<Func<Chapter, bool>> HasReadProgress(FilterComparison comparison, float percent, int userId,
+        IQueryable<Chapter> chapters, IQueryable<AppUserProgress> progress)
     {
-        return CompareNumber<Chapter>(c => c.Pages > 0
+        var matches = CompareNumber<Chapter>(c => c.Pages > 0
             ? c.UserProgress.Where(p => p.AppUserId == userId).Sum(p => p.PagesRead) * 100f / c.Pages
             : 0f, comparison, percent);
+
+        var openedIds = progress.Where(p => p.AppUserId == userId).Select(p => p.ChapterId);
+        var opened = chapters.Where(c => openedIds.Contains(c.Id));
+
+        if (UnreadMatches(comparison, percent))
+        {
+            var leftOutIds = opened.Where(Not(matches)).Select(c => c.Id);
+            return c => !leftOutIds.Contains(c.Id);
+        }
+
+        var matchingIds = opened.Where(matches).Select(c => c.Id);
+        return c => matchingIds.Contains(c.Id);
+    }
+
+    private static bool UnreadMatches(FilterComparison comparison, float percent)
+    {
+        return comparison switch
+        {
+            FilterComparison.Equal => percent.Is(0f),
+            FilterComparison.NotEqual => percent.IsNot(0f),
+            FilterComparison.GreaterThan => percent < 0f,
+            FilterComparison.GreaterThanEqual => percent <= 0f,
+            FilterComparison.LessThan => percent > 0f,
+            FilterComparison.LessThanEqual => percent >= 0f,
+            _ => throw new ArgumentOutOfRangeException(nameof(comparison), comparison, null),
+        };
     }
 
     public static Expression<Func<Chapter, bool>>? HasReadingDate(FilterComparison comparison, DateTime date, int userId)

@@ -1,7 +1,9 @@
 ﻿using Kavita.Models.Entities.Enums;
+using Microsoft.EntityFrameworkCore;
 
 namespace Kavita.Models.Entities.Person;
 
+[Index(nameof(PersonId), nameof(Role), nameof(ChapterId))]
 public class ChapterPeople
 {
     public int ChapterId { get; set; }

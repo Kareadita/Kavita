@@ -18,7 +18,7 @@ namespace Kavita.Database.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.14");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
             modelBuilder.Entity("AppUserCollectionSeries", b =>
                 {
@@ -1754,7 +1754,7 @@ namespace Kavita.Database.Migrations
 
                     b.HasKey("ChapterId", "PersonId", "Role");
 
-                    b.HasIndex("PersonId");
+                    b.HasIndex("PersonId", "Role", "ChapterId");
 
                     b.ToTable("ChapterPeople");
                 });
@@ -1805,6 +1805,8 @@ namespace Kavita.Database.Migrations
 
                     b.HasIndex("CoverImageFileId");
 
+                    b.HasIndex("NormalizedName");
+
                     b.ToTable("Person");
                 });
 
@@ -1851,7 +1853,7 @@ namespace Kavita.Database.Migrations
 
                     b.HasKey("SeriesMetadataId", "PersonId", "Role");
 
-                    b.HasIndex("PersonId");
+                    b.HasIndex("PersonId", "Role", "SeriesMetadataId");
 
                     b.ToTable("SeriesMetadataPeople");
                 });
@@ -4661,7 +4663,7 @@ namespace Kavita.Database.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Kavita.Models.Entities.Chapter", null)
+                    b.HasOne("Kavita.Models.Entities.Chapter", "Chapter")
                         .WithMany("UserProgress")
                         .HasForeignKey("ChapterId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -4674,6 +4676,8 @@ namespace Kavita.Database.Migrations
                         .IsRequired();
 
                     b.Navigation("AppUser");
+
+                    b.Navigation("Chapter");
                 });
 
             modelBuilder.Entity("Kavita.Models.Entities.Progress.AppUserReadingHistory", b =>

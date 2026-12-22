@@ -1,8 +1,10 @@
 ﻿using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Metadata;
+using Microsoft.EntityFrameworkCore;
 
 namespace Kavita.Models.Entities.Person;
 
+[Index(nameof(PersonId), nameof(Role), nameof(SeriesMetadataId))]
 public class SeriesMetadataPeople
 {
     public int SeriesMetadataId { get; set; }

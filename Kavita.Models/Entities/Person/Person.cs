@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using Kavita.Models.Entities.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 namespace Kavita.Models.Entities.Person;
 
+[Index(nameof(NormalizedName))]
 public class Person : IHasLockableCoverImageFile
 {
     public int Id { get; set; }

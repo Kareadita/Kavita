@@ -48,19 +48,19 @@ public static class ChapterFilterEngine
             ChapterFilterField.Language => ChapterFilter.HasLanguage(comparison, (IList<string>?) value ?? []),
             ChapterFilterField.Pages => FilterQueryBuilder.CompareNumber<Chapter>(c => c.Pages, comparison, (float) value!),
             ChapterFilterField.IsSpecial => c => c.IsSpecial == (bool) value!,
-            ChapterFilterField.Genres => ChapterFilter.HasGenre(comparison, (IList<int>?) value ?? []),
-            ChapterFilterField.Tags => ChapterFilter.HasTags(comparison, (IList<int>?) value ?? []),
+            ChapterFilterField.Genres => ChapterFilter.HasGenre(comparison, (IList<int>?) value ?? [], context.Genre),
+            ChapterFilterField.Tags => ChapterFilter.HasTags(comparison, (IList<int>?) value ?? [], context.Tag),
             ChapterFilterField.ReadingLists => ChapterFilter.HasReadingLists(comparison, (IList<int>?) value ?? [], userId),
             ChapterFilterField.UserRating => ChapterFilter.HasRating(comparison, (float?) value ?? 0f, userId),
             ChapterFilterField.AverageRating => ChapterFilter.HasAverageRating(comparison, (float?) value ?? 0f),
-            ChapterFilterField.ReadProgress => ChapterFilter.HasReadProgress(comparison, (float) value!, userId),
+            ChapterFilterField.ReadProgress => ChapterFilter.HasReadProgress(comparison, (float) value!, userId, context.Chapter, context.AppUserProgresses),
             ChapterFilterField.ReadingDate => ChapterFilter.HasReadingDate(comparison, (DateTime) value!, userId),
             ChapterFilterField.ReadLast => ChapterFilter.HasReadLast(comparison, (int) value!, userId),
             ChapterFilterField.HasBookmark => ChapterFilter.HasBookmark((bool) value!, context.AppUserBookmark
                 .Where(b => b.AppUserId == userId)
                 .Select(b => b.ChapterId)),
-            ChapterFilterField.People => ChapterFilter.HasPeople(comparison, (IList<int>?) value ?? [], null),
-            _ when row.Role is { } role => ChapterFilter.HasPeople(comparison, (IList<int>?) value ?? [], role),
+            ChapterFilterField.People => ChapterFilter.HasPeople(comparison, (IList<int>?) value ?? [], null, context.ChapterPeople),
+            _ when row.Role is { } role => ChapterFilter.HasPeople(comparison, (IList<int>?) value ?? [], role, context.ChapterPeople),
             _ => throw new ArgumentOutOfRangeException(nameof(rule), $"Unexpected field: {rule.Field}"),
         };
     }

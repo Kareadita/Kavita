@@ -12,7 +12,9 @@ using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
+using Kavita.Models.Entities.Progress;
 using Kavita.Services.Builders;
+using Microsoft.EntityFrameworkCore;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -152,6 +154,43 @@ public class ChapterRepositoryFilterTests(ITestOutputHelper outputHelper) : Abst
 
         Assert.Equal(["Mature Romance", "Teen Horror"], await SeriesIn(data.ReadersListId));
         Assert.Empty(await SeriesIn(data.TeensListId));
+    }
+
+    [Theory]
+    [InlineData(FilterComparison.LessThan, 100, new[] { "Mature Romance 1", "Teen Horror 2", "Teen Horror 3", "Unrated Horror 1" })]
+    [InlineData(FilterComparison.NotEqual, 100, new[] { "Mature Romance 1", "Teen Horror 2", "Teen Horror 3", "Unrated Horror 1" })]
+    [InlineData(FilterComparison.Equal, 0, new[] { "Mature Romance 1", "Teen Horror 3", "Unrated Horror 1" })]
+    [InlineData(FilterComparison.LessThanEqual, 0, new[] { "Mature Romance 1", "Teen Horror 3", "Unrated Horror 1" })]
+    [InlineData(FilterComparison.GreaterThan, 0, new[] { "Teen Horror 1", "Teen Horror 2" })]
+    [InlineData(FilterComparison.GreaterThanEqual, 100, new[] { "Teen Horror 1" })]
+    public async Task V3_Chapter_ReadProgress_NeverOpenedCountsAsZero(FilterComparison comparison, int percent, string[] expected)
+    {
+        var data = await Setup();
+        var issues = await data.UnitOfWork.DataContext.Chapter
+            .Where(c => c.Volume.Series.Name == "Teen Horror")
+            .Include(c => c.Volume)
+            .ThenInclude(v => v.Series)
+            .ToListAsync();
+        foreach (var issue in issues)
+        {
+            issue.Pages = 10;
+        }
+
+        foreach (var (range, pagesRead) in new[] { ("1", 10), ("2", 3) })
+        {
+            var issue = issues.First(c => c.Range == range);
+            data.UnitOfWork.DataContext.AppUserProgresses.Add(new AppUserProgress
+            {
+                AppUserId = data.ReaderId, ChapterId = issue.Id, SeriesId = issue.Volume.SeriesId, VolumeId = issue.VolumeId,
+                LibraryId = issue.Volume.Series.LibraryId, PagesRead = pagesRead,
+            });
+        }
+        await data.UnitOfWork.CommitAsync();
+
+        var names = await RunFilter(data, data.ReaderId, Request(FilterCombination.And,
+            Rule(ChapterFilterField.ReadProgress, comparison, percent)));
+
+        Assert.Equal(expected, names);
     }
 
     [Fact]
