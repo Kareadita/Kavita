@@ -1,5 +1,4 @@
 import {
-  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -145,7 +144,6 @@ export class PullToLoadComponent {
       this.teardown();
     });
 
-    afterNextRender(() => this.installProbe(), {manualCleanup: true});
   }
 
   /**
@@ -579,122 +577,4 @@ export class PullToLoadComponent {
     this.clearFireTimeout();
   }
 
-  /**
-   * Field instrumentation kept in the shipped bundle (default OFF):
-   * window.__ptlProbes is always available for automated tests; the on-screen green panel
-   * renders only when the URL hash contains #probe or localStorage['__ptlPanel'] === '1'.
-   * Read-only: never alters the state machine.
-   */
-  private probeTimer: ReturnType<typeof setInterval> | null = null;
-
-  private probeSnapshot(): Record<string, number | boolean | string | null> {
-    const sb = this.scrollBox();
-    const rect = this.container().nativeElement.getBoundingClientRect();
-    const vv = window.visualViewport;
-    const [bTop, bBottom] = this.getScrollBounds();
-    return {
-      dir: this.direction(),
-      state: ['Idle', 'Armed', 'Triggered'][this.state()],
-      prog: +(this.progress() * 100).toFixed(1),
-      stuck: Math.round(this.stuckPullPx),
-      sent: this.isFullyVisible(this.triggerSentinel().nativeElement),
-      top: Math.round(sb.scrollTop),
-      max: sb.scrollHeight - sb.clientHeight,
-      rem: Math.round(sb.scrollHeight - sb.clientHeight - sb.scrollTop),
-      sh: sb.scrollHeight,
-      ch: sb.clientHeight,
-      ih: Math.round(window.innerHeight),
-      dpr: window.devicePixelRatio,
-      vvH: vv ? Math.round(vv.height) : -1,
-      vvY: vv ? Math.round(vv.offsetTop) : -1,
-      vvS: vv ? +vv.scale.toFixed(2) : -1,
-      docCH: this.document.documentElement.clientHeight,
-      bTop: Math.round(bTop),
-      bBot: Math.round(bBottom),
-      stripT: Math.round(rect.top),
-      stripB: Math.round(rect.bottom),
-      stripH: Math.round(rect.height),
-      armedRem: this.armedHeightRem(),
-      mob: this.breakpointService.isMobile(),
-    };
-  }
-
-  /**
-   * Field forensics for scroll-height collapse (anchor drift): a ring log of every >=100px
-   * scrollHeight change on the real scroller, with scrollTop at the moment of the change.
-   * Read-only; window.__geoLog. Exists to catch which layout mutation shrinks the document
-   * mid-scroll and where the viewport lands afterwards (observed on the Find N6 outer screen
-   * during rapid flinging: reader escaped to the series page).
-   */
-  private installGeoLog(): void {
-    const w = window as unknown as {__geoLog?: Array<Record<string, number>>};
-    w.__geoLog = w.__geoLog ?? [];
-    if (typeof ResizeObserver === 'undefined') return;
-
-    const sb = this.scrollBox();
-    let lastSh = sb.scrollHeight;
-    const ro = new ResizeObserver(() => {
-      const sh = sb.scrollHeight;
-      if (Math.abs(sh - lastSh) >= 100) {
-        w.__geoLog!.push({
-          t: Math.round(performance.now()),
-          dSh: sh - lastSh,
-          sh,
-          top: Math.round(sb.scrollTop),
-          max: sh - sb.clientHeight,
-        });
-        if (w.__geoLog!.length > 60) w.__geoLog!.shift();
-        lastSh = sh;
-      }
-    });
-    ro.observe(sb);
-    this.destroyRef.onDestroy(() => ro.disconnect());
-  }
-
-  private installProbe() {
-    const w = window as unknown as {__ptlProbes?: Array<() => Record<string, unknown>>};
-    w.__ptlProbes = w.__ptlProbes ?? [];
-    w.__ptlProbes.push(() => this.probeSnapshot());
-    if (this.direction() === 'up') {
-      this.installGeoLog();
-    }
-    const panelOn = /#probe/.test(location.hash) || (() => {
-      try {
-        return this.document.defaultView?.localStorage.getItem('__ptlPanel') === '1';
-      } catch {
-        return false;
-      }
-    })();
-    if (!panelOn || this.direction() !== 'up') return; // single panel: the bottom (next-chapter) strip
-
-    const panel = this.document.createElement('div');
-    panel.setAttribute(
-      'style',
-      'position:fixed;right:6px;bottom:70px;z-index:2147483647;font:10px monospace;' +
-        'color:#0f0;background:rgba(0,0,0,.78);padding:4px 6px;white-space:pre;' +
-        'pointer-events:none;line-height:1.35;border-radius:4px;',
-    );
-    this.document.body.appendChild(panel);
-    this.probeTimer = setInterval(() => {
-      const s = this.probeSnapshot();
-      const geo = (window as unknown as {__geoLog?: Array<Record<string, number>>}).__geoLog ?? [];
-      const geoTail = geo
-        .slice(-2)
-        .map(g => `t${g.t} d${g.dSh} top${g.top}/${g.max}`)
-        .join(' | ');
-      panel.textContent =
-        `PTL ${s.dir} ${s.state} P${s.prog}% stk${s.stuck} sent:${s.sent}\n` +
-        `top ${s.top}/${s.max} rem ${s.rem} sh ${s.sh} ch ${s.ch}\n` +
-        `ih ${s.ih} dpr ${s.dpr} vv ${s.vvH}/${s.vvY}x${s.vvS} docCH ${s.docCH}\n` +
-        `strip ${s.stripT}..${s.stripB} h${s.stripH} bBot ${s.bBot} armed ${s.armedRem}${s.mob ? 'M' : 'D'}\n` +
-        (geoTail ? `geo: ${geoTail}` : '');
-    }, 150);
-    this.destroyRef.onDestroy(() => {
-      if (this.probeTimer !== null) {
-        clearInterval(this.probeTimer);
-        this.probeTimer = null;
-      }
-      panel.remove();
-    });
-  }
 }
