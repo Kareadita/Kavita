@@ -208,7 +208,18 @@ export class PullToLoadComponent {
    * accumulate, and enough accumulation at real progress fires the trigger.
    */
   private onGestureDelta(pullPx: number) {
-    if (pullPx <= 0 || this.disabled() || this.isCompensatingScroll || this.state() !== PullState.Armed) {
+    if (pullPx <= 0 || this.disabled() || this.isCompensatingScroll) return;
+
+    if (this.state() !== PullState.Armed) {
+      // Overscroll pulls: at a scroll boundary touchmove/wheel stop producing scroll events,
+      // so Idle arming — which normally runs from the scroll listener — never gets a tick and
+      // the strip stays collapsed no matter how hard the user pulls at the edge (measured at
+      // the top of the previous-chapter strip). Arm from the gesture itself; this is a no-op
+      // unless the resting strip is already fully visible, i.e. the user is at the trigger
+      // edge, so mid-gesture arming cannot change behaviour anywhere else.
+      if (this.state() === PullState.Idle) {
+        this.checkVisibilityForArming();
+      }
       this.resetStuckTracking();
       return;
     }
@@ -608,10 +619,45 @@ export class PullToLoadComponent {
     };
   }
 
+  /**
+   * Field forensics for scroll-height collapse (anchor drift): a ring log of every >=100px
+   * scrollHeight change on the real scroller, with scrollTop at the moment of the change.
+   * Read-only; window.__geoLog. Exists to catch which layout mutation shrinks the document
+   * mid-scroll and where the viewport lands afterwards (observed on the Find N6 outer screen
+   * during rapid flinging: reader escaped to the series page).
+   */
+  private installGeoLog(): void {
+    const w = window as unknown as {__geoLog?: Array<Record<string, number>>};
+    w.__geoLog = w.__geoLog ?? [];
+    if (typeof ResizeObserver === 'undefined') return;
+
+    const sb = this.scrollBox();
+    let lastSh = sb.scrollHeight;
+    const ro = new ResizeObserver(() => {
+      const sh = sb.scrollHeight;
+      if (Math.abs(sh - lastSh) >= 100) {
+        w.__geoLog!.push({
+          t: Math.round(performance.now()),
+          dSh: sh - lastSh,
+          sh,
+          top: Math.round(sb.scrollTop),
+          max: sh - sb.clientHeight,
+        });
+        if (w.__geoLog!.length > 60) w.__geoLog!.shift();
+        lastSh = sh;
+      }
+    });
+    ro.observe(sb);
+    this.destroyRef.onDestroy(() => ro.disconnect());
+  }
+
   private installProbe() {
     const w = window as unknown as {__ptlProbes?: Array<() => Record<string, unknown>>};
     w.__ptlProbes = w.__ptlProbes ?? [];
     w.__ptlProbes.push(() => this.probeSnapshot());
+    if (this.direction() === 'up') {
+      this.installGeoLog();
+    }
     const panelOn = /#probe/.test(location.hash) || (() => {
       try {
         return this.document.defaultView?.localStorage.getItem('__ptlPanel') === '1';
@@ -631,11 +677,17 @@ export class PullToLoadComponent {
     this.document.body.appendChild(panel);
     this.probeTimer = setInterval(() => {
       const s = this.probeSnapshot();
+      const geo = (window as unknown as {__geoLog?: Array<Record<string, number>>}).__geoLog ?? [];
+      const geoTail = geo
+        .slice(-2)
+        .map(g => `t${g.t} d${g.dSh} top${g.top}/${g.max}`)
+        .join(' | ');
       panel.textContent =
         `PTL ${s.dir} ${s.state} P${s.prog}% stk${s.stuck} sent:${s.sent}\n` +
         `top ${s.top}/${s.max} rem ${s.rem} sh ${s.sh} ch ${s.ch}\n` +
         `ih ${s.ih} dpr ${s.dpr} vv ${s.vvH}/${s.vvY}x${s.vvS} docCH ${s.docCH}\n` +
-        `strip ${s.stripT}..${s.stripB} h${s.stripH} bBot ${s.bBot} armed ${s.armedRem}${s.mob ? 'M' : 'D'}`;
+        `strip ${s.stripT}..${s.stripB} h${s.stripH} bBot ${s.bBot} armed ${s.armedRem}${s.mob ? 'M' : 'D'}\n` +
+        (geoTail ? `geo: ${geoTail}` : '');
     }, 150);
     this.destroyRef.onDestroy(() => {
       if (this.probeTimer !== null) {
