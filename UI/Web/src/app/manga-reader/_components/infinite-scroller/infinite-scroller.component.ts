@@ -59,6 +59,11 @@ const IMAGE_RETRY_TIMEOUT_MS = 10_000;
  */
 const JUMPED_PAGE_DRIFT_TOLERANCE = 0.1;
 /**
+ * Distance from the bottom of the scroll content, in px, that still counts as "at the bottom".
+ * Covers fractional layout heights; matches the tolerance used by the pull-to-load trigger.
+ */
+const BOTTOM_EDGE_TOLERANCE_PX = 8;
+/**
  * Bitwise enums for configuring how much debug information we want
  */
 const enum DEBUG_MODES {
@@ -182,6 +187,19 @@ export class InfiniteScrollerComponent implements OnInit {
    * A jump to the current page is waiting for the pending pages to settle. Only set for a requested jump, an image loading must never move the user.
    */
   private scrollToCurrentPageWhenSettled = false;
+  /**
+   * A bottom sentinel trigger arrived while pages were still pending, so the chapter switch was
+   * deferred instead of dropped (see moveToNextChapter). It is honored once the last pending page
+   * settles, as long as the user is still at the bottom of the chapter.
+   */
+  private pendingBottomNextChapter = false;
+  /**
+   * An IntersectionObserver prefetch window was skipped (pending pages or active scrolling) and
+   * therefore never replayed - entries only fire on visibility flips. Replay the skipped window
+   * once the reader goes idle, otherwise the queue freezes: content stops growing, the end of
+   * chapter cap never appears and the next chapter cannot be reached on slow connections.
+   */
+  private skippedIntersectionPrefetch = false;
   /**
    * True until a jump to a page that wasn't rendered has landed. I.e. last progress on chapter open (or prev/next movement), or go to page.
    * Scroll events are ignored until then: pages added above make the browser scroll by itself
@@ -600,6 +618,7 @@ export class InfiniteScrollerComponent implements OnInit {
     this.imagesLoaded.set(new Set());
     this.pendingPages.set(new Set());
     this.scrollToCurrentPageWhenSettled = false;
+    this.pendingBottomNextChapter = false;
     this.webtoonImages.set([]);
     this.retryImages = new Queue<{page: number, src: string, chapterId: number, retryCount: number}>();
     const [startingIndex, endingIndex] = this.calculatePrefetchIndices();
@@ -685,6 +704,30 @@ export class InfiniteScrollerComponent implements OnInit {
 
     if (this.allImagesLoaded() && !this.scrollToCurrentPageWhenSettled) {
       this.jumpPending = false;
+    }
+
+    if (this.pendingBottomNextChapter && this.allImagesLoaded()) {
+      // The last pending page settled; honor the deferred bottom sentinel trigger if the user
+      // hasn't scrolled away in the meantime, otherwise the request is stale and dropped.
+      this.pendingBottomNextChapter = false;
+      if (this.isAtScrollBottom()) {
+        this.debugLog('[Image Load] Honoring deferred next chapter request');
+        this.gotoNextChapterFromBottom();
+      }
+    }
+
+    if (this.allImagesLoaded() && (this.skippedIntersectionPrefetch || this.highestVisibleQueuedPage() >= this.highestQueuedPage())) {
+      // Two independent starvation sources end here: (1) a prefetch window lost to the
+      // IntersectionObserver skip above - visibility flips are consumed once and never redelivered;
+      // (2) an observer that never delivers entries at all, or whose scroll port never fires scrollend.
+      // Emulate the observer's contract: while the last queued page is on screen the reader is at
+      // the queue edge, so extend the window. Without this the queue freezes: content stops growing,
+      // the end of chapter cap never appears and the next chapter becomes unreachable.
+      // loadWebtoonImage dedupes and the check halts once the edge leaves the viewport.
+      this.skippedIntersectionPrefetch = false;
+      const edge = this.highestVisibleQueuedPage();
+      this.debugLog('[Image Load] Extending prefetch window at queue edge', edge);
+      this.prefetchWebtoonImages(edge >= 0 ? edge : undefined);
     }
 
     if (!this.allImagesLoaded() || !this.scrollToCurrentPageWhenSettled) return;
@@ -784,6 +827,11 @@ export class InfiniteScrollerComponent implements OnInit {
   handleIntersection(entries: IntersectionObserverEntry[]) {
     if (!this.allImagesLoaded() || this.isScrolling()) {
       this.debugLog('[Intersection] Images are not loaded (or performing scrolling action), skipping any scroll calculations');
+      // Visibility flips are consumed by the observer and never delivered again; remember the loss
+      // so settlePage can replay the prefetch window once the reader goes idle.
+      if (entries.some(entry => entry.isIntersecting)) {
+        this.skippedIntersectionPrefetch = true;
+      }
       return;
     }
 
@@ -801,10 +849,33 @@ export class InfiniteScrollerComponent implements OnInit {
    * Move to the next chapter and set the page
    */
   moveToNextChapter() {
-    if (!this.allImagesLoaded()) return;
+    if (!this.allImagesLoaded()) {
+      // Don't drop the request: switch once the pending pages settle (see settlePage). Dropping
+      // here left the bottom sentinel silently dead whenever images were still loading.
+      this.pendingBottomNextChapter = true;
+      return;
+    }
+
+    this.gotoNextChapterFromBottom();
+  }
+
+  /**
+   * Performs the next chapter switch requested from the bottom sentinel.
+   */
+  private gotoNextChapterFromBottom() {
+    this.pendingBottomNextChapter = false;
 
     this.setPageNum(this.totalPages());
     this.loadNextChapter.emit(undefined);
+  }
+
+  /**
+   * Whether the scroll port sits at the bottom of the scroll content. Page dimensions are
+   * reserved before their images load, so this stays stable while pending pages settle.
+   */
+  private isAtScrollBottom(): boolean {
+    const element = this.scrollElement();
+    return element.scrollHeight - (element.scrollTop + element.clientHeight) <= BOTTOM_EDGE_TOLERANCE_PX;
   }
 
   /**
@@ -917,6 +988,33 @@ export class InfiniteScrollerComponent implements OnInit {
     }
 
     return [startingIndex, endingIndex];
+  }
+
+  /**
+   * Highest page number currently queued in webtoonImages, or -1 when nothing is queued.
+   */
+  private highestQueuedPage() {
+    return this.webtoonImages().reduce((max, image) => Math.max(max, image.page), -1);
+  }
+
+  /**
+   * Highest queued page currently intersecting the viewport, or -1 when none are visible. This mirrors
+   * the IntersectionObserver contract synchronously: observer entries fire once per visibility flip and
+   * can be swallowed by the skip gate, so the queue edge needs an independent way to be noticed.
+   */
+  private highestVisibleQueuedPage() {
+    const viewportHeight = window.innerHeight;
+    return [...document.querySelectorAll('img[id^=page-]')].reduce((max, img) => {
+      const page = parseInt(img.getAttribute('page') ?? img.id.replace('page-', ''), 10);
+      if (Number.isNaN(page)) {
+        return max;
+      }
+      const rect = img.getBoundingClientRect();
+      if (rect.bottom > 0 && rect.top < viewportHeight) {
+        return Math.max(max, page);
+      }
+      return max;
+    }, -1);
   }
 
   prefetchWebtoonImages(pageNum: number = -1) {
