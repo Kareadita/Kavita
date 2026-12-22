@@ -20,7 +20,6 @@ import {
   hasOverflow,
   keyDeltaPixels,
   pullDirectionMatches,
-  ScrollMetrics,
   wheelDeltaPixels
 } from "./pull-to-load.helpers";
 
@@ -502,7 +501,7 @@ export class PullToLoadComponent {
     return [b[0], b[2]];
   }
 
-  private getScrollMetrics(): ScrollMetrics {
+  private getScrollMetrics(): {scrollTop: number, clientHeight: number, scrollHeight: number} {
     const scrollEl = this.resolveScrollElement();
     if (scrollEl instanceof Window) {
       const doc = this.document.documentElement;

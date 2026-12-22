@@ -1,16 +1,10 @@
-export interface ScrollMetrics {
-  scrollTop: number;
-  clientHeight: number;
-  scrollHeight: number;
-}
-
 const SCROLL_EPSILON_PX = 1;
 
 /**
  * True when the container can still move in the wheel/key direction.
  * Short chapters whose content fits in the viewport cannot scroll, so this is false.
  */
-export function canScrollInDirection(metrics: ScrollMetrics, deltaY: number, epsilon = SCROLL_EPSILON_PX): boolean {
+export function canScrollInDirection(metrics: {scrollTop: number, clientHeight: number, scrollHeight: number}, deltaY: number, epsilon = SCROLL_EPSILON_PX): boolean {
   const maxScroll = metrics.scrollHeight - metrics.clientHeight;
   if (maxScroll <= epsilon) return false;
   if (deltaY > 0) return metrics.scrollTop < maxScroll - epsilon;
@@ -18,7 +12,7 @@ export function canScrollInDirection(metrics: ScrollMetrics, deltaY: number, eps
   return false;
 }
 
-export function hasOverflow(metrics: ScrollMetrics, epsilon = SCROLL_EPSILON_PX): boolean {
+export function hasOverflow(metrics: {scrollTop: number, clientHeight: number, scrollHeight: number}, epsilon = SCROLL_EPSILON_PX): boolean {
   return metrics.scrollHeight - metrics.clientHeight > epsilon;
 }
 

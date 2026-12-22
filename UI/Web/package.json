@@ -14,8 +14,7 @@
     "prod": "npm run cache-locale && ng build --configuration production && npm run minify-langs",
     "explore": "ng build --stats-json && webpack-bundle-analyzer dist/stats.json",
     "lint": "ng lint",
-    "e2e": "ng e2e",
-    "test": "node --test src/app/shared/_components/pull-to-load/pull-to-load.helpers.test.mjs src/app/shared/_components/pull-to-load/pull-to-load.short-chapter.test.mjs"
+    "e2e": "ng e2e"
   },
   "private": true,
   "dependencies": {
