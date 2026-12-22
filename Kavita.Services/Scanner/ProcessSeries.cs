@@ -817,6 +817,7 @@ public class ProcessSeries(
                 chapter.Volume?.Chapters.Remove(chapter);
                 volume.Chapters.Add(chapter);
                 chapter.Volume = volume;
+                chapter.VolumeId = volume.Id;
             }
 
             var fileResult = AddOrUpdateFileForChapter(chapter, parsedInfo, args.ForceUpdate);

@@ -146,8 +146,6 @@ export class CollectionDetailComponent implements AfterContentChecked {
   trackByIdentity = (index: number, item: Series) => `${item.name}_${item.localizedName}_${item.pagesRead}`;
 
   constructor() {
-    this.router.routeReuseStrategy.shouldReuseRoute = () => false;
-
     this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(data => {
       let filter = data['filter'] as FilterV2<SeriesFilterField, SeriesSortField>;
       const tag = this.collectionTag();

@@ -1389,6 +1389,137 @@ public class ScannerServiceTests: AbstractDbTest
     }
 
     /// <summary>
+    /// https://github.com/Kareadita/Kavita/issues/5135
+    /// </summary>
+    [Fact]
+    public async Task ScanLibrary_LooseChaptersReparsedIntoExistingVolumes_NonForcedScanKeepsFiles()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
+        var (library, tomeFiles) = await SeedLooseChaptersFromV0914(scannerHelper, context);
+        var scanner = scannerHelper.CreateServices();
+
+        // Normal scan, no changes (File change older than scan time)
+        await scanner.ScanLibrary(library.Id);
+        context.ChangeTracker.Clear();
+
+        var files = await GetSeriesXFiles(context);
+        Assert.Equal(6, files.Count);
+
+        // Update tome file content
+        foreach (var tome in tomeFiles)
+        {
+            File.SetLastWriteTime(tome, DateTime.Now);
+        }
+
+        await scanner.ScanLibrary(library.Id);
+        context.ChangeTracker.Clear();
+
+        files = await GetSeriesXFiles(context);
+        Assert.Equal(6, files.Count);
+        AssertTomeFilesInVolumes(files, tomeFiles);
+
+        // Force scan brings them back
+        await scanner.ScanLibrary(library.Id, forceUpdate: true);
+        context.ChangeTracker.Clear();
+
+        files = await GetSeriesXFiles(context);
+        Assert.Equal(6, files.Count);
+        AssertTomeFilesInVolumes(files, tomeFiles);
+    }
+
+    [Fact]
+    public async Task ScanLibrary_LooseChaptersReparsedIntoExistingVolumes_ForcedScanKeepsFiles()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
+        var (library, tomeFiles) = await SeedLooseChaptersFromV0914(scannerHelper, context);
+        var scanner = scannerHelper.CreateServices();
+
+        await scanner.ScanLibrary(library.Id, forceUpdate: true);
+        context.ChangeTracker.Clear();
+
+        var files = await GetSeriesXFiles(context);
+        Assert.Equal(6, files.Count);
+        AssertTomeFilesInVolumes(files, tomeFiles);
+    }
+
+    private static async Task<(Library Library, List<string> TomeFiles)> SeedLooseChaptersFromV0914(
+        ScannerHelper scannerHelper, DataContext context)
+    {
+        const string testcase = "Loose Chapters Reparsed Into Existing Volumes - Manga.json";
+        var library = await scannerHelper.GenerateScannerData(testcase);
+
+        var root = library.Folders.First().Path;
+        var volumeFolder = Path.Join(root, "Series X");
+        var tomeFolder = Path.Join(root, "Series X Complete (01-03) [Group] CBR FR");
+        var tomeFiles = Enumerable.Range(1, 3)
+            .Select(n => Path.Join(tomeFolder, $"Series X [Group] - Tome #0{n} - [V3].cbr"))
+            .ToList();
+
+        var series = new SeriesBuilder("Series X")
+            .WithFormat(MangaFormat.Archive)
+            .WithLibraryId(library.Id)
+            .Build();
+        series.FolderPath = volumeFolder;
+        series.UpdateLastFolderScanned(DateTime.Now);
+
+        for (var n = 1; n <= 3; n++)
+        {
+            series.Volumes.Add(new VolumeBuilder($"{n}")
+                .WithChapter(new ChapterBuilder(Parser.DefaultChapter)
+                    .WithFile(LegacyFile(Path.Join(volumeFolder, $"Series X Vol {n}.cbz")))
+                    .Build())
+                .Build());
+        }
+
+        var looseVolume = new VolumeBuilder(Parser.LooseLeafVolume).Build();
+        for (var n = 1; n <= 3; n++)
+        {
+            looseVolume.Chapters.Add(new ChapterBuilder($"{n}")
+                .WithFile(LegacyFile(tomeFiles[n - 1]))
+                .Build());
+        }
+        series.Volumes.Add(looseVolume);
+
+        context.Series.Add(series);
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        return (library, tomeFiles);
+
+        // Before v0.9.2 files had no stored write time
+        static MangaFile LegacyFile(string path)
+        {
+            var file = new MangaFileBuilder(path, MangaFormat.Archive)
+                .WithExtension(Path.GetExtension(path))
+                .WithBytes(new FileInfo(path).Length)
+                .Build();
+
+            file.FileLastWriteTimeUtc = null;
+
+            return file;
+        }
+    }
+
+    private static Task<List<MangaFile>> GetSeriesXFiles(DataContext context) => context.MangaFile
+        .Include(f => f.Chapter).ThenInclude(c => c.Volume)
+        .Where(f => f.Chapter.Volume.Series.Name == "Series X")
+        .AsNoTracking()
+        .ToListAsync();
+
+    private static void AssertTomeFilesInVolumes(List<MangaFile> files, List<string> tomeFiles)
+    {
+        Assert.DoesNotContain(files, f => f.Chapter.Volume.LookupName == Parser.LooseLeafVolume);
+        for (var n = 1; n <= 3; n++)
+        {
+            var tomePath = Parser.NormalizePath(tomeFiles[n - 1]);
+            var tome = files.Single(f => Parser.NormalizePath(f.FilePath) == tomePath);
+            Assert.Equal($"{n}", tome.Chapter.Volume.LookupName);
+        }
+    }
+
+    /// <summary>
     /// Ensure when Kavita scans, the sort order of chapters is correct
     /// </summary>
     [Fact]
@@ -1752,6 +1883,62 @@ public class ScannerServiceTests: AbstractDbTest
 
         // All chapters are re-used. Chapter number did not change!
         Assert.Equal(secondRunChapterIds, thirdRunChapterIds);
+    }
+
+    [Fact]
+    public async Task ScanLibrary_AddingVolumeMarkerForExistingVolumeMovesChapter()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
+
+        const string testcase = "Adding Volume Marker For Existing Volume - Manga";
+        List<string> files = [
+            "Adachi and Shimamura/Adachi and Shimamura Vol. 1.cbz",
+            "Adachi and Shimamura/Adachi and Shimamura Ch. 0002.cbz",
+        ];
+        var library = await scannerHelper.GenerateScannerData(testcase, files);
+        var scanner = scannerHelper.CreateServices();
+
+        await scanner.ScanLibrary(library.Id);
+
+        var postLib = await unitOfWork.LibraryRepository.GetLibraryForIdAsync(library.Id, LibraryIncludes.Series);
+        Assert.NotNull(postLib);
+        var series = Assert.Single(postLib.Series);
+        Assert.Equal(2, series.Volumes.Count);
+
+        var volume1Id = series.Volumes.Single(v => v.LookupName == "1").Id;
+        var looseVolume = series.Volumes.Single(v => v.LookupName == Parser.LooseLeafVolume);
+        var looseVolumeId = looseVolume.Id;
+        var chapter2Id = Assert.Single(looseVolume.Chapters).Id;
+
+        // Move chapter 2 into volume 1, leaving the loose leaf volume empty
+        await scannerHelper.UpdateTestData(testcase, files, new Dictionary<string, ComicInfo>
+        {
+            ["Adachi and Shimamura Ch. 0002.cbz"] = new()
+            {
+                Volume = "1"
+            },
+        });
+
+        await SetAllSeriesLastScannedInThePast(context, postLib);
+
+        await scanner.ScanLibrary(library.Id);
+        context.ChangeTracker.Clear();
+
+        var volumes = await context.Volume
+            .Where(v => v.SeriesId == series.Id)
+            .Include(v => v.Chapters).ThenInclude(c => c.Files)
+            .AsNoTracking()
+            .ToListAsync();
+
+        var volume1 = Assert.Single(volumes);
+        Assert.Equal(volume1Id, volume1.Id);
+        Assert.NotEqual(looseVolumeId, volume1.Id);
+        Assert.Equal(2, volume1.Chapters.Count);
+
+        var chapter2 = Assert.Single(volume1.Chapters, c => c.Id == chapter2Id);
+        var file = Assert.Single(chapter2.Files);
+        Assert.EndsWith("Ch. 0002.cbz", file.FilePath);
     }
 
     [Fact]

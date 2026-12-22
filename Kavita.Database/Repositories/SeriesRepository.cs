@@ -1492,8 +1492,12 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
             .FirstOrDefaultAsync(ct); // Some users may have improperly configured libraries
     }
 
-    public async Task<Series?> MatchSeriesAsync(ExternalSeriesDetailDto externalSeries, CancellationToken ct = default)
+    public async Task<Series?> MatchSeriesAsync(int userId, ExternalSeriesDetailDto externalSeries,
+        CancellationToken ct = default)
     {
+        var userLibraries = context.Library.GetUserLibraries(userId);
+        var ageRestriction = await context.AppUser.GetUserAgeRestriction(userId, ct);
+
         var libraryIds = await context.Library
             .Where(lib => externalSeries.PlusMediaFormat.ConvertToLibraryTypes().Contains(lib.Type))
             .Select(l => l.Id)
@@ -1507,10 +1511,14 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
         var aniListWebLink = ScrobblingHelper.CreateUrl(ScrobblingHelper.AniListWeblinkWebsite, externalSeries.AniListId);
         var malWebLink = ScrobblingHelper.CreateUrl(ScrobblingHelper.MalWeblinkWebsite, externalSeries.MALId);
 
+        var userSeries = context.Series
+            .RestrictAgainstAgeRestriction(ageRestriction)
+            .Where(s => userLibraries.Contains(s.LibraryId));
+
         Series? result = null;
         if (!string.IsNullOrEmpty(aniListWebLink) || !string.IsNullOrEmpty(malWebLink))
         {
-            result = await context.Series
+            result = await userSeries
                 .Where(s => !string.IsNullOrEmpty(s.Metadata.WebLinks))
                 .Where(s => libraryIds.Contains(s.Library.Id))
                 .WhereIf(!string.IsNullOrEmpty(aniListWebLink), s => s.Metadata.WebLinks.Contains(aniListWebLink))
@@ -1522,7 +1530,7 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
 
         if (result != null) return result;
 
-        return await context.Series
+        return await userSeries
             .Where(s => normalizedNames.Contains(s.NormalizedName) ||
                         normalizedNames.Contains(s.NormalizedLocalizedName))
             .Where(s => libraryIds.Contains(s.Library.Id))

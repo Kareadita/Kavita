@@ -47,7 +47,17 @@
         <span class="null-value text-muted fst-italic">{{null | defaultValue}}</span>
       }
       @case ('primitive') {
-        {{c.text}}
+        @switch (c.field) {
+          @case (MetadataFieldChangeKind.AgeRating) {
+            {{c.value | ageRating}}
+          }
+          @case (MetadataFieldChangeKind.PublicationStatus) {
+            {{c.value | publicationStatus}}
+          }
+          @default {
+            {{c.text}}
+          }
+        }
       }
       @case ('array') {
         <div class="array-items d-flex flex-wrap gap-1">

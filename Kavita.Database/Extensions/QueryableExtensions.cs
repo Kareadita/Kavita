@@ -38,15 +38,19 @@ public static class QueryableExtensions
         var normalizedSeries = seriesName.ToNormalized();
         var normalizedLocalized = localizedName.ToNormalized();
 
+        // Don't match on empty normalised things (pre v0.9.2 code - https://github.com/Kareadita/Kavita/issues/5127)
+        var hasSeries = !string.IsNullOrEmpty(normalizedSeries);
+        var hasLocalized = !string.IsNullOrEmpty(normalizedLocalized);
+
         return query.Where(s =>
-            s.NormalizedName == normalizedSeries
-            || s.NormalizedName == normalizedLocalized
+            (hasSeries && s.NormalizedName == normalizedSeries)
+            || (hasLocalized && s.NormalizedName == normalizedLocalized)
 
-            || s.NormalizedLocalizedName == normalizedSeries
-            || (!string.IsNullOrEmpty(normalizedLocalized) && s.NormalizedLocalizedName == normalizedLocalized)
+            || (hasSeries && s.NormalizedLocalizedName == normalizedSeries)
+            || (hasLocalized && s.NormalizedLocalizedName == normalizedLocalized)
 
-            || s.NormalizedOriginalName == normalizedSeries
-            || (!string.IsNullOrEmpty(normalizedLocalized) && s.NormalizedOriginalName == normalizedLocalized)
+            || (hasSeries && s.NormalizedOriginalName == normalizedSeries)
+            || (hasLocalized && s.NormalizedOriginalName == normalizedLocalized)
         );
     }
 

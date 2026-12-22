@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using Kavita.Models.DTOs.KavitaPlus;
 using Kavita.Models.DTOs.KavitaPlus.License;
 
 namespace Kavita.API.Services.Plus;
@@ -17,7 +18,7 @@ public interface ILicenseService
     Task<KavitaPlusLicenseUsageDto> GetLicenseUsage(CancellationToken ct = default);
     Task<bool> CancelLicense(CancelKavitaPlusLicenseDto dto, CancellationToken ct);
     Task<IList<KavitaPlusProductInfoDto>> GetProducts(CancellationToken ct = default);
-    Task<string?> RenewLicense(RenewKavitaPlusLicenseDto dto, CancellationToken ct);
+    Task<KPlusResult<RenewSubscriptionResponseDto>> RenewLicense(RenewKavitaPlusLicenseDto dto, CancellationToken ct);
     Task<bool> ChangeEmail(ChangeEmailOnLicenseDto dto, CancellationToken ct);
     Task LinkDiscord(string discordId, string discordUsername, CancellationToken ct = default);
 }

@@ -61,9 +61,14 @@ public class OidcService(ILogger<OidcService> logger, UserManager<AppUser> userM
     public static readonly List<string> DefaultScopes = ["openid", "profile", "offline_access", "roles", "email"];
 
     private const AppUserIncludes DefaultUserIncludes = AppUserIncludes.UserPreferences | AppUserIncludes.SideNavStreams | AppUserIncludes.AuthKeys;
-    private static readonly ConcurrentDictionary<string, bool> RefreshInProgress = new();
+
+    private static readonly ConcurrentDictionary<string, Lazy<Task<TokenRefreshResult>>> RefreshInProgress = new();
+    private static readonly ConcurrentDictionary<string, TokenRefreshResult> RecentRefreshes = new();
     private static readonly ConcurrentDictionary<string, DateTimeOffset> LastFailedRefresh = new();
+
     private static readonly TimeSpan RefreshRetryDelay = TimeSpan.FromMinutes(5);
+    private static readonly TimeSpan RefreshGracePeriod = TimeSpan.FromSeconds(60);
+
     private const string InvalidGrantError = "invalid_grant";
 
     public static bool CanLogin(IEnumerable<string> roles)
@@ -146,75 +151,170 @@ public class OidcService(ILogger<OidcService> logger, UserManager<AppUser> userM
         var user = await unitOfWork.UserRepository.GetUserByIdAsync(ctx.Principal.GetUserId(), DefaultUserIncludes, ct);
         if (user == null) return null;
 
-        var key = ctx.Principal.GetUsername();
-
         var refreshToken = ctx.Properties.GetTokenValue(RefreshToken);
         if (string.IsNullOrEmpty(refreshToken)) return user;
 
         var expiresAt = ctx.Properties.GetTokenValue(ExpiresAt);
         if (string.IsNullOrEmpty(expiresAt)) return user;
 
+        var tokenExpiry = DateTimeOffset.ParseExact(expiresAt, "o", CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
+        if (tokenExpiry >= DateTimeOffset.UtcNow.AddSeconds(30)) return user;
+
+        // An earlier request already refreshed for this token
+        if (RecentRefreshes.TryGetValue(refreshToken, out var recent) && !recent.IsStale)
+        {
+            if (recent.Outcome == TokenRefreshOutcome.Rejected) return null;
+
+            SetPropertiesAndRenew(ctx, recent);
+            return user;
+        }
+
         // Do not spam refresh if it recently failed
-        if (LastFailedRefresh.TryGetValue(key, out var lastFailure) &&
+        if (LastFailedRefresh.TryGetValue(refreshToken, out var lastFailure) &&
             lastFailure.Add(RefreshRetryDelay) > DateTimeOffset.UtcNow)
         {
             return user;
         }
 
-        var tokenExpiry = DateTimeOffset.ParseExact(expiresAt, "o", CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
-        if (tokenExpiry >= DateTimeOffset.UtcNow.AddSeconds(30)) return user;
+        var settings = (await unitOfWork.SettingsRepository.GetSettingsDtoAsync(ct)).OidcConfig;
 
-        // Ensure we're not refreshing twice
-        if (!RefreshInProgress.TryAdd(key, true)) return user;
+        // Start a new refresh for this token, otherwise piggyback on the existing one
+        var ownRefresh = new Lazy<Task<TokenRefreshResult>>(() => RedeemRefreshToken(settings, refreshToken, user.Id));
+        var sharedRefresh = RefreshInProgress.GetOrAdd(refreshToken, ownRefresh);
+        var isOwner = ReferenceEquals(ownRefresh, sharedRefresh);
 
+        TokenRefreshResult result;
         try
         {
-            var settings = (await unitOfWork.SettingsRepository.GetSettingsDtoAsync(ct)).OidcConfig;
-
-            var tokenResponse = await RefreshTokenAsync(settings, refreshToken);
-            if (tokenResponse?.Error == InvalidGrantError)
-            {
-                logger.LogInformation("OIDC provider rejected the refresh token for user {UserId}, ending session: {Description}",
-                    user.Id, tokenResponse.ErrorDescription);
-                LastFailedRefresh.TryRemove(key, out _);
-                return null;
-            }
-
-            // Don't log users out when kavita can't reach the ipd (network errors etc)
-            if (tokenResponse == null || !string.IsNullOrEmpty(tokenResponse.Error))
-            {
-                logger.LogTrace("Failed to refresh token : {Error} - {Description}", tokenResponse?.Error, tokenResponse?.ErrorDescription);
-                LastFailedRefresh[key] = DateTimeOffset.UtcNow;
-                return user;
-            }
-
-            LastFailedRefresh.TryRemove(key, out _);
-
-            var newExpiresAt = DateTimeOffset.UtcNow.AddSeconds(double.Parse(tokenResponse.ExpiresIn));
-            ctx.Properties.UpdateTokenValue(ExpiresAt, newExpiresAt.ToString("o"));
-            ctx.Properties.UpdateTokenValue(RefreshToken, tokenResponse.RefreshToken);
-            ctx.Properties.UpdateTokenValue(IdToken, tokenResponse.IdToken);
-            ctx.ShouldRenew = true;
-
-            if (string.IsNullOrEmpty(tokenResponse.IdToken))
-            {
-                logger.LogTrace("The OIDC provider did not return an id token in the refresh response, continuous sync is not supported");
-                return user;
-            }
-
-            if (!await SyncUserSettings(ctx, settings, tokenResponse.IdToken, user))
-            {
-                return null;
-            }
-
-            logger.LogTrace("Automatically refreshed token for user {UserId}", ctx.Principal?.GetUserId());
+            result = await sharedRefresh.Value;
         }
         finally
         {
-            RefreshInProgress.TryRemove(key, out _);
+            if (isOwner)
+            {
+                RefreshInProgress.TryRemove(new KeyValuePair<string, Lazy<Task<TokenRefreshResult>>>(refreshToken, ownRefresh));
+            }
         }
 
+        switch (result.Outcome)
+        {
+            case TokenRefreshOutcome.Rejected:
+                return null;
+            case TokenRefreshOutcome.Failed:
+                return user;
+        }
+
+        SetPropertiesAndRenew(ctx, result);
+
+        // Only the original refresh should sync
+        if (!isOwner)
+        {
+            return user;
+        }
+
+        if (string.IsNullOrEmpty(result.IdToken))
+        {
+            logger.LogTrace("The OIDC provider did not return an id token in the refresh response, continuous sync is not supported");
+            return user;
+        }
+
+        if (!await SyncUserSettings(ctx, settings, result.IdToken, user))
+        {
+            RecentRefreshes[refreshToken] = TokenRefreshResult.Rejected();
+            return null;
+        }
+
+        logger.LogTrace("Automatically refreshed token for user {UserId}", ctx.Principal?.GetUserId());
+
         return user;
+    }
+
+    private async Task<TokenRefreshResult> RedeemRefreshToken(OidcConfigDto settings, string refreshToken, int userId)
+    {
+        PruneRefreshState();
+
+        var tokenResponse = await RefreshTokenAsync(settings, refreshToken);
+        if (tokenResponse?.Error == InvalidGrantError)
+        {
+            logger.LogInformation("OIDC provider rejected the refresh token for user {UserId}, ending session: {Description}",
+                userId, tokenResponse.ErrorDescription);
+
+            LastFailedRefresh.TryRemove(refreshToken, out _);
+
+            var rejected = TokenRefreshResult.Rejected();
+            RecentRefreshes[refreshToken] = rejected;
+
+            return rejected;
+        }
+
+        if (tokenResponse == null || !string.IsNullOrEmpty(tokenResponse.Error) || string.IsNullOrEmpty(tokenResponse.ExpiresIn))
+        {
+            logger.LogTrace("Failed to refresh token : {Error} - {Description}", tokenResponse?.Error, tokenResponse?.ErrorDescription);
+            LastFailedRefresh[refreshToken] = DateTimeOffset.UtcNow;
+
+            return TokenRefreshResult.Failed();
+        }
+
+        LastFailedRefresh.TryRemove(refreshToken, out _);
+
+        var result = TokenRefreshResult.Success(
+            DateTimeOffset.UtcNow.AddSeconds(double.Parse(tokenResponse.ExpiresIn, CultureInfo.InvariantCulture)).ToString("o"),
+            string.IsNullOrEmpty(tokenResponse.RefreshToken) ? refreshToken : tokenResponse.RefreshToken,
+            tokenResponse.IdToken);
+
+        RecentRefreshes[refreshToken] = result;
+
+        return result;
+    }
+
+    private static void SetPropertiesAndRenew(CookieValidatePrincipalContext ctx, TokenRefreshResult result)
+    {
+        ctx.Properties.UpdateTokenValue(ExpiresAt, result.ExpiresAt!);
+        ctx.Properties.UpdateTokenValue(RefreshToken, result.RefreshToken!);
+
+        if (!string.IsNullOrEmpty(result.IdToken))
+        {
+            ctx.Properties.UpdateTokenValue(IdToken, result.IdToken);
+        }
+
+        ctx.ShouldRenew = true;
+    }
+
+    private static void PruneRefreshState()
+    {
+        foreach (var (token, result) in RecentRefreshes)
+        {
+            if (result.IsStale)
+            {
+                RecentRefreshes.TryRemove(new KeyValuePair<string, TokenRefreshResult>(token, result));
+            }
+        }
+
+        var failureCutoff = DateTimeOffset.UtcNow - RefreshRetryDelay;
+        foreach (var (token, failedAt) in LastFailedRefresh)
+        {
+            if (failedAt < failureCutoff)
+            {
+                LastFailedRefresh.TryRemove(new KeyValuePair<string, DateTimeOffset>(token, failedAt));
+            }
+        }
+    }
+
+    private enum TokenRefreshOutcome
+    {
+        Success,
+        Rejected,
+        Failed,
+    }
+
+    private sealed record TokenRefreshResult(TokenRefreshOutcome Outcome, string? ExpiresAt, string? RefreshToken, string? IdToken)
+    {
+        private DateTimeOffset CompletedAt { get; } = DateTimeOffset.UtcNow;
+        public bool IsStale => CompletedAt.Add(RefreshGracePeriod) < DateTimeOffset.UtcNow;
+
+        public static TokenRefreshResult Success(string expiresAt, string refreshToken, string? idToken) => new(TokenRefreshOutcome.Success, expiresAt, refreshToken, idToken);
+        public static TokenRefreshResult Rejected() => new(TokenRefreshOutcome.Rejected, null, null, null);
+        public static TokenRefreshResult Failed() => new(TokenRefreshOutcome.Failed, null, null, null);
     }
 
     public async Task ClearOidcIds(CancellationToken ct = default)

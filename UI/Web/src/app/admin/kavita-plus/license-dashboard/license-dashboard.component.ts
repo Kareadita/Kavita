@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, inject, OnInit, signal} from '@angular/core';
+import {ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal} from '@angular/core';
 import {TranslocoDirective} from '@jsverse/transloco';
 import {WikiLink} from '../../../_models/wiki';
 import {LicenseInfoPanelComponent} from '../license-info-panel/license-info-panel.component';
@@ -24,6 +24,7 @@ import {EVENTS, MessageHubService} from "../../../_services/message-hub.service"
 import {ScrobbleProviderUpdatedEvent} from "../../../_models/events/scrobble-provider-updated-event";
 import {ActivatedRoute} from "@angular/router";
 import {take} from "rxjs/operators";
+import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 
 @Component({
   selector: 'app-license-dashboard',
@@ -48,6 +49,7 @@ export class LicenseDashboardComponent implements OnInit {
   protected readonly licenseService = inject(LicenseService);
   private readonly messageHub = inject(MessageHubService);
   private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
 
   isLoadingDiscordInfoInBackground = signal(false);
   scrobblingProviders = signal<UserScrobbleProvider[]>([]);
@@ -66,6 +68,7 @@ export class LicenseDashboardComponent implements OnInit {
 
 
     this.messageHub.messages$.pipe(
+      takeUntilDestroyed(this.destroyRef),
       filter(msg => msg.event === EVENTS.LicenseInfoUpdate),
       switchMap(() => this.licenseService.getLicenseInfo()),
       tap(() => this.isLoadingDiscordInfoInBackground.set(false))

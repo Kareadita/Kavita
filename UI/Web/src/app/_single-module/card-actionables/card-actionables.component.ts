@@ -71,6 +71,14 @@ export class CardActionablesComponent implements OnDestroy {
     this.cancelCloseSubmenus();
   }
 
+  onMenuOpenChange(open: boolean) {
+    if (open) return;
+
+    // Don't hold references
+    this.cancelCloseSubmenus();
+    this.submenu = {};
+  }
+
   preventEvent(event: any) {
     event?.stopPropagation();
     event?.preventDefault();

@@ -477,6 +477,8 @@ public class ChapterController(
         chapter.PencillerLocked = dto.PencillerLocked;
         chapter.PublisherLocked = dto.PublisherLocked;
         chapter.TranslatorLocked = dto.TranslatorLocked;
+        chapter.TeamLocked = dto.TeamLocked;
+        chapter.LocationLocked = dto.LocationLocked;
         chapter.CoverArtistLocked = dto.CoverArtistLocked;
         chapter.WriterLocked = dto.WriterLocked;
         chapter.SummaryLocked = dto.SummaryLocked;

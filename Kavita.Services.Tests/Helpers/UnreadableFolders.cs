@@ -37,7 +37,7 @@ public static class UnreadableFolders
 
     /// <summary>
     /// A file system where only listing the given folders through <see cref="IDirectoryInfo"/> throws <paramref name="error"/>.
-    /// <see cref="IDirectory"/> calls on them still work, so a check that lists with those passes
+    /// <see cref="IDirectory"/> calls on them still work
     /// </summary>
     public static IFileSystem FailListings(IFileSystem inner, Func<string, Exception> error, params string[] folders)
     {

@@ -83,7 +83,7 @@ public class WantToReadSyncService(
 
             foreach (var unmatchedSeries in externalSeries)
             {
-                var match = await unitOfWork.SeriesRepository.MatchSeriesAsync(unmatchedSeries, ct);
+                var match = await unitOfWork.SeriesRepository.MatchSeriesAsync(user.Id, unmatchedSeries, ct);
                 if (match == null)
                 {
                     continue;

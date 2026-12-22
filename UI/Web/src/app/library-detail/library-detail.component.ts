@@ -104,8 +104,6 @@ export class LibraryDetailComponent implements OnInit {
 
   ngOnInit(): void {
 
-    this.router.routeReuseStrategy.shouldReuseRoute = () => false;
-
     this.bulkSelectionService.registerDataSource('series', () => this.series());
     this.bulkSelectionService.registerPostAction((res: ActionResult<Series>) => {
       if (res.effect === 'none') return;

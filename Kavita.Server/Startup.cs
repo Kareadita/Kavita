@@ -135,6 +135,8 @@ public class Startup
 
         services.AddSwaggerGen(c =>
         {
+            c.SupportNonNullableReferenceTypes();
+            c.NonNullableReferenceTypesAsRequired();
             c.SchemaFilter<EnumSchemaFilter>();
             c.SchemaFilter<CamelCaseEnumSchemaFilter>();
 

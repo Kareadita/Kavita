@@ -4,6 +4,7 @@ export enum KavitaPlusRegistrationErrorCode {
   AlreadyRegistered = 2,
   SubscriptionInactive = 3,
   InternalError = 4,
+  Blocked = 5,
 }
 
 

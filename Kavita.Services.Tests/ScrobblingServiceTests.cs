@@ -1085,6 +1085,29 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
         Assert.True(reloaded.ScrobbleProviders[ScrobbleProvider.AniList].ScrobbleEventGenerationRan >= before);
     }
 
+    [Theory]
+    [InlineData(true, 1)]
+    [InlineData(false, 0)]
+    public async Task CreateEventsFromExistingHistoryForSeries_OnlyUsersWithAccess(bool hasAccess, int expectedEvents)
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var (service, licenseService, _, _, _, _) = await Setup(unitOfWork, context);
+
+        licenseService.HasActiveLicense().Returns(true);
+
+        if (hasAccess)
+        {
+            await LinkUserToTestLibraryAsync(unitOfWork, context, 1);
+        }
+
+        await SetSeriesRating(unitOfWork, 1, 1, 4.5f);
+
+        await service.CreateEventsFromExistingHistoryForSeries(1);
+
+        var events = await unitOfWork.ScrobbleRepository.GetAllEventsForSeries(1);
+        Assert.Equal(expectedEvents, events.Count);
+    }
+
     #endregion
 
     #region Scrobble settings test

@@ -500,9 +500,6 @@ class SeriesDetailComponent implements OnInit, AfterViewInit {
 
 
   constructor() {
-    this.router.routeReuseStrategy.shouldReuseRoute = () => false;
-
-
     this.bulkSelectionService.registerResolver(() => {
       // Tab-dependent chapter array
       const chapterArray = this.activeTabId === Tabs.Chapters ? this.chapters() : this.storylineChapters();

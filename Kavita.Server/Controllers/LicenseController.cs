@@ -216,9 +216,11 @@ public class LicenseController(
     public async Task<ActionResult<string>> RenewLicense(RenewKavitaPlusLicenseDto dto)
     {
         var ct = HttpContext.RequestAborted;
-        var checkoutUrl = await licenseService.RenewLicense(dto, ct);
-        if (!string.IsNullOrEmpty(checkoutUrl)) return Ok(checkoutUrl);
-        return BadRequest(await localizationService.TranslateAsync(UserId, "unable-to-renew-k+"));
+        var result = await licenseService.RenewLicense(dto, ct);
+        if (result.IsSuccess && !string.IsNullOrEmpty(result.Data.CheckoutUrl)) return Ok(result.Data.CheckoutUrl);
+
+        var errorKey = result.ErrorCode == KavitaPlusRegistrationErrorCode.Blocked ? "kavita-plus-blocked" : "unable-to-renew-k+";
+        return BadRequest(await localizationService.TranslateAsync(UserId, errorKey));
     }
 
     /// <summary>
