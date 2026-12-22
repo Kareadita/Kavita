@@ -28,6 +28,18 @@ const ARMED_HEIGHT_DESKTOP_REM = 18.75;
 /** Expanded height when armed on mobile — shorter drag distance for touch. */
 const ARMED_HEIGHT_MOBILE_REM = 9.375;
 
+/**
+ * Minimum pull progress accepted when the scroll position is pinned at the container edge.
+ * On mobile browsers (dynamic toolbars, 100vh vs visual viewport, browser zoom) the
+ * layout viewport can sit dozens of px past the visual one, so the trigger sentinel can
+ * never become "fully visible" no matter how far the user drags. Pinning at the edge
+ * past this fraction of the armed region is unambiguous scroll-through intent.
+ */
+const TRIGGER_EDGE_PROGRESS = 0.35;
+
+/** How close to the container edge (px) counts as pinned for the edge-fallback trigger. */
+const SCROLL_EDGE_TOLERANCE_PX = 16;
+
 export const enum PullState {
   Idle,
   Armed,
@@ -210,11 +222,49 @@ export class PullToLoadComponent {
   /**
    * In Armed state: check if the trigger sentinel at the far end of the
    * expanded container is fully visible. If so, the user has scrolled through.
+   *
+   * Edge fallback: mobile browsers (dynamic toolbars, 100vh sizing, browser zoom)
+   * can keep the bottom of the document tens of px out of sync with the viewport
+   * bounds measured here, so the sentinel never becomes fully visible even though
+   * the user has dragged to the absolute end of the scroll range. Being pinned at
+   * the scroll edge with substantial progress is the same intent, so fire as well.
    */
   private checkTrigger() {
     if (this.isFullyVisible(this.triggerSentinel().nativeElement)) {
       this.fire();
+      return;
     }
+
+    if (this.progress() >= TRIGGER_EDGE_PROGRESS && this.isPinnedToScrollEdge()) {
+      this.fire();
+    }
+  }
+
+  /**
+   * True when the scroll position cannot go further in the trigger direction:
+   * for 'up' strips pinned at the bottom of the scroll range, for 'down' strips
+   * pinned at the top. Reads raw scroll offsets so it is immune to any mismatch
+   * between layout/visual viewport coordinate systems.
+   */
+  private isPinnedToScrollEdge(): boolean {
+    const scrollEl = this.resolveScrollElement();
+    let element: HTMLElement;
+    if (scrollEl instanceof Window) {
+      const doc = this.document.documentElement;
+      // Page scroll may live on documentElement or, with fixed-height overflow
+      // layouts (the reader), on body. Prefer whichever box can actually scroll.
+      const body = this.document.body;
+      element = body && body.scrollHeight > body.clientHeight ? body : doc;
+    } else {
+      element = scrollEl;
+    }
+
+    const maxScroll = element.scrollHeight - element.clientHeight;
+    if (maxScroll <= 0) return true;
+
+    return this.direction() === 'up'
+      ? element.scrollTop >= maxScroll - SCROLL_EDGE_TOLERANCE_PX
+      : element.scrollTop <= SCROLL_EDGE_TOLERANCE_PX;
   }
 
   /**

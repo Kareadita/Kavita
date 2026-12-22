@@ -707,12 +707,16 @@ export class InfiniteScrollerComponent implements OnInit {
     }
 
     if (this.pendingBottomNextChapter && this.allImagesLoaded()) {
-      // The last pending page settled; honor the deferred bottom sentinel trigger if the user
-      // hasn't scrolled away in the meantime, otherwise the request is stale and dropped.
-      this.pendingBottomNextChapter = false;
+      // The last pending page settled. Honor the deferred bottom sentinel trigger when the user
+      // is at the chapter end. If they linger just above the bottom (reading the end card, waiting
+      // for images), keep the request alive — it is honored by setPageNum once they scroll back.
+      // Only a genuine scroll away into the chapter makes the request stale.
       if (this.isAtScrollBottom()) {
         this.debugLog('[Image Load] Honoring deferred next chapter request');
         this.gotoNextChapterFromBottom();
+      } else if (this.isFarFromScrollBottom()) {
+        this.debugLog('[Image Load] Dropping stale deferred next chapter request');
+        this.pendingBottomNextChapter = false;
       }
     }
 
@@ -879,6 +883,17 @@ export class InfiniteScrollerComponent implements OnInit {
   }
 
   /**
+   * Whether the scroll port is more than a viewport away from the bottom. A deferred next
+   * chapter request is only stale once the user has clearly moved on to re-read the chapter,
+   * not while they hover just above the bottom edge waiting for the last images.
+   */
+  private isFarFromScrollBottom(): boolean {
+    const element = this.scrollElement();
+    const [innerHeight] = this.getInnerDimensions();
+    return element.scrollHeight - (element.scrollTop + element.clientHeight) > innerHeight;
+  }
+
+  /**
    * Set the page number, invoke prefetching and optionally scroll to the new page.
    * @param pageNum Page number to set to. Emits pageNumChange when the page actually changes.
    * @param scrollToPage Optional (default false) parameter to trigger scrolling to the newly set page
@@ -896,6 +911,15 @@ export class InfiniteScrollerComponent implements OnInit {
 
     if (scrollToPage) {
       this.scrollToCurrentPage();
+    }
+
+    // Deferred next chapter requests (bottom sentinel fired while pages were still loading) are
+    // re-attempted every time scrolling updates the page, so a user who drifts off the bottom
+    // edge while waiting and then comes back still gets the switch they asked for.
+    // gotoNextChapterFromBottom clears the flag before re-entering, so this cannot recurse.
+    if (this.pendingBottomNextChapter && this.allImagesLoaded() && this.isAtScrollBottom()) {
+      this.debugLog('[Scroll] Honoring deferred next chapter request at chapter end');
+      this.gotoNextChapterFromBottom();
     }
   }
 
