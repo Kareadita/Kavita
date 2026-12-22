@@ -47,8 +47,11 @@ const SCROLL_EDGE_TOLERANCE_PX = 16;
  * unreachable: scrollTop never reaches the scroll range end, so the pinned-edge check can
  * never hold. Dragging hard with scrollTop frozen is physically only possible at a scroll
  * boundary, so continued pull past this distance is the same intent as a full pull-through.
+ * Kept well above one frame of fling velocity because main-thread scrollTop reads can lag
+ * the compositor by a frame during fast real scrolls; the accumulation survives touchend
+ * (only actual scroll progress resets it) so repeated short deliberate drags add up.
  */
-const STUCK_GESTURE_MIN_PX = 24;
+const STUCK_GESTURE_MIN_PX = 120;
 
 export const enum PullState {
   Idle,
@@ -159,7 +162,6 @@ export class PullToLoadComponent {
     const onScroll = () => this.onScroll();
     const onTouchStart = (event: TouchEvent) => {
       this.lastTouchY = event.touches[0]?.clientY ?? null;
-      this.resetStuckTracking();
     };
     const onTouchMove = (event: TouchEvent) => {
       const y = event.touches[0]?.clientY;
@@ -171,8 +173,9 @@ export class PullToLoadComponent {
       this.onGestureDelta(Math.max(0, pullPx));
     };
     const onTouchEnd = () => {
+      // Only the y anchor resets: stuck accumulation must survive finger lifts so repeated
+      // short drags at a frozen scroll edge add up. Actual scroll movement resets it.
       this.lastTouchY = null;
-      this.resetStuckTracking();
     };
     const onWheel = (event: WheelEvent) => {
       const pullPx = this.direction() === 'up' ? event.deltaY : -event.deltaY;
