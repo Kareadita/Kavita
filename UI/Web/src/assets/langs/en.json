@@ -4779,7 +4779,8 @@
         "series": "{{tabs.series-tab}}",
         "reading-list": "{{add-to-list-modal.reading-list-label}}",
         "person": "Person",
-        "annotation": "Annotation"
+        "annotation": "Annotation",
+        "chapter": "Issue"
     },
 
     "filter-comparison-pipe": {

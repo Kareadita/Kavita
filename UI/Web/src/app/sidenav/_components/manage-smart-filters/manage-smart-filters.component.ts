@@ -19,7 +19,7 @@ import {EmptyStateComponent} from "../../../shared/_components/empty-state/empty
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {CarouselReelComponent} from "../../../carousel/_components/carousel-reel/carousel-reel.component";
 import {SeriesCardComponent} from "../../../cards/series-card/series-card.component";
-import {Observable, switchMap, tap} from "rxjs";
+import {Observable, of, switchMap, tap} from "rxjs";
 import {SeriesService} from "../../../_services/series.service";
 import {QueryContext} from "../../../_models/metadata/v2/query-context";
 import {map, shareReplay} from "rxjs/operators";
@@ -173,6 +173,8 @@ export class ManageSmartFiltersComponent implements OnInit {
                 return this.personService.getAuthorsToBrowse(filter, 0, 20).pipe(map(d => d.result));
               case FilterEntityType.Annotation:
                 return this.annotationService.getAllAnnotationsFiltered(filter, 0, 20).pipe(map(d => d.result));
+              case FilterEntityType.Chapter:
+                return of([]);
             }
           }))
           .pipe(takeUntilDestroyed(this.destroyRef), shareReplay({bufferSize: 1, refCount: true}));

@@ -1,4 +1,5 @@
 import {ActivatedRouteSnapshot, BaseRouteReuseStrategy, Route} from "@angular/router";
+import {filterV3Resolver} from '../_resolvers/filter-v3.resolver';
 import {UrlFilterResolver} from "../_resolvers/url-filter.resolver";
 
 /**
@@ -14,5 +15,6 @@ export class KavitaRouteReuseStrategy extends BaseRouteReuseStrategy {
 function neverReuse(route: Route | null): boolean {
   if (!route) return false;
 
-  return route.resolve?.['filter'] === UrlFilterResolver || route.data?.['reuseRoute'] === false;
+  const filterResolver = route.resolve?.['filter'];
+  return filterResolver === UrlFilterResolver || filterResolver === filterV3Resolver || route.data?.['reuseRoute'] === false;
 }

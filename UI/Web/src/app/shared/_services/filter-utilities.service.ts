@@ -156,6 +156,8 @@ export class FilterUtilitiesService {
         return 'browse/people' + encodedFilter;
       case FilterEntityType.Annotation:
         return 'browse/annotations' + encodedFilter;
+      case FilterEntityType.Chapter:
+        return 'browse/issues' + encodedFilter;
     }
   }
 

@@ -303,6 +303,8 @@ export class DashboardComponent {
                 return this.personService.getAuthorsToBrowse(filter, 0, 20).pipe(map(d => d.result));
               case FilterEntityType.Annotation:
                 return this.annotationService.getAllAnnotationsFiltered(filter, 0, 20).pipe(map(d => d.result));
+              case FilterEntityType.Chapter:
+                return of([]);
             }
           }));
       case StreamType.MoreInGenre:

@@ -20,6 +20,8 @@ export class FilterEntityTypePipe implements PipeTransform {
         return this.translocoService.translate('filter-entity-type-pipe.person');
       case FilterEntityType.Annotation:
         return this.translocoService.translate('filter-entity-type-pipe.annotation');
+      case FilterEntityType.Chapter:
+        return this.translocoService.translate('filter-entity-type-pipe.chapter');
     }
   }
 
