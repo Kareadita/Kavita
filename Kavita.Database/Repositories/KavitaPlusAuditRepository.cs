@@ -1,21 +1,19 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text.Json;
-using System.Threading;
-using System.Threading.Tasks;
 using Kavita.API.Repositories;
-using Kavita.API.Services.Plus;
 using Kavita.Common.Extensions;
 using Kavita.Common.Helpers;
 using Kavita.Database.Extensions;
 using Kavita.Models.DTOs.KavitaPlus;
 using Kavita.Models.DTOs.KavitaPlus.Audit;
-using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Enums.Audit;
 using Kavita.Models.Entities.Enums.KavitaPlus;
 using Kavita.Models.Entities.History;
 using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Kavita.Database.Repositories;
 
@@ -158,7 +156,7 @@ public class KavitaPlusAuditRepository(DataContext context) : IKavitaPlusAuditRe
                 e.Payload, e.ErrorMessage, e.ScrobbleErrorId, e.HasRetried))
             .ToListAsync(ct);
 
-        // Due to Json deserialization, I can't use automapper here and need to do in-mem
+        // Due to Json deserialization, I can't use projection here and need to do in-mem
         var recentEvents = recentRaw.Select(MapToDto).ToList();
 
         return new KavitaPlusAuditSeriesInfoDto

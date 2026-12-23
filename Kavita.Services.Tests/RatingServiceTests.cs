@@ -20,7 +20,7 @@ public class RatingServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task UpdateRating_ShouldSetRating()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var ratingService = new RatingService(unitOfWork, Substitute.For<IScrobblingService>(), Substitute.For<ILogger<RatingService>>());
 
         context.Library.Add(new LibraryBuilder("Test LIb")
@@ -57,7 +57,7 @@ public class RatingServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task UpdateRating_ShouldUpdateExistingRating()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var ratingService = new RatingService(unitOfWork, Substitute.For<IScrobblingService>(), Substitute.For<ILogger<RatingService>>());
 
         context.Library.Add(new LibraryBuilder("Test LIb")
@@ -109,7 +109,7 @@ public class RatingServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task UpdateRating_ShouldClampRatingAt5()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var ratingService = new RatingService(unitOfWork, Substitute.For<IScrobblingService>(), Substitute.For<ILogger<RatingService>>());
 
         context.Library.Add(new LibraryBuilder("Test LIb")
@@ -145,7 +145,7 @@ public class RatingServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task UpdateRating_ShouldReturnFalseWhenSeriesDoesntExist()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var ratingService = new RatingService(unitOfWork, Substitute.For<IScrobblingService>(), Substitute.For<ILogger<RatingService>>());
 
         context.Library.Add(new LibraryBuilder("Test LIb", LibraryType.Book)

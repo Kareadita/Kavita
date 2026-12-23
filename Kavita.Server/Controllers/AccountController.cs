@@ -4,7 +4,6 @@ using System.Linq;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
 using Hangfire;
 using Kavita.API.Attributes;
 using Kavita.API.Database;
@@ -28,6 +27,7 @@ using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Enums.User;
 using Kavita.Models.Entities.User;
 using Kavita.Models.Extensions;
+using Kavita.Models.Mappers;
 using Kavita.Server.Attributes;
 using Kavita.Server.Extensions;
 using Kavita.Services;
@@ -50,7 +50,7 @@ public class AccountController(UserManager<AppUser> userManager,
     SignInManager<AppUser> signInManager,
     ITokenService tokenService, IUnitOfWork unitOfWork,
     ILogger<AccountController> logger,
-    IMapper mapper, IAccountService accountService,
+    IAccountService accountService,
     IEmailService emailService, IEventHub eventHub,
     ILocalizationService localizationService,
     IAuthenticationSchemeProvider authenticationSchemeProvider,
@@ -322,7 +322,7 @@ public class AccountController(UserManager<AppUser> userManager,
     private async Task<UserDto> ConstructUserDto(AppUser user, IList<string> roles, bool includeTokens = true, CancellationToken ct = default)
     {
         // TODO: Clean this up to be streamlined
-        var dto = mapper.Map<UserDto>(user);
+        var dto = UserMapper.ToDto(user);
 
         if (includeTokens)
         {
@@ -333,13 +333,13 @@ public class AccountController(UserManager<AppUser> userManager,
         dto.Roles = roles;
         dto.KavitaVersion = BuildInfo.Version.ToString();
         dto.ApiKey = user.GetOpdsAuthKey();
-        dto.AuthKeys = mapper.Map<List<AuthKeyDto>>(user.AuthKeys);
+        dto.AuthKeys ??= [];
 
         var pref = await unitOfWork.UserRepository.GetPreferencesAsync(user.UserName!, ct);
         if (pref != null)
         {
             pref.Theme ??= await unitOfWork.SiteThemeRepository.GetDefaultTheme();
-            dto.Preferences = mapper.Map<UserPreferencesDto>(pref);
+            dto.Preferences = UserMapper.ToPreferencesDto(pref);
         }
 
         return dto;
@@ -1286,7 +1286,7 @@ public class AccountController(UserManager<AppUser> userManager,
 
         await authKeyService.InvalidateAsync(oldKeyValue, ct);
 
-        var newDto = mapper.Map<AuthKeyDto>(authKey);
+        var newDto = UserMapper.ToAuthKeyDto(authKey);
 
         await eventHub.SendMessageToAsync(MessageFactory.AuthKeyUpdate, MessageFactory.AuthKeyUpdatedEvent(newDto), UserId, ct);
 
@@ -1349,7 +1349,7 @@ public class AccountController(UserManager<AppUser> userManager,
         unitOfWork.UserRepository.Add(newKey);
         await unitOfWork.CommitAsync(ct);
 
-        var newDto = mapper.Map<AuthKeyDto>(newKey);
+        var newDto = UserMapper.ToAuthKeyDto(newKey);
 
         await eventHub.SendMessageToAsync(MessageFactory.AuthKeyUpdate, MessageFactory.AuthKeyUpdatedEvent(newDto), UserId, ct);
 

@@ -13,7 +13,7 @@ public class ManualMigrateNormalizedUsernameTests(ITestOutputHelper testOutputHe
     [Fact]
     public async Task UsersRenamedToTheSameName_KeepTheirAccounts()
     {
-        var (_, context, _) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         var alice = new AppUserBuilder("alice", "alice@localhost").Build();
         var carol = new AppUserBuilder("carol", "carol@localhost").Build();
         var dave = new AppUserBuilder("dave", "dave@localhost").Build();

@@ -1,18 +1,17 @@
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Kavita.API.Repositories;
 using Kavita.Database.Extensions;
 using Kavita.Models.DTOs.Progress;
 using Kavita.Models.Entities.User;
+using Kavita.Models.Mappers;
 using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Kavita.Database.Repositories;
 
-public class ClientDeviceRepository(DataContext context, IMapper mapper): IClientDeviceRepository
+public class ClientDeviceRepository(DataContext context): IClientDeviceRepository
 {
     public Task<ClientDevice?> GetClientDeviceById(int id, int userId, CancellationToken cancellationToken = default)
     {
@@ -54,7 +53,7 @@ public class ClientDeviceRepository(DataContext context, IMapper mapper): IClien
             .Where(d => d.AppUserId == userId)
             .WhereIf(!includeInactive, d => d.IsActive)
             .OrderByDescending(d => d.LastSeenUtc)
-            .ProjectTo<ClientDeviceDto>(mapper.ConfigurationProvider)
+            .Select(DeviceMapper.ToClientDeviceDtoExpression())
             .ToListAsync(cancellationToken: cancellationToken);
     }
 
@@ -64,7 +63,7 @@ public class ClientDeviceRepository(DataContext context, IMapper mapper): IClien
         return await context.ClientDevice
             .WhereIf(!includeInactive, d => d.IsActive)
             .OrderByDescending(d => d.LastSeenUtc)
-            .ProjectTo<ClientDeviceDto>(mapper.ConfigurationProvider)
+            .Select(DeviceMapper.ToClientDeviceDtoExpression())
             .ToListAsync(cancellationToken: cancellationToken);
     }
 }

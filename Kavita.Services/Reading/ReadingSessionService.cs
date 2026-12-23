@@ -1,10 +1,3 @@
-﻿using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using AutoMapper;
 using Hangfire;
 using Kavita.API.Database;
 using Kavita.API.Services;
@@ -13,17 +6,23 @@ using Kavita.API.Services.SignalR;
 using Kavita.Common;
 using Kavita.Common.Extensions;
 using Kavita.Database.Extensions;
-using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.Progress;
 using Kavita.Models.DTOs.Reader;
 using Kavita.Models.DTOs.SignalR;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Progress;
+using Kavita.Models.Mappers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Kavita.Services.Reading;
 
@@ -105,7 +104,6 @@ public sealed class ReadingSessionService : IReadingSessionService, IDisposable,
 
         var context = scope.ServiceProvider.GetRequiredService<IDataContext>();
         var readerService = scope.ServiceProvider.GetRequiredService<IReaderService>();
-        var mapper = scope.ServiceProvider.GetRequiredService<IMapper>();
 
         var series = await context.Series.FirstOrDefaultAsync(s => s.Id == seriesId, ct);
         if (series == null) throw new KavitaNotFoundException();
@@ -118,7 +116,7 @@ public sealed class ReadingSessionService : IReadingSessionService, IDisposable,
         var chapters = await context.Chapter
             .Where(cp => chapterIds.Contains(cp.Id) && cp.Volume.SeriesId == seriesId)
             .ApplyDefaultChapterOrdering()
-            .ProjectToWithProgress<Chapter, ChapterDto>(mapper, userId)
+            .Select(ChapterMapper.ToDtoExpression(userId))
             .ToListAsync(ct);
 
         // ApplyDefaultChapterOrdering orders from first to last, we want last to first

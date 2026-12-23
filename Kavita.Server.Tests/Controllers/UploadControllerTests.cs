@@ -28,7 +28,7 @@ public class UploadControllerTests(ITestOutputHelper outputHelper) : AbstractDbT
     [Fact]
     public async Task ResetChapter_VolumeOnOwnRow_Untouched()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var chapter1 = new ChapterBuilder("1").Build();
         var chapter2 = new ChapterBuilder("2").Build();
         var volume = new VolumeBuilder("1").WithChapter(chapter1).WithChapter(chapter2).Build();

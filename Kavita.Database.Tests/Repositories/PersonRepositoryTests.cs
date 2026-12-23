@@ -166,7 +166,7 @@ public class PersonRepositoryTests(ITestOutputHelper outputHelper): AbstractDbTe
     [Fact]
     public async Task GetBrowsePersonDtos()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (fullAccess, restrictedAccess, restrictedAgeAccess) = await Setup(context);
 
         // Get people from database for assertions
@@ -222,12 +222,16 @@ public class PersonRepositoryTests(ITestOutputHelper outputHelper): AbstractDbTe
 
         // No access to the age restricted chapter
         Assert.DoesNotContain(restrictedAgeAccessPeople, ContainsPersonCheck(lib1ChapterAgePerson));
+
+        var sharedPerson = Assert.Single(restrictedAgeAccessPeople.Where(dto => dto.Id == sharedSeriesChaptersPerson.Id));
+        Assert.Equal(1, sharedPerson.SeriesCount);
+        Assert.Equal(3, sharedPerson.ChapterCount);
     }
 
     [Fact]
     public async Task GetRolesForPersonByName()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (fullAccess, restrictedAccess, restrictedAgeAccess) = await Setup(context);
 
         var sharedSeriesPerson = GetPersonByName(context, "Shared Series Person");
@@ -260,7 +264,7 @@ public class PersonRepositoryTests(ITestOutputHelper outputHelper): AbstractDbTe
     [Fact]
     public async Task GetPersonDtoByName()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (fullAccess, restrictedAccess, restrictedAgeAccess) = await Setup(context);
 
         var allPeople = context.Person.ToList();
@@ -283,7 +287,7 @@ public class PersonRepositoryTests(ITestOutputHelper outputHelper): AbstractDbTe
     [Fact]
     public async Task GetSeriesKnownFor()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (fullAccess, restrictedAccess, restrictedAgeAccess) = await Setup(context);
 
         var sharedSeriesPerson = GetPersonByName(context, "Shared Series Person");
@@ -305,7 +309,7 @@ public class PersonRepositoryTests(ITestOutputHelper outputHelper): AbstractDbTe
     [Fact]
     public async Task GetChaptersForPersonByRole()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (fullAccess, restrictedAccess, restrictedAgeAccess) = await Setup(context);
 
         var sharedChaptersPerson = GetPersonByName(context, "Shared Chapters Person");

@@ -3,8 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Kavita.API.Database;
 using Kavita.API.Repositories;
 using Kavita.API.Services;
@@ -15,11 +13,12 @@ using Kavita.Models.Builders;
 using Kavita.Models.DTOs;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.User;
+using Kavita.Models.Mappers;
 using Microsoft.EntityFrameworkCore;
 
 namespace Kavita.Services.Reading;
 
-public class ReadingProfileService(IUnitOfWork unitOfWork, ILocalizationService localizationService, IMapper mapper): IReadingProfileService
+public class ReadingProfileService(IUnitOfWork unitOfWork, ILocalizationService localizationService): IReadingProfileService
 {
     public async Task<AppUserReadingProfile> GetReadingProfileForSeries(int userId, int libraryId, int seriesId,
         int? activeDeviceId, bool skipImplicit = false, CancellationToken ct = default)
@@ -31,7 +30,7 @@ public class ReadingProfileService(IUnitOfWork unitOfWork, ILocalizationService 
     public async Task<UserReadingProfileDto> GetReadingProfileDtoForSeries(int userId, int libraryId, int seriesId,
         int? activeDeviceId, bool skipImplicit = false, CancellationToken ct = default)
     {
-        return mapper.Map<UserReadingProfileDto>(await GetReadingProfileForSeries(userId, libraryId, seriesId,
+        return UserMapper.ToReadingProfileDto(await GetReadingProfileForSeries(userId, libraryId, seriesId,
             activeDeviceId, skipImplicit, ct));
     }
 
@@ -50,7 +49,7 @@ public class ReadingProfileService(IUnitOfWork unitOfWork, ILocalizationService 
         unitOfWork.AppUserReadingProfileRepository.Remove(profile);
 
         await unitOfWork.CommitAsync(ct);
-        return mapper.Map<UserReadingProfileDto>(parentProfile);
+        return UserMapper.ToReadingProfileDto(parentProfile);
     }
 
     public async Task<UserReadingProfileDto> UpdateReadingProfile(int userId, UserReadingProfileDto dto,
@@ -63,7 +62,7 @@ public class ReadingProfileService(IUnitOfWork unitOfWork, ILocalizationService 
         unitOfWork.AppUserReadingProfileRepository.Update(profile);
 
         await unitOfWork.CommitAsync(ct);
-        return mapper.Map<UserReadingProfileDto>(profile);
+        return UserMapper.ToReadingProfileDto(profile);
     }
 
     public async Task<UserReadingProfileDto> CreateReadingProfile(int userId, UserReadingProfileDto dto,
@@ -82,7 +81,7 @@ public class ReadingProfileService(IUnitOfWork unitOfWork, ILocalizationService 
 
         await unitOfWork.CommitAsync(ct);
 
-        return mapper.Map<UserReadingProfileDto>(newProfile);
+        return UserMapper.ToReadingProfileDto(newProfile);
     }
 
     public async Task<UserReadingProfileDto> PromoteImplicitProfile(int userId, int profileId, int? activeDeviceId,
@@ -121,7 +120,7 @@ public class ReadingProfileService(IUnitOfWork unitOfWork, ILocalizationService 
 
         await unitOfWork.CommitAsync(ct);
 
-        return mapper.Map<UserReadingProfileDto>(profileToPromote);
+        return UserMapper.ToReadingProfileDto(profileToPromote);
     }
 
     private static string EnsureUniqueProfileName(IList<AppUserReadingProfile> allUserProfiles, string name)
@@ -153,7 +152,7 @@ public class ReadingProfileService(IUnitOfWork unitOfWork, ILocalizationService 
             unitOfWork.AppUserReadingProfileRepository.Update(existingProfile);
             await unitOfWork.CommitAsync(ct);
 
-            return mapper.Map<UserReadingProfileDto>(existingProfile);
+            return UserMapper.ToReadingProfileDto(existingProfile);
         }
 
         var series = await unitOfWork.SeriesRepository.GetSeriesByIdAsync(seriesId, ct: ct) ?? throw new KeyNotFoundException();
@@ -174,7 +173,7 @@ public class ReadingProfileService(IUnitOfWork unitOfWork, ILocalizationService 
         user.ReadingProfiles.Add(newProfile);
         await unitOfWork.CommitAsync(ct);
 
-        return mapper.Map<UserReadingProfileDto>(newProfile);
+        return UserMapper.ToReadingProfileDto(newProfile);
     }
 
     public async Task DeleteReadingProfile(int userId, int profileId, CancellationToken ct = default)
@@ -301,7 +300,7 @@ public class ReadingProfileService(IUnitOfWork unitOfWork, ILocalizationService 
         return unitOfWork.DataContext.AppUserReadingProfiles
             .Where(rp => rp.AppUserId == userId && rp.LibraryIds.Contains(libraryId))
             .Where(rp => rp.Kind == ReadingProfileKind.User)
-            .ProjectTo<UserReadingProfileDto>(mapper.ConfigurationProvider)
+            .Select(UserMapper.ToReadingProfileDtoExpression())
             .ToListAsync(cancellationToken: ct);
     }
 
@@ -311,7 +310,7 @@ public class ReadingProfileService(IUnitOfWork unitOfWork, ILocalizationService 
         return unitOfWork.DataContext.AppUserReadingProfiles
             .Where(rp => rp.AppUserId == userId && rp.SeriesIds.Contains(seriesId))
             .Where(rp => rp.Kind == ReadingProfileKind.User)
-            .ProjectTo<UserReadingProfileDto>(mapper.ConfigurationProvider)
+            .Select(UserMapper.ToReadingProfileDtoExpression())
             .ToListAsync(cancellationToken: ct);
     }
 

@@ -1,10 +1,3 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Kavita.API.Repositories;
 using Kavita.Common.Extensions;
 using Kavita.Common.Helpers;
@@ -14,14 +7,19 @@ using Kavita.Models.DTOs.Theme;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.User;
-using Kavita.Models.Extensions;
+using Kavita.Models.Mappers;
 using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Kavita.Database.Repositories;
 
 
 
-public class CollectionTagRepository(DataContext context, IMapper mapper) : ICollectionTagRepository
+public class CollectionTagRepository(DataContext context) : ICollectionTagRepository
 {
     public void Remove(AppUserCollection tag)
     {
@@ -64,7 +62,7 @@ public class CollectionTagRepository(DataContext context, IMapper mapper) : ICol
         query = sortByLastModified ? query.OrderByDescending(l => l.LastModified) : query.OrderBy(l => l.Title.ToUpper());
 
         var finalQuery = query
-            .ProjectTo<AppUserCollectionDto>(mapper.ConfigurationProvider)
+            .Select(CustomizationMapper.ToCollectionDtoExpression())
             .ToListAsync(ct);
 
         return await finalQuery;
@@ -77,7 +75,7 @@ public class CollectionTagRepository(DataContext context, IMapper mapper) : ICol
             .Where(uc => (uc.AppUserId == userId || uc.Promoted) && uc.Id == collectionId)
             .RestrictAgainstAgeRestriction(ageRating)
             .OrderBy(uc => uc.Title)
-            .ProjectTo<AppUserCollectionDto>(mapper.ConfigurationProvider)
+            .Select(CustomizationMapper.ToCollectionDtoExpression())
             .FirstOrDefaultAsync(ct);
     }
 
@@ -89,7 +87,7 @@ public class CollectionTagRepository(DataContext context, IMapper mapper) : ICol
             .Where(uc => uc.AppUserId == userId || (includePromoted && uc.Promoted))
             .RestrictAgainstAgeRestriction(ageRating)
             .OrderBy(uc => uc.Title)
-            .ProjectTo<AppUserCollectionDto>(mapper.ConfigurationProvider);
+            .Select(CustomizationMapper.ToCollectionDtoExpression());
 
         return await PagedList<AppUserCollectionDto>.CreateAsync(collections, userParams, ct);
     }
@@ -103,7 +101,7 @@ public class CollectionTagRepository(DataContext context, IMapper mapper) : ICol
             .Where(uc => uc.Items.Any(s => s.Id == seriesId))
             .RestrictAgainstAgeRestriction(ageRating)
             .OrderBy(uc => uc.Title)
-            .ProjectTo<AppUserCollectionDto>(mapper.ConfigurationProvider)
+            .Select(CustomizationMapper.ToCollectionDtoExpression())
             .ToListAsync(ct);
     }
 
@@ -196,7 +194,7 @@ public class CollectionTagRepository(DataContext context, IMapper mapper) : ICol
     {
         return await context.AppUserCollection
             .Where(s => s.Id == collectionId && s.CoverImageFileId != null)
-            .Select(s => new ColorScapeDto(s.CoverImageFile!.PrimaryColor, s.CoverImageFile.SecondaryColor))
+            .Select(CustomizationMapper.AppUserCollectionCoverImageFileToColorScapeDtoExpression())
             .FirstOrDefaultAsync(ct);
     }
 
@@ -213,13 +211,8 @@ public class CollectionTagRepository(DataContext context, IMapper mapper) : ICol
     private async Task<AgeRestriction> GetUserAgeRestriction(int userId, CancellationToken ct = default)
     {
         return await context.AppUser
-            .AsNoTracking()
             .Where(u => u.Id == userId)
-            .Select(u =>
-                new AgeRestriction(){
-                    AgeRating = u.AgeRestriction,
-                    IncludeUnknowns = u.AgeRestrictionIncludeUnknowns
-                })
+            .Select(UserMapper.ToAgeRestrictionExpression())
             .SingleAsync(ct);
     }
 
@@ -228,7 +221,7 @@ public class CollectionTagRepository(DataContext context, IMapper mapper) : ICol
         var userRating = await GetUserAgeRestriction(userId, ct);
         return await context.AppUserCollection
             .Search(searchQuery, userId, userRating)
-            .ProjectTo<AppUserCollectionDto>(mapper.ConfigurationProvider)
+            .Select(CustomizationMapper.ToCollectionDtoExpression())
             .ToListAsync(ct);
     }
 }

@@ -33,7 +33,7 @@ public class BookmarkServiceTests(ITestOutputHelper outputHelper): AbstractDbTes
     [Fact]
     public async Task BookmarkPage_WritesPageInTargetFormat()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await AddSeriesAndUser(context);
         var page = AddCachedPage("0001.jpg");
         var bookmarkService = Create(unitOfWork);
@@ -53,7 +53,7 @@ public class BookmarkServiceTests(ITestOutputHelper outputHelper): AbstractDbTes
     [Fact]
     public async Task BookmarkPage_PageAlreadyInTargetFormat_Copied()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await AddSeriesAndUser(context);
         var page = AddCachedPage("0001.png");
         var bookmarkService = Create(unitOfWork);
@@ -67,7 +67,7 @@ public class BookmarkServiceTests(ITestOutputHelper outputHelper): AbstractDbTes
     [Fact]
     public async Task BookmarkPage_CommitFails_WrittenFileDeleted()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await AddSeriesAndUser(context);
         var page = AddCachedPage("0001.jpg");
         var bookmarkService = Create(unitOfWork);
@@ -91,7 +91,7 @@ public class BookmarkServiceTests(ITestOutputHelper outputHelper): AbstractDbTes
     [Fact]
     public async Task RemoveBookmarkPage_DeletesRowImageRowAndFile()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await AddSeriesAndUser(context);
         await AddBookmark(context, 1, "1/1/1/0001.png");
         await AddBookmark(context, 2, "1/1/1/0002.png");
@@ -111,7 +111,7 @@ public class BookmarkServiceTests(ITestOutputHelper outputHelper): AbstractDbTes
     [Fact]
     public async Task RemoveBookmarks_DeletesOnlyFoldersLeftEmpty()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await AddSeriesAndUser(context);
         await AddBookmark(context, 1, "1/1/1/0001.png");
         await AddBookmark(context, 2, "1/1/1/0002.png");
@@ -133,7 +133,7 @@ public class BookmarkServiceTests(ITestOutputHelper outputHelper): AbstractDbTes
     [Fact]
     public async Task RemoveBookmarks_LastBookmark_KeepsBookmarkFolder()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await AddSeriesAndUser(context);
         await AddBookmark(context, 1, "1/1/1/0001.png");
         var bookmarkService = Create(unitOfWork);
@@ -152,7 +152,7 @@ public class BookmarkServiceTests(ITestOutputHelper outputHelper): AbstractDbTes
     [Fact]
     public async Task GetBookmarkFilesById_ReturnsImageFilePaths()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await AddSeriesAndUser(context);
         var first = await AddBookmark(context, 1, "1/1/1/0001.png");
         await AddBookmark(context, 2, "1/1/1/0002.png");
@@ -172,7 +172,7 @@ public class BookmarkServiceTests(ITestOutputHelper outputHelper): AbstractDbTes
     [Fact]
     public async Task MoveBookmarkDirectory_MovesFilesThenSavesSetting()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         _fileSystem.AddFile(BookmarkDirectory + "1/1/1/0001.png", new MockFileData("one"));
         _fileSystem.AddFile(BookmarkDirectory + "4/2/7/0003.png", new MockFileData("three"));
         var bookmarkService = Create(unitOfWork);
@@ -188,7 +188,7 @@ public class BookmarkServiceTests(ITestOutputHelper outputHelper): AbstractDbTes
     [Fact]
     public async Task MoveBookmarkDirectory_NameTaken_LeavesFileInOldFolder()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         _fileSystem.AddFile(BookmarkDirectory + "1/1/1/0001.png", new MockFileData("old"));
         _fileSystem.AddFile(BookmarkDirectory + "1/1/1/0002.png", new MockFileData("two"));
         _fileSystem.AddFile(NewBookmarkDirectory + "1/1/1/0001.png", new MockFileData("already there"));
@@ -211,7 +211,7 @@ public class BookmarkServiceTests(ITestOutputHelper outputHelper): AbstractDbTes
     [Fact]
     public async Task MoveBookmarkDirectory_SourceMissing_SavesSetting()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         _fileSystem.Directory.Delete(BookmarkDirectory, true);
         var bookmarkService = Create(unitOfWork);
 

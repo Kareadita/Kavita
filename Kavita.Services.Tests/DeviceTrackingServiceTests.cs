@@ -30,7 +30,7 @@ public class DeviceTrackingServiceTests : AbstractDbTest
     public async Task TrackDeviceAsync_ReturnsDeviceId_FromClientDeviceService()
     {
         var cache = new FakeHybridCache();
-        var (_, context, mapper) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         var clientDeviceService = Substitute.For<IClientDeviceService>();
         var service = new DeviceTrackingService(cache, context, _logger, clientDeviceService);
 
@@ -64,7 +64,7 @@ public class DeviceTrackingServiceTests : AbstractDbTest
     public async Task TrackDeviceAsync_CachesDeviceId_WithCorrectKey()
     {
         var cache = new FakeHybridCacheWithTracking();
-        var (_, context, mapper) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         var clientDeviceService = Substitute.For<IClientDeviceService>();
         var service = new DeviceTrackingService(cache, context, _logger, clientDeviceService);
 
@@ -95,7 +95,7 @@ public class DeviceTrackingServiceTests : AbstractDbTest
     public async Task TrackDeviceAsync_UsesUnknownInCacheKey_WhenClientDeviceIdNull()
     {
         var cache = new FakeHybridCacheWithTracking();
-        var (_, context, mapper) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         var clientDeviceService = Substitute.For<IClientDeviceService>();
         var service = new DeviceTrackingService(cache, context, _logger, clientDeviceService);
 
@@ -125,7 +125,7 @@ public class DeviceTrackingServiceTests : AbstractDbTest
     public async Task TrackDeviceAsync_UsesUnknownInCacheKey_WhenClientDeviceIdEmpty()
     {
         var cache = new FakeHybridCacheWithTracking();
-        var (_, context, mapper) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         var clientDeviceService = Substitute.For<IClientDeviceService>();
         var service = new DeviceTrackingService(cache, context, _logger, clientDeviceService);
 
@@ -155,7 +155,7 @@ public class DeviceTrackingServiceTests : AbstractDbTest
     public async Task TrackDeviceAsync_StoresReverseMappingInCache()
     {
         var cache = new FakeHybridCacheWithTracking();
-        var (_, context, mapper) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         var clientDeviceService = Substitute.For<IClientDeviceService>();
         var service = new DeviceTrackingService(cache, context, _logger, clientDeviceService);
 
@@ -190,7 +190,7 @@ public class DeviceTrackingServiceTests : AbstractDbTest
     {
 
         var cache = Substitute.For<HybridCache>();
-        var (_, context, mapper) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         var clientDeviceService = Substitute.For<IClientDeviceService>();
         var service = new DeviceTrackingService(cache, context, _logger, clientDeviceService);
 
@@ -245,7 +245,7 @@ public class DeviceTrackingServiceTests : AbstractDbTest
     {
 
         var cache = new FakeHybridCache();
-        var (_, context, mapper) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         var clientDeviceService = Substitute.For<IClientDeviceService>();
         var service = new DeviceTrackingService(cache, context, _logger, clientDeviceService);
 
@@ -270,7 +270,7 @@ public class DeviceTrackingServiceTests : AbstractDbTest
     {
 
         var cache = Substitute.For<HybridCache>();
-        var (_, context, mapper) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         var clientDeviceService = Substitute.For<IClientDeviceService>();
         var service = new DeviceTrackingService(cache, context, _logger, clientDeviceService);
 
@@ -298,7 +298,7 @@ public class DeviceTrackingServiceTests : AbstractDbTest
     {
 
         var cache = new FakeHybridCache();
-        var (_, context, mapper) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         var clientDeviceService = Substitute.For<IClientDeviceService>();
         var service = new DeviceTrackingService(cache, context, _logger, clientDeviceService);
 
@@ -320,7 +320,7 @@ public class DeviceTrackingServiceTests : AbstractDbTest
     {
 
         var cache = Substitute.For<HybridCache>();
-        var (_, context, mapper) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         var clientDeviceService = Substitute.For<IClientDeviceService>();
         var service = new DeviceTrackingService(cache, context, _logger, clientDeviceService);
 
@@ -352,7 +352,7 @@ public class DeviceTrackingServiceTests : AbstractDbTest
     {
 
         var cache = Substitute.For<HybridCache>();
-        var (_, context, mapper) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         var clientDeviceService = Substitute.For<IClientDeviceService>();
         var service = new DeviceTrackingService(cache, context, _logger, clientDeviceService);
 
@@ -387,7 +387,7 @@ public class DeviceTrackingServiceTests : AbstractDbTest
     public async Task ClearUserDeviceCachesAsync_ClearsAllDeviceCaches_ForUser()
     {
         var cache = new FakeHybridCache();
-        var (_, context, mapper) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         var clientDeviceService = Substitute.For<IClientDeviceService>();
         var service = new DeviceTrackingService(cache, context, _logger, clientDeviceService);
 
@@ -450,7 +450,7 @@ public class DeviceTrackingServiceTests : AbstractDbTest
     {
 
         var cache = Substitute.For<HybridCache>();
-        var (_, context, mapper) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         var clientDeviceService = Substitute.For<IClientDeviceService>();
         var service = new DeviceTrackingService(cache, context, _logger, clientDeviceService);
 

@@ -31,7 +31,7 @@ public class ClientDeviceServiceTests : AbstractDbTest
     public async Task IdentifyOrRegisterDeviceAsync_RegistersNewDevice_WhenNoExistingMatch()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = new ClientDeviceService(context, unitOfWork, _logger);
 
         var user = new AppUserBuilder("testuser", "test@localhost").Build();
@@ -58,7 +58,7 @@ public class ClientDeviceServiceTests : AbstractDbTest
     public async Task IdentifyOrRegisterDeviceAsync_MatchesExistingDevice_ByClientDeviceId()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = new ClientDeviceService(context, unitOfWork, _logger);
 
         var user = new AppUserBuilder("testuser", "test@localhost").Build();
@@ -96,7 +96,7 @@ public class ClientDeviceServiceTests : AbstractDbTest
     public async Task IdentifyOrRegisterDeviceAsync_MatchesExistingDevice_ByFingerprint_WhenClientDeviceIdNull()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = new ClientDeviceService(context, unitOfWork, _logger);
 
         var user = new AppUserBuilder("testuser", "test@localhost").Build();
@@ -124,7 +124,7 @@ public class ClientDeviceServiceTests : AbstractDbTest
     public async Task IdentifyOrRegisterDeviceAsync_UpdatesClientDeviceId_WhenFingerprintMatches()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = new ClientDeviceService(context, unitOfWork, _logger);
 
         var user = new AppUserBuilder("testuser", "test@localhost").Build();
@@ -149,7 +149,7 @@ public class ClientDeviceServiceTests : AbstractDbTest
     public async Task IdentifyOrRegisterDeviceAsync_UsesFuzzyMatching_ForBrowserVersionUpgrade()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = new ClientDeviceService(context, unitOfWork, _logger);
 
         var user = new AppUserBuilder("testuser", "test@localhost").Build();
@@ -171,7 +171,7 @@ public class ClientDeviceServiceTests : AbstractDbTest
     public async Task IdentifyOrRegisterDeviceAsync_CreatesNewDevice_WhenPlatformChanges()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = new ClientDeviceService(context, unitOfWork, _logger);
 
         var user = new AppUserBuilder("testuser", "test@localhost").Build();
@@ -193,7 +193,7 @@ public class ClientDeviceServiceTests : AbstractDbTest
     public async Task IdentifyOrRegisterDeviceAsync_IgnoresInactiveDevices()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = new ClientDeviceService(context, unitOfWork, _logger);
 
         var user = new AppUserBuilder("testuser", "test@localhost").Build();
@@ -233,7 +233,7 @@ public class ClientDeviceServiceTests : AbstractDbTest
     public async Task GenerateDeviceFingerprint_GeneratesConsistentHash_ForSameInput()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = new ClientDeviceService(context, unitOfWork, _logger);
 
         var user = new AppUserBuilder("testuser", "test@localhost").Build();
@@ -256,7 +256,7 @@ public class ClientDeviceServiceTests : AbstractDbTest
     public async Task GenerateDeviceFingerprint_Fallbacks_WhenBrowserChangesOneMajorVersion()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = new ClientDeviceService(context, unitOfWork, _logger);
 
         var user = new AppUserBuilder("testuser", "test@localhost").Build();
@@ -278,7 +278,7 @@ public class ClientDeviceServiceTests : AbstractDbTest
     public async Task GenerateDeviceFingerprint_GeneratesDifferentHash_WhenBrowserChangesTwoMajorVersions()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = new ClientDeviceService(context, unitOfWork, _logger);
 
         var user = new AppUserBuilder("testuser", "test@localhost").Build();
@@ -299,7 +299,7 @@ public class ClientDeviceServiceTests : AbstractDbTest
     public async Task GenerateDeviceFingerprint_IsCaseInsensitive()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = new ClientDeviceService(context, unitOfWork, _logger);
 
         var user = new AppUserBuilder("testuser", "test@localhost").Build();
@@ -322,7 +322,7 @@ public class ClientDeviceServiceTests : AbstractDbTest
     public async Task GenerateDeviceFingerprint_UsesMajorVersionOnly_ForFingerprinting()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = new ClientDeviceService(context, unitOfWork, _logger);
 
         var user = new AppUserBuilder("testuser", "test@localhost").Build();
@@ -345,7 +345,7 @@ public class ClientDeviceServiceTests : AbstractDbTest
     public async Task IdentifyOrRegisterDeviceAsync_MatchesSameDevice_ForMinorBrowserVersionChanges()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = new ClientDeviceService(context, unitOfWork, _logger);
 
         var user = new AppUserBuilder("testuser", "test@localhost").Build();
@@ -372,7 +372,7 @@ public class ClientDeviceServiceTests : AbstractDbTest
     public async Task FuzzyMatching_Matches_WithHighSimilarity()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = new ClientDeviceService(context, unitOfWork, _logger);
 
         var user = new AppUserBuilder("testuser", "test@localhost").Build();
@@ -395,7 +395,7 @@ public class ClientDeviceServiceTests : AbstractDbTest
     public async Task FuzzyMatching_DoesNotMatch_WithLowSimilarity()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = new ClientDeviceService(context, unitOfWork, _logger);
 
         var user = new AppUserBuilder("testuser", "test@localhost").Build();
@@ -418,7 +418,7 @@ public class ClientDeviceServiceTests : AbstractDbTest
     public async Task FuzzyMatching_OnlyConsidersRecentDevices_Within30Days()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = new ClientDeviceService(context, unitOfWork, _logger);
 
         var user = new AppUserBuilder("testuser", "test@localhost").Build();
@@ -457,7 +457,7 @@ public class ClientDeviceServiceTests : AbstractDbTest
     public async Task UpdateDeviceActivity_UpdatesLastSeenUtc()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = new ClientDeviceService(context, unitOfWork, _logger);
 
         var user = new AppUserBuilder("testuser", "test@localhost").Build();
@@ -481,7 +481,7 @@ public class ClientDeviceServiceTests : AbstractDbTest
     public async Task UpdateDeviceActivity_AddsHistoryRecord_WhenMeaningfulChanges()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = new ClientDeviceService(context, unitOfWork, _logger);
 
         var user = new AppUserBuilder("testuser", "test@localhost").Build();
@@ -507,7 +507,7 @@ public class ClientDeviceServiceTests : AbstractDbTest
     public async Task UpdateDeviceActivity_DoesNotAddHistory_ForNonMeaningfulChanges()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = new ClientDeviceService(context, unitOfWork, _logger);
 
         var user = new AppUserBuilder("testuser", "test@localhost").Build();
@@ -539,7 +539,7 @@ public class ClientDeviceServiceTests : AbstractDbTest
     public async Task GenerateFriendlyName_IncludesBrowserAndPlatform()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = new ClientDeviceService(context, unitOfWork, _logger);
 
         var user = new AppUserBuilder("testuser", "test@localhost").Build();
@@ -559,7 +559,7 @@ public class ClientDeviceServiceTests : AbstractDbTest
     public async Task GenerateFriendlyName_UsesClientType_WhenNotWebBrowser()
     {
         // TODO: Remove these tests
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = new ClientDeviceService(context, unitOfWork, _logger);
 
         var user = new AppUserBuilder("testuser", "test@localhost").Build();
@@ -579,7 +579,7 @@ public class ClientDeviceServiceTests : AbstractDbTest
     public async Task GenerateFriendlyName_HandlesNoPlatform()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = new ClientDeviceService(context, unitOfWork, _logger);
 
         var user = new AppUserBuilder("testuser", "test@localhost").Build();
@@ -603,7 +603,7 @@ public class ClientDeviceServiceTests : AbstractDbTest
     public async Task GetUserDevicesAsync_ReturnsOnlyActiveDevices_ByDefault()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = new ClientDeviceService(context, unitOfWork, _logger);
 
         var user = new AppUserBuilder("testuser", "test@localhost").Build();
@@ -627,7 +627,7 @@ public class ClientDeviceServiceTests : AbstractDbTest
     public async Task GetUserDevicesAsync_ReturnsAllDevices_WhenIncludeInactiveTrue()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = new ClientDeviceService(context, unitOfWork, _logger);
 
         var user = new AppUserBuilder("testuser", "test@localhost").Build();
@@ -650,7 +650,7 @@ public class ClientDeviceServiceTests : AbstractDbTest
     public async Task RenameDeviceAsync_UpdatesDeviceName()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = new ClientDeviceService(context, unitOfWork, _logger);
 
         var user = new AppUserBuilder("testuser", "test@localhost").Build();
@@ -674,7 +674,7 @@ public class ClientDeviceServiceTests : AbstractDbTest
     public async Task RenameDeviceAsync_ReturnsFalse_WhenDeviceNotFound()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = new ClientDeviceService(context, unitOfWork, _logger);
 
         var user = new AppUserBuilder("testuser", "test@localhost").Build();
@@ -692,7 +692,7 @@ public class ClientDeviceServiceTests : AbstractDbTest
     public async Task RemoveDeviceAsync_MarksDeviceAsInactive()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = new ClientDeviceService(context, unitOfWork, _logger);
 
         var user = new AppUserBuilder("testuser", "test@localhost").Build();
@@ -716,7 +716,7 @@ public class ClientDeviceServiceTests : AbstractDbTest
     public async Task RemoveDeviceAsync_ReturnsFalse_WhenDeviceNotFound()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = new ClientDeviceService(context, unitOfWork, _logger);
 
         var user = new AppUserBuilder("testuser", "test@localhost").Build();
@@ -737,7 +737,7 @@ public class ClientDeviceServiceTests : AbstractDbTest
     [Fact]
     public async Task TwoKobos_SameUser_TwoDevices()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = new ClientDeviceService(context, unitOfWork, _logger);
         var tracking = new DeviceTrackingService(new FakeHybridCache(), context,
             Substitute.For<ILogger<DeviceTrackingService>>(), service);
@@ -752,7 +752,7 @@ public class ClientDeviceServiceTests : AbstractDbTest
     [Fact]
     public async Task SharedOldKoboRow_SecondKoboGetsNewRow()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = new ClientDeviceService(context, unitOfWork, _logger);
         var user = await AddUser(context);
 
@@ -770,7 +770,7 @@ public class ClientDeviceServiceTests : AbstractDbTest
     [Fact]
     public async Task NameKoboAfterModel_RepeatedModel_GetsNumberedName()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = new ClientDeviceService(context, unitOfWork, _logger);
         var user = await AddUser(context);
 
@@ -789,7 +789,7 @@ public class ClientDeviceServiceTests : AbstractDbTest
     [Fact]
     public async Task NameKoboAfterModel_UserSetName_Kept()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = new ClientDeviceService(context, unitOfWork, _logger);
         var user = await AddUser(context);
 
@@ -807,7 +807,7 @@ public class ClientDeviceServiceTests : AbstractDbTest
     [InlineData(" bedroom clara ")]
     public async Task Rename_ToOtherDevicesName_Rejected(string newName)
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = new ClientDeviceService(context, unitOfWork, _logger);
         var user = await AddUser(context);
 

@@ -15,6 +15,7 @@ using Kavita.Common.Helpers;
 using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.System;
 using Kavita.Models.Entities.Enums;
+using Kavita.Models.Mappers;
 using Kavita.Models.Parser;
 using Kavita.Services.Extensions;
 using Kavita.Services.Scanner;
@@ -545,11 +546,7 @@ public class DirectoryService : IDirectoryService
         var dirs = di.GetDirectories()
             .Where(dir => !(dir.Attributes.HasFlag(FileAttributes.Hidden) || dir.Attributes.HasFlag(FileAttributes.System)
                             || Parser.IsExcludedFolderName(dir.Name)))
-            .Select(d => new DirectoryDto()
-            {
-                Name = d.Name,
-                FullPath = d.FullName,
-            })
+            .Select(directory => LibraryMapper.ToDirectoryDto(directory.Name, directory.FullName))
             .OrderBy(s => s.Name)
             .ToImmutableList();
 

@@ -1,5 +1,4 @@
 ﻿using System.Globalization;
-using AutoMapper;
 using Hangfire;
 using Kavita.API.Database;
 using Kavita.API.Repositories;
@@ -46,7 +45,7 @@ public class ExternalMetadataServiceTests: AbstractDbTest
         GlobalConfiguration.Configuration.UseInMemoryStorage();
     }
 
-    private async Task<(IExternalMetadataService, Dictionary<string, Genre>, Dictionary<string, Tag>, Dictionary<string, Person>)> Setup(IUnitOfWork unitOfWork, DataContext context, IMapper mapper)
+    private async Task<(IExternalMetadataService, Dictionary<string, Genre>, Dictionary<string, Tag>, Dictionary<string, Person>)> Setup(IUnitOfWork unitOfWork, DataContext context)
     {
 
        var metadataSettings = await unitOfWork.SettingsRepository.GetMetadataSettings();
@@ -107,7 +106,7 @@ public class ExternalMetadataServiceTests: AbstractDbTest
 
        var externalMetadataService = new ExternalMetadataService(unitOfWork,
            Substitute.For<ILogger<ExternalMetadataService>>(),
-           mapper, Substitute.For<ILicenseService>(), Substitute.For<IScrobblingService>(),
+           Substitute.For<ILicenseService>(), Substitute.For<IScrobblingService>(),
            Substitute.For<IEventHub>(), Substitute.For<ICoverDbService>(),
            Substitute.For<IKavitaPlusApiService>(), Substitute.For<IFileCacheService>(),
            Substitute.For<IKavitaPlusAuditService>(), Substitute.For<IImageFileService>());
@@ -123,8 +122,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Off_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Summary";
         var series = new SeriesBuilder(seriesName)
@@ -161,8 +160,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Summary_NoExisting_Off_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Summary";
         var series = new SeriesBuilder(seriesName)
@@ -195,8 +194,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Summary_NoExisting_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Summary";
         var series = new SeriesBuilder(seriesName)
@@ -230,8 +229,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Summary_Existing_NoModification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Summary";
         var series = new SeriesBuilder(seriesName)
@@ -266,8 +265,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Summary_Existing_Locked_NoModification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Summary";
         var series = new SeriesBuilder(seriesName)
@@ -302,8 +301,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Summary_Existing_Locked_Override_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Summary";
         var series = new SeriesBuilder(seriesName)
@@ -344,8 +343,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task ReleaseYear_NoExisting_Off_NoModification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Release Year";
         var series = new SeriesBuilder(seriesName)
@@ -378,8 +377,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task ReleaseYear_NoExisting_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Release Year";
         var series = new SeriesBuilder(seriesName)
@@ -412,8 +411,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task ReleaseYear_Existing_Locked_NoModification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Release Year";
         var series = new SeriesBuilder(seriesName)
@@ -447,8 +446,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task ReleaseYear_Existing_Locked_Override_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Release Year";
         var series = new SeriesBuilder(seriesName)
@@ -487,8 +486,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task LocalizedName_NoExisting_Off_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Localized Name";
         var series = new SeriesBuilder(seriesName)
@@ -527,8 +526,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     public async Task LocalizedName_NoExisting_Modification()
     {
         // Default seeded priorities are Name "en" and LocalizedName "ja-Latn"
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Localized Name";
         var series = new SeriesBuilder(seriesName)
@@ -565,8 +564,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task LocalizedName_Existing_Locked_NoModification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Localized Name";
         var series = new SeriesBuilder(seriesName)
@@ -604,8 +603,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task LocalizedName_Existing_Locked_Override_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Localized Name";
         var series = new SeriesBuilder(seriesName)
@@ -645,8 +644,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     {
         // LocalizedTitles is the only source now. A provider that sends none gives us no way to know a synonym's
         // script, so nothing is written rather than guessing.
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Localized Name";
         var series = new SeriesBuilder(seriesName)
@@ -680,8 +679,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task LocalizedName_CandidateCollidesWithOtherSeries_PicksNextUnique()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Localized Name";
         var series = new SeriesBuilder(seriesName)
@@ -729,8 +728,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task LocalizedName_AllCandidatesCollide_NoModification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Localized Name";
         var series = new SeriesBuilder(seriesName)
@@ -771,8 +770,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task LocalizedName_CandidateMatchesOwnName_NoModification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Localized Name";
         var series = new SeriesBuilder(seriesName)
@@ -809,8 +808,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task LocalizedName_SharesTopLanguageWithName_FallsToNextLanguage()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         var series = new SeriesBuilder("Original Name")
             .WithLibraryId(1)
@@ -850,8 +849,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task LibraryOverride_BlankField_SkipsWrite()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         var series = new SeriesBuilder("Original Name")
             .WithLibraryId(1)
@@ -898,8 +897,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task LanguageCodes_MatchCaseInsensitively()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         var series = new SeriesBuilder("Original Name")
             .WithLibraryId(1)
@@ -939,8 +938,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task LocalizedName_NameAlreadyLocked_StillExcludesNameLanguage()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         // Simulates the second K+ run: a previous pass wrote Name from "en" and set NameLocked, so UpdateName
         // is now a no-op. The excluded language has to come from the Name the series HOLDS, not from this run's
@@ -988,8 +987,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Name_NativeToken_ResolvesFromNativeTitle()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         var series = new SeriesBuilder("Original Name")
             .WithLibraryId(1)
@@ -1026,8 +1025,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Name_NativeToken_ResolvesWithNoLocalizedTitles()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         var series = new SeriesBuilder("Original Name")
             .WithLibraryId(1)
@@ -1060,8 +1059,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task LocalizedName_NativeTokenSharedWithName_FallsToNextLanguage()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         var series = new SeriesBuilder("Original Name")
             .WithLibraryId(1)
@@ -1101,8 +1100,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Name_NativeToken_EmptyNativeTitle_FallsToNextLanguage()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         var series = new SeriesBuilder("Original Name")
             .WithLibraryId(1)
@@ -1139,8 +1138,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Name_NativeToken_MatchesCaseInsensitively()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         var series = new SeriesBuilder("Original Name")
             .WithLibraryId(1)
@@ -1173,8 +1172,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Name_RomajiToken_ResolvesFromRomajiTitle()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         var series = new SeriesBuilder("Original Name")
             .WithLibraryId(1)
@@ -1206,8 +1205,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task NameAndLocalized_NativeAndRomajiTokens_ResolveIndependently()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         var series = new SeriesBuilder("Original Name")
             .WithLibraryId(1)
@@ -1243,8 +1242,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task LocalizedName_Override_MergedFolderAnchor_NoModification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         // A folder literally named "Chained Soldier" is merged under this series via LocalizedName.
         // OriginalName only anchors "Mato Seihei no Slave", so overwriting LocalizedName would orphan the folder.
@@ -1287,8 +1286,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task LocalizedName_Override_AliasNotOnDisk_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         // LocalizedName is a display alias no folder uses (files live under the series name), so overwriting
         // it is safe and the force override should still apply.
@@ -1331,8 +1330,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Name_MergedFolderAnchor_NoModification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         // Name anchors a folder literally named "Mato Seihei no Slave"; OriginalName anchors the other folder
         // ("Chained Soldier"). Renaming Name to the external title would orphan the "Mato Seihei no Slave" folder.
@@ -1384,8 +1383,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task WouldLocalizedNameChangeOrphanMergedFiles_DroppingMergedAnchor_ReturnsTrue()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         // A folder literally named "Chained Soldier" is merged under this series via LocalizedName. Name and
         // OriginalName only anchor "Mato Seihei no Slave", so changing LocalizedName would orphan the folder.
@@ -1412,8 +1411,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task WouldLocalizedNameChangeOrphanMergedFiles_AliasNotOnDisk_ReturnsFalse()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         // LocalizedName is a display alias no folder uses (files live under the series name), so changing it is safe.
         var series = new SeriesBuilder("Mato Seihei no Slave")
@@ -1439,8 +1438,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task WouldLocalizedNameChangeOrphanMergedFiles_Unchanged_ReturnsFalse()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         // Even though the localized name anchors a folder, the value isn't actually changing, so it's not orphaned.
         var series = new SeriesBuilder("Mato Seihei no Slave")
@@ -1466,8 +1465,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task WouldLocalizedNameChangeOrphanMergedFiles_ClearingMergedAnchor_ReturnsTrue()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         // Clearing the field is still a drop - the "Chained Soldier" folder would be orphaned.
         var series = new SeriesBuilder("Mato Seihei no Slave")
@@ -1493,8 +1492,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task WouldNameChangeOrphanMergedFiles_DroppingMergedAnchor_ReturnsTrue()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         // Name anchors the "Mato Seihei no Slave" folder; OriginalName anchors the other. Renaming Name would
         // orphan the folder held only by Name.
@@ -1523,8 +1522,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task WouldNameChangeOrphanMergedFiles_SafeRename_ReturnsFalse()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         // Files live under the LocalizedName folder, so the Name is only a display value - renaming it is safe.
         var series = new SeriesBuilder("Mato Seihei no Slave")
@@ -1554,8 +1553,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task PublicationStatus_NoExisting_Off_NoModification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Publication Status";
         var series = new SeriesBuilder(seriesName)
@@ -1594,8 +1593,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task PublicationStatus_NoExisting_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Publication Status";
         var series = new SeriesBuilder(seriesName)
@@ -1634,8 +1633,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task PublicationStatus_Existing_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Publication Status";
         var series = new SeriesBuilder(seriesName)
@@ -1675,8 +1674,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task PublicationStatus_Existing_Locked_NoModification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Publication Status";
         var series = new SeriesBuilder(seriesName)
@@ -1716,8 +1715,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task PublicationStatus_Existing_Locked_Override_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Publication Status";
         var series = new SeriesBuilder(seriesName)
@@ -1758,8 +1757,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task PublicationStatus_Existing_CorrectState_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Publication Status";
         var series = new SeriesBuilder(seriesName)
@@ -2061,8 +2060,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
         int expectedMaxCount,
         PublicationStatus expectedStatus)
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         var seriesName = $"Test - DeterminePublicationStatus_UsesCorrectCount {volumesOnDisk}v-{looseChaptersOnDisk}c";
         var series = BuildPublicationStatusTestSeries(seriesName, volumesOnDisk, looseChaptersOnDisk);
@@ -2092,8 +2091,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task DeterminePublicationStatus_CorrectCount_OneBookEpubPdfSeries()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         var series = new SeriesBuilder("The Tunnel to Summer, the Exit of Goodbyes")
             .WithLibraryId(1)
@@ -2135,8 +2134,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task AgeRating_NoExisting_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Age Rating";
         var series = new SeriesBuilder(seriesName)
@@ -2173,8 +2172,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task AgeRating_ExistingHigher_NoModification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Age Rating";
         var series = new SeriesBuilder(seriesName)
@@ -2212,8 +2211,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task AgeRating_ExistingLower_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Age Rating";
         var series = new SeriesBuilder(seriesName)
@@ -2251,8 +2250,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task AgeRating_Existing_Locked_NoModification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Age Rating";
         var series = new SeriesBuilder(seriesName)
@@ -2290,8 +2289,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task AgeRating_Existing_Locked_Override_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Age Rating";
         var series = new SeriesBuilder(seriesName)
@@ -2345,8 +2344,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task AgeRating_Raw_WithMapping_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Age Rating Raw";
         var series = new SeriesBuilder(seriesName)
@@ -2386,8 +2385,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task AgeRating_Raw_MappingIsNormalized_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Age Rating Raw";
         var series = new SeriesBuilder(seriesName)
@@ -2423,8 +2422,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task AgeRating_Raw_NoMapping_NoModification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Age Rating Raw";
         var series = new SeriesBuilder(seriesName)
@@ -2464,8 +2463,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task AgeRating_ExternalAgeRating_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Age Rating Raw";
         var series = new SeriesBuilder(seriesName)
@@ -2501,8 +2500,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task AgeRating_HighestOfAllCandidates_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Age Rating Raw";
         var series = new SeriesBuilder(seriesName)
@@ -2545,8 +2544,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task AgeRating_ExistingHigherThanAllCandidates_NoModification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Age Rating Raw";
         var series = new SeriesBuilder(seriesName)
@@ -2588,8 +2587,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task AgeRating_EqualToExisting_NoModification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Age Rating Raw";
         var series = new SeriesBuilder(seriesName)
@@ -2628,8 +2627,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task AgeRating_AllCandidatesUnknown_NoModification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Age Rating Raw";
         var series = new SeriesBuilder(seriesName)
@@ -2662,8 +2661,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task AgeRating_Raw_Locked_NoModification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Age Rating Raw";
         var series = new SeriesBuilder(seriesName)
@@ -2700,8 +2699,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task AgeRating_Raw_Locked_Override_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Age Rating Raw";
         var series = new SeriesBuilder(seriesName)
@@ -2743,8 +2742,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Genres_NoExisting_Off_NoModification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Genres";
         var series = new SeriesBuilder(seriesName)
@@ -2777,8 +2776,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Genres_NoExisting_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Genres";
         var series = new SeriesBuilder(seriesName)
@@ -2811,8 +2810,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Genres_Existing_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, genreLookup, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, genreLookup, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Genres";
         var series = new SeriesBuilder(seriesName)
@@ -2846,8 +2845,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Genres_Existing_Locked_NoModification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, genreLookup, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, genreLookup, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Genres";
         var series = new SeriesBuilder(seriesName)
@@ -2881,8 +2880,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Genres_Existing_Locked_Override_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, genreLookup, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, genreLookup, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Genres";
         var series = new SeriesBuilder(seriesName)
@@ -2921,8 +2920,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Tags_NoExisting_Off_NoModification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Tags";
         var series = new SeriesBuilder(seriesName)
@@ -2955,8 +2954,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Tags_NoExisting_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Tags";
         var series = new SeriesBuilder(seriesName)
@@ -2989,8 +2988,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Tags_Existing_Locked_NoModification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, tagLookup, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, tagLookup, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Tags";
         var series = new SeriesBuilder(seriesName)
@@ -3024,8 +3023,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Tags_Existing_Locked_Override_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, tagLookup, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, tagLookup, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Tags";
         var series = new SeriesBuilder(seriesName)
@@ -3064,8 +3063,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task TagWeight_NoFilterSet_AllTagsKept()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Tag Weight";
         var series = new SeriesBuilder(seriesName)
@@ -3108,8 +3107,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task TagWeight_FilterAboveRecurrent_KeepsBoundaryRemovesLesser()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Tag Weight";
         var series = new SeriesBuilder(seriesName)
@@ -3158,8 +3157,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task TagWeight_NullWeight_Kept()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Tag Weight";
         var series = new SeriesBuilder(seriesName)
@@ -3196,8 +3195,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task TagWeight_NotWhitelisted_AboveWeightTagRemoved()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Tag Weight";
         var series = new SeriesBuilder(seriesName)
@@ -3239,8 +3238,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task TagWeight_Whitelisted_AboveWeightTagKept()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Tag Weight";
         var series = new SeriesBuilder(seriesName)
@@ -3284,8 +3283,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task TagWeight_WhitelistedDifferentCasing_AboveWeightTagKept()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Tag Weight";
         var series = new SeriesBuilder(seriesName)
@@ -3324,8 +3323,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task TagWeight_MappedTagName_SurvivesFilter()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Tag Weight";
         var series = new SeriesBuilder(seriesName)
@@ -3370,8 +3369,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task TagWeight_TagMappedToGenre_NotFiltered()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Tag Weight";
         var series = new SeriesBuilder(seriesName)
@@ -3419,8 +3418,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task TagWeight_FilteredTag_NotWrittenButStillRaisesAgeRating()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Tag Weight";
         var series = new SeriesBuilder(seriesName)
@@ -3463,8 +3462,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task TagWeight_UnfilteredTag_WrittenAndRaisesAgeRating()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Tag Weight";
         var series = new SeriesBuilder(seriesName)
@@ -3507,8 +3506,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task TagWeight_BlacklistedTag_NotWrittenButStillRaisesAgeRating()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Tag Weight";
         var series = new SeriesBuilder(seriesName)
@@ -3645,8 +3644,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task People_Writer_NoExisting_Off_NoModification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - People - Writer/Artists";
         var series = new SeriesBuilder(seriesName)
@@ -3679,8 +3678,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task People_Writer_NoExisting_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - People - Writer/Artists";
         var series = new SeriesBuilder(seriesName)
@@ -3714,8 +3713,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task People_Writer_Locked_NoModification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, personLookup) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, personLookup) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - People - Writer/Artists";
         var series = new SeriesBuilder(seriesName)
@@ -3754,8 +3753,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task People_Writer_Locked_Override_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, personLookup) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, personLookup) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - People - Writer/Artists";
         var series = new SeriesBuilder(seriesName)
@@ -3798,8 +3797,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task People_Writer_Locked_Override_ReverseNamingMatch_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, personLookup) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, personLookup) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - People - Writer/Artists";
         var series = new SeriesBuilder(seriesName)
@@ -3840,8 +3839,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task People_Writer_Locked_Override_PersonRoleNotSet_NoModification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, personLookup) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, personLookup) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - People - Writer/Artists";
         var series = new SeriesBuilder(seriesName)
@@ -3883,8 +3882,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task People_Writer_OverrideReMatchDeletesOld_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - People - Writer/Artists";
         var series = new SeriesBuilder(seriesName)
@@ -3940,8 +3939,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task PeopleAliasing_AddAsAlias()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - People - Add as Alias";
         var series = new SeriesBuilder(seriesName)
@@ -3982,8 +3981,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task PeopleAliasing_AddOnAlias()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - People - Add as Alias";
         var series = new SeriesBuilder(seriesName)
@@ -4026,8 +4025,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task PeopleAliasing_DontAddAsAlias_SameButNotSwitched()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - People - Add as Alias";
         var series = new SeriesBuilder(seriesName)
@@ -4067,8 +4066,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task People_Character_NoExisting_Off_NoModification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - People - Character";
         var series = new SeriesBuilder(seriesName)
@@ -4101,8 +4100,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task People_Character_NoExisting_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - People - Character";
         var series = new SeriesBuilder(seriesName)
@@ -4136,8 +4135,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task People_Character_Locked_NoModification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, personLookup) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, personLookup) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - People - Character";
         var series = new SeriesBuilder(seriesName)
@@ -4176,8 +4175,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task People_Character_Locked_Override_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, personLookup) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, personLookup) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - People - Character";
         var series = new SeriesBuilder(seriesName)
@@ -4220,8 +4219,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task People_Character_Locked_Override_ReverseNamingNoMatch_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, personLookup) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, personLookup) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - People - Character";
         var series = new SeriesBuilder(seriesName)
@@ -4262,8 +4261,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task People_Character_Locked_Override_PersonRoleNotSet_NoModification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, personLookup) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, personLookup) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - People - Character";
         var series = new SeriesBuilder(seriesName)
@@ -4305,8 +4304,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task People_Character_OverrideReMatchDeletesOld_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - People - Character";
         var series = new SeriesBuilder(seriesName)
@@ -4362,8 +4361,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task KPlusRefresh_LockedUploadSeries_Skipped()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Locked Upload Cover";
         var row = new ImageFile
@@ -4393,7 +4392,7 @@ public class ExternalMetadataServiceTests: AbstractDbTest
         var coverDbService = Substitute.For<ICoverDbService>();
         var externalMetadataService = new ExternalMetadataService(unitOfWork,
             Substitute.For<ILogger<ExternalMetadataService>>(),
-            mapper, Substitute.For<ILicenseService>(), Substitute.For<IScrobblingService>(),
+            Substitute.For<ILicenseService>(), Substitute.For<IScrobblingService>(),
             Substitute.For<IEventHub>(), coverDbService,
             Substitute.For<IKavitaPlusApiService>(), Substitute.For<IFileCacheService>(),
             Substitute.For<IKavitaPlusAuditService>(), Substitute.For<IImageFileService>());
@@ -4410,8 +4409,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task KPlusRefresh_LockedUploadVolume_Skipped()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        await Setup(unitOfWork, context);
 
         var series = new SeriesBuilder("Test - Locked Upload Volume")
             .WithLibraryId(1)
@@ -4436,7 +4435,7 @@ public class ExternalMetadataServiceTests: AbstractDbTest
         context.ChangeTracker.Clear();
 
         var coverDbService = Substitute.For<ICoverDbService>();
-        var externalMetadataService = CreateCoverService(unitOfWork, mapper, coverDbService,
+        var externalMetadataService = CreateCoverService(unitOfWork, coverDbService,
             Substitute.For<IImageFileService>(), [new ExternalCoverResponseDto
             {
                 Url = "https://example.com/v1.png", Type = ExternalCoverImageType.Volume, Number = 1, Language = "en",
@@ -4451,8 +4450,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task KPlusVolume_SharesChapterRow_LocksBoth()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        await Setup(unitOfWork, context);
 
         var series = new SeriesBuilder("Test - Shared Volume Cover")
             .WithLibraryId(1)
@@ -4475,7 +4474,7 @@ public class ExternalMetadataServiceTests: AbstractDbTest
 
         var imageFileService = new ImageFileService(unitOfWork, Substitute.For<IImagePipeline>(),
             Substitute.For<IDirectoryService>(), Substitute.For<IEventHub>(), Substitute.For<ILogger<ImageFileService>>());
-        var externalMetadataService = CreateCoverService(unitOfWork, mapper, Substitute.For<ICoverDbService>(),
+        var externalMetadataService = CreateCoverService(unitOfWork, Substitute.For<ICoverDbService>(),
             imageFileService, [new ExternalCoverResponseDto
             {
                 Url = "https://example.com/v1.png", Type = ExternalCoverImageType.Volume, Number = 1, Language = "en",
@@ -4494,8 +4493,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task KPlusVolume_LockedChapterUpload_Kept()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        await Setup(unitOfWork, context);
 
         var series = new SeriesBuilder("Test - Locked Chapter Upload")
             .WithLibraryId(1)
@@ -4521,7 +4520,7 @@ public class ExternalMetadataServiceTests: AbstractDbTest
         var coverDbService = Substitute.For<ICoverDbService>();
         var imageFileService = new ImageFileService(unitOfWork, Substitute.For<IImagePipeline>(),
             Substitute.For<IDirectoryService>(), Substitute.For<IEventHub>(), Substitute.For<ILogger<ImageFileService>>());
-        var externalMetadataService = CreateCoverService(unitOfWork, mapper, coverDbService, imageFileService,
+        var externalMetadataService = CreateCoverService(unitOfWork, coverDbService, imageFileService,
             [new ExternalCoverResponseDto
             {
                 Url = "https://example.com/v1.png", Type = ExternalCoverImageType.Volume, Number = 1, Language = "en",
@@ -4537,7 +4536,7 @@ public class ExternalMetadataServiceTests: AbstractDbTest
         Assert.True(volume.CoverImageLocked);
     }
 
-    private static ExternalMetadataService CreateCoverService(IUnitOfWork unitOfWork, IMapper mapper,
+    private static ExternalMetadataService CreateCoverService(IUnitOfWork unitOfWork,
         ICoverDbService coverDbService, IImageFileService imageFileService, IList<ExternalCoverResponseDto> covers)
     {
         var fileCacheService = Substitute.For<IFileCacheService>();
@@ -4548,7 +4547,7 @@ public class ExternalMetadataServiceTests: AbstractDbTest
 
         return new ExternalMetadataService(unitOfWork,
             Substitute.For<ILogger<ExternalMetadataService>>(),
-            mapper, Substitute.For<ILicenseService>(), Substitute.For<IScrobblingService>(),
+            Substitute.For<ILicenseService>(), Substitute.For<IScrobblingService>(),
             Substitute.For<IEventHub>(), coverDbService,
             Substitute.For<IKavitaPlusApiService>(), fileCacheService,
             Substitute.For<IKavitaPlusAuditService>(), imageFileService);
@@ -4597,8 +4596,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Relationships_NonSequel()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Relationships Side Story";
         var series = new SeriesBuilder(seriesName)
@@ -4654,8 +4653,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Relationships_NonSequel_MatchByExternalId()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Relationships Source";
         var series = new SeriesBuilder(seriesName)
@@ -4711,8 +4710,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Relationships_NonSequel_LocalizedName()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Relationships Side Story";
         var series = new SeriesBuilder(seriesName)
@@ -4768,8 +4767,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Relationships_NonSequel_FormatDifference()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Relationships Side Story";
         var series = new SeriesBuilder(seriesName)
@@ -4824,8 +4823,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Relationships_NonSequel_ExistingLink_DifferentType_BothExist()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         var existingRelationshipSeries = new SeriesBuilder("Existing")
             .WithLibraryId(1)
@@ -4891,8 +4890,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Relationships_Sequel_CreatesPrequel()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Relationships Source";
         var series = new SeriesBuilder(seriesName)
@@ -4949,8 +4948,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Relationships_Prequel_CreatesSequel()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         // ID 1: Blue Lock - Episode Nagi
         var series = new SeriesBuilder("Blue Lock - Episode Nagi")
@@ -5021,8 +5020,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Blacklist_Genres()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Blacklist Genres";
         var series = new SeriesBuilder(seriesName)
@@ -5058,8 +5057,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Blacklist_Tags()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Blacklist Tags";
         var series = new SeriesBuilder(seriesName)
@@ -5104,8 +5103,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Whitelist_Tags()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Whitelist Tags";
         var series = new SeriesBuilder(seriesName)
@@ -5139,8 +5138,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Whitelist_WithFieldMap_Tags()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Whitelist Tags";
         var series = new SeriesBuilder(seriesName)
@@ -5187,8 +5186,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task FieldMap_GenreToGenre_KeepSource_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Genres Field Mapping";
         var series = new SeriesBuilder(seriesName)
@@ -5235,8 +5234,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task FieldMap_GenreToGenre_RemoveSource_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Genres Field Mapping";
         var series = new SeriesBuilder(seriesName)
@@ -5280,8 +5279,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task FieldMap_TagToTag_KeepSource_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Tag Field Mapping";
         var series = new SeriesBuilder(seriesName)
@@ -5327,8 +5326,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Tags_Existing_FieldMap_RemoveSource_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Tag Field Mapping";
         var series = new SeriesBuilder(seriesName)
@@ -5372,8 +5371,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task FieldMap_GenreToTag_KeepSource_Modification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Genres Field Mapping";
         var series = new SeriesBuilder(seriesName)
@@ -5427,8 +5426,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task FieldMap_GenreToGenre_RemoveSource_NoExternalGenre_NoModification()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, genreLookup, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, genreLookup, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Genres Field Mapping";
         var series = new SeriesBuilder(seriesName)
@@ -5481,8 +5480,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Name_Enabled_Unlocked_Writes()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         var series = new SeriesBuilder("Original Name")
             .WithLibraryId(1)
@@ -5517,8 +5516,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Name_Locked_NoForceOverride_Skipped()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         var series = new SeriesBuilder("Original Name")
             .WithLibraryId(1)
@@ -5553,8 +5552,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Name_WouldCollide_Skipped()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         // Existing series (Id 1) already owns the name K+ would try to write
         var existing = new SeriesBuilder("Existing Name")
@@ -5596,8 +5595,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task Name_PrimaryAndOfficialHavePriority()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, _, _, _) = await Setup(unitOfWork, context);
 
         var target = new SeriesBuilder("Spice & Wolf")
             .WithLibraryId(1)
@@ -5649,8 +5648,8 @@ public class ExternalMetadataServiceTests: AbstractDbTest
     [Fact]
     public async Task WriteExternalMetadataToSeries_GenreAlreadyLinked_DoesNotDuplicate()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (externalMetadataService, genreLookup, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (externalMetadataService, genreLookup, _, _) = await Setup(unitOfWork, context);
 
         const string seriesName = "Test - Concurrent Genre";
         var series = new SeriesBuilder(seriesName)

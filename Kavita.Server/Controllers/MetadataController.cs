@@ -21,6 +21,7 @@ using Kavita.Models.DTOs.SeriesDetail;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Enums.Audit;
+using Kavita.Models.Mappers;
 using Kavita.Server.Attributes;
 using Kavita.Server.Extensions;
 using Kavita.Services.Helpers;
@@ -163,11 +164,9 @@ public class MetadataController(IUnitOfWork unitOfWork, IExternalMetadataService
             return Ok(await unitOfWork.LibraryRepository.GetAllAgeRatingsDtosForLibrariesAsync(ids, ct));
         }
 
-        return Ok(Enum.GetValues<AgeRating>().Select(t => new AgeRatingDto()
-        {
-            Title = t.ToDescription(),
-            Value = t
-        }).Where(r => r.Value > AgeRating.NotApplicable));
+        return Ok(Enum.GetValues<AgeRating>()
+            .Select(MetadataMapper.ToAgeRatingDto)
+            .Where(rating => rating.Value > AgeRating.NotApplicable));
     }
 
     /// <summary>
@@ -187,11 +186,9 @@ public class MetadataController(IUnitOfWork unitOfWork, IExternalMetadataService
             return Ok(unitOfWork.LibraryRepository.GetAllPublicationStatusesDtosForLibrariesAsync(ids));
         }
 
-        return Ok(Enum.GetValues<PublicationStatus>().Select(t => new PublicationStatusDto()
-        {
-            Title = t.ToDescription(),
-            Value = t
-        }).OrderBy(t => t.Title));
+        return Ok(Enum.GetValues<PublicationStatus>()
+            .Select(MetadataMapper.ToPublicationStatusDto)
+            .OrderBy(status => status.Title));
     }
 
     /// <summary>
@@ -232,12 +229,8 @@ public class MetadataController(IUnitOfWork unitOfWork, IExternalMetadataService
     [ResponseCache(CacheProfileName = ResponseCacheProfiles.Month)]
     public IEnumerable<LanguageDto> GetAllValidLanguages()
     {
-        return CultureInfo.GetCultures(CultureTypes.AllCultures).Select(c =>
-            new LanguageDto()
-            {
-                Title = c.DisplayName,
-                IsoCode = c.IetfLanguageTag
-            })
+        return CultureInfo.GetCultures(CultureTypes.AllCultures)
+            .Select(culture => MetadataMapper.ToLanguageDto(culture, culture.IetfLanguageTag))
             .Where(l => !string.IsNullOrEmpty(l.IsoCode))
             .OrderBy(name => name.Title);
     }
@@ -251,13 +244,8 @@ public class MetadataController(IUnitOfWork unitOfWork, IExternalMetadataService
     public IEnumerable<LanguageDto> GetAllBcp47Languages()
     {
         return CultureInfo.GetCultures(CultureTypes.AllCultures)
-            .Select(c =>
-                new LanguageDto()
-                {
-                    Title = c.DisplayName,
-                    IsoCode = c.Name
-                }).
-            Where(l => !string.IsNullOrEmpty(l.IsoCode))
+            .Select(culture => MetadataMapper.ToLanguageDto(culture, culture.Name))
+            .Where(l => !string.IsNullOrEmpty(l.IsoCode))
             .OrderBy(name => name.Title);
     }
 

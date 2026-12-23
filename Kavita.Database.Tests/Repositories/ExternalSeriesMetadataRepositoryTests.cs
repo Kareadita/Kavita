@@ -16,7 +16,7 @@ public class ExternalSeriesMetadataRepositoryTests(ITestOutputHelper outputHelpe
     [Fact]
     public async Task NeedsDataRefresh_WhenValidUntilIsInThePast_ReturnsTrue()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var lib = new LibraryBuilder("lib0")
             .WithSeries(new SeriesBuilder("series0").Build())
@@ -42,7 +42,7 @@ public class ExternalSeriesMetadataRepositoryTests(ITestOutputHelper outputHelpe
     [Fact]
     public async Task NeedsDataRefresh_WhenNoMetadataRowExists_ReturnsTrue()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var lib = new LibraryBuilder("lib0")
             .WithSeries(new SeriesBuilder("series0").Build())
@@ -61,7 +61,7 @@ public class ExternalSeriesMetadataRepositoryTests(ITestOutputHelper outputHelpe
     [Fact]
     public async Task NeedsDataRefresh_WhenValidUntilIsInTheFuture_ReturnsFalse()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var lib = new LibraryBuilder("lib0")
             .WithSeries(new SeriesBuilder("series0").Build())
@@ -87,7 +87,7 @@ public class ExternalSeriesMetadataRepositoryTests(ITestOutputHelper outputHelpe
     [Fact]
     public async Task NeedsDataRefresh_OnlyChecksRequestedSeries()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var lib = new LibraryBuilder("lib0")
             .WithSeries(new SeriesBuilder("series0").Build())
@@ -115,7 +115,7 @@ public class ExternalSeriesMetadataRepositoryTests(ITestOutputHelper outputHelpe
     [Fact]
     public async Task GetSeriesDetailPlusDto_WithRatings_ReturnsAllRatings()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var lib = new LibraryBuilder("lib0")
             .WithSeries(new SeriesBuilder("series0").Build())
@@ -147,7 +147,7 @@ public class ExternalSeriesMetadataRepositoryTests(ITestOutputHelper outputHelpe
     [Fact]
     public async Task GetSeriesDetailPlusDto_WithReviews_ReturnsReviewsSortedByScoreDescending()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var lib = new LibraryBuilder("lib0")
             .WithSeries(new SeriesBuilder("series0").Build())
@@ -185,7 +185,7 @@ public class ExternalSeriesMetadataRepositoryTests(ITestOutputHelper outputHelpe
     [Fact]
     public async Task GetSeriesDetailPlusDto_WithRecommendations_SplitsOwnedAndExternalCorrectly()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var lib = new LibraryBuilder("lib0")
             .WithSeries(new SeriesBuilder("series0").Build())
@@ -229,7 +229,7 @@ public class ExternalSeriesMetadataRepositoryTests(ITestOutputHelper outputHelpe
     [Fact]
     public async Task GetSeriesDetailPlusDto_WithNoRatingsOrReviews_ReturnsEmptyCollections()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var lib = new LibraryBuilder("lib0")
             .WithSeries(new SeriesBuilder("series0").Build())
@@ -262,7 +262,7 @@ public class ExternalSeriesMetadataRepositoryTests(ITestOutputHelper outputHelpe
     [Fact]
     public async Task GetSeriesDetailPlusDto_OwnedRecommendations_AreSortedBySortNameAscending()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var lib = new LibraryBuilder("lib0")
             .WithSeries(new SeriesBuilder("series0").Build())
@@ -305,7 +305,7 @@ public class ExternalSeriesMetadataRepositoryTests(ITestOutputHelper outputHelpe
     [Fact]
     public async Task GetSeriesDetailPlusDto_OwnedRecommendation_CarriesSource()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var lib = new LibraryBuilder("lib0")
             .WithSeries(new SeriesBuilder("series0").Build())
@@ -339,7 +339,7 @@ public class ExternalSeriesMetadataRepositoryTests(ITestOutputHelper outputHelpe
     [Fact]
     public async Task GetSeriesDetailPlusDto_OwnedRecommendation_FromMultipleSources_UserBasedWins()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var lib = new LibraryBuilder("lib0")
             .WithSeries(new SeriesBuilder("series0").Build())

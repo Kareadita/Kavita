@@ -88,7 +88,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task CapPageToChapterTest()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
                 var readerService = Setup(unitOfWork);
 
        var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -125,7 +125,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task SaveReadingProgress_ShouldCreateNewEntity()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
                 var readerService = Setup(unitOfWork);
 
        var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -171,7 +171,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task SaveReadingProgress_ShouldUpdateExisting()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
                 var readerService = Setup(unitOfWork);
 
        var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -236,7 +236,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task MarkChaptersAsReadTest()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
                 var readerService = Setup(unitOfWork);
 
        var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -282,7 +282,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task MarkChapterAsUnreadTest()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
                 var readerService = Setup(unitOfWork);
 
        var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -335,7 +335,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     public async Task GetNextChapterIdAsync_ShouldGetNextVolume()
     {
         // V1 -> V2
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
                 var readerService = Setup(unitOfWork);
 
        var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -382,7 +382,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     public async Task GetNextChapterIdAsync_ShouldGetNextVolume_WhenUsingRanges()
     {
         // V1 -> V2
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
                 var readerService = Setup(unitOfWork);
 
        var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -421,7 +421,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     public async Task GetNextChapterIdAsync_ShouldGetNextVolume_OnlyFloats()
     {
         // V1 -> V2
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
                 var readerService = Setup(unitOfWork);
 
        var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -470,7 +470,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetNextChapterIdAsync_ShouldRollIntoNextVolume()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
                 var readerService = Setup(unitOfWork);
 
        var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -515,7 +515,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetNextChapterIdAsync_ShouldRollIntoNextVolumeWithFloat()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
                 var readerService = Setup(unitOfWork);
 
        var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -561,7 +561,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetNextChapterIdAsync_ShouldRollIntoChaptersFromVolume()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
                 var readerService = Setup(unitOfWork);
 
        var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -601,7 +601,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetNextChapterIdAsync_ShouldRollIntoNextChapter_WhenVolumesAreOnlyOneChapter_AndNextChapterIs0()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
                 var readerService = Setup(unitOfWork);
 
        var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -647,7 +647,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetNextChapterIdAsync_ShouldFindNoNextChapterFromSpecial()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
                 var readerService = Setup(unitOfWork);
 
        var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -683,7 +683,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetNextChapterIdAsync_ShouldFindNoNextChapterFromVolume()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
                 var readerService = Setup(unitOfWork);
 
        var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -714,7 +714,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetNextChapterIdAsync_ShouldFindNoNextChapterFromLastChapter_NoSpecials()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
                 var readerService = Setup(unitOfWork);
 
        var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -746,7 +746,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetNextChapterIdAsync_ShouldFindNoNextChapterFromLastChapter_NoSpecials_FirstIsVolume()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
                 var readerService = Setup(unitOfWork);
 
        var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -780,7 +780,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetNextChapterIdAsync_ShouldFindNoNextChapterFromLastChapter_WithSpecials()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
                 var readerService = Setup(unitOfWork);
 
        var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -824,7 +824,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetNextChapterIdAsync_ShouldMoveFromVolumeToSpecial_NoLooseLeafChapters()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
                 var readerService = Setup(unitOfWork);
 
        var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -874,7 +874,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [InlineData(false, 4, "185")]
     public async Task NextAndPrev_LooseLeafVolumesAndSpecials_FollowReadingOrder(bool next, int chapterId, string expectedRange)
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
         var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -915,7 +915,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetContinuePoint_FullyReadAnchor_ReturnsNextEvenIfRead()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
         var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -962,7 +962,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetContinuePoint_NewerPartlyReadLooseChapter_WinsOverOlderPartlyReadVolume()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
         var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -1005,7 +1005,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetNextChapterIdAsync_ShouldMoveFromLooseLeafChapterToSpecial()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
                 var readerService = Setup(unitOfWork);
 
        var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -1049,7 +1049,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetNextChapterIdAsync_ShouldFindNoNextChapterFromSpecial_WithVolumeAndLooseLeafChapters()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
                 var readerService = Setup(unitOfWork);
 
        var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -1094,7 +1094,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetNextChapterIdAsync_ShouldMoveFromSpecialToSpecial()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
                 var readerService = Setup(unitOfWork);
 
        var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -1140,7 +1140,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetNextChapterIdAsync_ShouldRollIntoNextVolume_WhenAllVolumesHaveAChapterToo()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
                 var readerService = Setup(unitOfWork);
 
        var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -1185,7 +1185,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     public async Task GetPrevChapterIdAsync_ShouldGetPrevVolume()
     {
         // V1 -> V2
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
                 var readerService = Setup(unitOfWork);
 
        var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -1232,7 +1232,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     public async Task GetPrevChapterIdAsync_ShouldGetPrevVolume_WithFloatVolume()
     {
         // V1 -> V2
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
                 var readerService = Setup(unitOfWork);
 
        var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -1276,7 +1276,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetPrevChapterIdAsync_ShouldGetPrevVolume_2()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
                 var readerService = Setup(unitOfWork);
 
        var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -1333,7 +1333,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetPrevChapterIdAsync_ShouldRollIntoPrevVolume()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
                 var readerService = Setup(unitOfWork);
 
        var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -1380,7 +1380,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetPrevChapterIdAsync_ShouldMoveFromSpecialToVolume()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
                 var readerService = Setup(unitOfWork);
 
        var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -1423,7 +1423,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetPrevChapterIdAsync_ShouldFindNoPrevChapterFromVolume()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
         var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -1455,7 +1455,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetPrevChapterIdAsync_ShouldFindNoPrevChapterFromVolumeWithZeroChapter()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
         var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -1488,7 +1488,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetPrevChapterIdAsync_ShouldFindNoPrevChapterFromVolumeWithZeroChapterAndHasNormalChapters()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
         var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -1523,7 +1523,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetPrevChapterIdAsync_ShouldFindNoPrevChapterFromVolumeWithZeroChapterAndHasNormalChapters2()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
         var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -1573,7 +1573,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetPrevChapterIdAsync_ShouldFindNoPrevChapterFromChapter()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
         var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -1607,7 +1607,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetPrevChapterIdAsync_ShouldMoveFromSpecialToSpecial()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
         var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -1656,7 +1656,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetPrevChapterIdAsync_ShouldMoveFromChapterToVolume()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
         var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -1695,7 +1695,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetPrevChapterIdAsync_ShouldRollIntoPrevVolume_WhenAllVolumesHaveAChapterToo()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
         var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -1733,7 +1733,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetContinuePoint_ShouldReturnFirstVolume_NoProgress()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
         var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -1782,7 +1782,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetContinuePoint_ShouldReturnFirstVolume_WhenFirstVolumeIsAlsoTaggedAsChapter1_WithProgress()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
         var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
         context.Library.Add(library);
@@ -1828,7 +1828,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetContinuePoint_ShouldReturnFirstVolume_WhenFirstVolumeIsAlsoTaggedAsChapter1Through11_WithProgress()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
         var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -1876,7 +1876,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetContinuePoint_ShouldReturnFirstNonSpecial()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
         var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -1952,7 +1952,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetContinuePoint_ShouldReturnFirstNonSpecial2()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
         var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -2035,7 +2035,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetContinuePoint_ShouldReturnFirstChapter_WhenHasSpecial()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
         var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -2072,7 +2072,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetContinuePoint_ShouldReturnFirstVolume_WhenHasSpecial_LightNovel()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
         var library = new LibraryBuilder("Test Lib", LibraryType.LightNovel).Build();
@@ -2123,7 +2123,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetContinuePoint_ShouldReturnFirstSpecial()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
         var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -2194,7 +2194,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetContinuePoint_ShouldReturnFirstChapter_WhenNonRead_LooseLeafChaptersAndVolumes()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
         var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -2237,7 +2237,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetContinuePoint_ShouldReturnLooseChapter_WhenAllVolumesRead_HasSpecialAndLooseChapters_Unread()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
         var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -2300,7 +2300,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetContinuePoint_ShouldReturnLooseChapter_WhenAllVolumesAndAFewLooseChaptersRead()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
         var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -2368,7 +2368,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetContinuePoint_ShouldReturnLastReadChapter_WhenAllRead()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
         var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -2436,7 +2436,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetContinuePoint_ShouldReturnLastChapter_WhenAllReadAndAllChapters()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
         var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -2483,7 +2483,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetContinuePoint_ShouldReturnFirstSpecial_WhenAllReadAndAllChapters()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
         var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -2552,7 +2552,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetContinuePoint_ShouldReturnFirstVolumeChapter_WhenPreExistingProgress()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
         var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -2611,7 +2611,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetContinuePoint_ShouldReturnUnreadSingleVolume_WhenThereAreSomeSingleVolumesBeforeLooseLeafChapters()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
 
@@ -2684,7 +2684,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetContinuePoint_ShouldReturnLastLooseChapter()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
         var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -2794,7 +2794,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task GetContinuePoint_DuplicateIssueNumberBetweenChapters()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
         var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -2887,7 +2887,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task MarkSeriesAsReadTest()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
         var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -2932,7 +2932,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task MarkSeriesAsUnreadTest()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
         var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -3033,7 +3033,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     public async Task GetPairs_ShouldReturnPairsForNoWideImages(string caseName, IList<bool> wides, IList<string> expectedPairs)
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
         var files = wides.Select((b, i) => new FileDimensionDto() {PageNumber = i, Height = 1, Width = 1, FileName = string.Empty, IsWide = b}).ToList();
@@ -3059,7 +3059,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [Fact]
     public async Task SaveReadingProgress_LastPage_ResetsKoboSpan()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
         var library = new LibraryBuilder("Test Lib", LibraryType.Manga).Build();
@@ -3121,7 +3121,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
         var root = Path.Join(Path.GetTempPath(), "kavita-thumb-" + Guid.NewGuid().ToString("N"));
         try
         {
-            var (unitOfWork, context, _) = await CreateDatabase();
+            var (unitOfWork, context) = await CreateDatabase();
             (await context.ServerSetting.SingleAsync(s => s.Key == ServerSettingKey.CoverImageSize)).Value = nameof(CoverImageSize.Medium);
             (await context.ServerSetting.SingleAsync(s => s.Key == ServerSettingKey.EncodeMediaAs)).Value = nameof(EncodeFormat.WEBP);
             await context.SaveChangesAsync();

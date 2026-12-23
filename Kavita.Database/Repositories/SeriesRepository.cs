@@ -1,12 +1,3 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Threading.Tasks;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Kavita.API.Repositories;
 using Kavita.API.Services.Plus;
 using Kavita.Common.Extensions;
@@ -18,11 +9,8 @@ using Kavita.Models.Constants;
 using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.Collection;
 using Kavita.Models.DTOs.Dashboard;
-using Kavita.Models.DTOs.Filtering;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v2.Requests;
-using Kavita.Models.DTOs.Filtering.v2.SortFields;
-using Kavita.Models.DTOs.Filtering.v2.SortOptions;
 using Kavita.Models.DTOs.KavitaPlus.ExternalMetadata;
 using Kavita.Models.DTOs.KavitaPlus.Metadata;
 using Kavita.Models.DTOs.KavitaPlus.Scrobble;
@@ -31,24 +19,29 @@ using Kavita.Models.DTOs.Metadata;
 using Kavita.Models.DTOs.Person;
 using Kavita.Models.DTOs.Reader;
 using Kavita.Models.DTOs.ReadingLists;
-using Kavita.Models.DTOs.Scrobbling;
 using Kavita.Models.DTOs.Search;
 using Kavita.Models.DTOs.SeriesDetail;
-using Kavita.Models.DTOs.Settings;
+using Kavita.Models.DTOs.Theme;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Metadata;
 using Kavita.Models.Entities.User;
 using Kavita.Models.Extensions;
+using Kavita.Models.Mappers;
 using Kavita.Models.Misc;
 using Kavita.Models.Parser;
-using Kavita.Models.DTOs.Theme;
 using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
 
 
 namespace Kavita.Database.Repositories;
 
-public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepository
+public class SeriesRepository(DataContext context) : ISeriesRepository
 {
     private readonly Regex _yearRegex = new(@"\d{4}", RegexOptions.Compiled, TimeSpan.FromMilliseconds(500));
     private const int IdLookupBatchSize = 50;
@@ -100,7 +93,6 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
         CancellationToken ct = default)
     {
         return await context.Series
-            .AsNoTracking()
             .Where(s => s.LibraryId == libraryId && s.Name.Equals(name) && s.Format == format)
             .AnyAsync(ct);
     }
@@ -268,34 +260,11 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
         var hasYearInQuery = !string.IsNullOrEmpty(justYear);
         var yearComparison = hasYearInQuery ? int.Parse(justYear) : 0;
 
-
         var baseSeriesQuery = context.Series
             .Where(s => libraryIds.Contains(s.LibraryId))
             .RestrictAgainstAgeRestriction(userRating);
 
-        #region Independent Queries
-        var librariesTask = dto.HasShortcode
-            ? Task.FromResult(new List<LibraryDto>())
-            : context.Library
-                .Search(searchQuery, userId, libraryIds)
-                .Take(maxRecords)
-                .OrderBy(l => l.Name.ToLower())
-                .ProjectTo<LibraryDto>(mapper.ConfigurationProvider)
-                .ToListAsync(ct);
-
-        var annotationsTask = dto.HasShortcode
-            ? Task.FromResult(new List<AnnotationDto>())
-            : context.AppUserAnnotation
-                .Where(a => a.AppUserId == userId &&
-                            (EF.Functions.Like(a.Comment, $"%{searchQueryNormalized}%") ||
-                             EF.Functions.Like(a.Context, $"%{searchQueryNormalized}%")))
-                .Take(maxRecords)
-                .OrderBy(l => l.CreatedUtc)
-                .ProjectTo<AnnotationDto>(mapper.ConfigurationProvider)
-                .ToListAsync(ct);
-        #endregion
-
-        var seriesTask = baseSeriesQuery
+        var series = await baseSeriesQuery
             .WhereIf(hasQuery, s =>
                 (EF.Functions.Like(s.Name, $"%{searchQuery}%")
                  || (s.OriginalName != null && EF.Functions.Like(s.OriginalName, $"%{searchQuery}%"))
@@ -321,29 +290,56 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
             .OrderBy(s => s.SortName!.Length)
             .ThenBy(s => s.SortName!.ToLower())
             .Take(maxRecords)
-            .ProjectTo<SearchResultDto>(mapper.ConfigurationProvider)
+            .Select(SeriesMapper.ToSearchResultDtoExpression())
             .ToListAsync(ct);
 
-        var readingListsTask = dto.HasShortcode
-            ? Task.FromResult(new List<ReadingListDto>())
-            : context.ReadingList
-                .Search(searchQuery, userId, userRating)
+        var result = new SearchResultGroupDto
+        {
+            Annotations = [],
+            Bookmarks = [],
+            Chapters = [],
+            Collections = [],
+            Files = [],
+            Genres = [],
+            Libraries = [],
+            Persons = [],
+            ReadingLists = [],
+            Series = series,
+            Tags = [],
+        };
+
+        if (!dto.HasShortcode)
+        {
+            result.Libraries = await context.Library
+                .Search(searchQuery, userId, libraryIds)
                 .Take(maxRecords)
-                .ProjectTo<ReadingListDto>(mapper.ConfigurationProvider)
+                .Select(LibraryMapper.ToDtoExpression())
                 .ToListAsync(ct);
 
-        var collectionsTask = dto.HasShortcode
-            ? Task.FromResult(new List<AppUserCollectionDto>())
-            : context.AppUserCollection
+            result.Annotations = await context.AppUserAnnotation
+                .Where(a => a.AppUserId == userId &&
+                            (EF.Functions.Like(a.Comment, $"%{searchQueryNormalized}%") ||
+                             EF.Functions.Like(a.Context, $"%{searchQueryNormalized}%")))
+                .OrderBy(a => a.CreatedUtc)
+                .ThenBy(a => a.Id)
+                .Take(maxRecords)
+                .Select(AnnotationMapper.ToDtoExpression())
+                .ToListAsync(ct);
+
+            result.ReadingLists = await context.ReadingList
+                .Search(searchQuery, userId, userRating)
+                .Take(maxRecords)
+                .Select(ReadingListMapper.ToDtoExpression())
+                .ToListAsync(ct);
+
+            result.Collections = await context.AppUserCollection
                 .Search(searchQuery, userId, userRating)
                 .Take(maxRecords)
                 .OrderBy(c => c.NormalizedTitle)
-                .ProjectTo<AppUserCollectionDto>(mapper.ConfigurationProvider)
+                .Select(CustomizationMapper.ToCollectionDtoExpression())
                 .ToListAsync(ct);
 
-        var bookmarksTask = dto.HasShortcode
-            ? Task.FromResult(new List<BookmarkSearchResultDto>())
-            : context.AppUserBookmark
+            result.Bookmarks = await context.AppUserBookmark
                 .Where(b => b.AppUserId == userId)
                 .Where(b => libraryIds.Contains(b.Series.LibraryId))
                 .Where(b => EF.Functions.Like(b.Series.Name, $"%{searchQuery}%") ||
@@ -364,64 +360,39 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
                 .Take(maxRecords)
                 .ToListAsync(ct);
 
-        var seriesIdsSubquery = baseSeriesQuery.Select(s => s.Id);
+            var seriesIdsSubquery = baseSeriesQuery.Select(s => s.Id);
 
-        var personsTask = dto.HasShortcode
-            ? Task.FromResult(new List<PersonDto>())
-            : context.Person
-                .Where(p => context.SeriesMetadataPeople
-                    .Any(smp => smp.PersonId == p.Id &&
-                                seriesIdsSubquery.Contains(smp.SeriesMetadata.SeriesId) &&
-                                (EF.Functions.Like(p.NormalizedName, $"%{searchQueryNormalized}%")
-                                 || p.Aliases.Any(a => EF.Functions.Like(a.NormalizedAlias, $"%{searchQueryNormalized}%"))
-                                )))
-                .OrderBy(p => p.NormalizedName.Length)
-                .ThenBy(p => p.NormalizedName)
-                .Take(maxRecords)
-                .ProjectTo<PersonDto>(mapper.ConfigurationProvider)
-                .ToListAsync(ct);
+            result.Persons = await context.Person
+                    .Where(p => context.SeriesMetadataPeople
+                        .Any(smp => smp.PersonId == p.Id &&
+                                    seriesIdsSubquery.Contains(smp.SeriesMetadata.SeriesId) &&
+                                    (EF.Functions.Like(p.NormalizedName, $"%{searchQueryNormalized}%")
+                                     || p.Aliases.Any(a => EF.Functions.Like(a.NormalizedAlias, $"%{searchQueryNormalized}%"))
+                                    )))
+                    .OrderBy(p => p.NormalizedName.Length)
+                    .ThenBy(p => p.NormalizedName)
+                    .Take(maxRecords)
+                    .Select(MetadataMapper.ToPersonDtoExpression())
+                    .ToListAsync(ct);
 
-        var genresTask = dto.HasShortcode
-            ? Task.FromResult(new List<GenreTagDto>())
-            : context.Genre
-                .Where(g => context.SeriesMetadata
-                                .Any(sm => seriesIdsSubquery.Contains(sm.SeriesId) &&
-                                           sm.Genres.Any(sg => sg.Id == g.Id)) &&
-                            EF.Functions.Like(g.NormalizedTitle, $"%{searchQueryNormalized}%"))
-                .Take(maxRecords)
-                .ProjectTo<GenreTagDto>(mapper.ConfigurationProvider)
-                .ToListAsync(ct);
+            result.Genres = await context.Genre
+                    .Where(g => context.SeriesMetadata
+                                    .Any(sm => seriesIdsSubquery.Contains(sm.SeriesId) &&
+                                               sm.Genres.Any(sg => sg.Id == g.Id)) &&
+                                EF.Functions.Like(g.NormalizedTitle, $"%{searchQueryNormalized}%"))
+                    .Take(maxRecords)
+                    .Select(MetadataMapper.ToGenreDtoExpression())
+                    .ToListAsync(ct);
 
-        var tagsTask = dto.HasShortcode
-            ? Task.FromResult(new List<TagDto>())
-            : context.Tag
-                .Where(t => context.SeriesMetadata
-                                .Any(sm => seriesIdsSubquery.Contains(sm.SeriesId) &&
-                                           sm.Tags.Any(st => st.Id == t.Id)) &&
-                            EF.Functions.Like(t.NormalizedTitle, $"%{searchQueryNormalized}%"))
-                .Take(maxRecords)
-                .ProjectTo<TagDto>(mapper.ConfigurationProvider)
-                .ToListAsync(ct);
-
-        // Run separate DB queries in parallel
-        await Task.WhenAll(
-            librariesTask, annotationsTask, seriesTask, readingListsTask,
-            collectionsTask, bookmarksTask, personsTask, genresTask, tagsTask);
-
-        var result = new SearchResultGroupDto
-        {
-            Libraries = await librariesTask,
-            Annotations = await annotationsTask,
-            Series = await seriesTask,
-            ReadingLists = await readingListsTask,
-            Collections = await collectionsTask,
-            Bookmarks = await bookmarksTask,
-            Persons = await personsTask,
-            Genres = await genresTask,
-            Tags = await tagsTask,
-            Files = [],
-            Chapters = []
-        };
+            result.Tags = await context.Tag
+                    .Where(t => context.SeriesMetadata
+                                    .Any(sm => seriesIdsSubquery.Contains(sm.SeriesId) &&
+                                               sm.Tags.Any(st => st.Id == t.Id)) &&
+                                EF.Functions.Like(t.NormalizedTitle, $"%{searchQueryNormalized}%"))
+                    .Take(maxRecords)
+                    .Select(MetadataMapper.ToTagDtoExpression())
+                    .ToListAsync(ct);
+        }
 
         // Chapters/Files have no external id of their own except the Hardcover book id, so on a shortcode
         // lookup they only run for hardcover: (matching c.HardcoverId), never for the series-level codes
@@ -444,7 +415,7 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
                 .OrderBy(c => c.TitleName.Length)
                 .ThenBy(c => c.TitleName)
                 .Take(maxRecords)
-                .ProjectTo<ChapterDto>(mapper.ConfigurationProvider)
+                .Select(ChapterMapper.ToDtoExpression(0))
                 .ToListAsync(ct);
 
             // Files only match on file path, which is meaningless for a shortcode lookup
@@ -456,7 +427,7 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
                     .Where(f => baseSeriesQuery.Any(s => s.Id == f.Chapter.Volume.SeriesId))
                     .OrderBy(f => f.FilePath)
                     .Take(maxRecords)
-                    .ProjectTo<MangaFileDto>(mapper.ConfigurationProvider)
+                    .Select(MetadataMapper.ToFileDtoExpression())
                     .ToListAsync(ct);
             }
         }
@@ -474,7 +445,7 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
     {
         var series = await context.Series
             .Where(x => x.Id == seriesId)
-            .ProjectToWithProgress<Series, SeriesDto>(mapper, userId)
+            .Select(SeriesMapper.ToDtoExpression(userId))
             .SingleOrDefaultAsync(ct);
 
         return series ?? null;
@@ -544,11 +515,10 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
             IncludeUnknowns = user.AgeRestrictionIncludeUnknowns
         };
         return await context.Series
-            .Include(s => s.Metadata)
             .Where(s => seriesIds.Contains(s.Id) && allowedLibraries.Contains(s.LibraryId))
             .RestrictAgainstAgeRestriction(restriction)
             .AsSplitQuery()
-            .ProjectToWithProgress<Series, SeriesDto>(mapper, user.Id)
+            .Select(SeriesMapper.ToDtoExpression(user.Id))
             .ToListAsync(ct);
     }
 
@@ -575,25 +545,11 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
     public async Task<IDictionary<int, IList<int>>> GetChapterIdWithSeriesIdForSeriesAsync(int[] seriesIds,
         CancellationToken ct = default)
     {
-        var volumes = await context.Volume
+        var seriesChapters = await context.Volume
             .Where(v => seriesIds.Contains(v.SeriesId))
-            .Include(v => v.Chapters)
             .AsSplitQuery()
-            .ToListAsync(ct);
-
-        var seriesChapters = new Dictionary<int, IList<int>>();
-        foreach (var v in volumes)
-        {
-            foreach (var c in v.Chapters)
-            {
-                if (!seriesChapters.ContainsKey(v.SeriesId))
-                {
-                    var list = new List<int>();
-                    seriesChapters.Add(v.SeriesId, list);
-                }
-                seriesChapters[v.SeriesId].Add(c.Id);
-            }
-        }
+            .Select(v => new { v.SeriesId, Chapters = v.Chapters.Select(c => c.Id).ToList() })
+            .ToDictionaryAsync(v => v.SeriesId, IList<int> (v) => v.Chapters, cancellationToken: ct);
 
         return seriesChapters;
     }
@@ -637,12 +593,8 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
     {
         return await context.SeriesMetadata
             .Where(metadata => seriesIds.Contains(metadata.SeriesId))
-            .Include(m => m.Genres.OrderBy(g => g.NormalizedTitle))
-            .Include(m => m.Tags.OrderBy(g => g.NormalizedTitle))
-            .Include(m => m.People)
-            .ThenInclude(p => p.Person)
             .AsNoTracking()
-            .ProjectTo<SeriesMetadataDto>(mapper.ConfigurationProvider)
+            .Select(SeriesMapper.ToMetadataDtoExpression())
             .AsSplitQuery()
             .ToListAsync(ct);
     }
@@ -653,38 +605,17 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
     {
         var query = await CreateFilteredSearchQueryableV2(userId, seriesFilterDto, queryContext, restrictions: restrictions, ct: ct);
 
-        var retSeries = query.ProjectToWithProgress<Series, SeriesDto>(mapper, userId);
+        var retSeries = query.Select(SeriesMapper.ToDtoExpression(userId));
 
         return await PagedList<SeriesDto>.CreateAsync(retSeries, userParams.PageNumber, userParams.PageSize, ct);
     }
 
     public async Task<SeriesDetailRequestV3Dto?> GetKavitaPlusSeriesDetailRequestV3Dto(int seriesId, CancellationToken ct = default)
     {
-
-        var result = await context.Series
+        return await context.Series
             .Where(s => s.Id == seriesId)
-            .Select(series => new SeriesDetailRequestV3Dto
-            {
-                Provider = series.MetadataProviderOverride ?? series.Library.MetadataProvider,
-                Format = series.Library.Type.ConvertToPlusMediaFormat(series.Format),
-                SeriesName = series.Name,
-                AlternativeNames = new List<string> { series.LocalizedName },
-                // No longer parsing from WebLinks as ExternalIds should always be set. This reduces confusion with users
-                // Ids are parsed from WebLinks during the scan loop and set as ExternalIds
-                AniListId = series.AniListId,
-                MalId = series.MalId,
-                CbrId = series.CbrId,
-                MangabakaId = series.MangaBakaId,
-                MangaBakaEditionId = series.MangaBakaEditionId,
-                HardcoverId = series.HardcoverId,
-                IsStandAlone = series.IsStandAlone,
-                VolumeCount = series.Volumes.Count,
-                ChapterCount = series.Volumes.SelectMany(v => v.Chapters).Count(c => !c.IsSpecial),
-                Year = series.Metadata.ReleaseYear
-            })
+            .Select(SeriesMapper.ToDetailRequestDtoExpression())
             .FirstOrDefaultAsync(ct);
-
-        return result;
     }
 
     public async Task<MetadataProvider?> GetEffectiveMetadataProviderAsync(int seriesId, CancellationToken ct = default)
@@ -711,7 +642,7 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
 
         var retSeries = query
             .OrderByDescending(s => s.Created)
-            .ProjectToWithProgress<Series, SeriesDto>(mapper, userId)
+            .Select(SeriesMapper.ToDtoExpression(userId))
             .AsSplitQuery()
             .AsNoTracking();
 
@@ -766,7 +697,7 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
             .OrderByDescending(s => s.LatestReadDate)
             .ThenByDescending(s => s.LastChapterAdded)
             .Select(s => s.Series)
-            .ProjectToWithProgress<Series, SeriesDto>(mapper, userId)
+            .Select(SeriesMapper.ToDtoExpression(userId))
             .AsSplitQuery()
             .AsNoTracking();
 
@@ -1031,12 +962,8 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
     {
         return await context.SeriesMetadata
             .Where(metadata => metadata.SeriesId == seriesId)
-            .Include(m => m.Genres.OrderBy(g => g.NormalizedTitle))
-            .Include(m => m.Tags.OrderBy(g => g.NormalizedTitle))
-            .Include(m => m.People)
-            .ThenInclude(p => p.Person)
             .AsNoTracking()
-            .ProjectTo<SeriesMetadataDto>(mapper.ConfigurationProvider)
+            .Select(SeriesMapper.ToMetadataDtoExpression())
             .AsSplitQuery()
             .SingleOrDefaultAsync(ct);
     }
@@ -1049,13 +976,12 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
 
         var query =  context.AppUserCollection
             .Where(s => s.Id == collectionId)
-            .Include(c => c.Items)
             .SelectMany(c => c.Items)
             .Where(s => userLibraries.Contains(s.LibraryId))
             .RestrictAgainstAgeRestriction(ageRestriction)
             .OrderBy(s => s.LibraryId)
             .ThenBy(s => s.SortName.ToLower())
-            .ProjectToWithProgress<Series, SeriesDto>(mapper, userId)
+            .Select(SeriesMapper.ToDtoExpression(userId))
             .AsSplitQuery();
 
         return await PagedList<SeriesDto>.CreateAsync(query, userParams.PageNumber, userParams.PageSize, ct);
@@ -1077,7 +1003,6 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
         CancellationToken ct = default)
     {
         var allowedLibraries = context.Library
-            .Include(l => l.AppUsers)
             .Where(library => library.AppUsers.Any(x => x.Id == userId))
             .AsSplitQuery()
             .Select(l => l.Id);
@@ -1087,8 +1012,7 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
             .RestrictAgainstAgeRestriction(userRating)
             .Where(s => seriesIds.Contains(s.Id) && allowedLibraries.Contains(s.LibraryId))
             .OrderBy(s => s.SortName.ToLower())
-            .ProjectTo<SeriesDto>(mapper.ConfigurationProvider)
-            .AsNoTracking()
+            .Select(SeriesMapper.ToDtoExpression(0))
             .AsSplitQuery()
             .ToListAsync(ct);
     }
@@ -1219,17 +1143,14 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
         var targetSeries = context.SeriesRelation
             .Where(sr =>
                 sr.SeriesId == seriesId && sr.RelationKind == kind && usersSeriesIds.Contains(sr.TargetSeriesId))
-            .Include(sr => sr.TargetSeries)
             .AsSplitQuery()
-            .AsNoTracking()
             .Select(sr => sr.TargetSeriesId);
 
         return await context.Series
             .Where(s => targetSeries.Contains(s.Id))
             .RestrictAgainstAgeRestriction(userRating)
             .AsSplitQuery()
-            .AsNoTracking()
-            .ProjectToWithProgress<Series, SeriesDto>(mapper.ConfigurationProvider, userId)
+            .Select(SeriesMapper.ToDtoExpression(userId))
             .ToListAsync(ct);
     }
 
@@ -1246,7 +1167,7 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
             .Select(v => v.Series)
             .Where(s => libraryIds.Contains(s.LibraryId))
             .RestrictAgainstAgeRestriction(userRating)
-            .ProjectTo<SeriesDto>(mapper.ConfigurationProvider)
+            .Select(SeriesMapper.ToDtoExpression(0))
             .SingleOrDefaultAsync(ct);
     }
 
@@ -1261,7 +1182,7 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
             .Select(v => v.Series)
             .Where(s => libraryIds.Contains(s.LibraryId))
             .RestrictAgainstAgeRestriction(userRating)
-            .ProjectTo<SeriesDto>(mapper.ConfigurationProvider)
+            .Select(SeriesMapper.ToDtoExpression(0))
             .SingleOrDefaultAsync(ct);
     }
 
@@ -1596,8 +1517,7 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
                 .Select(sr => sr.Series)
                 .RestrictAgainstAgeRestriction(userRating)
                 .AsSplitQuery()
-                .AsNoTracking()
-                .ProjectToWithProgress<Series, SeriesDto>(mapper.ConfigurationProvider, userId)
+                .Select(SeriesMapper.ToDtoExpression(userId))
                 .ToListAsync(ct),
             Editions = await GetRelatedSeriesQuery(userId, seriesId, usersSeriesIds, RelationKind.Edition, userRating, ct),
             Cameos = await GetRelatedSeriesQuery(userId, seriesId, usersSeriesIds, RelationKind.Cameo, userRating, ct)
@@ -1619,8 +1539,7 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
                     .Select(sr => sr.TargetSeries))
             .RestrictAgainstAgeRestriction(userRating)
             .AsSplitQuery()
-            .AsNoTracking()
-            .ProjectToWithProgress<Series, SeriesDto>(mapper.ConfigurationProvider, userId)
+            .Select(SeriesMapper.ToDtoExpression(userId))
             .ToListAsync(ct);
     }
 
@@ -1636,28 +1555,8 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
         var withinLastWeek = DateTime.Now - TimeSpan.FromDays(12);
         return context.Chapter
             .Where(c => c.Created >= withinLastWeek).AsNoTracking()
-            .Include(c => c.Volume)
-            .ThenInclude(v => v.Series)
-            .ThenInclude(s => s.Library)
             .OrderByDescending(c => c.Created)
-            .Select(c => new RecentlyAddedSeriesDto
-            {
-                LibraryId = c.Volume.Series.LibraryId,
-                LibraryType = c.Volume.Series.Library.Type,
-                Created = c.Created,
-                SeriesId = c.Volume.Series.Id,
-                SeriesName = c.Volume.Series.Name,
-                LocalizedSeriesName = c.Volume.Series.LocalizedName,
-                VolumeId = c.VolumeId,
-                ChapterId = c.Id,
-                Format = c.Volume.Series.Format,
-                ChapterNumber = c.MinNumber + string.Empty, // TODO: Refactor this
-                ChapterRange = c.Range, // TODO: Refactor this
-                IsSpecial = c.IsSpecial,
-                VolumeNumber = c.Volume.MinNumber,
-                ChapterTitle = c.Title,
-                AgeRating = c.Volume.Series.Metadata.AgeRating
-            })
+            .Select(ChapterMapper.ToRecentlyAddedSeriesDtoExpression())
             .AsSplitQuery()
             .Where(c => c.Created >= withinLastWeek && libraryIds.Contains(c.LibraryId))
             .AsEnumerable();
@@ -1681,9 +1580,8 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
         query = query.Where(s => seriesIds.Contains(s.Id));
 
         var retSeries = query
-            .ProjectToWithProgress<Series, SeriesDto>(mapper, userId)
-            .AsSplitQuery()
-            .AsNoTracking();
+            .Select(SeriesMapper.ToDtoExpression(userId))
+            .AsSplitQuery();
 
         return await PagedList<SeriesDto>.CreateAsync(retSeries, userParams.PageNumber, userParams.PageSize, ct);
     }
@@ -1727,7 +1625,7 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
                     (metadataRequest.HardcoverId != null && metadataRequest.IsStandAlone
                                                          && s.Volumes.Any(v => v.Chapters.Any(c => c.HardcoverId == metadataRequest.HardcoverId)))
                 )
-                .ProjectTo<SeriesDto>(mapper.ConfigurationProvider)
+                .Select(SeriesMapper.ToDtoExpression(0))
                 .AsSplitQuery()
                 .FirstOrDefaultAsync(ct);
         }
@@ -1738,7 +1636,7 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
             .Where(s => normalizedNames.Contains(s.NormalizedName) ||
                         normalizedNames.Contains(s.NormalizedLocalizedName))
             .Where(s => libraryIds.Contains(s.Library.Id))
-            .ProjectTo<SeriesDto>(mapper.ConfigurationProvider)
+            .Select(SeriesMapper.ToDtoExpression(0))
             .AsSplitQuery()
             .FirstOrDefaultAsync(ct); // Some users may have improperly configured libraries
     }
@@ -1851,8 +1749,7 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
     {
         return await context.Series
             .Where(s => s.LibraryId == libraryId)
-            .Select(s => new SeriesNameMatch(s.Id, s.Format, s.NormalizedName, s.NormalizedLocalizedName,
-                s.NormalizedOriginalName))
+            .Select(SeriesMapper.ToNameMatchExpression())
             .ToListAsync(ct);
     }
 
@@ -2047,7 +1944,7 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
     {
         return await context.Series
             .Where(s => s.Id == seriesId && s.CoverImageFile != null)
-            .Select(s => new ColorScapeDto(s.CoverImageFile!.PrimaryColor, s.CoverImageFile.SecondaryColor))
+            .Select(CustomizationMapper.SeriesCoverImageFileToColorScapeDtoExpression())
             .FirstOrDefaultAsync(ct);
     }
 
@@ -2055,7 +1952,7 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
     {
         return context.ExternalReview
             .Where(r => r.SeriesId == seriesId)
-            .ProjectTo<KoboReviewDto>(mapper.ConfigurationProvider)
+            .Select(KoboMapper.ToExternalReviewDtoExpression())
             .ToListAsync(ct);
     }
 }

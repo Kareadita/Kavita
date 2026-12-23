@@ -1,7 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using AutoMapper;
 using Kavita.API.Database;
 using Kavita.API.Repositories;
 using Kavita.API.Services;
@@ -16,6 +15,7 @@ using Kavita.Models.DTOs.Metadata.Browse;
 using Kavita.Models.DTOs.Person;
 using Kavita.Models.DTOs.SignalR;
 using Kavita.Models.Entities.Enums;
+using Kavita.Models.Mappers;
 using Kavita.Server.Attributes;
 using Kavita.Server.Extensions;
 using Kavita.Services.Plus;
@@ -27,7 +27,6 @@ namespace Kavita.Server.Controllers;
 public class PersonController(
     IUnitOfWork unitOfWork,
     ILocalizationService localizationService,
-    IMapper mapper,
     ICoverDbService coverDbService,
     IEventHub eventHub,
     IPersonService personService,
@@ -181,7 +180,7 @@ public class PersonController(
         unitOfWork.PersonRepository.Update(person);
         await unitOfWork.CommitAsync(ct);
 
-        return Ok(mapper.Map<PersonDto>(person));
+        return Ok(MetadataMapper.ToPersonDto(person));
     }
 
     /// <summary>
@@ -248,7 +247,7 @@ public class PersonController(
         await personService.MergePeopleAsync(src, dst, ct);
         await eventHub.SendMessageAsync(MessageFactory.PersonMerged, MessageFactory.PersonMergedEvent(dst, src), ct: ct);
 
-        return Ok(mapper.Map<PersonDto>(dst));
+        return Ok(MetadataMapper.ToPersonDto(dst));
     }
 
     /// <summary>

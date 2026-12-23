@@ -27,7 +27,7 @@ public class ScannerServiceScanFolderTests(ITestOutputHelper testOutputHelper) :
     [MemberData(nameof(Cases))]
     public async Task FindSeriesForFolder(string folder, string originalPath, string? expected)
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var library = new LibraryBuilder("Scan Folder", LibraryType.Manga)
             .WithFolderPath(new FolderPathBuilder(Root).Build())
             .WithSeries(SeriesInFolder("Accel World", Root + "Accel World", Root + "Accel World"))

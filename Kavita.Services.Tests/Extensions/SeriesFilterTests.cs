@@ -93,7 +93,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasProgress_LessThan50_ShouldReturnSingle()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var user = await SetupHasProgress(unitOfWork, context);
 
         var queryResult = await context.Series.HasReadingProgress(true, FilterComparison.LessThan, 50, user.Id)
@@ -106,7 +106,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasProgress_LessThanOrEqual50_ShouldReturnTwo()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var user = await SetupHasProgress(unitOfWork, context);
 
         // Query series with progress <= 50%
@@ -121,7 +121,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasProgress_GreaterThan50_ShouldReturnFull()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var user = await SetupHasProgress(unitOfWork, context);
 
         // Query series with progress > 50%
@@ -135,7 +135,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasProgress_Equal100_ShouldReturnFull()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var user = await SetupHasProgress(unitOfWork, context);
 
         // Query series with progress == 100%
@@ -149,7 +149,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasProgress_LessThan100_ShouldReturnTwo()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var user = await SetupHasProgress(unitOfWork, context);
 
         // Query series with progress < 100%
@@ -164,7 +164,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasProgress_LessThanOrEqual100_ShouldReturnAll()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var user = await SetupHasProgress(unitOfWork, context);
 
         // Query series with progress <= 100%
@@ -180,7 +180,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasProgress_LessThan100_WithProgress99_99_ShouldReturnSeries()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var library = new LibraryBuilder("Manga")
             .WithSeries(new SeriesBuilder("AlmostFull").WithPages(100)
@@ -262,7 +262,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasLanguage_Equal_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasLanguage(context);
 
         var foundSeries = await context.Series.HasLanguage(true, FilterComparison.Equal, ["en"]).ToListAsync();
@@ -273,7 +273,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasLanguage_NotEqual_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasLanguage(context);
 
         var foundSeries = await context.Series.HasLanguage(true, FilterComparison.NotEqual, ["en"]).ToListAsync();
@@ -284,7 +284,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasLanguage_Contains_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasLanguage(context);
 
         var foundSeries = await context.Series.HasLanguage(true, FilterComparison.Contains, ["en", "fr"]).ToListAsync();
@@ -296,7 +296,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasLanguage_NotContains_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasLanguage(context);
 
         var foundSeries = await context.Series.HasLanguage(true, FilterComparison.NotContains, ["en", "fr"]).ToListAsync();
@@ -307,7 +307,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasLanguage_MustContains_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasLanguage(context);
 
         // Since "MustContains" matches all the provided languages, no series should match in this case.
@@ -323,7 +323,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasLanguage_Matches_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasLanguage(context);
 
         var foundSeries = await context.Series.HasLanguage(true, FilterComparison.Matches, ["e"]).ToListAsync();
@@ -335,7 +335,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasLanguage_DisabledCondition_ReturnsAll()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasLanguage(context);
 
         var foundSeries = await context.Series.HasLanguage(false, FilterComparison.Equal, ["en"]).ToListAsync();
@@ -345,7 +345,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasLanguage_EmptyLanguageList_ReturnsAll()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasLanguage(context);
 
         var foundSeries = await context.Series.HasLanguage(true, FilterComparison.Equal, new List<string>()).ToListAsync();
@@ -355,7 +355,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasLanguage_UnsupportedComparison_ThrowsException()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasLanguage(context);
 
         await Assert.ThrowsAsync<KavitaException>(async () =>
@@ -403,7 +403,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasAverageRating_Equal_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasAverageRating(context);
 
         var series = await context.Series.HasAverageRating(true, FilterComparison.Equal, 100).ToListAsync();
@@ -414,7 +414,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasAverageRating_GreaterThan_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasAverageRating(context);
 
         var series = await context.Series.HasAverageRating(true, FilterComparison.GreaterThan, 50).ToListAsync();
@@ -425,7 +425,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasAverageRating_GreaterThanEqual_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasAverageRating(context);
 
         var series = await context.Series.HasAverageRating(true, FilterComparison.GreaterThanEqual, 50).ToListAsync();
@@ -437,7 +437,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasAverageRating_LessThan_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasAverageRating(context);
 
         var series = await context.Series.HasAverageRating(true, FilterComparison.LessThan, 50).ToListAsync();
@@ -448,7 +448,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasAverageRating_LessThanEqual_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasAverageRating(context);
 
         var series = await context.Series.HasAverageRating(true, FilterComparison.LessThanEqual, 50).ToListAsync();
@@ -460,7 +460,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasAverageRating_NotEqual_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasAverageRating(context);
 
         var series = await context.Series.HasAverageRating(true, FilterComparison.NotEqual, 100).ToListAsync();
@@ -471,7 +471,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasAverageRating_ConditionFalse_ReturnsAll()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasAverageRating(context);
 
         var series = await context.Series.HasAverageRating(false, FilterComparison.Equal, 100).ToListAsync();
@@ -481,7 +481,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasAverageRating_NotSet_IsHandled()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasAverageRating(context);
 
         var series = await context.Series.HasAverageRating(true, FilterComparison.Equal, -1).ToListAsync();
@@ -492,7 +492,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasAverageRating_ThrowsForInvalidComparison()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasAverageRating(context);
 
         await Assert.ThrowsAsync<KavitaException>(async () =>
@@ -504,7 +504,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasAverageRating_ThrowsForOutOfRangeComparison()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasAverageRating(context);
 
         await Assert.ThrowsAsync<KavitaException>(async () =>
@@ -552,7 +552,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasPublicationStatus_Equal_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPublicationStatus(context);
 
         var foundSeries = await context.Series.HasPublicationStatus(true, FilterComparison.Equal, new List<PublicationStatus> { PublicationStatus.Cancelled }).ToListAsync();
@@ -563,7 +563,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasPublicationStatus_Contains_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPublicationStatus(context);
 
         var foundSeries = await context.Series.HasPublicationStatus(true, FilterComparison.Contains, new List<PublicationStatus> { PublicationStatus.Cancelled, PublicationStatus.Completed }).ToListAsync();
@@ -575,7 +575,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasPublicationStatus_NotContains_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPublicationStatus(context);
 
         var foundSeries = await context.Series.HasPublicationStatus(true, FilterComparison.NotContains, new List<PublicationStatus> { PublicationStatus.Cancelled }).ToListAsync();
@@ -587,7 +587,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasPublicationStatus_NotEqual_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPublicationStatus(context);
 
         var foundSeries = await context.Series.HasPublicationStatus(true, FilterComparison.NotEqual, new List<PublicationStatus> { PublicationStatus.OnGoing }).ToListAsync();
@@ -599,7 +599,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasPublicationStatus_ConditionFalse_ReturnsAll()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPublicationStatus(context);
 
         var foundSeries = await context.Series.HasPublicationStatus(false, FilterComparison.Equal, new List<PublicationStatus> { PublicationStatus.Cancelled }).ToListAsync();
@@ -609,7 +609,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasPublicationStatus_EmptyPubStatuses_ReturnsAll()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPublicationStatus(context);
 
         var foundSeries = await context.Series.HasPublicationStatus(true, FilterComparison.Equal, new List<PublicationStatus>()).ToListAsync();
@@ -619,7 +619,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasPublicationStatus_ThrowsForInvalidComparison()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPublicationStatus(context);
 
         await Assert.ThrowsAsync<KavitaException>(async () =>
@@ -631,7 +631,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasPublicationStatus_ThrowsForOutOfRangeComparison()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPublicationStatus(context);
 
         await Assert.ThrowsAsync<KavitaException>(async () =>
@@ -677,7 +677,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasAgeRating_Equal_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasAgeRating(context);
 
         var foundSeries = await context.Series.HasAgeRating(true, FilterComparison.Equal, [AgeRating.G]).ToListAsync();
@@ -688,7 +688,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasAgeRating_Contains_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasAgeRating(context);
 
         var foundSeries = await context.Series.HasAgeRating(true, FilterComparison.Contains, new List<AgeRating> { AgeRating.G, AgeRating.Mature }).ToListAsync();
@@ -700,7 +700,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasAgeRating_NotContains_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasAgeRating(context);
 
         var foundSeries = await context.Series.HasAgeRating(true, FilterComparison.NotContains, new List<AgeRating> { AgeRating.Unknown }).ToListAsync();
@@ -712,7 +712,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasAgeRating_NotEqual_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasAgeRating(context);
 
         var foundSeries = await context.Series.HasAgeRating(true, FilterComparison.NotEqual, new List<AgeRating> { AgeRating.G }).ToListAsync();
@@ -724,7 +724,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasAgeRating_GreaterThan_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasAgeRating(context);
 
         var foundSeries = await context.Series.HasAgeRating(true, FilterComparison.GreaterThan, new List<AgeRating> { AgeRating.Unknown }).ToListAsync();
@@ -736,7 +736,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasAgeRating_GreaterThanEqual_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasAgeRating(context);
 
         var foundSeries = await context.Series.HasAgeRating(true, FilterComparison.GreaterThanEqual, new List<AgeRating> { AgeRating.G }).ToListAsync();
@@ -748,7 +748,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasAgeRating_LessThan_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasAgeRating(context);
 
         var foundSeries = await context.Series.HasAgeRating(true, FilterComparison.LessThan, new List<AgeRating> { AgeRating.Mature }).ToListAsync();
@@ -760,7 +760,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasAgeRating_LessThanEqual_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasAgeRating(context);
 
         var foundSeries = await context.Series.HasAgeRating(true, FilterComparison.LessThanEqual, new List<AgeRating> { AgeRating.G }).ToListAsync();
@@ -772,7 +772,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasAgeRating_ConditionFalse_ReturnsAll()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasAgeRating(context);
 
         var foundSeries = await context.Series.HasAgeRating(false, FilterComparison.Equal, new List<AgeRating> { AgeRating.G }).ToListAsync();
@@ -782,7 +782,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasAgeRating_EmptyRatings_ReturnsAll()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasAgeRating(context);
 
         var foundSeries = await context.Series.HasAgeRating(true, FilterComparison.Equal, new List<AgeRating>()).ToListAsync();
@@ -792,7 +792,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasAgeRating_ThrowsForInvalidComparison()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasAgeRating(context);
 
         await Assert.ThrowsAsync<KavitaException>(async () =>
@@ -804,7 +804,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasAgeRating_ThrowsForOutOfRangeComparison()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasAgeRating(context);
 
         await Assert.ThrowsAsync<KavitaException>(async () =>
@@ -852,7 +852,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasReleaseYear_Equal_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasReleaseYear(context);
 
         var foundSeries = await context.Series.HasReleaseYear(true, FilterComparison.Equal, 2020).ToListAsync();
@@ -863,7 +863,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasReleaseYear_GreaterThan_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasReleaseYear(context);
 
         var foundSeries = await context.Series.HasReleaseYear(true, FilterComparison.GreaterThan, 2000).ToListAsync();
@@ -875,7 +875,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasReleaseYear_LessThan_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasReleaseYear(context);
 
         var foundSeries = await context.Series.HasReleaseYear(true, FilterComparison.LessThan, 2025).ToListAsync();
@@ -887,7 +887,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasReleaseYear_IsInLast_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasReleaseYear(context);
 
         var years = DateTime.UtcNow.Year - 2020;
@@ -899,7 +899,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasReleaseYear_IsNotInLast_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasReleaseYear(context);
 
         var years = DateTime.UtcNow.Year - 2020;
@@ -912,7 +912,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasReleaseYear_ConditionFalse_ReturnsAll()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasReleaseYear(context);
 
         var foundSeries = await context.Series.HasReleaseYear(false, FilterComparison.Equal, 2020).ToListAsync();
@@ -922,7 +922,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasReleaseYear_ReleaseYearNull_ReturnsAll()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasReleaseYear(context);
 
         var foundSeries = await context.Series.HasReleaseYear(true, FilterComparison.Equal, null).ToListAsync();
@@ -932,7 +932,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasReleaseYear_IsEmpty_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var library = new LibraryBuilder("Manga")
             .WithSeries(new SeriesBuilder("EmptyYear").WithPages(10)
@@ -1009,7 +1009,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasRating_Equal_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var user = await SetupHasRating(unitOfWork, context);
 
         var foundSeries = await context.Series
@@ -1023,7 +1023,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasRating_GreaterThan_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var user = await SetupHasRating(unitOfWork, context);
 
         var foundSeries = await context.Series
@@ -1037,7 +1037,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasRating_LessThan_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var user = await SetupHasRating(unitOfWork, context);
 
         var foundSeries = await context.Series
@@ -1051,7 +1051,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasRating_IsEmpty_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var user = await SetupHasRating(unitOfWork, context);
 
         var foundSeries = await context.Series
@@ -1065,7 +1065,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasRating_GreaterThanEqual_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var user = await SetupHasRating(unitOfWork, context);
 
         var foundSeries = await context.Series
@@ -1079,7 +1079,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasRating_LessThanEqual_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var user = await SetupHasRating(unitOfWork, context);
 
         var foundSeries = await context.Series
@@ -1169,7 +1169,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasName_Equal_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasName(context);
 
         var foundSeries = await context.Series
@@ -1183,7 +1183,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasName_Equal_LocalizedName_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasName(context);
 
         var foundSeries = await context.Series
@@ -1197,7 +1197,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasName_BeginsWith_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasName(context);
 
         var foundSeries = await context.Series
@@ -1211,7 +1211,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasName_BeginsWith_LocalizedName_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasName(context);
 
         var foundSeries = await context.Series
@@ -1225,7 +1225,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasName_EndsWith_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasName(context);
 
         var foundSeries = await context.Series
@@ -1239,7 +1239,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasName_Matches_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasName(context);
 
         var foundSeries = await context.Series
@@ -1253,7 +1253,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasName_NotEqual_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasName(context);
 
         var foundSeries = await context.Series
@@ -1309,7 +1309,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasSummary_Equal_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasSummary(context);
 
         var foundSeries = await context.Series
@@ -1323,7 +1323,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasSummary_BeginsWith_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasSummary(context);
 
         var foundSeries = await context.Series
@@ -1337,7 +1337,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasSummary_EndsWith_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasSummary(context);
 
         var foundSeries = await context.Series
@@ -1351,7 +1351,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasSummary_Matches_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasSummary(context);
 
         var foundSeries = await context.Series
@@ -1365,7 +1365,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasSummary_NotEqual_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasSummary(context);
 
         var foundSeries = await context.Series
@@ -1379,7 +1379,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task HasSummary_IsEmpty_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasSummary(context);
 
         var foundSeries = await context.Series

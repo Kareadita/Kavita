@@ -86,7 +86,7 @@ public class CoverDbServiceTests(ITestOutputHelper outputHelper): AbstractDbTest
     [Fact]
     public async Task SetCoverByUrl_KPlusArtBeatsScanCover()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (directoryService, coverDbService) = SetupOnDisk(unitOfWork);
 
         var series = await AddSeries(context, 91002);
@@ -130,7 +130,7 @@ public class CoverDbServiceTests(ITestOutputHelper outputHelper): AbstractDbTest
     [Fact]
     public async Task DownloadFaviconAsync_ShouldThrowKavitaException_WhenPreviouslyFailedUrlExistsInCache()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (directoryService, coverDbService) = await Setup(unitOfWork);
 
 

@@ -59,7 +59,7 @@ public class MediaErrorServiceTests(ITestOutputHelper outputHelper) : AbstractDb
     public async Task ReportMediaIssueAsync_StoresFullPathStampAndOwner()
     {
         var path = Murderbot + "Fugitive Telemetry.epub";
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var series = SeriesWithFile("The Murderbot Diaries", path);
         var library = BooksLibrary(series);
         context.Library.Add(library);
@@ -85,7 +85,7 @@ public class MediaErrorServiceTests(ITestOutputHelper outputHelper) : AbstractDb
     public async Task ReportMediaIssueAsync_NoSeriesHasTheFileYet_UsesTheLibraryFolder()
     {
         var path = Murderbot + "Fugitive Telemetry.epub";
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var library = BooksLibrary();
         context.Library.Add(library);
         context.Library.Add(new LibraryBuilder("Other").WithFolderPath(new FolderPathBuilder(Root + "other/").Build()).Build());
@@ -103,7 +103,7 @@ public class MediaErrorServiceTests(ITestOutputHelper outputHelper) : AbstractDb
     public async Task ReportMediaIssueAsync_SameFailureOnUnchangedFile_WritesNothing()
     {
         var path = Murderbot + "Fugitive Telemetry.epub";
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         context.Library.Add(BooksLibrary());
         await context.SaveChangesAsync();
 
@@ -126,7 +126,7 @@ public class MediaErrorServiceTests(ITestOutputHelper outputHelper) : AbstractDb
     public async Task ReportMediaIssueAsync_SameFailureAfterTheSeriesIsSaved_PicksUpTheSeries()
     {
         var path = Murderbot + "Fugitive Telemetry.epub";
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var library = BooksLibrary();
         context.Library.Add(library);
         await context.SaveChangesAsync();
@@ -149,7 +149,7 @@ public class MediaErrorServiceTests(ITestOutputHelper outputHelper) : AbstractDb
     public async Task ReportMediaIssueAsync_SameFailureOnChangedFile_Undismisses()
     {
         var path = Murderbot + "Fugitive Telemetry.epub";
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         context.Library.Add(BooksLibrary());
         await context.SaveChangesAsync();
 
@@ -171,7 +171,7 @@ public class MediaErrorServiceTests(ITestOutputHelper outputHelper) : AbstractDb
     public async Task ReportMediaIssueAsync_LeavesScannerRowAlone()
     {
         var path = Murderbot + "Fugitive Telemetry.epub";
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var library = BooksLibrary();
         context.Library.Add(library);
         await context.SaveChangesAsync();
@@ -193,7 +193,7 @@ public class MediaErrorServiceTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task ReportMediaIssueAsync_EmptyPath_WritesNothing()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         await new MediaErrorService(unitOfWork, DirectoryServiceFor(new MockFileSystem()))
             .ReportMediaIssueAsync(string.Empty, MediaErrorProducer.BookService, MediaErrorReason.CorruptEpub, "details");

@@ -7,6 +7,7 @@ using Kavita.Models.Builders;
 using Kavita.Models;
 using Kavita.Models.DTOs.SideNav;
 using Kavita.Models.Entities.User;
+using Kavita.Models.Mappers;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
 using Xunit.Abstractions;
@@ -24,9 +25,9 @@ public class StreamServiceExternalSourceTests(ITestOutputHelper testOutputHelper
 
     private async Task<(StreamService Service, int UserId, IUnitOfWork UnitOfWork)> SetupWithUnitOfWork()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var user = new AppUserBuilder("reader", "reader@localhost").Build();
-        user.SideNavStreams = Defaults.DefaultSideNavStreams.Select(mapper.Map<AppUserSideNavStream, AppUserSideNavStream>).ToList();
+        user.SideNavStreams = Defaults.DefaultSideNavStreams.Select(CustomizationMapper.Clone).ToList();
         context.AppUser.Add(user);
         await context.SaveChangesAsync();
 

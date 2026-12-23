@@ -4,7 +4,6 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
 using Hangfire;
 using Kavita.API.Database;
 using Kavita.API.Services;
@@ -21,6 +20,7 @@ using Kavita.Models.DTOs.Kobo;
 using Kavita.Models.DTOs.Metadata;
 using Kavita.Models.DTOs.Settings;
 using Kavita.Models.Entities.Enums;
+using Kavita.Models.Mappers;
 using Kavita.Server.Extensions;
 using Kavita.Services;
 using Microsoft.AspNetCore.Authentication;
@@ -34,7 +34,6 @@ namespace Kavita.Server.Controllers;
 public class SettingsController(
     ILogger<SettingsController> logger,
     IUnitOfWork unitOfWork,
-    IMapper mapper,
     IEmailService emailService,
     ILocalizationService localizationService,
     ISettingsService settingsService,
@@ -91,7 +90,7 @@ public class SettingsController(
 
         logger.LogInformation("{UserName} is resetting Server Settings", Username!);
 
-        return await UpdateSettings(mapper.Map<ServerSettingDto>(Defaults.DefaultSettings));
+        return await UpdateSettings(ServerSettingMapper.ToDto(Defaults.DefaultSettings));
     }
 
     /// <summary>
@@ -399,7 +398,7 @@ public class SettingsController(
         var oidcScheme = await authenticationSchemeProvider.GetSchemeAsync(IdentityServiceExtensions.OpenIdConnect);
 
         var settings = (await unitOfWork.SettingsRepository.GetSettingsDtoAsync(ct)).OidcConfig;
-        var publicConfig = mapper.Map<OidcPublicConfigDto>(settings);
+        var publicConfig = SettingsMapper.ToOidcPublicConfigDto(settings);
         publicConfig.Enabled = oidcScheme != null &&
                                !string.IsNullOrEmpty(settings.Authority) &&
                                !string.IsNullOrEmpty(settings.ClientId) &&

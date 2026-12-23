@@ -69,7 +69,7 @@ public class CacheServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task Ensure_DirectoryAlreadyExists_DontExtractAnything()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var filesystem = CreateFileSystem();
         filesystem.AddFile($"{DataDirectory}Test v1.zip", new MockFileData(""));
@@ -100,7 +100,7 @@ public class CacheServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task Ensure_ExtractionFailsPartway_ExtractsAgainOnNextOpen()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var filesystem = CreateFileSystem();
         filesystem.AddFile($"{DataDirectory}Test v1.zip", new MockFileData(""));
@@ -180,7 +180,7 @@ public class CacheServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task CleanupChapters_AllFilesShouldBeDeleted()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var filesystem = CreateFileSystem();
         filesystem.AddDirectory($"{CacheDirectory}1/");
@@ -200,7 +200,7 @@ public class CacheServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task CleanupCacheExceptActiveChaptersAsync_SkipsChaptersWithActiveSessions()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var lib = await context.Library.Includes(LibraryIncludes.Series).FirstAsync();
         lib.Series.Add(new SeriesBuilder("Test")
@@ -255,7 +255,7 @@ public class CacheServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task GetCachedEpubFile_ShouldReturnFirstEpub()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var filesystem = CreateFileSystem();
         filesystem.AddDirectory($"{CacheDirectory}1/");
@@ -282,7 +282,7 @@ public class CacheServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task GetCachedPagePath_ReturnNullIfNoFiles()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var filesystem = CreateFileSystem();
         filesystem.AddDirectory($"{CacheDirectory}1/");
@@ -320,7 +320,7 @@ public class CacheServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task GetCachedPagePath_GetFileFromFirstFile()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var filesystem = CreateFileSystem();
         filesystem.AddDirectory($"{CacheDirectory}1/");
@@ -367,7 +367,7 @@ public class CacheServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task GetCachedPagePath_GetLastPageFromSingleFile()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var filesystem = CreateFileSystem();
         filesystem.AddDirectory($"{CacheDirectory}1/");
@@ -410,7 +410,7 @@ public class CacheServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task GetCachedPagePath_GetFileFromSecondFile()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var filesystem = CreateFileSystem();
         filesystem.AddDirectory($"{CacheDirectory}1/");

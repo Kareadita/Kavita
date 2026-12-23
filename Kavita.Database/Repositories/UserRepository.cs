@@ -1,10 +1,3 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Kavita.API.Repositories;
 using Kavita.Common.Extensions;
 using Kavita.Database.Extensions;
@@ -22,12 +15,18 @@ using Kavita.Models.DTOs.SideNav;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums.UserPreferences;
 using Kavita.Models.Entities.User;
+using Kavita.Models.Mappers;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Kavita.Database.Repositories;
 
-public class UserRepository(DataContext context, UserManager<AppUser> userManager, IMapper mapper)
+public class UserRepository(DataContext context, UserManager<AppUser> userManager)
     : IUserRepository
 {
     public void Add(AppUserAuthKey key)
@@ -265,9 +264,6 @@ public class UserRepository(DataContext context, UserManager<AppUser> userManage
     {
         var userRating = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
         return await context.Chapter
-            .Include(c => c.Volume)
-            .ThenInclude(v => v.Series)
-            .ThenInclude(s => s.Library)
             .Where(c => c.Volume.Series.Library.AppUsers.Any(user => user.Id == userId))
             .RestrictAgainstAgeRestriction(userRating)
             .AsSplitQuery()
@@ -406,7 +402,7 @@ public class UserRepository(DataContext context, UserManager<AppUser> userManage
     {
         return await context.ScrobbleHold
             .Where(s => s.AppUserId == userId)
-            .ProjectTo<ScrobbleHoldDto>(mapper.ConfigurationProvider)
+            .Select(ScrobbleMapper.ToHoldDtoExpression())
             .ToListAsync(ct);
     }
 
@@ -424,19 +420,7 @@ public class UserRepository(DataContext context, UserManager<AppUser> userManage
             .Where(d => d.AppUserId == userId)
             .WhereIf(visibleOnly, d => d.Visible)
             .OrderBy(d => d.Order)
-            .Include(d => d.SmartFilter)
-            .Select(d => new DashboardStreamDto()
-            {
-                Id = d.Id,
-                Name = d.Name,
-                IsProvided = d.IsProvided,
-                SmartFilterId = d.SmartFilter == null ? 0 : d.SmartFilter.Id,
-                SmartFilterEncoded = d.SmartFilter == null ? null : d.SmartFilter.Filter,
-                StreamType = d.StreamType,
-                Order = d.Order,
-                Visible = d.Visible,
-                EntityType = d.SmartFilter == null ? FilterEntityType.Series : d.SmartFilter.EntityType,
-            })
+            .Select(CustomizationMapper.ToDashboardStreamDtoExpression())
             .ToListAsync(ct);
     }
 
@@ -463,21 +447,7 @@ public class UserRepository(DataContext context, UserManager<AppUser> userManage
             .Where(d => d.AppUserId == userId)
             .WhereIf(visibleOnly, d => d.Visible)
             .OrderBy(d => d.Order)
-            .Include(d => d.SmartFilter)
-            .Select(d => new SideNavStreamDto()
-            {
-                Id = d.Id,
-                Name = d.Name,
-                IsProvided = d.IsProvided,
-                SmartFilterId = d.SmartFilter == null ? 0 : d.SmartFilter.Id,
-                SmartFilterEncoded = d.SmartFilter == null ? null : d.SmartFilter.Filter,
-                EntityType = d.SmartFilter == null ? FilterEntityType.Series : d.SmartFilter.EntityType,
-                LibraryId = d.LibraryId ?? 0,
-                ExternalSourceId = d.ExternalSourceId ?? 0,
-                StreamType = d.StreamType,
-                Order = d.Order,
-                Visible = d.Visible
-            })
+            .Select(CustomizationMapper.ToSideNavStreamDtoExpression())
             .AsSplitQuery()
             .ToListAsync(ct);
 
@@ -487,7 +457,7 @@ public class UserRepository(DataContext context, UserManager<AppUser> userManage
 
         var libraryDtos = await context.Library
             .Where(l => libraryIds.Contains(l.Id))
-            .ProjectTo<LibraryDto>(mapper.ConfigurationProvider)
+            .Select(LibraryMapper.ToDtoExpression())
             .ToListAsync(ct);
 
         foreach (var dto in sideNavStreams.Where(dto => dto.StreamType == SideNavStreamType.Library))
@@ -501,7 +471,7 @@ public class UserRepository(DataContext context, UserManager<AppUser> userManage
 
         var externalSourceDtos = context.AppUserExternalSource
             .Where(l => externalSourceIds.Contains(l.Id))
-            .ProjectTo<ExternalSourceDto>(mapper.ConfigurationProvider)
+            .Select(UserMapper.ToExternalSourceDtoExpression())
             .ToList();
 
         foreach (var dto in sideNavStreams.Where(dto => dto.StreamType == SideNavStreamType.ExternalSource))
@@ -576,7 +546,7 @@ public class UserRepository(DataContext context, UserManager<AppUser> userManage
             .Where(a => a.ChapterId == chapterId)
             .RestrictBySocialPreferences(userId, userPreferences)
             .OrderBy(a => a.PageNumber)
-            .ProjectTo<AnnotationDto>(mapper.ConfigurationProvider)
+            .Select(AnnotationMapper.ToDtoExpression())
             .ToListAsync(ct);
     }
 
@@ -588,7 +558,7 @@ public class UserRepository(DataContext context, UserManager<AppUser> userManage
             .Where(a => a.ChapterId == chapterId && a.PageNumber == pageNum)
             .RestrictBySocialPreferences(userId, userPreferences)
             .OrderBy(a => a.PageNumber)
-            .ProjectTo<AnnotationDto>(mapper.ConfigurationProvider)
+            .Select(AnnotationMapper.ToDtoExpression())
             .ToListAsync(ct);
     }
 
@@ -606,7 +576,7 @@ public class UserRepository(DataContext context, UserManager<AppUser> userManage
     {
         var ret = await context.AppUserRating
             .Where(r => r.AppUserId == userId && r.SeriesId == seriesId)
-            .ProjectTo<UserRatingAndReviewDto>(mapper.ConfigurationProvider)
+            .Select(ReviewMapper.ToRatingAndReviewDtoExpression())
             .FirstOrDefaultAsync(cancellationToken: ct);
 
         return ret ?? new UserRatingAndReviewDto() { Rating = 0, Review = string.Empty, HasBeenRated = false };
@@ -619,7 +589,7 @@ public class UserRepository(DataContext context, UserManager<AppUser> userManage
         return await context.AppUserAnnotation
             .Where(a => a.Id == annotationId)
             .RestrictBySocialPreferences(userId, userPreferences)
-            .ProjectTo<AnnotationDto>(mapper.ConfigurationProvider)
+            .Select(AnnotationMapper.ToDtoExpression())
             .FirstOrDefaultAsync(ct);
     }
 
@@ -630,7 +600,7 @@ public class UserRepository(DataContext context, UserManager<AppUser> userManage
         return await context.AppUserAnnotation
             .Where(a => a.SeriesId == seriesId)
             .RestrictBySocialPreferences(userId, userPreferences)
-            .ProjectTo<AnnotationDto>(mapper.ConfigurationProvider)
+            .Select(AnnotationMapper.ToDtoExpression())
             .ToListAsync(ct);
     }
 
@@ -665,32 +635,23 @@ public class UserRepository(DataContext context, UserManager<AppUser> userManage
         var seriesReviews = await context.AppUserRating
             .Where(r => libraryIds.Contains(r.Series.LibraryId))
             .WhereIf(ratingFilter is > 0, r => r.HasBeenRated && r.Rating >= ratingFilter!.Value)
-            .Include(r => r.AppUser)
-            .Include(r => r.Series)
-            .ThenInclude(s => s.Metadata)
-            .ThenInclude(sm => sm.People)
-            .ThenInclude(smp => smp.Person)
             .Where(r => r.AppUserId == userId && !string.IsNullOrEmpty(r.Review))
             .WhereIf(!string.IsNullOrWhiteSpace(query), r => EF.Functions.Like(r.Series.Name, "%"+query+"%"))
             .RestrictAgainstAgeRestriction(userRating, requestingUserId)
             .OrderBy(r => r.SeriesId)
             .AsSplitQuery()
-            .ProjectTo<UserReviewExtendedDto>(mapper.ConfigurationProvider)
+            .Select(ReviewMapper.ToExtendedSeriesReviewDtoExpression())
             .ToListAsync(ct);
 
         // Get chapter-level reviews
         var chapterReviews = await context.AppUserChapterRating
             .Where(r => libraryIds.Contains(r.Series.LibraryId))
-            .Include(r => r.AppUser)
-            .Include(r => r.Series)
-            .Include(r => r.Chapter)
-            .ThenInclude(c => c.People)
             .Where(r => r.AppUserId == userId && !string.IsNullOrEmpty(r.Review))
             .RestrictAgainstAgeRestriction(userRating, requestingUserId)
             .OrderBy(r => r.SeriesId)
             .ThenBy(r => r.ChapterId)
             .AsSplitQuery()
-            .ProjectTo<UserReviewExtendedDto>(mapper.ConfigurationProvider)
+            .Select(ReviewMapper.ToExtendedChapterReviewDtoExpression())
             .ToListAsync(ct);
 
         // Combine and return both lists
@@ -759,13 +720,12 @@ public class UserRepository(DataContext context, UserManager<AppUser> userManage
         var userPreferences = await context.AppUserPreferences.ToListAsync(ct);
 
         return await context.AppUserRating
-            .Include(r => r.AppUser)
             .Where(r => r.SeriesId == seriesId)
             .RestrictBySocialPreferences(userId, userPreferences)
             .OrderBy(r => r.AppUserId == userId)
             .ThenBy(r => r.Rating)
             .AsSplitQuery()
-            .ProjectTo<UserReviewDto>(mapper.ConfigurationProvider)
+            .Select(ReviewMapper.ToSeriesReviewDtoExpression())
             .ToListAsync(ct);
     }
 
@@ -774,13 +734,12 @@ public class UserRepository(DataContext context, UserManager<AppUser> userManage
         var userPreferences = await context.AppUserPreferences.ToListAsync(ct);
 
         return await context.AppUserChapterRating
-            .Include(r => r.AppUser)
             .Where(r => r.ChapterId == chapterId)
             .RestrictBySocialPreferences(userId, userPreferences)
             .OrderBy(r => r.AppUserId == userId)
             .ThenBy(r => r.Rating)
             .AsSplitQuery()
-            .ProjectTo<UserReviewDto>(mapper.ConfigurationProvider)
+            .Select(ReviewMapper.ToChapterReviewDtoExpression())
             .ToListAsync(ct);
     }
 
@@ -790,14 +749,13 @@ public class UserRepository(DataContext context, UserManager<AppUser> userManage
         var userPreferences = await context.AppUserPreferences.ToListAsync(ct);
 
         return await context.AppUserChapterRating
-            .Include(r => r.AppUser)
             .Where(r => chapterIds.Contains(r.ChapterId))
             .WhereIf(onlyOwn, r => r.AppUserId == userId)
             .RestrictBySocialPreferences(userId, userPreferences)
             .OrderBy(r => r.AppUserId == userId)
             .ThenBy(r => r.Rating)
             .AsSplitQuery()
-            .ProjectTo<KoboReviewDto>(mapper.ConfigurationProvider)
+            .Select(KoboMapper.ToChapterReviewDtoExpression())
             .ToListAsync(ct);
     }
 
@@ -815,8 +773,7 @@ public class UserRepository(DataContext context, UserManager<AppUser> userManage
         return await context.AppUserBookmark
             .Where(x => x.AppUserId == userId && x.SeriesId == seriesId)
             .OrderBy(x => x.Created)
-            .AsNoTracking()
-            .ProjectTo<BookmarkDto>(mapper.ConfigurationProvider)
+            .Select(BookmarkMapper.ToDtoExpression())
             .ToListAsync(ct);
     }
 
@@ -825,8 +782,7 @@ public class UserRepository(DataContext context, UserManager<AppUser> userManage
         return await context.AppUserBookmark
             .Where(x => x.AppUserId == userId && x.VolumeId == volumeId)
             .OrderBy(x => x.Created)
-            .AsNoTracking()
-            .ProjectTo<BookmarkDto>(mapper.ConfigurationProvider)
+            .Select(BookmarkMapper.ToDtoExpression())
             .ToListAsync(ct);
     }
 
@@ -835,8 +791,7 @@ public class UserRepository(DataContext context, UserManager<AppUser> userManage
         return await context.AppUserBookmark
             .Where(x => x.AppUserId == userId && x.ChapterId == chapterId)
             .OrderBy(x => x.Created)
-            .AsNoTracking()
-            .ProjectTo<BookmarkDto>(mapper.ConfigurationProvider)
+            .Select(BookmarkMapper.ToDtoExpression())
             .ToListAsync(ct);
     }
 
@@ -872,7 +827,7 @@ public class UserRepository(DataContext context, UserManager<AppUser> userManage
             return await ApplyLimit(filterSeriesQuery
                     .Sort(seriesFilter.SortOptions)
                     .AsSplitQuery(), seriesFilter.LimitTo)
-                .ProjectTo<BookmarkDto>(mapper.ConfigurationProvider)
+                .Select(BookmarkMapper.ToSeriesBookmarkDtoExpression())
                 .ToListAsync(ct);
         }
 
@@ -927,7 +882,7 @@ public class UserRepository(DataContext context, UserManager<AppUser> userManage
         return await ApplyLimit(filterSeriesQuery
                 .Sort(seriesFilter.SortOptions)
                 .AsSplitQuery(), seriesFilter.LimitTo)
-            .ProjectTo<BookmarkDto>(mapper.ConfigurationProvider)
+            .Select(BookmarkMapper.ToSeriesBookmarkDtoExpression())
             .ToListAsync(ct);
     }
 
@@ -943,11 +898,8 @@ public class UserRepository(DataContext context, UserManager<AppUser> userManage
         return await context.AppUserAuthKey
             .Where(k => k.Key == authKey)
             .HasNotExpired()
-            .Include(k => k.AppUser)
-                .ThenInclude(u => u.UserRoles)
-                    .ThenInclude(ur => ur.Role)
             .Select(k => k.AppUser)
-            .ProjectTo<UserDto>(mapper.ConfigurationProvider)
+            .Select(UserMapper.ToDtoExpression())
             .FirstOrDefaultAsync(ct);
     }
 
@@ -966,38 +918,9 @@ public class UserRepository(DataContext context, UserManager<AppUser> userManage
     {
         return await context.Users
             .Where(u => (emailConfirmed && u.EmailConfirmed) || !emailConfirmed)
-            .Include(x => x.Libraries)
-            .Include(r => r.UserRoles)
-            .ThenInclude(r => r.Role)
             .OrderBy(u => u.UserName)
-            .Select(u => new MemberDto
-            {
-                Id = u.Id,
-                Username = u.UserName,
-                Email = u.Email,
-                Created = u.Created,
-                CreatedUtc = u.CreatedUtc,
-                LastActive = u.LastActive,
-                LastActiveUtc = u.LastActiveUtc,
-                Roles = u.UserRoles.Select(r => r.Role.Name).ToList(),
-                IsPending = !u.EmailConfirmed,
-                IdentityProvider = u.IdentityProvider,
-                AgeRestriction = new AgeRestrictionDto()
-                {
-                    AgeRating = u.AgeRestriction,
-                    IncludeUnknowns = u.AgeRestrictionIncludeUnknowns
-                },
-                Libraries =  u.Libraries.Select(l => new LibraryDto
-                {
-                    Id = l.Id,
-                    Name = l.Name,
-                    Type = l.Type,
-                    LastScanned = l.LastScanned,
-                    Folders = l.Folders.Select(x => x.Path).ToList()
-                }).ToList(),
-            })
+            .Select(UserMapper.ToMemberListDtoExpression())
             .AsSplitQuery()
-            .AsNoTracking()
             .ToListAsync(ct);
     }
 
@@ -1021,7 +944,7 @@ public class UserRepository(DataContext context, UserManager<AppUser> userManage
     {
         return await context.AppUserAuthKey
             .Where(k => k.AppUserId == userId)
-            .ProjectTo<AuthKeyDto>(mapper.ConfigurationProvider)
+            .Select(UserMapper.ToAuthKeyDtoExpression())
             .ToListAsync(ct);
     }
 

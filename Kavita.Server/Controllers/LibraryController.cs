@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
 using Hangfire;
 using Kavita.API.Database;
 using Kavita.API.Repositories;
@@ -25,6 +24,7 @@ using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.User;
 using Kavita.Models.Extensions;
+using Kavita.Models.Mappers;
 using Kavita.Server.Attributes;
 using Kavita.Services.Extensions;
 using Kavita.Services.Scanner;
@@ -41,7 +41,6 @@ namespace Kavita.Server.Controllers;
 public class LibraryController(
     IDirectoryService directoryService,
     ILogger<LibraryController> logger,
-    IMapper mapper,
     ITaskScheduler taskScheduler,
     IUnitOfWork unitOfWork,
     IEventHub eventHub,
@@ -80,11 +79,11 @@ public class LibraryController(
         library.SyncFolders(dto.Folders);
 
         library.LibraryFileTypes = dto.FileGroupTypes
-            .Select(t => new LibraryFileTypeGroup() {FileTypeGroup = t, LibraryId = library.Id})
+            .Select(type => LibraryMapper.ToFileTypeGroup(type, library.Id))
             .Distinct()
             .ToList();
         library.LibraryExcludePatterns = dto.ExcludePatterns
-            .Select(t => new LibraryExcludePattern() {Pattern = t, LibraryId = library.Id})
+            .Select(pattern => LibraryMapper.ToExcludePattern(pattern, library.Id))
             .Distinct()
             .ToList();
         library.RemovePrefixForSortName = dto.RemovePrefixForSortName;
@@ -143,11 +142,7 @@ public class LibraryController(
     {
         if (string.IsNullOrEmpty(path))
         {
-            return Ok(Directory.GetLogicalDrives().Select(d => new DirectoryDto()
-            {
-                Name = d,
-                FullPath = d
-            }));
+            return Ok(Directory.GetLogicalDrives().Select(drive => LibraryMapper.ToDirectoryDto(drive, drive)));
         }
 
         if (path.Contains("..")) return BadRequest();
@@ -334,7 +329,7 @@ public class LibraryController(
         if (!unitOfWork.HasChanges())
         {
             logger.LogInformation("No changes for update library access");
-            return Ok(mapper.Map<MemberDto>(user));
+            return Ok(UserMapper.ToMemberDto(user));
         }
 
         if (await unitOfWork.CommitAsync(ct))
@@ -343,7 +338,7 @@ public class LibraryController(
 
             unitOfWork.UserRepository.Update(user);
 
-            return Ok(mapper.Map<MemberDto>(user));
+            return Ok(UserMapper.ToMemberDto(user));
         }
 
 
@@ -774,13 +769,13 @@ public class LibraryController(
         library.MetadataProvider = dto.MetadataProvider;
 
         library.LibraryFileTypes = dto.FileGroupTypes
-            .Select(t => new LibraryFileTypeGroup() {FileTypeGroup = t, LibraryId = library.Id})
+            .Select(type => LibraryMapper.ToFileTypeGroup(type, library.Id))
             .Distinct()
             .ToList();
 
         library.LibraryExcludePatterns = dto.ExcludePatterns
             .Distinct()
-            .Select(t => new LibraryExcludePattern() {Pattern = t, LibraryId = library.Id})
+            .Select(pattern => LibraryMapper.ToExcludePattern(pattern, library.Id))
             .ToList();
 
         unitOfWork.LibraryRepository.Update(library);

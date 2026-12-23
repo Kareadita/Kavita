@@ -26,7 +26,7 @@ public class ReadingHistoryServiceTests(ITestOutputHelper testOutputHelper) : Ab
     [Fact]
     public async Task ActiveSession_DoNotCreateHistoryItems()
     {
-        var (_, dataContext, _) = await CreateDatabase();
+        var (_, dataContext) = await CreateDatabase();
         var service = Setup(dataContext);
 
         // Setup data
@@ -68,7 +68,7 @@ public class ReadingHistoryServiceTests(ITestOutputHelper testOutputHelper) : Ab
     [Fact]
     public async Task CreatesForYesterdaySessions()
     {
-        var (_, dataContext, _) = await CreateDatabase();
+        var (_, dataContext) = await CreateDatabase();
         var service = Setup(dataContext);
 
         // Setup data
@@ -94,7 +94,7 @@ public class ReadingHistoryServiceTests(ITestOutputHelper testOutputHelper) : Ab
     [Fact]
     public async Task CreatesForYesterdaySessions_OnServerAheadOfUtc()
     {
-        var (_, dataContext, _) = await CreateDatabase();
+        var (_, dataContext) = await CreateDatabase();
         var service = Setup(dataContext);
 
         var lib = await dataContext.Library.Includes(LibraryIncludes.Series).FirstAsync();
@@ -117,7 +117,7 @@ public class ReadingHistoryServiceTests(ITestOutputHelper testOutputHelper) : Ab
     [Fact]
     public async Task SessionDuration_UsesUtcElapsed_AcrossDaylightSavingChange()
     {
-        var (_, dataContext, _) = await CreateDatabase();
+        var (_, dataContext) = await CreateDatabase();
         var service = Setup(dataContext);
 
         var lib = await dataContext.Library.Includes(LibraryIncludes.Series).FirstAsync();

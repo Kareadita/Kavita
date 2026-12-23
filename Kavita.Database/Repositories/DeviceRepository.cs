@@ -1,17 +1,16 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Kavita.API.Repositories;
 using Kavita.Models.DTOs.Device.EmailDevice;
 using Kavita.Models.Entities;
+using Kavita.Models.Mappers;
 using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Kavita.Database.Repositories;
 
-public class DeviceRepository(DataContext context, IMapper mapper) : IDeviceRepository
+public class DeviceRepository(DataContext context) : IDeviceRepository
 {
     public void Update(Device device)
     {
@@ -23,7 +22,7 @@ public class DeviceRepository(DataContext context, IMapper mapper) : IDeviceRepo
         return await context.Device
             .Where(d => d.AppUserId == userId)
             .OrderBy(d => d.LastUsed)
-            .ProjectTo<EmailDeviceDto>(mapper.ConfigurationProvider)
+            .Select(DeviceMapper.ToEmailDeviceDtoExpression())
             .ToListAsync(ct);
     }
 

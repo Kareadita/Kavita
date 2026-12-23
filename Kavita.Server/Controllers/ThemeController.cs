@@ -1,14 +1,14 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using AutoMapper;
 using Kavita.API.Attributes;
 using Kavita.API.Database;
 using Kavita.API.Services;
 using Kavita.Common;
 using Kavita.Models.Constants;
 using Kavita.Models.DTOs.Theme;
+using Kavita.Models.Mappers;
 using Kavita.Server.Attributes;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -20,8 +20,7 @@ public class ThemeController(
     IUnitOfWork unitOfWork,
     IThemeService themeService,
     ILocalizationService localizationService,
-    IDirectoryService directoryService,
-    IMapper mapper)
+    IDirectoryService directoryService)
     : BaseApiController
 {
     /// <summary>
@@ -120,7 +119,7 @@ public class ThemeController(
 
         try
         {
-            return Ok(mapper.Map<SiteThemeDto>(await themeService.DownloadRepoTheme(dto.Name, ct)));
+            return Ok((await themeService.DownloadRepoTheme(dto.Name, ct)).ToThemeDto());
         }
         catch (KavitaException ex)
         {
@@ -144,7 +143,7 @@ public class ThemeController(
 
         // Set summary as "Uploaded by Username! on DATE"
         var theme = await themeService.CreateThemeFromFile(tempFile, Username!, ct);
-        return Ok(mapper.Map<SiteThemeDto>(theme));
+        return Ok(theme.ToThemeDto());
     }
 
 }

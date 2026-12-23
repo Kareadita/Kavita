@@ -1,9 +1,3 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Threading.Tasks;
-using AutoMapper;
 using Kavita.API.Database;
 using Kavita.API.Errors;
 using Kavita.API.Repositories;
@@ -18,10 +12,15 @@ using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.User;
 using Kavita.Models.Extensions;
-using Kavita.Services.Plus;
+using Kavita.Models.Mappers;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Kavita.Services;
 
@@ -29,7 +28,6 @@ public partial class AccountService(
     UserManager<AppUser> userManager,
     ILogger<AccountService> logger,
     IUnitOfWork unitOfWork,
-    IMapper mapper,
     ILocalizationService localizationService)
     : IAccountService
 {
@@ -219,12 +217,12 @@ public partial class AccountService(
 
     private void AddDefaultStreamsToUser(AppUser user)
     {
-        foreach (var newStream in Defaults.DefaultStreams.Select(mapper.Map<AppUserDashboardStream, AppUserDashboardStream>))
+        foreach (var newStream in Defaults.DefaultStreams.Select(CustomizationMapper.Clone))
         {
             user.DashboardStreams.Add(newStream);
         }
 
-        foreach (var stream in Defaults.DefaultSideNavStreams.Select(mapper.Map<AppUserSideNavStream, AppUserSideNavStream>))
+        foreach (var stream in Defaults.DefaultSideNavStreams.Select(CustomizationMapper.Clone))
         {
             user.SideNavStreams.Add(stream);
         }

@@ -18,9 +18,33 @@ namespace Kavita.Database.Tests.Repositories;
 public class KoboSyncPointRepositoryTests(ITestOutputHelper outputHelper) : AbstractDbTest(outputHelper)
 {
     [Fact]
+    public async Task GetSyncPoints_ProjectsProfilesForTheRequestedUser()
+    {
+        var (unitOfWork, context) = await CreateDatabase();
+        var userId = await AddUser(context);
+        var otherUserId = await AddUser(context, new AppUserKoboSyncPreferences(), "other");
+
+        var profile = Profile(userId, "kobo-1");
+        profile.ImageSteps.Quality = 90;
+        profile.ImageSteps.Spreads = KoboSpreadMode.Split;
+        context.KoboDeviceProfile.AddRange(profile, Profile(otherUserId, "kobo-2"));
+        context.KoboSyncPoints.AddRange(SyncPoint(userId, "kobo-1"), SyncPoint(userId, "kobo-2"));
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        var syncPoints = await unitOfWork.KoboSyncPointRepository.GetSyncPoints(userId, CancellationToken.None);
+        var withProfile = syncPoints.Single(point => point.DeviceId == "kobo-1");
+        Assert.NotNull(withProfile.Profile);
+        Assert.Equal(profile.Id, withProfile.Profile.Id);
+        Assert.Equal(90, withProfile.Profile.ImageSteps.Quality);
+        Assert.Equal(KoboSpreadMode.Split, withProfile.Profile.ImageSteps.Spreads);
+        Assert.Null(syncPoints.Single(point => point.DeviceId == "kobo-2").Profile);
+    }
+
+    [Fact]
     public async Task DeleteOthersForDeviceId_KeepsProfile()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var userId = await AddUser(context);
 
         var oldSyncPoint = SyncPoint(userId, "kobo-1");
@@ -38,7 +62,7 @@ public class KoboSyncPointRepositoryTests(ITestOutputHelper outputHelper) : Abst
     [Fact]
     public async Task DeleteSyncPointAsync_RemovesItsDevicesProfileOnly()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var userId = await AddUser(context);
 
         var removed = SyncPoint(userId, "kobo-1");
@@ -54,7 +78,7 @@ public class KoboSyncPointRepositoryTests(ITestOutputHelper outputHelper) : Abst
     [Fact]
     public async Task GetDeviceProfile_ImageProcessingOff_StepsComeBackOffButStayStored()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var userId = await AddUser(context);
 
         var profile = Profile(userId, "kobo-1");
@@ -76,7 +100,7 @@ public class KoboSyncPointRepositoryTests(ITestOutputHelper outputHelper) : Abst
     [Fact]
     public async Task GetSyncSourcesAsync_NoKobo_ReturnsNothing()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var userId = await AddUser(context, new AppUserKoboSyncPreferences { CollectionSyncEnabled = true, ReadingListSyncEnabled = true });
         await AddCollection(context, userId);
         await AddReadingList(context, userId);
@@ -90,7 +114,7 @@ public class KoboSyncPointRepositoryTests(ITestOutputHelper outputHelper) : Abst
     [Fact]
     public async Task GetSyncSourcesAsync_NothingSelected_OwnAndPromotedCollectionsAndOwnReadingLists()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var userId = await AddUser(context, new AppUserKoboSyncPreferences { CollectionSyncEnabled = true, ReadingListSyncEnabled = true });
         var otherId = await AddUser(context, new AppUserKoboSyncPreferences(), "other");
         context.KoboSyncPoints.Add(SyncPoint(userId, "kobo-1"));
@@ -110,7 +134,7 @@ public class KoboSyncPointRepositoryTests(ITestOutputHelper outputHelper) : Abst
     [Fact]
     public async Task GetSyncSourcesAsync_SyncOff_SelectionIgnoredButManagedCollectionKept()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var preferences = new AppUserKoboSyncPreferences();
         var userId = await AddUser(context, preferences);
         context.KoboSyncPoints.Add(SyncPoint(userId, "kobo-1"));
@@ -137,7 +161,7 @@ public class KoboSyncPointRepositoryTests(ITestOutputHelper outputHelper) : Abst
     [Fact]
     public async Task GetSyncSourcesAsync_Selected_OnlyThose()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var userId = await AddUser(context, new AppUserKoboSyncPreferences());
         context.KoboSyncPoints.Add(SyncPoint(userId, "kobo-1"));
 

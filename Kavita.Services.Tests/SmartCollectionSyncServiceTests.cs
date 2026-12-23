@@ -113,7 +113,7 @@ public class SmartCollectionSyncServiceTests(ITestOutputHelper outputHelper) : A
     [Fact]
     public async Task LinkSeriesToCollection_MatchesByMalId_EvenWhenNameDiffers()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         // Deliberately mismatched name to prove the id is what matched, not the name
         var series = new SeriesBuilder("Totally Different Local Name")
@@ -136,7 +136,7 @@ public class SmartCollectionSyncServiceTests(ITestOutputHelper outputHelper) : A
     [Fact]
     public async Task LinkSeriesToCollection_MatchesByAniListId()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var series = new SeriesBuilder("Vinland Saga (scanned)")
             .WithFormat(MangaFormat.Archive)
@@ -162,7 +162,7 @@ public class SmartCollectionSyncServiceTests(ITestOutputHelper outputHelper) : A
     [Fact]
     public async Task LinkSeriesToCollection_FallsBackToNameMatch_WhenNoExternalId()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var series = new SeriesBuilder("Naruto")
             .WithFormat(MangaFormat.Archive)
@@ -183,7 +183,7 @@ public class SmartCollectionSyncServiceTests(ITestOutputHelper outputHelper) : A
     [Fact]
     public async Task LinkSeriesToCollection_MatchesOnLocalizedName()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var series = new SeriesBuilder("One Piece")
             .WithFormat(MangaFormat.Archive)
@@ -206,7 +206,7 @@ public class SmartCollectionSyncServiceTests(ITestOutputHelper outputHelper) : A
     [Fact]
     public async Task LinkSeriesToCollection_RespectsFormat()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         // Server has the manga (Archive); the stack entry is the light novel edition, which must not cross-match
         var series = new SeriesBuilder("Overlord")
@@ -231,7 +231,7 @@ public class SmartCollectionSyncServiceTests(ITestOutputHelper outputHelper) : A
     [Fact]
     public async Task LinkSeriesToCollection_AddsSeries_WhenInServerButNotInCollection()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var series = new SeriesBuilder("Chainsaw Man")
             .WithFormat(MangaFormat.Archive)
@@ -255,7 +255,7 @@ public class SmartCollectionSyncServiceTests(ITestOutputHelper outputHelper) : A
     [Fact]
     public async Task LinkSeriesToCollection_SkipsSeries_AlreadyInCollection()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var series = new SeriesBuilder("Bleach")
             .WithFormat(MangaFormat.Archive)
@@ -281,7 +281,7 @@ public class SmartCollectionSyncServiceTests(ITestOutputHelper outputHelper) : A
     [Fact]
     public async Task LinkSeriesToCollection_DoesNotDuplicate_WhenSameSeriesLivesInAnotherLibrary()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         // The same logical series exists in two libraries as distinct rows. The collection already holds the copy from
         // the second library; the server match may resolve to the first. Dedup must be by name+format, not just Id.
@@ -332,7 +332,7 @@ public class SmartCollectionSyncServiceTests(ITestOutputHelper outputHelper) : A
     [Fact]
     public async Task LinkSeriesToCollection_TracksMissing_WhenNotFoundAnywhere()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var service = await Setup(unitOfWork, context, []);
         var collection = await GetCollection(unitOfWork);
@@ -351,7 +351,7 @@ public class SmartCollectionSyncServiceTests(ITestOutputHelper outputHelper) : A
     [Fact]
     public async Task LinkSeriesToCollection_HandlesEmptyName_WithoutMatching()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var service = await Setup(unitOfWork, context, []);
         var collection = await GetCollection(unitOfWork);

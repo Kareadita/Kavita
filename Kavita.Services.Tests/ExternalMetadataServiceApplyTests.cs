@@ -121,7 +121,7 @@ public class ExternalMetadataServiceApplyTests : AbstractDbTest
 
     private async Task<(ExternalMetadataService Service, int SeriesId)> Setup()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var settings = await unitOfWork.SettingsRepository.GetMetadataSettings();
         settings.Enabled = true;
@@ -151,7 +151,7 @@ public class ExternalMetadataServiceApplyTests : AbstractDbTest
         var licenseService = Substitute.For<ILicenseService>();
         licenseService.HasActiveLicense(Arg.Any<bool>(), Arg.Any<CancellationToken>()).Returns(true);
 
-        var service = new ExternalMetadataService(unitOfWork, Substitute.For<ILogger<ExternalMetadataService>>(), mapper,
+        var service = new ExternalMetadataService(unitOfWork, Substitute.For<ILogger<ExternalMetadataService>>(),
             licenseService, Substitute.For<IScrobblingService>(), _eventHub, Substitute.For<ICoverDbService>(),
             _kavitaPlusApi, DetailCache(), Substitute.For<IKavitaPlusAuditService>(), Substitute.For<IImageFileService>());
 

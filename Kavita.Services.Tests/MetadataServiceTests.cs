@@ -96,7 +96,7 @@ public class MetadataServiceTests(ITestOutputHelper outputHelper) : AbstractDbTe
 
     private async Task<Harness> Setup()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         // Matches Program.cs, otherwise libvips' operation cache keeps every file open and Windows refuses the delete
         NetVips.Cache.MaxFiles = 0;

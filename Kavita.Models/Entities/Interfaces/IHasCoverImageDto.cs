@@ -1,7 +1,7 @@
 ﻿namespace Kavita.Models.Entities.Interfaces;
 
 /// <summary>
-/// Special interface to aid to AutoMapper
+/// Indicates that the DTO has a cover image.
 /// </summary>
 public interface IHasCoverImageDto
 {

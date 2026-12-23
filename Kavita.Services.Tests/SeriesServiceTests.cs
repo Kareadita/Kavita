@@ -95,7 +95,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task SeriesDetail_ShouldReturnSpecials()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
 
         context.Library.Add(new LibraryBuilder("Test LIb")
@@ -132,7 +132,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task SeriesDetail_ShouldReturnVolumesAndChapters()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
 
         context.Library.Add(new LibraryBuilder("Test LIb")
@@ -170,7 +170,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task SeriesDetail_ShouldReturnVolumesAndChapters_ButRemove0Chapter()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
 
         context.Library.Add(new LibraryBuilder("Test LIb")
@@ -205,7 +205,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task SeriesDetail_ShouldReturnCorrectNaming_VolumeTitle()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
 
         context.Library.Add(new LibraryBuilder("Test LIb")
@@ -242,7 +242,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task SeriesDetail_ShouldReturnChaptersOnly_WhenBookLibrary()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
 
         context.Library.Add(new LibraryBuilder("Test LIb", LibraryType.Book)
@@ -272,7 +272,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task SeriesDetail_WhenBookLibrary_ShouldReturnVolumesAndSpecial()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
 
         context.Library.Add(new LibraryBuilder("Test LIb", LibraryType.Book)
@@ -310,7 +310,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task SeriesDetail_ShouldSortVolumesByName()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
 
         context.Library.Add(new LibraryBuilder("Test LIb")
@@ -346,7 +346,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task SeriesDetail_Manga_ShouldReturnAppropriatelyNamedTitles()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
 
         context.Library.Add(new LibraryBuilder("Test LIb")
@@ -398,7 +398,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task SeriesDetail_Comic_ShouldReturnAppropriatelyNamedTitles()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
 
         context.Library.Add(new LibraryBuilder("Test LIb", LibraryType.Comic)
@@ -449,7 +449,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task SeriesDetail_ComicVine_ShouldReturnAppropriatelyNamedTitles()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
 
         context.Library.Add(new LibraryBuilder("Test LIb", LibraryType.ComicVine)
@@ -500,7 +500,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task SeriesDetail_Book_ShouldReturnAppropriatelyNamedTitles()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
 
         context.Library.Add(new LibraryBuilder("Test LIb", LibraryType.Book)
@@ -549,7 +549,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task SeriesDetail_LightNovel_ShouldReturnAppropriatelyNamedTitles()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
 
         context.Library.Add(new LibraryBuilder("Test LIb", LibraryType.LightNovel)
@@ -601,7 +601,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task UpdateSeriesMetadata_ShouldCreateEmptyMetadata_IfDoesntExist()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         var s = new SeriesBuilder("Test")
             .Build();
@@ -631,7 +631,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task UpdateSeriesMetadata_ShouldRemoveExistingTags()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         var s = new SeriesBuilder("Test")
             .WithMetadata(new SeriesMetadataBuilder().Build())
@@ -667,7 +667,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task UpdateSeriesMetadata_ShouldAddNewPerson_NoExistingPeople()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         var g = new PersonBuilder("Existing Person").Build();
         await context.SaveChangesAsync();
@@ -707,7 +707,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task UpdateSeriesMetadata_ShouldAddNewPerson_ExistingPeople()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         var s = new SeriesBuilder("Test")
             .WithMetadata(new SeriesMetadataBuilder().Build())
@@ -753,7 +753,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     //[Fact]
     public async Task UpdateSeriesMetadata_ShouldUpdate_ExistingPeople_NewName()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);  // Resets the database for a clean state
 
         // Build series, metadata, and existing people
@@ -807,7 +807,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task UpdateSeriesMetadata_ShouldRemoveExistingPerson()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         var s = new SeriesBuilder("Test")
             .WithMetadata(new SeriesMetadataBuilder().Build())
@@ -843,7 +843,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task UpdateSeriesMetadata_ShouldRemoveExistingPerson_AfterAdding()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         var s = new SeriesBuilder("Test")
             .WithMetadata(new SeriesMetadataBuilder().Build())
@@ -894,7 +894,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task UpdateSeriesMetadata_ShouldLockIfTold()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         var s = new SeriesBuilder("Test")
             .WithMetadata(new SeriesMetadataBuilder().Build())
@@ -931,7 +931,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task UpdateSeriesMetadata_ShouldNotUpdateReleaseYear_IfLessThan1000()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
 
         var s = new SeriesBuilder("Test")
@@ -966,7 +966,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task UpdateSeriesMetadata_ShouldAddNewGenre_NoExistingGenres()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         var s = new SeriesBuilder("Test")
             .WithMetadata(new SeriesMetadataBuilder().Build())
@@ -997,7 +997,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task UpdateSeriesMetadata_ShouldReplaceExistingGenres()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         var s = new SeriesBuilder("Test")
             .WithMetadata(new SeriesMetadataBuilder().Build())
@@ -1032,7 +1032,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task UpdateSeriesMetadata_ShouldRemoveAllGenres()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         var s = new SeriesBuilder("Test")
             .WithMetadata(new SeriesMetadataBuilder().Build())
@@ -1069,7 +1069,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task UpdateSeriesMetadata_ShouldAddNewTag_NoExistingTags()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         var s = new SeriesBuilder("Test")
             .WithMetadata(new SeriesMetadataBuilder().Build())
@@ -1099,7 +1099,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task UpdateSeriesMetadata_ShouldReplaceExistingTags()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         var s = new SeriesBuilder("Test")
             .WithMetadata(new SeriesMetadataBuilder().Build())
@@ -1134,7 +1134,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task UpdateSeriesMetadata_ShouldRemoveAllTags()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         var s = new SeriesBuilder("Test")
             .WithMetadata(new SeriesMetadataBuilder().Build())
@@ -1352,7 +1352,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task UpdateRelatedSeries_ShouldAddAllRelations()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         context.Library.Add(new Library
         {
@@ -1389,7 +1389,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task UpdateRelatedSeries_ShouldAddPrequelWhenAddingSequel()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         context.Library.Add(new Library
         {
@@ -1426,7 +1426,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task UpdateRelatedSeries_DeleteAllRelations()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         context.Library.Add(new Library
         {
@@ -1471,7 +1471,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task UpdateRelatedSeries_DeleteTargetSeries_ShouldSucceed()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         context.Library.Add(new Library
         {
@@ -1519,7 +1519,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task UpdateRelatedSeries_DeleteSourceSeries_ShouldSucceed()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         context.Library.Add(new Library
         {
@@ -1568,7 +1568,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task UpdateRelatedSeries_ShouldNotAllowDuplicates()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         context.Library.Add(new Library
         {
@@ -1614,7 +1614,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task GetRelatedSeries_EditionPrequelSequel_ShouldNotHaveParent()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         context.Library.Add(new Library
         {
@@ -1656,7 +1656,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task SeriesRelation_ShouldAllowDeleteOnLibrary()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
 
         var lib = new LibraryBuilder("Test LIb")
@@ -1694,7 +1694,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task SeriesRelation_ShouldAllowDeleteOnLibrary_WhenSeriesCrossLibraries()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         var user = new AppUserBuilder("majora2007", string.Empty).Build();
         var lib1 = new LibraryBuilder("Test LIb")
@@ -1757,7 +1757,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task DeleteMultipleSeries_ShouldDeleteSeries()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         var user = new AppUserBuilder("majora2007", string.Empty).Build();
         var lib1 = new LibraryBuilder("Test LIb")
@@ -1850,7 +1850,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task GetEstimatedChapterCreationDate_NoNextChapter_InvalidType()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
 
         context.Library.Add(new LibraryBuilder("Test LIb", LibraryType.Book)
@@ -1876,7 +1876,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task GetEstimatedChapterCreationDate_NoNextChapter_InvalidPublicationStatus()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
 
         context.Library.Add(new LibraryBuilder("Test LIb")
@@ -1902,7 +1902,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task GetEstimatedChapterCreationDate_NoNextChapter_Only2Chapters()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
 
         context.Library.Add(new LibraryBuilder("Test LIb", LibraryType.Book)
@@ -1928,7 +1928,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task GetEstimatedChapterCreationDate_NextChapter_ChaptersMonthApart()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         var now = DateTime.Parse("2021-01-01", CultureInfo.InvariantCulture); // 10/31/2024 can trigger an edge case bug
 
@@ -2017,7 +2017,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task GetProfilePrivacyStatements_SameUser_ReturnsNoStatements()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         var (a, _, _) = await SeedProfileSharing(context, aLibs: [0, 1], bLibs: [0]);
         await SetSocialPreferences(context, a);
@@ -2030,7 +2030,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task GetProfilePrivacyStatements_HidesLibrariesRequestingUserCannotAccess()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         // A: X,Y,Z   B: X
         var (a, b, libs) = await SeedProfileSharing(context, aLibs: [0, 1, 2], bLibs: [0]);
@@ -2046,7 +2046,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task GetProfilePrivacyStatements_SocialLibrariesSubset_HidesEverythingOutsideSubset()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         // A: X,Y,Z   B: X,Z   A shares only X
         var (a, b, libs) = await SeedProfileSharing(context, aLibs: [0, 1, 2], bLibs: [0, 2]);
@@ -2061,7 +2061,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task GetProfilePrivacyStatements_SocialLibrariesOutsideRequestingUserAccess_AreHidden()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         // A: X,Y   B: X   A shares Y only
         var (a, b, libs) = await SeedProfileSharing(context, aLibs: [0, 1], bLibs: [0]);
@@ -2076,7 +2076,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task GetProfilePrivacyStatements_IdenticalAccess_EmitsNoLibraryStatement()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         var (a, b, _) = await SeedProfileSharing(context, aLibs: [0, 1], bLibs: [0, 1]);
         await SetSocialPreferences(context, a);
@@ -2090,7 +2090,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task GetProfilePrivacyStatements_NoSharedLibraries_HidesAllOfSharersLibraries()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         var (a, b, libs) = await SeedProfileSharing(context, aLibs: [0, 1], bLibs: [2]);
         await SetSocialPreferences(context, a);
@@ -2103,7 +2103,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task GetProfilePrivacyStatements_ExcludesUnknownRating_WhenEitherUserDisallowsIt()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         var (a, b, _) = await SeedProfileSharing(context, aLibs: [0], bLibs: [0]);
         await SetSocialPreferences(context, a, includeUnknowns: true);
@@ -2119,7 +2119,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task GetProfilePrivacyStatements_UsesLowerOfSharerAndViewerAgeRating()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         var (a, b, _) = await SeedProfileSharing(context, aLibs: [0], bLibs: [0]);
         await SetSocialPreferences(context, a, maxAgeRating: AgeRating.Mature17Plus);
@@ -2135,7 +2135,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task GetProfilePrivacyStatements_SharerHasNoAgeCap_ViewerRestrictionStillApplies()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         var (a, b, _) = await SeedProfileSharing(context, aLibs: [0], bLibs: [0]);
         await SetSocialPreferences(context, a, maxAgeRating: AgeRating.NotApplicable);
@@ -2153,7 +2153,7 @@ public class SeriesServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [InlineData(FilterCombination.And)]
     public async Task ProfilePrivacyRestrictions_CannotBeBypassedByClientFilterCombination(FilterCombination combination)
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var seriesService = Setup(unitOfWork);
         // A: X,Y   B: X
         var (a, b, libs) = await SeedProfileSharing(context, aLibs: [0, 1], bLibs: [0]);

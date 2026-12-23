@@ -1,6 +1,5 @@
 using System.Linq;
 using System.Threading.Tasks;
-using AutoMapper;
 using Hangfire;
 using Hangfire.InMemory;
 using Kavita.API.Services;
@@ -29,7 +28,7 @@ public class LibraryControllerTests(ITestOutputHelper outputHelper) : AbstractDb
     public async Task AddLibrary_AdminSavedElsewhereMeanwhile_CreatesLibraryAndSideNav()
     {
         JobStorage.Current = new InMemoryStorage();
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var admin = new AppUserBuilder("admin", "admin@scrubbed.invalid").Build();
         context.AppUser.Add(admin);
         await context.SaveChangesAsync();
@@ -38,7 +37,7 @@ public class LibraryControllerTests(ITestOutputHelper outputHelper) : AbstractDb
         // A token refresh in another tab saves the admin row while this request holds it
         await context.Database.ExecuteSqlRawAsync("UPDATE AspNetUsers SET RowVersion = RowVersion + 2 WHERE Id = {0}", admin.Id);
 
-        var result = await CreateController(unitOfWork, mapper, admin.Id).AddLibrary(new UpdateLibraryDto
+        var result = await CreateController(unitOfWork, admin.Id).AddLibrary(new UpdateLibraryDto
         {
             Name = "New Library",
             Type = LibraryType.Manga,
@@ -57,7 +56,7 @@ public class LibraryControllerTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task GetEmptyState_NonAdmin_GetsNoLibraryDetails()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var library = new LibraryBuilder("My Books", LibraryType.Book)
             .WithFolderPath(new FolderPathBuilder(Root + "books/").Build())
             .Build();
@@ -67,14 +66,14 @@ public class LibraryControllerTests(ITestOutputHelper outputHelper) : AbstractDb
         context.AppUser.Add(user);
         await context.SaveChangesAsync();
 
-        var result = await CreateController(unitOfWork, mapper, user.Id).GetEmptyState();
+        var result = await CreateController(unitOfWork, user.Id).GetEmptyState();
 
         var emptyState = Assert.IsType<LibraryEmptyStateDto>(Assert.IsType<OkObjectResult>(result.Result).Value);
         Assert.False(emptyState.HasSeries);
         Assert.Empty(emptyState.Libraries);
     }
 
-    private static LibraryController CreateController(Kavita.API.Database.IUnitOfWork unitOfWork, IMapper mapper, int userId)
+    private static LibraryController CreateController(Kavita.API.Database.IUnitOfWork unitOfWork, int userId)
     {
         var userContext = Substitute.For<IUserContext>();
         userContext.GetUserIdOrThrow().Returns(userId);
@@ -83,7 +82,7 @@ public class LibraryControllerTests(ITestOutputHelper outputHelper) : AbstractDb
         var localization = Substitute.For<ILocalizationService>();
         localization.TranslateAsync(Arg.Any<int>(), Arg.Any<string>(), Arg.Any<object[]>()).Returns(ci => ci.ArgAt<string>(1));
 
-        return new LibraryController(Substitute.For<IDirectoryService>(), Substitute.For<ILogger<LibraryController>>(), mapper,
+        return new LibraryController(Substitute.For<IDirectoryService>(), Substitute.For<ILogger<LibraryController>>(),
             Substitute.For<ITaskScheduler>(), unitOfWork, Substitute.For<IEventHub>(), Substitute.For<IFolderWatchService>(),
             localization)
         {

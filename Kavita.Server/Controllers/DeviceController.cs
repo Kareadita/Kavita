@@ -1,7 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using AutoMapper;
 using Kavita.API.Database;
 using Kavita.API.Repositories;
 using Kavita.API.Services;
@@ -12,6 +11,7 @@ using Kavita.Models.DTOs.Device.ClientDevice;
 using Kavita.Models.DTOs.Device.EmailDevice;
 using Kavita.Models.DTOs.Progress;
 using Kavita.Models.DTOs.SignalR;
+using Kavita.Models.Mappers;
 using Kavita.Server.Attributes;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -26,7 +26,6 @@ public class DeviceController(
     IDeviceService deviceService,
     IEventHub eventHub,
     ILocalizationService localizationService,
-    IMapper mapper,
     IClientDeviceService clientDeviceService)
     : BaseApiController
 {
@@ -48,7 +47,7 @@ public class DeviceController(
             if (device == null)
                 return BadRequest(await localizationService.TranslateAsync(UserId, "generic-device-create"));
 
-            return Ok(mapper.Map<EmailDeviceDto>(device));
+            return Ok(DeviceMapper.ToEmailDeviceDto(device));
         }
         catch (KavitaException ex)
         {
@@ -72,7 +71,7 @@ public class DeviceController(
         var device = await deviceService.Update(dto, user, ct);
         if (device == null) return BadRequest(await localizationService.TranslateAsync(UserId, "generic-device-update"));
 
-        return Ok(mapper.Map<EmailDeviceDto>(device));
+        return Ok(DeviceMapper.ToEmailDeviceDto(device));
     }
 
     /// <summary>

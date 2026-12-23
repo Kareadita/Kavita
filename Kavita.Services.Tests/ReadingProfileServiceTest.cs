@@ -1,4 +1,3 @@
-using AutoMapper;
 using Kavita.API.Database;
 using Kavita.API.Repositories;
 using Kavita.API.Services;
@@ -11,6 +10,7 @@ using Kavita.Models.DTOs;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.User;
+using Kavita.Models.Mappers;
 using Kavita.Services.Reading;
 using Microsoft.EntityFrameworkCore;
 using NSubstitute;
@@ -25,7 +25,7 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     /// Does not add a default reading profile
     /// </summary>
     /// <returns></returns>
-    private static async Task<(ReadingProfileService, AppUser, Library, Series)> Setup(IUnitOfWork unitOfWork, DataContext context, IMapper mapper)
+    private static async Task<(ReadingProfileService, AppUser, Library, Series)> Setup(IUnitOfWork unitOfWork, DataContext context)
     {
         var user = new AppUserBuilder("amelia", "amelia@localhost").Build();
         context.AppUser.Add(user);
@@ -46,7 +46,7 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
 
         await unitOfWork.CommitAsync();
 
-        var rps = new ReadingProfileService(unitOfWork, Substitute.For<ILocalizationService>(), mapper);
+        var rps = new ReadingProfileService(unitOfWork, Substitute.For<ILocalizationService>());
         user = await unitOfWork.UserRepository.GetUserByIdAsync(1, AppUserIncludes.UserPreferences);
 
         return (rps, user, library, series);
@@ -57,8 +57,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task ImplicitProfileFirst()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, _, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, _, series) = await Setup(unitOfWork, context);
 
         var profile = new AppUserReadingProfileBuilder(user.Id)
             .WithKind(ReadingProfileKind.Implicit)
@@ -88,8 +88,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task CantDeleteDefaultReadingProfile()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, _, _) = await Setup(unitOfWork, context);
 
         var profile = await context.AppUserReadingProfiles
             .FirstOrDefaultAsync(rp => rp.Kind == ReadingProfileKind.Default);
@@ -115,8 +115,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task CreateImplicitSeriesReadingProfile()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, _, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, _, series) = await Setup(unitOfWork, context);
 
         var dto = new UserReadingProfileDto
         {
@@ -136,8 +136,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task UpdateImplicitReadingProfile_DoesNotCreateNew()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, _, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, _, series) = await Setup(unitOfWork, context);
 
         var dto = new UserReadingProfileDto
         {
@@ -174,8 +174,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task GetCorrectProfile()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, lib, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, lib, series) = await Setup(unitOfWork, context);
 
         var profile = new AppUserReadingProfileBuilder(user.Id)
             .WithSeries(series)
@@ -214,8 +214,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task ReplaceReadingProfile()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, _, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, _, series) = await Setup(unitOfWork, context);
 
         var profile1 = new AppUserReadingProfileBuilder(user.Id)
             .WithSeries(series)
@@ -243,8 +243,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task DeleteReadingProfile()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, _, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, _, series) = await Setup(unitOfWork, context);
 
         var profile1 = new AppUserReadingProfileBuilder(user.Id)
             .WithSeries(series)
@@ -263,8 +263,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task BulkAddReadingProfiles()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, lib, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, lib, series) = await Setup(unitOfWork, context);
 
         for (var i = 0; i < 10; i++)
         {
@@ -312,10 +312,10 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task BulkAssignDeletesImplicit()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, lib, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, lib, _) = await Setup(unitOfWork, context);
 
-        var implicitProfile = mapper.Map<UserReadingProfileDto>(new AppUserReadingProfileBuilder(user.Id)
+        var implicitProfile = UserMapper.ToReadingProfileDto(new AppUserReadingProfileBuilder(user.Id)
             .Build());
 
         var profile = new AppUserReadingProfileBuilder(user.Id)
@@ -358,10 +358,10 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task AddDeletesImplicit()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, _, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, _, series) = await Setup(unitOfWork, context);
 
-        var implicitProfile = mapper.Map<UserReadingProfileDto>(new AppUserReadingProfileBuilder(user.Id)
+        var implicitProfile = UserMapper.ToReadingProfileDto(new AppUserReadingProfileBuilder(user.Id)
             .WithKind(ReadingProfileKind.Implicit)
             .Build());
 
@@ -392,8 +392,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task CreateReadingProfile()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, _, _) = await Setup(unitOfWork, context);
 
         var dto = new UserReadingProfileDto
         {
@@ -432,8 +432,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task ClearSeriesProfile_RemovesImplicitAndUnlinksExplicit()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, _, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, _, series) = await Setup(unitOfWork, context);
 
         var implicitProfile = new AppUserReadingProfileBuilder(user.Id)
             .WithSeries(series)
@@ -470,8 +470,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task AddProfileToLibrary_AddsAndOverridesExisting()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, lib, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, lib, _) = await Setup(unitOfWork, context);
 
         var profile = new AppUserReadingProfileBuilder(user.Id)
             .WithName("Library Profile")
@@ -509,8 +509,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task GetCorrectProfile_WithMatchingDevice()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, lib, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, lib, series) = await Setup(unitOfWork, context);
 
         const int deviceId = 1;
 
@@ -548,8 +548,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task GetCorrectProfile_WithNonMatchingDevice()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, lib, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, lib, series) = await Setup(unitOfWork, context);
 
         const int deviceId = 1;
         const int otherDeviceId = 2;
@@ -583,8 +583,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task GetCorrectProfile_DeviceVsNoDevice_SeriesLevel()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, _, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, _, series) = await Setup(unitOfWork, context);
 
         const int deviceId = 1;
 
@@ -616,8 +616,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task GetCorrectProfile_DeviceVsNoDevice_LibraryLevel()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, lib, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, lib, series) = await Setup(unitOfWork, context);
 
         const int deviceId = 1;
 
@@ -649,8 +649,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task GetCorrectProfile_ImplicitWithDevice()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, _, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, _, series) = await Setup(unitOfWork, context);
 
         const int deviceId = 1;
 
@@ -690,8 +690,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task GetCorrectProfile_ComplexHierarchy_WithDevice()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, lib, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, lib, series) = await Setup(unitOfWork, context);
 
         const int deviceId = 1;
         const int otherDeviceId = 2;
@@ -755,8 +755,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task GetCorrectProfile_ComplexHierarchy_NoDevice()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, lib, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, lib, series) = await Setup(unitOfWork, context);
 
         const int deviceId = 1;
 
@@ -812,8 +812,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task GetCorrectProfile_OnlyDeviceProfiles_NoMatch()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, lib, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, lib, series) = await Setup(unitOfWork, context);
 
         const int deviceId = 1;
         const int otherDeviceId = 2;
@@ -847,8 +847,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task PromoteImplicitProfile_ConvertsImplicitToUser()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, _, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, _, series) = await Setup(unitOfWork, context);
 
         var implicitProfile = new AppUserReadingProfileBuilder(user.Id)
             .WithSeries(series)
@@ -873,8 +873,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task PromoteImplicitProfile_WithDevice_OnlyRemovesFromMatchingDeviceProfiles()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, _, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, _, series) = await Setup(unitOfWork, context);
 
         const int deviceId = 1;
         const int otherDeviceId = 2;
@@ -930,8 +930,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task PromoteImplicitProfile_DoesNotAffectOtherUsersProfiles()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, lib, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, lib, series) = await Setup(unitOfWork, context);
 
         var otherUser = new AppUserBuilder("otheruser", "other@email.com").Build();
         context.AppUser.Add(otherUser);
@@ -964,8 +964,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task PromoteImplicitProfile_DoesNotRemoveFromPromotedProfile()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, _, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, _, series) = await Setup(unitOfWork, context);
 
         var implicitProfile = new AppUserReadingProfileBuilder(user.Id)
             .WithSeries(series)
@@ -986,8 +986,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task PromoteImplicitProfile_ThrowsIfProfileDoesNotBelongToUser()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, _, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, _, series) = await Setup(unitOfWork, context);
 
         var otherUser = new AppUserBuilder("otheruser", "other@email.com").Build();
         context.AppUser.Add(otherUser);
@@ -1010,8 +1010,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task PromoteImplicitProfile_ThrowsIfProfileIsNotImplicit()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, _, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, _, series) = await Setup(unitOfWork, context);
 
         var userProfile = new AppUserReadingProfileBuilder(user.Id)
             .WithSeries(series)
@@ -1034,8 +1034,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task UpdateParent_WithDevice_OnlyRemovesMatchingImplicitProfiles()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, lib, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, lib, series) = await Setup(unitOfWork, context);
 
         const int deviceId = 1;
         const int otherDeviceId = 2;
@@ -1099,8 +1099,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task UpdateParent_NoDevice_OnlyRemovesNoDeviceImplicitProfiles()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, lib, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, lib, series) = await Setup(unitOfWork, context);
 
         const int deviceId = 1;
 
@@ -1149,8 +1149,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task UpdateParent_WithDevice_AllowsMultipleDeviceSpecificImplicits()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, lib, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, lib, series) = await Setup(unitOfWork, context);
 
         const int device1 = 1;
         const int device2 = 2;
@@ -1231,8 +1231,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task AddProfileToSeries_WithDevice_OnlyRemovesImplicitWithSameDevice()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, _, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, _, series) = await Setup(unitOfWork, context);
 
         const int deviceId = 1;
         const int otherDeviceId = 2;
@@ -1289,8 +1289,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task AddProfileToSeries_NoDevice_OnlyRemovesImplicitWithNoDevice()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, _, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, _, series) = await Setup(unitOfWork, context);
 
         const int deviceId = 1;
 
@@ -1332,8 +1332,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task AddProfileToSeries_WithMultipleDevices_RemovesImplicitsForAllDevices()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, _, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, _, series) = await Setup(unitOfWork, context);
 
         const int device1 = 1;
         const int device2 = 2;
@@ -1404,8 +1404,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task AddProfileToSeries_ImplicitWithMultipleDevices_RemovedIfAnyDeviceMatches()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, _, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, _, series) = await Setup(unitOfWork, context);
 
         const int device1 = 1;
         const int device2 = 2;
@@ -1455,8 +1455,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task AddProfileToSeries_ThrowsIfProfileDoesNotBelongToUser()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, _, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, _, series) = await Setup(unitOfWork, context);
 
         var otherUser = new AppUserBuilder("otheruser", "other@email.com").Build();
         context.AppUser.Add(otherUser);
@@ -1481,8 +1481,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task ClearSeriesProfile_RemovesAllProfilesForSeriesRegardlessOfKindOrDevice()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, _, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, _, series) = await Setup(unitOfWork, context);
 
         var userProfileDevice1 = new AppUserReadingProfileBuilder(user.Id)
             .WithSeries(series)
@@ -1534,8 +1534,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task SetProfileDevices_Basic()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, _, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, _, series) = await Setup(unitOfWork, context);
 
         const int device1 = 1;
         const int device2 = 2;
@@ -1586,8 +1586,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task SetProfileDevices_RemovesDuplicateSeriesLinks_SameDevice()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, _, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, _, series) = await Setup(unitOfWork, context);
 
         const int device1 = 1;
 
@@ -1625,8 +1625,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task SetProfileDevices_RemovesDuplicateSeriesLinks_MultipleDevices()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, _, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, _, series) = await Setup(unitOfWork, context);
 
         const int device1 = 1;
         const int device2 = 2;
@@ -1664,8 +1664,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task SetProfileDevices_RemovesDuplicateLibraryLinks()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, lib, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, lib, _) = await Setup(unitOfWork, context);
 
         const int device1 = 1;
 
@@ -1702,8 +1702,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task SetProfileDevices_RemovesDuplicates_BothSeriesAndLibrary()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, _, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, _, series) = await Setup(unitOfWork, context);
 
         var lib2 = new LibraryBuilder("Library 2").Build();
         user.Libraries.Add(lib2);
@@ -1741,8 +1741,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task SetProfileDevices_OnlyRemovesConflictingDeviceLinks()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, lib, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, lib, series) = await Setup(unitOfWork, context);
 
         var series2 = new SeriesBuilder("Series 2").Build();
         lib.Series.Add(series2);
@@ -1779,8 +1779,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task SetProfileDevices_DoesNotAffectNoDeviceProfiles()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, _, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, _, series) = await Setup(unitOfWork, context);
 
         const int device1 = 1;
 
@@ -1810,8 +1810,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task SetProfileDevices_SettingToNoDevice_RemovesDuplicatesWithNoDevice()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, _, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, _, series) = await Setup(unitOfWork, context);
 
         const int device1 = 1;
 
@@ -1843,8 +1843,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task SetProfileDevices_RemovesMultipleConflicts()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, _, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, _, series) = await Setup(unitOfWork, context);
 
         const int device1 = 1;
 
@@ -1888,8 +1888,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task SetProfileDevices_DoesNotRemoveImplicitProfiles()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, _, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, _, series) = await Setup(unitOfWork, context);
 
         const int device1 = 1;
 
@@ -1921,8 +1921,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task SetProfileDevices_WorksWithComplexScenario()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, lib, series) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, lib, series) = await Setup(unitOfWork, context);
 
         var series2 = new SeriesBuilder("Series 2").Build();
         var series3 = new SeriesBuilder("Series 3").Build();
@@ -1979,8 +1979,8 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task SetProfileDevices_ThrowsIfProfileDoesNotBelongToUser()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (rps, user, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (rps, user, _, _) = await Setup(unitOfWork, context);
 
         var otherUser = new AppUserBuilder("otheruser", "other@email.com").Build();
         context.AppUser.Add(otherUser);
@@ -2009,7 +2009,7 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task UpdateFields_UpdatesAll()
     {
-        var (_, _, mapper) = await CreateDatabase();
+        var (_, _) = await CreateDatabase();
 
         var profile = new AppUserReadingProfile();
         var dto = new UserReadingProfileDto();
@@ -2019,7 +2019,7 @@ public class ReadingProfileServiceTest(ITestOutputHelper outputHelper): Abstract
 
         ReadingProfileService.UpdateReaderProfileFields(profile, dto);
 
-        var newDto = mapper.Map<UserReadingProfileDto>(profile);
+        var newDto = UserMapper.ToReadingProfileDto(profile);
 
         Assert.True(RandfHelper.AreSimpleFieldsEqual(dto, newDto,
             ["<Id>k__BackingField", "<UserId>k__BackingField"]));

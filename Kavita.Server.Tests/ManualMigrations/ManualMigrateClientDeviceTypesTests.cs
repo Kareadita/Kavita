@@ -19,7 +19,7 @@ public class ManualMigrateClientDeviceTypesTests(ITestOutputHelper testOutputHel
     [Fact]
     public async Task MigratedRows_MatchTheNextLiveRequest()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var user = new AppUserBuilder("joe", "joe@localhost").Build();
         context.AppUser.Add(user);
         await context.SaveChangesAsync();

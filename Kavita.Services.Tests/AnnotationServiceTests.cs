@@ -1,4 +1,3 @@
-using AutoMapper;
 using Kavita.API.Database;
 using Kavita.API.Repositories;
 using Kavita.API.Services;
@@ -26,8 +25,8 @@ public class AnnotationServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task CreateAnnotationTest()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (user, annotationService, bookService, chapter, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (user, annotationService, bookService, chapter, _) = await Setup(unitOfWork, context);
 
         // No highlight or Selected Text
         await Assert.ThrowsAsync<KavitaException>(async () =>
@@ -60,8 +59,8 @@ public class AnnotationServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task UpdateAnnotationTestFailures()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (user, annotationService, _, chapter, eventHub) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (user, annotationService, _, chapter, eventHub) = await Setup(unitOfWork, context);
 
         // Can't update without id
         await Assert.ThrowsAsync<KavitaException>(async () =>
@@ -85,8 +84,8 @@ public class AnnotationServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task UpdateAnnotationTestChanges()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (user, annotationService, _, chapter, eventHub) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (user, annotationService, _, chapter, eventHub) = await Setup(unitOfWork, context);
 
         var dto = await CreateSimpleAnnotation(annotationService, user, chapter);
 
@@ -181,8 +180,7 @@ public class AnnotationServiceTests(ITestOutputHelper outputHelper): AbstractDbT
 
     private static async Task<(AppUser, IAnnotationService, IBookService, Chapter, IEventHub)> Setup(
         IUnitOfWork unitOfWork,
-        DataContext context,
-        IMapper mapper)
+        DataContext context)
     {
         var user = new AppUserBuilder("defaultAdmin", "defaultAdmin@localhost")
             .WithRole(PolicyConstants.AdminRole)
@@ -192,7 +190,6 @@ public class AnnotationServiceTests(ITestOutputHelper outputHelper): AbstractDbT
             null!,
             Substitute.For<ILogger<AccountService>>(),
             unitOfWork,
-            mapper,
             Substitute.For<ILocalizationService>()
         ).SeedUser(user);
 

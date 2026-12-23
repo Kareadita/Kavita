@@ -162,7 +162,7 @@ public class CompositeCoverServiceTests : AbstractDbTest, IDisposable
 
     private async Task<(ICompositeCoverService Service, DataContext Context)> Setup()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var directoryService = Substitute.For<IDirectoryService>();
         directoryService.CoverImageDirectory.Returns(_covers);

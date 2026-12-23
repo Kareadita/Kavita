@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Threading;
-using AutoMapper;
 using Hangfire;
 using Kavita.API.Database;
 using Kavita.API.Services;
@@ -13,6 +12,7 @@ using Kavita.Models.DTOs;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Progress;
 using Kavita.Models.Entities.User;
+using Kavita.Models.Mappers;
 using Kavita.Services.Extensions;
 using Microsoft.Extensions.Logging;
 
@@ -24,7 +24,6 @@ namespace Kavita.Services;
 /// </summary>
 public class TachiyomiService(
     IUnitOfWork unitOfWork,
-    IMapper mapper,
     ILogger<TachiyomiService> logger,
     IReaderService readerService)
     : ITachiyomiService
@@ -55,7 +54,7 @@ public class TachiyomiService(
         }
 
         // Progress is just on a chapter, return as is
-        return mapper.Map<TachiyomiChapterDto>(chapter);
+        return ChapterMapper.ToTachiyomiDto(chapter);
     }
 
     private static TachiyomiChapterDto CreateTachiyomiChapterDto(float number)

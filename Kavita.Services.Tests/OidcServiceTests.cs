@@ -1,6 +1,5 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using AutoMapper;
 using Kavita.API.Database;
 using Kavita.API.Services;
 using Kavita.API.Services.Metadata;
@@ -37,8 +36,8 @@ public class OidcServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(ou
     [Fact]
     public async Task UserSync_Username()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (oidcService, _, _, userManager) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (oidcService, _, _, userManager) = await Setup(unitOfWork, context);
 
         var user = new AppUserBuilder("holo", "holo@localhost")
             .WithIdentityProvider(IdentityProvider.OpenIdConnect)
@@ -85,8 +84,8 @@ public class OidcServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(ou
     [Fact]
     public async Task UserSync_DatabaseFailure_IsNotARejection()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (oidcService, _, _, userManager) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (oidcService, _, _, userManager) = await Setup(unitOfWork, context);
 
         var user = new AppUserBuilder("holo", "holo@localhost")
             .WithIdentityProvider(IdentityProvider.OpenIdConnect)
@@ -107,8 +106,8 @@ public class OidcServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(ou
     [Fact]
     public async Task UserSync_CustomClaim()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (oidcService, user, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (oidcService, user, _, _) = await Setup(unitOfWork, context);
 
         var mangaLib = new LibraryBuilder("Manga", LibraryType.Manga).Build();
         var lightNovelsLib = new LibraryBuilder("Light Novels", LibraryType.LightNovel).Build();
@@ -160,8 +159,8 @@ public class OidcServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(ou
     [Fact]
     public async Task UserSync_CustomPrefix()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (oidcService, user, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (oidcService, user, _, _) = await Setup(unitOfWork, context);
 
         var mangaLib = new LibraryBuilder("Manga", LibraryType.Manga).Build();
         var lightNovelsLib = new LibraryBuilder("Light Novels", LibraryType.LightNovel).Build();
@@ -213,8 +212,8 @@ public class OidcServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(ou
     [Fact]
     public async Task SyncRoles()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (oidcService, user, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (oidcService, user, _, _) = await Setup(unitOfWork, context);
 
         var claims = new List<Claim>
         {
@@ -264,8 +263,8 @@ public class OidcServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(ou
     [Fact]
     public async Task SyncLibraries()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (oidcService, user, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (oidcService, user, _, _) = await Setup(unitOfWork, context);
 
         var mangaLib = new LibraryBuilder("Manga", LibraryType.Manga).Build();
         var lightNovelsLib = new LibraryBuilder("Light Novels", LibraryType.LightNovel).Build();
@@ -310,8 +309,8 @@ public class OidcServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(ou
     [Fact]
     public async Task SyncAgeRestrictions_NoRestrictions()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (oidcService, user, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (oidcService, user, _, _) = await Setup(unitOfWork, context);
 
         var claims = new List<Claim>()
         {
@@ -337,8 +336,8 @@ public class OidcServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(ou
     [Fact]
     public async Task SyncAgeRestrictions_IncludeUnknowns()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (oidcService, user, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (oidcService, user, _, _) = await Setup(unitOfWork, context);
 
         var claims = new List<Claim>()
         {
@@ -364,8 +363,8 @@ public class OidcServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(ou
     [Fact]
     public async Task SyncAgeRestriction_AdminNone()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (oidcService, user, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (oidcService, user, _, _) = await Setup(unitOfWork, context);
 
         var claims = new List<Claim>()
         {
@@ -391,8 +390,8 @@ public class OidcServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(ou
     [Fact]
     public async Task SyncAgeRestriction_MultipleAgeRestrictionClaims()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (oidcService, user, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (oidcService, user, _, _) = await Setup(unitOfWork, context);
 
         var claims = new List<Claim>()
         {
@@ -418,8 +417,8 @@ public class OidcServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(ou
     [Fact]
     public async Task SyncAgeRestriction_NoAgeRestrictionClaims()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (oidcService, user, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (oidcService, user, _, _) = await Setup(unitOfWork, context);
 
         var identity = new ClaimsIdentity([]);
         var principal = new ClaimsPrincipal(identity);
@@ -451,8 +450,8 @@ public class OidcServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(ou
     [Fact]
     public async Task SyncUserSettings_DontChangeDefaultAdmin()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (oidcService, _, _, userManager) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (oidcService, _, _, userManager) = await Setup(unitOfWork, context);
 
         // Make user default user
         var user = await unitOfWork.UserRepository.GetDefaultAdminUser();
@@ -494,8 +493,8 @@ public class OidcServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(ou
     [Fact]
     public async Task FindBestAvailableName_NoDuplicates()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (oidcService, _, _, userManager) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (oidcService, _, _, userManager) = await Setup(unitOfWork, context);
 
 
         const string preferredName = "PreferredName";
@@ -573,8 +572,8 @@ public class OidcServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(ou
     [Fact]
     public async Task LoginOrCreate_ShouldThrow_WhenNoRoleProvided()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (oidcService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (oidcService, _, _, _) = await Setup(unitOfWork, context);
 
         var settingsService = CreateSettingsService(unitOfWork);
 
@@ -593,8 +592,8 @@ public class OidcServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(ou
     [Fact]
     public async Task LoginOrCreate_ShouldSucceed_WhenLoginRoleProvided()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (oidcService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (oidcService, _, _, _) = await Setup(unitOfWork, context);
 
         var settingsService = CreateSettingsService(unitOfWork);
 
@@ -630,8 +629,8 @@ public class OidcServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(ou
     [Fact]
     public async Task LoginOrCreate_ShouldSucceed_WhenAdminRoleProvided()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (oidcService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (oidcService, _, _, _) = await Setup(unitOfWork, context);
 
         var settingsService = CreateSettingsService(unitOfWork);
 
@@ -655,8 +654,8 @@ public class OidcServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(ou
     [Fact]
     public async Task LoginOrCreate_ShouldSucceed_WhenRoleMatchesCaseInsensitive()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (oidcService, _, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (oidcService, _, _, _) = await Setup(unitOfWork, context);
 
         var settingsService = CreateSettingsService(unitOfWork);
 
@@ -682,8 +681,8 @@ public class OidcServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(ou
     [InlineData(true)]
     public async Task LoginOrCreate_ExistingUserWithoutLoginRole_IsRefused(bool syncUserSettings)
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (oidcService, user, _, userManager) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (oidcService, user, _, userManager) = await Setup(unitOfWork, context);
 
         var settings = await unitOfWork.SettingsRepository.GetSettingsDtoAsync();
         settings.OidcConfig.SyncUserSettings = syncUserSettings;
@@ -703,8 +702,8 @@ public class OidcServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(ou
     [Fact]
     public async Task LoginOrCreate_ExistingUserWithLoginRole_Succeeds()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (oidcService, user, _, userManager) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (oidcService, user, _, userManager) = await Setup(unitOfWork, context);
 
         user.OidcId = "123";
         await userManager.UpdateAsync(user);
@@ -731,8 +730,8 @@ public class OidcServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(ou
     [Fact]
     public async Task RefreshCookieToken_StaleCookieAfterRotation_ReusesNewTokens()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (oidcService, user, _, _) = await Setup(unitOfWork, context, mapper, CreateConfigurationManager());
+        var (unitOfWork, context) = await CreateDatabase();
+        var (oidcService, user, _, _) = await Setup(unitOfWork, context, CreateConfigurationManager());
         var oldToken = UniqueRefreshToken();
 
         using var httpTest = new HttpTest();
@@ -756,9 +755,9 @@ public class OidcServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(ou
     [Fact]
     public async Task RefreshCookieToken_ConcurrentRequests_RefreshTokenOnce()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var retriever = new GatedConfigurationRetriever();
-        var (oidcService, user, _, _) = await Setup(unitOfWork, context, mapper, CreateConfigurationManager(retriever));
+        var (oidcService, user, _, _) = await Setup(unitOfWork, context, CreateConfigurationManager(retriever));
         var oldToken = UniqueRefreshToken();
 
         using var httpTest = new HttpTest();
@@ -837,7 +836,7 @@ public class OidcServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(ou
     private static ClaimsPrincipal BuildPrincipal(IEnumerable<Claim> claims)
         => new(new ClaimsIdentity(claims));
 
-    private async Task<(OidcService, AppUser, IAccountService, UserManager<AppUser>)> Setup(IUnitOfWork unitOfWork, DataContext context, IMapper mapper,
+    private async Task<(OidcService, AppUser, IAccountService, UserManager<AppUser>)> Setup(IUnitOfWork unitOfWork, DataContext context,
         ConfigurationManager<OpenIdConnectConfiguration>? configurationManager = null)
     {
         // Remove the default library created with the AbstractDbTest class
@@ -926,7 +925,7 @@ public class OidcServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(ou
         await userManager.CreateAsync(defaultAdmin);
 
         var accountService = new AccountService(userManager, Substitute.For<ILogger<AccountService>>(),
-            unitOfWork, mapper, Substitute.For<ILocalizationService>());
+            unitOfWork, Substitute.For<ILocalizationService>());
         var oidcService = new OidcService(Substitute.For<ILogger<OidcService>>(), userManager, unitOfWork,
             accountService, Substitute.For<IEmailService>(), Substitute.For<ICoverDbService>(),
             Substitute.For<IAuthKeyService>(), configurationManager);

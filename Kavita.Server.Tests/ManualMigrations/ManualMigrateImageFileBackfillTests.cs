@@ -35,7 +35,7 @@ public class ManualMigrateImageFileBackfillTests(ITestOutputHelper testOutputHel
     [Fact]
     public async Task SharedName_OneChapterRow()
     {
-        var (_, context, _) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         var series = await AddSeries(context, "v1_c1.webp", "v1_c1.webp", "v1_c1.webp");
 
         await RunBackfill(context);
@@ -51,7 +51,7 @@ public class ManualMigrateImageFileBackfillTests(ITestOutputHelper testOutputHel
     [Fact]
     public async Task OwnNames_OwnRows()
     {
-        var (_, context, _) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         await AddSeries(context, "v1_c1.webp", "v5.webp", "series3.webp");
 
         await RunBackfill(context);
@@ -68,7 +68,7 @@ public class ManualMigrateImageFileBackfillTests(ITestOutputHelper testOutputHel
     [Fact]
     public async Task ChapterOrigin()
     {
-        var (_, context, _) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         var chapters = new[]
         {
             NewChapter("c1.webp", true, MetadataSettingField.ChapterCovers),
@@ -90,7 +90,7 @@ public class ManualMigrateImageFileBackfillTests(ITestOutputHelper testOutputHel
     [Fact]
     public async Task SeriesOrigin_ReadsMetadataOverrides()
     {
-        var (_, context, _) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         var series = await AddSeries(context, "v1_c1.webp", "v1_c1.webp", "series1.webp");
         var tracked = await context.Series.Include(s => s.Metadata).SingleAsync(s => s.Id == series.Id);
         tracked.CoverImageLocked = true;
@@ -106,7 +106,7 @@ public class ManualMigrateImageFileBackfillTests(ITestOutputHelper testOutputHel
     [Fact]
     public async Task PersonOrigin()
     {
-        var (_, context, _) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         context.Person.AddRange(
             NewPerson("Locked AniList", "p1.webp", true, 5),
             NewPerson("Unlocked AniList", "p2.webp", false, 5),
@@ -126,7 +126,7 @@ public class ManualMigrateImageFileBackfillTests(ITestOutputHelper testOutputHel
     [Fact]
     public async Task SecondRun_AddsNothing()
     {
-        var (_, context, _) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         await AddSeries(context, "v1_c1.webp", "v5.webp", "series3.webp");
         _fileSystem.AddFile(FaviconDirectory + "anilist.co.png", new MockFileData([1]));
 
@@ -142,7 +142,7 @@ public class ManualMigrateImageFileBackfillTests(ITestOutputHelper testOutputHel
     [Fact]
     public async Task MoreThanOneBatch_AllLinked()
     {
-        var (_, context, _) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         var chapters = Enumerable.Range(0, 2500).Select(i => NewChapter($"c{i}.webp", false)).ToArray();
         await AddSeries(context, chapters);
 
@@ -155,7 +155,7 @@ public class ManualMigrateImageFileBackfillTests(ITestOutputHelper testOutputHel
     [Fact]
     public async Task LinkingLeavesLastModified()
     {
-        var (_, context, _) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         var series = await AddSeries(context, "v1_c1.webp", "v1_c1.webp", "v1_c1.webp");
         var before = await context.Chapter.Select(c => c.LastModifiedUtc).SingleAsync();
         var seriesBefore = await context.Series.Where(s => s.Id == series.Id).Select(s => s.LastModifiedUtc).SingleAsync();
@@ -169,7 +169,7 @@ public class ManualMigrateImageFileBackfillTests(ITestOutputHelper testOutputHel
     [Fact]
     public async Task EmptyName_NoRow()
     {
-        var (_, context, _) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         await AddSeries(context, "", "", "");
 
         await RunBackfill(context);
@@ -181,7 +181,7 @@ public class ManualMigrateImageFileBackfillTests(ITestOutputHelper testOutputHel
     [Fact]
     public async Task CopiesColors()
     {
-        var (_, context, _) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         var chapter = NewChapter("c1.webp", false);
         chapter.PrimaryColor = "#112233";
         chapter.SecondaryColor = "#445566";
@@ -197,7 +197,7 @@ public class ManualMigrateImageFileBackfillTests(ITestOutputHelper testOutputHel
     [Fact]
     public async Task Bookmark_RowPerFile()
     {
-        var (_, context, _) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         var series = await AddSeries(context, "", "", "");
         var chapter = await context.Chapter.SingleAsync();
         var user = new AppUserBuilder("reader", "reader@kavita.invalid").Build();
@@ -228,7 +228,7 @@ public class ManualMigrateImageFileBackfillTests(ITestOutputHelper testOutputHel
     [Fact]
     public async Task FaviconsAndPublishers()
     {
-        var (_, context, _) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         _fileSystem.AddFile(FaviconDirectory + "anilist.co.png", new MockFileData([1]));
         _fileSystem.AddFile(FaviconDirectory + "anilist.co.webp", new MockFileData([1]));
         _fileSystem.AddFile(PublisherDirectory + "Seven Seas.png", new MockFileData([1]));

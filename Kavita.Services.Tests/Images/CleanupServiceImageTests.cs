@@ -438,7 +438,7 @@ public class CleanupServiceImageTests : AbstractDbTest, IDisposable
 
     private async Task<ImageTestSetup> Setup(EncodeFormat format)
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         (await context.ServerSetting.SingleAsync(s => s.Key == ServerSettingKey.EncodeMediaAs)).Value = format.ToString();
         (await context.ServerSetting.SingleAsync(s => s.Key == ServerSettingKey.CoverImageSize)).Value = nameof(CoverImageSize.Default);

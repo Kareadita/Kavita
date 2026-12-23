@@ -7,7 +7,6 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
 using Hangfire;
 using Kavita.API.Database;
 using Kavita.API.Repositories;
@@ -44,6 +43,7 @@ using Kavita.Models.Entities.MetadataMatching;
 using Kavita.Models.Entities.Person;
 using Kavita.Models.Entities.User;
 using Kavita.Models.Extensions;
+using Kavita.Models.Mappers;
 using Kavita.Services.Extensions;
 using Kavita.Services.Helpers;
 using Kavita.Services.Scanner;
@@ -57,7 +57,6 @@ public class ExternalMetadataService : IExternalMetadataService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<ExternalMetadataService> _logger;
-    private readonly IMapper _mapper;
     private readonly ILicenseService _licenseService;
     private readonly IScrobblingService _scrobblingService;
     private readonly IEventHub _eventHub;
@@ -93,7 +92,7 @@ public class ExternalMetadataService : IExternalMetadataService
     private static SemaphoreSlim GetSeriesWriteLock(int seriesId) => SeriesWriteLocks.GetOrAdd(seriesId, static _ => new SemaphoreSlim(1, 1));
     private static readonly MarkdownPipeline MarkdownPipeline = new MarkdownPipelineBuilder().UseKavitaPlus().Build();
 
-    public ExternalMetadataService(IUnitOfWork unitOfWork, ILogger<ExternalMetadataService> logger, IMapper mapper,
+    public ExternalMetadataService(IUnitOfWork unitOfWork, ILogger<ExternalMetadataService> logger,
         ILicenseService licenseService, IScrobblingService scrobblingService, IEventHub eventHub, ICoverDbService coverDbService,
         IKavitaPlusApiService kavitaPlusApiService, IFileCacheService fileCacheService, IKavitaPlusAuditService auditService,
         IImageFileService imageFileService)
@@ -101,7 +100,6 @@ public class ExternalMetadataService : IExternalMetadataService
         _imageFileService = imageFileService;
         _unitOfWork = unitOfWork;
         _logger = logger;
-        _mapper = mapper;
         _licenseService = licenseService;
         _scrobblingService = scrobblingService;
         _eventHub = eventHub;
@@ -941,7 +939,7 @@ public class ExternalMetadataService : IExternalMetadataService
 
         externalSeriesMetadata.ExternalReviews = result.Reviews.Select(r =>
         {
-            var review = _mapper.Map<ExternalReview>(r);
+            var review = ReviewMapper.ToExternalReview(r);
             review.SeriesId = externalSeriesMetadata.SeriesId;
             return review;
         }).ToList();
@@ -952,7 +950,7 @@ public class ExternalMetadataService : IExternalMetadataService
 
         externalSeriesMetadata.ExternalRatings = ratings.Select(r =>
         {
-            var rating = _mapper.Map<ExternalRating>(r);
+            var rating = ReviewMapper.ToExternalRating(r);
             rating.SeriesId = externalSeriesMetadata.SeriesId;
             rating.ProviderUrl = r.ProviderUrl;
             return rating;
@@ -1040,7 +1038,7 @@ public class ExternalMetadataService : IExternalMetadataService
         {
             Recommendations = recs,
             Ratings = ratings,
-            Reviews = externalSeriesMetadata.ExternalReviews.Select(r => _mapper.Map<UserReviewDto>(r)),
+            Reviews = externalSeriesMetadata.ExternalReviews.Select(ReviewMapper.ToExternalReviewDto),
             Series = result.Series
         };
     }
@@ -1727,17 +1725,12 @@ public class ExternalMetadataService : IExternalMetadataService
         series.Metadata.People ??= [];
 
         var characters = externalCharacters
-            .Select(w => new PersonDto()
-            {
-                Name = w.Name.Trim(),
-                AniListId = ExternalIdParser.GetAniListCharacterId(w.Url),
-                Description = StringHelper.CorrectUrls(StringHelper.RemoveSourceInDescription(StringHelper.SquashBreaklines(w.Description))),
-            })
+            .Select(MetadataMapper.ToCharacterDto)
             .Concat(series.Metadata.People
                 .Where(p => p.Role == PersonRole.Character)
                 // Need to ensure existing people are retained, but we overwrite anything from a bad match
                 .Where(p => !p.KavitaPlusConnection)
-                .Select(p => _mapper.Map<PersonDto>(p.Person))
+                .Select(p => MetadataMapper.ToPersonDto(p.Person))
             )
             .DistinctBy(p => Parser.Normalize(p.Name))
             .ToList();
@@ -1811,17 +1804,11 @@ public class ExternalMetadataService : IExternalMetadataService
 
         series.Metadata.People ??= [];
         var artists = upstreamArtists
-            .Select(w => new PersonDto()
-            {
-                Name = w.Name.Trim(),
-                AniListId = ExternalIdParser.GetAniListStaffId(w.Url),
-                HardcoverId = ExternalIdParser.GetHardcoverStaffId(w.Url),
-                Description = StringHelper.CorrectUrls(StringHelper.RemoveSourceInDescription(StringHelper.SquashBreaklines(w.Description))),
-            })
+            .Select(MetadataMapper.ToStaffDto)
             .Concat(series.Metadata.People
                 .Where(p => p.Role == PersonRole.CoverArtist)
                 .Where(p => !p.KavitaPlusConnection)
-                .Select(p => _mapper.Map<PersonDto>(p.Person))
+                .Select(p => MetadataMapper.ToPersonDto(p.Person))
             )
             .DistinctBy(p => Parser.Normalize(p.Name))
             .ToList();
@@ -1870,17 +1857,11 @@ public class ExternalMetadataService : IExternalMetadataService
 
         series.Metadata.People ??= [];
         var writers = upstreamWriters
-            .Select(w => new PersonDto()
-            {
-                Name = w.Name.Trim(),
-                AniListId = ExternalIdParser.GetAniListStaffId(w.Url),
-                HardcoverId = ExternalIdParser.GetHardcoverStaffId(w.Url),
-                Description = StringHelper.CorrectUrls(StringHelper.RemoveSourceInDescription(StringHelper.SquashBreaklines(w.Description))),
-            })
+            .Select(MetadataMapper.ToStaffDto)
             .Concat(series.Metadata.People
                 .Where(p => p.Role == PersonRole.Writer)
                 .Where(p => !p.KavitaPlusConnection)
-                .Select(p => _mapper.Map<PersonDto>(p.Person))
+                .Select(p => MetadataMapper.ToPersonDto(p.Person))
             )
             .DistinctBy(p => Parser.Normalize(p.Name))
             .ToList();
@@ -2226,7 +2207,7 @@ public class ExternalMetadataService : IExternalMetadataService
             .Where(r => !string.IsNullOrWhiteSpace(r.Username) && !string.IsNullOrWhiteSpace(r.Body))
             .Select(r =>
             {
-                var review = _mapper.Map<ExternalReview>(r);
+                var review = ReviewMapper.ToExternalReview(r);
                 review.ChapterId = chapter.Id;
                 review.Authority = RatingAuthority.Critic;
                 CleanCbrReview(ref review);
@@ -2236,7 +2217,7 @@ public class ExternalMetadataService : IExternalMetadataService
             .Where(r => !string.IsNullOrWhiteSpace(r.Username) && !string.IsNullOrWhiteSpace(r.Body))
             .Select(r =>
             {
-                var review = _mapper.Map<ExternalReview>(r);
+                var review = ReviewMapper.ToExternalReview(r);
                 review.ChapterId = chapter.Id;
                 review.Authority = RatingAuthority.User;
                 CleanCbrReview(ref review);
@@ -2459,7 +2440,7 @@ public class ExternalMetadataService : IExternalMetadataService
             .Concat(chapter.People
                 .Where(p => p.Role == role)
                 .Where(p => !p.KavitaPlusConnection)
-                .Select(p => _mapper.Map<PersonDto>(p.Person))
+                .Select(p => MetadataMapper.ToPersonDto(p.Person))
             )
             .DistinctBy(p => Parser.Normalize(p.Name))
             .ToList();

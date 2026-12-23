@@ -1,10 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Kavita.API.Repositories;
 using Kavita.Common.Extensions;
 using Kavita.Common.Helpers;
@@ -17,16 +10,21 @@ using Kavita.Models.DTOs.Filtering.v2.FilterFields;
 using Kavita.Models.DTOs.Filtering.v2.Requests;
 using Kavita.Models.DTOs.Metadata.Browse;
 using Kavita.Models.DTOs.Person;
+using Kavita.Models.DTOs.Theme;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Person;
-using Kavita.Models.Extensions;
-using Kavita.Models.DTOs.Theme;
+using Kavita.Models.Mappers;
 using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Kavita.Database.Repositories;
 
-public class PersonRepository(DataContext context, IMapper mapper) : IPersonRepository
+public class PersonRepository(DataContext context) : IPersonRepository
 {
     public void Attach(Person person)
     {
@@ -62,8 +60,7 @@ public class PersonRepository(DataContext context, IMapper mapper) : IPersonRepo
     }
 
 
-    public async Task<IList<PersonDto>> GetAllPeopleDtosForLibrariesAsync(int userId, List<int>? libraryIds = null,
-        PersonIncludes includes = PersonIncludes.None, CancellationToken ct = default)
+    public async Task<IList<PersonDto>> GetAllPeopleDtosForLibrariesAsync(int userId, List<int>? libraryIds = null, CancellationToken ct = default)
     {
         var ageRating = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
         var userLibs = await context.Library.GetUserLibraries(userId).ToListAsync(ct);
@@ -77,12 +74,10 @@ public class PersonRepository(DataContext context, IMapper mapper) : IPersonRepo
             .Where(s => userLibs.Contains(s.LibraryId))
             .RestrictAgainstAgeRestriction(ageRating)
             .SelectMany(s => s.Metadata.People.Select(p => p.Person))
-            .Includes(includes)
             .Distinct()
             .OrderBy(p => p.Name)
-            .AsNoTracking()
             .AsSplitQuery()
-            .ProjectTo<PersonDto>(mapper.ConfigurationProvider)
+            .Select(MetadataMapper.ToPersonDtoExpression())
             .ToListAsync(ct);
     }
 
@@ -114,7 +109,7 @@ public class PersonRepository(DataContext context, IMapper mapper) : IPersonRepo
             .ToListAsync(ct);
 
         // Combine and return distinct roles
-        return chapterRoles.Union(seriesRoles).Distinct();
+        return chapterRoles.Union(seriesRoles);
     }
 
     public async Task<PagedList<BrowsePersonDto>> GetBrowsePersonDtos(int userId, PersonFilterDto filter,
@@ -131,6 +126,7 @@ public class PersonRepository(DataContext context, IMapper mapper) : IPersonRepo
     {
         var allLibrariesCount = await context.Library.CountAsync(ct);
         var userLibs = await context.Library.GetUserLibraries(userId).ToListAsync(ct);
+        var hasAllLibraries = allLibrariesCount == userLibs.Count;
 
         var seriesIds = await context.Series.Where(s => userLibs.Contains(s.LibraryId)).Select(s => s.Id).ToListAsync(ct);
 
@@ -142,7 +138,7 @@ public class PersonRepository(DataContext context, IMapper mapper) : IPersonRepo
 
         // Apply restrictions
         query = query.RestrictAgainstAgeRestriction(ageRating)
-            .WhereIf(allLibrariesCount != userLibs.Count,
+            .WhereIf(!hasAllLibraries,
                 person => person.ChapterPeople.Any(cp => seriesIds.Contains(cp.Chapter.Volume.SeriesId)) ||
                           person.SeriesMetadataPeople.Any(smp => seriesIds.Contains(smp.SeriesMetadata.SeriesId)));
 
@@ -151,25 +147,7 @@ public class PersonRepository(DataContext context, IMapper mapper) : IPersonRepo
 
         var limitedQuery = sortedQuery.ApplyLimit(filter.LimitTo);
 
-        return limitedQuery.Select(p => new BrowsePersonDto
-        {
-            Id = p.Id,
-            Name = p.Name,
-            Description = p.Description,
-            HasCoverImage = p.CoverImageFileId != null,
-            SeriesCount = p.SeriesMetadataPeople
-                .Select(smp => smp.SeriesMetadata)
-                .Where(sm => allLibrariesCount == userLibs.Count || seriesIds.Contains(sm.SeriesId))
-                .RestrictAgainstAgeRestriction(ageRating)
-                .Distinct()
-                .Count(),
-            ChapterCount = p.ChapterPeople
-                .Select(chp => chp.Chapter)
-                .Where(ch => allLibrariesCount == userLibs.Count || seriesIds.Contains(ch.Volume.SeriesId))
-                .RestrictAgainstAgeRestriction(ageRating)
-                .Distinct()
-                .Count(),
-        });
+        return limitedQuery.Select(MetadataMapper.ToBrowsePersonDtoExpression(hasAllLibraries, seriesIds, ageRating));
     }
 
     private static IQueryable<Person> BuildPersonFilterGroup(int userId, PersonFilterStatementDto statement, IQueryable<Person> query)
@@ -195,8 +173,7 @@ public class PersonRepository(DataContext context, IMapper mapper) : IPersonRepo
             .FirstOrDefaultAsync(ct);
     }
 
-    public async Task<PersonDto?> GetPersonDtoByName(string name, int userId,
-        PersonIncludes includes = PersonIncludes.Aliases, CancellationToken ct = default)
+    public async Task<PersonDto?> GetPersonDtoByName(string name, int userId, CancellationToken ct = default)
     {
         var normalized = name.ToNormalized();
         var ageRating = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
@@ -204,10 +181,9 @@ public class PersonRepository(DataContext context, IMapper mapper) : IPersonRepo
 
         return await context.Person
             .Where(p => p.NormalizedName == normalized)
-            .Includes(includes)
             .RestrictAgainstAgeRestriction(ageRating)
             .RestrictByLibrary(userLibs)
-            .ProjectTo<PersonDto>(mapper.ConfigurationProvider)
+            .Select(MetadataMapper.ToPersonDtoExpression())
             .FirstOrDefaultAsync(ct);
     }
 
@@ -244,7 +220,7 @@ public class PersonRepository(DataContext context, IMapper mapper) : IPersonRepo
             .Distinct()
             .OrderByDescending(s => s.ExternalSeriesMetadata.AverageExternalRating)
             .Take(20)
-            .ProjectToWithProgress<Series, SeriesDto>(mapper.ConfigurationProvider, userId)
+            .Select(SeriesMapper.ToDtoExpression(userId))
             .ToListAsync(ct);
     }
 
@@ -262,7 +238,7 @@ public class PersonRepository(DataContext context, IMapper mapper) : IPersonRepo
             .OrderBy(ch => ch.Volume.MinNumber) // Group/Sort volumes as well
             .ThenBy(ch => ch.SortOrder)
             .Take(20)
-            .ProjectToWithProgress<Chapter, StandaloneChapterDto>(mapper.ConfigurationProvider, userId)
+            .Select(ChapterMapper.ToStandaloneDtoExpression(userId))
             .ToListAsync(ct);
     }
 
@@ -296,16 +272,14 @@ public class PersonRepository(DataContext context, IMapper mapper) : IPersonRepo
             .FirstOrDefaultAsync(ct);
     }
 
-    public async Task<IList<PersonDto>> SearchPeople(string searchQuery,
-        PersonIncludes includes = PersonIncludes.Aliases, CancellationToken ct = default)
+    public async Task<IList<PersonDto>> SearchPeople(string searchQuery, CancellationToken ct = default)
     {
         searchQuery = searchQuery.ToNormalized();
 
         return await context.Person
-            .Includes(includes)
             .Where(p => EF.Functions.Like(p.NormalizedName, $"%{searchQuery}%")
             || p.Aliases.Any(pa => EF.Functions.Like(pa.NormalizedAlias, $"%{searchQuery}%")))
-            .ProjectTo<PersonDto>(mapper.ConfigurationProvider)
+            .Select(MetadataMapper.ToPersonDtoExpression())
             .ToListAsync(ct);
     }
 
@@ -326,34 +300,31 @@ public class PersonRepository(DataContext context, IMapper mapper) : IPersonRepo
             .ToListAsync(ct);
     }
 
-    public async Task<IList<PersonDto>> GetAllPersonDtosAsync(int userId, PersonIncludes includes = PersonIncludes.None,
+    public async Task<IList<PersonDto>> GetAllPersonDtosAsync(int userId,
         CancellationToken ct = default)
     {
         var ageRating = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
         var userLibs = context.Library.GetUserLibraries(userId);
 
         return await context.Person
-            .Includes(includes)
             .RestrictAgainstAgeRestriction(ageRating)
             .RestrictByLibrary(userLibs)
             .OrderBy(p => p.Name)
-            .ProjectTo<PersonDto>(mapper.ConfigurationProvider)
+            .Select(MetadataMapper.ToPersonDtoExpression())
             .ToListAsync(ct);
     }
 
-    public async Task<IList<PersonDto>> GetAllPersonDtosByRoleAsync(int userId, PersonRole role,
-        PersonIncludes includes = PersonIncludes.None, CancellationToken ct = default)
+    public async Task<IList<PersonDto>> GetAllPersonDtosByRoleAsync(int userId, PersonRole role, CancellationToken ct = default)
     {
         var ageRating = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
         var userLibs = context.Library.GetUserLibraries(userId);
 
         return await context.Person
             .Where(p => p.SeriesMetadataPeople.Any(smp => smp.Role == role) || p.ChapterPeople.Any(cp => cp.Role == role)) // Filter by role in both series and chapters
-            .Includes(includes)
             .RestrictAgainstAgeRestriction(ageRating)
             .RestrictByLibrary(userLibs)
             .OrderBy(p => p.Name)
-            .ProjectTo<PersonDto>(mapper.ConfigurationProvider)
+            .Select(MetadataMapper.ToPersonDtoExpression())
             .ToListAsync(ct);
     }
 
@@ -361,7 +332,7 @@ public class PersonRepository(DataContext context, IMapper mapper) : IPersonRepo
     {
         return await context.Person
             .Where(p => p.Id == personId && p.CoverImageFile != null)
-            .Select(p => new ColorScapeDto(p.CoverImageFile!.PrimaryColor, p.CoverImageFile.SecondaryColor))
+            .Select(CustomizationMapper.PersonCoverImageFileToColorScapeDtoExpression())
             .FirstOrDefaultAsync(ct);
     }
 }

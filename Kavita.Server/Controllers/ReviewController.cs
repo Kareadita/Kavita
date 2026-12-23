@@ -2,7 +2,6 @@
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
 using Hangfire;
 using Kavita.API.Database;
 using Kavita.API.Repositories;
@@ -10,6 +9,7 @@ using Kavita.API.Services.Plus;
 using Kavita.Models.Builders;
 using Kavita.Models.Constants;
 using Kavita.Models.DTOs.SeriesDetail;
+using Kavita.Models.Mappers;
 using Kavita.Server.Attributes;
 using Microsoft.AspNetCore.Mvc;
 
@@ -17,7 +17,6 @@ namespace Kavita.Server.Controllers;
 
 public class ReviewController(
     IUnitOfWork unitOfWork,
-    IMapper mapper,
     IScrobblingService scrobblingService)
     : BaseApiController
 {
@@ -56,7 +55,7 @@ public class ReviewController(
         BackgroundJob.Enqueue(() => scrobblingService.ScrobbleSeriesReviewUpdate(user.Id, dto.SeriesId,
             CancellationToken.None));
 
-        return Ok(mapper.Map<UserReviewDto>(rating));
+        return Ok(ReviewMapper.ToSeriesReviewDto(rating));
     }
 
     /// <summary>
@@ -102,7 +101,7 @@ public class ReviewController(
         BackgroundJob.Enqueue(() => scrobblingService.ScrobbleChapterReviewUpdate(user.Id, dto.SeriesId,
             chapterId, CancellationToken.None));
 
-        return Ok(mapper.Map<UserReviewDto>(rating));
+        return Ok(ReviewMapper.ToChapterReviewDto(rating));
     }
 
 

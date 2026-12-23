@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-using AutoMapper;
 using Kavita.API.Attributes;
 using Kavita.API.Database;
 using Kavita.API.Services;
@@ -10,6 +10,7 @@ using Kavita.Common;
 using Kavita.Models.Constants;
 using Kavita.Models.DTOs.Font;
 using Kavita.Models.Entities.Enums.Font;
+using Kavita.Models.Mappers;
 using Kavita.Server.Attributes;
 using Kavita.Services.Scanner;
 using Microsoft.AspNetCore.Authorization;
@@ -23,7 +24,6 @@ public class FontController(
     IUnitOfWork unitOfWork,
     IDirectoryService directoryService,
     IFontService fontService,
-    IMapper mapper,
     ILocalizationService localizationService)
     : BaseApiController
 {
@@ -95,7 +95,7 @@ public class FontController(
 
         var tempFile = await UploadToTempAsync(formFile);
         var font = await fontService.CreateFontFromFileAsync(tempFile, ct);
-        return Ok(mapper.Map<EpubFontDto>(font));
+        return Ok(font.ToFontDto());
     }
 
     [HttpPost("upload-by-url")]
@@ -106,7 +106,7 @@ public class FontController(
         try
         {
             var fonts = await fontService.CreateFontsFromUrl(url, ct);
-            return Ok(mapper.Map<EpubFontDto[]>(fonts));
+            return Ok(fonts.Select(CustomizationMapper.ToFontDto).ToArray());
         }
         catch (KavitaException ex)
         {

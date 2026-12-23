@@ -323,7 +323,7 @@ public class ImageFileServiceTests : AbstractDbTest, IDisposable
     [InlineData("DC/Vertigo.png")]
     public async Task WriteKeyed_NameWithFolder_Refused(string fileName)
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var publishers = Path.Join(_covers, "publishers");
         var directoryService = DirectoryServiceSubstitute.OnDisk(_covers, publishers: publishers);
         var pipeline = new ImagePipeline(Substitute.For<ILogger<ImagePipeline>>());
@@ -339,7 +339,7 @@ public class ImageFileServiceTests : AbstractDbTest, IDisposable
 
     private async Task<(IImageFileService Service, IUnitOfWork UnitOfWork, DataContext Context)> Setup(EncodeFormat format)
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var setting = await context.ServerSetting.SingleAsync(s => s.Key == ServerSettingKey.EncodeMediaAs);
         setting.Value = format.ToString();

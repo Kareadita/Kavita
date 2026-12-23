@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
 using Hangfire;
 using Kavita.API.Database;
 using Kavita.API.Repositories;
@@ -38,7 +37,7 @@ public class ExternalMetadataServiceMetadataProviderOverrideTests : AbstractDbTe
         GlobalConfiguration.Configuration.UseInMemoryStorage();
     }
 
-    private static (ExternalMetadataService Service, IKavitaPlusApiService KavitaPlusApiService) CreateService(IUnitOfWork unitOfWork, IMapper mapper)
+    private static (ExternalMetadataService Service, IKavitaPlusApiService KavitaPlusApiService) CreateService(IUnitOfWork unitOfWork)
     {
         var licenseService = Substitute.For<ILicenseService>();
         licenseService.HasActiveLicense(Arg.Any<bool>(), Arg.Any<CancellationToken>()).Returns(true);
@@ -47,7 +46,7 @@ public class ExternalMetadataServiceMetadataProviderOverrideTests : AbstractDbTe
 
         var service = new ExternalMetadataService(unitOfWork,
             Substitute.For<ILogger<ExternalMetadataService>>(),
-            mapper, licenseService, Substitute.For<IScrobblingService>(),
+            licenseService, Substitute.For<IScrobblingService>(),
             Substitute.For<IEventHub>(), Substitute.For<ICoverDbService>(),
             kavitaPlusApiService, Substitute.For<IFileCacheService>(),
             Substitute.For<IKavitaPlusAuditService>(), Substitute.For<IImageFileService>());
@@ -58,8 +57,8 @@ public class ExternalMetadataServiceMetadataProviderOverrideTests : AbstractDbTe
     [Fact]
     public async Task TryMatchAndLoadMetadataForSeries_UsesOverrideId_SkipsReMatch_WhenOverrideAlreadyMatched()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (service, kavitaPlusApiService) = CreateService(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (service, kavitaPlusApiService) = CreateService(unitOfWork);
 
         var library = await context.Library.FirstAsync(l => l.Id == 1);
         library.MetadataProvider = MetadataProvider.Mangabaka;
@@ -91,8 +90,8 @@ public class ExternalMetadataServiceMetadataProviderOverrideTests : AbstractDbTe
     [Fact]
     public async Task TryMatchAndLoadMetadataForSeries_FallsBackToLibraryDefault_WhenNoOverrideSet()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (service, kavitaPlusApiService) = CreateService(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (service, kavitaPlusApiService) = CreateService(unitOfWork);
 
         var library = await context.Library.FirstAsync(l => l.Id == 1);
         library.MetadataProvider = MetadataProvider.Mangabaka;
@@ -125,8 +124,8 @@ public class ExternalMetadataServiceMetadataProviderOverrideTests : AbstractDbTe
     [Fact]
     public async Task UpdateSeriesMetadataProviderOverride_InvalidatesCachedMetadata_WhenProviderChanges()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (service, _) = CreateService(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (service, _) = CreateService(unitOfWork);
 
         var library = await context.Library.FirstAsync(l => l.Id == 1);
         library.MetadataProvider = MetadataProvider.Mangabaka;
@@ -160,8 +159,8 @@ public class ExternalMetadataServiceMetadataProviderOverrideTests : AbstractDbTe
     [Fact]
     public async Task UpdateSeriesMetadataProviderOverride_KeepsCachedMetadata_WhenEffectiveProviderIsUnchanged()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (service, _) = CreateService(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (service, _) = CreateService(unitOfWork);
 
         var library = await context.Library.FirstAsync(l => l.Id == 1);
         library.MetadataProvider = MetadataProvider.Mangabaka;

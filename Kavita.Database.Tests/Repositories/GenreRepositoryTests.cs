@@ -153,7 +153,7 @@ public class GenreRepositoryTests(ITestOutputHelper outputHelper): AbstractDbTes
     public async Task GetBrowseableGenreFullAccess_ReturnsAllGenresWithCorrectCounts()
     {
         var genres = CreateTestGenres();
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (fullAccess, _, _) = await Setup(context, genres);
 
         // Act
@@ -177,7 +177,7 @@ public class GenreRepositoryTests(ITestOutputHelper outputHelper): AbstractDbTes
     public async Task GetBrowseableGenre_RestrictedAccess_ReturnsOnlyAccessibleGenres()
     {
         var genres = CreateTestGenres();
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (_, restrictedAccess, _) = await Setup(context, genres);
 
         // Act
@@ -212,7 +212,7 @@ public class GenreRepositoryTests(ITestOutputHelper outputHelper): AbstractDbTes
     public async Task GetBrowseableGenre_RestrictedAgeAccess_FiltersAgeRestrictedContent()
     {
         var genres = CreateTestGenres();
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (_, _, restrictedAgeAccess) = await Setup(context, genres);
 
         // Act

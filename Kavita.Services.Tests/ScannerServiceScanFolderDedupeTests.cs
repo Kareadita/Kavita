@@ -301,7 +301,7 @@ public class ScannerServiceScanFolderDedupeTests : AbstractDbTest
 
     private async Task<(ScannerService Scanner, Library Library, TaskScheduler TaskScheduler)> CreateServices()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var library = new LibraryBuilder("Scan Folder", LibraryType.Manga)
             .WithFolderPath(new FolderPathBuilder(Root).Build())
             .WithSeries(SeriesInFolder("Accel World", Root + "Accel World", Root + "Accel World"))

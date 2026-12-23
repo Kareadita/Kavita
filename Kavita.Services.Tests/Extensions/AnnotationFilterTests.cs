@@ -84,7 +84,7 @@ public class AnnotationFilterTests(ITestOutputHelper outputHelper) : AbstractDbT
     [Fact]
     public async Task IsLikedBy_Equal_Works()
     {
-        var (_, context, _) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         await SetupIsLikedBy(context);
 
         var result = await context.AppUserAnnotation
@@ -98,7 +98,7 @@ public class AnnotationFilterTests(ITestOutputHelper outputHelper) : AbstractDbT
     [Fact]
     public async Task IsLikedBy_NotEqual_ExcludesMatchingUser()
     {
-        var (_, context, _) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         await SetupIsLikedBy(context);
 
         // NotEqual user 1 should return A2 (liked by 2 only) and A3 (no likes)
@@ -113,7 +113,7 @@ public class AnnotationFilterTests(ITestOutputHelper outputHelper) : AbstractDbT
     [Fact]
     public async Task IsLikedBy_NotEqual_DiffersFromEqual()
     {
-        var (_, context, _) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         await SetupIsLikedBy(context);
 
         // This is the regression test: Equal and NotEqual must return disjoint sets
@@ -137,7 +137,7 @@ public class AnnotationFilterTests(ITestOutputHelper outputHelper) : AbstractDbT
     [Fact]
     public async Task IsLikedBy_Contains_ReturnsAnyMatch()
     {
-        var (_, context, _) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         await SetupIsLikedBy(context);
 
         // Contains [1, 2] should return A1 (has both) and A2 (has 2)
@@ -153,7 +153,7 @@ public class AnnotationFilterTests(ITestOutputHelper outputHelper) : AbstractDbT
     [Fact]
     public async Task IsLikedBy_NotContains_ExcludesAnyMatch()
     {
-        var (_, context, _) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         await SetupIsLikedBy(context);
 
         // NotContains [1, 2] should return only A3 (no likes)
@@ -168,7 +168,7 @@ public class AnnotationFilterTests(ITestOutputHelper outputHelper) : AbstractDbT
     [Fact]
     public async Task IsLikedBy_MustContains_RequiresAllUsers()
     {
-        var (_, context, _) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         await SetupIsLikedBy(context);
 
         // MustContains [1, 2] should return only A1 (which has both 1 and 2)
@@ -183,7 +183,7 @@ public class AnnotationFilterTests(ITestOutputHelper outputHelper) : AbstractDbT
     [Fact]
     public async Task IsLikedBy_MustContains_SingleUser_Works()
     {
-        var (_, context, _) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         await SetupIsLikedBy(context);
 
         // MustContains [2] should return A1 and A2 (both contain user 2)
@@ -199,7 +199,7 @@ public class AnnotationFilterTests(ITestOutputHelper outputHelper) : AbstractDbT
     [Fact]
     public async Task IsLikedBy_MustContains_NoAnnotationHasAll_ReturnsEmpty()
     {
-        var (_, context, _) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         await SetupIsLikedBy(context);
 
         // MustContains [1, 2, 99] - no annotation has all three
@@ -213,7 +213,7 @@ public class AnnotationFilterTests(ITestOutputHelper outputHelper) : AbstractDbT
     [Fact]
     public async Task IsLikedBy_ConditionFalse_ReturnsAll()
     {
-        var (_, context, _) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         await SetupIsLikedBy(context);
 
         var result = await context.AppUserAnnotation
@@ -226,7 +226,7 @@ public class AnnotationFilterTests(ITestOutputHelper outputHelper) : AbstractDbT
     [Fact]
     public async Task IsLikedBy_EmptyList_ReturnsAll()
     {
-        var (_, context, _) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         await SetupIsLikedBy(context);
 
         var result = await context.AppUserAnnotation

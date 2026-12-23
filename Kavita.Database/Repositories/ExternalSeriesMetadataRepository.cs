@@ -1,13 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Kavita.API.Repositories;
-using Kavita.API.Services;
-using Kavita.API.Services.Plus;
 using Kavita.Common.Helpers;
 using Kavita.Database.Extensions;
 using Kavita.Models.DTOs;
@@ -18,11 +9,17 @@ using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Enums.KavitaPlus;
 using Kavita.Models.Entities.Metadata;
+using Kavita.Models.Mappers;
 using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Kavita.Database.Repositories;
 
-public class ExternalSeriesMetadataRepository(DataContext context, IMapper mapper) : IExternalSeriesMetadataRepository
+public class ExternalSeriesMetadataRepository(DataContext context) : IExternalSeriesMetadataRepository
 {
     public void Attach(ExternalSeriesMetadata metadata)
     {
@@ -107,7 +104,7 @@ public class ExternalSeriesMetadataRepository(DataContext context, IMapper mappe
 
         var externalSeriesRecommendations = seriesDetailDto.ExternalRecommendations
             .Where(r => r.SeriesId == null)
-            .Select(mapper.Map<ExternalSeriesDto>)
+            .Select(ReviewMapper.ToExternalSeriesDto)
             .ToList();
 
         // When the same series surfaced from more than one source, UserBased wins
@@ -124,7 +121,7 @@ public class ExternalSeriesMetadataRepository(DataContext context, IMapper mappe
         var ownedSeries = await context.Series
             .Where(s => ownedIds.Contains(s.Id))
             .OrderBy(s => s.SortName.ToLower())
-            .ProjectTo<SeriesDto>(mapper.ConfigurationProvider)
+            .Select(SeriesMapper.ToDtoExpression(0))
             .ToListAsync(ct);
 
         var ownedSeriesRecommendations = ownedSeries
@@ -135,12 +132,7 @@ public class ExternalSeriesMetadataRepository(DataContext context, IMapper mappe
         if (seriesDetailDto.ExternalReviews != null && seriesDetailDto.ExternalReviews.Count != 0)
         {
             reviews = seriesDetailDto.ExternalReviews
-                .Select(r =>
-                {
-                    var ret = mapper.Map<UserReviewDto>(r);
-                    ret.IsExternal = true;
-                    return ret;
-                })
+                .Select(ReviewMapper.ToExternalReviewDto)
                 .OrderByDescending(r => r.Score);
         }
 
@@ -148,7 +140,7 @@ public class ExternalSeriesMetadataRepository(DataContext context, IMapper mappe
         if (seriesDetailDto.ExternalRatings != null && seriesDetailDto.ExternalRatings.Count != 0)
         {
             ratings = seriesDetailDto.ExternalRatings
-                .Select(mapper.Map<RatingDto>);
+                .Select(ReviewMapper.ToRatingDto);
         }
 
 
@@ -212,13 +204,11 @@ public class ExternalSeriesMetadataRepository(DataContext context, IMapper mappe
         CancellationToken ct = default)
     {
         var source =  context.Series
-            .Include(s => s.Library)
-            .Include(s => s.ExternalSeriesMetadata)
             .Where(s => s.Library.AllowMetadataMatching)
             .WhereIf(filter.LibraryType >= 0, s => s.Library.Type == (LibraryType) filter.LibraryType)
             .FilterMatchState(filter.MatchStateOption)
             .OrderBy(s => s.NormalizedName)
-            .ProjectTo<ManageMatchSeriesDto>(mapper.ConfigurationProvider);
+            .Select(SeriesMapper.ToManageMatchDtoExpression());
 
         return PagedList<ManageMatchSeriesDto>.CreateAsync(source, userParams, ct);
     }

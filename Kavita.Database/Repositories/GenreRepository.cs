@@ -1,10 +1,3 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Kavita.API.Repositories;
 using Kavita.Common.Extensions;
 using Kavita.Common.Helpers;
@@ -13,11 +6,17 @@ using Kavita.Models.DTOs.Metadata;
 using Kavita.Models.DTOs.Metadata.Browse;
 using Kavita.Models.Entities;
 using Kavita.Models.Extensions;
+using Kavita.Models.Mappers;
 using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Kavita.Database.Repositories;
 
-public class GenreRepository(DataContext context, IMapper mapper) : IGenreRepository
+public class GenreRepository(DataContext context) : IGenreRepository
 {
     public void Attach(Genre genre)
     {
@@ -45,7 +44,7 @@ public class GenreRepository(DataContext context, IMapper mapper) : IGenreReposi
         return await context.Genre
             .Skip(randomIndex)
             .Take(1)
-            .ProjectTo<GenreTagDto>(mapper.ConfigurationProvider)
+            .Select(MetadataMapper.ToGenreDtoExpression())
             .FirstOrDefaultAsync(cancellationToken: ct);
     }
 
@@ -53,7 +52,7 @@ public class GenreRepository(DataContext context, IMapper mapper) : IGenreReposi
     {
         return await context.Genre
             .Where(g => g.Id == id)
-            .ProjectTo<GenreTagDto>(mapper.ConfigurationProvider)
+            .Select(MetadataMapper.ToGenreDtoExpression())
             .FirstOrDefaultAsync(cancellationToken: ct);
     }
 
@@ -97,7 +96,7 @@ public class GenreRepository(DataContext context, IMapper mapper) : IGenreReposi
             .AsSplitQuery()
             .Distinct()
             .OrderBy(p => p.NormalizedTitle)
-            .ProjectTo<GenreTagDto>(mapper.ConfigurationProvider)
+            .Select(MetadataMapper.ToGenreDtoExpression())
             .ToListAsync(ct);
     }
 
@@ -139,31 +138,18 @@ public class GenreRepository(DataContext context, IMapper mapper) : IGenreReposi
 
         var allLibrariesCount = await context.Library.CountAsync(ct);
         var userLibs = await context.Library.GetUserLibraries(userId).ToListAsync(ct);
+        var hasAllLibraries = userLibs.Count == allLibrariesCount;
 
-        var seriesIds = await context.Series
+        var seriesIds = context.Series
             .Where(s => userLibs.Contains(s.LibraryId))
-            .Select(s => s.Id).ToListAsync(ct);
+            .Select(s => s.Id);
 
         var query = context.Genre
             .RestrictAgainstAgeRestriction(ageRating)
-            .WhereIf(allLibrariesCount != userLibs.Count,
+            .WhereIf(!hasAllLibraries,
                 genre => genre.Chapters.Any(cp => seriesIds.Contains(cp.Volume.SeriesId)) ||
                          genre.SeriesMetadatas.Any(sm => seriesIds.Contains(sm.SeriesId)))
-            .Select(g => new BrowseGenreDto
-            {
-                Id = g.Id,
-                Title = g.Title,
-                SeriesCount = g.SeriesMetadatas
-                    .Where(sm => allLibrariesCount == userLibs.Count || seriesIds.Contains(sm.SeriesId))
-                    .RestrictAgainstAgeRestriction(ageRating)
-                    .Distinct()
-                    .Count(),
-                ChapterCount = g.Chapters
-                    .Where(cp => allLibrariesCount == userLibs.Count || seriesIds.Contains(cp.Volume.SeriesId))
-                    .RestrictAgainstAgeRestriction(ageRating)
-                    .Distinct()
-                    .Count(),
-            })
+            .Select(MetadataMapper.ToBrowseGenreDtoExpression(hasAllLibraries, seriesIds, ageRating))
             .OrderBy(g => g.Title);
 
         return await PagedList<BrowseGenreDto>.CreateAsync(query, userParams.PageNumber, userParams.PageSize, ct);

@@ -1,4 +1,3 @@
-using AutoMapper;
 using Kavita.API.Database;
 using Kavita.API.Services.Reading;
 using Kavita.Database.Tests;
@@ -27,7 +26,7 @@ public class ReadingSessionServiceBackfillTests(ITestOutputHelper helper): Abstr
 
     private async Task<(IDataContext, IReadingSessionService, IReaderService)> Setup()
     {
-        var (_, context, mapper) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
 
         var user = new AppUserBuilder("Amelia", "amelia@localhot").Build();
         await context.AppUser.AddAsync(user);
@@ -37,7 +36,6 @@ public class ReadingSessionServiceBackfillTests(ITestOutputHelper helper): Abstr
 
         var serviceProvider = Substitute.For<IServiceProvider>();
         serviceProvider.GetService(typeof(IReaderService)).Returns(readerService);
-        serviceProvider.GetService(typeof(IMapper)).Returns(mapper);
         serviceProvider.GetService(typeof(IDataContext)).Returns(context);
 
         var scope = Substitute.For<IServiceScope>();

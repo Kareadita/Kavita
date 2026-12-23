@@ -1,16 +1,5 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.IO.Compression;
-using System.Linq;
-using System.Net;
-using System.Net.Sockets;
-using System.Reflection;
-using System.Threading;
-using System.Threading.Tasks;
 using Hangfire;
 using HtmlAgilityPack;
-using Kavita.API.Database;
 using Kavita.API.Services;
 using Kavita.API.Services.Plus;
 using Kavita.Common;
@@ -20,14 +9,12 @@ using Kavita.Database;
 using Kavita.Models.Constants;
 using Kavita.Models.DTOs.Internal;
 using Kavita.Models.Entities.Enums;
-using Kavita.Models.Extensions;
 using Kavita.Server.Extensions;
 using Kavita.Server.Logging;
 using Kavita.Server.Middleware;
 using Kavita.Server.Swagger;
 using Kavita.Services.SignalR;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -42,6 +29,16 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Net.Http.Headers;
 using Microsoft.OpenApi;
 using Serilog;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Net;
+using System.Net.Sockets;
+using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
 using TaskScheduler = Kavita.Services.TaskScheduler;
 
 namespace Kavita.Server;
@@ -65,7 +62,6 @@ public class Startup
     public void ConfigureServices(IServiceCollection services)
     {
         services.Configure<AppSettingsDto>(_config);
-        services.AddMappings();
         services.AddApplicationServices(_config, _env);
 
         services.AddControllers(options =>

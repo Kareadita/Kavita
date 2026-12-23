@@ -1,11 +1,3 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Kavita.API.Repositories;
 using Kavita.Common.Extensions;
 using Kavita.Database.Extensions;
@@ -15,14 +7,20 @@ using Kavita.Models.DTOs.JumpBar;
 using Kavita.Models.DTOs.Metadata;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
-using Kavita.Models.Extensions;
+using Kavita.Models.Mappers;
 using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Kavita.Database.Repositories;
 
 
 
-public class LibraryRepository(DataContext context, IMapper mapper) : ILibraryRepository
+public class LibraryRepository(DataContext context) : ILibraryRepository
 {
     public void Add(Library library)
     {
@@ -43,12 +41,9 @@ public class LibraryRepository(DataContext context, IMapper mapper) : ILibraryRe
     public async Task<IList<LibraryDto>> GetLibraryDtosForUsernameAsync(string userName, CancellationToken ct = default)
     {
         return await context.Library
-            .Include(l => l.AppUsers)
-            .Include(l => l.LibraryFileTypes)
-            .Include(l => l.LibraryExcludePatterns)
             .Where(library => library.AppUsers.Any(x => x.UserName!.Equals(userName)))
             .OrderBy(l => l.Name)
-            .ProjectTo<LibraryDto>(mapper.ConfigurationProvider)
+            .Select(LibraryMapper.ToDtoExpression())
             .AsSplitQuery()
             .ToListAsync(ct);
     }
@@ -127,7 +122,8 @@ public class LibraryRepository(DataContext context, IMapper mapper) : ILibraryRe
 
     public IEnumerable<JumpKeyDto> GetJumpBarAsync(int libraryId, CancellationToken ct = default)
     {
-        var seriesSortCharacters = context.Series.Where(s => s.LibraryId == libraryId)
+        var seriesSortCharacters = context.Series
+            .Where(s => s.LibraryId == libraryId)
             .Select(s => s.SortName!.ToUpper())
             .OrderBy(s => s)
             .AsEnumerable()
@@ -147,9 +143,9 @@ public class LibraryRepository(DataContext context, IMapper mapper) : ILibraryRe
 
         return firstCharacterMap.Keys.Select(k => new JumpKeyDto()
         {
-            Key = k + string.Empty,
+            Key = k.ToString(),
             Size = firstCharacterMap[k],
-            Title = k + string.Empty
+            Title = k.ToString()
         });
     }
 
@@ -161,21 +157,16 @@ public class LibraryRepository(DataContext context, IMapper mapper) : ILibraryRe
     public async Task<IEnumerable<LibraryDto>> GetLibraryDtosAsync(CancellationToken ct = default)
     {
         return await context.Library
-            .Include(f => f.Folders)
-            .Include(l => l.LibraryFileTypes)
             .OrderBy(l => l.Name)
-            .ProjectTo<LibraryDto>(mapper.ConfigurationProvider)
+            .Select(LibraryMapper.ToDtoExpression())
             .AsSplitQuery()
-            .AsNoTracking()
             .ToListAsync(ct);
     }
 
     public async Task<LibraryDto?> GetLibraryDtoByIdAsync(int libraryId, CancellationToken ct = default)
     {
         return await context.Library
-            .Include(f => f.Folders)
-            .Include(l => l.LibraryFileTypes)
-            .ProjectTo<LibraryDto>(mapper.ConfigurationProvider)
+            .Select(LibraryMapper.ToDtoExpression())
             .AsSplitQuery()
             .FirstOrDefaultAsync(l => l.Id == libraryId, ct);
     }
@@ -183,7 +174,7 @@ public class LibraryRepository(DataContext context, IMapper mapper) : ILibraryRe
     public async Task<LiteLibraryDto?> GetLiteLibraryDtoByIdAsync(int libraryId, CancellationToken ct = default)
     {
         return await context.Library
-            .ProjectTo<LiteLibraryDto>(mapper.ConfigurationProvider)
+            .Select(LibraryMapper.ToLiteDtoExpression())
             .FirstOrDefaultAsync(l => l.Id == libraryId, ct);
     }
 
@@ -214,11 +205,7 @@ public class LibraryRepository(DataContext context, IMapper mapper) : ILibraryRe
             .Where(s => libraryIds.Contains(s.LibraryId))
             .Select(s => s.Metadata.AgeRating)
             .Distinct()
-            .Select(s => new AgeRatingDto()
-            {
-                Value = s,
-                Title = s.ToDescription()
-            })
+            .Select(MetadataMapper.ToAgeRatingDtoExpression())
             .ToListAsync(ct);
     }
 
@@ -245,11 +232,7 @@ public class LibraryRepository(DataContext context, IMapper mapper) : ILibraryRe
     {
         try
         {
-            return new LanguageDto()
-            {
-                Title = CultureInfo.GetCultureInfo(s).DisplayName,
-                IsoCode = s
-            };
+            return MetadataMapper.ToLanguageDto(CultureInfo.GetCultureInfo(s), s);
         }
         catch (Exception)
         {
@@ -272,11 +255,7 @@ public class LibraryRepository(DataContext context, IMapper mapper) : ILibraryRe
             .Select(s => s.Metadata.PublicationStatus)
             .Distinct()
             .AsEnumerable()
-            .Select(s => new PublicationStatusDto()
-            {
-                Value = s,
-                Title = s.ToDescription()
-            })
+            .Select(MetadataMapper.ToPublicationStatusDto)
             .OrderBy(s => s.Title);
     }
 

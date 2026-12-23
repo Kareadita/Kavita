@@ -48,7 +48,7 @@ public class ManualMigrateNormalizePathsTests(ITestOutputHelper testOutputHelper
 
     private async Task<Seeded> SeedOne(string name, string root, SeriesPaths paths)
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var library = LibraryWithOneFile(name);
         unitOfWork.LibraryRepository.Add(library);
         await unitOfWork.CommitAsync();
@@ -139,7 +139,7 @@ public class ManualMigrateNormalizePathsTests(ITestOutputHelper testOutputHelper
     [Fact]
     public async Task DropsDuplicateRoots()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var library = new LibraryBuilder("Manga")
             .WithFolderPath(new FolderPathBuilder("/manga").Build())
             .WithFolderPath(new FolderPathBuilder("/other").Build())

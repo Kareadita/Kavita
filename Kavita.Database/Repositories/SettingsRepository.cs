@@ -1,9 +1,3 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using System.Text.Json;
-using System.Threading;
-using System.Threading.Tasks;
-using AutoMapper;
 using Kavita.API.Repositories;
 using Kavita.Common;
 using Kavita.Models.DTOs.KavitaPlus.Metadata;
@@ -11,14 +5,19 @@ using Kavita.Models.DTOs.Kobo;
 using Kavita.Models.DTOs.Settings;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
-using Kavita.Models.Entities.Metadata;
 using Kavita.Models.Entities.MetadataMatching;
+using Kavita.Models.Mappers;
 using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Kavita.Database.Repositories;
 
 
-public class SettingsRepository(DataContext context, IMapper mapper) : ISettingsRepository
+public class SettingsRepository(DataContext context) : ISettingsRepository
 {
     public void Update(ServerSetting settings)
     {
@@ -68,8 +67,7 @@ public class SettingsRepository(DataContext context, IMapper mapper) : ISettings
             .Include(m => m.FieldMappings)
             .FirstAsync(ct);
 
-        // AutoMapper can't do KeyValuePair in the DB layer, have to do in mem
-        return mapper.Map<MetadataSettingsDto>(settings);
+        return SettingsMapper.ToMetadataSettingsDto(settings);
     }
 
     public async Task<ServerSettingDto> GetSettingsDtoAsync(CancellationToken ct = default)
@@ -78,7 +76,8 @@ public class SettingsRepository(DataContext context, IMapper mapper) : ISettings
             .Select(x => x)
             .AsNoTracking()
             .ToListAsync(ct);
-        return mapper.Map<ServerSettingDto>(settings);
+
+        return ServerSettingMapper.ToDto(settings);
     }
 
     public Task<ServerSetting> GetSettingAsync(ServerSettingKey key, CancellationToken ct = default)

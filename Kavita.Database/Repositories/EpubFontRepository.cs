@@ -1,19 +1,18 @@
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Kavita.API.Repositories;
 using Kavita.Common.Extensions;
 using Kavita.Models;
 using Kavita.Models.DTOs.Font;
 using Kavita.Models.Entities;
+using Kavita.Models.Mappers;
 using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Kavita.Database.Repositories;
 
-public class EpubFontRepository(DataContext context, IMapper mapper) : IEpubFontRepository
+public class EpubFontRepository(DataContext context) : IEpubFontRepository
 {
     public void Add(EpubFont font)
     {
@@ -35,7 +34,7 @@ public class EpubFontRepository(DataContext context, IMapper mapper) : IEpubFont
         return await context.EpubFont
             .OrderBy(s => s.Name == Defaults.DefaultFont ? -1 : 0)
             .ThenBy(s => s)
-            .ProjectTo<EpubFontDto>(mapper.ConfigurationProvider)
+            .Select(CustomizationMapper.ToFontDtoExpression())
             .ToListAsync(ct);
     }
 
@@ -43,7 +42,7 @@ public class EpubFontRepository(DataContext context, IMapper mapper) : IEpubFont
     {
         return await context.EpubFont
             .Where(f => f.Id == fontId)
-            .ProjectTo<EpubFontDto>(mapper.ConfigurationProvider)
+            .Select(CustomizationMapper.ToFontDtoExpression())
             .FirstOrDefaultAsync(ct);
     }
 
@@ -51,7 +50,7 @@ public class EpubFontRepository(DataContext context, IMapper mapper) : IEpubFont
     {
         return await context.EpubFont
             .Where(f => f.NormalizedName.Equals(name.ToNormalized()))
-            .ProjectTo<EpubFontDto>(mapper.ConfigurationProvider)
+            .Select(CustomizationMapper.ToFontDtoExpression())
             .FirstOrDefaultAsync(ct);
     }
 

@@ -1,12 +1,5 @@
-using System;
-using System.IO;
-using System.Linq;
-using System.Text;
-using System.Text.Json;
-using System.Threading.Tasks;
 using Kavita.API.Services;
 using Kavita.Database;
-using Kavita.Models.AutoMapper;
 using Kavita.Models.Builders;
 using Kavita.Models.Constants;
 using Kavita.Models.DTOs.KavitaPlus;
@@ -19,13 +12,13 @@ using Kavita.Models.Entities.History;
 using Kavita.Models.Entities.Progress;
 using Kavita.Models.Entities.User;
 using Kavita.Services.DebugExport;
-using AutoMapper;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
-using Xunit;
+using System.Text;
+using System.Text.Json;
 
 namespace Kavita.Services.Tests.DebugExport;
 
@@ -296,9 +289,8 @@ public class ExportDatabaseScrubServiceTests : IDisposable
 
     private ExportDatabaseScrubService CreateService()
     {
-        var mapper = new MapperConfiguration(cfg => cfg.AddMaps(typeof(AutoMapperProfiles).Assembly)).CreateMapper();
-        var accountService = new AccountService(null!, Substitute.For<ILogger<AccountService>>(), null!, mapper, null!);
-        return new ExportDatabaseScrubService(Substitute.For<ILogger<ExportDatabaseScrubService>>(), accountService, mapper);
+        var accountService = new AccountService(null!, Substitute.For<ILogger<AccountService>>(), null!, null!);
+        return new ExportDatabaseScrubService(Substitute.For<ILogger<ExportDatabaseScrubService>>(), accountService);
     }
 
     /// <summary>

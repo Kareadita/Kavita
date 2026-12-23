@@ -1,20 +1,19 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Kavita.API.Repositories;
 using Kavita.Common.Extensions;
 using Kavita.Models.DTOs.MediaErrors;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Parser;
+using Kavita.Models.Mappers;
 using Microsoft.EntityFrameworkCore;
 
 namespace Kavita.Database.Repositories;
 
-public class MediaErrorRepository(DataContext context, IMapper mapper) : IMediaErrorRepository
+public class MediaErrorRepository(DataContext context) : IMediaErrorRepository
 {
     public void Attach(MediaError? error)
     {
@@ -31,7 +30,7 @@ public class MediaErrorRepository(DataContext context, IMapper mapper) : IMediaE
     {
         return await context.MediaError
             .OrderByDescending(m => m.LastSeenUtc)
-            .ProjectTo<MediaErrorDto>(mapper.ConfigurationProvider)
+            .Select(MediaErrorMapper.ToDtoExpression())
             .ToListAsync(ct);
     }
 
@@ -72,13 +71,15 @@ public class MediaErrorRepository(DataContext context, IMapper mapper) : IMediaE
     {
         var owner = await context.MangaFile
             .Where(f => f.FilePath == filePath)
-            .Select(f => new MediaErrorOwner(f.Chapter.Volume.Series.LibraryId, f.Chapter.Volume.SeriesId))
+            .Select(MediaErrorMapper.ToOwnerExpression())
             .FirstOrDefaultAsync(ct);
+
         if (owner != null) return owner;
 
         var folders = await context.FolderPath
             .Select(f => new { f.Path, f.LibraryId })
             .ToListAsync(ct);
+
         var libraryId = folders
             .Where(f => filePath.IsInsideFolder(f.Path))
             .OrderByDescending(f => f.Path.Length)
@@ -93,7 +94,7 @@ public class MediaErrorRepository(DataContext context, IMapper mapper) : IMediaE
         return context.MediaError
             .Where(m => m.LibraryId == libraryId && m.Producer == MediaErrorProducer.Scanner
                         && m.Bytes != null && m.FileLastWriteTimeUtc != null)
-            .ProjectTo<FailedFile>(mapper.ConfigurationProvider)
+            .Select(MediaErrorMapper.ToFailedFileExpression())
             .AsNoTracking()
             .ToListAsync(ct);
     }
@@ -162,8 +163,7 @@ public class MediaErrorRepository(DataContext context, IMapper mapper) : IMediaE
         return GetUnreadableFiles(libraryId)
             .OrderByDescending(m => m.LastSeenUtc)
             .Take(take)
-            .ProjectTo<ScanIssueSummaryItemDto>(mapper.ConfigurationProvider)
-            .AsNoTracking()
+            .Select(MediaErrorMapper.ToSummaryItemDtoExpression())
             .ToListAsync(ct);
     }
 
@@ -179,8 +179,7 @@ public class MediaErrorRepository(DataContext context, IMapper mapper) : IMediaE
         return await context.MediaError
             .Where(m => m.SeriesId == seriesId && !m.IsDismissed)
             .OrderByDescending(m => m.LastSeenUtc)
-            .ProjectTo<MediaErrorDto>(mapper.ConfigurationProvider)
-            .AsNoTracking()
+            .Select(MediaErrorMapper.ToDtoExpression())
             .ToListAsync(ct);
     }
 

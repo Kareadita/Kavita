@@ -16,6 +16,7 @@ using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.User;
 using Kavita.Models.Helpers;
+using Kavita.Models.Mappers;
 using Microsoft.Extensions.Logging;
 
 namespace Kavita.Services;
@@ -237,13 +238,7 @@ public class StreamService(
             Visible = createdStream.Visible,
             Order = createdStream.Order,
             StreamType = createdStream.StreamType,
-            ExternalSource = new ExternalSourceDto()
-            {
-                Host = externalSource.Host,
-                Id = externalSource.Id,
-                Name = externalSource.Name,
-                ApiKey = externalSource.ApiKey
-            }
+            ExternalSource = UserMapper.ToExternalSourceDto(externalSource)
         };
 
 

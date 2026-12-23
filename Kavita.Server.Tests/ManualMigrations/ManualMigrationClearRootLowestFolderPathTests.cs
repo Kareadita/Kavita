@@ -23,7 +23,7 @@ public class ManualMigrationClearRootLowestFolderPathTests(ITestOutputHelper tes
     [Fact]
     public async Task ClearsOnlyValuesNotInsideTheLibrary()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var library = new LibraryBuilder("Manga")
             .WithFolderPath(new FolderPathBuilder("M:/").Build())

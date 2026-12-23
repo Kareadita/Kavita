@@ -49,7 +49,7 @@ public class BatchByKeyTests(ITestOutputHelper outputHelper) : AbstractDbTest(ou
 
     private async Task<DataContext> SeedSeries(int count)
     {
-        var (_, context, _) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
 
         var library = new LibraryBuilder("lib0").Build();
         for (var i = 0; i < count; i++)

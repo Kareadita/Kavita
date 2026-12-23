@@ -22,7 +22,6 @@ using Kavita.Services;
 using Kavita.Models.DTOs.ReadingLists.CBL.Import;
 using Kavita.Models.DTOs.ReadingLists.CBL.RemapRules;
 using Kavita.Models.DTOs.Uploads;
-using AutoMapper;
 using Hangfire;
 using Kavita.Models.DTOs.SignalR;
 using Kavita.Services.ReadingLists;
@@ -38,7 +37,7 @@ namespace Kavita.Server.Controllers;
 /// </summary>
 public class CblController(IReadingListService readingListService, IDirectoryService directoryService,
     ICblGithubService cblGithubService, DataContext dataContext, ICblImportService cblImporterService,
-    IUnitOfWork unitOfWork, IMapper mapper, ILocalizationService localizationService,
+    IUnitOfWork unitOfWork, ILocalizationService localizationService,
     IUrlValidationService urlValidationService) : BaseApiController
 {
 
@@ -294,7 +293,7 @@ public class CblController(IReadingListService readingListService, IDirectorySer
     {
         var ct = HttpContext.RequestAborted;
         var rules = await unitOfWork.RemapRuleRepository.GetRuleDtosForUserAsync(UserId, ct);
-        return Ok(mapper.Map<IList<RemapRuleDto>>(rules));
+        return Ok(rules);
     }
 
     /// <summary>

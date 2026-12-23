@@ -1,10 +1,3 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Kavita.API.Repositories;
 using Kavita.Common.Helpers;
 using Kavita.Database.Extensions;
@@ -13,14 +6,20 @@ using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Enums.KavitaPlus;
 using Kavita.Models.Entities.History;
 using Kavita.Models.Entities.Scrobble;
+using Kavita.Models.Mappers;
 using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Kavita.Database.Repositories;
 
 /// <summary>
 /// This handles everything around Scrobbling
 /// </summary>
-public class ScrobbleRepository(DataContext context, IMapper mapper) : IScrobbleRepository
+public class ScrobbleRepository(DataContext context) : IScrobbleRepository
 {
     public void Attach(ScrobbleEvent evt)
     {
@@ -91,7 +90,7 @@ public class ScrobbleRepository(DataContext context, IMapper mapper) : IScrobble
     {
         return await context.ScrobbleError
             .OrderBy(e => e.LastModifiedUtc)
-            .ProjectTo<ScrobbleErrorDto>(mapper.ConfigurationProvider)
+            .Select(ScrobbleMapper.ToErrorDtoExpression())
             .ToListAsync(ct);
     }
 
@@ -157,14 +156,13 @@ public class ScrobbleRepository(DataContext context, IMapper mapper) : IScrobble
     {
         var query =  context.ScrobbleEvent
             .Where(e => e.AppUserId == userId)
-            .Include(e => e.Series)
             .WhereIf(!string.IsNullOrEmpty(filter.Query), s =>
                 EF.Functions.Like(s.Series.Name, $"%{filter.Query}%")
             )
             .WhereIf(!filter.IncludeReviews, e => e.ScrobbleEventType != ScrobbleEventType.Review)
             .SortBy(filter.Field, filter.IsDescending)
             .AsSplitQuery()
-            .ProjectTo<ScrobbleEventDto>(mapper.ConfigurationProvider);
+            .Select(ScrobbleMapper.ToEventDtoExpression());
 
         return await PagedList<ScrobbleEventDto>.CreateAsync(query, pagination.PageNumber, pagination.PageSize, ct);
     }

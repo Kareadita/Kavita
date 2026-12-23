@@ -1,4 +1,3 @@
-﻿using AutoMapper;
 using Kavita.API.Database;
 using Kavita.API.Repositories;
 using Kavita.API.Services;
@@ -239,7 +238,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task PostScrobbleUpdate_AuthErrors()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (service, licenseService, kavitaPlusApiService, _, _, _) = await Setup(unitOfWork, context);
 
         kavitaPlusApiService.PostScrobbleV3UpdateAsync(null!, "")
@@ -270,7 +269,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task PostScrobbleUpdate_UnknownSeriesLoggedAsError()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (service, _, kavitaPlusApiService, _, _, _) = await Setup(unitOfWork, context);
 
         kavitaPlusApiService.PostScrobbleV3UpdateAsync(null!, "")
@@ -305,7 +304,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task PostScrobbleUpdate_InvalidAccessToken()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (service, _, kavitaPlusApiService, _, _, _) = await Setup(unitOfWork, context);
 
         kavitaPlusApiService.PostScrobbleV3UpdateAsync(null!, "")
@@ -337,7 +336,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [InlineData(ScrobbleFailureReason.ProviderUnavailable)]
     public async Task PostScrobbleUpdate_TransientFailuresAreNotPersisted(ScrobbleFailureReason reason)
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (service, _, kavitaPlusApiService, _, _, _) = await Setup(unitOfWork, context);
 
         kavitaPlusApiService.PostScrobbleV3UpdateAsync(null!, "")
@@ -375,7 +374,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task PostScrobbleUpdate_UnclassifiedFailureIsTreatedAsUnknown()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (service, _, kavitaPlusApiService, _, _, _) = await Setup(unitOfWork, context);
 
         // An older Kavita+ that does not know about Reason still has to produce an error the user can see
@@ -412,7 +411,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task ProcessReadEvents_CreatesNoEventsWhenNoProgress()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (service, licenseService, kavitaPlusApiService, _, _, _) = await Setup(unitOfWork, context);
 
         // Set Returns
@@ -438,7 +437,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task ProcessReadEvents_UpdateVolumeAndChapterData()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (service, licenseService, kavitaPlusApiService, readerService, _, _) = await Setup(unitOfWork, context);
 
         // Set Returns
@@ -488,7 +487,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task ScrobbleReadingUpdate_IgnoreNoLicense()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (service, licenseService, _, _, _, _) = await Setup(unitOfWork, context);
 
         licenseService.HasActiveLicense().Returns(false);
@@ -501,7 +500,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task ScrobbleReadingUpdate_RemoveWhenNoProgress()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (service, licenseService, _, readerService, hookedUpReaderService, _) = await Setup(unitOfWork, context);
 
         licenseService.HasActiveLicense().Returns(true);
@@ -541,7 +540,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task ScrobbleReadingUpdate_UpdateExistingNotIsProcessed()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (service, licenseService, _, readerService, _, _) = await Setup(unitOfWork, context);
 
         var user = await unitOfWork.UserRepository.GetUserByIdAsync(1);
@@ -605,7 +604,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task ScrobbleWantToReadUpdate_NoExistingEvents_WantToRead_ShouldCreateNewEvent()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (service, licenseService, _, _, _, _) = await Setup(unitOfWork, context);
 
         licenseService.HasActiveLicense().Returns(Task.FromResult(true));
@@ -626,7 +625,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task ScrobbleWantToReadUpdate_NoExistingEvents_RemoveWantToRead_ShouldCreateNewEvent()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (service, licenseService, _, _, _, _) = await Setup(unitOfWork, context);
 
         licenseService.HasActiveLicense().Returns(Task.FromResult(true));
@@ -647,7 +646,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task ScrobbleWantToReadUpdate_ExistingWantToReadEvent_WantToRead_ShouldNotCreateNewEvent()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (service, licenseService, _, _, _, _) = await Setup(unitOfWork, context);
 
         licenseService.HasActiveLicense().Returns(Task.FromResult(true));
@@ -671,7 +670,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task ScrobbleWantToReadUpdate_ExistingWantToReadEvent_RemoveWantToRead_ShouldAddRemoveEvent()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (service, licenseService, _, _, _, _) = await Setup(unitOfWork, context);
 
         licenseService.HasActiveLicense().Returns(Task.FromResult(true));
@@ -695,7 +694,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task ScrobbleWantToReadUpdate_ExistingRemoveWantToReadEvent_RemoveWantToRead_ShouldNotCreateNewEvent()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (service, licenseService, _, _, _, _) = await Setup(unitOfWork, context);
 
         licenseService.HasActiveLicense().Returns(Task.FromResult(true));
@@ -719,7 +718,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task ScrobbleWantToReadUpdate_ExistingRemoveWantToReadEvent_WantToRead_ShouldAddWantToReadEvent()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (service, licenseService, _, _, _, _) = await Setup(unitOfWork, context);
 
         licenseService.HasActiveLicense().Returns(Task.FromResult(true));
@@ -747,7 +746,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task ScrobbleRatingUpdate_IgnoreNoLicense()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (service, licenseService, _, _, _, _) = await Setup(unitOfWork, context);
 
         licenseService.HasActiveLicense().Returns(false);
@@ -761,7 +760,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task ScrobbleRatingUpdate_UpdateExistingNotIsProcessed()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (service, licenseService, _, _, _, _) = await Setup(unitOfWork, context);
 
         licenseService.HasActiveLicense().Returns(true);
@@ -807,7 +806,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task GetByEvent_DoesNotCollapseEventsAcrossUsers()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await Setup(unitOfWork, context);
 
         // Seeded user is Id 1. Add a second user rating the same series on the same provider.
@@ -872,7 +871,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task CreateEventsFromExistingHistory_NoLicense_DoesNothing()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (service, licenseService, _, readerService, _, _) = await Setup(unitOfWork, context);
 
         licenseService.HasActiveLicense().Returns(false);
@@ -900,7 +899,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task CreateEventsFromExistingHistory_SpecificUser_NoAniListToken_DoesNothing()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (service, licenseService, _, _, _, _) = await Setup(unitOfWork, context);
 
         licenseService.HasActiveLicense().Returns(true);
@@ -934,7 +933,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task CreateEventsFromExistingHistory_WantToRead_CreatesAddWantToReadEvent()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (service, licenseService, _, _, _, _) = await Setup(unitOfWork, context);
 
         licenseService.HasActiveLicense().Returns(true);
@@ -963,7 +962,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task CreateEventsFromExistingHistory_Rating_CreatesScoreUpdatedEvent()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (service, licenseService, _, _, _, _) = await Setup(unitOfWork, context);
 
         licenseService.HasActiveLicense().Returns(true);
@@ -989,7 +988,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task CreateEventsFromExistingHistory_Reading_CreatesChapterReadEvents()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (service, licenseService, _, readerService, _, _) = await Setup(unitOfWork, context);
 
         licenseService.HasActiveLicense().Returns(true);
@@ -1019,7 +1018,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task CreateEventsFromExistingHistory_LibraryScrobblingDisabled_SkipsAllWorkButSetsFlag()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (service, licenseService, _, readerService, _, _) = await Setup(unitOfWork, context);
 
         licenseService.HasActiveLicense().Returns(true);
@@ -1067,7 +1066,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task CreateEventsFromExistingHistory_SetsHasRunFlagAndTimestamp()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (service, licenseService, _, _, _, _) = await Setup(unitOfWork, context);
 
         licenseService.HasActiveLicense().Returns(true);
@@ -1090,7 +1089,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [InlineData(false, 0)]
     public async Task CreateEventsFromExistingHistoryForSeries_OnlyUsersWithAccess(bool hasAccess, int expectedEvents)
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (service, licenseService, _, _, _, _) = await Setup(unitOfWork, context);
 
         licenseService.HasActiveLicense().Returns(true);
@@ -1115,7 +1114,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task ScrobbleSettings_ScrobbleEventToggles()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (service, licenseService, _, _, _, _) = await Setup(unitOfWork, context);
 
         licenseService.HasActiveLicense().Returns(true);
@@ -1173,7 +1172,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task ScrobbleSettings_Libraries()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (service, licenseService, _, _, _, _) = await Setup(unitOfWork, context);
 
         licenseService.HasActiveLicense().Returns(true);
@@ -1245,7 +1244,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task ScrobbleSettings_HighestAgeRating()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (service, licenseService, _, _, _, _) = await Setup(unitOfWork, context);
 
         licenseService.HasActiveLicense().Returns(true);
@@ -1323,7 +1322,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task RunReadStatusTransitionRules_DoesNotResendTransition_AfterDelivery()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (service, licenseService, kavitaPlusApiService, readerService, _, _) = await Setup(unitOfWork, context);
 
         licenseService.HasActiveLicense().Returns(Task.FromResult(true));
@@ -1419,7 +1418,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task ProcessUpdatesSinceLastSync_SkipsEventWhenProviderHasNoToken()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (service, licenseService, kavitaPlusApiService, _, _, _) = await Setup(unitOfWork, context);
 
         licenseService.HasActiveLicense().Returns(Task.FromResult(true));
@@ -1454,7 +1453,7 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task ProcessUpdatesSinceLastSync_SkipsEventWhenTokenExpired()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (service, licenseService, kavitaPlusApiService, _, _, _) = await Setup(unitOfWork, context);
 
         licenseService.HasActiveLicense().Returns(Task.FromResult(true));

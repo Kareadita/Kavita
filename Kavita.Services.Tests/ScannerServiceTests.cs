@@ -59,7 +59,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_ComicVine_PublisherFolder()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         var testcase = "Publisher - ComicVine.json";
@@ -75,7 +75,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_ShouldCombineNestedFolder()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         var testcase = "Series and Series-Series Combined - Manga.json";
@@ -93,7 +93,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_FlatSeries()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Flat Series - Manga.json";
@@ -115,7 +115,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_LooseImageChapterFolders_OneSeriesPerSeriesFolder()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Loose Image Chapter Folders - Manga.json";
@@ -146,7 +146,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_RenamedSeries_SurvivesFullRescan()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Flat Series - Manga.json";
@@ -193,7 +193,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_LegacyNullOriginalName_AfterBackfill_SurvivesRename()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Flat Series - Manga.json";
@@ -244,7 +244,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_FlatSeriesWithSpecialFolder()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Flat Series with Specials Folder Alt Naming - Manga.json";
@@ -262,7 +262,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_FlatSeriesWithSpecialFolder_AlternativeNaming()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Flat Series with Specials Folder Alt Naming - Manga.json";
@@ -280,7 +280,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_FlatSeriesWithSpecial()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Flat Special - Manga.json";
@@ -299,7 +299,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_SeriesWithUnbalancedParenthesis()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Scan Library Parses as ( - Manga.json";
@@ -323,7 +323,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_LocalizedSeries()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Series with Localized - Manga.json";
@@ -351,7 +351,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_FirstChapterHasComicVineIssueLink_KeepsTheSeriesId()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
         var infos = new Dictionary<string, ComicInfo>
         {
@@ -372,7 +372,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_LocalizedSeries2()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Series with Localized 2 - Manga.json";
@@ -407,7 +407,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_ExtraShouldNotAffect()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Series with Extra - Manga.json";
@@ -441,7 +441,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_ImageSeries_SpecialGrouping()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Image Series with SP Folder - Manga.json";
@@ -464,7 +464,7 @@ public class ScannerServiceTests: AbstractDbTest
     /// </summary>
     public async Task ScanLibrary_ImageSeries_SpecialGrouping_NonEnglish()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Image Series with SP Folder (Non English) - Image.json";
@@ -491,7 +491,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_PublishersInheritFromChapters()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Flat Special - Manga.json";
@@ -532,7 +532,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_LooseChapters_Pdf()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "PDF Comic Chapters - Comic.json";
@@ -554,7 +554,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_LooseChapters_Pdf_LN()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "PDF Comic Chapters - LightNovel.json";
@@ -579,7 +579,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanSeries_NewChapterInNestedFolder()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Series with Localized - Manga.json";
@@ -619,7 +619,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_LocalizedSeries_MatchesFilename()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Localized Name matches Filename - Manga.json";
@@ -650,7 +650,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_LocalizedSeries_MatchesFilename_SameNames()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Localized Name matches Filename - Manga.json";
@@ -681,7 +681,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_ExcludePattern_Works()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Exclude Pattern 1 - Manga.json";
@@ -708,7 +708,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_ExcludePattern_FlippedSlashes_Works()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Exclude Pattern 1 - Manga.json";
@@ -735,7 +735,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_MultipleRoots_MultipleScans_DataPersists_Forced()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Multiple Roots - Manga.json";
@@ -788,7 +788,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_MultipleRoots_MultipleScans_DataPersists_NonForced()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Multiple Roots - Manga.json";
@@ -842,7 +842,7 @@ public class ScannerServiceTests: AbstractDbTest
     public async Task ScanLibrary_AlternatingRemoval_IssueReplication()
     {
         // https://github.com/Kareadita/Kavita/issues/3476#issuecomment-2661635558
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Alternating Removal - Manga.json";
@@ -930,7 +930,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_DeleteSeriesInUI_ComeBack()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Delete Series In UI - Manga.json";
@@ -979,7 +979,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task SubFolders_NoRemovals_ChangesFound()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Subfolders always scanning all series changes - Manga.json";
@@ -1041,7 +1041,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task RemovalPickedUp_NoOtherChanges()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Series removed when no other changes are made - Manga.json";
@@ -1075,7 +1075,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_RemovedVolume_NotCountedInSeriesMetadata()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Removed Volume Metadata - Manga";
@@ -1125,7 +1125,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_RemovedChapter_NotCountedInSeriesMetadata()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Removed Chapter Metadata - Manga";
@@ -1173,7 +1173,7 @@ public class ScannerServiceTests: AbstractDbTest
     public async Task SubFoldersNoSubFolders_CorrectPickupAfterAdd()
     {
         // This test case is used in multiple tests and can result in conflict if not separated
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Subfolders and files at root (2) - Manga.json";
@@ -1239,7 +1239,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task NestedVolumeFolders_AddSiblingVolume_DoesNotDeleteUnchangedVolume()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Nested Volume Folders - Manga.json";
@@ -1294,7 +1294,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task SplitVolumeFolders_AddFileInNewFolder_DoesNotDeleteUnchangedChapter()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Split Volume Folders - Manga.json";
@@ -1340,7 +1340,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task NestedVolumeFolders_ChapterNumberCollision_DoesNotReuseSkippedChapter()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Nested Volume Folders - Manga.json";
@@ -1390,7 +1390,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_LooseChaptersReparsedIntoExistingVolumes_NonForcedScanKeepsFiles()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
         var (library, tomeFiles) = await SeedLooseChaptersFromV0914(scannerHelper, context);
         var scanner = scannerHelper.CreateServices();
@@ -1427,7 +1427,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_LooseChaptersReparsedIntoExistingVolumes_ForcedScanKeepsFiles()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
         var (library, tomeFiles) = await SeedLooseChaptersFromV0914(scannerHelper, context);
         var scanner = scannerHelper.CreateServices();
@@ -1521,7 +1521,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_SortOrderWorks()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Sort Order - Manga.json";
@@ -1551,7 +1551,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_MetadataDisabled_NoOverrides()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Series with Localized No Metadata - Manga.json";
@@ -1590,7 +1590,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_MetadataDisabled_NoCombining()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Series with slight differences No Metadata - Manga.json";
@@ -1637,7 +1637,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_SortName_NoPrefix()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Series with Prefix - Book.json";
@@ -1668,7 +1668,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_ChapterNoLongerParsed_IsRemovedOnRescan()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Stale Chapter - Book.json";
@@ -1711,7 +1711,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_AddingChapterMarkersDoesNotRecreateEntities()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Changing Chapter Markers - Manga.json";
@@ -1767,7 +1767,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_AddingVolumeMarkersDoesNotRecreateEntities()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Changing Volume Markers - Manga.json";
@@ -1884,7 +1884,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_AddingVolumeMarkerForExistingVolumeMovesChapter()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Adding Volume Marker For Existing Volume - Manga";
@@ -1940,7 +1940,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_SplittingVolumeRecreatesEntities()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Splitting Volume Recreates Entities - Manga";
@@ -1985,7 +1985,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_UpdateVolumeRecreatesEntityIfChaptersRepeat()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Updated Volume Recreates Entities repeated chapters - Manga";
@@ -2037,7 +2037,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_VolumeSpelledTwoWays_SharesOneVolume()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Volume Spelled Two Ways - Manga";
@@ -2063,7 +2063,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_CorrectTrackingWithMetadata()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
 
         const string testcase = "Commits in UpdateChapters don't cause deletion - Manga";
@@ -2104,7 +2104,7 @@ public class ScannerServiceTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrary_DuplicateVolumeRows_MergeAndKeepUserData()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, _testOutputHelper);
         var library = await scannerHelper.GenerateScannerData("Duplicate Volumes User Data - Manga",
             ["Witch Hat Atelier/Witch Hat Atelier v01.cbz", "Witch Hat Atelier/Witch Hat Atelier v12.cbz",

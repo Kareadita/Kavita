@@ -19,7 +19,7 @@ public class KoboQueryExtensionsTests(ITestOutputHelper testOutputHelper) : Abst
     [Fact]
     public async Task FilterByKoboSyncSettings_LibrarySync_AllLibraries_ReturnsEverySupportedChapter()
     {
-        var (_, ctx, _) = await CreateDatabase();
+        var (_, ctx) = await CreateDatabase();
         var data = await SeedKoboData(ctx);
 
         var chapters = await GetSyncedChapters(ctx, new AppUserKoboSyncPreferences
@@ -44,7 +44,7 @@ public class KoboQueryExtensionsTests(ITestOutputHelper testOutputHelper) : Abst
     [Fact]
     public async Task FilterByKoboSyncSettings_LibrarySync_SpecificLibraries_OnlyReturnsThoseLibraries()
     {
-        var (_, ctx, _) = await CreateDatabase();
+        var (_, ctx) = await CreateDatabase();
         var data = await SeedKoboData(ctx);
 
         var chapters = await GetSyncedChapters(ctx, new AppUserKoboSyncPreferences
@@ -63,7 +63,7 @@ public class KoboQueryExtensionsTests(ITestOutputHelper testOutputHelper) : Abst
     [Fact]
     public async Task FilterByKoboSyncSettings_ReadingListSync_SpecificReadingLists_OnlyReturnsThoseLists()
     {
-        var (_, ctx, _) = await CreateDatabase();
+        var (_, ctx) = await CreateDatabase();
         var data = await SeedKoboData(ctx);
 
         var chapters = await GetSyncedChapters(ctx, new AppUserKoboSyncPreferences
@@ -78,7 +78,7 @@ public class KoboQueryExtensionsTests(ITestOutputHelper testOutputHelper) : Abst
     [Fact]
     public async Task FilterByKoboSyncSettings_ReadingListSync_NoSelection_ReturnsOnlyUserReadingLists()
     {
-        var (_, ctx, _) = await CreateDatabase();
+        var (_, ctx) = await CreateDatabase();
         var data = await SeedKoboData(ctx);
 
         var chapters = await GetSyncedChapters(ctx, new AppUserKoboSyncPreferences
@@ -92,7 +92,7 @@ public class KoboQueryExtensionsTests(ITestOutputHelper testOutputHelper) : Abst
     [Fact]
     public async Task FilterByKoboSyncSettings_CollectionSync_SpecificCollections_OnlyReturnsThoseCollections()
     {
-        var (_, ctx, _) = await CreateDatabase();
+        var (_, ctx) = await CreateDatabase();
         var data = await SeedKoboData(ctx);
 
         var chapters = await GetSyncedChapters(ctx, new AppUserKoboSyncPreferences
@@ -107,7 +107,7 @@ public class KoboQueryExtensionsTests(ITestOutputHelper testOutputHelper) : Abst
     [Fact]
     public async Task FilterByKoboSyncSettings_CollectionSync_NoSelection_ReturnsOnlyUserCollections()
     {
-        var (_, ctx, _) = await CreateDatabase();
+        var (_, ctx) = await CreateDatabase();
         var data = await SeedKoboData(ctx);
 
         var chapters = await GetSyncedChapters(ctx, new AppUserKoboSyncPreferences
@@ -121,7 +121,7 @@ public class KoboQueryExtensionsTests(ITestOutputHelper testOutputHelper) : Abst
     [Fact]
     public async Task FilterByKoboSyncSettings_ManagedCollection_ReturnsItsChapters()
     {
-        var (_, ctx, _) = await CreateDatabase();
+        var (_, ctx) = await CreateDatabase();
         var data = await SeedKoboData(ctx);
 
         var chapters = await GetSyncedChapters(ctx, new AppUserKoboSyncPreferences
@@ -135,7 +135,7 @@ public class KoboQueryExtensionsTests(ITestOutputHelper testOutputHelper) : Abst
     [Fact]
     public async Task FilterByKoboSyncSettings_AllSources_ReturnsUnion()
     {
-        var (_, ctx, _) = await CreateDatabase();
+        var (_, ctx) = await CreateDatabase();
         var data = await SeedKoboData(ctx);
 
         var chapters = await GetSyncedChapters(ctx, new AppUserKoboSyncPreferences
@@ -162,7 +162,7 @@ public class KoboQueryExtensionsTests(ITestOutputHelper testOutputHelper) : Abst
     [Fact]
     public async Task FilterByKoboSyncSettings_SelectionsWithoutEnabledFlags_ReturnsEmpty()
     {
-        var (_, ctx, _) = await CreateDatabase();
+        var (_, ctx) = await CreateDatabase();
         var data = await SeedKoboData(ctx);
 
         var chapters = await GetSyncedChapters(ctx, new AppUserKoboSyncPreferences
@@ -178,7 +178,7 @@ public class KoboQueryExtensionsTests(ITestOutputHelper testOutputHelper) : Abst
     [Fact]
     public async Task FilterByKoboSyncSettings_NoSources_ReturnsEmpty()
     {
-        var (_, ctx, _) = await CreateDatabase();
+        var (_, ctx) = await CreateDatabase();
         var data = await SeedKoboData(ctx);
 
         var chapters = await GetSyncedChapters(ctx, new AppUserKoboSyncPreferences(), data.UserId);

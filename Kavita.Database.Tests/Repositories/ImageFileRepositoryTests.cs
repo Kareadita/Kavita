@@ -14,7 +14,7 @@ public class ImageFileRepositoryTests(ITestOutputHelper outputHelper) : Abstract
     [Fact]
     public async Task GetAllHoldersAsync_FindsHolders_WhenIdsExceedSqliteParameterLimit()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var personCover = new ImageFile { Kind = ImageKind.PersonCover, FileName = "person.webp" };
         var libraryIcon = new ImageFile { Kind = ImageKind.LibraryIcon, FileName = "library.webp" };

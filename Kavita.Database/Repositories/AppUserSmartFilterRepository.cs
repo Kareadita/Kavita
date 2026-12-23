@@ -1,20 +1,19 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Kavita.API.Repositories;
 using Kavita.Common.Helpers;
 using Kavita.Database.Extensions;
 using Kavita.Models.DTOs.Dashboard;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.Entities.User;
+using Kavita.Models.Mappers;
 using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Kavita.Database.Repositories;
 
-public class AppUserSmartFilterRepository(DataContext context, IMapper mapper) : IAppUserSmartFilterRepository
+public class AppUserSmartFilterRepository(DataContext context) : IAppUserSmartFilterRepository
 {
     public void Update(AppUserSmartFilter filter)
     {
@@ -35,7 +34,7 @@ public class AppUserSmartFilterRepository(DataContext context, IMapper mapper) :
     {
         return await context.AppUserSmartFilter
             .Where(f => f.AppUserId == userId)
-            .ProjectTo<SmartFilterDto>(mapper.ConfigurationProvider)
+            .Select(CustomizationMapper.ToSmartFilterDtoExpression())
             .ToListAsync(ct);
     }
 
@@ -45,7 +44,7 @@ public class AppUserSmartFilterRepository(DataContext context, IMapper mapper) :
         var filters = context.AppUserSmartFilter
             .Where(f => f.AppUserId == userId)
             .Where(f => filterEntityTypes.Contains(f.EntityType))
-            .ProjectTo<SmartFilterDto>(mapper.ConfigurationProvider);
+            .Select(CustomizationMapper.ToSmartFilterDtoExpression());
 
         return PagedList<SmartFilterDto>.CreateAsync(filters, userParams, ct);
     }

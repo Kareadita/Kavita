@@ -1,8 +1,7 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using AutoMapper;
 using Kavita.API.Attributes;
 using Kavita.API.Database;
 using Kavita.API.Repositories;
@@ -16,6 +15,7 @@ using Kavita.Models.DTOs.KavitaPlus.Account;
 using Kavita.Models.DTOs.Kobo;
 using Kavita.Models.DTOs.SignalR;
 using Kavita.Models.Kobo;
+using Kavita.Models.Mappers;
 using Kavita.Server.Attributes;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -27,7 +27,6 @@ namespace Kavita.Server.Controllers;
 [Authorize]
 public class UsersController(
     IUnitOfWork unitOfWork,
-    IMapper mapper,
     IEventHub eventHub,
     ILocalizationService localizationService,
     IScrobblingService scrobblingService)
@@ -83,7 +82,7 @@ public class UsersController(
         var user = await unitOfWork.UserRepository.GetUserByIdAsync(userId, ct: ct);
         if (user == null) return BadRequest();
 
-        return Ok(mapper.Map<MemberInfoDto>(user));
+        return Ok(UserMapper.ToMemberInfoDto(user));
     }
 
     /// <summary>
@@ -227,7 +226,7 @@ public class UsersController(
     public async Task<ActionResult<UserPreferencesDto>> GetPreferences()
     {
         var ct = HttpContext.RequestAborted; // TODO: Why isn't this a Project?
-        return mapper.Map<UserPreferencesDto>(
+        return UserMapper.ToPreferencesDto(
             await unitOfWork.UserRepository.GetPreferencesAsync(Username!, ct));
     }
 
@@ -306,7 +305,7 @@ public class UsersController(
         }
 
         var defaults = await unitOfWork.SettingsRepository.GetKoboServerDefaultsAsync(ct);
-        if (defaults.DisableImageProcessing && mapper.Map<KoboImageStepDto>(profile.ImageSteps) != dto.ImageSteps)
+        if (defaults.DisableImageProcessing && profile.ImageSteps.ToImageStepDto() != dto.ImageSteps)
         {
             return BadRequest(await localizationService.TranslateAsync(UserId, "kobo-image-processing-disabled"));
         }
@@ -339,7 +338,7 @@ public class UsersController(
 
         await unitOfWork.CommitAsync(ct);
 
-        return Ok(mapper.Map<KoboDeviceProfileDto>(profile));
+        return Ok(KoboMapper.ToDeviceProfileDto(profile));
     }
 
     /// <summary>

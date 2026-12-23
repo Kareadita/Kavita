@@ -2,14 +2,12 @@
 using System.IO.Abstractions.TestingHelpers;
 using System.IO.Compression;
 using System.Reflection;
-using AutoMapper;
 using Hangfire;
 using Kavita.API.Services;
 using Kavita.API.Services.SignalR;
 using Kavita.Database;
 using Kavita.Database.Extensions;
 using Kavita.Database.Tests;
-using Kavita.Models.AutoMapper;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Images;
@@ -38,7 +36,7 @@ public class BackupServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task GetLogFiles_ExpectAllFiles_NoRollingFiles()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var filesystem = CreateFileSystem();
         filesystem.AddFile($"{LogDirectory}kavita.log", new MockFileData(""));
@@ -55,7 +53,7 @@ public class BackupServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task GetLogFiles_ExpectAllFiles_WithRollingFiles()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var filesystem = CreateFileSystem();
         filesystem.AddFile($"{LogDirectory}kavita.log", new MockFileData(""));
@@ -95,11 +93,8 @@ public class BackupServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
             var filesystem = CreateFileSystem();
             var ds = new DirectoryService(Substitute.For<ILogger<DirectoryService>>(), filesystem);
 
-            var config = new MapperConfiguration(cfg => cfg.AddProfile<AutoMapperProfiles>());
-            var mapper = config.CreateMapper();
-
             GlobalConfiguration.Configuration.UseInMemoryStorage();
-            var unitOfWork = new UnitOfWork(context, mapper, null!);
+            var unitOfWork = new UnitOfWork(context, null!);
 
             var backupService = new BackupService(_logger, unitOfWork, ds, _imageFileService, _messageHub);
 
@@ -162,7 +157,7 @@ public class BackupServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
                 await context.Database.ExecuteSqlRawAsync(pragma);
 
                 var ds = new DirectoryService(Substitute.For<ILogger<DirectoryService>>(), CreateFileSystem());
-                var unitOfWork = new UnitOfWork(context, new MapperConfiguration(cfg => cfg.AddProfile<AutoMapperProfiles>()).CreateMapper(), null!);
+                var unitOfWork = new UnitOfWork(context, null!);
                 await new BackupService(_logger, unitOfWork, ds, _imageFileService, _messageHub).SnapshotDatabase(backupPath);
             }
 
@@ -201,7 +196,7 @@ public class BackupServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
 
         try
         {
-            var (unitOfWork, _, _) = await CreateDatabase();
+            var (unitOfWork, _) = await CreateDatabase();
             var ds = new DirectoryService(Substitute.For<ILogger<DirectoryService>>(), CreateFileSystem());
 
             await new BackupService(_logger, unitOfWork, ds, _imageFileService, _messageHub).SnapshotDatabase(backupPath);
@@ -229,7 +224,7 @@ public class BackupServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     public async Task BackupService_BackupFilesList_DoesNotContainDatabaseFiles()
     {
         // Arrange
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var filesystem = CreateFileSystem();
         var ds = new DirectoryService(Substitute.For<ILogger<DirectoryService>>(), filesystem);
 
@@ -261,7 +256,7 @@ public class BackupServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task Backup_CopiesByOrigin()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var filesystem = CreateFileSystem();
         var ds = new DirectoryService(Substitute.For<ILogger<DirectoryService>>(), filesystem);
         var imageFileService = new ImageFileService(unitOfWork, Substitute.For<IImagePipeline>(), ds, _messageHub,
@@ -308,7 +303,7 @@ public class BackupServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
         var root = Path.Join(Path.GetTempPath(), "kavita-backup-" + Guid.NewGuid().ToString("N"));
         try
         {
-            var (unitOfWork, context, _) = await CreateDatabase();
+            var (unitOfWork, context) = await CreateDatabase();
             var ds = new DirectoryService(Substitute.For<ILogger<DirectoryService>>(), new RootedFileSystem(root));
             var imageFileService = new ImageFileService(unitOfWork, Substitute.For<IImagePipeline>(), ds, _messageHub,
                 Substitute.For<ILogger<ImageFileService>>());

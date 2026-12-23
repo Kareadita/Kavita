@@ -30,7 +30,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
     [Fact]
     public async Task HasPersonName_Equal_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPersonName(context);
 
         var result = await context.Person
@@ -44,7 +44,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
     [Fact]
     public async Task HasPersonName_NotEqual_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPersonName(context);
 
         var result = await context.Person
@@ -58,7 +58,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
     [Fact]
     public async Task HasPersonName_BeginsWith_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPersonName(context);
 
         var result = await context.Person
@@ -72,7 +72,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
     [Fact]
     public async Task HasPersonName_EndsWith_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPersonName(context);
 
         var result = await context.Person
@@ -86,7 +86,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
     [Fact]
     public async Task HasPersonName_Matches_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPersonName(context);
 
         var result = await context.Person
@@ -100,7 +100,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
     [Fact]
     public async Task HasPersonName_ConditionFalse_ReturnsAll()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPersonName(context);
 
         var result = await context.Person
@@ -113,7 +113,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
     [Fact]
     public async Task HasPersonName_EmptyString_ReturnsAll()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPersonName(context);
 
         var result = await context.Person
@@ -126,7 +126,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
     [Fact]
     public async Task HasPersonName_UnsupportedComparison_ThrowsException()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPersonName(context);
 
         await Assert.ThrowsAsync<KavitaException>(async () =>
@@ -167,7 +167,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
     [Fact]
     public async Task HasPersonRole_Contains_WriterRole_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPersonRole(context);
 
         var result = await context.Person
@@ -182,7 +182,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
     [Fact]
     public async Task HasPersonRole_Contains_CoverArtistRole_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPersonRole(context);
 
         var result = await context.Person
@@ -197,7 +197,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
     [Fact]
     public async Task HasPersonRole_NotContains_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPersonRole(context);
 
         var result = await context.Person
@@ -210,7 +210,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
     [Fact]
     public async Task HasPersonRole_ConditionFalse_ReturnsAll()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPersonRole(context);
 
         var result = await context.Person
@@ -223,7 +223,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
     [Fact]
     public async Task HasPersonRole_EmptyRoles_ReturnsAll()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPersonRole(context);
 
         var result = await context.Person
@@ -271,7 +271,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
     [Fact]
     public async Task HasPersonSeriesCount_Equal_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPersonSeriesCount(context);
 
         var result = await context.Person
@@ -285,7 +285,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
     [Fact]
     public async Task HasPersonSeriesCount_Equal_Zero_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPersonSeriesCount(context);
 
         var result = await context.Person
@@ -299,7 +299,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
     [Fact]
     public async Task HasPersonSeriesCount_NotEqual_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPersonSeriesCount(context);
 
         var result = await context.Person
@@ -313,7 +313,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
     [Fact]
     public async Task HasPersonSeriesCount_GreaterThan_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPersonSeriesCount(context);
 
         var result = await context.Person
@@ -327,7 +327,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
     [Fact]
     public async Task HasPersonSeriesCount_GreaterThanEqual_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPersonSeriesCount(context);
 
         var result = await context.Person
@@ -342,7 +342,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
     [Fact]
     public async Task HasPersonSeriesCount_LessThan_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPersonSeriesCount(context);
 
         var result = await context.Person
@@ -357,7 +357,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
     [Fact]
     public async Task HasPersonSeriesCount_LessThanEqual_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPersonSeriesCount(context);
 
         var result = await context.Person
@@ -372,7 +372,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
     [Fact]
     public async Task HasPersonSeriesCount_ConditionFalse_ReturnsAll()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPersonSeriesCount(context);
 
         var result = await context.Person
@@ -417,7 +417,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
     [Fact]
     public async Task HasPersonChapterCount_Equal_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPersonChapterCount(context);
 
         var result = await context.Person
@@ -431,7 +431,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
     [Fact]
     public async Task HasPersonChapterCount_Equal_Zero_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPersonChapterCount(context);
 
         var result = await context.Person
@@ -445,7 +445,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
     [Fact]
     public async Task HasPersonChapterCount_NotEqual_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPersonChapterCount(context);
 
         var result = await context.Person
@@ -459,7 +459,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
     [Fact]
     public async Task HasPersonChapterCount_GreaterThan_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPersonChapterCount(context);
 
         var result = await context.Person
@@ -473,7 +473,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
     [Fact]
     public async Task HasPersonChapterCount_GreaterThanEqual_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPersonChapterCount(context);
 
         var result = await context.Person
@@ -488,7 +488,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
     [Fact]
     public async Task HasPersonChapterCount_LessThan_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPersonChapterCount(context);
 
         var result = await context.Person
@@ -503,7 +503,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
     [Fact]
     public async Task HasPersonChapterCount_LessThanEqual_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPersonChapterCount(context);
 
         var result = await context.Person
@@ -518,7 +518,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
     [Fact]
     public async Task HasPersonChapterCount_ConditionFalse_ReturnsAll()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPersonChapterCount(context);
 
         var result = await context.Person
@@ -531,7 +531,7 @@ public class PersonFilterTests(ITestOutputHelper outputHelper) : AbstractDbTest(
     [Fact]
     public async Task HasPersonChapterCount_UnsupportedComparison_ThrowsException()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPersonChapterCount(context);
 
         await Assert.ThrowsAsync<KavitaException>(async () =>

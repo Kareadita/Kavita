@@ -5,7 +5,6 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
 using Hangfire;
 using Kavita.API.Database;
 using Kavita.API.Repositories;
@@ -22,6 +21,7 @@ using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Kobo;
 using Kavita.Models.Entities.User;
+using Kavita.Models.Mappers;
 using Kavita.Server.Attributes;
 using Kavita.Server.Extensions;
 using Kavita.Services;
@@ -49,8 +49,7 @@ public class KoboController(
     IClientInfoAccessor clientInfoAccessor,
     IClientDeviceService clientDeviceService,
     IKoboOptimizationService koboOptimizationService,
-    IRatingService ratingService,
-    IMapper mapper): BaseApiController
+    IRatingService ratingService): BaseApiController
 {
 
     private const string KoboImageHost = "https://cdn.kobo.com/book-images/";
@@ -135,7 +134,7 @@ public class KoboController(
             if (profile == null)
             {
                 var defaults = await unitOfWork.SettingsRepository.GetKoboServerDefaultsAsync(ct);
-                profile = KoboDeviceProfile.Create(KoboRequest!, UserId, mapper.Map<KoboImageStep>(defaults.ImageSteps));
+                profile = KoboDeviceProfile.Create(KoboRequest!, UserId, KoboMapper.ToImageStep(defaults.ImageSteps));
                 unitOfWork.KoboDeviceProfileRepository.Attach(profile);
                 await unitOfWork.CommitAsync(ct);
             }

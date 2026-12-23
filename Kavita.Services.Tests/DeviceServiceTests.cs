@@ -25,7 +25,7 @@ public class DeviceServiceDbTests(ITestOutputHelper outputHelper): AbstractDbTes
     [Fact]
     public async Task CreateDevice_Succeeds()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var deviceService = await Setup(unitOfWork);
 
         var user = new AppUser()
@@ -50,7 +50,7 @@ public class DeviceServiceDbTests(ITestOutputHelper outputHelper): AbstractDbTes
     [Fact]
     public async Task CreateDevice_ThrowsErrorWhenEmailDoesntMatchRules()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var deviceService = await Setup(unitOfWork);
 
         var user = new AppUser()

@@ -14,7 +14,7 @@ public class PersonHelperTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task UpdateChapterPeopleAsync_AddNewPeople_ExistingPersonRetained()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var library = new LibraryBuilder("My Library")
             .Build();
@@ -55,7 +55,7 @@ public class PersonHelperTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task UpdateChapterPeopleAsync_RemovePeople()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var library = new LibraryBuilder("My Library")
             .Build();
@@ -98,7 +98,7 @@ public class PersonHelperTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task UpdateChapterPeopleAsync_NoChanges()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var library = new LibraryBuilder("My Library")
             .Build();
@@ -134,7 +134,7 @@ public class PersonHelperTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task UpdateChapterPeopleAsync_MultipleRoles()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var library = new LibraryBuilder("My Library")
             .Build();
@@ -172,7 +172,7 @@ public class PersonHelperTests(ITestOutputHelper outputHelper): AbstractDbTest(o
     [Fact]
     public async Task UpdateChapterPeopleAsync_MatchOnAlias_NoChanges()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var library = new LibraryBuilder("My Library")
             .Build();

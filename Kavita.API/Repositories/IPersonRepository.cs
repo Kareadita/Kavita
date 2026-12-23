@@ -34,15 +34,15 @@ public interface IPersonRepository
     void Update(Person person);
 
     Task<IList<Person>> GetAllPeople(PersonIncludes includes = PersonIncludes.Aliases, CancellationToken ct = default);
-    Task<IList<PersonDto>> GetAllPersonDtosAsync(int userId, PersonIncludes includes = PersonIncludes.None, CancellationToken ct = default);
-    Task<IList<PersonDto>> GetAllPersonDtosByRoleAsync(int userId, PersonRole role, PersonIncludes includes = PersonIncludes.None, CancellationToken ct = default);
+    Task<IList<PersonDto>> GetAllPersonDtosAsync(int userId, CancellationToken ct = default);
+    Task<IList<PersonDto>> GetAllPersonDtosByRoleAsync(int userId, PersonRole role, CancellationToken ct = default);
     Task<int> RemoveAllPeopleNoLongerAssociated(CancellationToken ct = default);
-    Task<IList<PersonDto>> GetAllPeopleDtosForLibrariesAsync(int userId, List<int>? libraryIds = null, PersonIncludes includes = PersonIncludes.None, CancellationToken ct = default);
+    Task<IList<PersonDto>> GetAllPeopleDtosForLibrariesAsync(int userId, List<int>? libraryIds = null, CancellationToken ct = default);
 
     Task<IEnumerable<PersonRole>> GetRolesForPersonByName(int personId, int userId, CancellationToken ct = default);
     Task<PagedList<BrowsePersonDto>> GetBrowsePersonDtos(int userId, PersonFilterDto filter, UserParams userParams, CancellationToken ct = default);
     Task<Person?> GetPersonById(int personId, PersonIncludes includes = PersonIncludes.None, CancellationToken ct = default);
-    Task<PersonDto?> GetPersonDtoByName(string name, int userId, PersonIncludes includes = PersonIncludes.Aliases, CancellationToken ct = default);
+    Task<PersonDto?> GetPersonDtoByName(string name, int userId, CancellationToken ct = default);
 
     /// <summary>
     /// Returns a person matched on a normalized name or alias
@@ -68,7 +68,7 @@ public interface IPersonRepository
     Task<Person?> GetPersonByAniListId(int aniListId, PersonIncludes includes = PersonIncludes.Aliases, CancellationToken ct = default);
     Task<Person?> GetPersonByHardcoverId(string? hardcoverId, PersonIncludes includes = PersonIncludes.Aliases, CancellationToken ct = default);
 
-    Task<IList<PersonDto>> SearchPeople(string searchQuery, PersonIncludes includes = PersonIncludes.Aliases, CancellationToken ct = default);
+    Task<IList<PersonDto>> SearchPeople(string searchQuery, CancellationToken ct = default);
 
     Task<bool> AnyAliasExist(string alias, CancellationToken ct = default);
     Task<ColorScapeDto?> GetColorScapeAsync(int personId, CancellationToken ct = default);

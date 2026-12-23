@@ -1,10 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Kavita.API.Repositories;
 using Kavita.Common.Helpers;
 using Kavita.Database.Converters;
@@ -17,12 +10,18 @@ using Kavita.Models.DTOs.Filtering.v2.FilterFields;
 using Kavita.Models.DTOs.Filtering.v2.Requests;
 using Kavita.Models.DTOs.Reader;
 using Kavita.Models.Entities.User;
+using Kavita.Models.Mappers;
 using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Kavita.Database.Repositories;
 
 
-public class AnnotationRepository(DataContext context, IMapper mapper) : IAnnotationRepository
+public class AnnotationRepository(DataContext context) : IAnnotationRepository
 {
     public void Attach(AppUserAnnotation annotation)
     {
@@ -47,7 +46,7 @@ public class AnnotationRepository(DataContext context, IMapper mapper) : IAnnota
     public async Task<AnnotationDto?> GetAnnotationDto(int id, CancellationToken ct = default)
     {
         return await context.AppUserAnnotation
-            .ProjectTo<AnnotationDto>(mapper.ConfigurationProvider)
+            .Select(AnnotationMapper.ToDtoExpression())
             .FirstOrDefaultAsync(a => a.Id == id, ct);
     }
 
@@ -98,7 +97,7 @@ public class AnnotationRepository(DataContext context, IMapper mapper) : IAnnota
         return await context.Series
             .Where(s => libraryIds.Contains(s.LibraryId) && seriesIdsWithAnnotations.Contains(s.Id))
             .RestrictAgainstAgeRestriction(userRating)
-            .ProjectTo<SeriesDto>(mapper.ConfigurationProvider)
+            .Select(SeriesMapper.ToDtoExpression(0))
             .ToListAsync(ct);
 
     }
@@ -142,7 +141,7 @@ public class AnnotationRepository(DataContext context, IMapper mapper) : IAnnota
         var sortedQuery = query.SortBy(filter.SortOptions);
         var limitedQuery = sortedQuery.ApplyLimit(filter.LimitTo);
 
-        return limitedQuery.ProjectTo<AnnotationDto>(mapper.ConfigurationProvider);
+        return limitedQuery.Select(AnnotationMapper.ToDtoExpression());
     }
 
     private static IQueryable<AppUserAnnotation> BuildAnnotationFilterGroup(AnnotationFilterStatementDto statement, IQueryable<AppUserAnnotation> query)
@@ -172,12 +171,11 @@ public class AnnotationRepository(DataContext context, IMapper mapper) : IAnnota
         var userRating = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
 
         return await context.AppUserAnnotation
-            .AsNoTracking()
             .Where(a => annotationIds.Contains(a.Id))
             .RestrictBySocialPreferences(userId, userPreferences)
             .RestrictAgainstAgeRestriction(userRating, userId)
             .Where(a => libraryIds.Contains(a.LibraryId))
-            .ProjectTo<FullAnnotationDto>(mapper.ConfigurationProvider)
+            .Select(AnnotationMapper.ToFullDtoExpression())
             .OrderFullAnnotation()
             .ToListAsync(ct);
     }
@@ -198,7 +196,7 @@ public class AnnotationRepository(DataContext context, IMapper mapper) : IAnnota
             .RestrictBySocialPreferences(userId, userPreferences)
             .RestrictAgainstAgeRestriction(userRating, userId)
             .Where(a => libraryIds.Contains(a.LibraryId))
-            .ProjectTo<FullAnnotationDto>(mapper.ConfigurationProvider)
+            .Select(AnnotationMapper.ToFullDtoExpression())
             .OrderFullAnnotation()
             .ToListAsync(ct);
     }

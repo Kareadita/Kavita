@@ -62,7 +62,7 @@ public class CollectionTagServiceTests(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task DeleteTag_ShouldDeleteTag_WhenTagExists()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = await Setup(unitOfWork, context);
 
         var user = await unitOfWork.UserRepository.GetUserByIdAsync(1, AppUserIncludes.Collections);
@@ -81,7 +81,7 @@ public class CollectionTagServiceTests(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task DeleteTag_ShouldReturnTrue_WhenTagDoesNotExist()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = await Setup(unitOfWork, context);
 
         var user = await unitOfWork.UserRepository.GetUserByIdAsync(1, AppUserIncludes.Collections);
@@ -98,7 +98,7 @@ public class CollectionTagServiceTests(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task DeleteTag_ShouldNotAffectOtherTags()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = await Setup(unitOfWork, context);
 
         var user = await unitOfWork.UserRepository.GetUserByIdAsync(1, AppUserIncludes.Collections);
@@ -122,7 +122,7 @@ public class CollectionTagServiceTests(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task UpdateTag_ShouldUpdateFields()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = await Setup(unitOfWork, context);
 
         var user = await unitOfWork.UserRepository.GetUserByIdAsync(1, AppUserIncludes.Collections);
@@ -153,7 +153,7 @@ public class CollectionTagServiceTests(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task UpdateTag_ShouldNotChangeTitle_WhenNotKavitaSource()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = await Setup(unitOfWork, context);
 
         var user = await unitOfWork.UserRepository.GetUserByIdAsync(1, AppUserIncludes.Collections);
@@ -182,7 +182,7 @@ public class CollectionTagServiceTests(ITestOutputHelper outputHelper): Abstract
     public async Task UpdateTag_ShouldThrowException_WhenTagDoesNotExist()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = await Setup(unitOfWork, context);
 
         // Act & Assert
@@ -200,7 +200,7 @@ public class CollectionTagServiceTests(ITestOutputHelper outputHelper): Abstract
     public async Task UpdateTag_ShouldThrowException_WhenUserDoesNotOwnTag()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = await Setup(unitOfWork, context);
 
         // Create a second user
@@ -223,7 +223,7 @@ public class CollectionTagServiceTests(ITestOutputHelper outputHelper): Abstract
     public async Task UpdateTag_ShouldThrowException_WhenTitleIsEmpty()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = await Setup(unitOfWork, context);
 
         // Act & Assert
@@ -241,7 +241,7 @@ public class CollectionTagServiceTests(ITestOutputHelper outputHelper): Abstract
     public async Task UpdateTag_ShouldThrowException_WhenTitleAlreadyExists()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = await Setup(unitOfWork, context);
 
         // Act & Assert
@@ -259,7 +259,7 @@ public class CollectionTagServiceTests(ITestOutputHelper outputHelper): Abstract
     public async Task UpdateTag_ShouldUpdateCoverImageSettings()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = await Setup(unitOfWork, context);
 
         // Act
@@ -293,7 +293,7 @@ public class CollectionTagServiceTests(ITestOutputHelper outputHelper): Abstract
     public async Task UpdateTag_ShouldAllowPromoteForAdminRole()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = await Setup(unitOfWork, context);
 
         // Setup a user with admin role
@@ -320,7 +320,7 @@ public class CollectionTagServiceTests(ITestOutputHelper outputHelper): Abstract
     public async Task UpdateTag_ShouldAllowPromoteForPromoteRole()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = await Setup(unitOfWork, context);
 
         // Setup a user with promote role
@@ -348,7 +348,7 @@ public class CollectionTagServiceTests(ITestOutputHelper outputHelper): Abstract
     public async Task UpdateTag_ShouldNotChangePromotion_WhenUserHasNoPermission()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = await Setup(unitOfWork, context);
 
         // Setup a user with no special roles
@@ -376,7 +376,7 @@ public class CollectionTagServiceTests(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task RemoveTagFromSeries_RemoveSeriesFromTag()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = await Setup(unitOfWork, context);
 
         var user = await unitOfWork.UserRepository.GetUserByIdAsync(1, AppUserIncludes.Collections);
@@ -399,7 +399,7 @@ public class CollectionTagServiceTests(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task RemoveTagFromSeries_RemoveSeriesFromTag_UpdatesRating()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = await Setup(unitOfWork, context);
 
         var user = await unitOfWork.UserRepository.GetUserByIdAsync(1, AppUserIncludes.Collections);
@@ -420,7 +420,7 @@ public class CollectionTagServiceTests(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task RemoveTagFromSeries_RemoveSeriesFromTag_DeleteTagWhenNoSeriesLeft()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = await Setup(unitOfWork, context);
 
         var user = await unitOfWork.UserRepository.GetUserByIdAsync(1, AppUserIncludes.Collections);
@@ -438,7 +438,7 @@ public class CollectionTagServiceTests(ITestOutputHelper outputHelper): Abstract
     [Fact]
     public async Task RemoveTagFromSeries_ShouldReturnFalse_WhenTagIsNull()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = await Setup(unitOfWork, context);
 
         var result = await service.RemoveTagFromSeries(null, [1]);
@@ -451,7 +451,7 @@ public class CollectionTagServiceTests(ITestOutputHelper outputHelper): Abstract
     public async Task RemoveTagFromSeries_ShouldHandleEmptySeriesIdsList()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = await Setup(unitOfWork, context);
 
         var tag = await unitOfWork.CollectionTagRepository.GetCollectionAsync(1);
@@ -472,7 +472,7 @@ public class CollectionTagServiceTests(ITestOutputHelper outputHelper): Abstract
     public async Task RemoveTagFromSeries_ShouldHandleNonExistentSeriesIds()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = await Setup(unitOfWork, context);
 
         var tag = await unitOfWork.CollectionTagRepository.GetCollectionAsync(1);
@@ -493,7 +493,7 @@ public class CollectionTagServiceTests(ITestOutputHelper outputHelper): Abstract
     public async Task RemoveTagFromSeries_ShouldHandleNullItemsList()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = await Setup(unitOfWork, context);
 
         var tag = await unitOfWork.CollectionTagRepository.GetCollectionAsync(1);
@@ -518,7 +518,7 @@ public class CollectionTagServiceTests(ITestOutputHelper outputHelper): Abstract
     public async Task RemoveTagFromSeries_ShouldUpdateAgeRating_WhenMultipleSeriesRemain()
     {
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var service = await Setup(unitOfWork, context);
 
         // Add a third series with a different age rating

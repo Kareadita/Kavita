@@ -153,7 +153,7 @@ public class TagRepositoryTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task GetBrowseableTag_FullAccess_ReturnsAllTagsWithCorrectCounts()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var tags = CreateTestTags();
         var (fullAccess, _, _) = await SeedDbWithTags(context, tags);
 
@@ -177,7 +177,7 @@ public class TagRepositoryTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task GetBrowseableTag_RestrictedAccess_ReturnsOnlyAccessibleTags()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var tags = CreateTestTags();
         var (_, restrictedAccess, _) = await SeedDbWithTags(context, tags);
 
@@ -211,7 +211,7 @@ public class TagRepositoryTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task GetBrowseableTag_RestrictedAgeAccess_FiltersAgeRestrictedContent()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var tags = CreateTestTags();
         var (_, _, restrictedAgeAccess) = await SeedDbWithTags(context, tags);
 

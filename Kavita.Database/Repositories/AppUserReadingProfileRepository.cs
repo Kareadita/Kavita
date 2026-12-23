@@ -1,21 +1,20 @@
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Kavita.API.Repositories;
 using Kavita.Common.Extensions;
 using Kavita.Database.Extensions;
 using Kavita.Models.DTOs;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.User;
+using Kavita.Models.Mappers;
 using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Kavita.Database.Repositories;
 
 
-public class AppUserReadingProfileRepository(DataContext context, IMapper mapper): IAppUserReadingProfileRepository
+public class AppUserReadingProfileRepository(DataContext context): IAppUserReadingProfileRepository
 {
 
     public Task<AppUserReadingProfile> GetProfileForSeries(int userId, int libraryId, int seriesId,
@@ -79,7 +78,7 @@ public class AppUserReadingProfileRepository(DataContext context, IMapper mapper
         return await context.AppUserReadingProfiles
             .Where(rp => rp.AppUserId == userId)
             .WhereIf(skipImplicit, rp => rp.Kind != ReadingProfileKind.Implicit)
-            .ProjectTo<UserReadingProfileDto>(mapper.ConfigurationProvider)
+            .Select(UserMapper.ToReadingProfileDtoExpression())
             .ToListAsync(ct);
     }
 

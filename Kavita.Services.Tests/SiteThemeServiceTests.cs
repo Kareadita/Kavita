@@ -24,7 +24,7 @@ public class SiteThemeServiceTest(ITestOutputHelper outputHelper): AbstractDbTes
     [Fact]
     public async Task UpdateDefault_ShouldThrowOnInvalidId()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await Seed.SeedThemes(context);
 
         _testOutputHelper.WriteLine($"[UpdateDefault_ShouldThrowOnInvalidId] All Themes: {(await unitOfWork.SiteThemeRepository.GetThemes()).Count(t => t.IsDefault)}");
@@ -53,7 +53,7 @@ public class SiteThemeServiceTest(ITestOutputHelper outputHelper): AbstractDbTes
     [Fact]
     public async Task GetContent_ShouldReturnContent()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await Seed.SeedThemes(context);
 
         _testOutputHelper.WriteLine($"[GetContent_ShouldReturnContent] All Themes: {(await unitOfWork.SiteThemeRepository.GetThemes()).Count(t => t.IsDefault)}");
@@ -82,7 +82,7 @@ public class SiteThemeServiceTest(ITestOutputHelper outputHelper): AbstractDbTes
     [Fact]
     public async Task UpdateDefault_ShouldHaveOneDefault()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await Seed.SeedThemes(context);
 
         _testOutputHelper.WriteLine($"[UpdateDefault_ShouldHaveOneDefault] All Themes: {(await unitOfWork.SiteThemeRepository.GetThemes()).Count(t => t.IsDefault)}");
@@ -115,7 +115,7 @@ public class SiteThemeServiceTest(ITestOutputHelper outputHelper): AbstractDbTes
     [Fact]
     public async Task BrowseAndSync_ShareOneGithubApiCall()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var themeNames = new[] { "Nord", "Dracula", "Light" };
         foreach (var name in themeNames)
         {

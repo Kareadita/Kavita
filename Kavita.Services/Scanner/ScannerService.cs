@@ -6,7 +6,6 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Channels;
 using System.Threading.Tasks;
-using AutoMapper;
 using Hangfire;
 using Kavita.API.Database;
 using Kavita.API.Repositories;
@@ -25,6 +24,7 @@ using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Parser;
 using Kavita.Models.Scanner;
+using Kavita.Models.Mappers;
 using Kavita.Services.Extensions;
 using Kavita.Services.Helpers;
 using Kavita.Services.Plus;
@@ -44,8 +44,7 @@ public class ScannerService(
     IEventHub eventHub,
     IDirectoryService directoryService,
     IReadingItemService readingItemService,
-    IServiceScopeFactory scopeFactory,
-    IMapper mapper)
+    IServiceScopeFactory scopeFactory)
     : IScannerService
 {
     private const int Timeout = 60 * 60 * 60; // 2.5 days
@@ -1163,7 +1162,7 @@ public class ScannerService(
         {
             if (!rowsByPath.TryGetValue(issue.Path, out var row))
             {
-                row = mapper.Map<MediaError>(issue);
+                row = MediaErrorMapper.FromScanIssue(issue);
                 row.LibraryId = library.Id;
                 unitOfWork.MediaErrorRepository.Attach(row);
 
@@ -1177,7 +1176,7 @@ public class ScannerService(
             var isSameFailure = row.Reason == issue.Reason && row.Bytes == issue.Bytes &&
                                 row.FileLastWriteTimeUtc is { } writeTime &&
                                 FolderChangeCheck.IsSameWriteTime(writeTime, issue.LastWriteTimeUtc);
-            mapper.Map(issue, row);
+            MediaErrorMapper.FromScanIssue(issue, row);
             if (isSameFailure) continue;
 
             row.IsDismissed = false;

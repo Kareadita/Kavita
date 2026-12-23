@@ -1,5 +1,4 @@
 ﻿using System.IO.Abstractions.TestingHelpers;
-using AutoMapper;
 using Kavita.API.Database;
 using Kavita.API.Repositories;
 using Kavita.API.Services;
@@ -25,7 +24,7 @@ public class TachiyomiServiceTests(ITestOutputHelper outputHelper): AbstractDbTe
 {
 
 
-    public static (IReaderService, ITachiyomiService) Setup(IUnitOfWork unitOfWork, IMapper mapper)
+    public static (IReaderService, ITachiyomiService) Setup(IUnitOfWork unitOfWork)
     {
         var readerService = new ReaderService(unitOfWork, Substitute.For<ILogger<ReaderService>>(),
             Substitute.For<IEventHub>(), Substitute.For<IImagePipeline>(),
@@ -33,7 +32,7 @@ public class TachiyomiServiceTests(ITestOutputHelper outputHelper): AbstractDbTe
             Substitute.For<IScrobblingService>(), Substitute.For<IReadingSessionService>(),
             Substitute.For<IClientInfoAccessor>(), Substitute.For<IEntityNamingService>(),
             Substitute.For<ILocalizationService>(), Substitute.For<IBookService>());
-        var tachiyomiService = new TachiyomiService(unitOfWork, mapper, Substitute.For<ILogger<TachiyomiService>>(), readerService);
+        var tachiyomiService = new TachiyomiService(unitOfWork, Substitute.For<ILogger<TachiyomiService>>(), readerService);
 
         return (readerService, tachiyomiService);
     }
@@ -44,8 +43,8 @@ public class TachiyomiServiceTests(ITestOutputHelper outputHelper): AbstractDbTe
     [Fact]
     public async Task GetLatestChapter_ShouldReturnChapter_NoProgress()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (readerService, tachiyomiService) = Setup(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (readerService, tachiyomiService) = Setup(unitOfWork);
 
         var series = new SeriesBuilder("Test")
             .WithVolume(new VolumeBuilder(Parser.LooseLeafVolume)
@@ -90,8 +89,8 @@ public class TachiyomiServiceTests(ITestOutputHelper outputHelper): AbstractDbTe
     [Fact]
     public async Task GetLatestChapter_ShouldReturnMaxChapter_CompletelyRead()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (readerService, tachiyomiService) = Setup(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (readerService, tachiyomiService) = Setup(unitOfWork);
 
         var series = new SeriesBuilder("Test")
             .WithVolume(new VolumeBuilder(Parser.LooseLeafVolume)
@@ -142,8 +141,8 @@ public class TachiyomiServiceTests(ITestOutputHelper outputHelper): AbstractDbTe
     [Fact]
     public async Task GetLatestChapter_ShouldReturnHighestChapter_Progress()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (readerService, tachiyomiService) = Setup(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (readerService, tachiyomiService) = Setup(unitOfWork);
 
         var series = new SeriesBuilder("Test")
             .WithVolume(new VolumeBuilder(Parser.LooseLeafVolume)
@@ -194,8 +193,8 @@ public class TachiyomiServiceTests(ITestOutputHelper outputHelper): AbstractDbTe
     [Fact]
     public async Task GetLatestChapter_ShouldReturnEncodedVolume_Progress()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (readerService, tachiyomiService) = Setup(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (readerService, tachiyomiService) = Setup(unitOfWork);
 
         var series = new SeriesBuilder("Test")
             .WithVolume(new VolumeBuilder(Parser.LooseLeafVolume)
@@ -246,8 +245,8 @@ public class TachiyomiServiceTests(ITestOutputHelper outputHelper): AbstractDbTe
     [Fact]
     public async Task GetLatestChapter_ShouldReturnEncodedVolume_Progress2()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (readerService, tachiyomiService) = Setup(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (readerService, tachiyomiService) = Setup(unitOfWork);
 
         var series = new SeriesBuilder("Test")
             .WithVolume(new VolumeBuilder("1")
@@ -296,8 +295,8 @@ public class TachiyomiServiceTests(ITestOutputHelper outputHelper): AbstractDbTe
     [Fact]
     public async Task GetLatestChapter_ShouldReturnEncodedYearlyVolume_Progress()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (readerService, tachiyomiService) = Setup(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (readerService, tachiyomiService) = Setup(unitOfWork);
 
         var series = new SeriesBuilder("Test")
             .WithVolume(new VolumeBuilder(Parser.LooseLeafVolume)
@@ -353,8 +352,8 @@ public class TachiyomiServiceTests(ITestOutputHelper outputHelper): AbstractDbTe
     [InlineData(10, 10, 10, "3")]
     public async Task GetLatestChapter_StopsAtFirstUnreadChapter(int pagesRead1, int pagesRead2, int pagesRead3, string? expected)
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (_, tachiyomiService) = Setup(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (_, tachiyomiService) = Setup(unitOfWork);
 
         var series = new SeriesBuilder("Test")
             .WithVolume(new VolumeBuilder(Parser.LooseLeafVolume)
@@ -396,8 +395,8 @@ public class TachiyomiServiceTests(ITestOutputHelper outputHelper): AbstractDbTe
     [Fact]
     public async Task MarkChaptersUntilAsRead_ShouldReturnChapter_NoProgress()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (readerService, tachiyomiService) = Setup(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (readerService, tachiyomiService) = Setup(unitOfWork);
 
         var series = new SeriesBuilder("Test")
             .WithVolume(new VolumeBuilder(Parser.LooseLeafVolume)
@@ -440,8 +439,8 @@ public class TachiyomiServiceTests(ITestOutputHelper outputHelper): AbstractDbTe
     [Fact]
     public async Task MarkChaptersUntilAsRead_ShouldReturnMaxChapter_CompletelyRead()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (readerService, tachiyomiService) = Setup(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (readerService, tachiyomiService) = Setup(unitOfWork);
 
         var series = new SeriesBuilder("Test")
             .WithVolume(new VolumeBuilder(Parser.LooseLeafVolume)
@@ -491,8 +490,8 @@ public class TachiyomiServiceTests(ITestOutputHelper outputHelper): AbstractDbTe
     [Fact]
     public async Task MarkChaptersUntilAsRead_ShouldReturnHighestChapter_Progress()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (readerService, tachiyomiService) = Setup(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (readerService, tachiyomiService) = Setup(unitOfWork);
 
         var series = new SeriesBuilder("Test")
             .WithVolume(new VolumeBuilder(Parser.LooseLeafVolume)
@@ -541,8 +540,8 @@ public class TachiyomiServiceTests(ITestOutputHelper outputHelper): AbstractDbTe
     [Fact]
     public async Task MarkChaptersUntilAsRead_ShouldReturnEncodedVolume_Progress()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (readerService, tachiyomiService) = Setup(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (readerService, tachiyomiService) = Setup(unitOfWork);
         var series = new SeriesBuilder("Test")
             .WithVolume(new VolumeBuilder(Parser.LooseLeafVolume)
                 .WithChapter(new ChapterBuilder("95").WithPages(1).Build())
@@ -593,8 +592,8 @@ public class TachiyomiServiceTests(ITestOutputHelper outputHelper): AbstractDbTe
     [InlineData(0.00015f, new[] {"1", "1.5"})]
     public async Task MarkChaptersUntilAsRead_DecodesVolume_AndCountsARefreshOnce(float number, string[] expectedVolumes)
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (_, tachiyomiService) = Setup(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (_, tachiyomiService) = Setup(unitOfWork);
 
         var builder = new SeriesBuilder("Test").WithPages(5);
         foreach (var volumeNumber in new[] {"1", "1.5", "2", "7", "8"})

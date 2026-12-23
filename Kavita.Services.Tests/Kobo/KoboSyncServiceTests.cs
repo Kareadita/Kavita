@@ -2,7 +2,6 @@ using System.Globalization;
 using System.IO.Abstractions;
 using System.Net.Http;
 using System.Text.Json;
-using AutoMapper;
 using Kavita.Services.Helpers.Kobo;
 using HtmlAgilityPack;
 using Kavita.Models.DTOs.Reader;
@@ -45,7 +44,6 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
 
     private IKoboSyncService SetupSyncService(
         IUnitOfWork unitOfWork,
-        IMapper mapper,
         IReaderService? readerService = null,
         IBookService? bookService = null,
         IFileSystem? fileSystem = null,
@@ -69,7 +67,6 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
         return new KoboSyncService(
             Substitute.For<ILogger<KoboSyncService>>(),
             unitOfWork,
-            mapper,
             readerService ?? Substitute.For<IReaderService>(),
             bookService ?? Substitute.For<IBookService>(),
             Substitute.For<IReadingSessionService>(),
@@ -135,7 +132,7 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
     [Fact]
     public async Task UpdateKoboAnnotationsAsync_CreatesThenUpdatesTheSameAnnotation()
     {
-        var (unitOfWork, ctx, mapper) = await CreateDatabase();
+        var (unitOfWork, ctx) = await CreateDatabase();
         await SetupCollection(ctx);
 
         var chapter = await ctx.Chapter.Include(c => c.Files).FirstAsync();
@@ -175,7 +172,7 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
         var fileSystem = Substitute.For<IFileSystem>();
         fileSystem.File.Returns(file);
 
-        var service = SetupSyncService(unitOfWork, mapper, bookService: bookService,
+        var service = SetupSyncService(unitOfWork, bookService: bookService,
             fileSystem: fileSystem, kepubifyConverterService: kepubify);
 
         var dto = new KoboAnnotationDto
@@ -260,11 +257,11 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
     [Fact]
     public async Task GetKoboAnnotationETagsAsync_TracksAddEditAndDelete()
     {
-        var (unitOfWork, ctx, mapper) = await CreateDatabase();
+        var (unitOfWork, ctx) = await CreateDatabase();
         await SetupCollection(ctx);
 
         var chapter = await ctx.Chapter.FirstAsync();
-        var service = SetupSyncService(unitOfWork, mapper);
+        var service = SetupSyncService(unitOfWork);
 
         var empty = await service.GetKoboAnnotationETagsAsync(1, [chapter.Id], CancellationToken.None);
         Assert.Equal($"W/\"{KoboSyncService.EtagVersion}-0-0\"", empty[chapter.Id]);
@@ -306,8 +303,8 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
     [Fact]
     public async Task TestGetChangesSinceAsync_SyncCollection()
     {
-        var (unitOfWork, ctx, mapper) = await CreateDatabase();
-        var koboSyncService = SetupSyncService(unitOfWork, mapper);
+        var (unitOfWork, ctx) = await CreateDatabase();
+        var koboSyncService = SetupSyncService(unitOfWork);
 
         await SetupCollection(ctx);
 
@@ -382,7 +379,7 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
         var kepubify = Substitute.For<IKepubifyConverterService>();
         kepubify.ConvertEpubToKepub(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>()).Returns(false);
 
-        var (unitOfWork, ctx, mapper) = await CreateDatabase();
+        var (unitOfWork, ctx) = await CreateDatabase();
         await SetupCollection(ctx);
 
         var chapter = await ctx.Chapter.Include(c => c.Files).FirstAsync();
@@ -407,7 +404,7 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
             },
         };
 
-        var service = SetupSyncService(unitOfWork, mapper, reader, book, kepubifyConverterService: kepubify);
+        var service = SetupSyncService(unitOfWork, reader, book, kepubifyConverterService: kepubify);
 
         var result = await service.SaveProgress(1, chapter.Id, state, CancellationToken.None);
 
@@ -420,8 +417,8 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
     [Fact]
     public async Task AccumulateProgressChanges_DoesntLoop()
     {
-        var (unitOfWork, ctx, mapper) = await CreateDatabase();
-        var koboSyncService = SetupSyncService(unitOfWork, mapper);
+        var (unitOfWork, ctx) = await CreateDatabase();
+        var koboSyncService = SetupSyncService(unitOfWork);
 
         await SetupCollection(ctx);
 
@@ -486,8 +483,8 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
     [Fact]
     public async Task AccumulateChapterChanges_LargeChangeSet()
     {
-        var (unitOfWork, ctx, mapper) = await CreateDatabase();
-        var koboSyncService = SetupSyncService(unitOfWork, mapper);
+        var (unitOfWork, ctx) = await CreateDatabase();
+        var koboSyncService = SetupSyncService(unitOfWork);
 
         await SetupCollection(ctx);
 
@@ -579,8 +576,8 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
     [Fact]
     public async Task GetChangesSinceAsync_TotalChangesRespectSyncItemLimit()
     {
-        var (unitOfWork, ctx, mapper) = await CreateDatabase();
-        var koboSyncService = SetupSyncService(unitOfWork, mapper);
+        var (unitOfWork, ctx) = await CreateDatabase();
+        var koboSyncService = SetupSyncService(unitOfWork);
 
         await SetupCollection(ctx);
 
@@ -633,8 +630,8 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
     [Fact]
     public async Task GetChangesSinceAsync_CollectionChangesAreExhausted()
     {
-        var (unitOfWork, ctx, mapper) = await CreateDatabase();
-        var koboSyncService = SetupSyncService(unitOfWork, mapper);
+        var (unitOfWork, ctx) = await CreateDatabase();
+        var koboSyncService = SetupSyncService(unitOfWork);
 
         await SetupCollection(ctx);
 
@@ -655,8 +652,8 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
     [Fact]
     public async Task GetChangesSinceAsync_OnDeckTag_HoldsContinuePoint()
     {
-        var (unitOfWork, ctx, mapper) = await CreateDatabase();
-        var koboSyncService = SetupSyncService(unitOfWork, mapper);
+        var (unitOfWork, ctx) = await CreateDatabase();
+        var koboSyncService = SetupSyncService(unitOfWork);
 
         var library = await ctx.Library.FirstAsync();
         var series = new SeriesBuilder("Spice and Wolf")
@@ -726,8 +723,8 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
     [Fact]
     public async Task GetChangesSinceAsync_OnDeckTag_HoldsFirstUnreadChapterAfterFullyReadOnes()
     {
-        var (unitOfWork, ctx, mapper) = await CreateDatabase();
-        var koboSyncService = SetupSyncService(unitOfWork, mapper);
+        var (unitOfWork, ctx) = await CreateDatabase();
+        var koboSyncService = SetupSyncService(unitOfWork);
 
         var user = await AddOnDeckUser(ctx);
         var series = await AddVolumeSeries(ctx, "Spice and Wolf", 6);
@@ -756,8 +753,8 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
     [Fact]
     public async Task GetChangesSinceAsync_OnDeckTag_HoldsStartedChapterAfterFullyReadOnes()
     {
-        var (unitOfWork, ctx, mapper) = await CreateDatabase();
-        var koboSyncService = SetupSyncService(unitOfWork, mapper);
+        var (unitOfWork, ctx) = await CreateDatabase();
+        var koboSyncService = SetupSyncService(unitOfWork);
 
         var user = await AddOnDeckUser(ctx);
         var series = await AddVolumeSeries(ctx, "Spice and Wolf", 6);
@@ -784,8 +781,8 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
     [Fact]
     public async Task GetChangesSinceAsync_OnDeckTag_HoldsUnreadChapterBeforePartiallyReadOne()
     {
-        var (unitOfWork, ctx, mapper) = await CreateDatabase();
-        var koboSyncService = SetupSyncService(unitOfWork, mapper);
+        var (unitOfWork, ctx) = await CreateDatabase();
+        var koboSyncService = SetupSyncService(unitOfWork);
 
         var user = await AddOnDeckUser(ctx);
         var series = await AddVolumeSeries(ctx, "Spice and Wolf", 6);
@@ -813,8 +810,8 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
     [Fact]
     public async Task GetChangesSinceAsync_OnDeckTag_HoldsContinuePointOfEverySeries()
     {
-        var (unitOfWork, ctx, mapper) = await CreateDatabase();
-        var koboSyncService = SetupSyncService(unitOfWork, mapper);
+        var (unitOfWork, ctx) = await CreateDatabase();
+        var koboSyncService = SetupSyncService(unitOfWork);
 
         var user = await AddOnDeckUser(ctx);
         var spiceAndWolf = await AddVolumeSeries(ctx, "Spice and Wolf", 6);
@@ -907,8 +904,8 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
     [Fact]
     public async Task GetChangesSinceAsync_OnDeckReportsExhaustedWithZeroBudgetWhenNoPendingChange()
     {
-        var (unitOfWork, ctx, mapper, user, _, list1, list2) = await SetupReadingListsAndOnDeck();
-        var koboSyncService = SetupSyncService(unitOfWork, mapper);
+        var (unitOfWork, ctx, user, _, list1, list2) = await SetupReadingListsAndOnDeck();
+        var koboSyncService = SetupSyncService(unitOfWork);
 
         var syncPreferences = new AppUserKoboSyncPreferences
         {
@@ -936,8 +933,8 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
     [Fact]
     public async Task GetChangesSinceAsync_ReadingListEditDuringOnDeckContinuationIsNotSkipped()
     {
-        var (unitOfWork, ctx, mapper, user, _, list1, list2) = await SetupReadingListsAndOnDeck();
-        var koboSyncService = SetupSyncService(unitOfWork, mapper);
+        var (unitOfWork, ctx, user, _, list1, list2) = await SetupReadingListsAndOnDeck();
+        var koboSyncService = SetupSyncService(unitOfWork);
 
         var syncPreferences = new AppUserKoboSyncPreferences
         {
@@ -971,8 +968,8 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
     [Fact]
     public async Task GetChangesSinceAsync_ReorderResendsSiblingsWhoseRankChanged()
     {
-        var (unitOfWork, ctx, mapper) = await CreateDatabase();
-        var koboSyncService = SetupSyncService(unitOfWork, mapper);
+        var (unitOfWork, ctx) = await CreateDatabase();
+        var koboSyncService = SetupSyncService(unitOfWork);
 
         var library = await ctx.Library.FirstAsync();
         var series = new SeriesBuilder("Spice and Wolf")
@@ -1037,8 +1034,8 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
     public async Task GetChangesSinceAsync_HostileText_SyncsAndSerializes(int index)
     {
         var (name, text) = HostileText.Cases[index];
-        var (unitOfWork, ctx, mapper) = await CreateDatabase();
-        var koboSyncService = SetupSyncService(unitOfWork, mapper);
+        var (unitOfWork, ctx) = await CreateDatabase();
+        var koboSyncService = SetupSyncService(unitOfWork);
 
         var library = await ctx.Library.FirstAsync();
         var chapter = new ChapterBuilder("1").WithPages(10).Build();
@@ -1075,8 +1072,8 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
     [Fact]
     public async Task GetChangesSinceAsync_ZeroPageChapterWithProgress_Serializes()
     {
-        var (unitOfWork, ctx, mapper) = await CreateDatabase();
-        var koboSyncService = SetupSyncService(unitOfWork, mapper);
+        var (unitOfWork, ctx) = await CreateDatabase();
+        var koboSyncService = SetupSyncService(unitOfWork);
 
         var library = await ctx.Library.FirstAsync();
         var series = new SeriesBuilder("Empty")
@@ -1107,8 +1104,8 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
     [Fact]
     public async Task GetChangesSinceAsync_ReadingListTag_LeavesOutItemsFromOtherLibraries()
     {
-        var (unitOfWork, ctx, mapper) = await CreateDatabase();
-        var koboSyncService = SetupSyncService(unitOfWork, mapper);
+        var (unitOfWork, ctx) = await CreateDatabase();
+        var koboSyncService = SetupSyncService(unitOfWork);
 
         var library = await ctx.Library.FirstAsync();
         var otherLibrary = new LibraryBuilder("Other", LibraryType.Comic).Build();
@@ -1155,8 +1152,8 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
     [Fact]
     public async Task GetChangesSinceAsync_ReadingListWithPartOfASeries_SyncsOnlyListedChapter()
     {
-        var (unitOfWork, ctx, mapper) = await CreateDatabase();
-        var koboSyncService = SetupSyncService(unitOfWork, mapper);
+        var (unitOfWork, ctx) = await CreateDatabase();
+        var koboSyncService = SetupSyncService(unitOfWork);
 
         var library = await ctx.Library.FirstAsync();
         var series = new SeriesBuilder("Chew")
@@ -1192,9 +1189,9 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
         Assert.Equal(listed.Id.ToString(), book.NewEntitlement!.BookEntitlement.Id);
     }
 
-    private async Task<(IUnitOfWork, IDataContext, IMapper, AppUser, Series, ReadingList, ReadingList)> SetupReadingListsAndOnDeck()
+    private async Task<(IUnitOfWork, IDataContext, AppUser, Series, ReadingList, ReadingList)> SetupReadingListsAndOnDeck()
     {
-        var (unitOfWork, ctx, mapper) = await CreateDatabase();
+        var (unitOfWork, ctx) = await CreateDatabase();
 
         var library = await ctx.Library.FirstAsync();
         var series = new SeriesBuilder("Spice and Wolf")
@@ -1240,14 +1237,14 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
         ctx.ReadingList.Add(list2);
         await ctx.SaveChangesAsync();
 
-        return (unitOfWork, ctx, mapper, user, series, list1, list2);
+        return (unitOfWork, ctx, user, series, list1, list2);
     }
 
     [Fact]
     public async Task BuildBookMetadata_OrdersSeriesByDefaultChapterOrdering()
     {
-        var (unitOfWork, ctx, mapper) = await CreateDatabase();
-        var koboSyncService = SetupSyncService(unitOfWork, mapper);
+        var (unitOfWork, ctx) = await CreateDatabase();
+        var koboSyncService = SetupSyncService(unitOfWork);
 
         var library = await ctx.Library.FirstAsync();
         var user = new AppUserBuilder("Amelia", "amelia@localhost").WithLibrary(library).Build();
@@ -1287,8 +1284,8 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
     [Fact]
     public async Task BuildBookMetadata_OrdersLooseLeafAndSpecialVolumesLast()
     {
-        var (unitOfWork, ctx, mapper) = await CreateDatabase();
-        var koboSyncService = SetupSyncService(unitOfWork, mapper);
+        var (unitOfWork, ctx) = await CreateDatabase();
+        var koboSyncService = SetupSyncService(unitOfWork);
 
         var library = await ctx.Library.FirstAsync();
         var user = new AppUserBuilder("Amelia", "amelia@localhost").WithLibrary(library).Build();
@@ -1333,8 +1330,8 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
     [Fact]
     public async Task BuildBookMetadata_VolumeFile_TitledByVolumeNotPlaceholder()
     {
-        var (unitOfWork, ctx, mapper) = await CreateDatabase();
-        var koboSyncService = SetupSyncService(unitOfWork, mapper);
+        var (unitOfWork, ctx) = await CreateDatabase();
+        var koboSyncService = SetupSyncService(unitOfWork);
 
         var series = new SeriesBuilder("Triage X")
             .WithLibraryId(1)
@@ -1358,8 +1355,8 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
     [Fact]
     public async Task BuildBookMetadata_NoSeriesForSingleBooks()
     {
-        var (unitOfWork, ctx, mapper) = await CreateDatabase();
-        var koboSyncService = SetupSyncService(unitOfWork, mapper);
+        var (unitOfWork, ctx) = await CreateDatabase();
+        var koboSyncService = SetupSyncService(unitOfWork);
 
         var library = new LibraryBuilder("Books", LibraryType.Book).Build();
 
@@ -1455,7 +1452,7 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
                 blue.Pngsave(Path.Join(directory, "volume.png"));
             }
 
-            var (unitOfWork, ctx, mapper) = await CreateDatabase();
+            var (unitOfWork, ctx) = await CreateDatabase();
             var library = await ctx.Library.FirstAsync();
             var chapter = new ChapterBuilder("5").Build();
             chapter.CoverImageFile = new ImageFile { Kind = ImageKind.ChapterCover, FileName = "chapter.jpg", Origin = ImageOrigin.Scan };
@@ -1472,7 +1469,7 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
 
             var directoryService = Substitute.For<IDirectoryService>();
             directoryService.CoverImageDirectory.Returns(directory);
-            var service = SetupSyncService(unitOfWork, mapper, fileSystem: new FileSystem(), directoryService: directoryService,
+            var service = SetupSyncService(unitOfWork, fileSystem: new FileSystem(), directoryService: directoryService,
                 imagePipeline: new ImagePipeline(Substitute.For<ILogger<ImagePipeline>>()));
 
             await test(service, new CoverChapters(chapter.Id, volumeOnlyChapter.Id, directory));

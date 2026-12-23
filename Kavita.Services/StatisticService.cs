@@ -3,8 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Kavita.API.Database;
 using Kavita.API.Services;
 using Kavita.Common.Extensions;
@@ -23,6 +21,7 @@ using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Enums.UserPreferences;
 using Kavita.Models.Entities.Progress;
 using Kavita.Models.Entities.User;
+using Kavita.Models.Mappers;
 using Kavita.Services.Scanner;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -37,7 +36,7 @@ internal sealed record UserReadCount(int ReadingListId, int ChaptersRead);
 /// </summary>
 /// <remarks>This performs raw queries and does not use a repository</remarks>
 public class StatisticService(ILogger<StatisticService> logger, IDataContext context,
-    IMapper mapper, IUnitOfWork unitOfWork, IEntityNamingService namingService, ILocalizationService localizationService
+    IUnitOfWork unitOfWork, IEntityNamingService namingService, ILocalizationService localizationService
     ): IStatisticService
 {
 
@@ -141,7 +140,7 @@ public class StatisticService(ILogger<StatisticService> logger, IDataContext con
 
         var libraries = await context.Library
             .Where(l => counts.Select(c => c.Id).Contains(l.Id))
-            .ProjectTo<LibraryDto>(mapper.ConfigurationProvider)
+            .Select(LibraryMapper.ToDtoExpression())
             .ToDictionaryAsync(l => l.Id, cancellationToken: ct);
 
         return counts
@@ -164,7 +163,7 @@ public class StatisticService(ILogger<StatisticService> logger, IDataContext con
 
         var series = await context.Series
             .Where(s => counts.Select(c => c.Id).Contains(s.Id))
-            .ProjectTo<SeriesDto>(mapper.ConfigurationProvider)
+            .Select(SeriesMapper.ToDtoExpression(0))
             .ToDictionaryAsync(s => s.Id, cancellationToken: ct);
 
         return counts
@@ -217,7 +216,7 @@ public class StatisticService(ILogger<StatisticService> logger, IDataContext con
         var readingListIds = counts.Select(c => c.ReadingListId).ToList();
         var readingLists = await context.ReadingList
             .Where(rl => readingListIds.Contains(rl.Id))
-            .ProjectTo<ReadingListDto>(mapper.ConfigurationProvider)
+            .Select(ReadingListMapper.ToDtoExpression())
             .ToDictionaryAsync(rl => rl.Id, cancellationToken: ct);
 
         return counts
@@ -654,7 +653,7 @@ public class StatisticService(ILogger<StatisticService> logger, IDataContext con
     {
         var query = context.MangaFile
             .Where(f => f.Extension == fileExtension)
-            .ProjectTo<FileExtensionExportDto>(mapper.ConfigurationProvider)
+            .Select(MetadataMapper.ToFileExtensionDtoExpression())
             .OrderBy(f => f.FilePath);
 
         return await query.ToListAsync(ct);
@@ -1450,7 +1449,7 @@ public class StatisticService(ILogger<StatisticService> logger, IDataContext con
         // Fetch series for projection
         var seriesLookup = await context.Series
             .Where(s => allSeriesIds.Contains(s.Id))
-            .ProjectTo<SeriesDto>(mapper.ConfigurationProvider)
+            .Select(SeriesMapper.ToDtoExpression(0))
             .ToDictionaryAsync(s => s.Id, cancellationToken: ct);
 
         var result = new List<MostActiveUserDto>();

@@ -17,7 +17,7 @@ public class PersonServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task PersonMerge_KeepNonEmptyMetadata()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
 
         var ps = new PersonService(unitOfWork, Substitute.For<IImageFileService>());
 
@@ -60,7 +60,7 @@ public class PersonServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task PersonMerge_MergedPersonDestruction()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
 
         var ps = new PersonService(unitOfWork, Substitute.For<IImageFileService>());
 
@@ -88,7 +88,7 @@ public class PersonServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task PersonMerge_RetentionChapters()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
 
         var ps = new PersonService(unitOfWork, Substitute.For<IImageFileService>());
 
@@ -155,7 +155,7 @@ public class PersonServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task PersonMerge_NoDuplicateChaptersOrSeries()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
 
         var ps = new PersonService(unitOfWork, Substitute.For<IImageFileService>());
 
@@ -247,7 +247,7 @@ public class PersonServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(
     [Fact]
     public async Task PersonAddAlias_NoOverlap()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
 
         unitOfWork.PersonRepository.Attach(new PersonBuilder("Jillian Cowan").Build());
         unitOfWork.PersonRepository.Attach(new PersonBuilder("Jilly Cowan").WithAlias("Jolly Cowan").Build());

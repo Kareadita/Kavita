@@ -16,7 +16,7 @@ public class TagHelperTests(ITestOutputHelper outputHelper) : AbstractDbTest(out
     [Fact]
     public async Task UpdateEntityTags_AddsNewTags()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var library = new LibraryBuilder("My Library").Build();
         unitOfWork.LibraryRepository.Add(library);
@@ -42,7 +42,7 @@ public class TagHelperTests(ITestOutputHelper outputHelper) : AbstractDbTest(out
     [Fact]
     public async Task UpdateEntityTags_RemovesStaleTags()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var library = new LibraryBuilder("My Library").Build();
         unitOfWork.LibraryRepository.Add(library);
@@ -72,7 +72,7 @@ public class TagHelperTests(ITestOutputHelper outputHelper) : AbstractDbTest(out
     [Fact]
     public async Task UpdateEntityTags_DeduplicatesByNormalizedTitle()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var library = new LibraryBuilder("My Library").Build();
         unitOfWork.LibraryRepository.Add(library);
@@ -96,7 +96,7 @@ public class TagHelperTests(ITestOutputHelper outputHelper) : AbstractDbTest(out
     [Fact]
     public async Task UpdateEntityTags_ReusesExistingDbTags()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var library = new LibraryBuilder("My Library").Build();
         unitOfWork.LibraryRepository.Add(library);
@@ -127,7 +127,7 @@ public class TagHelperTests(ITestOutputHelper outputHelper) : AbstractDbTest(out
     [Fact]
     public async Task UpdateEntityTags_HandlesEmptyInput()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var library = new LibraryBuilder("My Library").Build();
         unitOfWork.LibraryRepository.Add(library);
@@ -156,7 +156,7 @@ public class TagHelperTests(ITestOutputHelper outputHelper) : AbstractDbTest(out
     [Fact]
     public async Task UpdateEntityTags_WorksWithGenres()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var library = new LibraryBuilder("My Library").Build();
         unitOfWork.LibraryRepository.Add(library);

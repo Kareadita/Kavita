@@ -1,15 +1,15 @@
-﻿using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using AutoMapper;
 using Kavita.API.Repositories;
 using Kavita.Models.Entities.Kobo;
 using Kavita.Models.Kobo;
+using Kavita.Models.Mappers;
 using Microsoft.EntityFrameworkCore;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Kavita.Database.Repositories;
 
-public class KoboDeviceProfileRepository(DataContext context, IMapper mapper, ISettingsRepository settingsRepository)
+public class KoboDeviceProfileRepository(DataContext context, ISettingsRepository settingsRepository)
     : IKoboDeviceProfileRepository
 {
     public void Attach(KoboDeviceProfile profile)
@@ -40,7 +40,7 @@ public class KoboDeviceProfileRepository(DataContext context, IMapper mapper, IS
                 .Where(p => p.KoboDeviceId == koboDeviceId && p.AppUserId == userId)
                 .AsNoTracking()
                 .FirstOrDefaultAsync(cancellationToken: ct);
-        profile ??= KoboDeviceProfile.FromPreset(KoboPresets.Unknown, userId, mapper.Map<KoboImageStep>(defaults.ImageSteps));
+        profile ??= KoboDeviceProfile.FromPreset(KoboPresets.Unknown, userId, KoboMapper.ToImageStep(defaults.ImageSteps));
 
         if (defaults.DisableImageProcessing)
         {

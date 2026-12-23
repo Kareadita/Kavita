@@ -47,7 +47,7 @@ public class MediaErrorRepositoryTests(ITestOutputHelper outputHelper) : Abstrac
     [Fact]
     public async Task GetFailedFilesAsync_ReturnsStampedScannerRowsOfTheLibraryOnly()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var books = new LibraryBuilder("Books").Build();
         var manga = new LibraryBuilder("Manga").Build();
@@ -75,7 +75,7 @@ public class MediaErrorRepositoryTests(ITestOutputHelper outputHelper) : Abstrac
     [Fact]
     public async Task AssignScannerErrorsToSeriesAsync_GivesTheFilesOwnSeriesElseTheOnlySeriesInTheFolder()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var murderbot = SeriesWithFile("The Murderbot Diaries", $"{Murderbot}/All Systems Red.epub");
         var novella = SeriesWithFile("Novellas", $"{SharedFolder}/Novella.epub");
@@ -119,7 +119,7 @@ public class MediaErrorRepositoryTests(ITestOutputHelper outputHelper) : Abstrac
     [Fact]
     public async Task GetAllErrorDtosAsync_IncludesDismissedWithLibraryAndSeriesNames()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var murderbot = SeriesWithFile("The Murderbot Diaries", $"{Murderbot}/All Systems Red.epub");
         var books = new LibraryBuilder("Books").WithSeries(murderbot).Build();
@@ -148,7 +148,7 @@ public class MediaErrorRepositoryTests(ITestOutputHelper outputHelper) : Abstrac
     [Fact]
     public async Task GetUnreadableFiles_LeavesOutDismissedImportedAndOtherProducers()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var murderbot = SeriesWithFile("The Murderbot Diaries", $"{Murderbot}/All Systems Red.epub");
         var books = new LibraryBuilder("Books").WithSeries(murderbot).Build();

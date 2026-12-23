@@ -17,6 +17,7 @@ using Kavita.Models.Entities.Person;
 using Kavita.Models.Entities.ReadingLists;
 using Kavita.Models.Entities.Scrobble;
 using Kavita.Models.Entities.User;
+using Kavita.Models.Mappers;
 using Microsoft.EntityFrameworkCore;
 
 namespace Kavita.Database.Extensions;
@@ -65,13 +66,8 @@ public static class QueryableExtensions
             });
         }
         return queryable
-            .AsNoTracking()
             .Where(u => u.Id == userId)
-            .Select(u =>
-                new AgeRestriction(){
-                    AgeRating = u.AgeRestriction,
-                    IncludeUnknowns = u.AgeRestrictionIncludeUnknowns
-                })
+            .Select(UserMapper.ToAgeRestrictionExpression())
             .SingleAsync(ct);
     }
 

@@ -17,7 +17,7 @@ public class ChapterQueryExtensionsTests(ITestOutputHelper testOutputHelper) : A
     [Fact]
     public async Task GetSeriesPositionsAsync_MatchesApplyDefaultChapterOrdering()
     {
-        var (_, ctx, _) = await CreateDatabase();
+        var (_, ctx) = await CreateDatabase();
         var library = await ctx.Library.FirstAsync();
 
         // One series mixing regular volumes, a loose-leaf volume and a special volume,
@@ -98,7 +98,7 @@ public class ChapterQueryExtensionsTests(ITestOutputHelper testOutputHelper) : A
     [Fact]
     public async Task GetSeriesPositionsAsync_MoreIdsThanSqliteVariableLimit()
     {
-        var (_, ctx, _) = await CreateDatabase();
+        var (_, ctx) = await CreateDatabase();
         var library = await ctx.Library.FirstAsync();
 
         var series = new SeriesBuilder("Series")

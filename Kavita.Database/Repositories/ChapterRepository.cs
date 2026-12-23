@@ -1,11 +1,3 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Kavita.API.Repositories;
 using Kavita.Common.Extensions;
 using Kavita.Database.Extensions;
@@ -13,21 +5,26 @@ using Kavita.Models.Constants;
 using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.KavitaPlus.Scrobble;
 using Kavita.Models.DTOs.Kobo;
-using Kavita.Models.DTOs.Metadata;
 using Kavita.Models.DTOs.Reader;
 using Kavita.Models.DTOs.SeriesDetail;
+using Kavita.Models.DTOs.Theme;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Metadata;
-using Kavita.Models.Extensions;
+using Kavita.Models.Mappers;
 using Kavita.Models.Reading;
-using Kavita.Models.DTOs.Theme;
 using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Kavita.Database.Repositories;
 
 
-public class ChapterRepository(DataContext context, IMapper mapper) : IChapterRepository
+public class ChapterRepository(DataContext context) : IChapterRepository
 {
     public void Update(Chapter chapter)
     {
@@ -189,8 +186,7 @@ public class ChapterRepository(DataContext context, IMapper mapper) : IChapterRe
     public async Task<ChapterDto?> GetChapterDtoAsync(int chapterId, int userId, CancellationToken ct = default)
     {
         var chapter = await context.Chapter
-            .Includes(ChapterIncludes.Files | ChapterIncludes.People)
-            .ProjectToWithProgress<Chapter, ChapterDto>(mapper, userId)
+            .Select(ChapterMapper.ToDtoExpression(userId))
             .AsSplitQuery()
             .FirstOrDefaultAsync(c => c.Id == chapterId, ct);
 
@@ -347,8 +343,7 @@ public class ChapterRepository(DataContext context, IMapper mapper) : IChapterRe
         return await context.Chapter
             .Where(c => c.Id == chapterId)
             .SelectMany(c => c.ExternalReviews)
-            // Don't use ProjectTo, it fails to map int to float (??)
-            .Select(r => mapper.Map<UserReviewDto>(r))
+            .Select(ReviewMapper.ToExternalReviewDtoExpression())
             .ToListAsync(ct);
     }
 
@@ -365,7 +360,7 @@ public class ChapterRepository(DataContext context, IMapper mapper) : IChapterRe
         return await context.Chapter
             .Where(c => c.Id == chapterId)
             .SelectMany(c => c.ExternalRatings)
-            .ProjectTo<RatingDto>(mapper.ConfigurationProvider)
+            .Select(ReviewMapper.ToRatingDtoExpression())
             .ToListAsync(ct);
     }
 
@@ -391,7 +386,7 @@ public class ChapterRepository(DataContext context, IMapper mapper) : IChapterRe
         return await context.Chapter
             .Where(c => c.Volume.SeriesId == seriesId)
             .ApplyDefaultChapterOrdering()
-            .ProjectToWithProgress<Chapter, ReadingOrderChapter>(mapper, userId)
+            .Select(ChapterMapper.ToReadingOrderChapterExpression(userId))
             .ToListAsync(ct);
     }
 
@@ -399,12 +394,10 @@ public class ChapterRepository(DataContext context, IMapper mapper) : IChapterRe
     {
         // Get the chapter entity with proper ordering
         return await context.Chapter
-            .Include(c => c.Volume)
-            .Include(c => c.Files)
             .Where(c => c.Volume.SeriesId == seriesId)
             .ApplyDefaultChapterOrdering()
             .AsNoTracking()
-            .ProjectToWithProgress<Chapter, ChapterDto>(mapper, userId)
+            .Select(ChapterMapper.ToDtoExpression(userId))
             .FirstOrDefaultAsync(ct);
     }
 
@@ -412,12 +405,10 @@ public class ChapterRepository(DataContext context, IMapper mapper) : IChapterRe
     {
         // Get the chapter entity with proper ordering
         return await context.Chapter
-            .Include(c => c.Volume)
-            .Include(c => c.Files)
             .Where(c => c.Volume.Id == volumeId)
             .ApplyDefaultChapterOrdering()
             .AsNoTracking()
-            .ProjectToWithProgress<Chapter, ChapterDto>(mapper, userId)
+            .Select(ChapterMapper.ToDtoExpression(userId))
             .FirstOrDefaultAsync(ct);
     }
 
@@ -429,7 +420,7 @@ public class ChapterRepository(DataContext context, IMapper mapper) : IChapterRe
 
         return await context.Chapter
             .Where(c => chapterIdList.Contains(c.Id))
-            .ProjectToWithProgress<Chapter, ChapterDto>(mapper, userId)
+            .Select(ChapterMapper.ToDtoExpression(userId))
             .ToListAsync(ct);
     }
 
@@ -514,7 +505,7 @@ public class ChapterRepository(DataContext context, IMapper mapper) : IChapterRe
 
         var chapters = await context.Chapter
             .Where(c => chapterIds.Contains(c.Id))
-            .ProjectTo<KoboBookRecommendationDto>(mapper.ConfigurationProvider)
+            .Select(KoboMapper.ToBookRecommendationDtoExpression())
             .ToListAsync(ct);
 
         return new KoboRecommendationResponseDto
@@ -533,7 +524,7 @@ public class ChapterRepository(DataContext context, IMapper mapper) : IChapterRe
     {
         return context.ExternalReview
             .Where(r => r.ChapterId == chapterId)
-            .ProjectTo<KoboReviewDto>(mapper.ConfigurationProvider)
+            .Select(KoboMapper.ToExternalReviewDtoExpression())
             .ToListAsync(ct);
     }
 
@@ -635,7 +626,7 @@ public class ChapterRepository(DataContext context, IMapper mapper) : IChapterRe
     {
         return await context.Chapter
             .Where(c => c.Id == chapterId && c.CoverImageFile != null)
-            .Select(c => new ColorScapeDto(c.CoverImageFile!.PrimaryColor, c.CoverImageFile.SecondaryColor))
+            .Select(CustomizationMapper.ChapterCoverImageFileToColorScapeDtoExpression())
             .FirstOrDefaultAsync(ct);
     }
 }

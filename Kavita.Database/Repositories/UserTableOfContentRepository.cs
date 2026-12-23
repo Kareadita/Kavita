@@ -1,16 +1,15 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Kavita.API.Repositories;
 using Kavita.Models.DTOs.Reader;
 using Kavita.Models.Entities.User;
+using Kavita.Models.Mappers;
 using Microsoft.EntityFrameworkCore;
 
 namespace Kavita.Database.Repositories;
 
-public class UserTableOfContentRepository(DataContext context, IMapper mapper) : IUserTableOfContentRepository
+public class UserTableOfContentRepository(DataContext context) : IUserTableOfContentRepository
 {
     public void Attach(AppUserTableOfContent toc)
     {
@@ -32,7 +31,7 @@ public class UserTableOfContentRepository(DataContext context, IMapper mapper) :
     {
         return await context.AppUserTableOfContent
             .Where(t => t.AppUserId == userId && t.ChapterId == chapterId)
-            .ProjectTo<PersonalToCDto>(mapper.ConfigurationProvider)
+            .Select(ReadingMapper.ToPersonalToCDtoExpression())
             .OrderBy(t => t.PageNumber)
             .ToListAsync();
     }
@@ -41,7 +40,7 @@ public class UserTableOfContentRepository(DataContext context, IMapper mapper) :
     {
         return await context.AppUserTableOfContent
             .Where(t => t.AppUserId == userId && t.ChapterId == chapterId && t.PageNumber == page)
-            .ProjectTo<PersonalToCDto>(mapper.ConfigurationProvider)
+            .Select(ReadingMapper.ToPersonalToCDtoExpression())
             .OrderBy(t => t.PageNumber)
             .ToListAsync();
     }

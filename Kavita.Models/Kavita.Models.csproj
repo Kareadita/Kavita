@@ -11,6 +11,7 @@
     </ItemGroup>
 
     <ItemGroup>
+      <PackageReference Include="AlephMapper" Version="0.9.2" PrivateAssets="all" />
       <PackageReference Include="CsvHelper" Version="33.1.0" />
       <PackageReference Include="Microsoft.AspNetCore.Identity" Version="2.3.15" />
       <PackageReference Include="Microsoft.EntityFrameworkCore.Abstractions" Version="10.0.16" />
@@ -18,5 +19,9 @@
       <PackageReference Include="NetVips" Version="3.2.0" />
       <PackageReference Include="YamlDotNet" Version="18.1.1" />
     </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Kavita.Database" />
+  </ItemGroup>
 
 </Project>

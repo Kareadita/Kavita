@@ -1,14 +1,13 @@
-﻿using System;
-using System.Data;
-using System.Threading;
-using System.Threading.Tasks;
-using AutoMapper;
 using Kavita.API.Database;
 using Kavita.API.Repositories;
 using Kavita.Database.Repositories;
 using Kavita.Models.Entities.User;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using System;
+using System.Data;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Kavita.Database;
 
@@ -17,43 +16,43 @@ public class UnitOfWork : IUnitOfWork
 {
     private readonly DataContext _context;
 
-    public UnitOfWork(DataContext context, IMapper mapper, UserManager<AppUser> userManager)
+    public UnitOfWork(DataContext context, UserManager<AppUser> userManager)
     {
         _context = context;
 
-        SeriesRepository = new SeriesRepository(_context, mapper);
-        UserRepository = new UserRepository(_context, userManager, mapper);
-        LibraryRepository = new LibraryRepository(_context, mapper);
-        VolumeRepository = new VolumeRepository(_context, mapper);
-        SettingsRepository = new SettingsRepository(_context, mapper);
-        AppUserProgressRepository = new AppUserProgressRepository(_context, mapper);
-        CollectionTagRepository = new CollectionTagRepository(_context, mapper);
-        ChapterRepository = new ChapterRepository(_context, mapper);
-        ReadingListRepository = new ReadingListRepository(_context, mapper);
+        SeriesRepository = new SeriesRepository(_context);
+        UserRepository = new UserRepository(_context, userManager);
+        LibraryRepository = new LibraryRepository(_context);
+        VolumeRepository = new VolumeRepository(_context);
+        SettingsRepository = new SettingsRepository(_context);
+        AppUserProgressRepository = new AppUserProgressRepository(_context);
+        CollectionTagRepository = new CollectionTagRepository(_context);
+        ChapterRepository = new ChapterRepository(_context);
+        ReadingListRepository = new ReadingListRepository(_context);
         SeriesMetadataRepository = new SeriesMetadataRepository(_context);
-        PersonRepository = new PersonRepository(_context, mapper);
-        GenreRepository = new GenreRepository(_context, mapper);
-        TagRepository = new TagRepository(_context, mapper);
-        SiteThemeRepository = new SiteThemeRepository(_context, mapper);
+        PersonRepository = new PersonRepository(_context);
+        GenreRepository = new GenreRepository(_context);
+        TagRepository = new TagRepository(_context);
+        SiteThemeRepository = new SiteThemeRepository(_context);
         MangaFileRepository = new MangaFileRepository(_context);
-        DeviceRepository = new DeviceRepository(_context, mapper);
-        MediaErrorRepository = new MediaErrorRepository(_context, mapper);
-        ScrobbleRepository = new ScrobbleRepository(_context, mapper);
-        UserTableOfContentRepository = new UserTableOfContentRepository(_context, mapper);
-        AppUserSmartFilterRepository = new AppUserSmartFilterRepository(_context, mapper);
-        AppUserExternalSourceRepository = new AppUserExternalSourceRepository(_context, mapper);
-        ExternalSeriesMetadataRepository = new ExternalSeriesMetadataRepository(_context, mapper);
-        EmailHistoryRepository = new EmailHistoryRepository(_context, mapper);
-        AppUserReadingProfileRepository = new AppUserReadingProfileRepository(_context, mapper);
-        AnnotationRepository = new AnnotationRepository(_context, mapper);
-        EpubFontRepository = new EpubFontRepository(_context, mapper);
-        ReadingSessionRepository = new ReadingSessionRepository(_context, mapper);
-        ClientDeviceRepository = new ClientDeviceRepository(_context, mapper);
-        RemapRuleRepository = new ReadingListRemapRuleRepository(_context, mapper);
+        DeviceRepository = new DeviceRepository(_context);
+        MediaErrorRepository = new MediaErrorRepository(_context);
+        ScrobbleRepository = new ScrobbleRepository(_context);
+        UserTableOfContentRepository = new UserTableOfContentRepository(_context);
+        AppUserSmartFilterRepository = new AppUserSmartFilterRepository(_context);
+        AppUserExternalSourceRepository = new AppUserExternalSourceRepository(_context);
+        ExternalSeriesMetadataRepository = new ExternalSeriesMetadataRepository(_context);
+        EmailHistoryRepository = new EmailHistoryRepository(_context);
+        AppUserReadingProfileRepository = new AppUserReadingProfileRepository(_context);
+        AnnotationRepository = new AnnotationRepository(_context);
+        EpubFontRepository = new EpubFontRepository(_context);
+        ReadingSessionRepository = new ReadingSessionRepository(_context);
+        ClientDeviceRepository = new ClientDeviceRepository(_context);
+        RemapRuleRepository = new ReadingListRemapRuleRepository(_context);
         KavitaPlusAuditRepository = new KavitaPlusAuditRepository(_context);
-        KoboSyncPointRepository = new KoboSyncPointRepository(_context, mapper);
+        KoboSyncPointRepository = new KoboSyncPointRepository(_context);
         ImageFileRepository = new ImageFileRepository(_context);
-        KoboDeviceProfileRepository = new KoboDeviceProfileRepository(_context, mapper, SettingsRepository);
+        KoboDeviceProfileRepository = new KoboDeviceProfileRepository(_context, SettingsRepository);
     }
 
     /// <summary>

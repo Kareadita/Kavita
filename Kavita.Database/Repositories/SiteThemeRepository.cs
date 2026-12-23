@@ -1,16 +1,15 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Kavita.API.Repositories;
 using Kavita.Models.DTOs.Theme;
 using Kavita.Models.Entities;
+using Kavita.Models.Mappers;
 using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Kavita.Database.Repositories;
 
-public class SiteThemeRepository(DataContext context, IMapper mapper) : ISiteThemeRepository
+public class SiteThemeRepository(DataContext context) : ISiteThemeRepository
 {
     public void Add(SiteTheme theme)
     {
@@ -30,7 +29,7 @@ public class SiteThemeRepository(DataContext context, IMapper mapper) : ISiteThe
     public async Task<IEnumerable<SiteThemeDto>> GetThemeDtos()
     {
         return await context.SiteTheme
-            .ProjectTo<SiteThemeDto>(mapper.ConfigurationProvider)
+            .Select(CustomizationMapper.ToThemeDtoExpression())
             .ToListAsync();
     }
 
@@ -38,7 +37,7 @@ public class SiteThemeRepository(DataContext context, IMapper mapper) : ISiteThe
     {
         return await context.SiteTheme
             .Where(t => t.Name.Equals(themeName))
-            .ProjectTo<SiteThemeDto>(mapper.ConfigurationProvider)
+            .Select(CustomizationMapper.ToThemeDtoExpression())
             .SingleOrDefaultAsync();
     }
 
@@ -85,7 +84,7 @@ public class SiteThemeRepository(DataContext context, IMapper mapper) : ISiteThe
     {
         return await context.SiteTheme
             .Where(t => t.Id == themeId)
-            .ProjectTo<SiteThemeDto>(mapper.ConfigurationProvider)
+            .Select(CustomizationMapper.ToThemeDtoExpression())
             .SingleOrDefaultAsync();
     }
 }

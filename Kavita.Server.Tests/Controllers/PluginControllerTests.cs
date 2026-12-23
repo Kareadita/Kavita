@@ -18,7 +18,7 @@ public class PluginControllerTests(ITestOutputHelper outputHelper) : AbstractDbT
     [Fact]
     public async Task Authenticate_UserWithoutLoginRole_IsRefused()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var user = new AppUserBuilder("disabled", "disabled@scrubbed.invalid").Build();
         context.AppUser.Add(user);
         await context.SaveChangesAsync();

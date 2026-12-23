@@ -1,10 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.IO.Abstractions;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using Kavita.API.Services;
 using Kavita.API.Services.Plus;
 using Kavita.API.Services.Scanner;
@@ -21,7 +14,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
-using Xunit;
+using System.IO.Abstractions;
 using Xunit.Abstractions;
 
 namespace Kavita.Services.Tests.DebugExport;
@@ -158,7 +151,7 @@ public class ExportSystemInfoServiceTests(ITestOutputHelper outputHelper) : Abst
 
     private async Task<(ExportSystemInfo Info, ExportScrubResult Result)> Build(string? licenseKey = null, IEnumerable<string>? files = null)
     {
-        var (_, context, _) = await CreateDatabase();
+        var (_, context) = await CreateDatabase();
         await Seed(context, licenseKey, files ?? []);
         Directory.CreateDirectory(ExportFolder);
 

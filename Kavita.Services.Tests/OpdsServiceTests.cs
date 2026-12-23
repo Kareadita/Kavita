@@ -1,6 +1,5 @@
 ﻿using System.IO.Abstractions;
 using System.Xml;
-using AutoMapper;
 using Hangfire;
 using Hangfire.InMemory;
 using Kavita.API.Database;
@@ -45,7 +44,7 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
 
     #region Setup
 
-    private static Tuple<IOpdsService, IReaderService> SetupService(IUnitOfWork unitOfWork, IMapper mapper)
+    private static Tuple<IOpdsService, IReaderService> SetupService(IUnitOfWork unitOfWork)
     {
         JobStorage.Current = new InMemoryStorage();
 
@@ -240,8 +239,8 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
     [Fact]
     public async Task ContinuePoint_ShouldWorkWithProgress()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (opdsService, readerService) = SetupService(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (opdsService, readerService) = SetupService(unitOfWork);
         var user = await SetupSeriesAndUser(context, unitOfWork);
 
         var firstChapter = await unitOfWork.ChapterRepository.GetChapterAsync(1);
@@ -266,8 +265,8 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
     [Fact]
     public async Task ContinuePoint_WithProgress_NotEnabled()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (opdsService, readerService) = SetupService(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (opdsService, readerService) = SetupService(unitOfWork);
         var user = await SetupSeriesAndUser(context, unitOfWork);
 
         // Disable Continue Point
@@ -298,8 +297,8 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
     [Fact]
     public async Task ContinuePoint_DoesntExist_WhenNoProgress()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (opdsService, _) = SetupService(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (opdsService, _) = SetupService(unitOfWork);
         var user = await SetupSeriesAndUser(context, unitOfWork);
 
         var feed = await opdsService.GetSeriesDetail(new OpdsItemsFromEntityIdRequest
@@ -327,8 +326,8 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
     [InlineData(10, "FullReadingProgressIcon", 1)] // 10/10 pages = full (shows in continue reading)
     public async Task ReadingProgressIconEncoding(int pageNum, string expectedIconField, int entryIndex)
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (opdsService, readerService) = SetupService(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (opdsService, readerService) = SetupService(unitOfWork);
         var user = await SetupSeriesAndUser(context, unitOfWork);
 
         var firstChapter = await unitOfWork.ChapterRepository.GetChapterAsync(1);
@@ -371,8 +370,8 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
     [Fact]
     public async Task ReadingIcon_NotEnabled()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (opdsService, readerService) = SetupService(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (opdsService, readerService) = SetupService(unitOfWork);
         var user = await SetupSeriesAndUser(context, unitOfWork);
 
         // Disable Continue Point
@@ -418,8 +417,8 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
     [Fact]
     public async Task Search_EmptyQuery_ThrowsException()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (opdsService, _) = SetupService(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (opdsService, _) = SetupService(unitOfWork);
         var user = await SetupSeriesAndUser(context, unitOfWork);
 
         await Assert.ThrowsAsync<OpdsException>(async () =>
@@ -439,8 +438,8 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
     [Fact]
     public async Task GetCatalogue_ContainsDashboardStreams()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (opdsService, _) = SetupService(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (opdsService, _) = SetupService(unitOfWork);
         var user = await SetupSeriesAndUser(context, unitOfWork);
 
         // Setup dashboard streams
@@ -491,8 +490,8 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
     [Fact]
     public async Task GetSmartFilters_WithPagination()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (opdsService, _) = SetupService(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (opdsService, _) = SetupService(unitOfWork);
         var user = await SetupSeriesAndUser(context, unitOfWork, OpdsService.PageSize + 5);
 
         // Create smart filters (more than page size)
@@ -520,8 +519,8 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
     [Fact]
     public async Task GetLibraries_ReturnsAllLibraries()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (opdsService, _) = SetupService(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (opdsService, _) = SetupService(unitOfWork);
         var user = await SetupSeriesAndUser(context, unitOfWork);
 
         var feed = await opdsService.GetLibraries(new OpdsPaginatedCatalogueRequest
@@ -541,8 +540,8 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
     [Fact]
     public async Task GetWantToRead_WithPagination()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (opdsService, _) = SetupService(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (opdsService, _) = SetupService(unitOfWork);
         var user = await SetupSeriesAndUser(context, unitOfWork, OpdsService.PageSize + 5);
 
         // Mark series as want to read
@@ -578,8 +577,8 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
     [Fact]
     public async Task GetCollections_WithPagination()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (opdsService, _) = SetupService(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (opdsService, _) = SetupService(unitOfWork);
         var user = await SetupSeriesAndUser(context, unitOfWork, OpdsService.PageSize + 5);
 
         // Create collections (more than page size)
@@ -618,8 +617,8 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
     [Fact]
     public async Task GetReadingLists_WithPagination()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (opdsService, _) = SetupService(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (opdsService, _) = SetupService(unitOfWork);
         var user = await SetupSeriesAndUser(context, unitOfWork, OpdsService.PageSize + 5);
 
         // Create reading lists (more than page size)
@@ -647,8 +646,8 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
     [Fact]
     public async Task GetRecentlyAdded_WithPagination()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (opdsService, _) = SetupService(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (opdsService, _) = SetupService(unitOfWork);
         var user = await SetupSeriesAndUser(context, unitOfWork, OpdsService.PageSize + 5);
 
         // Test page 1
@@ -669,8 +668,8 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
     [Fact]
     public async Task GetRecentlyUpdated_WithPagination()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (opdsService, readerService) = SetupService(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (opdsService, readerService) = SetupService(unitOfWork);
         var user = await SetupSeriesAndUser(context, unitOfWork, OpdsService.PageSize + 5);
 
         // Mark some chapters as read to create updated series
@@ -714,8 +713,8 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
     [Fact]
     public async Task GetOnDeck_WithPagination()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (opdsService, readerService) = SetupService(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (opdsService, readerService) = SetupService(unitOfWork);
         var user = await SetupSeriesAndUser(context, unitOfWork, OpdsService.PageSize + 5);
 
         // Mark first chapter as read for each series to create on-deck items
@@ -750,8 +749,8 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
     [Fact]
     public async Task PaginationWorks()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (opdsService, _) = SetupService(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (opdsService, _) = SetupService(unitOfWork);
         var user = await SetupSeriesAndUser(context, unitOfWork, OpdsService.PageSize * 2);
 
         var libs = (await unitOfWork.LibraryRepository.GetLibrariesForUserIdAsync(1)).ToList();
@@ -801,8 +800,8 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
     [Fact]
     public async Task GetSeriesFromSmartFilter_WithPagination()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (opdsService, _) = SetupService(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (opdsService, _) = SetupService(unitOfWork);
         var user = await SetupSeriesAndUser(context, unitOfWork, OpdsService.PageSize + 5);
 
         // Create a smart filter that matches series containing "Test" (all test series)
@@ -827,8 +826,8 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
     [Fact]
     public async Task GetSeriesFromCollection_WithPagination()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (opdsService, _) = SetupService(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (opdsService, _) = SetupService(unitOfWork);
         var user = await SetupSeriesAndUser(context, unitOfWork, OpdsService.PageSize + 5);
 
         // Create a collection with PageSize + 1 series
@@ -867,8 +866,8 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
     [Fact]
     public async Task GetSeriesFromLibrary_WithPagination()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (opdsService, _) = SetupService(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (opdsService, _) = SetupService(unitOfWork);
         var user = await SetupSeriesAndUser(context, unitOfWork, OpdsService.PageSize + 5);
 
         var libraries = await unitOfWork.LibraryRepository.GetLibrariesForUserIdAsync(user.Id);
@@ -893,8 +892,8 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
     [Fact]
     public async Task GetReadingListItems_WithPagination()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (opdsService, _) = SetupService(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (opdsService, _) = SetupService(unitOfWork);
         var user = await SetupSeriesAndUser(context, unitOfWork, OpdsService.PageSize + 5);
 
         // Create reading list with items from all series (chapter 1 only)
@@ -933,8 +932,8 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
     [Fact]
     public async Task GetReadingListItems_ContinueFromItem_WhenFirst2PagesFullyRead()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (opdsService, readerService) = SetupService(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (opdsService, readerService) = SetupService(unitOfWork);
 
         // Create enough series for 2+ pages (UserParams.Default.PageSize * 2 + 5)
         var totalItems = UserParams.Default.PageSize * 2 + 5;
@@ -987,8 +986,8 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
     [Fact]
     public async Task GetSeriesDetail_ReturnsChapters()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (opdsService, _) = SetupService(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (opdsService, _) = SetupService(unitOfWork);
         var user = await SetupSeriesAndUser(context, unitOfWork);
 
         var feed = await opdsService.GetSeriesDetail(new OpdsItemsFromEntityIdRequest
@@ -1009,8 +1008,8 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
     [Fact]
     public async Task GetItemsFromVolume_ReturnsChapters()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (opdsService, _) = SetupService(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (opdsService, _) = SetupService(unitOfWork);
         var user = await SetupSeriesAndUser(context, unitOfWork);
 
         var feed = await opdsService.GetItemsFromVolume(new OpdsItemsFromCompoundEntityIdsRequest
@@ -1033,8 +1032,8 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
     [Fact]
     public async Task GetItemsFromChapter_ReturnsFiles()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (opdsService, _) = SetupService(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (opdsService, _) = SetupService(unitOfWork);
         var user = await SetupSeriesAndUser(context, unitOfWork);
 
         var feed = await opdsService.GetItemsFromChapter(new OpdsItemsFromCompoundEntityIdsRequest
@@ -1061,8 +1060,8 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
         // stream link's p5:count must equal chapter.Pages (the total across all files),
         // not Files.First().Pages — otherwise spec-compliant clients (Panels) stop
         // streaming halfway through the chapter.
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (opdsService, _) = SetupService(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (opdsService, _) = SetupService(unitOfWork);
 
         var library = new LibraryBuilder("Test Lib").Build();
         unitOfWork.LibraryRepository.Add(library);
@@ -1135,8 +1134,8 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
     [Fact]
     public async Task SerializeXml_ProducesValidXml()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (opdsService, _) = SetupService(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (opdsService, _) = SetupService(unitOfWork);
         var user = await SetupSeriesAndUser(context, unitOfWork);
 
         var feed = await opdsService.GetSeriesDetail(new OpdsItemsFromEntityIdRequest
@@ -1161,8 +1160,8 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
     [Fact]
     public async Task SerializeXml_HandlesNullFeed()
     {
-        var (unitOfWork, _, mapper) = await CreateDatabase();
-        var (opdsService, _) = SetupService(unitOfWork, mapper);
+        var (unitOfWork, _) = await CreateDatabase();
+        var (opdsService, _) = SetupService(unitOfWork);
 
         var xml = opdsService.SerializeXml(null);
 
@@ -1172,8 +1171,8 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
     [Fact]
     public async Task SerializeXml_StripsNulFromTopLevelStringField()
     {
-        var (unitOfWork, _, mapper) = await CreateDatabase();
-        var (opdsService, _) = SetupService(unitOfWork, mapper);
+        var (unitOfWork, _) = await CreateDatabase();
+        var (opdsService, _) = SetupService(unitOfWork);
 
         var feed = new Feed
         {
@@ -1191,8 +1190,8 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
     [Fact]
     public async Task SerializeXml_StripsNulFromStringInsideEnumerable()
     {
-        var (unitOfWork, _, mapper) = await CreateDatabase();
-        var (opdsService, _) = SetupService(unitOfWork, mapper);
+        var (unitOfWork, _) = await CreateDatabase();
+        var (opdsService, _) = SetupService(unitOfWork);
 
         var feed = new Feed
         {
@@ -1216,8 +1215,8 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
     [Fact]
     public async Task SerializeXml_PreservesValidSurrogatePairEmoji()
     {
-        var (unitOfWork, _, mapper) = await CreateDatabase();
-        var (opdsService, _) = SetupService(unitOfWork, mapper);
+        var (unitOfWork, _) = await CreateDatabase();
+        var (opdsService, _) = SetupService(unitOfWork);
 
         var feed = new Feed
         {
@@ -1233,8 +1232,8 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
     [Fact]
     public async Task SerializeXml_PreservesValidEmojiInsideEnumerable()
     {
-        var (unitOfWork, _, mapper) = await CreateDatabase();
-        var (opdsService, _) = SetupService(unitOfWork, mapper);
+        var (unitOfWork, _) = await CreateDatabase();
+        var (opdsService, _) = SetupService(unitOfWork);
 
         var feed = new Feed
         {

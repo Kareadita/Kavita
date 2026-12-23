@@ -1,8 +1,7 @@
-﻿using System.Collections.Generic;
-using Kavita.Models.Entities.Enums;
-using System.ComponentModel.DataAnnotations;
 using Kavita.Models.Attributes;
+using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Interfaces;
+using System.Collections.Generic;
 
 namespace Kavita.Models.DTOs.Person;
 #nullable enable

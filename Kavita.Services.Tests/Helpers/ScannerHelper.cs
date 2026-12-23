@@ -1,5 +1,3 @@
-﻿using AutoMapper;
-using Kavita.Models.AutoMapper;
 using System.IO.Abstractions;
 using System.IO.Compression;
 using System.Text;
@@ -164,7 +162,7 @@ public class ScannerHelper
         var scanner = new ScannerService(_unitOfWork, Substitute.For<ILogger<ScannerService>>(),
             Substitute.For<IMetadataService>(),
             Substitute.For<ICacheService>(), eventHub, ds,
-            wrapScanReader?.Invoke(readingItemService) ?? readingItemService, scopeFactory, CreateMapper());
+            wrapScanReader?.Invoke(readingItemService) ?? readingItemService, scopeFactory);
         return scanner;
     }
 
@@ -451,10 +449,5 @@ public class ScannerHelper
             .Replace(">", "&gt;")
             .Replace("\"", "&quot;")
             .Replace("'", "&apos;");
-    }
-
-    private static IMapper CreateMapper()
-    {
-        return new MapperConfiguration(cfg => cfg.AddMaps(typeof(AutoMapperProfiles).Assembly)).CreateMapper();
     }
 }

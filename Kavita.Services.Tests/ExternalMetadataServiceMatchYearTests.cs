@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
 using Hangfire;
 using Kavita.API.Database;
 using Kavita.API.Services;
@@ -38,8 +37,8 @@ public class ExternalMetadataServiceMatchYearTests : AbstractDbTest
     [Fact]
     public async Task ManualMatch_SendsTheYearFromRegularChapters_NotAStaleStoredYear()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (service, kavitaPlusApiService) = CreateService(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (service, kavitaPlusApiService) = CreateService(unitOfWork);
         var series = await AddSeriesWithADatedSpecial(context);
 
         await service.MatchSeries(new MatchSeriesDto { SeriesId = series.Id, Query = string.Empty });
@@ -51,8 +50,8 @@ public class ExternalMetadataServiceMatchYearTests : AbstractDbTest
     [Fact]
     public async Task AutoMatch_SendsTheYearFromRegularChapters_NotAStaleStoredYear()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (service, kavitaPlusApiService) = CreateService(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (service, kavitaPlusApiService) = CreateService(unitOfWork);
         var series = await AddSeriesWithADatedSpecial(context);
 
         await service.TryMatchAndLoadMetadataForSeries(series.Id, LibraryType.Manga, MetadataFetchTrigger.OnDemand);
@@ -64,8 +63,8 @@ public class ExternalMetadataServiceMatchYearTests : AbstractDbTest
     [Fact]
     public async Task Match_KeepsALockedYear()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (service, kavitaPlusApiService) = CreateService(unitOfWork, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (service, kavitaPlusApiService) = CreateService(unitOfWork);
         var series = await AddSeriesWithADatedSpecial(context, lockYear: true);
 
         await service.MatchSeries(new MatchSeriesDto { SeriesId = series.Id, Query = string.Empty });
@@ -105,7 +104,7 @@ public class ExternalMetadataServiceMatchYearTests : AbstractDbTest
         return series;
     }
 
-    private static (ExternalMetadataService Service, IKavitaPlusApiService KavitaPlusApiService) CreateService(IUnitOfWork unitOfWork, IMapper mapper)
+    private static (ExternalMetadataService Service, IKavitaPlusApiService KavitaPlusApiService) CreateService(IUnitOfWork unitOfWork)
     {
         var licenseService = Substitute.For<ILicenseService>();
         licenseService.HasActiveLicense(Arg.Any<bool>(), Arg.Any<CancellationToken>()).Returns(true);
@@ -116,7 +115,7 @@ public class ExternalMetadataServiceMatchYearTests : AbstractDbTest
 
         var service = new ExternalMetadataService(unitOfWork,
             Substitute.For<ILogger<ExternalMetadataService>>(),
-            mapper, licenseService, Substitute.For<IScrobblingService>(),
+            licenseService, Substitute.For<IScrobblingService>(),
             Substitute.For<IEventHub>(), Substitute.For<ICoverDbService>(),
             kavitaPlusApiService, Substitute.For<IFileCacheService>(),
             Substitute.For<IKavitaPlusAuditService>(), Substitute.For<IImageFileService>());

@@ -77,7 +77,7 @@ public class ScrobbleRuleHistoryTests(ITestOutputHelper outputHelper) : Abstract
     [Fact]
     public async Task GetDeliveredKeysAsync_ReturnsOnlyMatchingHash()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (userId, seriesId, _, _, _) = await SeedUserAndSeries(unitOfWork, context);
 
         context.ScrobbleRuleHistory.Add(Row(userId, seriesId, null, Hash1, DateTime.UtcNow));
@@ -93,7 +93,7 @@ public class ScrobbleRuleHistoryTests(ITestOutputHelper outputHelper) : Abstract
     [Fact]
     public async Task ResetReadSeriesAsync_RemovesRowsReadSinceDelivery_KeepsUnread()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (userId, seriesId, chapterId, volumeId, libraryId) = await SeedUserAndSeries(unitOfWork, context);
 
         // Row delivered 10 days ago
@@ -119,7 +119,7 @@ public class ScrobbleRuleHistoryTests(ITestOutputHelper outputHelper) : Abstract
     [Fact]
     public async Task PurgeForProviderAsync_RemovesOnlyThatProvider()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (userId, seriesId, _, _, _) = await SeedUserAndSeries(unitOfWork, context);
 
         context.ScrobbleRuleHistory.Add(Row(userId, seriesId, null, Hash1, DateTime.UtcNow, provider: ScrobbleProvider.AniList));
@@ -136,7 +136,7 @@ public class ScrobbleRuleHistoryTests(ITestOutputHelper outputHelper) : Abstract
     [Fact]
     public async Task RecordDeliveredAsync_WritesLedgerRowFromEvent()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (userId, seriesId, _, _, libraryId) = await SeedUserAndSeries(unitOfWork, context);
 
         var evt = new ScrobbleEvent
@@ -168,7 +168,7 @@ public class ScrobbleRuleHistoryTests(ITestOutputHelper outputHelper) : Abstract
     [Fact]
     public async Task RecordDeliveredAsync_Twice_UpsertsSingleRow_ForNullChapterKey()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (userId, seriesId, _, _, libraryId) = await SeedUserAndSeries(unitOfWork, context);
 
         async Task Deliver(string hash)
@@ -203,7 +203,7 @@ public class ScrobbleRuleHistoryTests(ITestOutputHelper outputHelper) : Abstract
     [Fact]
     public async Task PurgeStaleForSettingsAsync_DropsStaleQueuedEvents_KeepsCurrentAndProcessed()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (userId, seriesId, _, _, libraryId) = await SeedUserAndSeries(unitOfWork, context);
         var sut = Sut(unitOfWork);
 
@@ -246,7 +246,7 @@ public class ScrobbleRuleHistoryTests(ITestOutputHelper outputHelper) : Abstract
     [Fact]
     public async Task PurgeStaleForSettingsAsync_DisabledRule_DropsAllQueuedEvents()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (userId, seriesId, _, _, libraryId) = await SeedUserAndSeries(unitOfWork, context);
         var sut = Sut(unitOfWork);
 
@@ -281,7 +281,7 @@ public class ScrobbleRuleHistoryTests(ITestOutputHelper outputHelper) : Abstract
     [Fact]
     public async Task RecordDeliveredAsync_IgnoresNonRuleEvents()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (userId, seriesId, _, _, libraryId) = await SeedUserAndSeries(unitOfWork, context);
 
         var evt = new ScrobbleEvent

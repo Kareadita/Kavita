@@ -31,7 +31,7 @@ public class MigrationServiceTests(ITestOutputHelper testOutputHelper) : Abstrac
     [Fact]
     public async Task Restore_NoSnapshotThisRun_LeavesDbAlone()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         _fileSystem.AddFile(DatabaseFile, new MockFileData("current"));
         _fileSystem.AddFile(MigrationDirectory + "v0.9.1.22/kavita.db", new MockFileData("old snapshot"));
 
@@ -43,7 +43,7 @@ public class MigrationServiceTests(ITestOutputHelper testOutputHelper) : Abstrac
     [Fact]
     public async Task Snapshot_NoInstallVersion_UnderMigrationDirectory()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await context.ServerSetting.Where(s => s.Key == ServerSettingKey.InstallVersion).ExecuteDeleteAsync();
 
         await CreateService(unitOfWork, context).CreateSnapshot();
@@ -56,7 +56,7 @@ public class MigrationServiceTests(ITestOutputHelper testOutputHelper) : Abstrac
     [Fact]
     public async Task Snapshot_VersionChangedNoEfPending_NoSnapshot()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await MarkAllMigrationsApplied(context);
         await context.ServerSetting.Where(s => s.Key == ServerSettingKey.InstallVersion)
             .ExecuteUpdateAsync(s => s.SetProperty(x => x.Value, "0.1.0"));

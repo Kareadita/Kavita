@@ -50,7 +50,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [MemberData(nameof(UnchangedLayouts))]
     public async Task NoChange_SecondScanProcessesNothing(string testcase, string[] files)
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scanner, libraryId) = await ScanOnce(unitOfWork, testcase, files);
 
         var before = await LastFolderScanned(context, libraryId);
@@ -62,7 +62,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task NoChange_VolumeFolders_SecondScanProcessesNothing()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scanner, libraryId) = await ScanOnce(unitOfWork, "NoChange Volume Folders - Manga",
         [
             "Spice and Wolf/Spice and Wolf Vol. 1/Spice and Wolf Vol. 1 Ch. 0001.cbz",
@@ -78,7 +78,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task Scan_StoresEachFilesOwnWriteTime()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scanner, libraryId) = await ScanOnce(unitOfWork, "Stores Write Time - Manga",
         [
             "Spice and Wolf/Spice and Wolf Vol. 1.cbz",
@@ -102,7 +102,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task CopyOverWithOlderTimeAndOtherSize_IsPickedUp()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scanner, libraryId) = await ScanOnce(unitOfWork, "Copy Over Older - Manga", TwoVolumes);
         var before = await LastFolderScanned(context, libraryId);
 
@@ -128,7 +128,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task CopyOverWithOlderTimeAndMorePages_IsReReadOnceThenQuiet()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scanner, libraryId) = await ScanOnce(unitOfWork, "Copy Over Re-Read - Manga", TwoVolumes, TwoVolumeComicInfos);
 
         var root = await LibraryRoot(context, libraryId);
@@ -160,7 +160,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task CopyOverWithOlderTime_NewComicInfoIsApplied()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var comicInfos = new Dictionary<string, ComicInfo>
         {
             {"Spice and Wolf Vol. 1.cbz", new ComicInfo {Series = "Spice and Wolf", Volume = "1"}},
@@ -196,7 +196,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task SameFileWithOlderTime_IsReReadOnceThenQuiet()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scanner, libraryId) = await ScanOnce(unitOfWork, "Older Time Re-Read - Manga", TwoVolumes, TwoVolumeComicInfos);
 
         var root = await LibraryRoot(context, libraryId);
@@ -213,7 +213,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task NewFileWithOldTime_IsPickedUp()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
         var (scanner, libraryId) = await ScanOnce(unitOfWork, "New File Old Time - Manga", TwoVolumes);
 
@@ -233,7 +233,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task NoStoredWriteTimes_SecondScanProcessesNothingAndFillsThem()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scanner, libraryId) = await ScanOnce(unitOfWork, "Backfill Write Times - Manga", TwoVolumes);
         await context.MangaFile
             .Where(f => f.Chapter.Volume.Series.LibraryId == libraryId)
@@ -249,7 +249,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task NonLibraryFileInFolder_SecondScanProcessesNothing()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scanner, libraryId) = await ScanOnce(unitOfWork, "Non Library File - Manga", TwoVolumes);
         var root = await LibraryRoot(context, libraryId);
         await File.WriteAllTextAsync(Path.Join(root, "Spice and Wolf", "notes.txt"), "not a volume");
@@ -263,7 +263,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task CoverImageInSeriesFolder_SecondScanProcessesNothing()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scanner, libraryId) = await ScanOnce(unitOfWork, "Cover Image - Manga", [.. TwoVolumes, "Spice and Wolf/cover.jpg"]);
         var before = await LastFolderScanned(context, libraryId);
 
@@ -292,7 +292,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task SpecialsBesideVolumeFolders_AreAdded()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (_, libraryId) = await ScanOnce(unitOfWork, "Specials Beside Volumes - Manga", SpecialsBesideVolumes);
 
         var series = await context.Series.AsNoTracking().SingleAsync(s => s.LibraryId == libraryId);
@@ -303,7 +303,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task SpecialsBesideVolumeFolders_NoChange_SecondScanProcessesNothing()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scanner, libraryId) = await ScanOnce(unitOfWork, "Specials Beside Volumes NoChange - Manga", SpecialsBesideVolumes);
 
         var before = await LastFolderScanned(context, libraryId);
@@ -315,7 +315,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task SpecialsBesideVolumeFolders_VolumeFolderChanged_KeepsSpecials()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
         var (scanner, libraryId) = await ScanOnce(unitOfWork, "Specials Beside Volumes Volume Changed - Manga", SpecialsBesideVolumes);
 
@@ -333,7 +333,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task SpecialsBesideVolumeFolders_SpecialAdded_IsRead()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
         var (scanner, libraryId) = await ScanOnce(unitOfWork, "Specials Beside Volumes Special Added - Manga", SpecialsBesideVolumes);
 
@@ -360,7 +360,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [InlineData(true)]
     public async Task ScanLibrary_UnreadableSeriesFolder_ScansTheRestAndKeepsIt(bool forceUpdate)
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
         var (_, libraryId) = await ScanOnce(unitOfWork, $"Unreadable Series Folder {forceUpdate} - Manga", TwoSeries);
         var root = await LibraryRoot(context, libraryId);
@@ -378,7 +378,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanLibrary_UnreadableVolumeFolder_SeriesProcessedKeepsThatVolume()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
         var (_, libraryId) = await ScanOnce(unitOfWork, "Unreadable Volume Folder - Manga", TwoSeries);
         var root = await LibraryRoot(context, libraryId);
@@ -396,7 +396,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [InlineData(true)]
     public async Task ScanLibrary_UnreadableSpecialsFolder_KeepsTheSeries(bool forceUpdate)
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (_, libraryId) = await ScanOnce(unitOfWork, $"Unreadable Specials Folder {forceUpdate} - Manga",
         [
             "Spice and Wolf/Spice and Wolf Vol. 1 Ch. 0001.cbz",
@@ -413,7 +413,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanLibrary_NoChange_ListsEachFolderOnce()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (_, libraryId) = await ScanOnce(unitOfWork, "Lists Each Folder Once - Manga",
         [
             "Accel World/Accel World Vol. 1.cbz",
@@ -440,7 +440,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanLibrary_UnreadableLibraryRoot_AbortsAndReportsIt()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (_, libraryId) = await ScanOnce(unitOfWork, "Unreadable Library Root - Manga", TwoSeries);
         var root = await LibraryRoot(context, libraryId);
         var eventHub = Substitute.For<IEventHub>();
@@ -460,7 +460,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanSeries_UnreadableLibraryRoot_AbortsAndReportsIt()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (_, libraryId) = await ScanOnce(unitOfWork, "Unreadable Library Root Series - Manga", TwoSeries);
         var root = await LibraryRoot(context, libraryId);
         var eventHub = Substitute.For<IEventHub>();
@@ -476,7 +476,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [InlineData(true)]
     public async Task ScanLibrary_UnreadableSeriesFolder_SendsUnreadableFoldersEvent(bool forceUpdate)
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (_, libraryId) = await ScanOnce(unitOfWork, $"Unreadable Folder Event {forceUpdate} - Manga", TwoSeries);
         var root = await LibraryRoot(context, libraryId);
         var eventHub = Substitute.For<IEventHub>();
@@ -491,7 +491,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanLibrary_UnreadableVolumeFolder_ReportsTheFolderOnce()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (_, libraryId) = await ScanOnce(unitOfWork, "Unreadable Volume Folder Event - Manga", TwoSeries);
         var root = await LibraryRoot(context, libraryId);
         var eventHub = Substitute.For<IEventHub>();
@@ -506,7 +506,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanLibrary_UnreadableSpecialsFolder_ReportsTheSpecialsFolder()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (_, libraryId) = await ScanOnce(unitOfWork, "Unreadable Specials Folder Event - Manga",
         [
             "Spice and Wolf/Spice and Wolf Vol. 1 Ch. 0001.cbz",
@@ -524,7 +524,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanSeries_UnreadableSubfolderWithKnownFile_KeepsItAndReportsTheSubfolder()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (_, libraryId) = await ScanOnce(unitOfWork, "Series Scan Unreadable Known Subfolder - Manga",
         [
             "Spice and Wolf/Spice and Wolf Vol. 1 Ch. 0001.cbz",
@@ -545,7 +545,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanSeries_UnreadableSpecialsFolder_ReportsTheSpecialsFolder()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (_, libraryId) = await ScanOnce(unitOfWork, "Series Scan Unreadable Specials Folder - Manga",
         [
             "Spice and Wolf/Spice and Wolf Vol. 1 Ch. 0001.cbz",
@@ -565,7 +565,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanSeries_SubfolderEmptied_RemovesItsChapter()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scanner, libraryId) = await ScanOnce(unitOfWork, "Series Scan Emptied Subfolder - Manga",
         [
             "Spice and Wolf/Spice and Wolf Vol. 1 Ch. 0001.cbz",
@@ -583,7 +583,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanLibrary_NoUnreadableFolders_SendsNoUnreadableFoldersEvent()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (_, libraryId) = await ScanOnce(unitOfWork, "No Unreadable Folder Event - Manga", TwoSeries);
         var eventHub = Substitute.For<IEventHub>();
 
@@ -646,7 +646,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanSeries_FilesInTwoTopLevelFolders_KeepsBothFolders()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
         var (scanner, libraryId) = await ScanOnce(unitOfWork, "ScanSeries Two Top Folders - Manga",
         [
@@ -676,7 +676,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanLibrary_FilesInTwoTopLevelFolders_DeletedFolderIsRemoved()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scanner, libraryId) = await ScanOnce(unitOfWork, "Delete One Of Two Top Folders - Manga",
         [
             "Spice and Wolf/Spice and Wolf Vol. 1.cbz",
@@ -705,7 +705,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanLibrary_SeriesInTwoLibraryRoots_KeepsFilesFromBoth()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
         var library = await scannerHelper.GenerateScannerData("Series In Two Roots - Manga",
         [
@@ -735,7 +735,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanLibrary_RootMovedToNewRoot_KeepsSeriesAndUpdatesPaths()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         string[] files = ["Spice and Wolf/Spice and Wolf Vol. 1.cbz", "Spice and Wolf/Spice and Wolf Vol. 2.cbz"];
         var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
         var library = await scannerHelper.GenerateScannerData("Root Moved To New Root - Manga",
@@ -773,7 +773,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanLibrary_MissingRoot_KeepsItsSeriesAndWarns()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scannerHelper, library, testDirectory) = await ScanTwoRoots(unitOfWork, "Missing Root - Manga",
         [
             "Root A/Spice and Wolf/Spice and Wolf Vol. 1.cbz",
@@ -797,7 +797,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanSeries_SeriesUnderMissingRoot_IsKept()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scannerHelper, library, testDirectory) = await ScanTwoRoots(unitOfWork, "Series Scan Missing Root - Manga",
         [
             "Root A/Spice and Wolf/Spice and Wolf Vol. 1.cbz",
@@ -819,7 +819,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [InlineData(false)]
     public async Task ScanSeries_SeriesFolderGoneOrEmptied_IsKept(bool deleteFolder)
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scannerHelper, library, testDirectory) = await ScanTwoRoots(unitOfWork, $"Series Folder Gone {deleteFolder} - Manga",
         [
             "Root A/Spice and Wolf/Spice and Wolf Vol. 1.cbz",
@@ -848,7 +848,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanLibrary_AllRootsMissing_Aborts()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scannerHelper, library, testDirectory) = await ScanTwoRoots(unitOfWork, "All Roots Missing - Manga",
         [
             "Root A/Spice and Wolf/Spice and Wolf Vol. 1.cbz",
@@ -870,7 +870,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanLibrary_MissingRoot_LowestFolderPathCoversBothRoots()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scannerHelper, library, testDirectory) = await ScanTwoRoots(unitOfWork, "Missing Root Lowest Folder - Manga",
         [
             "Root A/Spice and Wolf/Spice and Wolf Vol. 1.cbz",
@@ -889,7 +889,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanLibrary_MissingRoot_KeepsLocalizedName()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scannerHelper, library, testDirectory) = await ScanTwoRoots(unitOfWork, "Missing Root Localized Name - Manga",
         [
             "Root A/Spice and Wolf/Spice and Wolf Vol. 1.cbz",
@@ -912,7 +912,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanLibrary_MissingRoot_KeepsChaptersOfASeriesSpanningRoots()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scannerHelper, library, testDirectory) = await ScanTwoRoots(unitOfWork, "Missing Root Spanning Series - Manga",
         [
             "Root A/Spice and Wolf/Spice and Wolf Vol. 1.cbz",
@@ -932,7 +932,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanLibrary_RootFailsDuringWalk_RemovesNoSeries()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scannerHelper, library, testDirectory) = await ScanTwoRoots(unitOfWork, "Root Fails During Walk - Manga",
         [
             "Root A/Spice and Wolf/Spice and Wolf Vol. 1.cbz",
@@ -953,7 +953,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
         // NTFS cannot hold a \ in a name, only Linux and macOS can
         if (OperatingSystem.IsWindows()) return;
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (_, libraryId) = await ScanOnce(unitOfWork, "Backslash Folder Name - Manga",
         [
             "DC Comics/Superman-Birthright (2003)/Superman-Birthright Vol. 1.cbz",
@@ -974,7 +974,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanLibrary_NoFileMatchesLibraryTypes_RecordsCompletedEmpty()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
         var library = await scannerHelper.GenerateScannerData("No Matching Types - Book", ["Accel World/Accel World Vol. 1.cbz"]);
         context.Remove(library.LibraryFileTypes.Single(t => t.FileTypeGroup == FileTypeGroup.Archive));
@@ -997,7 +997,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanLibrary_AllSeriesFilesGone_KeepsSeriesAndRecordsCompleted()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scanner, libraryId) = await ScanOnce(unitOfWork, "All Series Files Gone - Manga", TwoSeries);
         Assert.Equal(ScanOutcome.Completed, await LastOutcome(context, libraryId));
         var root = await LibraryRoot(context, libraryId);
@@ -1016,7 +1016,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanLibrary_MissingRootStillHoldsSeries_RecordsCompleted()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scannerHelper, library, testDirectory) = await ScanTwoRoots(unitOfWork, "Missing Root Keeps Series - Manga",
         [
             "Root A/Spice and Wolf/Spice and Wolf Vol. 1.cbz",
@@ -1035,7 +1035,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanLibrary_CommitThrows_KeepsSavedRunAndRecordsFailed()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
         var library = await scannerHelper.GenerateScannerData("Commit Throws - Manga", [.. TwoSeries]);
         await scannerHelper.CreateServices().ScanLibrary(library.Id);
@@ -1069,7 +1069,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanLibrary_SettingSavedDuringScan_IsKept()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
         var library = await scannerHelper.GenerateScannerData("Setting During Scan - Manga", [.. TwoSeries]);
 
@@ -1145,7 +1145,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task Scan_LowestFolderPathNoLongerValid_IsCleared()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scanner, libraryId) = await ScanOnce(unitOfWork, "Stale Lowest Folder - Manga",
         [
             "Spice and Wolf/Spice and Wolf Vol. 1.cbz",
@@ -1172,7 +1172,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanLibrary_DeletedVolumeFolderOnly_KeepsNamesReadFromFiles()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
         var comicInfo = new ComicInfo
         {
@@ -1216,7 +1216,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanLibrary_RenamedSeries_NewChapterKeepsUnchangedVolume()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
         var (scanner, libraryId) = await ScanOnce(unitOfWork, "Renamed Series New Chapter - Manga",
         [
@@ -1251,7 +1251,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanLibrary_FileAddedWhileScanning_IsReadOnNextScan()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
         var library = await scannerHelper.GenerateScannerData("File Added While Scanning - Manga",
             ["Spice and Wolf/Spice and Wolf Vol. 1.cbz"], new Dictionary<string, ComicInfo>());
@@ -1326,7 +1326,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanSeries_FolderJoinedByLocalizedName_KeepsItsFiles()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scanner, _, seriesId, _) = await SeriesJoinedByLocalizedName(unitOfWork, context, "Localized Join ScanSeries - Manga");
 
         await scanner.ScanSeries(seriesId);
@@ -1337,7 +1337,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanLibrary_OnlyLocalizedNameFolderChanged_KeepsOtherFolders()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
         var (scanner, libraryId, seriesId, root) = await SeriesJoinedByLocalizedName(unitOfWork, context, "Localized Join Library B - Manga");
 
@@ -1361,7 +1361,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanLibrary_OnlyNameFolderChanged_KeepsLocalizedNameFolder()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
         var (scanner, libraryId, seriesId, root) = await SeriesJoinedByLocalizedName(unitOfWork, context, "Localized Join Library A - Manga");
 
@@ -1377,7 +1377,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [InlineData(true)]
     public async Task ScanLibrary_NewFolderLocalizedToExistingSeries_JoinsIt(bool forceUpdate)
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
         var (scanner, libraryId) = await ScanOnce(unitOfWork, $"Localized To Existing {forceUpdate} - Manga",
             ["Spice and Wolf/Spice and Wolf Vol. 1.cbz"]);
@@ -1419,7 +1419,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task FailedFile_RowHasItsStampAndSeries_SecondScanReadsNothing()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scanner, reader, libraryId, root) = await ScanOnceWithFailing(unitOfWork, context, "Failed File - Manga",
             OneBrokenVolume, [BrokenVolume]);
 
@@ -1440,7 +1440,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task Scan_WithUnreadableFile_EndedEventListsIt()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var eventHub = Substitute.For<IEventHub>();
         var (_, _, libraryId, root) = await ScanOnceWithFailing(unitOfWork, context, "Failed File Event - Manga",
             OneBrokenVolume, [BrokenVolume], eventHub);
@@ -1456,7 +1456,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task SkippedRescan_StillListsTheUnreadableFile()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var eventHub = Substitute.For<IEventHub>();
         var (scanner, reader, libraryId, root) = await ScanOnceWithFailing(unitOfWork, context, "Failed File Skipped Event - Manga",
             OneBrokenVolume, [BrokenVolume], eventHub);
@@ -1481,7 +1481,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task FailedFileDeleted_RowGoes_NextScanReadsNothing()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scanner, reader, libraryId, root) = await ScanOnceWithFailing(unitOfWork, context, "Failed File Deleted - Manga",
             OneBrokenVolume, [BrokenVolume]);
 
@@ -1497,7 +1497,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task FailedFileReplacedByValidFileWithOlderTime_IsImportedAndRowGoes()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var failing = new HashSet<string> { BrokenVolume };
         var (scanner, _, libraryId, root) = await ScanOnceWithFailing(unitOfWork, context, "Failed File Replaced - Manga",
             OneBrokenVolume, failing);
@@ -1517,7 +1517,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task FailedFile_ForcedScanReadsItAgain()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scanner, reader, libraryId, _) = await ScanOnceWithFailing(unitOfWork, context, "Failed File Forced - Manga",
             OneBrokenVolume, [BrokenVolume]);
 
@@ -1530,7 +1530,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task Rescan_WithAmbiguousFile_SkipsItsFolder()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         // Three series sharing one LocalizedSeries, else MergeLocalizedSeriesAcrossScanResults folds Spice and Wolf into Accel World
         var (scanner, reader, libraryId, root) = await ScanOnceWithFailing(unitOfWork, context, "Ambiguous File - Manga",
             ["Spice and Wolf/Spice and Wolf Vol. 1.cbz", "Accel World/Accel World Vol. 1.cbz", "Accel World/Accel World Vol. 2.cbz",
@@ -1554,7 +1554,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanLibrary_SeriesSortNamingAnotherSeries_JoinsItsOwnSeries()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (_, _, libraryId, _) = await ScanOnceWithFailing(unitOfWork, context, "Series Sort Other Series - Manga",
             ["Spice and Wolf/Spice and Wolf Vol. 1.cbz", "Accel World/Accel World Vol. 1.cbz", "Accel World/Accel World Vol. 2.cbz"],
             [], comicInfos: new Dictionary<string, ComicInfo>
@@ -1570,7 +1570,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task FolderWhereEveryFileFails_SecondScanReadsNothing()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scanner, reader, libraryId, _) = await ScanOnceWithFailing(unitOfWork, context, "Every File Fails - Manga",
             ["Murderbot/Murderbot Vol. 1.cbz", "Murderbot/Murderbot Vol. 2.cbz"], ["Murderbot Vol. 1.cbz", "Murderbot Vol. 2.cbz"]);
         Assert.Equal(2, await context.MediaError.CountAsync());
@@ -1583,7 +1583,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task DismissedFailedFile_StaysDismissedUntilTheFileChanges()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scanner, _, libraryId, root) = await ScanOnceWithFailing(unitOfWork, context, "Failed File Dismissed - Manga",
             OneBrokenVolume, [BrokenVolume]);
         var row = await context.MediaError.SingleAsync();
@@ -1601,7 +1601,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task UnreadableFolder_KeepsItsFailedFileRows()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (_, _, libraryId, root) = await ScanOnceWithFailing(unitOfWork, context, "Failed File Unreadable - Manga",
             TwoSeries, ["Berserk Vol. 2 Ch. 0002.cbz"]);
 
@@ -1613,7 +1613,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task VolumeFolderDeleted_SeriesSurvives_RowsInThatFolderGo()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scanner, _, libraryId, root) = await ScanOnceWithFailing(unitOfWork, context, "Failed File Volume Deleted - Manga",
             [
                 "Spice and Wolf/Spice and Wolf Vol. 1/Spice and Wolf Vol. 1 Ch. 0001.cbz",
@@ -1638,7 +1638,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task FolderWhereEveryFileFailsDeleted_RowsGo()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scanner, _, libraryId, root) = await ScanOnceWithFailing(unitOfWork, context, "Failed Folder Deleted - Manga",
             ["Accel World/Accel World Vol. 1.cbz", "Murderbot/Murderbot Vol. 1.cbz"], ["Murderbot Vol. 1.cbz"]);
         Assert.Equal(1, await context.MediaError.CountAsync());
@@ -1652,7 +1652,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task UnreadableFolder_FileLooksGone_KeepsItsRows()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (_, _, libraryId, root) = await ScanOnceWithFailing(unitOfWork, context, "Failed File Unreadable Gone - Manga",
             TwoSeries, ["Berserk Vol. 2 Ch. 0002.cbz"]);
         // Stands in for a share that drops mid-scan: the listing throws and File.Exists says false
@@ -1666,7 +1666,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanSeries_FailedFileBelongsToTheScannedSeries()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var failing = new HashSet<string>();
         var (scanner, _, libraryId, _) = await ScanOnceWithFailing(unitOfWork, context, "Failed File Scan Series - Manga",
             OneBrokenVolume, failing);
@@ -1682,7 +1682,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanSeries_FailedFileInAFolderSharedBySeries_HasNoSeries()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
         var failing = new HashSet<string>();
         var (scanner, _, libraryId, root) = await ScanOnceWithFailing(unitOfWork, context, "Failed File Shared Folder - Manga",
@@ -1700,7 +1700,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanSeries_OnlyFileFails_RowBelongsToTheScannedSeries()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var failing = new HashSet<string>();
         var (scanner, _, libraryId, _) = await ScanOnceWithFailing(unitOfWork, context, "Failed File Only File - Manga",
             ["Spice and Wolf/Spice and Wolf Vol. 1.cbz"], failing);
@@ -1716,7 +1716,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanSeries_FailedFileAloneInANewSubfolder_BelongsToTheScannedSeries()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
         var failing = new HashSet<string>();
         var (scanner, _, libraryId, root) = await ScanOnceWithFailing(unitOfWork, context, "Failed File New Subfolder - Manga",
@@ -1734,7 +1734,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ProducerRows_InAReadFolder_GoWhenTheFileChangedOrIsGone()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scanner, _, libraryId, root) = await ScanOnceWithFailing(unitOfWork, context, "Producer Rows - Manga",
             OneBrokenVolume, []);
         var seriesFolder = Parser.NormalizePath(Path.Join(root, "Spice and Wolf"));
@@ -1769,7 +1769,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ProducerRow_LastLooseFileDeletedFromAParentFolder_Goes()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scanner, libraryId) = await ScanOnce(unitOfWork, "Producer Row Last Loose File - Manga",
             ["Berserk/Berserk Vol. 1/Berserk Vol. 1 Ch. 0001.cbz", "Berserk/Berserk Vol. 3.cbz"]);
         var root = await LibraryRoot(context, libraryId);
@@ -1851,7 +1851,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanLibrary_FileAddedToFolder_ParsesOnlyTheNewFile()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scanner, reader, libraryId, root) = await ScanOnceWithFailing(unitOfWork, context, "Changed Files Library Add - Manga",
             [.. FiveChapters.Select(ChapterFile)], [], comicInfos: ChapterInfos(FiveChapters));
 
@@ -1865,7 +1865,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanSeries_NotForced_ParsesOnlyTheNewFile()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scanner, reader, libraryId, root) = await ScanOnceWithFailing(unitOfWork, context, "Changed Files Series Add - Manga",
             [.. FiveChapters.Select(ChapterFile)], [], comicInfos: ChapterInfos(FiveChapters));
         var seriesId = await SeriesId(context, libraryId, ChapterSeries);
@@ -1880,7 +1880,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanSeries_NotForced_NoChange_LeavesTheSeries()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var eventHub = Substitute.For<IEventHub>();
         var (scanner, reader, libraryId, _) = await ScanOnceWithFailing(unitOfWork, context, "Changed Files Series No Change - Manga",
             [.. FiveChapters.Select(ChapterFile)], [], eventHub, ChapterInfos(FiveChapters));
@@ -1899,7 +1899,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanLibrary_FileRemovedFromFolder_RemovesOnlyItsChapter()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scanner, libraryId) = await ScanOnce(unitOfWork, "Changed Files Remove - Manga",
             [.. FiveChapters.Select(ChapterFile)], ChapterInfos(FiveChapters));
         var seriesId = await SeriesId(context, libraryId, ChapterSeries);
@@ -1915,7 +1915,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanLibrary_FileRetaggedToOtherSeries_LeavesTheFirstSeries()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scanner, libraryId) = await ScanOnce(unitOfWork, "Changed Files Retagged - Manga",
             [.. FiveChapters.Select(ChapterFile)], ChapterInfos(FiveChapters));
 
@@ -1933,7 +1933,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanLibrary_KeptFileWithMetadataIssue_KeepsItsMediaError()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
         var library = await scannerHelper.GenerateScannerData("Changed Files Metadata Issue - Manga",
             [.. FiveChapters.Select(ChapterFile)], ChapterInfos(FiveChapters));
@@ -1980,7 +1980,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanLibrary_NewFileSpellsVolumeDifferently_JoinsExistingVolume()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scanner, libraryId) = await ScanOnce(unitOfWork, "Changed Files Volume Spelling - Manga",
             ["Spelled Twice/Spelled Twice Ch. 1.cbz"],
             new Dictionary<string, ComicInfo> { ["Spelled Twice Ch. 1.cbz"] = new() { Series = "Spelled Twice", Volume = "1", Number = "1" } });
@@ -2001,7 +2001,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanLibrary_SkippedFileHoldsLocalizedName_NameKept()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scanner, libraryId) = await ScanOnce(unitOfWork, "Changed Files Localized Kept - Manga",
             [ChapterFile("001"), ChapterFile("002")], new Dictionary<string, ComicInfo>
             {
@@ -2019,7 +2019,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [Fact]
     public async Task ScanLibrary_SpecialAdded_KeepsSpecialOrder()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var specials = new[] { "SP01", "SP02" };
         var (scanner, libraryId) = await ScanOnce(unitOfWork, "Changed Files Specials - Manga",
             [ChapterFile("001"), .. specials.Select(SpecialFile)], new Dictionary<string, ComicInfo>
@@ -2047,7 +2047,7 @@ public class ScannerServiceChangeDetectionTests(ITestOutputHelper testOutputHelp
     [InlineData("4", "4-6")]
     public async Task ScanLibrary_SameBaseChapterAdded_KeepsChapterOrder(string kept, string added)
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (scanner, libraryId) = await ScanOnce(unitOfWork, $"Changed Files Same Base {kept} {added} - Manga",
             [ChapterFile(kept)], ChapterInfos(kept));
         await AddChapters(unitOfWork, await LibraryRoot(context, libraryId), added);

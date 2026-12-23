@@ -46,7 +46,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasTitle_Equal_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasTitle(context);
 
         var result = await context.ReadingList
@@ -60,7 +60,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasTitle_NotEqual_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasTitle(context);
 
         var result = await context.ReadingList
@@ -74,7 +74,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasTitle_BeginsWith_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasTitle(context);
 
         var result = await context.ReadingList
@@ -88,7 +88,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasTitle_EndsWith_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasTitle(context);
 
         var result = await context.ReadingList
@@ -102,7 +102,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasTitle_Matches_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasTitle(context);
 
         var result = await context.ReadingList
@@ -116,7 +116,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasTitle_ConditionFalse_ReturnsAll()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasTitle(context);
 
         var result = await context.ReadingList
@@ -129,7 +129,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasTitle_EmptyString_ReturnsAll()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasTitle(context);
 
         var result = await context.ReadingList
@@ -174,7 +174,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasReleaseYear_Equal_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasReleaseYear(context);
 
         var result = await context.ReadingList
@@ -188,7 +188,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasReleaseYear_NotEqual_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasReleaseYear(context);
 
         var result = await context.ReadingList
@@ -202,7 +202,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasReleaseYear_GreaterThan_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasReleaseYear(context);
 
         var result = await context.ReadingList
@@ -217,7 +217,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasReleaseYear_GreaterThanEqual_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasReleaseYear(context);
 
         var result = await context.ReadingList
@@ -232,7 +232,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasReleaseYear_LessThan_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasReleaseYear(context);
 
         var result = await context.ReadingList
@@ -247,7 +247,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasReleaseYear_LessThanEqual_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasReleaseYear(context);
 
         var result = await context.ReadingList
@@ -262,7 +262,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasReleaseYear_IsInLast_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasReleaseYear(context);
 
         var years = DateTime.Now.Year - 2020;
@@ -277,7 +277,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasReleaseYear_IsNotInLast_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasReleaseYear(context);
 
         var years = DateTime.Now.Year - 2020;
@@ -293,7 +293,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasReleaseYear_IsEmpty_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var library = new LibraryBuilder("Manga")
             .WithSeries(new SeriesBuilder("SeriesA").WithPages(10)
@@ -330,7 +330,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasReleaseYear_ConditionFalse_ReturnsAll()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasReleaseYear(context);
 
         var result = await context.ReadingList
@@ -396,7 +396,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasItemCount_Equal_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasItemCount(context);
 
         var result = await context.ReadingList
@@ -410,7 +410,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasItemCount_NotEqual_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasItemCount(context);
 
         var result = await context.ReadingList
@@ -424,7 +424,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasItemCount_GreaterThan_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasItemCount(context);
 
         var result = await context.ReadingList
@@ -438,7 +438,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasItemCount_GreaterThanEqual_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasItemCount(context);
 
         var result = await context.ReadingList
@@ -453,7 +453,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasItemCount_LessThan_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasItemCount(context);
 
         var result = await context.ReadingList
@@ -468,7 +468,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasItemCount_LessThanEqual_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasItemCount(context);
 
         var result = await context.ReadingList
@@ -483,7 +483,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasItemCount_ConditionFalse_ReturnsAll()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasItemCount(context);
 
         var result = await context.ReadingList
@@ -533,7 +533,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasTags_Contains_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasTags(context);
 
         var tagIds = await context.Set<ReadingListTag>()
@@ -553,7 +553,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasTags_NotContains_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasTags(context);
 
         var tagIds = await context.Set<ReadingListTag>()
@@ -572,7 +572,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasTags_MustContains_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasTags(context);
 
         var tagIds = await context.Set<ReadingListTag>()
@@ -590,7 +590,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasTags_IsEmpty_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasTags(context);
 
         var result = await context.ReadingList
@@ -604,7 +604,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasTags_ConditionFalse_ReturnsAll()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasTags(context);
 
         var result = await context.ReadingList
@@ -689,7 +689,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasPeople_Contains_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPeople(context);
 
         var writerIds = await context.Person
@@ -709,7 +709,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasPeople_NotContains_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPeople(context);
 
         var writerIds = await context.Person
@@ -728,7 +728,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasPeople_MustContains_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPeople(context);
 
         var personIds = await context.Person
@@ -747,7 +747,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasPeople_IsEmpty_Works()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPeople(context);
 
         var result = await context.ReadingList
@@ -761,7 +761,7 @@ public class ReadingListFilterTests(ITestOutputHelper outputHelper) : AbstractDb
     [Fact]
     public async Task HasPeople_ConditionFalse_ReturnsAll()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         await SetupHasPeople(context);
 
         var result = await context.ReadingList

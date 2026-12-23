@@ -1,5 +1,4 @@
 ﻿using System.IO.Abstractions.TestingHelpers;
-using AutoMapper;
 using Kavita.API.Database;
 using Kavita.API.Repositories;
 using Kavita.API.Services;
@@ -31,7 +30,7 @@ namespace Kavita.Services.Tests;
 
 public class ReadingListServiceTests(ITestOutputHelper outputHelper): AbstractDbTest(outputHelper)
 {
-    public (IReadingListService, IReaderService) Setup(IUnitOfWork unitOfWork, DataContext context, IMapper mapper)
+    public (IReadingListService, IReaderService) Setup(IUnitOfWork unitOfWork, DataContext context)
     {
 
         var ds = new DirectoryService(Substitute.For<ILogger<DirectoryService>>(), new MockFileSystem());
@@ -53,8 +52,8 @@ public class ReadingListServiceTests(ITestOutputHelper outputHelper): AbstractDb
     [Fact]
     public async Task AddChaptersToReadingList_ShouldAddFirstItem_AsOrderZero()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (readingListService, _) = Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (readingListService, _) = Setup(unitOfWork, context);
 
         var library = new LibraryBuilder("Test Lib", LibraryType.Book)
             .WithSeries(new SeriesBuilder("Test")
@@ -104,8 +103,8 @@ public class ReadingListServiceTests(ITestOutputHelper outputHelper): AbstractDb
     [Fact]
     public async Task AddChaptersToReadingList_ShouldNewItems_AfterLastOrder()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (readingListService, _) = Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (readingListService, _) = Setup(unitOfWork, context);
         context.AppUser.Add(new AppUserBuilder("majora2007", "")
             .WithLibrary(new LibraryBuilder("Test LIb", LibraryType.Book)
                 .WithSeries(new SeriesBuilder("Test")
@@ -158,8 +157,8 @@ public class ReadingListServiceTests(ITestOutputHelper outputHelper): AbstractDb
     [Fact]
     public async Task UpdateReadingListItemPosition_MoveLastToFirst_TwoItemsShouldShift()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (readingListService, _) = Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (readingListService, _) = Setup(unitOfWork, context);
         context.AppUser.Add(new AppUser()
         {
             UserName = "majora2007",
@@ -221,8 +220,8 @@ public class ReadingListServiceTests(ITestOutputHelper outputHelper): AbstractDb
     [Fact]
     public async Task UpdateReadingListItemPosition_MoveLastToFirst_TwoItemsShouldShift_ThenDeleteSecond_OrderShouldBeCorrect()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (readingListService, _) = Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (readingListService, _) = Setup(unitOfWork, context);
         context.AppUser.Add(new AppUser()
         {
             UserName = "majora2007",
@@ -301,8 +300,8 @@ public class ReadingListServiceTests(ITestOutputHelper outputHelper): AbstractDb
     [Fact]
     public async Task DeleteReadingListItem_DeleteFirstItem_SecondShouldBecomeFirst()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (readingListService, _) = Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (readingListService, _) = Setup(unitOfWork, context);
         context.AppUser.Add(new AppUser()
         {
             UserName = "majora2007",
@@ -360,8 +359,8 @@ public class ReadingListServiceTests(ITestOutputHelper outputHelper): AbstractDb
     [Fact]
     public async Task RemoveFullyReadItems_RemovesAllFullyReadItems()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (readingListService, readerService) = Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (readingListService, readerService) = Setup(unitOfWork, context);
         context.AppUser.Add(new AppUser()
         {
             UserName = "majora2007",
@@ -422,8 +421,8 @@ public class ReadingListServiceTests(ITestOutputHelper outputHelper): AbstractDb
     [Fact]
     public async Task RemoveFullyReadItems_ReindexesRemainingItemOrders()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (readingListService, readerService) = Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (readingListService, readerService) = Setup(unitOfWork, context);
         context.AppUser.Add(new AppUser
         {
             UserName = "majora2007",
@@ -480,8 +479,8 @@ public class ReadingListServiceTests(ITestOutputHelper outputHelper): AbstractDb
     [Fact]
     public async Task CalculateAgeRating_ShouldUpdateToUnknown_IfNoneSet()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (readingListService, _) = Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (readingListService, _) = Setup(unitOfWork, context);
         context.AppUser.Add(new AppUser()
         {
             UserName = "majora2007",
@@ -529,8 +528,8 @@ public class ReadingListServiceTests(ITestOutputHelper outputHelper): AbstractDb
     [Fact]
     public async Task CalculateAgeRating_ShouldUpdateToMax()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (readingListService, _) = Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (readingListService, _) = Setup(unitOfWork, context);
         var s = new SeriesBuilder("Test")
             .WithMetadata(new SeriesMetadataBuilder().Build())
             .WithVolumes(new List<Volume>()
@@ -582,8 +581,8 @@ public class ReadingListServiceTests(ITestOutputHelper outputHelper): AbstractDb
     [Fact]
     public async Task UpdateReadingListAgeRatingForSeries()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (readingListService, _) = Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (readingListService, _) = Setup(unitOfWork, context);
         var spiceAndWolf = new SeriesBuilder("Spice and Wolf")
             .WithMetadata(new SeriesMetadataBuilder().Build())
             .WithVolumes([
@@ -674,8 +673,8 @@ public class ReadingListServiceTests(ITestOutputHelper outputHelper): AbstractDb
     [Fact]
     public async Task CalculateStartAndEndDates_ShouldBeNothing_IfNothing()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (readingListService, _) = Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (readingListService, _) = Setup(unitOfWork, context);
         var s = new SeriesBuilder("Test")
             .WithMetadata(new SeriesMetadataBuilder().Build())
             .WithVolumes(new List<Volume>()
@@ -728,8 +727,8 @@ public class ReadingListServiceTests(ITestOutputHelper outputHelper): AbstractDb
     [Fact]
     public async Task CalculateStartAndEndDates_ShouldBeSomething_IfChapterHasSet()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (readingListService, _) = Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (readingListService, _) = Setup(unitOfWork, context);
         var s = new SeriesBuilder("Test")
             .WithMetadata(new SeriesMetadataBuilder().Build())
             .WithVolumes(new List<Volume>()
@@ -817,8 +816,8 @@ public class ReadingListServiceTests(ITestOutputHelper outputHelper): AbstractDb
     [Fact]
     public async Task CreateReadingList_ShouldCreate_WhenNoOtherListsOnUser()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (readingListService, _) = Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (readingListService, _) = Setup(unitOfWork, context);
         await CreateReadingList_SetupBaseData(unitOfWork, context);
 
         var user = await unitOfWork.UserRepository.GetUserByIdAsync(1, AppUserIncludes.ReadingLists);
@@ -834,8 +833,8 @@ public class ReadingListServiceTests(ITestOutputHelper outputHelper): AbstractDb
     [Fact]
     public async Task CreateReadingList_ShouldNotCreate_WhenExistingList()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (readingListService, _) = Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (readingListService, _) = Setup(unitOfWork, context);
         await CreateReadingList_SetupBaseData(unitOfWork, context);
 
         var user = await unitOfWork.UserRepository.GetUserByIdAsync(1, AppUserIncludes.ReadingLists);
@@ -862,8 +861,8 @@ public class ReadingListServiceTests(ITestOutputHelper outputHelper): AbstractDb
     [Fact]
     public async Task CreateReadingList_ShouldNotCreate_WhenPromotedListExists()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (readingListService, _) = Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (readingListService, _) = Setup(unitOfWork, context);
         await CreateReadingList_SetupBaseData(unitOfWork, context);
 
 
@@ -897,8 +896,8 @@ public class ReadingListServiceTests(ITestOutputHelper outputHelper): AbstractDb
     [Fact]
     public async Task DeleteReadingList_ShouldDelete()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (readingListService, _) = Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (readingListService, _) = Setup(unitOfWork, context);
         await CreateReadingList_SetupBaseData(unitOfWork, context);
 
         var user = await unitOfWork.UserRepository.GetUserByIdAsync(1, AppUserIncludes.ReadingLists);
@@ -934,8 +933,8 @@ public class ReadingListServiceTests(ITestOutputHelper outputHelper): AbstractDb
     [Fact(Skip = "Unable to mock UserManager<AppUser>")]
     public async Task UserHasReadingListAccess_ShouldWorkIfTheirList()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (readingListService, _) = Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (readingListService, _) = Setup(unitOfWork, context);
         await CreateReadingList_SetupBaseData(unitOfWork, context);
 
         var user = await unitOfWork.UserRepository.GetUserByIdAsync(1, AppUserIncludes.ReadingLists);
@@ -950,8 +949,8 @@ public class ReadingListServiceTests(ITestOutputHelper outputHelper): AbstractDb
     [Fact(Skip = "Unable to mock UserManager<AppUser>")]
     public async Task UserHasReadingListAccess_ShouldNotWork_IfNotTheirList()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (readingListService, _) = Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (readingListService, _) = Setup(unitOfWork, context);
         await CreateReadingList_SetupBaseData(unitOfWork, context);
 
         var user = await unitOfWork.UserRepository.GetUserByIdAsync(2, AppUserIncludes.ReadingLists);
@@ -965,8 +964,8 @@ public class ReadingListServiceTests(ITestOutputHelper outputHelper): AbstractDb
     [Fact(Skip = "Unable to mock UserManager<AppUser>")]
     public async Task UserHasReadingListAccess_ShouldWork_IfNotTheirList_ButUserIsAdmin()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (readingListService, _) = Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (readingListService, _) = Setup(unitOfWork, context);
         await CreateReadingList_SetupBaseData(unitOfWork, context);
 
 
@@ -990,8 +989,8 @@ public class ReadingListServiceTests(ITestOutputHelper outputHelper): AbstractDb
     // [Fact]
     // public async Task ValidateCblFile_ShouldFail_UserHasAccessToNoSeries()
     // {
-    //     var (unitOfWork, context, mapper) = await CreateDatabase();
-    //     var (readingListService, _) = Setup(unitOfWork, context, mapper);
+    //     var (unitOfWork, context) = await CreateDatabase();
+    //     var (readingListService, _) = Setup(unitOfWork, context);
     //     var cblReadingList = LoadCblFromPath("Fables.cbl");
     //
     //     // Mock up our series
@@ -1034,8 +1033,8 @@ public class ReadingListServiceTests(ITestOutputHelper outputHelper): AbstractDb
     // [Fact]
     // public async Task ValidateCblFile_ShouldFail_ServerHasNoSeries()
     // {
-    //     var (unitOfWork, context, mapper) = await CreateDatabase();
-    //     var (readingListService, _) = Setup(unitOfWork, context, mapper);
+    //     var (unitOfWork, context) = await CreateDatabase();
+    //     var (readingListService, _) = Setup(unitOfWork, context);
     //     var cblReadingList = LoadCblFromPath("Fables.cbl");
     //
     //     // Mock up our series
@@ -1093,8 +1092,8 @@ public class ReadingListServiceTests(ITestOutputHelper outputHelper): AbstractDb
     // [Fact]
     // public async Task CreateReadingListFromCBL_ShouldCreateList()
     // {
-    //     var (unitOfWork, context, mapper) = await CreateDatabase();
-    //     var (readingListService, _) = Setup(unitOfWork, context, mapper);
+    //     var (unitOfWork, context) = await CreateDatabase();
+    //     var (readingListService, _) = Setup(unitOfWork, context);
     //     var cblReadingList = LoadCblFromPath("Fables.cbl");
     //
     //     // Mock up our series
@@ -1150,8 +1149,8 @@ public class ReadingListServiceTests(ITestOutputHelper outputHelper): AbstractDb
     // [Fact]
     // public async Task CreateReadingListFromCBL_ShouldCreateList_ButOnlyIncludeSeriesThatUserHasAccessTo()
     // {
-    //     var (unitOfWork, context, mapper) = await CreateDatabase();
-    //     var (readingListService, _) = Setup(unitOfWork, context, mapper);
+    //     var (unitOfWork, context) = await CreateDatabase();
+    //     var (readingListService, _) = Setup(unitOfWork, context);
     //     var cblReadingList = LoadCblFromPath("Fables.cbl");
     //
     //     // Mock up our series
@@ -1210,8 +1209,8 @@ public class ReadingListServiceTests(ITestOutputHelper outputHelper): AbstractDb
     // [Fact]
     // public async Task CreateReadingListFromCBL_ShouldUpdateAnExistingList()
     // {
-    //     var (unitOfWork, context, mapper) = await CreateDatabase();
-    //     var (readingListService, _) = Setup(unitOfWork, context, mapper);
+    //     var (unitOfWork, context) = await CreateDatabase();
+    //     var (readingListService, _) = Setup(unitOfWork, context);
     //     var cblReadingList = LoadCblFromPath("Fables.cbl");
     //
     //     // Mock up our series
@@ -1280,8 +1279,8 @@ public class ReadingListServiceTests(ITestOutputHelper outputHelper): AbstractDb
     // public async Task CreateReadingListFromCBL_ShouldCreateList_WithAnnuals()
     // {
     //     // TODO: Implement this correctly
-    //     var (unitOfWork, context, mapper) = await CreateDatabase();
-    //     var (readingListService, _) = Setup(unitOfWork, context, mapper);
+    //     var (unitOfWork, context) = await CreateDatabase();
+    //     var (readingListService, _) = Setup(unitOfWork, context);
     //     var cblReadingList = LoadCblFromPath("Annual.cbl");
     //
     //     // Mock up our series

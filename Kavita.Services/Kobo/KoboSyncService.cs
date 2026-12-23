@@ -10,8 +10,6 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using HtmlAgilityPack;
 using Kavita.API.Database;
 using Kavita.API.Repositories;
@@ -35,6 +33,7 @@ using Kavita.Models.Entities.Progress;
 using Kavita.Models.Entities.User;
 using Kavita.Models.Extensions;
 using Kavita.Models.Images;
+using Kavita.Models.Mappers;
 using Kavita.Services.Extensions;
 using Kavita.Services.Helpers;
 using Kavita.Services.Helpers.Kobo;
@@ -60,7 +59,6 @@ internal sealed record SyncAccumulationResult(List<KoboSyncItem> Results, bool E
 public class KoboSyncService(
     ILogger<KoboSyncService> logger,
     IUnitOfWork unitOfWork,
-    IMapper mapper,
     IReaderService readerService,
     IBookService bookService,
     IReadingSessionService readingSessionService,
@@ -390,10 +388,7 @@ public class KoboSyncService(
         var deletedIds = alreadySeenCollections.Except(eligible.Keys).ToList();
         var deletedBatch = deletedIds.Take(limit).ToList();
 
-        changes.AddRange(deletedBatch.Select(id => new KoboSyncItem
-        {
-            DeletedTag = new KoboWrappedTagDto { Tag = new KoboTagDto { Id = $"col:{id.ToString()}" } }
-        }));
+        changes.AddRange(deletedBatch.Select(id => KoboMapper.ToDeletedTagSyncItem($"col:{id}")));
         deletedBatch.ForEach(id => syncPoint.CollectionsIds.Remove(id));
 
         var pendingIds = eligible
@@ -459,10 +454,7 @@ public class KoboSyncService(
                     Created = collection.CreatedUtc,
                     LastModified = collection.LastModifiedUtc,
                     Name = collection.Title,
-                    Items = collectionChapters.Select(id => new KoboTagItemDto
-                    {
-                        RevisionId = id.ToString(),
-                    }).ToList(),
+                    Items = collectionChapters.Select(KoboMapper.ToTagItemDto).ToList(),
                 },
             };
 
@@ -512,10 +504,7 @@ public class KoboSyncService(
         var deletedIds = alreadySeenReadingLists.Except(eligible.Keys).ToList();
         var deletedBatch = deletedIds.Take(limit).ToList();
 
-        changes.AddRange(deletedBatch.Select(id => new KoboSyncItem
-        {
-            DeletedTag = new KoboWrappedTagDto { Tag = new KoboTagDto { Id = $"rl:{id.ToString()}"}}
-        }));
+        changes.AddRange(deletedBatch.Select(id => KoboMapper.ToDeletedTagSyncItem($"rl:{id}")));
         deletedBatch.ForEach(id => syncPoint.ReadingListsIds.Remove(id));
 
         var pendingIds = eligible
@@ -568,10 +557,9 @@ public class KoboSyncService(
                     Created = readingList.CreatedUtc,
                     LastModified = readingList.LastModifiedUtc,
                     Name = readingList.Title,
-                    Items = readingList.Items.Where(item => visibleChapterIds.Contains(item.ChapterId)).Select(item => new KoboTagItemDto
-                    {
-                        RevisionId = item.ChapterId.ToString(),
-                    }).ToList(),
+                    Items = readingList.Items.Where(item => visibleChapterIds.Contains(item.ChapterId))
+                        .Select(item => KoboMapper.ToTagItemDto(item.ChapterId))
+                        .ToList(),
                 },
             };
 
@@ -669,10 +657,7 @@ public class KoboSyncService(
                 Created = chapters.Min(c => c.CreatedUtc),
                 LastModified = chapters.Max(c => c.LastModifiedUtc),
                 Name = await localizationService.TranslateAsync(userId, "kobo-sync-on-deck-tag"),
-                Items = chapters.Select(item => new KoboTagItemDto
-                {
-                    RevisionId = item.Id.ToString(),
-                }).ToList(),
+                Items = chapters.Select(chapter => KoboMapper.ToTagItemDto(chapter.Id)).ToList(),
             },
         };
 
@@ -720,7 +705,7 @@ public class KoboSyncService(
 
         var metadata = await unitOfWork.DataContext.Chapter
             .Where(c => chapterIds.Contains(c.Id))
-            .ProjectTo<KoboBookMetadataDto>(mapper.ConfigurationProvider)
+            .Select(KoboMapper.ToBookMetadataDtoExpression())
             .ToListAsync(cancellationToken);
 
         var deviceId = request.Headers[KoboHeaders.KoboDeviceId].FirstOrDefault();
@@ -751,7 +736,7 @@ public class KoboSyncService(
     public async Task<KoboBookDetailsDto?> GetKoboBookDetailsAsync(int chapterId, CancellationToken cancellationToken)
     {
         var metadata = await BuildBookMetadata([chapterId], cancellationToken);
-        return metadata.TryGetValue(chapterId, out var book) ? mapper.Map<KoboBookDetailsDto>(book) : null;
+        return metadata.TryGetValue(chapterId, out var book) ? book.ToBookDetailsDto() : null;
     }
 
     public async Task<KoboRecommendationResponseDto> GetKoboRecommendationsAsync(int userId, int chapterId,

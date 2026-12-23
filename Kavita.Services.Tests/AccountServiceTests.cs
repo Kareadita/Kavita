@@ -1,4 +1,3 @@
-using AutoMapper;
 using Kavita.API.Database;
 using Kavita.API.Repositories;
 using Kavita.API.Services;
@@ -35,8 +34,8 @@ public class AccountServiceTests(ITestOutputHelper outputHelper): AbstractDbTest
     [InlineData("Kraft Lawrance", false)]
     public async Task ValidateUsername_Regex(string username, bool valid)
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (_, accountService, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (_, accountService, _, _) = await Setup(unitOfWork, context);
 
         Assert.Equal(valid, !(await accountService.ValidateUsername(username)).Any());
     }
@@ -44,8 +43,8 @@ public class AccountServiceTests(ITestOutputHelper outputHelper): AbstractDbTest
     [Fact]
     public async Task ChangeIdentityProvider_Throws_WhenDefaultAdminUser()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (_, accountService, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (_, accountService, _, _) = await Setup(unitOfWork, context);
 
         var defaultAdmin = await unitOfWork.UserRepository.GetDefaultAdminUser();
 
@@ -56,8 +55,8 @@ public class AccountServiceTests(ITestOutputHelper outputHelper): AbstractDbTest
     [Fact]
     public async Task ChangeIdentityProvider_Succeeds_WhenSyncUserSettingsIsFalse()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (user, accountService, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (user, accountService, _, _) = await Setup(unitOfWork, context);
 
         var result = await accountService.ChangeIdentityProvider(user.Id, user, IdentityProvider.Kavita);
 
@@ -71,8 +70,8 @@ public class AccountServiceTests(ITestOutputHelper outputHelper): AbstractDbTest
     [Fact]
     public async Task ChangeIdentityProvider_Throws_WhenUserIsOidcManaged_AndNoChange()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (user, accountService, _, settingsService) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (user, accountService, _, settingsService) = await Setup(unitOfWork, context);
 
         user.IdentityProvider = IdentityProvider.OpenIdConnect;
         await unitOfWork.CommitAsync();
@@ -88,8 +87,8 @@ public class AccountServiceTests(ITestOutputHelper outputHelper): AbstractDbTest
     [Fact]
     public async Task ChangeIdentityProvider_Succeeds_WhenSyncUserSettingsTrue_AndChangeIsAllowed()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (user, accountService, _, settingsService) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (user, accountService, _, settingsService) = await Setup(unitOfWork, context);
 
         user.IdentityProvider = IdentityProvider.OpenIdConnect;
         await unitOfWork.CommitAsync();
@@ -110,8 +109,8 @@ public class AccountServiceTests(ITestOutputHelper outputHelper): AbstractDbTest
     [Fact]
     public async Task ChangeIdentityProvider_ReturnsTrue_WhenChangedToOidc()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (user, accountService, _, settingsService) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (user, accountService, _, settingsService) = await Setup(unitOfWork, context);
 
         user.IdentityProvider = IdentityProvider.Kavita;
         await unitOfWork.CommitAsync();
@@ -132,8 +131,8 @@ public class AccountServiceTests(ITestOutputHelper outputHelper): AbstractDbTest
     [Fact]
     public async Task UpdateLibrariesForUser_GrantsAccessToAllLibraries_WhenAdmin()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (user, accountService, _, _) = await Setup(unitOfWork, context, mapper);;
+        var (unitOfWork, context) = await CreateDatabase();
+        var (user, accountService, _, _) = await Setup(unitOfWork, context);;
 
         var mangaLib = new LibraryBuilder("Manga", LibraryType.Manga).Build();
         var lightNovelsLib = new LibraryBuilder("Light Novels", LibraryType.LightNovel).Build();
@@ -155,8 +154,8 @@ public class AccountServiceTests(ITestOutputHelper outputHelper): AbstractDbTest
     [Fact]
     public async Task UpdateLibrariesForUser_GrantsAccessToSelectedLibraries_WhenNotAdmin()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (user, accountService, _, _) = await Setup(unitOfWork, context, mapper);;
+        var (unitOfWork, context) = await CreateDatabase();
+        var (user, accountService, _, _) = await Setup(unitOfWork, context);;
 
         var mangaLib = new LibraryBuilder("Manga", LibraryType.Manga).Build();
         var lightNovelsLib = new LibraryBuilder("Light Novels", LibraryType.LightNovel).Build();
@@ -176,8 +175,8 @@ public class AccountServiceTests(ITestOutputHelper outputHelper): AbstractDbTest
     [Fact]
     public async Task UpdateLibrariesForUser_RemovesAccessFromUnselectedLibraries_WhenNotAdmin()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (user, accountService, _, _) = await Setup(unitOfWork, context, mapper);;
+        var (unitOfWork, context) = await CreateDatabase();
+        var (user, accountService, _, _) = await Setup(unitOfWork, context);;
 
         var mangaLib = new LibraryBuilder("Manga", LibraryType.Manga).Build();
         var lightNovelsLib = new LibraryBuilder("Light Novels", LibraryType.LightNovel).Build();
@@ -205,8 +204,8 @@ public class AccountServiceTests(ITestOutputHelper outputHelper): AbstractDbTest
     [Fact]
     public async Task UpdateLibrariesForUser_GrantsNoLibraries_WhenNoneSelected_AndNotAdmin()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (user, accountService, _, _) = await Setup(unitOfWork, context, mapper);;
+        var (unitOfWork, context) = await CreateDatabase();
+        var (user, accountService, _, _) = await Setup(unitOfWork, context);;
 
         var mangaLib = new LibraryBuilder("Manga", LibraryType.Manga).Build();
         var lightNovelsLib = new LibraryBuilder("Light Novels", LibraryType.LightNovel).Build();
@@ -234,8 +233,8 @@ public class AccountServiceTests(ITestOutputHelper outputHelper): AbstractDbTest
     [Fact]
     public async Task UpdateLibrariesForUser_KeepsSideNavOrderAndVisibility()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (user, accountService, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (user, accountService, _, _) = await Setup(unitOfWork, context);
 
         var library1 = new LibraryBuilder("Library1").Build();
         var library2 = new LibraryBuilder("Library2").Build();
@@ -280,8 +279,8 @@ public class AccountServiceTests(ITestOutputHelper outputHelper): AbstractDbTest
     [Fact]
     public async Task SeedUserGivesEveryDefault()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
-        var (_, accountService, _, _) = await Setup(unitOfWork, context, mapper);
+        var (unitOfWork, context) = await CreateDatabase();
+        var (_, accountService, _, _) = await Setup(unitOfWork, context);
         var user = new AppUserBuilder("new-user", "new-user@localhost").Build();
 
         accountService.SeedUser(user);
@@ -305,7 +304,7 @@ public class AccountServiceTests(ITestOutputHelper outputHelper): AbstractDbTest
 
 
 
-    private static async Task<(AppUser, IAccountService, UserManager<AppUser>, SettingsService)> Setup(IUnitOfWork unitOfWork, DataContext context, IMapper mapper)
+    private static async Task<(AppUser, IAccountService, UserManager<AppUser>, SettingsService)> Setup(IUnitOfWork unitOfWork, DataContext context)
     {
         var defaultAdmin = new AppUserBuilder("defaultAdmin", "defaultAdmin@localhost")
             .WithRole(PolicyConstants.AdminRole)
@@ -363,7 +362,7 @@ public class AccountServiceTests(ITestOutputHelper outputHelper): AbstractDbTest
         await userManager.CreateAsync(user);
         await userManager.CreateAsync(defaultAdmin);
 
-        var accountService = new AccountService(userManager, Substitute.For<ILogger<AccountService>>(), unitOfWork, mapper, Substitute.For<ILocalizationService>());
+        var accountService = new AccountService(userManager, Substitute.For<ILogger<AccountService>>(), unitOfWork, Substitute.For<ILocalizationService>());
         var settingsService = new SettingsService(unitOfWork, Substitute.For<IDirectoryService>(), Substitute.For<IFolderWatchService>(), Substitute.For<ITaskScheduler>(), Substitute.For<ILogger<SettingsService>> (), Substitute.For<IOidcService>(), Substitute.For<ILoggingService>());
 
         user = await unitOfWork.UserRepository.GetUserByIdAsync(user.Id, AppUserIncludes.SideNavStreams);

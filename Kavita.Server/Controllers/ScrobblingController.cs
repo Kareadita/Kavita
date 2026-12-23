@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
 using Hangfire;
 using Kavita.API.Database;
 using Kavita.API.Repositories;
@@ -19,6 +18,7 @@ using Kavita.Models.DTOs.Scrobbling;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Enums.Audit;
 using Kavita.Models.Entities.Scrobble;
+using Kavita.Models.Mappers;
 using Kavita.Server.Attributes;
 using Kavita.Server.Extensions;
 using Microsoft.AspNetCore.Authorization;
@@ -36,8 +36,7 @@ public class ScrobblingController(
     IScrobbleRuleService ruleService,
     ILogger<ScrobblingController> logger,
     ILocalizationService localizationService,
-    IKavitaPlusAuditService kavitaPlusAuditService,
-    IMapper mapper)
+    IKavitaPlusAuditService kavitaPlusAuditService)
     : BaseApiController
 {
 
@@ -54,7 +53,7 @@ public class ScrobblingController(
         if (user == null) return Unauthorized();
 
         var providers = user.ScrobbleProviders.Values
-            .Select(mapper.Map<ScrobbleProviderDto>)
+            .Select(ScrobbleMapper.ToProviderDto)
             .ToList();
 
         return Ok(providers);

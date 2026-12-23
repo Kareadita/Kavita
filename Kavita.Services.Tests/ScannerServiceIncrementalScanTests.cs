@@ -457,7 +457,7 @@ public class ScannerServiceIncrementalScanTests(ITestOutputHelper testOutputHelp
     [MemberData(nameof(Cases))]
     public async Task IncrementalScan_AppliesDiskChanges(ScanMutationCase scenario)
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
 

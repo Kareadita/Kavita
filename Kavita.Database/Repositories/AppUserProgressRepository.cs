@@ -1,23 +1,20 @@
-﻿using System;
+using Kavita.API.Repositories;
+using Kavita.Models.Constants;
+using Kavita.Models.DTOs.Progress;
+using Kavita.Models.Entities.Enums;
+using Kavita.Models.Entities.Progress;
+using Kavita.Models.Mappers;
+using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
-using Kavita.API.Repositories;
-using Kavita.Common.Constants;
-using Kavita.Database.Extensions;
-using Kavita.Models.Constants;
-using Kavita.Models.DTOs.Progress;
-using Kavita.Models.Entities.Enums;
-using Kavita.Models.Entities.Progress;
-using Microsoft.EntityFrameworkCore;
 
 namespace Kavita.Database.Repositories;
 
-public class AppUserProgressRepository(DataContext context, IMapper mapper) : IAppUserProgressRepository
+public class AppUserProgressRepository(DataContext context) : IAppUserProgressRepository
 {
     public void Add(AppUserProgress progress)
     {
@@ -130,7 +127,7 @@ public class AppUserProgressRepository(DataContext context, IMapper mapper) : IA
     {
         return await context.AppUserProgresses
             .Where(p => p.AppUserId == userId && p.ChapterId == chapterId)
-            .ProjectTo<ProgressDto>(mapper.ConfigurationProvider)
+            .Select(ReadingMapper.ToProgressDtoExpression())
             .FirstOrDefaultAsync(ct);
     }
 

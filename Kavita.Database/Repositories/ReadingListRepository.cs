@@ -1,10 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Kavita.API.Repositories;
 using Kavita.Common.Extensions;
 using Kavita.Common.Helpers;
@@ -16,17 +9,23 @@ using Kavita.Models.DTOs.Filtering.v2.FilterFields;
 using Kavita.Models.DTOs.Filtering.v2.Requests;
 using Kavita.Models.DTOs.Person;
 using Kavita.Models.DTOs.ReadingLists;
+using Kavita.Models.DTOs.Theme;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Enums.ReadingList;
 using Kavita.Models.Entities.ReadingLists;
 using Kavita.Models.Extensions;
-using Kavita.Models.DTOs.Theme;
+using Kavita.Models.Mappers;
 using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Kavita.Database.Repositories;
 
-public class ReadingListRepository(DataContext context, IMapper mapper) : IReadingListRepository
+public class ReadingListRepository(DataContext context) : IReadingListRepository
 {
     public void Update(ReadingList list)
     {
@@ -95,7 +94,7 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
             .OrderBy(p => p.Person.NormalizedName)
             .Select(p => p.Person)
             .Distinct()
-            .ProjectTo<PersonDto>(mapper.ConfigurationProvider)
+            .Select(MetadataMapper.ToPersonDtoExpression())
             .ToListAsync(ct);
     }
 
@@ -106,21 +105,18 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
         var allPeople = await items
             .SelectMany(item => item.Chapter.People)
             .OrderBy(p => p.Person.NormalizedName)
-            .Select(p => new
-            {
-                p.Role,
-                Person = mapper.Map<PersonDto>(p.Person)
-            })
-            .Distinct()
+            .Select(ChapterPeopleMapper.ChapterPeopleToPersonWithRoleExpression())
             .ToListAsync(ct);
 
-        // Create the ReadingListCast object
         var cast = new ReadingListCast();
 
-        // Group people by role and populate the appropriate collections
+        // Populate the appropriate collections
         foreach (var personGroup in allPeople.GroupBy(p => p.Role))
         {
-            var people = personGroup.Select(pg => pg.Person).ToList();
+            var people = personGroup
+                .Select(p => p.Person)
+                .DistinctBy(p => p.Id)
+                .ToList();
 
             switch (personGroup.Key)
             {
@@ -169,14 +165,12 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
         return cast;
     }
 
-
     public async Task<int> RemoveReadingListsWithoutSeries(CancellationToken ct = default)
     {
         return await context.ReadingList
             .Where(c => c.Items.Count == 0)
             .ExecuteDeleteAsync(ct);
     }
-
 
     public async Task<ReadingList?> GetReadingListByTitleAsync(string name, int userId,
         ReadingListIncludes includes = ReadingListIncludes.Items, CancellationToken ct = default)
@@ -198,6 +192,7 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
             .AsSplitQuery()
             .ToListAsync(ct);
     }
+
     public async Task<IEnumerable<ReadingList>> GetReadingListsBySeriesId(int seriesId,
         ReadingListIncludes includes = ReadingListIncludes.Items, CancellationToken ct = default)
     {
@@ -248,7 +243,6 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
         context.ReadingListItem.RemoveRange(items);
     }
 
-
     public async Task<PagedList<ReadingListDto>> GetReadingListDtosForUserAsync(int userId, bool includePromoted,
         UserParams userParams, bool sortByLastModified = true, CancellationToken ct = default)
     {
@@ -259,7 +253,7 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
 
         query = sortByLastModified ? query.OrderByDescending(l => l.LastModified) : query.OrderBy(l => l.Title.ToLower());
 
-       var finalQuery = query.ProjectTo<ReadingListDto>(mapper.ConfigurationProvider)
+       var finalQuery = query.Select(ReadingListMapper.ToDtoExpression())
             .AsNoTracking();
 
        return await PagedList<ReadingListDto>.CreateAsync(finalQuery, userParams.PageNumber, userParams.PageSize, ct);
@@ -276,7 +270,7 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
             .Where(l => l.Items.Any(i => i.SeriesId == seriesId))
             .AsSplitQuery()
             .OrderBy(l => l.Title)
-            .ProjectTo<ReadingListDto>(mapper.ConfigurationProvider)
+            .Select(ReadingListMapper.ToDtoExpression())
             .AsNoTracking();
 
         return await query.ToListAsync(ct);
@@ -293,7 +287,7 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
             .Where(l => l.Items.Any(i => i.ChapterId == chapterId))
             .AsSplitQuery()
             .OrderBy(l => l.Title)
-            .ProjectTo<ReadingListDto>(mapper.ConfigurationProvider)
+            .Select(ReadingListMapper.ToDtoExpression())
             .AsNoTracking();
 
         return await query.ToListAsync(ct);
@@ -477,7 +471,7 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
 
         var query = items
             .OrderBy(rli => rli.Order)
-            .ProjectToWithProgress<ReadingListItem, ReadingListItemDto>(mapper, userId)
+            .Select(ReadingListMapper.ToItemDtoExpression(userId))
             .AsSplitQuery();
 
         if (userParams != null)
@@ -498,7 +492,7 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
         return await context.ReadingList
             .Where(r => r.Id == readingListId && (r.AppUserId == userId || r.Promoted))
             .RestrictAgainstAgeRestriction(user.GetAgeRestriction())
-            .ProjectTo<ReadingListDto>(mapper.ConfigurationProvider)
+            .Select(ReadingListMapper.ToDtoExpression())
             .SingleOrDefaultAsync(ct);
     }
 
@@ -508,7 +502,7 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
     {
         return await context.ReadingList
             .Where(r => r.Title.Equals(title) && r.AppUserId == userId)
-            .ProjectTo<ReadingListDto>(mapper.ConfigurationProvider)
+            .Select(ReadingListMapper.ToDtoExpression())
             .SingleOrDefaultAsync(ct);
     }
 
@@ -547,10 +541,9 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
     {
         return await context.ReadingList
             .Where(r => r.AppUserId == userId || r.Promoted)
-            .Include(r => r.Tags)
             .SelectMany(r => r.Tags)
             .Distinct()
-            .ProjectTo<ReadingListTagDto>(mapper.ConfigurationProvider)
+            .Select(ReadingListMapper.ToTagDtoExpression())
             .ToListAsync(ct);
     }
 
@@ -558,7 +551,7 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
         UserParams userParams, CancellationToken ct = default)
     {
         var ageRating = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
-        var query = CreateFilteredReadingListQueryable(userId, filter, ageRating, ct);
+        var query = CreateFilteredReadingListQueryable(userId, filter, ageRating);
 
         return await PagedList<ReadingListDto>.CreateAsync(query, userParams.PageNumber, userParams.PageSize, ct);
     }
@@ -607,7 +600,7 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
     }
 
     private IQueryable<ReadingListDto> CreateFilteredReadingListQueryable(int userId, ReadingListFilterDto filter,
-        AgeRestriction ageRating, CancellationToken ct = default)
+        AgeRestriction ageRating)
     {
         var query = context.ReadingList
             .Where(r => r.AppUserId == userId || r.Promoted)
@@ -626,7 +619,7 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
 
         var limitedQuery = sortedQuery.ApplyLimit(filter.LimitTo);
 
-        return limitedQuery.ProjectTo<ReadingListDto>(mapper.ConfigurationProvider);
+        return limitedQuery.Select(ReadingListMapper.ToDtoExpression());
     }
 
     private static IQueryable<ReadingList> BuildFilterGroup(int userId, ReadingListFilterStatementDto statement, IQueryable<ReadingList> query)
@@ -651,7 +644,7 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
     {
         return await context.ReadingList
             .Where(r => r.Id == readingListId && r.CoverImageFile != null)
-            .Select(r => new ColorScapeDto(r.CoverImageFile!.PrimaryColor, r.CoverImageFile.SecondaryColor))
+            .Select(CustomizationMapper.ReadingListCoverImageFileToColorScapeDtoExpression())
             .FirstOrDefaultAsync(ct);
     }
 }

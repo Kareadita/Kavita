@@ -1,18 +1,17 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Kavita.API.Repositories;
 using Kavita.Models.DTOs.SideNav;
 using Kavita.Models.Entities.User;
+using Kavita.Models.Mappers;
 using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Kavita.Database.Repositories;
 
 
-public class AppUserExternalSourceRepository(DataContext context, IMapper mapper) : IAppUserExternalSourceRepository
+public class AppUserExternalSourceRepository(DataContext context) : IAppUserExternalSourceRepository
 {
 
     public void Update(AppUserExternalSource source)
@@ -35,7 +34,7 @@ public class AppUserExternalSourceRepository(DataContext context, IMapper mapper
     public async Task<IList<ExternalSourceDto>> GetExternalSources(int userId, CancellationToken ct = default)
     {
         return await context.AppUserExternalSource.Where(s => s.AppUserId == userId)
-            .ProjectTo<ExternalSourceDto>(mapper.ConfigurationProvider)
+            .Select(UserMapper.ToExternalSourceDtoExpression())
             .ToListAsync(ct);
     }
 

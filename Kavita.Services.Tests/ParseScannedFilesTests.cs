@@ -193,7 +193,7 @@ public class ParseScannedFilesTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrariesForSeries_ShouldFindFiles()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = await Setup(unitOfWork);
 
         var fileSystem = new MockFileSystem();
@@ -248,7 +248,7 @@ public class ParseScannedFilesTests: AbstractDbTest
     [Fact]
     public async Task ProcessFiles_ForLibraryMode_OnlyCallsFolderActionForEachTopLevelFolder()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = await Setup(unitOfWork);
 
         var fileSystem = CreateTestFilesystem();
@@ -271,7 +271,7 @@ public class ParseScannedFilesTests: AbstractDbTest
     [Fact]
     public async Task ProcessFiles_ForNonLibraryMode_CallsFolderActionOnce()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = await Setup(unitOfWork);
 
         var fileSystem = CreateTestFilesystem();
@@ -300,7 +300,7 @@ public class ParseScannedFilesTests: AbstractDbTest
     [Fact]
     public async Task ProcessFiles_ShouldCallFolderActionTwice()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = await Setup(unitOfWork);
 
         var fileSystem = new MockFileSystem();
@@ -332,7 +332,7 @@ public class ParseScannedFilesTests: AbstractDbTest
     [Fact]
     public async Task ProcessFiles_ShouldCallFolderActionOnce()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = await Setup(unitOfWork);
 
         var fileSystem = new MockFileSystem();
@@ -366,7 +366,7 @@ public class ParseScannedFilesTests: AbstractDbTest
     [Fact]
     public async Task HasSeriesFolderNotChangedSinceLastScan_AllSeriesFoldersHaveChanges()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = await Setup(unitOfWork);
 
         const string testcase = "Subfolders always scanning all series changes - Manga.json";
@@ -419,7 +419,7 @@ public class ParseScannedFilesTests: AbstractDbTest
     [Fact]
     public async Task HasSeriesFolderNotChangedSinceLastScan_PublisherLayout()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = await Setup(unitOfWork);
 
         const string testcase = "Subfolder always scanning fix publisher layout - Comic.json";
@@ -464,7 +464,7 @@ public class ParseScannedFilesTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrariesForSeries_OneSeriesChanged_OnlyThatSeriesHasChanged()
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = await Setup(unitOfWork);
 
         const string testcase = "Subfolder always scanning fix publisher layout - Comic.json";
@@ -503,7 +503,7 @@ public class ParseScannedFilesTests: AbstractDbTest
     [Fact]
     public async Task SubFoldersNoSubFolders_SkipAll()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = await Setup(unitOfWork);
 
         const string testcase = "Subfolders and files at root - Manga.json";
@@ -542,7 +542,7 @@ public class ParseScannedFilesTests: AbstractDbTest
     [Fact]
     public async Task SubFoldersNoSubFolders_ScanAllAfterAddInRoot()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = await Setup(unitOfWork);
 
         const string testcase = "Subfolders and files at root - Manga.json";
@@ -587,7 +587,7 @@ public class ParseScannedFilesTests: AbstractDbTest
     [Fact]
     public async Task SubFoldersNoSubFolders_ScanAllAfterAddInSubFolder()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = await Setup(unitOfWork);
 
         const string testcase = "Subfolders and files at root - Manga.json";
@@ -881,7 +881,7 @@ public class ParseScannedFilesTests: AbstractDbTest
     [Fact]
     public async Task ScanLibrariesForSeries_LargeFolder_BoundsParseConcurrencyAndParsesEveryFile()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         _ = await Setup(unitOfWork);
 
         // A single folder with >= 100 files takes the parallel parse path in ParseFiles

@@ -1,9 +1,3 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Kavita.API.Repositories;
 using Kavita.Common.Extensions;
 using Kavita.Common.Helpers;
@@ -12,11 +6,16 @@ using Kavita.Models.DTOs.Metadata;
 using Kavita.Models.DTOs.Metadata.Browse;
 using Kavita.Models.Entities;
 using Kavita.Models.Extensions;
+using Kavita.Models.Mappers;
 using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Kavita.Database.Repositories;
 
-public class TagRepository(DataContext context, IMapper mapper) : ITagRepository
+public class TagRepository(DataContext context) : ITagRepository
 {
     public void Attach(Tag tag)
     {
@@ -53,8 +52,7 @@ public class TagRepository(DataContext context, IMapper mapper) : ITagRepository
             .AsSplitQuery()
             .Distinct()
             .OrderBy(t => t.NormalizedTitle)
-            .AsNoTracking()
-            .ProjectTo<TagDto>(mapper.ConfigurationProvider)
+            .Select(MetadataMapper.ToTagDtoExpression())
             .ToListAsync(ct);
     }
 
@@ -87,29 +85,16 @@ public class TagRepository(DataContext context, IMapper mapper) : ITagRepository
 
         var allLibrariesCount = await context.Library.CountAsync(ct);
         var userLibs = await context.Library.GetUserLibraries(userId).ToListAsync(ct);
+        var hasAllLibraries = userLibs.Count == allLibrariesCount;
 
         var seriesIds = context.Series.Where(s => userLibs.Contains(s.LibraryId)).Select(s => s.Id);
 
         var query = context.Tag
             .RestrictAgainstAgeRestriction(ageRating)
-            .WhereIf(userLibs.Count != allLibrariesCount,
+            .WhereIf(!hasAllLibraries,
                 tag => tag.Chapters.Any(cp => seriesIds.Contains(cp.Volume.SeriesId)) ||
                        tag.SeriesMetadatas.Any(sm => seriesIds.Contains(sm.SeriesId)))
-            .Select(g => new BrowseTagDto
-            {
-                Id = g.Id,
-                Title = g.Title,
-                SeriesCount = g.SeriesMetadatas
-                    .Where(sm => allLibrariesCount == userLibs.Count || seriesIds.Contains(sm.SeriesId))
-                    .RestrictAgainstAgeRestriction(ageRating)
-                    .Distinct()
-                    .Count(),
-                ChapterCount = g.Chapters
-                    .Where(ch => allLibrariesCount == userLibs.Count || seriesIds.Contains(ch.Volume.SeriesId))
-                    .RestrictAgainstAgeRestriction(ageRating)
-                    .Distinct()
-                    .Count()
-            })
+            .Select(MetadataMapper.ToBrowseTagDtoExpression(hasAllLibraries, seriesIds, ageRating))
             .OrderBy(g => g.Title);
 
         return await PagedList<BrowseTagDto>.CreateAsync(query, userParams.PageNumber, userParams.PageSize, ct);

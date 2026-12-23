@@ -17,13 +17,17 @@ public static class PagedListExtensions
 
         public static async Task<PagedList<T>> CreateAsync(IQueryable<T> source, int pageNumber, int pageSize, CancellationToken ct = default)
         {
+            // SQLite runs database I/O synchronously, so the count can finish before the page query starts even without an await.
+            // Await the count explicitly because EF Core allows only one active operation per DbContext.
+            var count = await source.CountAsync(ct);
+
             // NOTE: OrderBy warning being thrown here even if query has the orderby statement
-            var countTask = source.CountAsync(ct);
-            var itemsTask = source.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync(ct);
+            var items = await source
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync(ct);
 
-            await Task.WhenAll(countTask, itemsTask);
-
-            return PagedList<T>.Create(itemsTask.Result, countTask.Result, pageNumber, pageSize);
+            return PagedList<T>.Create(items, count, pageNumber, pageSize);
         }
     }
 }

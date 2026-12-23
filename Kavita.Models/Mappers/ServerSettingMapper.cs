@@ -2,18 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text.Json;
-using AutoMapper;
 using Kavita.Models.DTOs.Settings;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 
-namespace Kavita.Models.AutoMapper.Converters;
+namespace Kavita.Models.Mappers;
 
-public class ServerSettingConverter : ITypeConverter<IEnumerable<ServerSetting>, ServerSettingDto>
+public static class ServerSettingMapper
 {
-    public ServerSettingDto Convert(IEnumerable<ServerSetting> source, ServerSettingDto destination, ResolutionContext context)
+    public static ServerSettingDto ToDto(IEnumerable<ServerSetting> source)
     {
-        destination ??= new ServerSettingDto();
+        var destination = new ServerSettingDto();
         foreach (var row in source)
         {
             switch (row.Key)

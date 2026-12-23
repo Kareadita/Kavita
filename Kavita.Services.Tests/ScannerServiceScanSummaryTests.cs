@@ -32,7 +32,7 @@ public class ScannerServiceScanSummaryTests(ITestOutputHelper testOutputHelper) 
 
     private async Task<(ScannerService Scanner, int LibraryId, string Root)> ScanOnce(string testcase, List<string>? files = null)
     {
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
 
         var library = await scannerHelper.GenerateScannerData($"{testcase} - Manga", files ?? Files, new Dictionary<string, ComicInfo>());
@@ -174,7 +174,7 @@ public class ScannerServiceScanSummaryTests(ITestOutputHelper testOutputHelper) 
     [Fact]
     public async Task ScanSeries_DuplicateSeriesRows_CountsSeriesFailed()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
         var library = await scannerHelper.GenerateScannerData($"{nameof(ScanSeries_DuplicateSeriesRows_CountsSeriesFailed)} - Manga", Files,
             new Dictionary<string, ComicInfo>());
@@ -280,7 +280,7 @@ public class ScannerServiceScanSummaryTests(ITestOutputHelper testOutputHelper) 
     [Fact]
     public async Task ScanSeries_RootFailsDuringWalk_SendsScanSeriesFailed()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
         var library = await scannerHelper.GenerateScannerData($"{nameof(ScanSeries_RootFailsDuringWalk_SendsScanSeriesFailed)} - Manga",
             Files, new Dictionary<string, ComicInfo>());
@@ -312,7 +312,7 @@ public class ScannerServiceScanSummaryTests(ITestOutputHelper testOutputHelper) 
     {
         // ScanLibraries waits 4 hours on a library that has a scan job in storage, other classes leave theirs behind
         JobStorage.Current = new InMemoryStorage();
-        var (unitOfWork, _, _) = await CreateDatabase();
+        var (unitOfWork, _) = await CreateDatabase();
         var scannerHelper = new ScannerHelper(unitOfWork, testOutputHelper);
         await scannerHelper.GenerateScannerData($"{nameof(ScanLibraries_OnlyTheLastLibraryEndsTheJob)} A - Manga", Files, new Dictionary<string, ComicInfo>());
         await scannerHelper.GenerateScannerData($"{nameof(ScanLibraries_OnlyTheLastLibraryEndsTheJob)} B - Manga", Files, new Dictionary<string, ComicInfo>());

@@ -62,7 +62,7 @@ public class CleanupServiceTests(ITestOutputHelper outputHelper): AbstractDbTest
         filesystem.AddFile($"{CacheDirectory}01.jpg", new MockFileData(""));
         filesystem.AddFile($"{CacheDirectory}02.jpg", new MockFileData(""));
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (logger, messageHub, readerService) = await Setup(unitOfWork, context);
 
         var ds = new DirectoryService(Substitute.For<ILogger<DirectoryService>>(), filesystem);
@@ -78,7 +78,7 @@ public class CleanupServiceTests(ITestOutputHelper outputHelper): AbstractDbTest
         filesystem.AddFile($"{CacheDirectory}01.jpg", new MockFileData(""));
         filesystem.AddFile($"{CacheDirectory}subdir/02.jpg", new MockFileData(""));
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (logger, messageHub, readerService) = await Setup(unitOfWork, context);
 
         var ds = new DirectoryService(Substitute.For<ILogger<DirectoryService>>(), filesystem);
@@ -104,7 +104,7 @@ public class CleanupServiceTests(ITestOutputHelper outputHelper): AbstractDbTest
         filesystem.AddFile($"{BackupDirectory}kavita_backup_12_3_2021_9_27_58 AM.zip", filesystemFile);
         filesystem.AddFile($"{BackupDirectory}randomfile.zip", filesystemFile);
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (logger, messageHub, readerService) = await Setup(unitOfWork, context);
 
         var ds = new DirectoryService(Substitute.For<ILogger<DirectoryService>>(), filesystem);
@@ -128,7 +128,7 @@ public class CleanupServiceTests(ITestOutputHelper outputHelper): AbstractDbTest
             CreationTime = DateTimeOffset.Now.Subtract(TimeSpan.FromDays(14))
         });
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (logger, messageHub, readerService) = await Setup(unitOfWork, context);
 
         var ds = new DirectoryService(Substitute.For<ILogger<DirectoryService>>(), filesystem);
@@ -163,7 +163,7 @@ public class CleanupServiceTests(ITestOutputHelper outputHelper): AbstractDbTest
             filesystem.Directory.SetCreationTime(folder, old);
         }
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (logger, messageHub, _) = await Setup(unitOfWork, context);
         await new CleanupService(logger, unitOfWork, messageHub, ds, Substitute.For<IImagePipeline>(), Substitute.For<IImageFileService>(), Substitute.For<IBackupService>()).CleanupDebugExports();
 
@@ -187,7 +187,7 @@ public class CleanupServiceTests(ITestOutputHelper outputHelper): AbstractDbTest
             });
         }
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (logger, messageHub, readerService) = await Setup(unitOfWork, context);
 
         var ds = new DirectoryService(Substitute.For<ILogger<DirectoryService>>(), filesystem);
@@ -217,7 +217,7 @@ public class CleanupServiceTests(ITestOutputHelper outputHelper): AbstractDbTest
             CreationTime = DateTimeOffset.Now.Subtract(TimeSpan.FromDays(31 - 11))
         });
 
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (logger, messageHub, readerService) = await Setup(unitOfWork, context);
 
 
@@ -234,7 +234,7 @@ public class CleanupServiceTests(ITestOutputHelper outputHelper): AbstractDbTest
     [Fact]
     public async Task CleanupDbEntries_CleanupAbandonedChapters()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (logger, messageHub, readerService) = await Setup(unitOfWork, context);
 
         var c = new ChapterBuilder(Parser.DefaultChapter)
@@ -284,7 +284,7 @@ public class CleanupServiceTests(ITestOutputHelper outputHelper): AbstractDbTest
     [Fact]
     public async Task CleanupDbEntries_RemoveTagsWithoutSeries()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (logger, messageHub, readerService) = await Setup(unitOfWork, context);
 
         var s = new SeriesBuilder("Test")
@@ -330,7 +330,7 @@ public class CleanupServiceTests(ITestOutputHelper outputHelper): AbstractDbTest
     [Fact]
     public async Task CleanupWantToRead_ShouldRemoveFullyReadSeries()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (logger, messageHub, readerService) = await Setup(unitOfWork, context);
 
         var s = new SeriesBuilder("Test CleanupWantToRead_ShouldRemoveFullyReadSeries")
@@ -378,7 +378,7 @@ public class CleanupServiceTests(ITestOutputHelper outputHelper): AbstractDbTest
     [Fact]
     public async Task CleanupWantToRead_ShouldNotRemoveUnreadSeries()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (logger, messageHub, readerService) = await Setup(unitOfWork, context);
 
         var s = new SeriesBuilder("Test CleanupWantToRead_ShouldNotRemoveUnreadSeries")
@@ -436,7 +436,7 @@ public class CleanupServiceTests(ITestOutputHelper outputHelper): AbstractDbTest
     [Fact]
     public async Task ConsolidateProgress_ShouldRemoveDuplicates()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (logger, messageHub, readerService) = await Setup(unitOfWork, context);
 
         var s = new SeriesBuilder("Test ConsolidateProgress_ShouldRemoveDuplicates")
@@ -502,7 +502,7 @@ public class CleanupServiceTests(ITestOutputHelper outputHelper): AbstractDbTest
     [Fact]
     public async Task EnsureChapterProgressIsCapped_ShouldNormalizeProgress()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var (logger, messageHub, readerService) = await Setup(unitOfWork, context);
 
         var s = new SeriesBuilder("Test CleanupWantToRead_ShouldRemoveFullyReadSeries")
@@ -571,7 +571,7 @@ public class CleanupServiceTests(ITestOutputHelper outputHelper): AbstractDbTest
     //     filesystem.AddFile($"{BookmarkDirectory}1/1/1/0002.jpg", new MockFileData(""));
     //
     //     // Delete all Series to reset state
-    //     var (unitOfWork, context, _) = await CreateDatabase();
+    //     var (unitOfWork, context) = await CreateDatabase();
     //     var (logger, messageHub, readerService) = await Setup(unitOfWork, context);
     //
     //     _context.Series.Add(new Series()
@@ -644,7 +644,7 @@ public class CleanupServiceTests(ITestOutputHelper outputHelper): AbstractDbTest
     //     filesystem.AddFile($"{BookmarkDirectory}1/1/2/0002.jpg", new MockFileData(""));
     //
     //     // Delete all Series to reset state
-    //     var (unitOfWork, context, _) = await CreateDatabase();
+    //     var (unitOfWork, context) = await CreateDatabase();
     //     var (logger, messageHub, readerService) = await Setup(unitOfWork, context);
     //
     //     _context.Series.Add(new Series()

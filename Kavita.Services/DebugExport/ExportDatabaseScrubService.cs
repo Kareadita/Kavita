@@ -8,7 +8,6 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
-using AutoMapper;
 using Kavita.API.Services;
 using Kavita.Common.Helpers;
 using Kavita.Database;
@@ -34,8 +33,7 @@ namespace Kavita.Services.DebugExport;
 /// </summary>
 public class ExportDatabaseScrubService(
     ILogger<ExportDatabaseScrubService> logger,
-    IAccountService accountService,
-    IMapper mapper)
+    IAccountService accountService)
     : IExportDatabaseScrubService
 {
     private const int BatchSize = 1_000;
@@ -91,7 +89,7 @@ public class ExportDatabaseScrubService(
     private async Task<InjectedAdmin> InjectAdmin(DataContext context, CancellationToken ct)
     {
         var password = RandomNumberGenerator.GetString(PasswordCharacters, PasswordLength);
-        var theme = await new SiteThemeRepository(context, mapper).GetDefaultTheme();
+        var theme = await new SiteThemeRepository(context).GetDefaultTheme();
 
         var user = new AppUserBuilder(AdminUserName, $"{AdminUserName}@scrubbed.invalid", theme).Build();
         user.NormalizedUserName = user.UserName!.ToUpperInvariant();

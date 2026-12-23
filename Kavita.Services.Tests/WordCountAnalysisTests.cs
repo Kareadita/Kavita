@@ -42,7 +42,7 @@ public class WordCountAnalysisTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task ReadingTimeShouldBeNonZero()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
         var series = new SeriesBuilder("Test Series")
@@ -100,7 +100,7 @@ public class WordCountAnalysisTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task ReadingTimeShouldIncreaseWhenNewBookAdded()
     {
-        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var readerService = Setup(unitOfWork);
 
         var chapter = new ChapterBuilder("")
@@ -176,7 +176,7 @@ public class WordCountAnalysisTests(ITestOutputHelper outputHelper): AbstractDbT
 
     private async Task<(WordCountAnalyzerService Service, Kavita.Database.DataContext Context, string File)> AnalyzeCopyOnce()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var folder = Path.Join(Path.GetTempPath(), "kavita-wordcount-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(folder);
         var file = Path.Join(folder, "book.epub");
@@ -234,7 +234,7 @@ public class WordCountAnalysisTests(ITestOutputHelper outputHelper): AbstractDbT
     [Fact]
     public async Task ChapterLosesAFile_ReadingTimeFollowsPages()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
         var folder = Path.Join(Path.GetTempPath(), "kavita-wordcount-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(folder);
         var kept = Path.Join(folder, "Vol 1 part 1.cbz");

@@ -26,7 +26,7 @@ public class SmartCollectionSyncSharedSeriesTests(ITestOutputHelper outputHelper
     [Fact]
     public async Task SeriesInTwoStacks_IsAddedToBoth_InOneSync()
     {
-        var (unitOfWork, context, _) = await CreateDatabase();
+        var (unitOfWork, context) = await CreateDatabase();
 
         var library = new LibraryBuilder("Manga").Build();
         var shared = new SeriesBuilder("My Dear Lass").WithFormat(MangaFormat.Archive).Build();

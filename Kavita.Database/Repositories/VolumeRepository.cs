@@ -1,21 +1,18 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Kavita.API.Repositories;
 using Kavita.Database.Extensions;
 using Kavita.Models.DTOs;
-using Kavita.Models.Entities;
-using Kavita.Models.Entities.Enums;
-using Kavita.Models.Extensions;
 using Kavita.Models.DTOs.Theme;
+using Kavita.Models.Entities;
+using Kavita.Models.Mappers;
 using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Kavita.Database.Repositories;
 
-public class VolumeRepository(DataContext context, IMapper mapper) : IVolumeRepository
+public class VolumeRepository(DataContext context) : IVolumeRepository
 {
     public void Add(Volume volume)
     {
@@ -138,17 +135,17 @@ public class VolumeRepository(DataContext context, IMapper mapper) : IVolumeRepo
     {
         return await context.Volume
             .Where(vol => vol.Id == volumeId)
-            .Includes(VolumeIncludes.Chapters | VolumeIncludes.Files)
             .AsSplitQuery()
             .OrderBy(v => v.MinNumber)
-            .ProjectToWithProgress<Volume, VolumeDto>(mapper, userId)
-            .FirstOrDefaultAsync(vol => vol.Id == volumeId, ct);
+            .Select(VolumeMapper.ToDtoExpression(userId))
+            .FirstOrDefaultAsync(ct);
     }
 
     /// <summary>
     /// Returns the full Volumes including Chapters and Files for a given series
     /// </summary>
     /// <param name="seriesId"></param>
+    /// <param name="includes"></param>
     /// <param name="ct"></param>
     /// <returns></returns>
     public async Task<IEnumerable<Volume>> GetVolumesForSeriesAsync(int seriesId,
@@ -176,7 +173,7 @@ public class VolumeRepository(DataContext context, IMapper mapper) : IVolumeRepo
     {
         return context.Volume
             .Where(vol => volumeIds.Contains(vol.Id))
-            .ProjectTo<VolumeDto>(mapper.ConfigurationProvider)
+            .Select(VolumeMapper.ToDtoExpression(0))
             .ToListAsync(ct);
 
     }
@@ -203,17 +200,15 @@ public class VolumeRepository(DataContext context, IMapper mapper) : IVolumeRepo
     /// </summary>
     /// <param name="seriesId"></param>
     /// <param name="userId"></param>
-    /// <param name="includes"></param>
     /// <param name="ct"></param>
     /// <returns></returns>
     public async Task<IList<VolumeDto>> GetVolumesDtoAsync(int seriesId, int userId,
-        VolumeIncludes includes = VolumeIncludes.Chapters, CancellationToken ct = default)
+        CancellationToken ct = default)
     {
         return await context.Volume
             .Where(vol => vol.SeriesId == seriesId)
-            .Includes(includes)
             .OrderBy(volume => volume.MinNumber)
-            .ProjectToWithProgress<Volume, VolumeDto>(mapper, userId)
+            .Select(VolumeMapper.ToDtoExpression(userId))
             .AsSplitQuery()
             .ToListAsync(ct);
     }
@@ -223,7 +218,6 @@ public class VolumeRepository(DataContext context, IMapper mapper) : IVolumeRepo
     {
         return await context.Chapter
             .Where(c => volumeId == c.VolumeId)
-            .Include(c => c.Files)
             .SelectMany(c => c.Files)
             .SumAsync(f => f.Bytes, cancellationToken: ct);
     }
@@ -257,7 +251,7 @@ public class VolumeRepository(DataContext context, IMapper mapper) : IVolumeRepo
     {
         return await context.Volume
             .Where(v => v.Id == volumeId && v.CoverImageFile != null)
-            .Select(v => new ColorScapeDto(v.CoverImageFile!.PrimaryColor, v.CoverImageFile.SecondaryColor))
+            .Select(CustomizationMapper.VolumeCoverImageFileToColorScapeDtoExpression())
             .FirstOrDefaultAsync(ct);
     }
 }

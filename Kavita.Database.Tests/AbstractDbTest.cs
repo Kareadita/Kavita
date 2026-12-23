@@ -1,11 +1,9 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using AutoMapper;
 using Hangfire;
 using Kavita.API.Database;
 using Kavita.API.Services;
-using Kavita.Models.AutoMapper;
 using Kavita.Models.Builders;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.User;
@@ -23,7 +21,7 @@ public abstract class AbstractDbTest(ITestOutputHelper testOutputHelper): Abstra
     private SqliteConnection? _connection;
     private DataContext? _context;
 
-    protected async Task<(IUnitOfWork, DataContext, IMapper)> CreateDatabase()
+    protected async Task<(IUnitOfWork, DataContext)> CreateDatabase()
     {
 
         GlobalConfiguration.Configuration.UseInMemoryStorage();
@@ -50,17 +48,11 @@ public abstract class AbstractDbTest(ITestOutputHelper testOutputHelper): Abstra
         await SeedDb(_context);
 
 
-        var config = new MapperConfiguration(cfg =>
-        {
-            cfg.AddMaps(typeof(AutoMapperProfiles).Assembly);
-        });
-        var mapper = config.CreateMapper();
-
-        var unitOfWork = new UnitOfWork(_context, mapper, null!);
+        var unitOfWork = new UnitOfWork(_context, null!);
 
         _context.ChangeTracker.Clear();
 
-        return (unitOfWork, _context, mapper);
+        return (unitOfWork, _context);
     }
 
     private async Task SeedDb(DataContext context)
