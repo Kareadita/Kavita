@@ -29,8 +29,8 @@ export class ChangePasswordComponent {
   private readonly toastr = inject(ToastrService);
 
   private readonly formModel = signal<FormModel>({
-    password: '',
     oldPassword: '',
+    password: '',
     confirmPassword: '',
     logoutOtherDevices: true
   });
@@ -39,7 +39,7 @@ export class ChangePasswordComponent {
     required(p.confirmPassword);
     required(p.confirmPassword);
 
-    mustMatchValidator(p.oldPassword, p.confirmPassword);
+    mustMatchValidator(p.password, p.confirmPassword);
   });
 
   hasChangePasswordAbility = computed(() => {
