@@ -26,7 +26,7 @@ public sealed record FieldDefinitionDto
     public required IList<FilterComparisonOptionDto> Comparisons { get; init; }
     public required FieldOptionsDto Options { get; init; }
     /// <summary>
-    /// The unit or format the value is written in, such as "Days ago"
+    /// The unit or format the value is written in, such as "days ago"
     /// </summary>
     public string? Hint { get; init; }
     /// <summary>

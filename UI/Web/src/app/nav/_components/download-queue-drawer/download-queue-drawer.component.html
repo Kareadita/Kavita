@@ -3,6 +3,7 @@
   <app-off-canvas-resize
     [resizeMode]="ResizeMode.Width"
     canvasPosition="end"
+    [sizeKey]="DrawerSizeKey.DownloadQueue"
     [minWidth]="breakpointService.isTabletOrBelow() ? 200 : 300"
     [maxWidth]="breakpointService.isTabletOrBelow() ? window.innerWidth : window.innerWidth*0.5"
   />
@@ -12,7 +13,7 @@
     @if (downloadService.isPaused()) {
       <i class="fa-solid fa-circle-pause text-warning ms-2"></i>
     }
-    <button type="button" class="btn-unstyled ms-auto" [attr.aria-label]="t('close')" (click)="close()">
+    <button ngbAutofocus type="button" class="btn-unstyled ms-auto" [attr.aria-label]="t('close')" (click)="close()">
       <i class="fa fa-times" aria-hidden="true"></i>
     </button>
   </div>

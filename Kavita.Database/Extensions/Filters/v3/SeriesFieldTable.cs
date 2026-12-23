@@ -47,7 +47,7 @@ public static class SeriesFieldTable
         [SeriesFilterField.AverageRating] = Row(SeriesFilterField.AverageRating, Ratings, FilterValueType.Number, [.. Number, .. Empty])
             with { HasHint = true, RequiresKavitaPlus = true },
         [SeriesFilterField.ReadProgress] = Row(SeriesFilterField.ReadProgress, Reading, FilterValueType.Number, Number) with { HasHint = true },
-        [SeriesFilterField.ReadTime] = Row(SeriesFilterField.ReadTime, Reading, FilterValueType.Number, Number),
+        [SeriesFilterField.ReadTime] = Row(SeriesFilterField.ReadTime, Reading, FilterValueType.Number, Number) with { HasHint = true },
         [SeriesFilterField.ReadingDate] = Row(SeriesFilterField.ReadingDate, Reading, FilterValueType.Date, Date) with { HasHint = true },
         [SeriesFilterField.ReadLast] = Row(SeriesFilterField.ReadLast, Reading, FilterValueType.Days, Date) with { HasHint = true },
         [SeriesFilterField.WantToRead] = Row(SeriesFilterField.WantToRead, Reading, FilterValueType.Boolean, [Equal], FilterOptionSource.Inline),

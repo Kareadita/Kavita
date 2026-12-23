@@ -2,6 +2,7 @@
   <app-off-canvas-resize
     [resizeMode]="ResizeMode.Width"
     canvasPosition="end"
+    [sizeKey]="DrawerSizeKey.SeriesPreview"
     [minWidth]="breakpointService.isTabletOrBelow() ? 200 : 300"
     [maxWidth]="breakpointService.isTabletOrBelow() ? window.innerWidth : window.innerWidth*0.5"
   />
@@ -10,7 +11,7 @@
     <h5 class="offcanvas-title">
       {{name()}}
     </h5>
-    <button type="button" class="btn-close text-reset" [attr.aria-label]="t('common.close')" (click)="close()"></button>
+    <button ngbAutofocus type="button" class="btn-close text-reset" [attr.aria-label]="t('common.close')" (click)="close()"></button>
   </div>
 
   <div class="offcanvas-body">

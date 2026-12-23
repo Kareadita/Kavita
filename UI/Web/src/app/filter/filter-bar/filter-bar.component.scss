@@ -1,0 +1,18 @@
+app-filter-sort {
+  max-width: 16rem;
+}
+
+@media (max-width: 576px) {
+  app-filter-sort {
+    max-width: 11rem;
+  }
+
+  // Off screen instead of removed, so the button keeps its name
+  .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

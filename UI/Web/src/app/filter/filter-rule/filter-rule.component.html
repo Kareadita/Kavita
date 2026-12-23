@@ -1,0 +1,123 @@
+<ng-container *transloco="let t; prefix: 'filter-rule'">
+  @let name = field()?.label ?? rule().field;
+
+  <div class="d-flex align-items-start gap-1">
+    <div class="controls d-flex flex-wrap align-items-start gap-2 flex-fill">
+      <div ngbDropdown #fieldDropdown="ngbDropdown" class="field" autoClose="outside" [display]="breakpointService.isMobile() ? 'static' : 'dynamic'">
+        <button type="button" ngbDropdownToggle aria-haspopup="dialog" class="form-select no-caret text-start text-truncate">{{name}}</button>
+        <div ngbDropdownMenu role="dialog" class="picker-menu" [class.sheet]="breakpointService.isMobile()" [attr.aria-label]="t('choose-field-alt')">
+          @if (fieldDropdown.isOpen()) {
+            <app-filter-field-picker [catalogue]="catalogue()" [entity]="entity()" [selected]="rule().field"
+                                     (picked)="pickField($event, fieldDropdown)" (closed)="fieldDropdown.close()" />
+          }
+        </div>
+      </div>
+
+      @if (field(); as definition) {
+        @if (control() === RuleControl.Choice) {
+          <select #valueControl class="form-select value" [attr.aria-label]="t('value-alt', {field: name})" (change)="changeValue($any($event.target).value)">
+            @for (option of definition.options.values; track option.value) {
+              <option [value]="option.value" [selected]="option.value === rule().value">{{option.label}}</option>
+            }
+          </select>
+        } @else {
+          <select class="form-select comparison" [attr.aria-label]="t('comparison-alt', {field: name})" (change)="changeComparison($event)">
+            @for (comparison of definition.comparisons; track comparison.value) {
+              <option [value]="comparison.value" [selected]="comparison.value === rule().comparison">{{comparison.label}}</option>
+            }
+          </select>
+        }
+
+        @if (needsValue()) {
+          @switch (control()) {
+            @case (RuleControl.List) {
+              <div ngbDropdown #valueDropdown="ngbDropdown" class="value" autoClose="outside" [display]="breakpointService.isMobile() ? 'static' : 'dynamic'">
+                <button #valueControl type="button" ngbDropdownToggle aria-haspopup="dialog" class="form-select no-caret text-start">
+                  <span class="visually-hidden">{{t('value-alt', {field: name})}}</span>
+                  <span class="d-flex flex-wrap gap-1 names">
+                    @for (label of shownLabels(); track $index) {
+                      <span class="tag text-truncate">{{label}}</span>
+                    }
+                    @if (chosenLabels().length > shownLabels().length) {
+                      <span class="tag">{{t('more-label', {count: chosenLabels().length - shownLabels().length})}}</span>
+                    }
+                    @if (unavailableCount() === 1) {
+                      <span class="tag unavailable">{{t('unavailable-one-label')}}</span>
+                    } @else if (unavailableCount() > 1) {
+                      <span class="tag unavailable">{{t('unavailable-label', {count: unavailableCount()})}}</span>
+                    }
+                    @if (isNaming()) {
+                      <span class="placeholder-text">{{t('loading')}}</span>
+                    } @else if (listValues().length === 0) {
+                      <span class="placeholder-text">{{t('choose-label')}}</span>
+                    }
+                  </span>
+                </button>
+                <div ngbDropdownMenu role="dialog" class="picker-menu" [class.sheet]="breakpointService.isMobile()"
+                     [attr.aria-label]="t('value-alt', {field: name})">
+                  @if (valueDropdown.isOpen()) {
+                    <app-filter-value-picker [field]="definition" [values]="listValues()" [labels]="labels()" [isSingle]="!takesManyValues()"
+                                             (toggled)="toggleValue($event, valueDropdown)" (closed)="closeValues(valueDropdown)" />
+                  }
+                </div>
+              </div>
+            }
+            @case (RuleControl.Text) {
+              <input #typedInput type="text" class="form-control value" autocomplete="off" [attr.aria-label]="t('value-alt', {field: name})"
+                     (input)="changeValue(typedInput.value)" />
+            }
+            @case (RuleControl.Date) {
+              <input #typedInput type="date" class="form-control value" [attr.aria-label]="t('value-alt', {field: name})"
+                     (input)="changeValue(typedInput.value)" />
+            }
+            @case (RuleControl.Number) {
+              @let unit = isRelativeYear() ? t('years-unit') : definition.hint;
+              <div class="input-group flex-nowrap value">
+                <input #typedInput type="number" min="0" [step]="definition.valueType === FilterValueType.Number ? 'any' : 1" class="form-control"
+                       [attr.aria-label]="t('value-alt', {field: name})" [attr.aria-describedby]="unit ? unitId : null" (input)="typeNumber($event)" />
+                @if (unit) {
+                  <span class="input-group-text" [id]="unitId">{{unit}}</span>
+                }
+              </div>
+            }
+            @case (RuleControl.FileSize) {
+              <div class="input-group flex-nowrap value">
+                <input #typedInput type="number" min="0" step="any" class="form-control" [attr.aria-label]="t('value-alt', {field: name})"
+                       (input)="typeSize($event)" />
+                <select class="form-select unit" [attr.aria-label]="t('unit-alt')" (change)="changeSizeUnit($event)">
+                  @for (unit of sizeUnits; track unit) {
+                    <option [value]="unit" [selected]="unit === sizeUnit()">{{unit}}</option>
+                  }
+                </select>
+              </div>
+            }
+          }
+        }
+      }
+    </div>
+
+    <div class="d-flex flex-shrink-0">
+      <div ngbDropdown>
+        <button #menuToggle type="button" ngbDropdownToggle class="btn btn-actions no-caret" aria-haspopup="menu" [attr.aria-label]="t('menu-alt', {field: name})">
+          <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
+        </button>
+        <div ngbDropdownMenu role="menu">
+          <button ngbDropdownItem role="menuitem" (click)="menuToggle.focus(); duplicated.emit()">{{t('duplicate')}}</button>
+          @if (canGroup()) {
+            <button ngbDropdownItem role="menuitem" (click)="grouped.emit()">{{t('group')}}</button>
+          }
+          <button ngbDropdownItem role="menuitem" (click)="removed.emit()">{{t('remove')}}</button>
+        </div>
+      </div>
+      <button type="button" class="btn btn-actions phone-hidden" [attr.aria-label]="t('remove-alt', {field: name})" (click)="removed.emit()">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+
+  @if (!field()) {
+    <p class="message mb-0 mt-1"><i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i>{{t('unavailable-field')}}</p>
+  } @else if (!isComplete()) {
+    <p class="message mb-0 mt-1">{{t('needs-value')}}</p>
+  }
+</ng-container>

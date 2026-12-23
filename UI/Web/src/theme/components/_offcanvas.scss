@@ -10,3 +10,15 @@
 .offcanvas-bottom {
     height: 40vh !important;
 }
+
+// Full width until something narrows it, such as app-off-canvas-resize on larger screens
+.offcanvas-wide {
+    --bs-offcanvas-width: 100%;
+
+    // iOS zooms the page in on an input with text under 16px
+    @media (pointer: coarse) {
+        .form-control {
+            font-size: 1rem !important;
+        }
+    }
+}

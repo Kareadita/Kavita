@@ -19,6 +19,7 @@ import {map} from "rxjs/operators";
 import {NavigationEnd, Router} from "@angular/router";
 import {takeUntilDestroyed, toObservable} from "@angular/core/rxjs-interop";
 import {WikiLink} from "../_models/wiki";
+import {persistedSignal} from '../_helpers/persisted-signal';
 import {AUTH_URL_KEY} from "../_guards/auth.guard";
 
 /**
@@ -49,7 +50,6 @@ export class NavService {
 
   private readonly renderer: Renderer2;
   private readonly baseUrl = environment.apiUrl;
-  public readonly localStorageSideNavKey = 'kavita--sidenav--expanded';
 
   // TODO:This is globally accessed, refactor so it doesn't show as unused
   public readonly navItems: NavItem[] = [
@@ -90,7 +90,7 @@ export class NavService {
   navbarVisibleSignal = this.navBarVisible.asReadonly();
 
 
-  private sideNavCollapsed = signal(false);
+  private sideNavCollapsed = persistedSignal('kavita--sidenav--expanded', false);
   /**
    * If the Side Nav is in a collapsed state or not.
    */
@@ -132,8 +132,6 @@ export class NavService {
       }
     })
 
-    const sideNavState = (localStorage.getItem(this.localStorageSideNavKey) === 'true') || false;
-    this.sideNavCollapsed.set(sideNavState);
     this.showSideNav();
   }
 
@@ -231,13 +229,10 @@ export class NavService {
   }
 
   toggleSideNav() {
-    const newValue = !this.sideNavCollapsed();
-    this.sideNavCollapsed.set(newValue);
-    localStorage.setItem(this.localStorageSideNavKey, newValue + '');
+    this.sideNavCollapsed.update(isCollapsed => !isCollapsed);
   }
 
   collapseSideNav(isCollapsed: boolean) {
     this.sideNavCollapsed.set(isCollapsed);
-    localStorage.setItem(this.localStorageSideNavKey, isCollapsed + '');
   }
 }

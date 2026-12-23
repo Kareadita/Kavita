@@ -8,6 +8,7 @@
       <ng-content select="[main]" />
     </div>
     <div>
+      <ng-content select="[actions]" />
 
       @if (hasExtras()) {
         <button class="btn btn-secondary btn-small" (click)="openExtrasDrawer()" [attr.aria-expanded]="isExtrasOpen()" placement="left" [ngbTooltip]="t('page-settings-title')">

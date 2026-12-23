@@ -17,6 +17,7 @@ import {SeriesFilterField} from "../../_models/metadata/v2/series-filter-field";
 import {AgeRating} from "../../_models/metadata/age-rating";
 import {AgeRatingImageComponent} from "../age-rating-image/age-rating-image.component";
 import {
+  DrawerSizeKey,
   OffCanvasResizeComponent,
   ResizeMode
 } from "../../shared/_components/off-canvas-resize/off-canvas-resize.component";
@@ -128,5 +129,6 @@ export class SeriesPreviewDrawerComponent implements OnInit {
 
   protected readonly AgeRating = AgeRating;
   protected readonly ResizeMode = ResizeMode;
+  protected readonly DrawerSizeKey = DrawerSizeKey;
   protected readonly window = window;
 }

@@ -9,6 +9,10 @@
   flex-direction: column;
 }
 
+.offcanvas-title:focus {
+  outline: none;
+}
+
 .content-quote {
   color: var(--drawer-text-color);
   white-space: pre-wrap;

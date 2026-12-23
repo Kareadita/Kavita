@@ -1,5 +1,5 @@
 import {inject} from '@angular/core';
-import {HttpEvent, HttpHandlerFn, HttpInterceptorFn, HttpRequest} from '@angular/common/http';
+import {HttpContextToken, HttpEvent, HttpHandlerFn, HttpInterceptorFn, HttpRequest} from '@angular/common/http';
 import {EMPTY, Observable, switchMap, throwError} from 'rxjs';
 import {ToastrService} from '@openng/ngx-toastr';
 import {catchError} from 'rxjs/operators';
@@ -10,6 +10,9 @@ import {APP_BASE_HREF} from "@angular/common";
 
 const REFRESH_URL_FRAGMENT = '/api/account/refresh-token';
 
+/** Set on a request whose caller handles failure itself, so the user sees no toast. A 401 is still handled here */
+export const SKIP_ERROR_TOAST = new HttpContextToken<boolean>(() => false);
+
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const toastr = inject(ToastrService);
   const accountService = inject(AccountService);
@@ -17,6 +20,10 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
   const handleError = (req: HttpRequest<unknown>, error: any, next: HttpHandlerFn, allowRefresh: boolean): Observable<HttpEvent<unknown>> => {
     if (error === undefined || error === null) {
+      return throwError(() => error);
+    }
+
+    if (error.status !== 401 && req.context.get(SKIP_ERROR_TOAST)) {
       return throwError(() => error);
     }
 

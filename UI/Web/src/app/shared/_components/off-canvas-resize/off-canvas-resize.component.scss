@@ -69,3 +69,12 @@
 .drag-handle-end:hover .drag-indicator-vertical {
   background: #6c757d;
 }
+
+[role="separator"]:focus-visible {
+  outline: none;
+
+  .drag-indicator-horizontal,
+  .drag-indicator-vertical {
+    background: var(--primary-color);
+  }
+}

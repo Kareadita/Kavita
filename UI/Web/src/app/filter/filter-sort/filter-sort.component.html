@@ -1,0 +1,11 @@
+<div class="input-group flex-nowrap" *transloco="let t; prefix: 'filter-sort'">
+  <select class="form-select" [attr.aria-label]="t('sort-by-alt')" (change)="changeField($event)">
+    @for (option of sorts(); track option.value) {
+      <option [value]="option.value" [selected]="option.value === sort().field">{{option.label}}</option>
+    }
+  </select>
+  @let direction = sort().isAscending ? t('ascending-alt') : t('descending-alt');
+  <button type="button" class="btn btn-outline-secondary" [attr.aria-label]="direction" [title]="direction" (click)="flipDirection()">
+    <i class="fa-solid" [class.fa-arrow-up-long]="sort().isAscending" [class.fa-arrow-down-long]="!sort().isAscending" aria-hidden="true"></i>
+  </button>
+</div>

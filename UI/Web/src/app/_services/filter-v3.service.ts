@@ -1,16 +1,19 @@
-import {HttpClient, HttpParams} from '@angular/common/http';
+import {Location} from '@angular/common';
+import {HttpClient, HttpContext, HttpParams} from '@angular/common/http';
 import {inject, Injectable} from '@angular/core';
 import {Router} from '@angular/router';
-import {Observable, switchMap, throwError} from 'rxjs';
+import {Observable, of, switchMap, throwError} from 'rxjs';
 import {catchError, map, shareReplay} from 'rxjs/operators';
 import {environment} from '../../environments/environment';
 import {Annotation} from '../book-reader/_models/annotations/annotation';
-import {withNewIds, withoutIds} from '../_helpers/filter-tree';
+import {isEmptyFilter, withNewIds, withoutIds} from '../_helpers/filter-tree';
+import {SKIP_ERROR_TOAST} from '../_interceptors/error.interceptor';
 import {BrowsePerson} from '../_models/metadata/browse/browse-person';
 import {QueryContext} from '../_models/metadata/v2/query-context';
 import {FieldCatalogue} from '../_models/metadata/v3/field-catalogue';
 import {Filter} from '../_models/metadata/v3/filter';
 import {FilterEntity} from '../_models/metadata/v3/filter-entity';
+import {FilterNodeType} from '../_models/metadata/v3/filter-node-type';
 import {FilterOption, FilterOptionsRequest} from '../_models/metadata/v3/filter-option';
 import {FilterRequest} from '../_models/metadata/v3/filter-request';
 import {SavedFilter} from '../_models/metadata/v3/saved-filter';
@@ -28,6 +31,7 @@ import {AccountService} from './account.service';
 export class FilterV3Service {
   private readonly httpClient = inject(HttpClient);
   private readonly router = inject(Router);
+  private readonly location = inject(Location);
   private readonly accountService = inject(AccountService);
   private readonly utilityService = inject(UtilityService);
 
@@ -58,8 +62,12 @@ export class FilterV3Service {
       map(response => this.utilityService.createPaginatedResult<FilterOption>(response)));
   }
 
+  /** Runs while the user edits, so a failure shows no toast */
   getCount(request: FilterRequest, context: QueryContext = QueryContext.None): Observable<number> {
-    return this.httpClient.post<number>(`${this.baseUrl}/count`, this.toRequestBody(request), {params: {context}});
+    return this.httpClient.post<number>(`${this.baseUrl}/count`, this.toRequestBody(request), {
+      params: {context},
+      context: new HttpContext().set(SKIP_ERROR_TOAST, true),
+    });
   }
 
   /**
@@ -85,7 +93,7 @@ export class FilterV3Service {
   decode(encodedFilter: string): Observable<Filter> {
     return this.httpClient.post<Filter>(`${this.baseUrl}/decode`, {encodedFilter}).pipe(
       // The server writes "type" on children but not on the root
-      map(filter => ({...filter, root: withNewIds({...filter.root, type: 'group'})})));
+      map(filter => ({...filter, root: withNewIds({...filter.root, type: FilterNodeType.Group})})));
   }
 
   getSavedFilters(): Observable<SavedFilter[]> {
@@ -102,11 +110,20 @@ export class FilterV3Service {
     return pageRoutes[entity];
   }
 
-  openFilter(filter: Filter, options: {title?: string} = {}): Observable<boolean> {
-    return this.encode(filter).pipe(switchMap(encodedFilter => {
-      const title = options.title ? `&title=${encodeURIComponent(options.title)}` : '';
-      return this.router.navigateByUrl(`/${this.filterRoute(filter.entity)}?${encodedFilter}${title}`);
-    }));
+  openFilter(filter: Filter, options: {title?: string | null} = {}): Observable<boolean> {
+    return this.encode(filter).pipe(switchMap(encodedFilter =>
+      this.router.navigateByUrl(`/${this.filterRoute(filter.entity)}?${this.toQuery(encodedFilter, options.title)}`)));
+  }
+
+  /** Puts the filter in the address bar without loading the page again, so a reload or a shared link shows the same results */
+  updateUrl(filter: Filter, options: {title?: string | null} = {}): Observable<void> {
+    const query$ = isEmptyFilter(filter) ? of('') : this.encode(filter).pipe(map(encoded => this.toQuery(encoded, options.title)));
+    return query$.pipe(map(query =>
+      this.location.replaceState(this.location.path().split('?')[0], query, this.location.getState())));
+  }
+
+  private toQuery(encodedFilter: string, title?: string | null) {
+    return encodedFilter + (title ? `&title=${encodeURIComponent(title)}` : '');
   }
 
   private toRequestBody(request: FilterRequest) {
@@ -119,27 +136,27 @@ export class FilterV3Service {
 }
 
 const resultRoutes: Record<FilterEntity, string> = {
-  series: 'series',
-  chapter: 'chapters',
-  readingList: 'reading-lists',
-  person: 'people',
-  annotation: 'annotations',
+  [FilterEntity.Series]: 'series',
+  [FilterEntity.Chapter]: 'chapters',
+  [FilterEntity.ReadingList]: 'reading-lists',
+  [FilterEntity.Person]: 'people',
+  [FilterEntity.Annotation]: 'annotations',
 };
 
 const pageRoutes: Record<FilterEntity, string> = {
-  series: 'all-series',
-  chapter: 'browse/issues',
-  readingList: 'lists',
-  person: 'browse/people',
-  annotation: 'browse/annotations',
+  [FilterEntity.Series]: 'all-series',
+  [FilterEntity.Chapter]: 'browse/issues',
+  [FilterEntity.ReadingList]: 'lists',
+  [FilterEntity.Person]: 'browse/people',
+  [FilterEntity.Annotation]: 'browse/annotations',
 };
 
 interface FilterResults {
-  series: Series;
-  chapter: StandaloneChapter;
-  readingList: ReadingList;
-  person: BrowsePerson;
-  annotation: Annotation;
+  [FilterEntity.Series]: Series;
+  [FilterEntity.Chapter]: StandaloneChapter;
+  [FilterEntity.ReadingList]: ReadingList;
+  [FilterEntity.Person]: BrowsePerson;
+  [FilterEntity.Annotation]: Annotation;
 }
 
 interface CachedCatalogue {

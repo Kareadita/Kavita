@@ -1,0 +1,13 @@
+@if (catalogue(); as fields) {
+  <div class="d-flex align-items-center gap-2" *transloco="let t; prefix: 'filter-bar'">
+    <app-filter-sort [filter]="filter()" [catalogue]="fields" (changed)="changeSort($event)" />
+    <button type="button" class="btn btn-outline-secondary text-nowrap" (click)="openDrawer(fields)">
+      <i class="fa-solid fa-filter" aria-hidden="true"></i>
+      <span class="label ms-1">{{t('filter')}}</span>
+      @if (ruleCount() > 0) {
+        <span class="badge rounded-pill text-bg-primary ms-1" aria-hidden="true">{{ruleCount()}}</span>
+        <span class="visually-hidden">{{t('rule-count-alt', {count: ruleCount()})}}</span>
+      }
+    </button>
+  </div>
+}

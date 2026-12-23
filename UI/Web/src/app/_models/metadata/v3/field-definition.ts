@@ -1,33 +1,41 @@
 import {FilterOption} from './filter-option';
 import {FilterRuleComparison} from './filter-rule';
 
-export type FilterFieldCategory =
-  | 'details'
-  | 'people'
-  | 'publishing'
-  | 'story'
-  | 'genresAndTags'
-  | 'ratings'
-  | 'reading'
-  | 'kavitaPlus'
-  | 'files'
-  | 'other';
+export enum FilterFieldCategory {
+  Details = 'details',
+  People = 'people',
+  Publishing = 'publishing',
+  Story = 'story',
+  GenresAndTags = 'genresAndTags',
+  Ratings = 'ratings',
+  Reading = 'reading',
+  KavitaPlus = 'kavitaPlus',
+  Files = 'files',
+  Other = 'other',
+}
 
-export type FilterValueType =
-  | 'text'
-  | 'number'
-  | 'year'
-  | 'date'
-  | 'days'
-  | 'boolean'
-  | 'fileSize'
-  | 'idList'
-  | 'enumList'
-  | 'textList'
-  | 'fieldList';
+export enum FilterValueType {
+  Text = 'text',
+  Number = 'number',
+  Year = 'year',
+  Date = 'date',
+  Days = 'days',
+  Boolean = 'boolean',
+  FileSize = 'fileSize',
+  IdList = 'idList',
+  EnumList = 'enumList',
+  TextList = 'textList',
+  FieldList = 'fieldList',
+}
+
+export enum FilterOptionSource {
+  None = 'none',
+  Inline = 'inline',
+  Search = 'search',
+}
 
 export interface FieldOptions {
-  source: 'none' | 'inline' | 'search';
+  source: FilterOptionSource;
   /** Filled only when the source is `inline` */
   values: FilterOption[];
 }

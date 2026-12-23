@@ -1,6 +1,6 @@
 import {Routes} from "@angular/router";
 import {AllSeriesComponent} from "../all-series/_components/all-series/all-series.component";
-import {UrlFilterResolver} from "../_resolvers/url-filter.resolver";
+import {filterV3Resolver} from "../_resolvers/filter-v3.resolver";
 
 
 export const routes: Routes = [
@@ -8,7 +8,7 @@ export const routes: Routes = [
     title: 'title.all-series',
     runGuardsAndResolvers: 'always',
     resolve: {
-      filter: UrlFilterResolver
+      filter: filterV3Resolver
     }
   },
 ];

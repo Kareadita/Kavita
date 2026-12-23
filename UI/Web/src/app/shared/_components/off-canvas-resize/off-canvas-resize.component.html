@@ -1,7 +1,5 @@
-
-<ng-container>
-  <div [class]="'drag-handle-' + canvasPosition()">
-    <div [class]="dragIndicatorClass()">
-    </div>
-  </div>
-</ng-container>
+<div *transloco="let t; prefix: 'off-canvas-resize'" [class]="'drag-handle-' + canvasPosition()" role="separator" tabindex="0"
+     [attr.aria-label]="t('handle-alt')" [attr.aria-orientation]="resizeMode() === ResizeMode.Width ? 'vertical' : 'horizontal'"
+     [attr.aria-valuenow]="size()" [attr.aria-valuemin]="minSize()" [attr.aria-valuemax]="maxSize()" (keydown)="resizeByKey($event)">
+  <div [class]="dragIndicatorClass()"></div>
+</div>

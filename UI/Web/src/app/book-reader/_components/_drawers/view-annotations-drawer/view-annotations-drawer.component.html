@@ -3,6 +3,7 @@
   <app-off-canvas-resize
     [resizeMode]="ResizeMode.Width"
     canvasPosition="end"
+    [sizeKey]="DrawerSizeKey.Annotations"
     [minWidth]="200"
     [maxWidth]="window.innerWidth*0.9"
   />
@@ -11,7 +12,7 @@
     <h5 class="offcanvas-title">
       {{t('title')}}
     </h5>
-    <button type="button" class="btn-unstyled ms-auto" [attr.aria-label]="t('close')" (click)="close()">
+    <button ngbAutofocus type="button" class="btn-unstyled ms-auto" [attr.aria-label]="t('close')" (click)="close()">
       <i class="fas fa-times" aria-hidden="true"></i>
     </button>
   </div>

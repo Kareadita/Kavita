@@ -1,15 +1,7 @@
-import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  DestroyRef,
-  EventEmitter,
-  inject,
-  OnInit
-} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
-import {debounceTime} from 'rxjs/operators';
-import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
+import {catchError, debounceTime} from 'rxjs/operators';
+import {takeUntilDestroyed, toSignal} from "@angular/core/rxjs-interop";
 import {SeriesCardComponent} from '../../../cards/series-card/series-card.component';
 import {CardDetailLayoutComponent} from '../../../cards/card-detail-layout/card-detail-layout.component';
 import {BulkOperationsComponent} from '../../../cards/bulk-operations/bulk-operations.component';
@@ -18,25 +10,23 @@ import {
   SideNavCompanionBarComponent
 } from '../../../sidenav/_components/side-nav-companion-bar/side-nav-companion-bar.component';
 import {translate, TranslocoDirective} from "@jsverse/transloco";
-import {FilterV2} from "../../../_models/metadata/v2/filter-v2";
-import {FilterComparison} from "../../../_models/metadata/v2/filter-comparison";
 import {BrowseTitlePipe} from "../../../_pipes/browse-title.pipe";
-import {MetadataService} from "../../../_services/metadata.service";
-import {Observable} from "rxjs";
-import {SeriesFilterField} from "../../../_models/metadata/v2/series-filter-field";
-import {SeriesFilterSettings} from "../../../metadata-filter/filter-settings";
-import {FilterStatement} from "../../../_models/metadata/v2/filter-statement";
-import {Select2Option} from "ng-select2-component";
+import {EMPTY, map, Observable, of, Subject, switchMap} from "rxjs";
 import {KavitaTitleStrategy} from "../../../_services/kavita-title.strategy";
-import {SeriesService} from "../../../_services/series.service";
 import {EVENTS, Message, MessageHubService} from "../../../_services/message-hub.service";
-import {FilterUtilitiesService} from "../../../shared/_services/filter-utilities.service";
 import {BulkSelectionService} from "../../../cards/bulk-selection.service";
 import {Pagination} from "../../../_models/pagination";
-import {FilterEvent, SeriesSortField} from "../../../_models/metadata/series-filter";
 import {JumpbarService} from "../../../_services/jumpbar.service";
 import {Series} from "../../../_models/series";
-import {JumpKey} from "../../../_models/jumpbar/jump-key";
+import {Filter} from "../../../_models/metadata/v3/filter";
+import {FilterEntity} from "../../../_models/metadata/v3/filter-entity";
+import {FilterNodeType} from "../../../_models/metadata/v3/filter-node-type";
+import {FilterOptionSource} from "../../../_models/metadata/v3/field-definition";
+import {FilterRule, FilterRuleComparison} from "../../../_models/metadata/v3/filter-rule";
+import {FilterV3Service} from "../../../_services/filter-v3.service";
+import {createFilter, getListValues, getUsableFields, isDefaultSort, isSameFilter} from "../../../_helpers/filter-tree";
+import {FilterBarComponent} from "../../../filter/filter-bar/filter-bar.component";
+import {EmptyStateComponent} from "../../../shared/_components/empty-state/empty-state.component";
 
 
 @Component({
@@ -45,133 +35,130 @@ import {JumpKey} from "../../../_models/jumpbar/jump-key";
   styleUrls: ['./all-series.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [SideNavCompanionBarComponent, BulkOperationsComponent, CardDetailLayoutComponent, SeriesCardComponent,
-    DecimalPipe, TranslocoDirective],
+    DecimalPipe, TranslocoDirective, FilterBarComponent, EmptyStateComponent],
 })
-export class AllSeriesComponent implements OnInit {
+export class AllSeriesComponent {
 
-  private readonly destroyRef = inject(DestroyRef);
-  private readonly seriesService = inject(SeriesService);
   private readonly kavitaTitleStrategy = inject(KavitaTitleStrategy);
   private readonly hubService = inject(MessageHubService);
   private readonly route = inject(ActivatedRoute);
-  private readonly filterUtilityService = inject(FilterUtilitiesService);
+  private readonly filterService = inject(FilterV3Service);
   private readonly jumpbarService = inject(JumpbarService);
-  private readonly cdRef = inject(ChangeDetectorRef);
   protected readonly bulkSelectionService = inject(BulkSelectionService);
-  protected readonly metadataService = inject(MetadataService);
 
-  title: string = translate('side-nav.all-series');
-  series: Series[] = [];
-  loadingSeries = false;
-  pagination: Pagination = new Pagination();
-  filter: FilterV2<SeriesFilterField, SeriesSortField> | undefined = undefined;
-  filterSettings: SeriesFilterSettings = new SeriesFilterSettings();
-  filterOpen: EventEmitter<boolean> = new EventEmitter();
-  filterActiveCheck!: FilterV2<SeriesFilterField>;
-  filterActive: boolean = false;
-  jumpbarKeys: Array<JumpKey> = [];
-  browseTitlePipe = new BrowseTitlePipe();
+  private readonly browseTitlePipe = new BrowseTitlePipe();
+  private readonly reload$ = new Subject<void>();
+  private readonly filterApplied$ = new Subject<void>();
 
+  protected filter = signal<Filter<FilterEntity.Series>>(this.route.snapshot.data['filter'] ?? createFilter(FilterEntity.Series));
+  /** From the link that opened the page. It describes that filter, so it goes away when the rules change */
+  private linkTitle = signal<string | null>(this.route.snapshot.queryParamMap.get('title'));
+
+  protected series = signal<Series[]>([]);
+  protected pagination = signal<Pagination | undefined>(undefined);
+  protected isLoading = signal(true);
+  protected hasFailed = signal(false);
+
+  protected readonly jumpbarKeys = computed(() => this.jumpbarService.getJumpKeys(this.series(), (s: Series) => s.sortName ?? s.name));
+  protected readonly hasCustomSort = computed(() => !isDefaultSort(this.filter()));
+
+  /** Browsing one genre, tag or person names the page after it */
+  private readonly browseTitle = toSignal(this.filterApplied$.pipe(
+    switchMap(() => this.loadBrowseTitle()),
+  ), {initialValue: ''});
+  protected readonly title = computed(() =>
+    this.linkTitle() || this.filter().name || this.browseTitle() || translate('all-series.title'));
 
   constructor() {
-    this.bulkSelectionService.registerDataSource('series', () => this.series);
+    this.bulkSelectionService.registerDataSource('series', () => this.series());
     this.bulkSelectionService.registerPostAction(res => {
       if (res.effect === 'none') return;
 
       this.loadPage();
-    })
-
-    this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(data => {
-      this.filter = data['filter'] as FilterV2<SeriesFilterField, SeriesSortField>;
-
-      if (this.filter == null) {
-        this.filter = this.metadataService.createDefaultFilterDto('series');
-        this.filter.statements.push(this.metadataService.createDefaultFilterStatement('series') as FilterStatement<SeriesFilterField>);
-      }
-
-      this.title = this.route.snapshot.queryParamMap.get('title') || this.filter!.name || this.title;
-      this.kavitaTitleStrategy.setFormattedTitle(this.title);
-
-      // To provide a richer experience, when we are browsing just a Genre/Tag/etc, we regenerate the title (if not explicitly passed) to "Browse {GenreName}"
-      if (this.shouldRewriteTitle()) {
-        const field = this.filter!.statements[0].field;
-
-        // This api returns value as string and number, it will complain without the casting
-        (this.metadataService.getOptionsForFilterField<SeriesFilterField>(field, 'series') as Observable<Select2Option[]>).subscribe((opts: Select2Option[]) => {
-
-          const matchingOpts = opts.filter(m => `${m.value}` === `${this.filter!.statements[0].value}`);
-          if (matchingOpts.length === 0) return;
-
-          const value = matchingOpts[0].label;
-          const newTitle = this.browseTitlePipe.transform(field, value);
-          if (newTitle !== '') {
-            this.title = newTitle;
-            this.kavitaTitleStrategy.setFormattedTitle(this.title);
-            this.cdRef.markForCheck();
-          }
-        });
-
-      }
-
-      this.filterActiveCheck = this.metadataService.createDefaultFilterDto('series');
-      this.filterActiveCheck.statements.push(this.metadataService.createDefaultFilterStatement('series') as FilterStatement<SeriesFilterField>);
-      this.filterSettings.presetsV2 = this.filter;
-
-      this.cdRef.markForCheck();
     });
-  }
 
-  ngOnInit(): void {
-    this.hubService.messages$.pipe(debounceTime(6000), takeUntilDestroyed(this.destroyRef)).subscribe((event: Message<any>) => {
+    this.reload$.pipe(
+      switchMap(() => this.filterService.getPage({scope: [], filter: this.filter()}).pipe(
+        catchError(() => {
+          this.series.set([]);
+          this.pagination.set(undefined);
+          this.isLoading.set(false);
+          this.hasFailed.set(true);
+          return EMPTY;
+        }),
+      )),
+      takeUntilDestroyed(),
+    ).subscribe(page => {
+      this.series.set(page.result);
+      this.pagination.set(page.pagination);
+      this.isLoading.set(false);
+    });
+
+    this.hubService.messages$.pipe(debounceTime(6000), takeUntilDestroyed()).subscribe((event: Message<any>) => {
       if (event.event !== EVENTS.SeriesAdded) return;
       this.loadPage();
     });
+
+    effect(() => {
+      const title = this.title();
+      untracked(() => this.kavitaTitleStrategy.setFormattedTitle(title));
+    });
+
+    this.filterApplied$.next();
+    this.loadPage();
   }
 
-  shouldRewriteTitle() {
-    return this.title === translate('side-nav.all-series') && this.filter && this.filter.statements.length === 1 && this.filter.statements[0].comparison === FilterComparison.Equal
-  }
-
-  updateFilter(data: FilterEvent<SeriesFilterField, SeriesSortField>) {
-    if (data.filterV2 === undefined) return;
-    this.filter = data.filterV2;
-
-    if (data.isFirst) {
-      this.loadPage();
-      return;
+  protected updateFilter(filter: Filter) {
+    if (!isSameFilter({...filter, sort: null}, {...this.filter(), sort: null})) {
+      this.linkTitle.set(null);
     }
 
-    this.filterUtilityService.updateUrlFromFilter(this.filter).subscribe((_) => {
-      this.loadPage();
-    });
+    this.filter.set(filter as Filter<FilterEntity.Series>);
+    this.filterApplied$.next();
+    this.loadPage();
+    this.filterService.updateUrl(filter, {title: this.linkTitle()}).subscribe();
   }
 
-  loadPage() {
-    this.filterActive = this.filterUtilityService.isFilterActive(this.filter, this.filterActiveCheck);
-    this.loadingSeries = true;
-
-    let filterName = this.route.snapshot.queryParamMap.get('name');
-    filterName = filterName ? filterName.split('�')[0] : null;
-
-    this.title = this.route.snapshot.queryParamMap.get('title') || filterName || this.filter?.name || translate('all-series.title');
-    this.cdRef.markForCheck();
-    this.seriesService.getAllSeriesV2(undefined, undefined, this.filter!).subscribe(series => {
-      this.series = series.result;
-      this.jumpbarKeys = this.jumpbarService.getJumpKeys(this.series, (s: Series) => s.sortName ?? s.name);
-      this.pagination = series.pagination;
-      this.loadingSeries = false;
-      this.cdRef.markForCheck();
-    });
+  protected loadPage() {
+    this.isLoading.set(true);
+    this.hasFailed.set(false);
+    this.reload$.next();
   }
 
-  updateSeries(updatedSeries: Series) {
-    const originalEntity = this.series.find(s => s.id == updatedSeries.id);
-
-    if (originalEntity) {
-      Object.assign(originalEntity, updatedSeries);
-      this.cdRef.markForCheck();
-    }
+  protected updateSeries(updatedSeries: Series) {
+    this.series.update(series => series.map(s => s.id === updatedSeries.id ? Object.assign(s, updatedSeries) : s));
   }
 
-  trackByIdentity = (_: number, item: Series) => `${item.name}_${item.localizedName}_${item.pagesRead}_${item.libraryId}`;
+  protected trackByIdentity = (_: number, item: Series) => `${item.name}_${item.localizedName}_${item.pagesRead}_${item.libraryId}`;
+
+  private loadBrowseTitle(): Observable<string> {
+    const children = this.filter().root.children;
+    const rule = children[0];
+    if (children.length !== 1 || rule.type !== FilterNodeType.Rule) return of('');
+
+    const isList = rule.comparison === FilterRuleComparison.Contains && getListValues(rule).length === 1;
+    if (!isList && rule.comparison !== FilterRuleComparison.Equal) return of('');
+    // Only fields with a browse title are worth a request
+    if (this.browseTitlePipe.transform(rule.field, rule.value) === '') return of('');
+
+    return this.loadValueLabel(rule).pipe(
+      map(label => label ? this.browseTitlePipe.transform(rule.field, label) : ''),
+      catchError(() => of('')),
+    );
+  }
+
+  private loadValueLabel(rule: FilterRule): Observable<string | undefined> {
+    return this.filterService.getCatalogue().pipe(switchMap(catalogue => {
+      const options = getUsableFields(catalogue, FilterEntity.Series).get(rule.field)?.options;
+
+      switch (options?.source) {
+        case FilterOptionSource.Search:
+          return this.filterService.getOptions({field: rule.field, ids: [rule.value]}).pipe(map(page => page.result[0]?.label));
+        case FilterOptionSource.Inline:
+          return of(options.values.find(option => option.value === rule.value)?.label);
+        default:
+          return of(rule.value);
+      }
+    }));
+  }
 }

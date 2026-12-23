@@ -31,6 +31,7 @@ import {QuillTheme, QuillWrapperComponent} from "../../quill-wrapper/quill-wrapp
 import {ContentChange, QuillViewComponent} from "ngx-quill";
 import {AccountService} from "../../../../_services/account.service";
 import {
+  DrawerSizeKey,
   OffCanvasResizeComponent,
   ResizeMode
 } from "../../../../shared/_components/off-canvas-resize/off-canvas-resize.component";
@@ -371,5 +372,6 @@ export class ViewEditAnnotationDrawerComponent implements OnInit {
   protected readonly AnnotationMode = AnnotationMode;
   protected readonly QuillTheme = QuillTheme;
   protected readonly ResizeMode = ResizeMode;
+  protected readonly DrawerSizeKey = DrawerSizeKey;
   protected readonly window = window;
 }

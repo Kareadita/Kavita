@@ -18,4 +18,35 @@
     .dropdown {
         font-size: 0.8rem;
     }
+
+    // Holds a picker component instead of a list of actions. The .sheet variant covers the bottom of the screen on a phone
+    &.picker-menu {
+        flex-direction: column;
+        width: 32rem;
+        max-width: calc(100vw - 1rem);
+        max-height: min(25rem, 45vh);
+        padding: 0;
+        overflow: hidden;
+        color: var(--dropdown-item-text-color);
+        border: 1px solid var(--hr-color);
+        box-shadow: 0 0.5rem 1.5rem var(--elevation-layer11-dark);
+
+        &.show {
+            display: flex;
+        }
+
+        &.sheet {
+            position: fixed;
+            inset: auto 0 0;
+            width: 100%;
+            max-width: none;
+            height: 80vh;
+            height: 80dvh;
+            max-height: none;
+            margin: 0;
+            border-width: 1px 0 0;
+            border-radius: 0.75rem 0.75rem 0 0;
+            box-shadow: 0 0 0 100vmax var(--elevation-layer11-dark);
+        }
+    }
 }

@@ -10,6 +10,7 @@ import {DefaultDatePipe} from "../../_pipes/default-date.pipe";
 import {UtcToLocalTimePipe} from "../../_pipes/utc-to-local-time.pipe";
 import {SettingItemComponent} from "../../settings/_components/setting-item/setting-item.component";
 import {
+  DrawerSizeKey,
   OffCanvasResizeComponent,
   ResizeMode
 } from "../../shared/_components/off-canvas-resize/off-canvas-resize.component";
@@ -43,5 +44,6 @@ export class SmartCollectionDrawerComponent {
   }
 
   protected readonly ResizeMode = ResizeMode;
+  protected readonly DrawerSizeKey = DrawerSizeKey;
   protected readonly window = window;
 }

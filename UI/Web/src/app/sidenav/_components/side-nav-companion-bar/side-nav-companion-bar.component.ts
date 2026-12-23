@@ -20,6 +20,7 @@ import {ToggleService} from "../../../_services/toggle.service";
 /**
  * This should go on all pages which have the side nav present and is not Settings related.
  * Content inside [main] selector should not have any padding top or bottom, they are included in this component.
+ * Content inside [actions] sits at the end of the bar, before the filter button.
  */
 @Component({
   selector: 'app-side-nav-companion-bar',

@@ -1,9 +1,10 @@
 import {Pipe, PipeTransform} from '@angular/core';
-import {SeriesFilterField} from "../_models/metadata/v2/series-filter-field";
 import {translate} from "@jsverse/transloco";
+import {SeriesFieldKey} from '../_models/metadata/v3/series-field-key';
 
 /**
- * Responsible for taking a filter field and value (as a string) and translating into a "Browse X" heading for All Series page
+ * Responsible for taking a filter field key and value (as a string) and translating into a "Browse X" heading for All Series page.
+ * Empty for a field that nothing in the app links to
  * Example: Genre & "Action" -> Browse Action
  * Example: Artist & "Joe Shmo" -> Browse Joe Shmo Works
  */
@@ -12,66 +13,50 @@ import {translate} from "@jsverse/transloco";
 })
 export class BrowseTitlePipe implements PipeTransform {
 
-  transform(field: SeriesFilterField, value: string): string {
+  transform(field: string, value: string): string {
     switch (field) {
-      case SeriesFilterField.PublicationStatus:
+      case SeriesFieldKey.PublicationStatus:
         return translate('browse-title-pipe.publication-status', {value});
-      case SeriesFilterField.AgeRating:
+      case SeriesFieldKey.AgeRating:
         return translate('browse-title-pipe.age-rating', {value});
-      case SeriesFilterField.UserRating:
+      case SeriesFieldKey.UserRating:
         return translate('browse-title-pipe.user-rating', {value});
-      case SeriesFilterField.Tags:
+      case SeriesFieldKey.Tags:
         return translate('browse-title-pipe.tag', {value});
-      case SeriesFilterField.Translators:
+      case SeriesFieldKey.Translators:
         return translate('browse-title-pipe.translator', {value});
-      case SeriesFilterField.Characters:
+      case SeriesFieldKey.Characters:
         return translate('browse-title-pipe.character', {value});
-      case SeriesFilterField.Publisher:
+      case SeriesFieldKey.Publisher:
         return translate('browse-title-pipe.publisher', {value});
-      case SeriesFilterField.Editor:
+      case SeriesFieldKey.Editor:
         return translate('browse-title-pipe.editor', {value});
-      case SeriesFilterField.CoverArtist:
+      case SeriesFieldKey.CoverArtist:
         return translate('browse-title-pipe.artist', {value});
-      case SeriesFilterField.Letterer:
+      case SeriesFieldKey.Letterer:
         return translate('browse-title-pipe.letterer', {value});
-      case SeriesFilterField.Colorist:
+      case SeriesFieldKey.Colorist:
         return translate('browse-title-pipe.colorist', {value});
-      case SeriesFilterField.Inker:
+      case SeriesFieldKey.Inker:
         return translate('browse-title-pipe.inker', {value});
-      case SeriesFilterField.Penciller:
+      case SeriesFieldKey.Penciller:
         return translate('browse-title-pipe.penciller', {value});
-      case SeriesFilterField.Writers:
+      case SeriesFieldKey.Writers:
         return translate('browse-title-pipe.writer', {value});
-      case SeriesFilterField.Genres:
+      case SeriesFieldKey.Genres:
         return translate('browse-title-pipe.genre', {value});
-      case SeriesFilterField.Libraries:
+      case SeriesFieldKey.Libraries:
         return translate('browse-title-pipe.library', {value});
-      case SeriesFilterField.Formats:
+      case SeriesFieldKey.Formats:
         return translate('browse-title-pipe.format', {value});
-      case SeriesFilterField.ReleaseYear:
+      case SeriesFieldKey.ReleaseYear:
         return translate('browse-title-pipe.release-year', {value});
-      case SeriesFilterField.Imprint:
+      case SeriesFieldKey.Imprint:
         return translate('browse-title-pipe.imprint', {value});
-      case SeriesFilterField.Team:
+      case SeriesFieldKey.Team:
         return translate('browse-title-pipe.team', {value});
-      case SeriesFilterField.Location:
+      case SeriesFieldKey.Location:
         return translate('browse-title-pipe.location', {value});
-
-      // These have no natural links in the app to demand a richer title experience
-      case SeriesFilterField.Languages:
-      case SeriesFilterField.CollectionTags:
-      case SeriesFilterField.ReadProgress:
-      case SeriesFilterField.ReadTime:
-      case SeriesFilterField.Path:
-      case SeriesFilterField.FilePath:
-      case SeriesFilterField.WantToRead:
-      case SeriesFilterField.ReadingDate:
-      case SeriesFilterField.AverageRating:
-      case SeriesFilterField.ReadLast:
-      case SeriesFilterField.Summary:
-      case SeriesFilterField.SeriesName:
-      case SeriesFilterField.FileSize:
-      case SeriesFilterField.CollapseSeriesRelationships:
       default:
         return '';
     }

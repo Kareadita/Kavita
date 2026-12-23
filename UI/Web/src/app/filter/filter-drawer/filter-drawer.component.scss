@@ -1,0 +1,30 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.offcanvas-title:focus {
+  outline: none;
+
+  &:focus-visible {
+    outline: 0.125rem solid var(--input-focused-border-color);
+    outline-offset: 0.25rem;
+  }
+}
+
+.results {
+  border-top: 1px solid var(--hr-color);
+}
+
+.sort {
+  flex: 2 1 14rem;
+}
+
+.limit {
+  flex: 1 1 8rem;
+}
+
+.footer {
+  border-top: 1px solid var(--hr-color);
+}

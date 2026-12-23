@@ -2,7 +2,7 @@ import {ChangeDetectionStrategy, Component, inject, input} from '@angular/core';
 import {NgbActiveOffcanvas} from '@ng-bootstrap/ng-bootstrap';
 import {TranslocoDirective} from '@jsverse/transloco';
 import {KavitaplusTooltipComponent} from '../kavitaplus-tooltip/kavitaplus-tooltip.component';
-import {OffCanvasResizeComponent, ResizeMode} from '../../../shared/_components/off-canvas-resize/off-canvas-resize.component';
+import {DrawerSizeKey, OffCanvasResizeComponent, ResizeMode} from '../../../shared/_components/off-canvas-resize/off-canvas-resize.component';
 import {BreakpointService} from '../../../_services/breakpoint.service';
 
 @Component({
@@ -19,6 +19,7 @@ export class KavitaplusDrawerComponent {
   seriesId = input.required<number>();
 
   protected readonly ResizeMode = ResizeMode;
+  protected readonly DrawerSizeKey = DrawerSizeKey;
   protected readonly window = window;
 
   close() {

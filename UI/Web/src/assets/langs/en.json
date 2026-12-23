@@ -951,7 +951,115 @@
 
     "all-series": {
         "title": "All Series",
-        "series-count": "{{common.series-count}}"
+        "series-count": "{{common.series-count}}",
+        "no-data": "{{common.no-data}}",
+        "no-data-description": "No series to show. Change or clear the filter to see more.",
+        "load-failed": "Could not load series"
+    },
+
+    "filter-bar": {
+        "filter": "{{common.filter}}",
+        "rule-count-alt": "Rules: {{count}}"
+    },
+
+    "filter-sort": {
+        "sort-by-alt": "Sort by",
+        "ascending-alt": "Ascending, switch direction",
+        "descending-alt": "Descending, switch direction"
+    },
+
+    "off-canvas-resize": {
+        "handle-alt": "Resize drawer"
+    },
+
+    "filter-drawer": {
+        "title": "{{common.filter}}",
+        "close": "{{common.close}}",
+        "sort-label": "Sort by",
+        "limit-label": "Limit",
+        "no-limit": "No limit",
+        "collapse-label": "Show related series as one",
+        "clear": "{{common.clear}}",
+        "show-results": "Show results",
+        "show-count": "Show {{results}}",
+        "rule-removed": "Rule removed",
+        "group-removed": "Group removed",
+        "rules-cleared": "Rules cleared",
+        "undo": "Undo"
+    },
+
+    "filter-group": {
+        "empty-description": "No rules yet, so everything shows. Start with one of these, or add your own.",
+        "suggest-unread": "Unread",
+        "suggest-writer": "By writer",
+        "suggest-genre": "By genre",
+        "suggest-library": "In a library",
+        "match-label": "Match {{operator}} of these",
+        "operator-alt": "Match all or any",
+        "all": "All",
+        "any": "Any",
+        "where": "Where",
+        "and": "and",
+        "or": "or",
+        "add-rule": "Rule",
+        "add-group": "Group",
+        "choose-field-alt": "Choose a field",
+        "menu-alt": "More for this group",
+        "remove-alt": "Remove group",
+        "duplicate": "Duplicate",
+        "ungroup": "Ungroup",
+        "remove": "{{common.remove}}"
+    },
+
+    "filter-rule": {
+        "choose-field-alt": "Choose a field",
+        "comparison-alt": "{{field}} comparison",
+        "value-alt": "{{field}} value",
+        "unit-alt": "Size unit",
+        "choose-label": "Choose",
+        "loading": "{{common.loading}}",
+        "more-label": "+{{count}} more",
+        "unavailable-one-label": "1 unavailable value",
+        "unavailable-label": "{{count}} unavailable values",
+        "menu-alt": "More for {{field}}",
+        "remove-alt": "Remove {{field}}",
+        "duplicate": "Duplicate",
+        "group": "Put in a group",
+        "remove": "{{common.remove}}",
+        "years-unit": "years",
+        "needs-value": "Needs a value. Ignored until then.",
+        "unavailable-field": "This field isn't available to you. The rule is left out when you apply."
+    },
+
+    "filter-field-picker": {
+        "search-label": "Search all fields",
+        "close": "{{common.close}}",
+        "categories-alt": "Categories",
+        "back-alt": "Back to categories",
+        "kavita-plus-label": "Kavita+",
+        "no-matches": "No field matches"
+    },
+
+    "filter-value-picker": {
+        "search-label": "Search {{field}}",
+        "done": "{{common.done}}",
+        "unavailable-label": "Unavailable value",
+        "no-matches": "Nothing matches",
+        "no-values": "Nothing to choose from yet",
+        "show-more": "Show more",
+        "loading": "{{common.loading}}"
+    },
+
+    "filter-result-count-pipe": {
+        "series": "{{count}} series",
+        "issue": "{{count}} issue",
+        "issues": "{{count}} issues",
+        "reading-list": "{{count}} reading list",
+        "reading-lists": "{{count}} reading lists",
+        "person": "{{count}} person",
+        "people": "{{count}} people",
+        "annotation": "{{count}} annotation",
+        "annotations": "{{count}} annotations"
     },
 
     "all-filters": {

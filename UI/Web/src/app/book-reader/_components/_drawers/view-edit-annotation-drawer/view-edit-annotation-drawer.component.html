@@ -3,6 +3,7 @@
   <app-off-canvas-resize
     [resizeMode]="ResizeMode.Height"
     canvasPosition="bottom"
+    [sizeKey]="DrawerSizeKey.EditAnnotation"
     [minHeight]="200"
     [maxHeight]="window.innerHeight*0.9"
   />
@@ -10,7 +11,7 @@
   <div class="offcanvas-header d-flex flex-column p-2 p-sm-3 pt-0" [ngStyle]="{'border-bottom': '2px solid ' + titleColor()}">
     <div class="d-flex flex-row align-items-center w-100 mb-2 mb-sm-0">
       <div class="flex-shrink-0">
-        <h5 class="offcanvas-title mb-0">
+        <h5 class="offcanvas-title mb-0" ngbAutofocus tabindex="-1">
         <span>
           @if (mode() === AnnotationMode.Create) {
             {{t('create-title')}}

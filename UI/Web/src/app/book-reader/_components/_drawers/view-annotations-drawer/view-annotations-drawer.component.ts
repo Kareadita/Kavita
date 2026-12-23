@@ -5,6 +5,7 @@ import {AnnotationCardComponent} from "../../_annotations/annotation-card/annota
 import {Annotation} from "../../../_models/annotations/annotation";
 import {AnnotationService} from "../../../../_services/annotation.service";
 import {
+  DrawerSizeKey,
   OffCanvasResizeComponent,
   ResizeMode
 } from "../../../../shared/_components/off-canvas-resize/off-canvas-resize.component";
@@ -55,4 +56,5 @@ export class ViewAnnotationsDrawerComponent {
 
   protected readonly window = window;
   protected readonly ResizeMode = ResizeMode;
+  protected readonly DrawerSizeKey = DrawerSizeKey;
 }

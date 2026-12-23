@@ -1,0 +1,66 @@
+:host {
+  display: block;
+}
+
+.controls {
+  min-width: 0;
+}
+
+.field {
+  flex: 1.25 1 10.5rem;
+  min-width: 0;
+}
+
+.comparison {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+
+.value {
+  flex: 1.5 1 11rem;
+  min-width: 0;
+}
+
+// Bootstrap gives a select in a group the full width, which leaves no room for the number
+.unit {
+  flex: 0 0 5.25rem;
+  width: auto;
+}
+
+.input-group-text {
+  color: var(--input-text-color);
+  background-color: var(--elevation-layer4);
+  border-color: var(--input-border-color);
+}
+
+.names {
+  min-width: 0;
+}
+
+.tag {
+  max-width: 100%;
+  padding: 0 0.375rem;
+  background-color: var(--elevation-layer8);
+  border-radius: 0.25rem;
+
+  &.unavailable {
+    color: var(--warning-color);
+  }
+}
+
+.placeholder-text {
+  color: var(--input-placeholder-color);
+}
+
+.message {
+  font-size: 0.8125rem;
+  color: var(--accent-text-color);
+
+  i {
+    color: var(--warning-color);
+  }
+}
+
+.no-caret::after {
+  display: none;
+}

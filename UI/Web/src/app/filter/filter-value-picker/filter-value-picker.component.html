@@ -1,0 +1,32 @@
+<ng-container *transloco="let t; prefix: 'filter-value-picker'">
+  @if (showsSearch() || breakpointService.isMobile()) {
+    <div class="d-flex align-items-center justify-content-end gap-2 p-2">
+      @if (showsSearch()) {
+        <app-filter-field class="flex-fill" [(query)]="query" [label]="t('search-label', {field: field().label})" />
+      }
+      @if (breakpointService.isMobile()) {
+        <button type="button" class="btn btn-primary" (click)="closed.emit()">{{t('done')}}</button>
+      }
+    </div>
+  }
+
+  <div class="options flex-fill p-2" [class.pt-0]="showsSearch()" [attr.role]="isSingle() ? 'radiogroup' : 'group'" [attr.aria-label]="field().label">
+    @for (option of options(); track option.value) {
+      <label class="option d-flex align-items-center gap-2">
+        <input class="form-check-input flex-shrink-0 mt-0" [type]="isSingle() ? 'radio' : 'checkbox'" [name]="groupName"
+               [checked]="values().includes(option.value)" (change)="toggle(option)" />
+        {{option.label ?? t('unavailable-label')}}
+      </label>
+    } @empty {
+      @if (!isLoading()) {
+        <p class="hint p-2 mb-0">{{query().trim() ? t('no-matches') : t('no-values')}}</p>
+      }
+    }
+
+    @if (hasMore()) {
+      <button type="button" class="btn btn-secondary-text w-100" (click)="loadMore()">{{isLoading() ? t('loading') : t('show-more')}}</button>
+    } @else if (isLoading()) {
+      <p class="hint p-2 mb-0">{{t('loading')}}</p>
+    }
+  </div>
+</ng-container>

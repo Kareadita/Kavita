@@ -4,6 +4,7 @@ import {Router} from "@angular/router";
 import {DownloadService} from '../../../shared/_services/download.service';
 import {TranslocoDirective} from "@jsverse/transloco";
 import {
+  DrawerSizeKey,
   OffCanvasResizeComponent,
   ResizeMode
 } from "../../../shared/_components/off-canvas-resize/off-canvas-resize.component";
@@ -73,5 +74,6 @@ export class DownloadQueueDrawerComponent {
   }
 
   protected readonly ResizeMode = ResizeMode;
+  protected readonly DrawerSizeKey = DrawerSizeKey;
   protected readonly window = window;
 }

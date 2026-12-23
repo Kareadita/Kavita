@@ -1,0 +1,56 @@
+<ng-container *transloco="let t; prefix: 'filter-drawer'">
+  @if (!breakpointService.isMobile()) {
+    <app-off-canvas-resize [resizeMode]="ResizeMode.Width" canvasPosition="end" [sizeKey]="DrawerSizeKey.Filter" [defaultSize]="704"
+                           [minWidth]="400" [maxWidth]="maxWidth()" />
+  }
+
+  <div class="offcanvas-header">
+    <h5 #heading class="offcanvas-title" id="filter-drawer-title" tabindex="-1">{{t('title')}}</h5>
+    <button type="button" class="btn-close" ngbAutofocus [attr.aria-label]="t('close')" (click)="close()"></button>
+  </div>
+
+  <div class="offcanvas-body pt-0">
+    <app-filter-group [group]="draft().root" [catalogue]="catalogue()" [entity]="draft().entity" (edited)="edit($event)" />
+
+    <div class="results d-flex flex-wrap gap-3 mt-3 pt-3">
+      <div class="sort">
+        <span class="form-label d-block" aria-hidden="true">{{t('sort-label')}}</span>
+        <app-filter-sort [filter]="draft()" [catalogue]="catalogue()" (changed)="changeSort($event)" />
+      </div>
+      <div class="limit">
+        <label class="form-label" for="filter-drawer-limit">{{t('limit-label')}}</label>
+        <input id="filter-drawer-limit" type="number" min="0" step="1" class="form-control" [placeholder]="t('no-limit')"
+               [value]="draft().limit || ''" (input)="changeLimit($event)" />
+      </div>
+      @if (draft().entity === FilterEntity.Series) {
+        <div class="form-check w-100">
+          <input id="filter-drawer-collapse" type="checkbox" class="form-check-input" [checked]="collapsesRelated()" (change)="changeCollapse($event)" />
+          <label class="form-check-label" for="filter-drawer-collapse">{{t('collapse-label')}}</label>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="footer p-3">
+    @if (undo(); as step) {
+      <div class="d-flex align-items-center justify-content-between gap-2 mb-2" role="status">
+        <span>
+          @switch (step.removed) {
+            @case (FilterNodeType.Rule) { {{t('rule-removed')}} }
+            @case (FilterNodeType.Group) { {{t('group-removed')}} }
+            @default { {{t('rules-cleared')}} }
+          }
+        </span>
+        <button type="button" class="btn btn-outline-secondary" (click)="undoRemoval(step)">{{t('undo')}}</button>
+      </div>
+    }
+    <div class="d-flex justify-content-between gap-2">
+      <button type="button" class="btn btn-secondary-text" [disabled]="!hasRules()" (click)="clear()">{{t('clear')}}</button>
+      @let total = count();
+      <button type="button" class="btn btn-primary" [disabled]="isApplying()" (click)="apply()">
+        {{total === undefined ? t('show-results') : t('show-count', {results: total | filterResultCount: draft().entity})}}
+      </button>
+      <span class="visually-hidden" aria-live="polite">{{total === undefined ? '' : (total | filterResultCount: draft().entity)}}</span>
+    </div>
+  </div>
+</ng-container>

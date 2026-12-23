@@ -1,0 +1,29 @@
+:host {
+  display: block;
+}
+
+.nested {
+  min-width: 0;
+  background-color: var(--elevation-layer1);
+  border: 1px solid var(--hr-color);
+  border-radius: 0.5rem;
+}
+
+app-filter-rule {
+  min-width: 0;
+}
+
+.join {
+  width: 3rem;
+  padding-top: 0.4375rem;
+  color: var(--accent-text-color);
+}
+
+.chosen {
+  color: var(--btn-primary-text-color);
+  background-color: var(--btn-primary-bg-color);
+}
+
+.no-caret::after {
+  display: none;
+}

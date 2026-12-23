@@ -1,0 +1,66 @@
+<ng-container *transloco="let t; prefix: 'filter-field-picker'">
+  <div class="d-flex align-items-center gap-2 p-2">
+    <app-filter-field class="flex-fill" [(query)]="query" [label]="t('search-label')" />
+    @if (breakpointService.isMobile()) {
+      <button type="button" class="btn-close position-static flex-shrink-0 mt-0" [attr.aria-label]="t('close')" (click)="closed.emit()"></button>
+    }
+  </div>
+
+  @if (query().trim()) {
+    <div class="fields results flex-fill px-2 pb-2">
+      @for (match of matches(); track match.field.key) {
+        <ng-container [ngTemplateOutlet]="fieldOption" [ngTemplateOutletContext]="{field: match.field, category: match.category}" />
+      } @empty {
+        <p class="hint p-2 mb-0">{{t('no-matches')}}</p>
+      }
+    </div>
+  } @else if (categories().length > 1) {
+    <div class="columns d-flex flex-fill">
+      <div class="categories px-2 pb-2" role="group" [attr.aria-label]="t('categories-alt')"
+           [class.d-none]="breakpointService.isMobile() && showsFields()">
+        @for (category of categories(); track category.value) {
+          <button type="button" class="option category w-100 d-flex justify-content-between align-items-center gap-2"
+                  [class.selected]="category.value === activeCategory().value"
+                  [attr.aria-pressed]="category.value === activeCategory().value" (click)="openCategory(category)">
+            {{category.label}}
+            @if (breakpointService.isMobile()) {
+              <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            }
+          </button>
+        }
+      </div>
+      <div class="fields flex-fill px-2 pb-2" role="group" [attr.aria-label]="activeCategory().label"
+           [class.d-none]="breakpointService.isMobile() && !showsFields()">
+        @if (breakpointService.isMobile()) {
+          <button type="button" class="option w-100 d-flex align-items-center gap-2 fw-bold" (click)="showsFields.set(false)">
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+            <span class="visually-hidden">{{t('back-alt')}}</span>
+            {{activeCategory().label}}
+          </button>
+        }
+        @for (field of activeCategory().fields; track field.key) {
+          <ng-container [ngTemplateOutlet]="fieldOption" [ngTemplateOutletContext]="{field}" />
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="fields flex-fill px-2 pb-2">
+      @for (field of categories()[0]?.fields; track field.key) {
+        <ng-container [ngTemplateOutlet]="fieldOption" [ngTemplateOutletContext]="{field}" />
+      }
+    </div>
+  }
+
+  <ng-template #fieldOption let-field="field" let-category="category">
+    <button type="button" class="option w-100 d-flex justify-content-between align-items-center gap-2"
+            [class.selected]="field.key === selected()" [attr.aria-current]="field.key === selected() ? 'true' : null"
+            (click)="picked.emit(field)">
+      {{field.label}}
+      @if (category) {
+        <small>{{category}}</small>
+      } @else if (field.requiresKavitaPlus && field.category !== FilterFieldCategory.KavitaPlus) {
+        <small>{{t('kavita-plus-label')}}</small>
+      }
+    </button>
+  </ng-template>
+</ng-container>

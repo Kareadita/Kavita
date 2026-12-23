@@ -1,0 +1,83 @@
+<ng-container *transloco="let t; prefix: 'filter-group'">
+  @if (isEmptyFilter()) {
+    <p>{{t('empty-description')}}</p>
+    <div class="d-flex flex-wrap gap-2 mb-2">
+      @for (suggestion of suggestions(); track suggestion.name) {
+        <button type="button" class="btn btn-outline-secondary" (click)="addRule(suggestion.field, suggestion.value)">
+          @switch (suggestion.name) {
+            @case (SuggestionName.Unread) { {{t('suggest-unread')}} }
+            @case (SuggestionName.Writer) { {{t('suggest-writer')}} }
+            @case (SuggestionName.Genre) { {{t('suggest-genre')}} }
+            @case (SuggestionName.Library) { {{t('suggest-library')}} }
+          }
+        </button>
+      }
+    </div>
+  } @else {
+    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+      <app-transloco-inject key="filter-group.match-label">
+        <ng-template translocoSlot="operator">
+          <div class="btn-group btn-group-sm mx-1" role="group" [attr.aria-label]="t('operator-alt')">
+            <button type="button" class="btn btn-outline-secondary" [class.chosen]="group().op === FilterOperator.And" [attr.aria-pressed]="group().op === FilterOperator.And"
+                    (click)="setOperator(FilterOperator.And)">{{t('all')}}</button>
+            <button type="button" class="btn btn-outline-secondary" [class.chosen]="group().op === FilterOperator.Or" [attr.aria-pressed]="group().op === FilterOperator.Or"
+                    (click)="setOperator(FilterOperator.Or)">{{t('any')}}</button>
+          </div>
+        </ng-template>
+      </app-transloco-inject>
+
+      @if (depth() > 0) {
+        <div class="d-flex flex-shrink-0">
+          <div ngbDropdown>
+            <button #menuToggle type="button" ngbDropdownToggle class="btn btn-actions no-caret" aria-haspopup="menu" [attr.aria-label]="t('menu-alt')">
+              <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
+            </button>
+            <div ngbDropdownMenu role="menu">
+              <button ngbDropdownItem role="menuitem" (click)="menuToggle.focus(); duplicated.emit()">{{t('duplicate')}}</button>
+              <button ngbDropdownItem role="menuitem" (click)="ungrouped.emit()">{{t('ungroup')}}</button>
+              <button ngbDropdownItem role="menuitem" (click)="removed.emit()">{{t('remove')}}</button>
+            </div>
+          </div>
+          <button type="button" class="btn btn-actions phone-hidden" [attr.aria-label]="t('remove-alt')" (click)="removed.emit()">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </div>
+      }
+    </div>
+
+    <div class="d-flex flex-column gap-2 mb-2">
+      @for (child of group().children; track child.id) {
+        <div class="d-flex align-items-start gap-2">
+          <span class="join phone-hidden flex-shrink-0">{{$first ? t('where') : group().op === FilterOperator.And ? t('and') : t('or')}}</span>
+          @if (child.type === FilterNodeType.Group) {
+            <app-filter-group class="nested flex-fill p-2" [group]="child" [catalogue]="catalogue()" [entity]="entity()" [depth]="depth() + 1"
+                              [autoOpen]="child.id === newNodeId()" (edited)="changeGroup($event)" (duplicated)="duplicate(child)"
+                              (ungrouped)="ungroupChild(child)" (removed)="remove(child)" />
+          } @else {
+            <app-filter-rule class="flex-fill" [rule]="child" [catalogue]="catalogue()" [entity]="entity()" [canGroup]="canNest()"
+                             [autoFocus]="child.id === newNodeId()" (changed)="changeRule($event)" (duplicated)="duplicate(child)"
+                             (grouped)="wrap(child)" (removed)="remove(child)" />
+          }
+        </div>
+      }
+    </div>
+  }
+
+  <div class="d-flex gap-2">
+    <div ngbDropdown #addDropdown="ngbDropdown" autoClose="outside" [display]="breakpointService.isMobile() ? 'static' : 'dynamic'">
+      <button #addButton type="button" ngbDropdownToggle class="btn btn-outline-secondary no-caret" aria-haspopup="dialog">
+        <i class="fa-solid fa-plus me-1" aria-hidden="true"></i>{{t('add-rule')}}
+      </button>
+      <div ngbDropdownMenu role="dialog" class="picker-menu" [class.sheet]="breakpointService.isMobile()" [attr.aria-label]="t('choose-field-alt')">
+        @if (addDropdown.isOpen()) {
+          <app-filter-field-picker [catalogue]="catalogue()" [entity]="entity()" (picked)="addRule($event)" (closed)="addDropdown.close()" />
+        }
+      </div>
+    </div>
+    @if (canNest()) {
+      <button type="button" class="btn btn-outline-secondary" (click)="addGroup()">
+        <i class="fa-solid fa-plus me-1" aria-hidden="true"></i>{{t('add-group')}}
+      </button>
+    }
+  </div>
+</ng-container>
