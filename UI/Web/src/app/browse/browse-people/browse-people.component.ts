@@ -115,10 +115,8 @@ export class BrowsePeopleComponent {
     if (data.filterV2 === undefined) return;
     this.filter = data.filterV2;
 
-    if (data.isFirst) {
-      this.loadData();
-      return;
-    }
+    // The filter emits its presets once on init, which the constructor already loaded
+    if (data.isFirst) return;
 
     this.filterUtilityService.updateUrlFromFilter(this.filter).subscribe((_) => {
       this.loadData();
