@@ -69,6 +69,7 @@
     "send-to-device-status": "Transferring files to your device",
     "generic-send-to": "There was an error sending the file(s) to the device",
     "series-doesnt-exist": "Series does not exist",
+    "series-not-matched-covers": "This series is not matched. Match it first to see Kavita+ covers.",
     "series-name-exists": "A series with this name already exists in this library",
     "series-name-orphans-files": "Changing this name would split files that are currently merged into this series",
     "series-localized-name-exists": "Another series in this library already uses this name",

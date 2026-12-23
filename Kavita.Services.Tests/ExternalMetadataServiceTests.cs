@@ -4,6 +4,7 @@ using Hangfire;
 using Kavita.API.Database;
 using Kavita.API.Repositories;
 using Kavita.API.Services;
+using Kavita.Common;
 using Kavita.API.Services.Metadata;
 using Kavita.API.Services.Plus;
 using Kavita.API.Services.SignalR;
@@ -4421,6 +4422,7 @@ public class ExternalMetadataServiceTests: AbstractDbTest
                 .WithChapter(new ChapterBuilder("2").Build())
                 .Build())
             .Build();
+        series.MangaBakaId = 1;
         var volume = series.Volumes[0];
         volume.CoverImageFile = new ImageFile
         {
@@ -4461,6 +4463,7 @@ public class ExternalMetadataServiceTests: AbstractDbTest
                 .WithChapter(new ChapterBuilder("1").Build())
                 .Build())
             .Build();
+        series.MangaBakaId = 1;
         var chapterRow = new ImageFile
         {
             Kind = ImageKind.ChapterCover,
@@ -4504,6 +4507,7 @@ public class ExternalMetadataServiceTests: AbstractDbTest
                 .WithChapter(new ChapterBuilder("1").Build())
                 .Build())
             .Build();
+        series.MangaBakaId = 1;
         var chapter = series.Volumes[0].Chapters[0];
         var chapterRow = new ImageFile
         {
@@ -4535,6 +4539,35 @@ public class ExternalMetadataServiceTests: AbstractDbTest
         var volume = await context.Volume.SingleAsync(v => v.SeriesId == series.Id);
         Assert.Equal(chapterRow.Id, volume.CoverImageFileId);
         Assert.True(volume.CoverImageLocked);
+    }
+
+    [Fact]
+    public async Task GetExternalCovers_UnmatchedSeries_Throws()
+    {
+        var (unitOfWork, context, mapper) = await CreateDatabase();
+        await Setup(unitOfWork, context, mapper);
+
+        var series = new SeriesBuilder("Test - Unmatched Covers")
+            .WithLibraryId(1)
+            .WithMetadata(new SeriesMetadataBuilder().Build())
+            .Build();
+        context.Series.Attach(series);
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        // Covers are available (cached from before), but must not be returned
+        var externalMetadataService = CreateCoverService(unitOfWork, mapper, Substitute.For<ICoverDbService>(),
+            Substitute.For<IImageFileService>(), [CreateCoverFromSpec("Volume|1|en|wrong-series")]);
+
+        var ex = await Assert.ThrowsAsync<KavitaException>(() => externalMetadataService.GetExternalCovers(series.Id));
+        Assert.Equal("series-not-matched-covers", ex.Message);
+
+        var tracked = await context.Series.FirstAsync(s => s.Id == series.Id);
+        tracked.MangaBakaId = 1;
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        Assert.Single(await externalMetadataService.GetExternalCovers(series.Id));
     }
 
     private static ExternalMetadataService CreateCoverService(IUnitOfWork unitOfWork, IMapper mapper,

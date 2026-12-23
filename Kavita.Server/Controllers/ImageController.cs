@@ -9,6 +9,7 @@ using Kavita.API.Services;
 using Kavita.API.Services.Metadata;
 using Kavita.API.Services.Plus;
 using Kavita.API.Services.ReadingLists;
+using Kavita.Common;
 using Kavita.Models.Constants;
 using Kavita.Models.DTOs.KavitaPlus.ExternalMetadata.Covers;
 using Kavita.Models.Images;
@@ -289,7 +290,7 @@ public class ImageController(IUnitOfWork unitOfWork, IDirectoryService directory
     [SeriesAccess]
     public async Task<ActionResult<List<ExternalCoverResponseDto>>> GetExternalCoverImagesForSeries(int seriesId)
     {
-        return Ok(await externalMetadataService.GetExternalCovers(seriesId, null, null, HttpContext.RequestAborted));
+        return await GetExternalCovers(seriesId, null, null);
     }
 
     [HttpGet("external/volume")]
@@ -297,7 +298,7 @@ public class ImageController(IUnitOfWork unitOfWork, IDirectoryService directory
     [VolumeAccess]
     public async Task<ActionResult<List<ExternalCoverResponseDto>>> GetExternalCoverImagesForVolume(int seriesId, int volumeId)
     {
-        return Ok(await externalMetadataService.GetExternalCovers(seriesId, volumeId, null, HttpContext.RequestAborted));
+        return await GetExternalCovers(seriesId, volumeId, null);
     }
 
     [HttpGet("external/chapter")]
@@ -305,6 +306,18 @@ public class ImageController(IUnitOfWork unitOfWork, IDirectoryService directory
     [ChapterAccess]
     public async Task<ActionResult<List<ExternalCoverResponseDto>>> GetExternalCoverImagesForChapter(int seriesId, int chapterId)
     {
-        return Ok(await externalMetadataService.GetExternalCovers(seriesId, null, chapterId, HttpContext.RequestAborted));
+        return await GetExternalCovers(seriesId, null, chapterId);
+    }
+
+    private async Task<ActionResult<List<ExternalCoverResponseDto>>> GetExternalCovers(int seriesId, int? volumeId, int? chapterId)
+    {
+        try
+        {
+            return Ok(await externalMetadataService.GetExternalCovers(seriesId, volumeId, chapterId, HttpContext.RequestAborted));
+        }
+        catch (KavitaException ex)
+        {
+            return BadRequest(await localizationService.TranslateAsync(UserId, ex.Message));
+        }
     }
 }

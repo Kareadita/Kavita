@@ -17,7 +17,7 @@ import {TabTitlePipe} from "../../_pipes/tab-title.pipe";
 import {Tabs} from "../../_models/tabs";
 import {CoverImageChooserConfig, CoverImageOption} from "../../_services/cover-chooser-config-factory.service";
 import {NgTemplateOutlet} from "@angular/common";
-import {Observable} from "rxjs";
+import {catchError, Observable, of} from "rxjs";
 import {
   FileDragAndDropUploadComponent
 } from "../../shared/file-drag-and-drop-upload/file-drag-and-drop-upload.component";
@@ -62,6 +62,7 @@ export class CoverImageChooserComponent  {
   protected readonly uploadedImages = signal<CoverImageOption[]>([]);
   protected readonly kavitaplusImages = signal<CoverImageOption[]>([]);
   protected readonly kavitaplusImagesLoaded = signal(false);
+  protected readonly kavitaplusError = signal<string | null>(null);
   protected readonly otherImages = signal<CoverImageOption[]>([]);
   protected readonly selectedOptionKey = signal<string | null>(null);
 
@@ -153,7 +154,13 @@ export class CoverImageChooserComponent  {
       this.config().chapterFunc!.subscribe(items => {this.chapterImages.set(items)});
     } else if (tabId === Tabs.KavitaPlus && !this.kavitaPlusLoaded && this.config().kavitaplusFunc) {
       this.kavitaPlusLoaded = true;
-      this.config().kavitaplusFunc!.subscribe(items => {
+      this.config().kavitaplusFunc!.pipe(
+        catchError(err => {
+          const reason = err?.status === 400 && typeof err.error === 'string' ? err.error : translate('errors.generic');
+          this.kavitaplusError.set(reason);
+          return of([]);
+        })
+      ).subscribe(items => {
         this.kavitaplusImages.set(items);
         this.kavitaplusImagesLoaded.set(true);
       });
