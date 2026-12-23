@@ -106,7 +106,7 @@ public static class SeriesFilterFieldValueConverter
                 .Where(s => !string.IsNullOrEmpty(s))
                 .Select(x => (MangaFormat) Enum.Parse(typeof(MangaFormat), x))
                 .ToList(),
-            SeriesFilterField.ReadTime => string.IsNullOrEmpty(value) ? 0 : int.Parse(value),
+            SeriesFilterField.ReadTime => value.AsFloat(),
             SeriesFilterField.AverageRating => string.IsNullOrEmpty(value) ? 0f : value.AsFloat(),
             SeriesFilterField.FileSize => value.ParseHumanReadableBytes(),
             SeriesFilterField.CommunityRating => string.IsNullOrEmpty(value) ? 0f : value.AsFloat(),

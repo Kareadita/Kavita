@@ -61,7 +61,7 @@ public static class SeriesFilterEngine
                 .Where(i => i.ReadingList.Promoted || i.ReadingList.AppUserId == userId)),
             SeriesFilterField.Formats => SeriesFilter.HasFormat(comparison, (IList<MangaFormat>) value),
             SeriesFilterField.ReleaseYear => SeriesFilter.HasReleaseYear(comparison, (int) value),
-            SeriesFilterField.ReadTime => SeriesFilter.HasAverageReadTime(comparison, (int) value),
+            SeriesFilterField.ReadTime => SeriesFilter.HasAverageReadTime(comparison, (float) value),
             SeriesFilterField.ReadingDate => SeriesFilter.HasReadingDate(comparison, (DateTime) value, userId),
             SeriesFilterField.ReadLast => SeriesFilter.HasReadLast(comparison, (int) value, userId),
             SeriesFilterField.AverageRating => SeriesFilter.HasAverageRating(comparison, (float) value),

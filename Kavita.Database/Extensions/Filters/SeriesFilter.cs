@@ -98,7 +98,7 @@ public static class SeriesFilter
         };
     }
 
-    public static Expression<Func<Series, bool>>? HasAverageReadTime(FilterComparison comparison, int avgReadTime)
+    public static Expression<Func<Series, bool>>? HasAverageReadTime(FilterComparison comparison, float avgReadTime)
     {
         if (avgReadTime < 0) return null;
 
