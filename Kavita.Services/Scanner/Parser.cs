@@ -127,7 +127,9 @@ public static partial class Parser
     /// <summary>
     /// Recognizes the Special token only
     /// </summary>
-    private static readonly Regex SpecialTokenRegex = new(@"SP\d+",
+    /// <remarks>If SP\d+ is in the filename, we force treat it as a special regardless if volume or chapter might have been found.</remarks>
+    /// <remarks>Cannot be prefixed by characters or numbers</remarks>
+    private static readonly Regex SpecialMarkerRegex = new(@"(?<![a-z0-9])SP(?<Index>\d+)",
         MatchOptions, RegexTimeout);
 
     /// <summary>
@@ -730,12 +732,6 @@ public static partial class Parser
         MatchOptions, RegexTimeout
     );
 
-    // If SP\d+ is in the filename, we force treat it as a special regardless if volume or chapter might have been found.
-    private static readonly Regex SpecialMarkerRegex = new Regex(
-        @"SP\d+",
-        MatchOptions, RegexTimeout
-    );
-
     private static readonly Regex EmptySpaceRegex = new Regex(
         @"\s{2,}",
         MatchOptions, RegexTimeout
@@ -788,9 +784,7 @@ public static partial class Parser
 
     public static int ParseSpecialIndex(string filePath)
     {
-        var match = SpecialMarkerRegex.Match(filePath).Value.Replace("SP", string.Empty);
-        if (string.IsNullOrEmpty(match)) return 0;
-        return int.Parse(match);
+        return int.TryParse(SpecialMarkerRegex.Match(filePath).Groups["Index"].Value, out var index) ? index : 0;
     }
 
     public static bool IsSpecial(string? filePath, LibraryType type)
@@ -1199,7 +1193,7 @@ public static partial class Parser
     public static string CleanSpecialTitle(string? name)
     {
         if (string.IsNullOrEmpty(name)) return string.Empty;
-        var cleaned = SpecialTokenRegex.Replace(name.Replace('_', ' '), string.Empty).Trim();
+        var cleaned = SpecialMarkerRegex.Replace(name.Replace('_', ' '), string.Empty).Trim();
 
         return string.IsNullOrEmpty(cleaned) ? name : cleaned;
     }
