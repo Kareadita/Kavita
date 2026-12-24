@@ -1,5 +1,6 @@
-import {DOCUMENT, NgClass, NgTemplateOutlet} from '@angular/common';
+import {DOCUMENT, Location, NgClass, NgTemplateOutlet} from '@angular/common';
 import {
+  afterNextRender,
   AfterViewInit,
   ChangeDetectionStrategy,
   Component,
@@ -7,8 +8,10 @@ import {
   contentChild,
   DestroyRef,
   effect,
+  ElementRef,
   EventEmitter,
   inject,
+  Injector,
   input,
   output,
   signal,
@@ -17,7 +20,7 @@ import {
   viewChild,
   WritableSignal
 } from '@angular/core';
-import {NavigationStart, Router} from '@angular/router';
+import {NavigationCancel, NavigationError, NavigationStart, Router} from '@angular/router';
 import {VirtualScrollerComponent} from '@kareadita/ngx-virtual-scroller';
 import {LoadingComponent} from "../../shared/loading/loading.component";
 import {EmptyStateComponent} from "../../shared/_components/empty-state/empty-state.component";
@@ -36,9 +39,16 @@ import {JumpbarService} from "../../_services/jumpbar.service";
 import {Pagination} from "../../_models/pagination";
 import {JumpKey} from "../../_models/jumpbar/jump-key";
 import {FilterEvent, SeriesSortField} from "../../_models/metadata/series-filter";
+import {PagedSource} from "../../_helpers/paged-source";
+import {ResumePosition} from "../../_models/jumpbar/resume-position";
+import {CardPlaceholderComponent} from "../card-placeholder/card-placeholder.component";
 
 
 const ANIMATION_TIME_MS = 0;
+const scrollCheckMs = 100;
+/** Scrolling past more cards than this between two checks is dragging the scrollbar. Nothing loads until it slows down */
+const fastScrollSlots = 100;
+const minJumpKeys = 4;
 
 /**
  * Provides a virtualized card layout, jump bar, and metadata filter bar.
@@ -50,11 +60,11 @@ const ANIMATION_TIME_MS = 0;
  * - For card layout
  *    - Pass an identity function for trackby
  *    - Pass a pagination object for the total count
- *    - Pass the items
+ *    - Pass the items or a source that loads them in pages
  */
 @Component({
   selector: 'app-card-detail-layout',
-  imports: [LoadingComponent, VirtualScrollerComponent, CardActionablesComponent, MetadataFilterComponent, TranslocoDirective, NgTemplateOutlet, NgClass, EmptyStateComponent],
+  imports: [LoadingComponent, VirtualScrollerComponent, CardActionablesComponent, MetadataFilterComponent, TranslocoDirective, NgTemplateOutlet, NgClass, EmptyStateComponent, CardPlaceholderComponent],
   templateUrl: './card-detail-layout.component.html',
   styleUrls: ['./card-detail-layout.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -66,12 +76,18 @@ export class CardDetailLayoutComponent<TFilter extends number, TSort extends num
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly metadataService = inject(MetadataService);
+  private readonly location = inject(Location);
+  private readonly injector = inject(Injector);
 
 
   header = input('');
   isLoading = input(false);
   pagination = input<Pagination | undefined>();
   items = input<any[]>([]);
+  /**
+   * Loads the items in pages, wherever the reader is. Use instead of items, pagination, jumpBarKeys and customSort
+   */
+  source = input<PagedSource<any>>();
 
   /**
    * Parent scroll for virtualize pagination
@@ -119,11 +135,44 @@ export class CardDetailLayoutComponent<TFilter extends number, TSort extends num
   topBar = contentChild<TemplateRef<any>>('topBar');
 
   private virtualScroller = viewChild(VirtualScrollerComponent);
+  private scrollElement = viewChild(VirtualScrollerComponent, {read: ElementRef<HTMLElement>});
+  private grid = viewChild<ElementRef<HTMLElement>>('container');
 
   bufferAmount: number = 1;
   resumed: boolean = false;
 
   private viewportHeight = signal(0);
+
+  private place: ResumePosition = {slot: 0, offset: 0};
+  private columns = 0;
+  private lastCheckedSlot = 0;
+  private scrollCheck: ReturnType<typeof setTimeout> | undefined;
+  private isLeaving = false;
+
+  /** Slot numbers for a source. A new array makes the scroller measure and draw everything again, so loading a page must not make one */
+  protected readonly rows = computed(() => {
+    const source = this.source();
+    return source ? Array.from({length: source.total()}, (_, slot) => slot) : this.items();
+  });
+
+  protected readonly isBusy = computed(() => {
+    const source = this.source();
+    return !!source && !!this.virtualScroller()?.viewPortItems.some(slot => source.itemAt(slot) === undefined);
+  });
+
+  protected readonly showJumpBar = computed(() => {
+    const viewport = this.virtualScroller()?.viewPortInfo;
+    const overflows = (viewport?.maxScrollPosition ?? 0) > 0;
+    const hasKeys = this.jumpBarKeysToRender().length >= minJumpKeys;
+
+    const source = this.source();
+    if (!source) return hasKeys && this.items().length > 0 && overflows;
+    if (!source.hasLetters || source.total() === 0) return false;
+
+    // Keeps the bar's width free until the letters are in. Adding it later could drop a column and move every card
+    const isMeasured = (viewport?.endIndex ?? 0) > 0;
+    return (hasKeys || source.jumpKeys() === undefined) && (overflows || !isMeasured);
+  });
 
   filterSignal: WritableSignal<FilterV2<number, number> | undefined> = signal(undefined);
 
@@ -135,7 +184,8 @@ export class CardDetailLayoutComponent<TFilter extends number, TSort extends num
   });
 
   jumpBarKeysToRender = computed(() => {
-    const keys = this.jumpBarKeys();
+    const source = this.source();
+    const keys = source ? source.jumpKeys() ?? [] : this.jumpBarKeys();
     const height = this.viewportHeight();
     return height > 0
       ? this.jumpbarService.generateJumpBar(keys, height)
@@ -148,6 +198,7 @@ export class CardDetailLayoutComponent<TFilter extends number, TSort extends num
     const filter = this.filterSignal();
     const entityType = this.entityType();
 
+    if (this.source()) return false;
     if (customSort) return true;
     if (filteringDisabled) return false;
 
@@ -157,9 +208,51 @@ export class CardDetailLayoutComponent<TFilter extends number, TSort extends num
     return (defaultOptions !== filter?.sortOptions?.sortField) || !filter?.sortOptions?.isAscending;
   });
 
-  trackItem = (index: number, item: any) => this.trackByIdentity()(index, item);
+  trackItem = (index: number, item: any) => {
+    const source = this.source();
+    if (!source) return this.trackByIdentity()(index, item);
+
+    const loaded = source.itemAt(item);
+    return loaded === undefined ? `slot-${item}` : this.trackByIdentity()(item, loaded);
+  };
 
   constructor() {
+    this.router.events.pipe(takeUntilDestroyed()).subscribe(event => {
+      if (event instanceof NavigationStart) {
+        // On browser back the address bar already shows the next page, so the place would be saved under the wrong address
+        if (event.navigationTrigger !== 'popstate') {
+          this.savePlace();
+        }
+        this.isLeaving = true;
+      } else if (event instanceof NavigationCancel || event instanceof NavigationError) {
+        this.isLeaving = false;
+      }
+    });
+
+    effect(onCleanup => {
+      const source = this.source();
+      const scroller = this.virtualScroller();
+      const element = this.scrollElement()?.nativeElement;
+      if (!source || !scroller || !element) return;
+
+      const check = () => this.checkScroll(source);
+      const changes = scroller.vsChange.subscribe(check);
+      element.addEventListener('scroll', check, {passive: true});
+      const resizes = new ResizeObserver(() => this.keepPlace());
+      resizes.observe(element);
+
+      // The scroller gets the new list in this render
+      afterNextRender(() => this.goTo(source, source.start), {injector: this.injector});
+
+      onCleanup(() => {
+        changes.unsubscribe();
+        element.removeEventListener('scroll', check);
+        resizes.disconnect();
+        clearTimeout(this.scrollCheck);
+        this.scrollCheck = undefined;
+      });
+    });
+
     // Save jump key on navigation away
     this.router.events.pipe(
       filter(event => event instanceof NavigationStart),
@@ -177,6 +270,8 @@ export class CardDetailLayoutComponent<TFilter extends number, TSort extends num
 
     // Resume scroll position when jump bar keys change
     effect(() => {
+      if (this.source()) return;
+
       const keysToRender = this.jumpBarKeysToRender();
       if (keysToRender.length === 0 || this.resumed) return;
 
@@ -210,8 +305,103 @@ export class CardDetailLayoutComponent<TFilter extends number, TSort extends num
   }
 
 
+  private goTo(source: PagedSource<any>, position: ResumePosition) {
+    const scroller = this.virtualScroller();
+    if (!scroller) return;
+
+    this.place = position;
+    this.lastCheckedSlot = position.slot;
+
+    const rowHeight = this.getRowHeight();
+    if (rowHeight > 0) {
+      // scrollToIndex sets the position again for several frames, which pulls back a reader who scrolls right after
+      scroller.scrollToPosition(Math.floor(position.slot / this.columns) * rowHeight + position.offset, ANIMATION_TIME_MS);
+    } else {
+      scroller.scrollToIndex(position.slot, true, position.offset, ANIMATION_TIME_MS);
+    }
+
+    const {startIndexWithBuffer, endIndexWithBuffer} = scroller.viewPortInfo;
+    source.ensureRange(position.slot, position.slot + endIndexWithBuffer - startIndexWithBuffer);
+  }
+
+  private checkScroll(source: PagedSource<any>) {
+    if (this.scrollCheck !== undefined) return;
+
+    this.scrollCheck = setTimeout(() => {
+      this.scrollCheck = undefined;
+      const viewport = this.virtualScroller()?.viewPortInfo;
+      if (!viewport) return;
+
+      const moved = viewport.startIndexWithBuffer - this.lastCheckedSlot;
+      this.lastCheckedSlot = viewport.startIndexWithBuffer;
+      if (Math.abs(moved) > fastScrollSlots) {
+        this.checkScroll(source);
+        return;
+      }
+
+      source.ensureRange(viewport.startIndexWithBuffer, viewport.endIndexWithBuffer, moved < 0 ? -1 : 1);
+      this.savePlace();
+    }, scrollCheckMs);
+  }
+
+  /** Scrolls back to the first card on screen when a resize changes how many fit in a row */
+  private keepPlace() {
+    const columns = this.countColumns();
+    if (columns === this.columns) return;
+
+    const isFirstLayout = this.columns === 0;
+    this.columns = columns;
+    if (isFirstLayout) return;
+
+    const scroller = this.virtualScroller();
+    scroller?.invalidateAllCachedMeasurements();
+    scroller?.scrollToIndex(this.place.slot, true, this.place.offset, ANIMATION_TIME_MS);
+  }
+
+  private savePlace() {
+    const source = this.source();
+    if (!source || this.isLeaving || this.countColumns() !== this.columns) return;
+
+    const top = this.scrollElement()?.nativeElement.getBoundingClientRect().top ?? 0;
+    const cards = Array.from(this.grid()?.nativeElement.children ?? []) as HTMLElement[];
+    const first = cards.find(card => card.getBoundingClientRect().bottom > top + 1);
+    if (!first) return;
+
+    // The scroller's own startIndex can be a row early when the last row isn't full
+    const slot = Number(first.dataset['slot']);
+    const margin = parseFloat(getComputedStyle(first).marginTop);
+    // Keeping the slot while it is in this row stops the place drifting over several resizes
+    const isInRow = this.place.slot >= slot && this.place.slot < slot + this.columns;
+    this.place = {
+      slot: isInRow ? this.place.slot : slot,
+      offset: top + margin - first.getBoundingClientRect().top,
+      seed: source.start.seed,
+    };
+    this.jumpbarService.saveResume(this.location.path(), this.place);
+  }
+
+  private countColumns() {
+    const grid = this.grid()?.nativeElement;
+    return grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 0;
+  }
+
+  /** 0 until two rows are on screen */
+  private getRowHeight() {
+    const cards = this.grid()?.nativeElement.children;
+    const nextRow = cards?.[this.columns];
+    if (!cards || !nextRow || this.columns === 0) return 0;
+
+    return nextRow.getBoundingClientRect().top - cards[0].getBoundingClientRect().top;
+  }
+
   scrollTo(jumpKey: JumpKey) {
     if (this.hasCustomSort()) return;
+
+    const source = this.source();
+    if (source) {
+      this.goTo(source, {slot: jumpKey.startIndex ?? 0, offset: 0});
+      return;
+    }
 
     const keys = this.jumpBarKeys();
     let targetIndex = 0;
@@ -225,6 +415,9 @@ export class CardDetailLayoutComponent<TFilter extends number, TSort extends num
   }
 
   tryToSaveJumpKey(item: any) {
+    // A source keeps its place in savePlace
+    if (this.source()) return;
+
     let name = '';
     if (item.hasOwnProperty('sortName')) {
       name = item.sortName;

@@ -4,18 +4,16 @@
       <h4 title>
         {{title()}}
       </h4>
-      @if (pagination(); as page) {
-        <h5 subtitle>{{t('series-count', {num: page.totalItems | number})}}</h5>
+      @if (source(); as list) {
+        <h5 subtitle>{{t('series-count', {num: list.total() | number})}}</h5>
       }
       <app-filter-bar actions [filter]="filter()" (changed)="updateFilter($event)" />
     </app-side-nav-companion-bar>
 
     <app-card-detail-layout [isLoading]="isLoading()"
-                            [items]="series()"
-                            [jumpBarKeys]="jumpbarKeys()"
+                            [source]="source()"
                             [trackByIdentity]="trackByIdentity"
                             [filteringDisabled]="true"
-                            [customSort]="hasCustomSort()"
     >
 
       <ng-template #topBar>
@@ -23,8 +21,8 @@
       </ng-template>
 
       <ng-template #cardItem let-item let-position="idx">
-        <app-series-card [series]="item" (reload)="loadPage()" (dataChanged)="updateSeries($event)"
-                         [index]="position" [maxIndex]="series().length" [allowSelection]="true" />
+        <app-series-card [series]="item" (reload)="refresh()" (dataChanged)="updateSeries($event)"
+                         [index]="position" [maxIndex]="source()!.total()" [allowSelection]="true" />
       </ng-template>
 
       <ng-template #noData>

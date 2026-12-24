@@ -8,6 +8,7 @@ import {environment} from '../../environments/environment';
 import {Annotation} from '../book-reader/_models/annotations/annotation';
 import {isEmptyFilter, withNewIds, withoutIds} from '../_helpers/filter-tree';
 import {SKIP_ERROR_TOAST} from '../_interceptors/error.interceptor';
+import {JumpKey} from '../_models/jumpbar/jump-key';
 import {BrowsePerson} from '../_models/metadata/browse/browse-person';
 import {QueryContext} from '../_models/metadata/v2/query-context';
 import {FieldCatalogue} from '../_models/metadata/v3/field-catalogue';
@@ -70,6 +71,11 @@ export class FilterV3Service {
     });
   }
 
+  /** Where each letter starts in the results. Empty unless they are sorted by name */
+  getJumpKeys(request: FilterRequest, context: QueryContext = QueryContext.None): Observable<JumpKey[]> {
+    return this.httpClient.post<JumpKey[]>(`${this.baseUrl}/jump-keys`, this.toRequestBody(request), {params: {context}});
+  }
+
   /**
    * @param userId Runs a series filter as someone else, who must share their profile
    */
@@ -127,7 +133,7 @@ export class FilterV3Service {
   }
 
   private toRequestBody(request: FilterRequest) {
-    return {scope: request.scope.map(withoutIds), filter: this.toFilterBody(request.filter)};
+    return {scope: request.scope.map(withoutIds), filter: this.toFilterBody(request.filter), seed: request.seed};
   }
 
   private toFilterBody(filter: Filter) {

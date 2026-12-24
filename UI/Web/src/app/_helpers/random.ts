@@ -1,3 +1,8 @@
+/** A seed for a repeatable random sort. The server takes 0 up to the largest 32-bit integer */
+export function generateSeed(): number {
+  return Math.floor(Math.random() * 0x7fffffff);
+}
+
 /** Generates a unique string for label/input id wiring **/
 export function generateUniqueId(): string {
   try {

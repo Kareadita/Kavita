@@ -46,6 +46,8 @@
     display: flex;
     flex-flow: column;
     flex-shrink: 0;
+    // The width it has with letters in it, held while they load
+    min-width: 2.1875rem;
     font-size: 0.8125rem;
     overflow: hidden;
     padding: 0 0.3125rem;

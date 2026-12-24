@@ -2376,6 +2376,7 @@
 
     "card-detail-layout": {
         "total-items": "{{count}} total items",
+        "jump-to-alt": "Jump to {{letter}}, {{count}} items",
         "no-data": "{{common.no-data}}"
     },
 

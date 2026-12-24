@@ -99,9 +99,13 @@ export function getSort(filter: Filter): FilterSort {
   return filter.sort ?? {field: defaultSortFields[filter.entity], isAscending: true};
 }
 
+/** In either direction */
+export function hasDefaultSortField(filter: Filter): boolean {
+  return getSort(filter).field === defaultSortFields[filter.entity];
+}
+
 export function isDefaultSort(filter: Filter): boolean {
-  const sort = getSort(filter);
-  return sort.isAscending && sort.field === defaultSortFields[filter.entity];
+  return getSort(filter).isAscending && hasDefaultSortField(filter);
 }
 
 /** No rules, and nothing else that changes which results show or their order */

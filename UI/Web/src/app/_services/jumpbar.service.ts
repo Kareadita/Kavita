@@ -1,5 +1,6 @@
 import {Injectable} from '@angular/core';
 import {JumpKey} from '../_models/jumpbar/jump-key';
+import {ResumePosition} from '../_models/jumpbar/resume-position';
 
 const keySize = 25; // Height of the JumpBar button
 
@@ -11,7 +12,7 @@ export class JumpbarService {
   resumeKeys: {[key: string]: string} = {};
   // Used for custom filtered urls
   resumeScroll: {[key: string]: number} = {};
-
+  private readonly resumePositions = new Map<string, ResumePosition>();
 
   getResumeKey(key: string) {
     const k = key.toUpperCase();
@@ -33,65 +34,24 @@ export class JumpbarService {
     this.resumeScroll[url] = value;
   }
 
+  getResume(url: string): ResumePosition | undefined {
+    return this.resumePositions.get(url);
+  }
+
+  saveResume(url: string, position: ResumePosition) {
+    this.resumePositions.set(url, position);
+  }
+
+  /** The keys that fit, in list order: the first, the last, and the largest of the others */
   generateJumpBar(jumpBarKeys: Array<JumpKey>, currentSize: number) {
-    const fullSize = (jumpBarKeys.length * keySize);
-    if (currentSize >= fullSize) {
-      return [...jumpBarKeys];
-    }
+    const fits = Math.max(Math.floor(currentSize / keySize), 2);
+    if (jumpBarKeys.length <= fits) return [...jumpBarKeys];
 
-    const jumpBarKeysToRender: Array<JumpKey> = [];
-    const targetNumberOfKeys = parseInt(Math.floor(currentSize / keySize) + '', 10);
-    const removeCount = jumpBarKeys.length - targetNumberOfKeys - 3;
-    if (removeCount <= 0) return [...jumpBarKeys];
+    const last = jumpBarKeys.length - 1;
+    const largest = jumpBarKeys.slice(1, last).sort((a, b) => b.size - a.size).slice(0, fits - 2);
+    const shown = new Set([jumpBarKeys[0], ...largest, jumpBarKeys[last]]);
 
-    const removalTimes = Math.ceil(removeCount / 2);
-    const midPoint = Math.floor(jumpBarKeys.length / 2);
-    jumpBarKeysToRender.push(jumpBarKeys[0]);
-    this._removeFirstPartOfJumpBar(midPoint, removalTimes, jumpBarKeys, jumpBarKeysToRender);
-    jumpBarKeysToRender.push(jumpBarKeys[midPoint]);
-    this._removeSecondPartOfJumpBar(midPoint, removalTimes, jumpBarKeys, jumpBarKeysToRender);
-    jumpBarKeysToRender.push(jumpBarKeys[jumpBarKeys.length - 1]);
-
-    return jumpBarKeysToRender;
-  }
-
-  _removeSecondPartOfJumpBar(midPoint: number, numberOfRemovals: number = 1, jumpBarKeys: Array<JumpKey>, jumpBarKeysToRender: Array<JumpKey>) {
-    const removedIndexes: Array<number> = [];
-    for(let removal = 0; removal < numberOfRemovals; removal++) {
-      let min = 100000000;
-      let minIndex = -1;
-      for(let i = midPoint + 1; i < jumpBarKeys.length - 2; i++) {
-        if (jumpBarKeys[i].size < min && !removedIndexes.includes(i)) {
-          min = jumpBarKeys[i].size;
-          minIndex = i;
-        }
-      }
-      removedIndexes.push(minIndex);
-    }
-    for(let i = midPoint + 1; i < jumpBarKeys.length - 2; i++) {
-      if (!removedIndexes.includes(i)) jumpBarKeysToRender.push(jumpBarKeys[i]);
-    }
-  }
-
-  _removeFirstPartOfJumpBar(midPoint: number, numberOfRemovals: number = 1, jumpBarKeys: Array<JumpKey>, jumpBarKeysToRender: Array<JumpKey>) {
-    const removedIndexes: Array<number> = [];
-
-    for(let removal = 0; removal < numberOfRemovals; removal++) {
-      let min = 100000000;
-      let minIndex = -1;
-
-      for(let i = 1; i < midPoint; i++) {
-        if (jumpBarKeys[i].size < min && !removedIndexes.includes(i)) {
-          min = jumpBarKeys[i].size;
-          minIndex = i;
-        }
-      }
-      removedIndexes.push(minIndex);
-    }
-
-    for(let i = 1; i < midPoint; i++) {
-      if (!removedIndexes.includes(i)) jumpBarKeysToRender.push(jumpBarKeys[i]);
-    }
+    return jumpBarKeys.filter(key => shown.has(key));
   }
 
   /**

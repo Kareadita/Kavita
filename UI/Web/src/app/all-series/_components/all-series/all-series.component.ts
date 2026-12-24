@@ -5,7 +5,7 @@ import {takeUntilDestroyed, toSignal} from "@angular/core/rxjs-interop";
 import {SeriesCardComponent} from '../../../cards/series-card/series-card.component';
 import {CardDetailLayoutComponent} from '../../../cards/card-detail-layout/card-detail-layout.component';
 import {BulkOperationsComponent} from '../../../cards/bulk-operations/bulk-operations.component';
-import {DecimalPipe} from '@angular/common';
+import {DecimalPipe, Location} from '@angular/common';
 import {
   SideNavCompanionBarComponent
 } from '../../../sidenav/_components/side-nav-companion-bar/side-nav-companion-bar.component';
@@ -15,8 +15,10 @@ import {EMPTY, map, Observable, of, Subject, switchMap} from "rxjs";
 import {KavitaTitleStrategy} from "../../../_services/kavita-title.strategy";
 import {EVENTS, Message, MessageHubService} from "../../../_services/message-hub.service";
 import {BulkSelectionService} from "../../../cards/bulk-selection.service";
-import {Pagination} from "../../../_models/pagination";
 import {JumpbarService} from "../../../_services/jumpbar.service";
+import {PagedSource} from "../../../_helpers/paged-source";
+import {generateSeed} from "../../../_helpers/random";
+import {ResumePosition} from "../../../_models/jumpbar/resume-position";
 import {Series} from "../../../_models/series";
 import {Filter} from "../../../_models/metadata/v3/filter";
 import {FilterEntity} from "../../../_models/metadata/v3/filter-entity";
@@ -24,7 +26,7 @@ import {FilterNodeType} from "../../../_models/metadata/v3/filter-node-type";
 import {FilterOptionSource} from "../../../_models/metadata/v3/field-definition";
 import {FilterRule, FilterRuleComparison} from "../../../_models/metadata/v3/filter-rule";
 import {FilterV3Service} from "../../../_services/filter-v3.service";
-import {createFilter, getListValues, getUsableFields, isDefaultSort, isSameFilter} from "../../../_helpers/filter-tree";
+import {createFilter, getListValues, getUsableFields, hasDefaultSortField, isSameFilter} from "../../../_helpers/filter-tree";
 import {FilterBarComponent} from "../../../filter/filter-bar/filter-bar.component";
 import {EmptyStateComponent} from "../../../shared/_components/empty-state/empty-state.component";
 
@@ -44,23 +46,20 @@ export class AllSeriesComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly filterService = inject(FilterV3Service);
   private readonly jumpbarService = inject(JumpbarService);
+  private readonly location = inject(Location);
   protected readonly bulkSelectionService = inject(BulkSelectionService);
 
   private readonly browseTitlePipe = new BrowseTitlePipe();
-  private readonly reload$ = new Subject<void>();
+  private readonly open$ = new Subject<ResumePosition>();
   private readonly filterApplied$ = new Subject<void>();
 
   protected filter = signal<Filter<FilterEntity.Series>>(this.route.snapshot.data['filter'] ?? createFilter(FilterEntity.Series));
   /** From the link that opened the page. It describes that filter, so it goes away when the rules change */
   private linkTitle = signal<string | null>(this.route.snapshot.queryParamMap.get('title'));
 
-  protected series = signal<Series[]>([]);
-  protected pagination = signal<Pagination | undefined>(undefined);
+  protected source = signal<PagedSource<Series> | undefined>(undefined);
   protected isLoading = signal(true);
   protected hasFailed = signal(false);
-
-  protected readonly jumpbarKeys = computed(() => this.jumpbarService.getJumpKeys(this.series(), (s: Series) => s.sortName ?? s.name));
-  protected readonly hasCustomSort = computed(() => !isDefaultSort(this.filter()));
 
   /** Browsing one genre, tag or person names the page after it */
   private readonly browseTitle = toSignal(this.filterApplied$.pipe(
@@ -70,33 +69,36 @@ export class AllSeriesComponent {
     this.linkTitle() || this.filter().name || this.browseTitle() || translate('all-series.title'));
 
   constructor() {
-    this.bulkSelectionService.registerDataSource('series', () => this.series());
+    this.bulkSelectionService.registerDataSource('series', () => this.source()?.loadedItems() ?? []);
     this.bulkSelectionService.registerPostAction(res => {
       if (res.effect === 'none') return;
 
-      this.loadPage();
+      this.refresh();
     });
 
-    this.reload$.pipe(
-      switchMap(() => this.filterService.getPage({scope: [], filter: this.filter()}).pipe(
+    this.open$.pipe(
+      switchMap(start => this.createSource(start).open().pipe(
         catchError(() => {
-          this.series.set([]);
-          this.pagination.set(undefined);
+          this.source.set(undefined);
           this.isLoading.set(false);
           this.hasFailed.set(true);
           return EMPTY;
         }),
       )),
       takeUntilDestroyed(),
-    ).subscribe(page => {
-      this.series.set(page.result);
-      this.pagination.set(page.pagination);
+    ).subscribe(source => {
+      this.source.set(source);
       this.isLoading.set(false);
+    });
+
+    effect(onCleanup => {
+      const source = this.source();
+      onCleanup(() => source?.destroy());
     });
 
     this.hubService.messages$.pipe(debounceTime(6000), takeUntilDestroyed()).subscribe((event: Message<any>) => {
       if (event.event !== EVENTS.SeriesAdded) return;
-      this.loadPage();
+      this.refresh();
     });
 
     effect(() => {
@@ -105,7 +107,7 @@ export class AllSeriesComponent {
     });
 
     this.filterApplied$.next();
-    this.loadPage();
+    this.openList(this.jumpbarService.getResume(this.location.path()));
   }
 
   protected updateFilter(filter: Filter) {
@@ -114,19 +116,39 @@ export class AllSeriesComponent {
     }
 
     this.filter.set(filter as Filter<FilterEntity.Series>);
+    this.bulkSelectionService.deselectAll();
     this.filterApplied$.next();
-    this.loadPage();
+    this.openList();
     this.filterService.updateUrl(filter, {title: this.linkTitle()}).subscribe();
   }
 
-  protected loadPage() {
-    this.isLoading.set(true);
-    this.hasFailed.set(false);
-    this.reload$.next();
+  /** Loads the same list again without moving the reader */
+  protected refresh() {
+    const source = this.source();
+    if (source) {
+      source.refresh();
+    } else {
+      this.openList();
+    }
   }
 
   protected updateSeries(updatedSeries: Series) {
-    this.series.update(series => series.map(s => s.id === updatedSeries.id ? Object.assign(s, updatedSeries) : s));
+    this.source()?.update(s => s.id === updatedSeries.id, s => ({...s, ...updatedSeries}));
+  }
+
+  private openList(start: ResumePosition = {slot: 0, offset: 0, seed: generateSeed()}) {
+    this.isLoading.set(true);
+    this.hasFailed.set(false);
+    this.open$.next(start);
+  }
+
+  private createSource(start: ResumePosition): PagedSource<Series> {
+    const request = {scope: [], filter: this.filter(), seed: start.seed};
+    return new PagedSource<Series>({
+      start,
+      loadPage: (page, pageSize) => this.filterService.getPage(request, page, pageSize),
+      loadJumpKeys: hasDefaultSortField(request.filter) ? () => this.filterService.getJumpKeys(request) : undefined,
+    });
   }
 
   protected trackByIdentity = (_: number, item: Series) => `${item.name}_${item.localizedName}_${item.pagesRead}_${item.libraryId}`;

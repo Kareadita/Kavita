@@ -32,10 +32,10 @@
 
   <ng-container [ngTemplateOutlet]="topBar()" />
 
-  <div class="viewport-container ms-1" [ngClass]="{'empty': items().length === 0 && !isLoading()}">
+  <div class="viewport-container ms-1" [ngClass]="{'empty': rows().length === 0 && !isLoading()}">
     <div class="content-container">
       <div class="card-container">
-        @if (items().length === 0 && !isLoading()) {
+        @if (rows().length === 0 && !isLoading()) {
           <div class="mb-3">
             @if (noDataTemplate(); as noData) {
               <ng-container [ngTemplateOutlet]="noData" />
@@ -47,14 +47,22 @@
           </div>
         }
 
-        <virtual-scroller [ngClass]="{'empty': items().length === 0 && !isLoading()}" #scroll [items]="items()" [bufferAmount]="bufferAmount" [parentScroll]="parentScroll()!">
-          <div class="grid row g-0" #container id="card-detail-layout-items-container" [style.grid-template-columns]="gridColumnsTemplate()">
-            @for (item of scroll.viewPortItems; track trackItem(i, item); let i = $index) {
+        <virtual-scroller [ngClass]="{'empty': rows().length === 0 && !isLoading()}" #scroll [items]="rows()" [bufferAmount]="bufferAmount" [parentScroll]="parentScroll()!">
+          <div class="grid row g-0" #container id="card-detail-layout-items-container" [attr.aria-busy]="isBusy()" [style.grid-template-columns]="gridColumnsTemplate()">
+            @for (row of scroll.viewPortItems; track trackItem(i, row); let i = $index) {
+              @let slot = scroll.viewPortInfo.startIndexWithBuffer + i;
+              @let item = source() ? source()!.itemAt(row) : row;
+
               <div class="card col-auto mt-2 mb-2 card-detail-layout-item"
-                (click)="tryToSaveJumpKey(item)"
+                (click)="tryToSaveJumpKey(row)"
                 id="jumpbar-index--{{i}}"
-                [attr.jumpbar-index]="i">
-                <ng-container [ngTemplateOutlet]="itemTemplate()" [ngTemplateOutletContext]="{ $implicit: item, idx: scroll.viewPortInfo.startIndexWithBuffer + i }" />
+                [attr.jumpbar-index]="i"
+                [attr.data-slot]="slot">
+                @if (item !== undefined) {
+                  <ng-container [ngTemplateOutlet]="itemTemplate()" [ngTemplateOutletContext]="{ $implicit: item, idx: slot }" />
+                } @else {
+                  <app-card-placeholder />
+                }
               </div>
             }
           </div>
@@ -63,7 +71,7 @@
     </div>
 
 
-    @if (jumpBarKeysToRender().length >= 4 && items().length > 0 && scroll.viewPortInfo.maxScrollPosition > 0) {
+    @if (showJumpBar()) {
       <ng-container [ngTemplateOutlet]="jumpBar" [ngTemplateOutletContext]="{ id: 'jumpbar' }" />
     }
   </div>
@@ -71,7 +79,8 @@
   <ng-template #jumpBar>
     <div class="jump-bar">
       @for(jumpKey of jumpBarKeysToRender(); track jumpKey.key; let i = $index) {
-        <button class="btn btn-link flip-button" [ngClass]="{'disabled': hasCustomSort()}"
+        <button type="button" class="btn btn-link flip-button" [ngClass]="{'disabled': hasCustomSort()}" [disabled]="hasCustomSort()"
+          [attr.aria-label]="t('jump-to-alt', {letter: jumpKey.title, count: jumpKey.size})"
           (click)="scrollTo(jumpKey)">
           <div class="flip-button-inner">
             <div class="flip-button-front">{{jumpKey.title}}</div>
