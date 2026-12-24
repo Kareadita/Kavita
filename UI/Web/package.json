@@ -34,7 +34,7 @@
     "@jsverse/transloco-locale": "^8.4.0",
     "@jsverse/transloco-persist-lang": "^8.4.0",
     "@jsverse/transloco-preload-langs": "^8.4.0",
-    "@kareadita/ngx-virtual-scroller": "^22.0.0",
+    "@kareadita/ngx-virtual-scroller": "^22.0.1",
     "@microsoft/signalr": "^10.0.11",
     "@ng-bootstrap/ng-bootstrap": "^21.0.0",
     "@openng/ngx-toastr": "^1.1.1",

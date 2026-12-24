@@ -312,13 +312,7 @@ export class CardDetailLayoutComponent<TFilter extends number, TSort extends num
     this.place = position;
     this.lastCheckedSlot = position.slot;
 
-    const rowHeight = this.getRowHeight();
-    if (rowHeight > 0) {
-      // scrollToIndex sets the position again for several frames, which pulls back a reader who scrolls right after
-      scroller.scrollToPosition(Math.floor(position.slot / this.columns) * rowHeight + position.offset, ANIMATION_TIME_MS);
-    } else {
-      scroller.scrollToIndex(position.slot, true, position.offset, ANIMATION_TIME_MS);
-    }
+    scroller.scrollToIndex(position.slot, true, position.offset, ANIMATION_TIME_MS);
 
     const {startIndexWithBuffer, endIndexWithBuffer} = scroller.viewPortInfo;
     source.ensureRange(position.slot, position.slot + endIndexWithBuffer - startIndexWithBuffer);
@@ -367,7 +361,6 @@ export class CardDetailLayoutComponent<TFilter extends number, TSort extends num
     const first = cards.find(card => card.getBoundingClientRect().bottom > top + 1);
     if (!first) return;
 
-    // The scroller's own startIndex can be a row early when the last row isn't full
     const slot = Number(first.dataset['slot']);
     const margin = parseFloat(getComputedStyle(first).marginTop);
     // Keeping the slot while it is in this row stops the place drifting over several resizes
@@ -383,15 +376,6 @@ export class CardDetailLayoutComponent<TFilter extends number, TSort extends num
   private countColumns() {
     const grid = this.grid()?.nativeElement;
     return grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 0;
-  }
-
-  /** 0 until two rows are on screen */
-  private getRowHeight() {
-    const cards = this.grid()?.nativeElement.children;
-    const nextRow = cards?.[this.columns];
-    if (!cards || !nextRow || this.columns === 0) return 0;
-
-    return nextRow.getBoundingClientRect().top - cards[0].getBoundingClientRect().top;
   }
 
   scrollTo(jumpKey: JumpKey) {
