@@ -4,7 +4,6 @@ using Kavita.Models.DTOs.Filtering;
 using Kavita.Models.DTOs.Filtering.v2.SortFields;
 using Kavita.Models.DTOs.Filtering.v2.SortOptions;
 using Kavita.Models.Entities;
-using Microsoft.EntityFrameworkCore;
 
 namespace Kavita.Database.Extensions;
 
@@ -16,8 +15,9 @@ public static class SeriesSortExtensions
     /// <param name="query"></param>
     /// <param name="userId"></param>
     /// <param name="sortOptions"></param>
+    /// <param name="seed">Makes <see cref="SeriesSortField.Random"/> give the same order every time</param>
     /// <returns></returns>
-    public static IQueryable<Series> Sort(this IQueryable<Series> query, int userId, SeriesSortOptionDto? sortOptions)
+    public static IQueryable<Series> Sort(this IQueryable<Series> query, int userId, SeriesSortOptionDto? sortOptions, int? seed = null)
     {
         // If no sort options, default to using SortName
         sortOptions ??= new SeriesSortOptionDto()
@@ -44,7 +44,7 @@ public static class SeriesSortExtensions
             SeriesSortField.MetadataExpires => query
                 .OrderBy(s => s.IsBlacklisted || s.ExternalSeriesMetadata == null || s.ExternalSeriesMetadata.ValidUntilUtc <= DateTime.MinValue)
                 .ThenDoOrderBy(s => s.ExternalSeriesMetadata.ValidUntilUtc, sortOptions),
-            SeriesSortField.Random => query.DoOrderBy(s => EF.Functions.Random(), sortOptions),
+            SeriesSortField.Random => query.OrderByRandom(s => s.Id, seed),
             SeriesSortField.UnreadChapterCount => query.DoOrderBy(s => s.Volumes.Sum(
                 v => v.Chapters.Count(
                     c => c.UserProgress.Where(p => p.AppUserId == userId)

@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Kavita.Common.Helpers;
 using Kavita.Models.DTOs.Filtering.v2.Requests;
 using Kavita.Models.DTOs.Filtering.v3;
+using Kavita.Models.DTOs.JumpBar;
 using Kavita.Models.DTOs.Person;
 using Kavita.Models.DTOs.ReadingLists;
 using Kavita.Models.DTOs.Theme;
@@ -87,6 +88,10 @@ public interface IReadingListRepository
     /// The total <see cref="GetBrowseReadingListDtos"/> gives for the same filter, without sorting or loading rows
     /// </summary>
     Task<int> GetFilterCountAsync(int userId, FilterV3RequestDto request, CancellationToken ct = default);
+    /// <summary>
+    /// Where each letter starts in the results of <see cref="GetBrowseReadingListDtos"/>. Empty unless sorted by title
+    /// </summary>
+    Task<List<JumpKeyDto>> GetFilterJumpKeysAsync(int userId, FilterV3RequestDto request, CancellationToken ct = default);
     Task<ReadingList?> GetReadingListBySourcePathStemAsync(string sourcePathStem, int userId, ReadingListProvider provider, ReadingListIncludes includes = ReadingListIncludes.Items, CancellationToken ct = default);
     /// <summary>
     /// Finds a remote (Url provider) list by its full source: the repo path when given, otherwise the download URL

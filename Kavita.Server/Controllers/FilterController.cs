@@ -18,6 +18,7 @@ using Kavita.Models.DTOs.Dashboard;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v2.Requests;
 using Kavita.Models.DTOs.Filtering.v3;
+using Kavita.Models.DTOs.JumpBar;
 using Kavita.Models.DTOs.Metadata.Browse;
 using Kavita.Models.DTOs.Reader;
 using Kavita.Models.DTOs.ReadingLists;
@@ -218,6 +219,21 @@ public class FilterController(
     public async Task<ActionResult<int>> GetCountV3(FilterV3RequestDto request, [FromQuery] QueryContext context = QueryContext.None)
     {
         return Ok(await filterService.GetCount(UserId, request, context, HttpContext.RequestAborted));
+    }
+
+    /// <summary>
+    /// The first letters in a v3 filter's results, with how many results each has and the position of its first one.
+    /// Everything that isn't a letter is under "#"
+    /// </summary>
+    /// <remarks>Empty for Chapter and Annotation filters, and when the filter doesn't sort by name</remarks>
+    /// <param name="request">The same body as the matching results route</param>
+    /// <param name="context">Leaves out libraries hidden from this part of the UI. Only Series filters use it</param>
+    /// <returns></returns>
+    [HttpPost("v3/jump-keys")]
+    [SmartFilterErrors]
+    public async Task<ActionResult<List<JumpKeyDto>>> GetJumpKeysV3(FilterV3RequestDto request, [FromQuery] QueryContext context = QueryContext.None)
+    {
+        return Ok(await filterService.GetJumpKeys(UserId, request, context, HttpContext.RequestAborted));
     }
 
     /// <summary>

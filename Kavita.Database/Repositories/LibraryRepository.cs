@@ -14,7 +14,6 @@ using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.Filtering;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v3;
-using Kavita.Models.DTOs.JumpBar;
 using Kavita.Models.DTOs.Metadata;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
@@ -127,34 +126,6 @@ public class LibraryRepository(DataContext context, IMapper mapper) : ILibraryRe
             .ToListAsync(ct);
     }
 
-
-    public IEnumerable<JumpKeyDto> GetJumpBarAsync(int libraryId, CancellationToken ct = default)
-    {
-        var seriesSortCharacters = context.Series.Where(s => s.LibraryId == libraryId)
-            .Select(s => s.SortName!.ToUpper())
-            .OrderBy(s => s)
-            .AsEnumerable()
-            .Select(s => s[0]);
-
-        // Map the title to the number of entities
-        var firstCharacterMap = new Dictionary<char, int>();
-        foreach (var sortChar in seriesSortCharacters)
-        {
-            var c = sortChar;
-            var isAlpha = char.IsLetter(sortChar);
-            if (!isAlpha) c = '#';
-            firstCharacterMap.TryAdd(c, 0);
-
-            firstCharacterMap[c] += 1;
-        }
-
-        return firstCharacterMap.Keys.Select(k => new JumpKeyDto()
-        {
-            Key = k + string.Empty,
-            Size = firstCharacterMap[k],
-            Title = k + string.Empty
-        });
-    }
 
     /// <summary>
     /// Returns all Libraries with their Folders

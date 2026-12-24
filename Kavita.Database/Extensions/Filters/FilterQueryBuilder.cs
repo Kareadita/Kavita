@@ -128,11 +128,11 @@ public static class FilterQueryBuilder
     /// <summary>
     /// <c>Compose(s => s.Name, n => n == "x")</c> is <c>s => s.Name == "x"</c>
     /// </summary>
-    public static Expression<Func<TEntity, bool>> Compose<TEntity, TValue>(Expression<Func<TEntity, TValue>> column,
-        Expression<Func<TValue, bool>> predicate)
+    public static Expression<Func<TEntity, TResult>> Compose<TEntity, TValue, TResult>(Expression<Func<TEntity, TValue>> column,
+        Expression<Func<TValue, TResult>> outer)
     {
-        var body = ReplacingExpressionVisitor.Replace(predicate.Parameters[0], column.Body, predicate.Body);
-        return Expression.Lambda<Func<TEntity, bool>>(body, column.Parameters);
+        var body = ReplacingExpressionVisitor.Replace(outer.Parameters[0], column.Body, outer.Body);
+        return Expression.Lambda<Func<TEntity, TResult>>(body, column.Parameters);
     }
 
     /// <summary>

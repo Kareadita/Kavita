@@ -279,6 +279,31 @@ public class FilterServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
         Assert.Equal(1, await data.Service.GetCount(data.ReaderId, limited));
     }
 
+    [Theory]
+    [InlineData(FilterEntityType.Series, 2, 1)]
+    [InlineData(FilterEntityType.ReadingList, 3, 2)]
+    [InlineData(FilterEntityType.Person, 5, 3)]
+    public async Task JumpKeys_SizesAddUpToTheCount(FilterEntityType entity, int reader, int teen)
+    {
+        var data = await Setup();
+        var all = new FilterV3RequestDto { Filter = new FilterV3Dto { Entity = entity } };
+        var limited = new FilterV3RequestDto { Filter = new FilterV3Dto { Entity = entity, Limit = 1 } };
+
+        Assert.Equal(reader, (await data.Service.GetJumpKeys(data.ReaderId, all)).Sum(k => k.Size));
+        Assert.Equal(teen, (await data.Service.GetJumpKeys(data.TeenId, all)).Sum(k => k.Size));
+        Assert.Equal(1, (await data.Service.GetJumpKeys(data.ReaderId, limited)).Sum(k => k.Size));
+    }
+
+    [Fact]
+    public async Task JumpKeys_LeaveOutHiddenSeries()
+    {
+        var data = await Setup();
+        var request = new FilterV3RequestDto();
+
+        Assert.Equal(["M", "T"], (await data.Service.GetJumpKeys(data.ReaderId, request)).Select(k => k.Key));
+        Assert.Equal(["T"], (await data.Service.GetJumpKeys(data.TeenId, request)).Select(k => k.Key));
+    }
+
     private static async Task<int> PageTotal(OptionTestData data, int userId, FilterV3RequestDto request)
     {
         var page = new UserParams();

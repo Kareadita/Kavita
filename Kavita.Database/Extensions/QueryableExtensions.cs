@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Kavita.API.Repositories;
 using Kavita.Common.Extensions;
+using Kavita.Database.Extensions.Filters;
 using Kavita.Models.DTOs.Annotations;
 using Kavita.Models.DTOs.Filtering.v2.SortFields;
 using Kavita.Models.DTOs.Filtering.v2.SortOptions;
@@ -343,6 +344,23 @@ public static class QueryableExtensions
     public static IOrderedQueryable<T> OrderByDirection<T, TKey>(this IQueryable<T> query, Expression<Func<T, TKey>> keySelector, bool isAscending)
     {
         return isAscending ? query.OrderBy(keySelector) : query.OrderByDescending(keySelector);
+    }
+
+    /// <summary>
+    /// A shuffled order that is the same every time for the same seed. Without a seed, every run gives a new order
+    /// </summary>
+    public static IOrderedQueryable<T> OrderByRandom<T>(this IQueryable<T> query, Expression<Func<T, int>> id, int? seed)
+    {
+        if (seed is not { } start) return query.OrderBy(_ => EF.Functions.Random());
+
+        // 2^31 - 1 is prime, and the largest square below it still fits SQLite's 64-bit integers.
+        // Without the square, ids next to each other stay evenly spaced and the order looks sorted
+        const long prime = int.MaxValue;
+        const long spread = 1103515245;
+        Expression<Func<int, long>> shuffle = value =>
+            (value * spread + start) % prime * ((value * spread + start) % prime) % prime;
+
+        return query.OrderBy(FilterQueryBuilder.Compose(id, shuffle)).ThenBy(id);
     }
 
     public static IOrderedQueryable<T> ThenDoOrderBy<T, TKey>(this IOrderedQueryable<T> query, Expression<Func<T, TKey>> keySelector, SeriesSortOptionDto sortOptionDto)

@@ -11,6 +11,12 @@ public sealed record JumpKeyDto
     public int Size { get; set; }
 
     /// <summary>
+    /// Position of the first item in this Key, from 0, in the sorted results
+    /// </summary>
+    /// <remarks>Not the sum of the sizes before it: "#" holds titles from both ends of the list, "100 Bullets" and "~Title~"</remarks>
+    public int StartIndex { get; set; }
+
+    /// <summary>
     /// Code to use in URL (url encoded)
     /// </summary>
     public string Key { get; set; } = default!;

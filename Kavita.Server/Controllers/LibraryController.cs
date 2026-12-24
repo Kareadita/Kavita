@@ -14,10 +14,14 @@ using Kavita.API.Services.Scanner;
 using Kavita.API.Services.SignalR;
 using Kavita.Common;
 using Kavita.Common.Extensions;
+using Kavita.Database.Extensions.Filters.v3;
 using Kavita.Models.Builders;
 using Kavita.Models.Constants;
 using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.Account;
+using Kavita.Models.DTOs.Filtering.v2;
+using Kavita.Models.DTOs.Filtering.v2.FilterFields;
+using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.DTOs.JumpBar;
 using Kavita.Models.DTOs.SignalR;
 using Kavita.Models.DTOs.System;
@@ -46,6 +50,7 @@ public class LibraryController(
     IUnitOfWork unitOfWork,
     IEventHub eventHub,
     IFolderWatchService folderWatchService,
+    IFilterService filterService,
     ILocalizationService localizationService)
     : BaseApiController
 {
@@ -283,15 +288,21 @@ public class LibraryController(
     /// <summary>
     /// For a given library, generate the jump bar information
     /// </summary>
+    /// <remarks>Deprecated since v1.0.0, use <c>POST api/filter/v3/jump-keys</c></remarks>
     /// <param name="libraryId"></param>
     /// <returns></returns>
+    [Obsolete("Use POST api/filter/v3/jump-keys")]
     [LibraryAccess]
     [HttpGet("jump-bar")]
-    public ActionResult<IEnumerable<JumpKeyDto>> GetJumpBar(int libraryId)
+    public async Task<ActionResult<IEnumerable<JumpKeyDto>>> GetJumpBar(int libraryId)
     {
-        // TODO: Not used by UI
-        var ct = HttpContext.RequestAborted;
-        return Ok(unitOfWork.LibraryRepository.GetJumpBarAsync(libraryId, ct));
+        var request = new FilterV3RequestDto
+        {
+            Scope = [SeriesFieldKeys.Rule(SeriesFilterField.Libraries, FilterComparison.Contains, $"{libraryId}")],
+            Filter = new FilterV3Dto { CollapseSeriesRelationships = false },
+        };
+
+        return Ok(await filterService.GetJumpKeys(UserId, request, ct: HttpContext.RequestAborted));
     }
 
     /// <summary>

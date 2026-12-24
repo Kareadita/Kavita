@@ -486,7 +486,7 @@ public class ChapterRepository(DataContext context, IMapper mapper) : IChapterRe
             : ChapterFieldKeys.SortsByKey[sort.Field];
 
         var ordered = filtered
-            .Sort(userId, sortField, sort?.IsAscending ?? true, readingListId)
+            .Sort(userId, sortField, sort?.IsAscending ?? true, readingListId, request.Seed)
             .ApplyLimit(request.Filter.Limit);
 
         return await PagedList<StandaloneChapterDto>.CreateByIdAsync(ordered, c => c.Id,

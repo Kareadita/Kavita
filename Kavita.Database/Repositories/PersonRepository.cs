@@ -15,7 +15,9 @@ using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v2.FilterFields;
 using Kavita.Models.DTOs.Filtering.v2.Requests;
+using Kavita.Models.DTOs.Filtering.v2.SortFields;
 using Kavita.Models.DTOs.Filtering.v3;
+using Kavita.Models.DTOs.JumpBar;
 using Kavita.Models.DTOs.Metadata.Browse;
 using Kavita.Models.DTOs.Person;
 using Kavita.Models.Entities;
@@ -154,6 +156,15 @@ public class PersonRepository(DataContext context, IMapper mapper) : IPersonRepo
         var visibleSeriesIds = await context.GetVisibleSeriesIds(userId, ct);
 
         return await FilteredPeople(request, visibleSeriesIds).CountWithLimitAsync(request.Filter.Limit, ct);
+    }
+
+    public async Task<List<JumpKeyDto>> GetFilterJumpKeysAsync(int userId, FilterV3RequestDto request, CancellationToken ct = default)
+    {
+        var filtered = FilteredPeople(request, await context.GetVisibleSeriesIds(userId, ct));
+        var sort = request.Filter.Sort;
+        if (sort != null && PersonFieldKeys.SortsByKey[sort.Field] != PersonSortField.Name) return [];
+
+        return await filtered.Select(p => p.Name).ToJumpKeysAsync(sort?.IsAscending ?? true, request.Filter.Limit, ct);
     }
 
     /// <summary>

@@ -22,4 +22,11 @@ public sealed record FilterV3RequestDto
     /// </summary>
     [Required]
     public FilterV3Dto Filter { get; set; } = new();
+
+    /// <summary>
+    /// Makes the Random sort repeatable: requests with the same seed get the same order, so pages don't repeat or skip results.
+    /// Without it, every request gets a new order. Other sorts ignore it
+    /// </summary>
+    [Range(0, int.MaxValue)]
+    public int? Seed { get; set; }
 }

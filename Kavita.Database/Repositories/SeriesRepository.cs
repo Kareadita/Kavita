@@ -20,8 +20,10 @@ using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.Collection;
 using Kavita.Models.DTOs.Dashboard;
 using Kavita.Models.DTOs.Filtering;
+using Kavita.Models.DTOs.Filtering.v2.SortFields;
 using Kavita.Models.DTOs.Filtering.v2.SortOptions;
 using Kavita.Models.DTOs.Filtering.v3;
+using Kavita.Models.DTOs.JumpBar;
 using Kavita.Models.DTOs.KavitaPlus.ExternalMetadata;
 using Kavita.Models.DTOs.KavitaPlus.Metadata;
 using Kavita.Models.DTOs.KavitaPlus.Scrobble;
@@ -657,7 +659,7 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
             {
                 SortField = SeriesFieldKeys.SortsByKey[sort.Field],
                 IsAscending = sort.IsAscending,
-            })
+            }, request.Seed)
             .AsSplitQuery()
             .ApplyLimit(request.Filter.Limit)
             .ProjectToWithProgress<Series, SeriesDto>(mapper, userId);
@@ -669,6 +671,16 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
         CancellationToken ct = default)
     {
         return await (await FilteredSeries(userId, request, queryContext, ct)).CountWithLimitAsync(request.Filter.Limit, ct);
+    }
+
+    public async Task<List<JumpKeyDto>> GetFilterJumpKeysAsync(int userId, FilterV3RequestDto request,
+        QueryContext queryContext = QueryContext.None, CancellationToken ct = default)
+    {
+        var filtered = await FilteredSeries(userId, request, queryContext, ct);
+        var sort = request.Filter.Sort;
+        if (sort != null && SeriesFieldKeys.SortsByKey[sort.Field] != SeriesSortField.SortName) return [];
+
+        return await filtered.Select(s => s.SortName).ToJumpKeysAsync(sort?.IsAscending ?? true, request.Filter.Limit, ct);
     }
 
     public async Task<SeriesDetailRequestV3Dto?> GetKavitaPlusSeriesDetailRequestV3Dto(int seriesId, CancellationToken ct = default)

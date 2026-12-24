@@ -7,7 +7,6 @@ using Kavita.Common.Helpers;
 using Kavita.Models.DTOs.Filtering;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v3;
-using Kavita.Models.DTOs.JumpBar;
 using Kavita.Models.DTOs.Metadata;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
@@ -43,7 +42,6 @@ public interface ILibraryRepository
     Task<LibraryType> GetLibraryTypeAsync(int libraryId, CancellationToken ct = default);
     Task<LibraryType> GetLibraryTypeBySeriesIdAsync(int seriesId, CancellationToken ct = default);
     Task<IEnumerable<Library>> GetLibraryForIdsAsync(IEnumerable<int> libraryIds, LibraryIncludes includes = LibraryIncludes.None, CancellationToken ct = default);
-    IEnumerable<JumpKeyDto> GetJumpBarAsync(int libraryId, CancellationToken ct = default);
     Task<IList<AgeRatingDto>> GetAllAgeRatingsDtosForLibrariesAsync(List<int> libraryIds, CancellationToken ct = default);
     /// <summary>
     /// The user's libraries

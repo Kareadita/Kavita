@@ -3,7 +3,6 @@ using System.Linq;
 using System.Linq.Expressions;
 using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.Entities;
-using Microsoft.EntityFrameworkCore;
 
 namespace Kavita.Database.Extensions;
 
@@ -13,8 +12,9 @@ public static class ChapterSortExtensions
     /// Orders chapters by the sort field, then by series and chapter order. Null sorts by <see cref="ChapterSortField.Number"/>
     /// </summary>
     /// <param name="readingListId">The list <see cref="ChapterSortField.ReadingListOrder"/> follows</param>
+    /// <param name="seed">Makes <see cref="ChapterSortField.Random"/> give the same order every time</param>
     public static IQueryable<Chapter> Sort(this IQueryable<Chapter> query, int userId, ChapterSortField? field, bool isAscending = true,
-        int? readingListId = null)
+        int? readingListId = null, int? seed = null)
     {
         if (field is null or ChapterSortField.Number)
         {
@@ -36,7 +36,7 @@ public static class ChapterSortExtensions
                 .Where(r => r.AppUserId == userId && r.HasBeenRated)
                 .Max(r => (float?) r.Rating), isAscending),
             ChapterSortField.Pages => query.OrderByDirection(c => c.Pages, isAscending),
-            ChapterSortField.Random => query.OrderBy(c => EF.Functions.Random()),
+            ChapterSortField.Random => query.OrderByRandom(c => c.Id, seed),
             ChapterSortField.ReadingListOrder when readingListId != null => query.OrderByDirection(c => c.ReadingListItems
                 .Where(i => i.ReadingListId == readingListId)
                 .Select(i => (int?) i.Order)

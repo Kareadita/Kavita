@@ -430,6 +430,75 @@ public class SeriesRepositoryFilterTests(ITestOutputHelper outputHelper) : Abstr
         Assert.Equal(names.Order(StringComparer.OrdinalIgnoreCase), names);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task JumpKeys_StartIndex_PointsAtTheFirstRowOfThatKey(bool isAscending)
+    {
+        var (unitOfWork, userId) = await SetupTitles("100 Bullets", "[Oshi no Ko]", "Batman", "berserk", "Zot", "élan", "Élan", "Ñandu", "~Title~", "【Title】");
+        var request = Request(FilterCombination.And);
+        request.Filter.Sort = SeriesFieldKeys.Sort(SeriesSortField.SortName, isAscending);
+
+        var names = (await unitOfWork.SeriesRepository.GetSeriesDtoForFilterAsync(userId, new UserParams(), request)).Select(s => s.Name).ToList();
+        var keys = await unitOfWork.SeriesRepository.GetFilterJumpKeysAsync(userId, request);
+
+        Assert.Equal(["#", "B", "Z", "É", "Ñ"], keys.Select(k => k.Key).Order(StringComparer.Ordinal));
+        Assert.All(keys, key =>
+        {
+            Assert.Equal(names.FindIndex(n => KeyOf(n) == key.Key), key.StartIndex);
+            Assert.Equal(names.Count(n => KeyOf(n) == key.Key), key.Size);
+        });
+
+        static string KeyOf(string name) => char.IsLetter(name[0]) ? name[..1].ToUpperInvariant() : "#";
+    }
+
+    [Fact]
+    public async Task RandomSort_WithASeed_PagesDoNotOverlap()
+    {
+        var titles = Enumerable.Range(1, 60).Select(i => $"Series {i:00}").ToArray();
+        var (unitOfWork, userId) = await SetupTitles(titles);
+        var request = Request(FilterCombination.And);
+        request.Filter.Sort = SeriesFieldKeys.Sort(SeriesSortField.Random, isAscending: true);
+
+        async Task<List<string>> Run(int seed)
+        {
+            var names = new List<string>();
+            foreach (var page in new[] { 1, 2, 3 })
+            {
+                var result = await unitOfWork.SeriesRepository.GetSeriesDtoForFilterAsync(userId,
+                    new UserParams { PageNumber = page, PageSize = 20 }, request with { Seed = seed });
+                names.AddRange(result.Select(s => s.Name));
+            }
+
+            return names;
+        }
+
+        // 0 and 1 also check that small seeds still shuffle
+        var first = await Run(0);
+        var second = await Run(1);
+
+        Assert.Equal(titles, first.Order());
+        Assert.Equal(first, await Run(0));
+        Assert.NotEqual(titles, first);
+        Assert.NotEqual(first, second);
+    }
+
+    private async Task<TitleTestData> SetupTitles(params string[] titles)
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+
+        var library = new LibraryBuilder("A").Build();
+        library.Series = [.. titles.Select(title => new SeriesBuilder(title).Build())];
+        context.Library.Add(library);
+        await context.SaveChangesAsync();
+
+        var user = new AppUserBuilder("reader", "reader@example.com").WithLibrary(library).Build();
+        context.AppUser.Add(user);
+        await context.SaveChangesAsync();
+
+        return new TitleTestData(unitOfWork, user.Id);
+    }
+
     private static string SampleValue(FilterValueType valueType)
     {
         return valueType switch
@@ -458,6 +527,8 @@ public class SeriesRepositoryFilterTests(ITestOutputHelper outputHelper) : Abstr
         var ex = await Assert.ThrowsAsync<KavitaException>(() => RunFilter(data, data.ReaderId, request));
         Assert.Equal("smart-filter-invalid", ex.Message);
     }
+
+    private sealed record TitleTestData(IUnitOfWork UnitOfWork, int UserId);
 
     private sealed record FilterTestData(
         IUnitOfWork UnitOfWork,

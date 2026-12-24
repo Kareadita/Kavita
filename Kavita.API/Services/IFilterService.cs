@@ -1,8 +1,10 @@
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Kavita.API.Repositories;
 using Kavita.Common.Helpers;
 using Kavita.Models.DTOs.Filtering.v3;
+using Kavita.Models.DTOs.JumpBar;
 
 namespace Kavita.API.Services;
 
@@ -28,4 +30,14 @@ public interface IFilterService
     /// <param name="ct"></param>
     /// <exception cref="Kavita.Common.KavitaException">The message is a localization key</exception>
     Task<int> GetCount(int userId, FilterV3RequestDto request, QueryContext context = QueryContext.None, CancellationToken ct = default);
+
+    /// <summary>
+    /// Where each letter starts in the filter's results. Empty for issues and annotations, and for sorts other than by name
+    /// </summary>
+    /// <param name="userId"></param>
+    /// <param name="request"></param>
+    /// <param name="context">Leaves out libraries hidden from this part of the UI. Only Series filters use it</param>
+    /// <param name="ct"></param>
+    /// <exception cref="Kavita.Common.KavitaException">The message is a localization key</exception>
+    Task<List<JumpKeyDto>> GetJumpKeys(int userId, FilterV3RequestDto request, QueryContext context = QueryContext.None, CancellationToken ct = default);
 }

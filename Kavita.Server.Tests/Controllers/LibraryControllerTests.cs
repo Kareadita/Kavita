@@ -85,7 +85,7 @@ public class LibraryControllerTests(ITestOutputHelper outputHelper) : AbstractDb
 
         return new LibraryController(Substitute.For<IDirectoryService>(), Substitute.For<ILogger<LibraryController>>(), mapper,
             Substitute.For<ITaskScheduler>(), unitOfWork, Substitute.For<IEventHub>(), Substitute.For<IFolderWatchService>(),
-            localization)
+            Substitute.For<IFilterService>(), localization)
         {
             ControllerContext = new ControllerContext
             {

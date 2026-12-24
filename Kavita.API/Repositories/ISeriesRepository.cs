@@ -8,6 +8,7 @@ using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.Dashboard;
 using Kavita.Models.DTOs.Filtering;
 using Kavita.Models.DTOs.Filtering.v3;
+using Kavita.Models.DTOs.JumpBar;
 using Kavita.Models.DTOs.KavitaPlus.ExternalMetadata;
 using Kavita.Models.DTOs.KavitaPlus.Metadata;
 using Kavita.Models.DTOs.KavitaPlus.Scrobble;
@@ -145,6 +146,11 @@ public interface ISeriesRepository
     /// </summary>
     /// <exception cref="KavitaException">The filter is invalid or too large. The message is a localization key</exception>
     Task<int> GetFilterCountAsync(int userId, FilterV3RequestDto request, QueryContext queryContext = QueryContext.None, CancellationToken ct = default);
+    /// <summary>
+    /// Where each letter starts in the results of <see cref="GetSeriesDtoForFilterAsync"/>. Empty unless sorted by sort name
+    /// </summary>
+    /// <exception cref="KavitaException">The filter is invalid or too large. The message is a localization key</exception>
+    Task<List<JumpKeyDto>> GetFilterJumpKeysAsync(int userId, FilterV3RequestDto request, QueryContext queryContext = QueryContext.None, CancellationToken ct = default);
     Task<SeriesDetailRequestV3Dto?> GetKavitaPlusSeriesDetailRequestV3Dto(int seriesId, CancellationToken ct = default);
     /// <summary>
     /// Returns the <see cref="MetadataProvider"/> the Series matches against (its override, else the Library's default), or null if the Series doesn't exist

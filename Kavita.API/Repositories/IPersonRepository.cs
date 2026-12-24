@@ -7,6 +7,7 @@ using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v2.Requests;
 using Kavita.Models.DTOs.Filtering.v3;
+using Kavita.Models.DTOs.JumpBar;
 using Kavita.Models.DTOs.Metadata.Browse;
 using Kavita.Models.DTOs.Person;
 using Kavita.Models.DTOs.Theme;
@@ -57,6 +58,10 @@ public interface IPersonRepository
     /// The total <see cref="GetBrowsePersonDtos"/> gives for the same filter, without sorting or loading rows
     /// </summary>
     Task<int> GetFilterCountAsync(int userId, FilterV3RequestDto request, CancellationToken ct = default);
+    /// <summary>
+    /// Where each letter starts in the results of <see cref="GetBrowsePersonDtos"/>. Empty unless sorted by name
+    /// </summary>
+    Task<List<JumpKeyDto>> GetFilterJumpKeysAsync(int userId, FilterV3RequestDto request, CancellationToken ct = default);
     Task<Person?> GetPersonById(int personId, PersonIncludes includes = PersonIncludes.None, CancellationToken ct = default);
     Task<PersonDto?> GetPersonDtoByName(string name, int userId, PersonIncludes includes = PersonIncludes.Aliases, CancellationToken ct = default);
 

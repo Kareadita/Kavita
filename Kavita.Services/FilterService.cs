@@ -16,6 +16,7 @@ using Kavita.Database.Extensions.Filters.v3;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v2.FilterFields;
 using Kavita.Models.DTOs.Filtering.v3;
+using Kavita.Models.DTOs.JumpBar;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Enums.ReadingList;
 using Kavita.Models.Filtering;
@@ -83,6 +84,19 @@ public class FilterService(IUnitOfWork unitOfWork, ILocalizationService localiza
             FilterEntityType.ReadingList => unitOfWork.ReadingListRepository.GetFilterCountAsync(userId, request, ct),
             FilterEntityType.Person => unitOfWork.PersonRepository.GetFilterCountAsync(userId, request, ct),
             FilterEntityType.Annotation => unitOfWork.AnnotationRepository.GetFilterCountAsync(userId, request, ct),
+            _ => throw new KavitaException("smart-filter-entity-not-supported"),
+        };
+    }
+
+    public async Task<List<JumpKeyDto>> GetJumpKeys(int userId, FilterV3RequestDto request, QueryContext context = QueryContext.None,
+        CancellationToken ct = default)
+    {
+        return request.Filter.Entity switch
+        {
+            FilterEntityType.Series => await unitOfWork.SeriesRepository.GetFilterJumpKeysAsync(userId, request, context, ct),
+            FilterEntityType.ReadingList => await unitOfWork.ReadingListRepository.GetFilterJumpKeysAsync(userId, request, ct),
+            FilterEntityType.Person => await unitOfWork.PersonRepository.GetFilterJumpKeysAsync(userId, request, ct),
+            FilterEntityType.Chapter or FilterEntityType.Annotation => [],
             _ => throw new KavitaException("smart-filter-entity-not-supported"),
         };
     }
