@@ -6,7 +6,7 @@ import {Observable, of, switchMap, throwError} from 'rxjs';
 import {catchError, map, shareReplay} from 'rxjs/operators';
 import {environment} from '../../environments/environment';
 import {Annotation} from '../book-reader/_models/annotations/annotation';
-import {isEmptyFilter, withNewIds, withoutIds} from '../_helpers/filter-tree';
+import {isSameFilter, withNewIds, withoutIds} from '../_helpers/filter-tree';
 import {SKIP_ERROR_TOAST} from '../_interceptors/error.interceptor';
 import {JumpKey} from '../_models/jumpbar/jump-key';
 import {BrowsePerson} from '../_models/metadata/browse/browse-person';
@@ -122,9 +122,12 @@ export class FilterV3Service {
       this.router.navigateByUrl(`/${this.filterRoute(filter.entity)}?${this.toQuery(encodedFilter, options.title)}`)));
   }
 
-  /** Puts the filter in the address bar without loading the page again, so a reload or a shared link shows the same results */
-  updateUrl(filter: Filter, options: {title?: string | null} = {}): Observable<void> {
-    const query$ = isEmptyFilter(filter) ? of('') : this.encode(filter).pipe(map(encoded => this.toQuery(encoded, options.title)));
+  /**
+   * Puts the filter in the address bar without loading the page again, so a reload or a shared link shows the same results
+   * @param defaultFilter What the page shows without a filter in its link
+   */
+  updateUrl(filter: Filter, defaultFilter: Filter, options: {title?: string | null} = {}): Observable<void> {
+    const query$ = isSameFilter(filter, defaultFilter) ? of('') : this.encode(filter).pipe(map(encoded => this.toQuery(encoded, options.title)));
     return query$.pipe(map(query =>
       this.location.replaceState(this.location.path().split('?')[0], query, this.location.getState())));
   }
@@ -158,7 +161,7 @@ const pageRoutes: Record<FilterEntity, string> = {
   [FilterEntity.Annotation]: 'browse/annotations',
 };
 
-interface FilterResults {
+export interface FilterResults {
   [FilterEntity.Series]: Series;
   [FilterEntity.Chapter]: StandaloneChapter;
   [FilterEntity.ReadingList]: ReadingList;

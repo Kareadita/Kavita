@@ -654,17 +654,20 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
         var filtered = await FilteredSeries(userId, request, queryContext, ct);
         var sort = request.Filter.Sort;
 
-        var retSeries = filtered
+        var ordered = filtered
             .Sort(userId, sort == null ? null : new SeriesSortOptionDto
             {
                 SortField = SeriesFieldKeys.SortsByKey[sort.Field],
                 IsAscending = sort.IsAscending,
             }, request.Seed)
-            .AsSplitQuery()
-            .ApplyLimit(request.Filter.Limit)
-            .ProjectToWithProgress<Series, SeriesDto>(mapper, userId);
+            .ApplyLimit(request.Filter.Limit);
 
-        return await PagedList<SeriesDto>.CreateAsync(retSeries, userParams.PageNumber, userParams.PageSize, ct);
+        return await PagedList<SeriesDto>.CreateByIdAsync(ordered, s => s.Id,
+            pageIds => context.Series
+                .AsNoTracking()
+                .Where(s => EF.Parameter(pageIds).Contains(s.Id))
+                .ProjectToWithProgress<Series, SeriesDto>(mapper, userId),
+            s => s.Id, userParams, ct);
     }
 
     public async Task<int> GetFilterCountAsync(int userId, FilterV3RequestDto request, QueryContext queryContext = QueryContext.None,

@@ -104,15 +104,6 @@ export function hasDefaultSortField(filter: Filter): boolean {
   return getSort(filter).field === defaultSortFields[filter.entity];
 }
 
-export function isDefaultSort(filter: Filter): boolean {
-  return getSort(filter).isAscending && hasDefaultSortField(filter);
-}
-
-/** No rules, and nothing else that changes which results show or their order */
-export function isEmptyFilter(filter: Filter): boolean {
-  return countRules(filter.root) === 0 && isDefaultSort(filter) && filter.limit === 0 && filter.collapseSeriesRelationships == null;
-}
-
 export function getListValues(rule: FilterRule): string[] {
   return rule.value.split(',').map(value => value.trim()).filter(value => value !== '');
 }
@@ -249,13 +240,13 @@ function mapRules(group: FilterGroup, map: (rule: FilterRule) => FilterRule): Fi
 
 function toComparable(filter: Filter) {
   const node = (n: FilterNode): unknown => n.type === FilterNodeType.Group
-    ? [n.op, n.children.map(node)]
+    ? [n.children.length > 0 ? n.op : null, n.children.map(node)]
     : [n.field, n.comparison, n.value];
 
   return [
     filter.entity,
     node(filter.root),
-    filter.sort ? [filter.sort.field, filter.sort.isAscending] : null,
+    [getSort(filter).field, getSort(filter).isAscending],
     filter.limit,
     filter.collapseSeriesRelationships ?? null,
   ];

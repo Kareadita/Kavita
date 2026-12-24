@@ -4,14 +4,14 @@
       <h4 title>
         {{title()}}
       </h4>
-      @if (source(); as list) {
-        <h5 subtitle>{{t('series-count', {num: list.total() | number})}}</h5>
+      @if (list.source(); as source) {
+        <h5 subtitle>{{t('series-count', {num: source.total() | number})}}</h5>
       }
-      <app-filter-bar actions [filter]="filter()" (changed)="updateFilter($event)" />
+      <app-filter-bar actions [filter]="list.filter()" (changed)="list.apply($event)" />
     </app-side-nav-companion-bar>
 
-    <app-card-detail-layout [isLoading]="isLoading()"
-                            [source]="source()"
+    <app-card-detail-layout [isLoading]="list.isLoading()"
+                            [source]="list.source()"
                             [trackByIdentity]="trackByIdentity"
                             [filteringDisabled]="true"
     >
@@ -21,15 +21,15 @@
       </ng-template>
 
       <ng-template #cardItem let-item let-position="idx">
-        <app-series-card [series]="item" (reload)="refresh()" (dataChanged)="updateSeries($event)"
-                         [index]="position" [maxIndex]="source()!.total()" [allowSelection]="true" />
+        <app-series-card [series]="item" (reload)="list.refresh()" (dataChanged)="updateSeries($event)"
+                         [index]="position" [maxIndex]="list.source()!.total()" [allowSelection]="true" />
       </ng-template>
 
       <ng-template #noData>
-        @if (hasFailed()) {
+        @if (list.hasFailed()) {
           <app-empty-state [isError]="true" titleKey="load-failed" i18nPrefix="all-series">
             <i icon class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
-            <button actions type="button" class="btn btn-primary mt-3" (click)="refresh()">{{t('retry')}}</button>
+            <button actions type="button" class="btn btn-primary mt-3" (click)="list.refresh()">{{t('retry')}}</button>
           </app-empty-state>
         } @else {
           <app-empty-state titleKey="no-data" descriptionKey="no-data-description" i18nPrefix="all-series">
