@@ -1,5 +1,5 @@
 import {inject, Injectable, PipeTransform} from '@angular/core';
-import {Params, Router} from '@angular/router';
+import {NavigationBehaviorOptions, Params, Router} from '@angular/router';
 import {MetadataService} from "../../_services/metadata.service";
 import {FilterV2} from "../../_models/metadata/v2/filter-v2";
 import {FilterCombination} from "../../_models/metadata/v2/filter-combination";
@@ -99,13 +99,15 @@ export class FilterUtilitiesService {
    * @param filter - One of the filter fieldsFix
    * @param comparison
    * @param value
+   * @param extras
    */
-  applyFilter(page: Array<any>, filter: SeriesFilterField | ReadingListFilterField | PersonFilterField | AnnotationsFilterField, comparison: FilterComparison, value: string) {
+  applyFilter(page: Array<any>, filter: SeriesFilterField | ReadingListFilterField | PersonFilterField | AnnotationsFilterField, comparison: FilterComparison, value: string,
+              extras?: NavigationBehaviorOptions) {
     const dto = this.metadataService.createDefaultFilterDto('series');
     dto.statements.push(this.metadataService.createFilterStatement(filter, comparison, value + ''));
 
     return this.encodeFilter(dto).pipe(switchMap(encodedFilter => {
-      return this.router.navigateByUrl(page.join('/') + '?' + encodedFilter);
+      return this.router.navigateByUrl(page.join('/') + '?' + encodedFilter, extras);
     }));
   }
 

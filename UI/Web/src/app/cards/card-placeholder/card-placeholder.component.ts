@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component} from '@angular/core';
+import {ChangeDetectionStrategy, Component, input} from '@angular/core';
 
 /** Stands in for a card that is still loading. The card's own stylesheet keeps the two the same size */
 @Component({
@@ -8,4 +8,7 @@ import {ChangeDetectionStrategy, Component} from '@angular/core';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {'aria-hidden': 'true'},
 })
-export class CardPlaceholderComponent {}
+export class CardPlaceholderComponent {
+  /** Its page did not load, so nothing is on the way */
+  readonly hasFailed = input(false);
+}

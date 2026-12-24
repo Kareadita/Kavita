@@ -56,7 +56,7 @@ export const routes: Routes = [
         path: 'person/:name',
         runGuardsAndResolvers: 'always',
         canActivate: [authGuard],
-        data: {reuseRoute: false},
+        data: {reuseRoute: false, isDetail: true},
         resolve: { person: personResolver },
         loadComponent: () => import('./person-detail/person-detail.component').then(m => m.PersonDetailComponent)
       },
@@ -82,7 +82,7 @@ export const routes: Routes = [
         path: 'lists/:readingListId',
         runGuardsAndResolvers: 'always',
         canActivate: [authGuard],
-        data: {titleField: 'readingList', titleProp: 'title', reuseRoute: false},
+        data: {titleField: 'readingList', titleProp: 'title', reuseRoute: false, isDetail: true},
         resolve: { readingList: readingListResolver },
         loadComponent: () => import('./reading-list/_components/reading-list-detail/reading-list-detail.component').then(c => c.ReadingListDetailComponent)
       },
@@ -100,34 +100,37 @@ export const routes: Routes = [
           {
             path: 'series/:seriesId',
             pathMatch: 'full',
-            data: {titleField: 'series', titleProp: 'name', titleSuffix: ' Details', reuseRoute: false},
+            data: {titleField: 'series', titleProp: 'name', titleSuffix: ' Details', reuseRoute: false, isDetail: true},
             resolve: { series: seriesResolver },
             loadComponent: () => import('./series-detail/_components/series-detail/series-detail.component').then(c => c.default)
           },
           {
             path: 'series/:seriesId/volume/:volumeId',
             pathMatch: 'full',
-            data: {reuseRoute: false},
+            data: {reuseRoute: false, isDetail: true},
             resolve: { series: seriesResolver, volume: volumeResolver },
             loadComponent: () => import('./volume-detail/volume-detail.component').then(c => c.VolumeDetailComponent)
           },
           {
             path: 'series/:seriesId/chapter/:chapterId',
             pathMatch: 'full',
-            data: {reuseRoute: false},
+            data: {reuseRoute: false, isDetail: true},
             resolve: { series: seriesResolver, chapter: chapterResolver },
             loadComponent: () => import('./chapter-detail/chapter-detail.component').then(c => c.ChapterDetailComponent)
           },
           {
             path: 'series/:seriesId/manga',
+            data: {isDetail: true},
             loadChildren: () => import('./_routes/manga-reader.router.module').then(m => m.routes)
           },
           {
             path: 'series/:seriesId/book',
+            data: {isDetail: true},
             loadChildren: () => import('./_routes/book-reader.router.module').then(m => m.routes)
           },
           {
             path: 'series/:seriesId/pdf',
+            data: {isDetail: true},
             loadChildren: () => import('./_routes/pdf-reader.router.module').then(m => m.routes)
           }
         ]

@@ -29,6 +29,7 @@
         @if (hasFailed()) {
           <app-empty-state [isError]="true" titleKey="load-failed" i18nPrefix="all-series">
             <i icon class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+            <button actions type="button" class="btn btn-primary mt-3" (click)="refresh()">{{t('retry')}}</button>
           </app-empty-state>
         } @else {
           <app-empty-state titleKey="no-data" descriptionKey="no-data-description" i18nPrefix="all-series">

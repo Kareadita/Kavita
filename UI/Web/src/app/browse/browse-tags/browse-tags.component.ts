@@ -1,4 +1,5 @@
 import {ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, inject, OnInit} from '@angular/core';
+import {openAsDetail} from '../../_helpers/detail-page';
 import {CardDetailLayoutComponent} from "../../cards/card-detail-layout/card-detail-layout.component";
 import {DecimalPipe, NgClass} from "@angular/common";
 import {
@@ -66,6 +67,6 @@ export class BrowseTagsComponent implements OnInit {
 
   openFilter(field: SeriesFilterField, tag: BrowseTag) {
     if (tag.seriesCount === 0) return; // We don't yet have an issue page
-    this.filterUtilityService.applyFilter(['all-series'], field, FilterComparison.Equal, `${tag.id}`).subscribe();
+    this.filterUtilityService.applyFilter(['all-series'], field, FilterComparison.Equal, `${tag.id}`, openAsDetail).subscribe();
   }
 }

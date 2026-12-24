@@ -42,6 +42,12 @@
     }
 }
 
+.load-error {
+    z-index: 1;
+    width: max-content;
+    max-width: calc(100% - 1rem);
+}
+
 .jump-bar {
     display: flex;
     flex-flow: column;

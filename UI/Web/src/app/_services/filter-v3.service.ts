@@ -71,23 +71,24 @@ export class FilterV3Service {
     });
   }
 
-  /** Where each letter starts in the results. Empty unless they are sorted by name */
+  /** Where each letter starts in the results. Empty unless they are sorted by name. A failure shows no toast */
   getJumpKeys(request: FilterRequest, context: QueryContext = QueryContext.None): Observable<JumpKey[]> {
-    return this.httpClient.post<JumpKey[]>(`${this.baseUrl}/jump-keys`, this.toRequestBody(request), {params: {context}});
+    return this.httpClient.post<JumpKey[]>(`${this.baseUrl}/jump-keys`, this.toRequestBody(request), {
+      params: {context},
+      context: new HttpContext().set(SKIP_ERROR_TOAST, true),
+    });
   }
 
-  /**
-   * @param userId Runs a series filter as someone else, who must share their profile
-   */
   getPage<E extends FilterEntity>(request: FilterRequest<E>, pageNum?: number, pageSize?: number,
-                                  context: QueryContext = QueryContext.None, userId?: number): Observable<PaginatedResult<FilterResults[E][]>> {
-    let params = this.utilityService.addPaginationIfExists(new HttpParams().set('context', context), pageNum, pageSize);
-    if (userId !== undefined) {
-      params = params.set('userId', userId);
+                                  options: PageOptions = {}): Observable<PaginatedResult<FilterResults[E][]>> {
+    let params = this.utilityService.addPaginationIfExists(new HttpParams().set('context', options.context ?? QueryContext.None), pageNum, pageSize);
+    if (options.userId !== undefined) {
+      params = params.set('userId', options.userId);
     }
 
+    const context = new HttpContext().set(SKIP_ERROR_TOAST, options.skipErrorToast ?? false);
     return this.httpClient.post<FilterResults[E][]>(`${this.baseUrl}/${resultRoutes[request.filter.entity]}`,
-      this.toRequestBody(request), {observe: 'response', params}).pipe(
+      this.toRequestBody(request), {observe: 'response', params, context}).pipe(
       map(response => this.utilityService.createPaginatedResult<FilterResults[E]>(response)));
   }
 
@@ -163,6 +164,13 @@ interface FilterResults {
   [FilterEntity.ReadingList]: ReadingList;
   [FilterEntity.Person]: BrowsePerson;
   [FilterEntity.Annotation]: Annotation;
+}
+
+interface PageOptions {
+  context?: QueryContext;
+  /** Runs a series filter as someone else, who must share their profile */
+  userId?: number;
+  skipErrorToast?: boolean;
 }
 
 interface CachedCatalogue {

@@ -42,6 +42,13 @@ export class JumpbarService {
     this.resumePositions.set(url, position);
   }
 
+  /** The next visit to this address starts at the top */
+  forget(url: string) {
+    this.resumePositions.delete(url);
+    delete this.resumeScroll[url];
+    delete this.resumeKeys[url.toUpperCase()];
+  }
+
   /** The keys that fit, in list order: the first, the last, and the largest of the others */
   generateJumpBar(jumpBarKeys: Array<JumpKey>, currentSize: number) {
     const fits = Math.max(Math.floor(currentSize / keySize), 2);

@@ -954,7 +954,8 @@
         "series-count": "{{common.series-count}}",
         "no-data": "{{common.no-data}}",
         "no-data-description": "No series to show. Change or clear the filter to see more.",
-        "load-failed": "Could not load series"
+        "load-failed": "Could not load series",
+        "retry": "{{card-detail-layout.retry}}"
     },
 
     "filter-bar": {
@@ -2371,10 +2372,15 @@
         "mark-as-unread": "Mark as Unread",
         "mark-as-read": "Mark as Read",
         "mark-as-read-with-session": "Mark as Read with Session",
-        "deselect-all": "{{common.deselect-all}}"
+        "deselect-all": "{{common.deselect-all}}",
+        "loading-items": "Loading {{num}} items",
+        "load-failed": "Could not load everything you selected, so nothing was changed. Try again.",
+        "list-changed": "The list changed while items were selected, so nothing was changed. Select them again."
     },
 
     "card-detail-layout": {
+        "load-failed": "Could not load everything",
+        "retry": "Retry",
         "total-items": "{{count}} total items",
         "jump-to-alt": "Jump to {{letter}}, {{count}} items",
         "no-data": "{{common.no-data}}"

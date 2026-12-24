@@ -33,7 +33,7 @@
   <ng-container [ngTemplateOutlet]="topBar()" />
 
   <div class="viewport-container ms-1" [ngClass]="{'empty': rows().length === 0 && !isLoading()}">
-    <div class="content-container">
+    <div class="content-container position-relative">
       <div class="card-container">
         @if (rows().length === 0 && !isLoading()) {
           <div class="mb-3">
@@ -47,7 +47,7 @@
           </div>
         }
 
-        <virtual-scroller [ngClass]="{'empty': rows().length === 0 && !isLoading()}" #scroll [items]="rows()" [bufferAmount]="bufferAmount" [parentScroll]="parentScroll()!">
+        <virtual-scroller [ngClass]="{'empty': rows().length === 0 && !isLoading()}" #scroll tabindex="-1" [items]="rows()" [bufferAmount]="bufferAmount" [parentScroll]="parentScroll()!">
           <div class="grid row g-0" #container id="card-detail-layout-items-container" [attr.aria-busy]="isBusy()" [style.grid-template-columns]="gridColumnsTemplate()">
             @for (row of scroll.viewPortItems; track trackItem(i, row); let i = $index) {
               @let slot = scroll.viewPortInfo.startIndexWithBuffer + i;
@@ -61,13 +61,21 @@
                 @if (item !== undefined) {
                   <ng-container [ngTemplateOutlet]="itemTemplate()" [ngTemplateOutletContext]="{ $implicit: item, idx: slot }" />
                 } @else {
-                  <app-card-placeholder />
+                  <app-card-placeholder [hasFailed]="!!source()?.loadError()" />
                 }
               </div>
             }
           </div>
         </virtual-scroller>
       </div>
+
+      @if (source()?.loadError()) {
+        <div class="load-error position-absolute bottom-0 start-50 translate-middle-x mb-3" role="alert">
+          <app-banner color="danger" iconClass="fa-solid fa-triangle-exclamation" [title]="t('load-failed')">
+            <button bannerAction type="button" class="btn btn-sm btn-primary" (click)="retryLoading()">{{t('retry')}}</button>
+          </app-banner>
+        </div>
+      }
     </div>
 
 

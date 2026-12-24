@@ -1,6 +1,6 @@
 import {ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
-import {catchError, debounceTime} from 'rxjs/operators';
+import {catchError, debounceTime, filter} from 'rxjs/operators';
 import {takeUntilDestroyed, toSignal} from "@angular/core/rxjs-interop";
 import {SeriesCardComponent} from '../../../cards/series-card/series-card.component';
 import {CardDetailLayoutComponent} from '../../../cards/card-detail-layout/card-detail-layout.component';
@@ -13,7 +13,7 @@ import {translate, TranslocoDirective} from "@jsverse/transloco";
 import {BrowseTitlePipe} from "../../../_pipes/browse-title.pipe";
 import {EMPTY, map, Observable, of, Subject, switchMap} from "rxjs";
 import {KavitaTitleStrategy} from "../../../_services/kavita-title.strategy";
-import {EVENTS, Message, MessageHubService} from "../../../_services/message-hub.service";
+import {EVENTS, MessageHubService} from "../../../_services/message-hub.service";
 import {BulkSelectionService} from "../../../cards/bulk-selection.service";
 import {JumpbarService} from "../../../_services/jumpbar.service";
 import {PagedSource} from "../../../_helpers/paged-source";
@@ -69,7 +69,7 @@ export class AllSeriesComponent {
     this.linkTitle() || this.filter().name || this.browseTitle() || translate('all-series.title'));
 
   constructor() {
-    this.bulkSelectionService.registerDataSource('series', () => this.source()?.loadedItems() ?? []);
+    this.bulkSelectionService.registerPagedSource('series', () => this.source());
     this.bulkSelectionService.registerPostAction(res => {
       if (res.effect === 'none') return;
 
@@ -96,10 +96,11 @@ export class AllSeriesComponent {
       onCleanup(() => source?.destroy());
     });
 
-    this.hubService.messages$.pipe(debounceTime(6000), takeUntilDestroyed()).subscribe((event: Message<any>) => {
-      if (event.event !== EVENTS.SeriesAdded) return;
-      this.refresh();
-    });
+    this.hubService.messages$.pipe(
+      filter(message => message.event === EVENTS.SeriesAdded || message.event === EVENTS.SeriesRemoved),
+      debounceTime(6000),
+      takeUntilDestroyed(),
+    ).subscribe(() => this.refresh());
 
     effect(() => {
       const title = this.title();
@@ -128,7 +129,7 @@ export class AllSeriesComponent {
     if (source) {
       source.refresh();
     } else {
-      this.openList();
+      this.openList(this.jumpbarService.getResume(this.location.path()));
     }
   }
 
@@ -146,7 +147,7 @@ export class AllSeriesComponent {
     const request = {scope: [], filter: this.filter(), seed: start.seed};
     return new PagedSource<Series>({
       start,
-      loadPage: (page, pageSize) => this.filterService.getPage(request, page, pageSize),
+      loadPage: (page, pageSize, isOpening) => this.filterService.getPage(request, page, pageSize, {skipErrorToast: !isOpening}),
       loadJumpKeys: hasDefaultSortField(request.filter) ? () => this.filterService.getJumpKeys(request) : undefined,
     });
   }

@@ -7,7 +7,7 @@ import {collectionResolver} from "../_resolvers/collection.resolver";
 export const routes: Routes = [
   {path: '', component: AllCollectionsComponent, pathMatch: 'full', data: {reuseRoute: false}, title: 'title.collections'},
   {path: ':collectionId', component: CollectionDetailComponent,
-    data: {titleField: 'collection', titleProp: 'title'},
+    data: {titleField: 'collection', titleProp: 'title', isDetail: true},
     resolve: {
       collection: collectionResolver,
       filter: UrlFilterResolver

@@ -1,7 +1,10 @@
-import {computed, inject, Injectable} from '@angular/core';
+import {computed, inject, Injectable, signal} from '@angular/core';
 import {NavigationStart, Router} from '@angular/router';
-import {Observable, ReplaySubject, tap} from 'rxjs';
-import {filter} from 'rxjs/operators';
+import {translate} from '@jsverse/transloco';
+import {ToastrService} from '@openng/ngx-toastr';
+import {EMPTY, Observable, of, ReplaySubject, Subject, tap} from 'rxjs';
+import {catchError, filter, finalize, switchMap, takeUntil} from 'rxjs/operators';
+import {ListChangedError, PagedSource} from '../_helpers/paged-source';
 import {ActionFactoryService} from '../_services/action-factory.service';
 import {ActionService} from '../_services/action.service';
 import {toSignal} from "@angular/core/rxjs-interop";
@@ -45,8 +48,10 @@ export type BulkCallback = ((result: ActionResult<any>) => void);
 export class BulkSelectionService {
   private actionFactory = inject(ActionFactoryService);
   private actionService = inject(ActionService);
+  private readonly toastr = inject(ToastrService);
 
   private dataGetters = new Map<BulkSelectionEntityDataSource, BulkDataGetter<any>>();
+  private readonly pagedSources = new Map<BulkSelectionEntityDataSource, () => PagedSource<any> | undefined>();
   private contextGetter: BulkContextGetter | null = null;
   private entityResolver: BulkEntityResolver | null = null;
   private postActionCallback: BulkCallback | null = null;
@@ -71,8 +76,27 @@ export class BulkSelectionService {
   public readonly selectionSignal = toSignal(this.selections$);
   public readonly hasSelections = computed(() => (this.selectionSignal() ?? 0) > 0);
 
+  private isResolving = signal(false);
+  /** An action was picked and waits for the rest of the selection to load */
+  public readonly isLoadingSelection = this.isResolving.asReadonly();
+  private readonly selectionEnded$ = new Subject<void>();
+
   constructor() {
     const router = inject(Router);
+
+    this.selections$.subscribe(count => {
+      for (const [dataSource, getSource] of this.pagedSources) {
+        if (count > 0) {
+          getSource()?.hold(slot => this.isCardSelected(dataSource, slot));
+        } else {
+          getSource()?.release();
+        }
+      }
+
+      if (count === 0) {
+        this.selectionEnded$.next();
+      }
+    });
 
     router.events
       .pipe(filter(event => event instanceof NavigationStart))
@@ -164,7 +188,7 @@ export class BulkSelectionService {
     if (!this.selectedCards.hasOwnProperty(dataSource)) return [];
 
     const ret = [];
-    for(let k in this.selectedCards[dataSource]) {
+    for (const k in this.selectedCards[dataSource]) {
       if (this.selectedCards[dataSource][k]) {
         ret.push(k);
       }
@@ -186,10 +210,9 @@ export class BulkSelectionService {
 
     if (this.hasDataSource('series')) {
       const actions = this.applyFilterToList(this.actionFactory.getSeriesActions(shouldRender), allowedActions);
-      return this.wireBulkCallback(actions, (action) => {
-        const series = this.resolveEntities<Series>('series');
-        return this.actionService.handleBulkSeriesAction(action, series);
-      });
+      return this.wireBulkCallback(actions, (action) => this.loadSelected<Series>('series').pipe(
+        switchMap(series => this.actionService.handleBulkSeriesAction(action, series)),
+      ));
     }
 
     if (this.hasDataSource('bookmark')) {
@@ -264,6 +287,11 @@ export class BulkSelectionService {
     this.dataGetters.set(key, getter);
   }
 
+  /** For a list that loads in pages. It holds still while anything is selected, and an action first loads what is missing */
+  registerPagedSource(key: BulkSelectionEntityDataSource, getSource: () => PagedSource<any> | undefined) {
+    this.pagedSources.set(key, getSource);
+  }
+
   registerContext(getter: BulkContextGetter) {
     this.contextGetter = getter;
   }
@@ -287,8 +315,29 @@ export class BulkSelectionService {
     const getter = this.dataGetters.get(dataSource);
     if (!getter) return [];
     const allItems: T[] = getter();
-    const selectedIndices = this.getSelectedCardsForSource(dataSource);
-    return allItems.filter((_, i) => selectedIndices.includes(i + ''));
+    return allItems.filter((_, i) => this.isCardSelected(dataSource, i));
+  }
+
+  /** Emits the selected entities once all of them are loaded. Completes without them when that fails or the selection ends */
+  private loadSelected<T>(dataSource: BulkSelectionEntityDataSource): Observable<T[]> {
+    const source: PagedSource<T> | undefined = this.pagedSources.get(dataSource)?.();
+    if (!source) return of(this.resolveEntities<T>(dataSource));
+    if (this.isResolving()) return EMPTY;
+
+    this.isResolving.set(true);
+    return source.resolve(() => this.getSelectedCardsForSource(dataSource).map(Number)).pipe(
+      takeUntil(this.selectionEnded$),
+      catchError(error => {
+        if (error instanceof ListChangedError) {
+          this.toastr.warning(translate('bulk-operations.list-changed'));
+          this.deselectAll();
+        } else {
+          this.toastr.error(translate('bulk-operations.load-failed'));
+        }
+        return EMPTY;
+      }),
+      finalize(() => this.isResolving.set(false)),
+    );
   }
 
   private hasDataSource(key: BulkSelectionEntityDataSource): boolean {
@@ -324,6 +373,7 @@ export class BulkSelectionService {
 
   private clearRegistrations() {
     this.dataGetters.clear();
+    this.pagedSources.clear();
     this.contextGetter = null;
     this.entityResolver = null;
     this.postActionCallback = null;

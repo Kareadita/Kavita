@@ -20,7 +20,7 @@ import {
   viewChild,
   WritableSignal
 } from '@angular/core';
-import {NavigationCancel, NavigationError, NavigationStart, Router} from '@angular/router';
+import {NavigationCancel, NavigationError, NavigationStart, Router, RoutesRecognized} from '@angular/router';
 import {VirtualScrollerComponent} from '@kareadita/ngx-virtual-scroller';
 import {LoadingComponent} from "../../shared/loading/loading.component";
 import {EmptyStateComponent} from "../../shared/_components/empty-state/empty-state.component";
@@ -42,6 +42,8 @@ import {FilterEvent, SeriesSortField} from "../../_models/metadata/series-filter
 import {PagedSource} from "../../_helpers/paged-source";
 import {ResumePosition} from "../../_models/jumpbar/resume-position";
 import {CardPlaceholderComponent} from "../card-placeholder/card-placeholder.component";
+import {BannerComponent} from "../../shared/_components/banner/banner.component";
+import {isDetailPage} from "../../_helpers/detail-page";
 
 
 const ANIMATION_TIME_MS = 0;
@@ -64,7 +66,7 @@ const minJumpKeys = 4;
  */
 @Component({
   selector: 'app-card-detail-layout',
-  imports: [LoadingComponent, VirtualScrollerComponent, CardActionablesComponent, MetadataFilterComponent, TranslocoDirective, NgTemplateOutlet, NgClass, EmptyStateComponent, CardPlaceholderComponent],
+  imports: [LoadingComponent, VirtualScrollerComponent, CardActionablesComponent, MetadataFilterComponent, TranslocoDirective, NgTemplateOutlet, NgClass, EmptyStateComponent, CardPlaceholderComponent, BannerComponent],
   templateUrl: './card-detail-layout.component.html',
   styleUrls: ['./card-detail-layout.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -144,6 +146,7 @@ export class CardDetailLayoutComponent<TFilter extends number, TSort extends num
   private viewportHeight = signal(0);
 
   private place: ResumePosition = {slot: 0, offset: 0};
+  private placeUrl: string | undefined;
   private columns = 0;
   private lastCheckedSlot = 0;
   private scrollCheck: ReturnType<typeof setTimeout> | undefined;
@@ -157,7 +160,7 @@ export class CardDetailLayoutComponent<TFilter extends number, TSort extends num
 
   protected readonly isBusy = computed(() => {
     const source = this.source();
-    return !!source && !!this.virtualScroller()?.viewPortItems.some(slot => source.itemAt(slot) === undefined);
+    return !!source && !source.loadError() && !!this.virtualScroller()?.viewPortItems.some(slot => source.itemAt(slot) === undefined);
   });
 
   protected readonly showJumpBar = computed(() => {
@@ -219,11 +222,18 @@ export class CardDetailLayoutComponent<TFilter extends number, TSort extends num
   constructor() {
     this.router.events.pipe(takeUntilDestroyed()).subscribe(event => {
       if (event instanceof NavigationStart) {
-        // On browser back the address bar already shows the next page, so the place would be saved under the wrong address
+        // On browser back the address bar already shows the next page, so the last address noted has to do
         if (event.navigationTrigger !== 'popstate') {
-          this.savePlace();
+          this.notePlace();
+        }
+        if (this.placeUrl !== undefined) {
+          this.jumpbarService.saveResume(this.placeUrl, this.place);
         }
         this.isLeaving = true;
+      } else if (event instanceof RoutesRecognized) {
+        if (isDetailPage(event.state.root, this.router.currentNavigation())) return;
+
+        this.jumpbarService.forget(this.placeUrl ?? this.router.url);
       } else if (event instanceof NavigationCancel || event instanceof NavigationError) {
         this.isLeaving = false;
       }
@@ -305,6 +315,12 @@ export class CardDetailLayoutComponent<TFilter extends number, TSort extends num
   }
 
 
+  protected retryLoading() {
+    // The button goes away, which would drop the focus to the top of the page
+    this.scrollElement()?.nativeElement.focus({preventScroll: true});
+    this.source()?.retry();
+  }
+
   private goTo(source: PagedSource<any>, position: ResumePosition) {
     const scroller = this.virtualScroller();
     if (!scroller) return;
@@ -334,7 +350,7 @@ export class CardDetailLayoutComponent<TFilter extends number, TSort extends num
       }
 
       source.ensureRange(viewport.startIndexWithBuffer, viewport.endIndexWithBuffer, moved < 0 ? -1 : 1);
-      this.savePlace();
+      this.notePlace();
     }, scrollCheckMs);
   }
 
@@ -352,7 +368,7 @@ export class CardDetailLayoutComponent<TFilter extends number, TSort extends num
     scroller?.scrollToIndex(this.place.slot, true, this.place.offset, ANIMATION_TIME_MS);
   }
 
-  private savePlace() {
+  private notePlace() {
     const source = this.source();
     if (!source || this.isLeaving || this.countColumns() !== this.columns) return;
 
@@ -370,7 +386,7 @@ export class CardDetailLayoutComponent<TFilter extends number, TSort extends num
       offset: top + margin - first.getBoundingClientRect().top,
       seed: source.start.seed,
     };
-    this.jumpbarService.saveResume(this.location.path(), this.place);
+    this.placeUrl = this.location.path();
   }
 
   private countColumns() {
@@ -399,7 +415,7 @@ export class CardDetailLayoutComponent<TFilter extends number, TSort extends num
   }
 
   tryToSaveJumpKey(item: any) {
-    // A source keeps its place in savePlace
+    // A source keeps its place in notePlace
     if (this.source()) return;
 
     let name = '';

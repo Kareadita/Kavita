@@ -1,5 +1,6 @@
 <ng-container *transloco="let t; prefix: 'bulk-operations'">
   @let selectionCount = bulkSelectionService.selectionSignal() ?? 0;
+  @let isLoading = bulkSelectionService.isLoadingSelection();
 
   @if (selectionCount > 0) {
     <div class="bulk-select-container" [style.margin-left.px]="marginLeft()" [style.margin-right.px]="marginRight()">
@@ -7,24 +8,30 @@
         <div class="d-flex justify-content-around align-items-center">
 
           <span class="highlight">
-            <i class="fa fa-check me-1" aria-hidden="true"></i>
-            {{t('items-selected', {num: selectionCount | number})}}
+            @if (isLoading) {
+              <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+              {{t('loading-items', {num: selectionCount | number})}}
+            } @else {
+              <i class="fa fa-check me-1" aria-hidden="true"></i>
+              {{t('items-selected', {num: selectionCount | number})}}
+            }
           </span>
+          <span class="visually-hidden" aria-live="polite">{{isLoading ? t('loading-items', {num: selectionCount | number}) : ''}}</span>
 
           <span>
               @if (hasMarkAsUnread()) {
-                <button class="btn btn-icon" (click)="executeAction(Action.MarkAsUnread)" [ngbTooltip]="t('mark-as-unread')" placement="bottom">
+                <button class="btn btn-icon" [disabled]="isLoading" (click)="executeAction(Action.MarkAsUnread)"[ngbTooltip]="t('mark-as-unread')" placement="bottom">
                   <i class="fa-regular fa-circle-check" aria-hidden="true"></i>
                   <span class="visually-hidden">{{t('mark-as-unread')}}</span>
                 </button>
               }
             @if (hasMarkAsRead()) {
-              <button class="btn btn-icon" (click)="executeAction(Action.MarkAsRead)" [ngbTooltip]="t('mark-as-read')" placement="bottom">
+              <button class="btn btn-icon" [disabled]="isLoading" (click)="executeAction(Action.MarkAsRead)"[ngbTooltip]="t('mark-as-read')" placement="bottom">
                   <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
                   <span class="visually-hidden">{{t('mark-as-read')}}</span>
                 </button>
             }
-            <app-card-actionables [actions]="actions()" labelBy="bulk-actions-header" iconClass="fa-ellipsis-h" (actionHandler)="performAction($event)"  />
+            <app-card-actionables [actions]="actions()" [disabled]="isLoading"labelBy="bulk-actions-header" iconClass="fa-ellipsis-h" (actionHandler)="performAction($event)"  />
             </span>
 
           <span id="bulk-actions-header" class="visually-hidden">{{t('title')}}</span>
