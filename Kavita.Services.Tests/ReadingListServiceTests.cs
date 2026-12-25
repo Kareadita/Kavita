@@ -51,6 +51,35 @@ public class ReadingListServiceTests(ITestOutputHelper outputHelper): AbstractDb
 
     #region AddChaptersToReadingList
     [Fact]
+    public async Task AddChaptersToReadingList_SeveralSeries_KeepsTheOrderSent()
+    {
+        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (readingListService, _) = Setup(unitOfWork, context, mapper);
+
+        var chapters = Enumerable.Range(1, 4).Select(n => new ChapterBuilder($"{(n + 1) / 2}").Build()).ToList();
+        var library = new LibraryBuilder("Test Lib", LibraryType.Comic)
+            .WithSeries(new SeriesBuilder("Batman")
+                .WithMetadata(new SeriesMetadataBuilder().Build())
+                .WithVolume(new VolumeBuilder(Parser.LooseLeafVolume).WithChapter(chapters[0]).WithChapter(chapters[2]).Build())
+                .Build())
+            .WithSeries(new SeriesBuilder("X-Men")
+                .WithMetadata(new SeriesMetadataBuilder().Build())
+                .WithVolume(new VolumeBuilder(Parser.LooseLeafVolume).WithChapter(chapters[1]).WithChapter(chapters[3]).Build())
+                .Build())
+            .Build();
+        var readingList = new ReadingListBuilder("test").Build();
+        var user = new AppUserBuilder("majora2007", "").WithLibrary(library).Build();
+        user.ReadingLists = [readingList];
+        context.AppUser.Add(user);
+        await context.SaveChangesAsync();
+
+        List<int> sent = [chapters[3].Id, chapters[0].Id, chapters[2].Id, chapters[1].Id];
+        await readingListService.AddChaptersToReadingList(sent, readingList);
+
+        Assert.Equal(sent, readingList.Items.OrderBy(i => i.Order).Select(i => i.ChapterId));
+    }
+
+    [Fact]
     public async Task AddChaptersToReadingList_ShouldAddFirstItem_AsOrderZero()
     {
         var (unitOfWork, context, mapper) = await CreateDatabase();

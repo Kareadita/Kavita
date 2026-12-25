@@ -559,6 +559,42 @@ public class ReaderController(ICacheService cacheService,
     }
 
     /// <summary>
+    /// Marks chapters as Read. They can belong to different series
+    /// </summary>
+    /// <param name="dto"></param>
+    /// <returns></returns>
+    /// <response code="404">A chapter does not exist or the user can't see it. Nothing was marked</response>
+    [HttpPost("mark-multiple-chapters-read")]
+    public async Task<ActionResult> MarkMultipleChaptersAsRead(MarkMultipleChaptersDto dto)
+    {
+        var ct = HttpContext.RequestAborted;
+        var user = await unitOfWork.UserRepository.GetUserByIdAsync(UserId, ct: ct);
+        if (user == null) return Unauthorized();
+
+        if (await readerService.BulkMarkChaptersAsRead(user, dto.ChapterIds, dto.GenerateReadingSession, ct)) return Ok();
+
+        return BadRequest(await localizationService.TranslateAsync(UserId, "generic-read-progress"));
+    }
+
+    /// <summary>
+    /// Marks chapters as Unread. They can belong to different series
+    /// </summary>
+    /// <param name="dto"></param>
+    /// <returns></returns>
+    /// <response code="404">A chapter does not exist or the user can't see it. Nothing was marked</response>
+    [HttpPost("mark-multiple-chapters-unread")]
+    public async Task<ActionResult> MarkMultipleChaptersAsUnread(MarkMultipleChaptersDto dto)
+    {
+        var ct = HttpContext.RequestAborted;
+        var user = await unitOfWork.UserRepository.GetUserByIdAsync(UserId, ct: ct);
+        if (user == null) return Unauthorized();
+
+        if (await readerService.BulkMarkChaptersAsUnread(user, dto.ChapterIds, ct)) return Ok();
+
+        return BadRequest(await localizationService.TranslateAsync(UserId, "generic-read-progress"));
+    }
+
+    /// <summary>
     /// Marks all chapters within a list of series as Read.
     /// </summary>
     /// <param name="dto"></param>

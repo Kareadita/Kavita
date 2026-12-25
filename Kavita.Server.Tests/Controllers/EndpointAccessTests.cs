@@ -119,6 +119,8 @@ public class EndpointAccessTests
         ["ReaderController.MarkMultipleAsUnread(MarkVolumesReadDto):MarkVolumesReadDto.ChapterIds"] = "Filtered to the HasAccessToSeries series",
         ["ReaderController.MarkMultipleAsUnread(MarkVolumesReadDto):MarkVolumesReadDto.SeriesId"] = "HasAccessToSeries in body",
         ["ReaderController.MarkMultipleAsUnread(MarkVolumesReadDto):MarkVolumesReadDto.VolumeIds"] = "Filtered to the HasAccessToSeries series",
+        ["ReaderController.MarkMultipleChaptersAsRead(MarkMultipleChaptersDto):MarkMultipleChaptersDto.ChapterIds"] = "BulkMarkChaptersAsRead checks HasAccessToAllChapters",
+        ["ReaderController.MarkMultipleChaptersAsUnread(MarkMultipleChaptersDto):MarkMultipleChaptersDto.ChapterIds"] = "BulkMarkChaptersAsUnread checks HasAccessToAllChapters",
         ["ReaderController.MarkMultipleSeriesAsRead(MarkMultipleSeriesAsReadDto):MarkMultipleSeriesAsReadDto.SeriesIds"] = "HasAccessToSeries (all ids) in body",
         ["ReaderController.MarkMultipleSeriesAsUnread(MarkMultipleSeriesAsReadDto):MarkMultipleSeriesAsReadDto.SeriesIds"] = "HasAccessToSeries (all ids) in body",
         ["ReaderController.MarkRead(MarkReadDto):MarkReadDto.SeriesId"] = "HasAccessToSeries in body",

@@ -174,6 +174,72 @@ public class ReaderService(IUnitOfWork unitOfWork, ILogger<ReaderService> logger
         unitOfWork.UserRepository.Update(user);
     }
 
+    public async Task<bool> BulkMarkChaptersAsRead(AppUser user, IReadOnlyList<int> chapterIds, bool generateReadingSession,
+        CancellationToken ct = default)
+    {
+        var chaptersBySeries = await GetVisibleChaptersBySeries(user.Id, chapterIds, ct);
+
+        var progressBefore = new Dictionary<int, Dictionary<int, int>>();
+        foreach (var (seriesId, chapters) in chaptersBySeries)
+        {
+            if (generateReadingSession)
+            {
+                progressBefore[seriesId] = await unitOfWork.AppUserProgressRepository
+                    .GetUserProgressForChaptersByChapters(user.Id, seriesId, chapters.Select(c => c.Id).ToList(), ct);
+            }
+
+            await MarkChaptersAsRead(user, seriesId, chapters, ct);
+        }
+
+        if (!await unitOfWork.CommitAsync(ct)) return false;
+
+        foreach (var (seriesId, chapters) in chaptersBySeries)
+        {
+            var ids = chapters.Select(c => c.Id).ToList();
+            BackgroundJob.Enqueue(() => scrobblingService.ScrobbleReadingUpdateForChapters(user.Id, seriesId, ids, CancellationToken.None));
+            BackgroundJob.Enqueue(() => unitOfWork.SeriesRepository.ClearOnDeckRemovalAsync(seriesId, user.Id, CancellationToken.None));
+
+            if (!generateReadingSession) continue;
+
+            var progress = progressBefore[seriesId];
+            BackgroundJob.Enqueue<IReadingSessionService>(s
+                => s.GenerateReadingSessionForChapters(user.Id, seriesId, progress, CancellationToken.None));
+        }
+
+        return true;
+    }
+
+    public async Task<bool> BulkMarkChaptersAsUnread(AppUser user, IReadOnlyList<int> chapterIds, CancellationToken ct = default)
+    {
+        var chaptersBySeries = await GetVisibleChaptersBySeries(user.Id, chapterIds, ct);
+
+        foreach (var (seriesId, chapters) in chaptersBySeries)
+        {
+            await MarkChaptersAsUnread(user, seriesId, chapters, ct);
+        }
+
+        if (!await unitOfWork.CommitAsync(ct)) return false;
+
+        foreach (var (seriesId, chapters) in chaptersBySeries)
+        {
+            var ids = chapters.Select(c => c.Id).ToList();
+            BackgroundJob.Enqueue(() => scrobblingService.ScrobbleReadingUpdateForChapters(user.Id, seriesId, ids, CancellationToken.None));
+        }
+
+        return true;
+    }
+
+    private async Task<Dictionary<int, List<Chapter>>> GetVisibleChaptersBySeries(int userId, IReadOnlyList<int> chapterIds, CancellationToken ct)
+    {
+        if (!await unitOfWork.UserRepository.HasAccessToAllChapters(userId, chapterIds, ct)) throw new KavitaNotFoundException();
+
+        var chapters = await unitOfWork.ChapterRepository.GetChaptersByIdsAsync(chapterIds.ToList(), ChapterIncludes.Volumes, ct);
+
+        return chapters
+            .GroupBy(c => c.Volume.SeriesId)
+            .ToDictionary(g => g.Key, g => g.ToList());
+    }
+
     private AppUserProgress? GetUserProgressForChapter(List<AppUserProgress> progresses, Chapter chapter)
     {
         var chapterProgresses = progresses.Where(x => x.ChapterId == chapter.Id).ToList();

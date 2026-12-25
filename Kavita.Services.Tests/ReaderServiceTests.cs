@@ -7,6 +7,7 @@ using Kavita.API.Services;
 using Kavita.API.Services.Plus;
 using Kavita.API.Services.Reading;
 using Kavita.API.Services.SignalR;
+using Kavita.Common;
 using Kavita.Common.Extensions;
 using Kavita.Database;
 using Kavita.Database.Tests;
@@ -325,6 +326,86 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
         var progresses = await context.AppUserProgresses.Where(p => p.AppUserId == 1).ToListAsync();
         Assert.Equal(0, progresses.Max(p => p.PagesRead));
         Assert.Equal(2, progresses.Count);
+    }
+
+    #endregion
+
+    #region BulkMarkChapters
+
+    [Fact]
+    public async Task BulkMarkChapters_SeveralSeries_MarksEachUnderItsOwnSeries()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var readerService = Setup(unitOfWork);
+        var (user, visible, _, _) = await SeedBulkSeries(context);
+        var other = await AddSeriesWithOneChapter(context, "Other", visible.Volume.Series.LibraryId, AgeRating.Everyone);
+        int[] chapterIds = [visible.Id, other.Id];
+
+        Assert.True(await readerService.BulkMarkChaptersAsRead(user, chapterIds, false));
+
+        var progress = await context.AppUserProgresses.AsNoTracking().ToListAsync();
+        Assert.Equal(2, progress.Count);
+        Assert.All(progress, p => Assert.Equal(10, p.PagesRead));
+        Assert.Equal(visible.Volume.SeriesId, progress.Single(p => p.ChapterId == visible.Id).SeriesId);
+        Assert.Equal(other.Volume.SeriesId, progress.Single(p => p.ChapterId == other.Id).SeriesId);
+
+        Assert.True(await readerService.BulkMarkChaptersAsUnread(user, chapterIds));
+
+        Assert.All(await context.AppUserProgresses.AsNoTracking().ToListAsync(), p => Assert.Equal(0, p.PagesRead));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task BulkMarkChapters_OneChapterOutOfReach_ChangesNothing(bool hiddenByLibrary)
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var readerService = Setup(unitOfWork);
+        var (user, visible, inHiddenLibrary, mature) = await SeedBulkSeries(context);
+        var outOfReach = hiddenByLibrary ? inHiddenLibrary : mature;
+
+        await Assert.ThrowsAsync<KavitaNotFoundException>(() =>
+            readerService.BulkMarkChaptersAsRead(user, [visible.Id, outOfReach.Id], false));
+        Assert.Empty(await context.AppUserProgresses.AsNoTracking().ToListAsync());
+
+        await readerService.BulkMarkChaptersAsRead(user, [visible.Id], false);
+
+        await Assert.ThrowsAsync<KavitaNotFoundException>(() =>
+            readerService.BulkMarkChaptersAsUnread(user, [visible.Id, outOfReach.Id]));
+        Assert.Equal(10, (await context.AppUserProgresses.AsNoTracking().SingleAsync()).PagesRead);
+    }
+
+    /// <summary>
+    /// A Teen user with one library: a chapter they can read, one in a library they don't have, and one in a Mature series
+    /// </summary>
+    private static async Task<(AppUser User, Chapter Visible, Chapter InHiddenLibrary, Chapter Mature)> SeedBulkSeries(DataContext context)
+    {
+        var library = new LibraryBuilder("Visible", LibraryType.Manga).Build();
+        var hidden = new LibraryBuilder("Hidden", LibraryType.Manga).Build();
+        context.Library.AddRange(library, hidden);
+
+        var user = new AppUserBuilder("teen", "").WithLibrary(library).Build();
+        user.AgeRestriction = AgeRating.Teen;
+        context.AppUser.Add(user);
+        await context.SaveChangesAsync();
+
+        return (user,
+            await AddSeriesWithOneChapter(context, "Visible", library.Id, AgeRating.Everyone),
+            await AddSeriesWithOneChapter(context, "Hidden", hidden.Id, AgeRating.Everyone),
+            await AddSeriesWithOneChapter(context, "Mature", library.Id, AgeRating.Mature));
+    }
+
+    private static async Task<Chapter> AddSeriesWithOneChapter(DataContext context, string name, int libraryId, AgeRating rating)
+    {
+        var chapter = new ChapterBuilder("1").WithPages(10).Build();
+        context.Series.Add(new SeriesBuilder(name)
+            .WithLibraryId(libraryId)
+            .WithMetadata(new SeriesMetadataBuilder().WithAgeRating(rating).Build())
+            .WithVolume(new VolumeBuilder("1").WithChapter(chapter).Build())
+            .Build());
+        await context.SaveChangesAsync();
+
+        return chapter;
     }
 
     #endregion

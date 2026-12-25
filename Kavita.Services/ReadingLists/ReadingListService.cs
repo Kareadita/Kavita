@@ -353,13 +353,11 @@ public class ReadingListService(
         }
 
         var existingChapterExists = readingList.Items.Select(rli => rli.ChapterId).ToHashSet();
-        var chaptersForSeries = (await unitOfWork.ChapterRepository.GetChaptersByIdsAsync(chapterIds, ChapterIncludes.Volumes))
-            .OrderBy(c => c.Volume.MinNumber)
-            .ThenBy(x => x.SortOrder)
-            .ToList();
+        var chapters = await unitOfWork.ChapterRepository.GetChaptersByIdsAsync(chapterIds, ChapterIncludes.Volumes);
+        var orderedChapters = InReadingOrder(chapters, chapterIds);
 
         var index = readingList.Items.Count == 0 ? 0 : lastOrder + 1;
-        var addedChapters = chaptersForSeries.Where(chapter => !existingChapterExists.Contains(chapter.Id)).ToList();
+        var addedChapters = orderedChapters.Where(chapter => !existingChapterExists.Contains(chapter.Id)).ToList();
         foreach (var chapter in addedChapters)
         {
             readingList.Items.Add(new ReadingListItemBuilder(index, chapter.Volume.SeriesId, chapter.VolumeId, chapter.Id).Build());
@@ -369,6 +367,20 @@ public class ReadingListService(
         await CalculateReadingListAgeRating(readingList);
 
         return index > lastOrder + 1;
+    }
+
+    /// <summary>
+    /// Chapters of one series go by volume and chapter number. Numbers don't compare between series, so those keep the order asked for
+    /// </summary>
+    private static IEnumerable<Chapter> InReadingOrder(IList<Chapter> chapters, IList<int> requestedIds)
+    {
+        if (chapters.Select(c => c.Volume.SeriesId).Distinct().Count() <= 1)
+        {
+            return chapters.OrderBy(c => c.Volume.MinNumber).ThenBy(c => c.SortOrder);
+        }
+
+        var chaptersById = chapters.ToDictionary(c => c.Id);
+        return requestedIds.Distinct().Where(chaptersById.ContainsKey).Select(id => chaptersById[id]);
     }
 
     public async Task CreateReadingListsFromSeries(Series series, Library library)

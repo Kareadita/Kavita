@@ -22,6 +22,17 @@ public interface IReaderService
     Task MarkSeriesAsUnread(AppUser user, int seriesId, CancellationToken ct = default);
     Task MarkChaptersAsRead(AppUser user, int seriesId, IList<Chapter> chapters, CancellationToken ct = default);
     Task MarkChaptersAsUnread(AppUser user, int seriesId, IList<Chapter> chapters, CancellationToken ct = default);
+    /// <summary>
+    /// Marks chapters from any number of series as read and commits. One chapter the user can't see changes nothing
+    /// </summary>
+    /// <returns>False when nothing could be saved</returns>
+    /// <exception cref="Kavita.Common.KavitaNotFoundException">A chapter is missing, or outside the user's libraries or age rating</exception>
+    Task<bool> BulkMarkChaptersAsRead(AppUser user, IReadOnlyList<int> chapterIds, bool generateReadingSession, CancellationToken ct = default);
+    /// <inheritdoc cref="BulkMarkChaptersAsRead"/>
+    /// <summary>
+    /// Marks chapters from any number of series as unread and commits. One chapter the user can't see changes nothing
+    /// </summary>
+    Task<bool> BulkMarkChaptersAsUnread(AppUser user, IReadOnlyList<int> chapterIds, CancellationToken ct = default);
     Task<bool> SaveReadingProgress(ProgressDto progressDto, int userId, bool saveToReadingSession = true, CancellationToken ct = default);
     int CapPageToChapter(Chapter chapter, int page);
     Task<int> GetNextChapterIdAsync(int seriesId, int volumeId, int currentChapterId, int userId, CancellationToken ct = default);
