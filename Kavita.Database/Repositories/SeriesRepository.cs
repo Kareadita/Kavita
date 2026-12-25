@@ -698,9 +698,9 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
     {
         var filtered = await FilteredSeries(userId, request, queryContext, ct);
         var sort = request.Filter.Sort;
-        if (sort != null && SeriesFieldKeys.SortsByKey[sort.Field] != SeriesSortField.SortName) return [];
+        var field = sort == null ? SeriesSortField.SortName : SeriesFieldKeys.SortsByKey[sort.Field];
 
-        return await filtered.Select(s => s.SortName).ToJumpKeysAsync(sort?.IsAscending ?? true, request.Filter.Limit, ct);
+        return await filtered.ToJumpKeysAsync(userId, field, sort?.IsAscending ?? true, request.Filter.Limit, ct);
     }
 
     public async Task<SeriesDetailRequestV3Dto?> GetKavitaPlusSeriesDetailRequestV3Dto(int seriesId, CancellationToken ct = default)

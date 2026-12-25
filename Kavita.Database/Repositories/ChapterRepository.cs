@@ -499,14 +499,8 @@ public class ChapterRepository(DataContext context, IMapper mapper) : IChapterRe
         CancellationToken ct = default)
     {
         var filtered = await FilteredChapters(userId, request, queryContext, ct);
-        var isAscending = request.Filter.Sort?.IsAscending ?? true;
 
-        return SortFieldOf(request) switch
-        {
-            ChapterSortField.Number => await filtered.Select(c => c.Volume.Series.SortName).ToJumpKeysAsync(isAscending, request.Filter.Limit, ct),
-            ChapterSortField.ReleaseDate => await filtered.Select(c => c.ReleaseDate).ToJumpKeysAsync(isAscending, request.Filter.Limit, ct),
-            _ => [],
-        };
+        return await filtered.ToJumpKeysAsync(userId, SortFieldOf(request), request.Filter.Sort?.IsAscending ?? true, request.Filter.Limit, ct);
     }
 
     public async Task<List<VolumeGroupDto>> GetFilterVolumeGroupsAsync(int userId, FilterV3RequestDto request, QueryContext queryContext = QueryContext.None,

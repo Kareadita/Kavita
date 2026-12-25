@@ -1060,16 +1060,22 @@
 
     "jump-key-kind-pipe": {
         "letter": "First letter of the name",
-        "year": "Release year. ? is for items without a release date",
+        "series-letter": "First letter of the series name",
+        "year": "{{sort}}, one mark per year",
+        "month": "{{sort}}, one mark per month. {{short}} is {{long}}",
+        "number": "{{sort}}, in steps. {{example}} is for {{example}} and up",
         "page": "Page numbers, {{count}} items each",
-        "page-instead-of-year": "Page numbers, {{count}} items each. Too few items have a release date to show years, or most are from the same year"
+        "page-instead": "Page numbers, {{count}} items each, because {{sort}} is about the same for most items",
+        "no-value": "? is for items without a value"
     },
 
     "jump-key-label-pipe": {
         "items": "Jump to {{title}}, {{count}} items",
         "one-item": "Jump to {{title}}, {{count}} item",
-        "no-date": "Jump to {{count}} items without a release date",
-        "no-date-one": "Jump to {{count}} item without a release date",
+        "number": "Jump to {{title}} and up, {{count}} items",
+        "number-one": "Jump to {{title}} and up, {{count}} item",
+        "no-value": "Jump to {{count}} items without a value",
+        "no-value-one": "Jump to {{count}} item without a value",
         "page": "Jump to page {{page}} of {{count}}"
     },
 

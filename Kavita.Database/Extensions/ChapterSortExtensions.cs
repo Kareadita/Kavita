@@ -1,13 +1,19 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Threading;
+using System.Threading.Tasks;
 using Kavita.Models.DTOs.Filtering.v3;
+using Kavita.Models.DTOs.JumpBar;
 using Kavita.Models.Entities;
 
 namespace Kavita.Database.Extensions;
 
 public static class ChapterSortExtensions
 {
+    private static readonly float[] PageSteps = [0, 20, 30, 50, 100, 150, 200, 250, 300, 500];
+
     /// <summary>
     /// Orders chapters by the sort field, then by series and chapter order. Null sorts by <see cref="ChapterSortField.Number"/>
     /// </summary>
@@ -52,5 +58,29 @@ public static class ChapterSortExtensions
             .ThenBy(c => c.Volume.MinNumber)
             .ThenBy(c => c.SortOrder)
             .ThenBy(c => c.Id);
+    }
+
+    /// <summary>
+    /// The jump bar for the same list as <see cref="Sort"/>. Each sort groups by exactly the value it orders by, or the positions are wrong
+    /// </summary>
+    /// <returns>Empty when there is nothing to group by</returns>
+    public static async Task<List<JumpKeyDto>> ToJumpKeysAsync(this IQueryable<Chapter> query, int userId, ChapterSortField field,
+        bool isAscending, int limit, CancellationToken ct = default)
+    {
+        return field switch
+        {
+            ChapterSortField.Number => await query.Select(c => c.Volume.Series.SortName).ToJumpKeysAsync(isAscending, limit, ct),
+            ChapterSortField.ReleaseDate => await query.Select(c => (DateTime?) c.ReleaseDate).ToJumpKeysAsync(isAscending, limit, ct: ct),
+            ChapterSortField.DateAdded => await query.Select(c => (DateTime?) c.Created).ToJumpKeysAsync(isAscending, limit, ct: ct),
+            ChapterSortField.ReadLast => await query
+                .Select(c => c.UserProgress.Where(p => p.AppUserId == userId).Max(p => (DateTime?) p.LastModified))
+                .ToJumpKeysAsync(isAscending, limit, ct: ct),
+            ChapterSortField.UserRating => await query
+                .Select(c => c.Ratings.Where(r => r.AppUserId == userId && r.HasBeenRated).Max(r => (float?) r.Rating))
+                .ToJumpKeysAsync(JumpKeyExtensions.RatingSteps, isAscending, limit, ct: ct),
+            ChapterSortField.Pages => await query.Select(c => (float?) c.Pages).ToJumpKeysAsync(PageSteps, isAscending, limit, ct: ct),
+            ChapterSortField.Random or ChapterSortField.ReadingListOrder => [],
+            _ => throw new ArgumentOutOfRangeException(nameof(field), field, null),
+        };
     }
 }

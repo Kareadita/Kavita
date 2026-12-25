@@ -4,7 +4,6 @@ import {ResumePosition} from '../_models/jumpbar/resume-position';
 import {StandaloneChapter} from '../_models/standalone-chapter';
 import {CardSource} from './card-source';
 import {ChapterResultCard} from './group-chapters';
-import {hasGoodSpread, pageJumpKeys} from './jump-keys';
 import {PagedSource} from './paged-source';
 
 /** The cards of issue results, where the neighbouring issues of a volume share one */
@@ -22,27 +21,16 @@ export class ChapterCardSource implements CardSource<ChapterResultCard> {
   private readonly drawn = new Map<number, ChapterResultCard>();
 
   readonly start: ResumePosition;
-  readonly hasJumpBar = true;
   readonly total = computed(() => this.results.total() - this.volumeCards().reduce((sum, volume) => sum + volume.size - 1, 0));
   readonly loadError = computed(() => this.results.loadError());
 
-  private readonly spreadKeys = computed(() => {
-    const keys = this.results.jumpKeys();
-    return keys && hasGoodSpread(keys) ? keys : undefined;
-  });
-  private readonly isWaitingForKeys = computed(() => this.results.hasJumpBar && this.results.jumpKeys() === undefined);
   readonly jumpKeyKind = computed(() => {
     const kind = this.results.jumpKeyKind();
-    if (this.isWaitingForKeys() || this.spreadKeys()) return kind;
-
-    return kind === JumpKeyKind.Year ? JumpKeyKind.PageInsteadOfYear : JumpKeyKind.Page;
+    return kind === JumpKeyKind.Letter ? JumpKeyKind.SeriesLetter : kind;
   });
   readonly jumpKeys = computed(() => {
-    if (this.isWaitingForKeys()) return undefined;
-
-    const keys = this.spreadKeys() ?? pageJumpKeys(this.results.total());
     // Several pages can lie inside one long volume, and only the first of them leads somewhere new
-    return keys.map(key => ({...key, startIndex: this.cardAt(key.startIndex ?? 0)}))
+    return this.results.jumpKeys()?.map(key => ({...key, startIndex: this.cardAt(key.startIndex ?? 0)}))
       .filter((key, i, all) => i === 0 || key.startIndex !== all[i - 1].startIndex);
   });
 

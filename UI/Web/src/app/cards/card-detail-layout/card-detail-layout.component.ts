@@ -48,8 +48,10 @@ import {isDetailPage} from "../../_helpers/detail-page";
 import {minJumpKeys} from "../../_helpers/jump-keys";
 import {isMobileDevice} from "../../_helpers/browser";
 import {NgbTooltip} from "@ng-bootstrap/ng-bootstrap";
+import {CompactNumberPipe} from "../../_pipes/compact-number.pipe";
 import {JumpKeyKindPipe} from "../../_pipes/jump-key-kind.pipe";
 import {JumpKeyLabelPipe} from "../../_pipes/jump-key-label.pipe";
+import {JumpKeyTitlePipe} from "../../_pipes/jump-key-title.pipe";
 
 
 const ANIMATION_TIME_MS = 0;
@@ -72,7 +74,8 @@ const fastScrollSlots = 100;
 @Component({
   selector: 'app-card-detail-layout',
   imports: [LoadingComponent, VirtualScrollerComponent, CardActionablesComponent, MetadataFilterComponent, TranslocoDirective, NgTemplateOutlet, NgClass, EmptyStateComponent, CardPlaceholderComponent, BannerComponent,
-    NgbTooltip, JumpKeyKindPipe, JumpKeyLabelPipe],
+    NgbTooltip, JumpKeyKindPipe, JumpKeyLabelPipe, JumpKeyTitlePipe,
+    CompactNumberPipe],
   templateUrl: './card-detail-layout.component.html',
   styleUrls: ['./card-detail-layout.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -96,6 +99,8 @@ export class CardDetailLayoutComponent<TFilter extends number, TSort extends num
    * Loads the items in pages, wherever the reader is. Use instead of items, pagination, jumpBarKeys and customSort
    */
   source = input<CardSource<any>>();
+  /** What the source is sorted by, for the text about the jump bar */
+  sortLabel = input('');
 
   /**
    * Parent scroll for virtualize pagination
@@ -176,7 +181,7 @@ export class CardDetailLayoutComponent<TFilter extends number, TSort extends num
 
     const source = this.source();
     if (!source) return hasKeys && this.items().length > 0 && overflows;
-    if (!source.hasJumpBar || source.total() === 0) return false;
+    if (source.total() === 0) return false;
 
     // Keeps the bar's width free until the letters are in. Adding it later could drop a column and move every card
     const isMeasured = (viewport?.endIndex ?? 0) > 0;
@@ -193,25 +198,23 @@ export class CardDetailLayoutComponent<TFilter extends number, TSort extends num
   });
 
   protected readonly jumpKeyKind = computed(() => this.source()?.jumpKeyKind() ?? JumpKeyKind.Letter);
-  protected readonly hasPageKeys = computed(() => [JumpKeyKind.Page, JumpKeyKind.PageInsteadOfYear].includes(this.jumpKeyKind()));
-  /** Letters explain themselves */
-  protected readonly legendIcon = computed(() => {
-    if (this.hasPageKeys()) return 'fa-regular fa-file-lines';
-    return this.jumpKeyKind() === JumpKeyKind.Year ? 'fa-regular fa-calendar' : undefined;
-  });
+  protected readonly hasPageKeys = computed(() => [JumpKeyKind.Page, JumpKeyKind.PageInstead].includes(this.jumpKeyKind()));
+  /** Turning a letter over shows how many it has, and a longer text on the others needs a tooltip */
+  protected readonly hasKeyTooltips = computed(() =>
+    !this.isMobileDevice && ![JumpKeyKind.Letter, JumpKeyKind.SeriesLetter].includes(this.jumpKeyKind()));
 
   jumpBarKeysToRender = computed(() => {
     const source = this.source();
     const keys = source ? source.jumpKeys() ?? [] : this.jumpBarKeys();
     if (this.viewportHeight() <= 0) return [...keys];
 
-    const height = this.viewportHeight() - (this.legendIcon() ? keySize : 0);
+    const height = this.viewportHeight() - keySize;
     return this.hasPageKeys()
       ? this.jumpbarService.generatePageBar(keys, height)
       : this.jumpbarService.generateJumpBar(keys, height);
   });
 
-  /** Years and page numbers. The whole bar takes the smaller size, also for page 1 */
+  /** Dates and page numbers. The whole bar takes the smaller size, also for page 1 */
   protected readonly hasLongKeys = computed(() => this.jumpBarKeysToRender().some(key => key.title.length > 2));
 
   hasCustomSort = computed(() => {

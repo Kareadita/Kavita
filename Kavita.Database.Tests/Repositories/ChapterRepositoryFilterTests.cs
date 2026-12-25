@@ -6,15 +6,18 @@ using Kavita.API.Database;
 using Kavita.API.Repositories;
 using Kavita.Common;
 using Kavita.Common.Helpers;
+using Kavita.Database.Extensions;
 using Kavita.Database.Extensions.Filters.v3;
 using Kavita.Models.Builders;
 using Kavita.Models.Constants;
 using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v3;
+using Kavita.Models.DTOs.JumpBar;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Progress;
+using Kavita.Models.Entities.User;
 using Kavita.Services.Builders;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
@@ -151,9 +154,8 @@ public class ChapterRepositoryFilterTests(ITestOutputHelper outputHelper) : Abst
     [Theory]
     [InlineData(ChapterSortField.Number, true, "H 1, M 1, T 3, U 1")]
     [InlineData(ChapterSortField.Number, false, "U 1, T 3, M 1, H 1")]
-    [InlineData(ChapterSortField.ReleaseDate, true, "? 3, 2020 1, 2021 1, 2022 1")]
-    [InlineData(ChapterSortField.ReleaseDate, false, "2022 1, 2021 1, 2020 1, ? 3")]
-    [InlineData(ChapterSortField.Pages, true, "")]
+    [InlineData(ChapterSortField.ReleaseDate, true, "? 3, 2020-01 1, 2021-01 1, 2022-01 1")]
+    [InlineData(ChapterSortField.ReleaseDate, false, "2022-01 1, 2021-01 1, 2020-01 1, ? 3")]
     public async Task JumpKeys_FollowTheSort(ChapterSortField field, bool isAscending, string expected)
     {
         var data = await Setup();
@@ -168,7 +170,110 @@ public class ChapterRepositoryFilterTests(ITestOutputHelper outputHelper) : Abst
 
         string KeyOf(StandaloneChapterDto row) => field == ChapterSortField.Number
             ? row.SeriesName[..1]
-            : row.ReleaseDate == DateTime.MinValue ? "?" : row.ReleaseDate.Year.ToString();
+            : row.ReleaseDate == DateTime.MinValue ? "?" : row.ReleaseDate.ToString("yyyy-MM");
+    }
+
+    /// <summary>
+    /// Each key is written as "title size name", with the name of the issue the list has at the key's position
+    /// </summary>
+    [Theory]
+    [InlineData(ChapterSortField.DateAdded, "2024-01 2 A, 2024-02 1 C, 2025-01 1 D", "2025-01 1 D, 2024-02 1 C, 2024-01 2 B")]
+    [InlineData(ChapterSortField.ReadLast, "? 2 A, 2024-03 1 C, 2024-05 1 D", "2024-05 1 D, 2024-03 1 C, ? 2 A")]
+    [InlineData(ChapterSortField.UserRating, "? 2 A, 3.5 1 C, 5 1 D", "5 1 D, 3.5 1 C, ? 2 A")]
+    [InlineData(ChapterSortField.Pages, "0 1 A, 20 2 B, 500 1 D", "500 1 D, 20 2 C, 0 1 A")]
+    [InlineData(ChapterSortField.Random, "", "")]
+    [InlineData(ChapterSortField.ReadingListOrder, "", "")]
+    public async Task JumpKeys_StartWhereTheListHasThem(ChapterSortField field, string ascending, string descending)
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var library = new LibraryBuilder("L")
+            .WithSeries(new SeriesBuilder("S").WithVolume(new VolumeBuilder("1").WithChapters([
+                new ChapterBuilder("1").WithSortOrder(1).WithTitle("A").WithPages(5).Build(),
+                new ChapterBuilder("2").WithSortOrder(2).WithTitle("B").WithPages(20).Build(),
+                new ChapterBuilder("3").WithSortOrder(3).WithTitle("C").WithPages(29).Build(),
+                new ChapterBuilder("4").WithSortOrder(4).WithTitle("D").WithPages(900).Build(),
+            ]).Build()).Build())
+            .Build();
+        context.Library.Add(library);
+        var user = new AppUserBuilder("reader", "reader@example.com").WithLibrary(library).Build();
+        context.AppUser.Add(user);
+        await context.SaveChangesAsync();
+
+        var series = library.Series.Single();
+        var volume = series.Volumes[0];
+        var (c, d) = (volume.Chapters[2], volume.Chapters[3]);
+        context.AppUserProgresses.AddRange(Progress(c), Progress(d));
+        context.AppUserChapterRating.AddRange(Rating(c, 3.5f), Rating(d, 5));
+        var list = new ReadingListBuilder("List").WithAppUserId(user.Id)
+            .WithItem(new ReadingListItemBuilder(0, series.Id, volume.Id, d.Id).Build()).Build();
+        context.ReadingList.Add(list);
+        await context.SaveChangesAsync();
+
+        // Saving stamps both dates with today
+        DateTime[] added = [new(2024, 1, 3), new(2024, 1, 20), new(2024, 2, 1), new(2025, 1, 1)];
+        foreach (var (chapter, date) in volume.Chapters.Zip(added))
+        {
+            await context.Chapter.Where(x => x.Id == chapter.Id).ExecuteUpdateAsync(s => s.SetProperty(x => x.Created, date));
+        }
+        await context.AppUserProgresses.Where(p => p.ChapterId == c.Id).ExecuteUpdateAsync(s => s.SetProperty(p => p.LastModified, new DateTime(2024, 3, 1)));
+        await context.AppUserProgresses.Where(p => p.ChapterId == d.Id).ExecuteUpdateAsync(s => s.SetProperty(p => p.LastModified, new DateTime(2024, 5, 1)));
+
+        Assert.Equal(ascending, await Keys(true));
+        Assert.Equal(descending, await Keys(false));
+
+        async Task<string> Keys(bool isAscending)
+        {
+            var request = field == ChapterSortField.ReadingListOrder
+                ? Request(FilterCombination.And, Rule(ChapterFilterField.ReadingLists, FilterComparison.Contains, list.Id))
+                : Request(FilterCombination.And);
+            request.Filter.Sort = ChapterFieldKeys.Sort(field, isAscending);
+            var keys = await unitOfWork.ChapterRepository.GetFilterJumpKeysAsync(user.Id, request);
+            var rows = await unitOfWork.ChapterRepository.GetChapterDtoForFilterAsync(user.Id, new UserParams(), request);
+
+            return string.Join(", ", keys.Select(k => $"{k.Title} {k.Size} {rows[k.StartIndex].Title}"));
+        }
+
+        AppUserProgress Progress(Chapter chapter) => new()
+        {
+            AppUserId = user.Id, ChapterId = chapter.Id, VolumeId = volume.Id, SeriesId = series.Id, LibraryId = library.Id, PagesRead = 1,
+        };
+
+        AppUserChapterRating Rating(Chapter chapter, float rating) => new()
+        {
+            AppUserId = user.Id, ChapterId = chapter.Id, SeriesId = series.Id, Rating = rating, HasBeenRated = true,
+        };
+    }
+
+    [Fact]
+    public async Task JumpKeys_ManyYearsStayYears()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var library = new LibraryBuilder("L")
+            .WithSeries(new SeriesBuilder("S").WithVolume(new VolumeBuilder("1")
+                .WithChapters([.. Enumerable.Range(1, 8).Select(i => new ChapterBuilder($"{i}").WithReleaseDate(new DateTime(2010 + i, 1, 1)).Build())]).Build()).Build())
+            .Build();
+        context.Library.Add(library);
+        var user = new AppUserBuilder("reader", "reader@example.com").WithLibrary(library).Build();
+        context.AppUser.Add(user);
+        await context.SaveChangesAsync();
+        var request = Request(FilterCombination.And);
+        request.Filter.Sort = ChapterFieldKeys.Sort(ChapterSortField.ReleaseDate);
+
+        var keys = await unitOfWork.ChapterRepository.GetFilterJumpKeysAsync(user.Id, request);
+
+        Assert.Equal(Enumerable.Range(2011, 8).Select(y => $"{y}"), keys.Select(k => k.Title));
+        Assert.All(keys, k => Assert.Equal(JumpKeyKind.Year, k.Kind));
+    }
+
+    [Fact]
+    public async Task JumpKeys_KnowEverySort()
+    {
+        var data = await Setup();
+
+        foreach (var field in Enum.GetValues<ChapterSortField>())
+        {
+            await data.UnitOfWork.DataContext.Chapter.ToJumpKeysAsync(data.ReaderId, field, true, 0);
+        }
     }
 
     [Fact]

@@ -24,4 +24,8 @@ public sealed record JumpKeyDto
     /// What is visible to user
     /// </summary>
     public string Title { get; set; } = default!;
+    /// <summary>
+    /// What the keys of this list stand for. The same for every key of one list, also for "?"
+    /// </summary>
+    public JumpKeyKind Kind { get; set; } = JumpKeyKind.Letter;
 }

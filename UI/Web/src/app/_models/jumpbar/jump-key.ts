@@ -1,3 +1,5 @@
+import {JumpKeyKind} from './jump-key-kind';
+
 export interface JumpKey {
     size: number;
     key: string;
@@ -6,4 +8,6 @@ export interface JumpKey {
     startIndex?: number;
     /** Only on page numbers: how many pages there are */
     pageCount?: number;
+    /** Only sent by the server. Letters when left out */
+    kind?: JumpKeyKind;
 }

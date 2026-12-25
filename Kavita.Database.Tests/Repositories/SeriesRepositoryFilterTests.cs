@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Kavita.API.Database;
 using Kavita.Common;
 using Kavita.Common.Helpers;
+using Kavita.Database.Extensions;
 using Kavita.Database.Extensions.Filters.v3;
 using Kavita.Models.Builders;
 using Kavita.Models.DTOs.Filtering.v2;
@@ -15,9 +16,12 @@ using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.Constants;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
+using Kavita.Models.Entities.Metadata;
+using Kavita.Models.Entities.Progress;
 using Kavita.Models.Entities.User;
 using Kavita.Services.Builders;
 using Kavita.Services.Helpers.SmartFilter;
+using Microsoft.EntityFrameworkCore;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -125,6 +129,101 @@ public class SeriesRepositoryFilterTests(ITestOutputHelper outputHelper) : Abstr
     private static SeriesFilterStatementDto Statement(SeriesFilterField field, FilterComparison comparison, object value)
     {
         return new SeriesFilterStatementDto { Field = field, Comparison = comparison, Value = value.ToString()! };
+    }
+
+    /// <summary>
+    /// Each key is written as "title size name", with the name of the series the list has at the key's position
+    /// </summary>
+    [Theory]
+    [InlineData(SeriesSortField.SortName, "A 1 A, B 1 B, C 1 C, D 1 D", "D 1 D, C 1 C, B 1 B, A 1 A")]
+    [InlineData(SeriesSortField.CreatedDate, "2024-01 2 A, 2024-02 1 C, 2025-01 1 D", "2025-01 1 D, 2024-02 1 C, 2024-01 2 B")]
+    [InlineData(SeriesSortField.LastModifiedDate, "2024-01 2 A, 2024-02 1 C, 2025-01 1 D", "2025-01 1 D, 2024-02 1 C, 2024-01 2 B")]
+    [InlineData(SeriesSortField.LastChapterAdded, "2024-01 2 A, 2024-02 1 C, 2025-01 1 D", "2025-01 1 D, 2024-02 1 C, 2024-01 2 B")]
+    [InlineData(SeriesSortField.TimeToRead, "0 2 A, 2 1 C, 100 1 D", "100 1 D, 2 1 C, 0 2 B")]
+    [InlineData(SeriesSortField.ReleaseYear, "? 2 A, 1999 1 C, 2020 1 D", "2020 1 D, 1999 1 C, ? 2 A")]
+    [InlineData(SeriesSortField.ReadProgress, "? 2 A, 2024-03 1 C, 2024-05 1 D", "2024-05 1 D, 2024-03 1 C, ? 2 A")]
+    [InlineData(SeriesSortField.AverageRating, "? 2 A, 70 1 C, 90 1 D", "90 1 D, 70 1 C, ? 2 A")]
+    [InlineData(SeriesSortField.UserRating, "? 2 A, 3.5 1 C, 5 1 D", "5 1 D, 3.5 1 C, ? 2 A")]
+    [InlineData(SeriesSortField.CommunityRating, "3.5 1 C, 5 1 D, ? 2 A", "5 1 D, 3.5 1 C, ? 2 A")]
+    [InlineData(SeriesSortField.MetadataExpires, "2027-01 1 C, 2027-03 1 D, ? 2 A", "2027-03 1 D, 2027-01 1 C, ? 2 A")]
+    [InlineData(SeriesSortField.UnreadChapterCount, "0 1 D, 1 3 A", "1 3 A, 0 1 D")]
+    [InlineData(SeriesSortField.Random, "", "")]
+    public async Task JumpKeys_StartWhereTheListHasThem(SeriesSortField field, string ascending, string descending)
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var library = new LibraryBuilder("L").Build();
+        foreach (var name in new[] { "A", "B", "C", "D" })
+        {
+            library.Series.Add(new SeriesBuilder(name)
+                .WithMetadata(new SeriesMetadataBuilder().Build())
+                .WithVolume(new VolumeBuilder("1").WithChapter(new ChapterBuilder("1").WithPages(1).Build()).Build())
+                .Build());
+        }
+        context.Library.Add(library);
+        var user = new AppUserBuilder("reader", "reader@example.com").WithLibrary(library).WithRole(PolicyConstants.AdminRole).Build();
+        context.AppUser.Add(user);
+        await context.SaveChangesAsync();
+
+        var series = library.Series.ToList();
+        var (b, c, d) = (series[1], series[2], series[3]);
+        c.Metadata.ReleaseYear = 1999;
+        d.Metadata.ReleaseYear = 2020;
+        b.ExternalSeriesMetadata = new ExternalSeriesMetadata { AverageExternalRating = -1 };
+        c.ExternalSeriesMetadata = new ExternalSeriesMetadata { AverageExternalRating = 75, ValidUntilUtc = new DateTime(2027, 1, 1) };
+        d.ExternalSeriesMetadata = new ExternalSeriesMetadata { AverageExternalRating = 100, ValidUntilUtc = new DateTime(2027, 3, 1) };
+        // C is opened but not read
+        context.AppUserProgresses.AddRange(Progress(c, 0), Progress(d, 1));
+        context.AppUserRating.AddRange(Rating(c, 3.5f), Rating(d, 5));
+        await context.SaveChangesAsync();
+
+        // Saving stamps the dates with today
+        DateTime[] dates = [new(2024, 1, 3), new(2024, 1, 20), new(2024, 2, 1), new(2025, 1, 1)];
+        float[] hours = [0.2f, 0.9f, 2, 140];
+        for (var i = 0; i < 4; i++)
+        {
+            var (id, date, hour) = (series[i].Id, dates[i], hours[i]);
+            await context.Series.Where(s => s.Id == id).ExecuteUpdateAsync(set => set
+                .SetProperty(s => s.Created, date)
+                .SetProperty(s => s.LastModified, date)
+                .SetProperty(s => s.LastChapterAdded, date)
+                .SetProperty(s => s.AvgHoursToRead, hour));
+        }
+        await context.AppUserProgresses.Where(p => p.SeriesId == c.Id).ExecuteUpdateAsync(s => s.SetProperty(p => p.LastModifiedUtc, new DateTime(2024, 3, 1)));
+        await context.AppUserProgresses.Where(p => p.SeriesId == d.Id).ExecuteUpdateAsync(s => s.SetProperty(p => p.LastModifiedUtc, new DateTime(2024, 5, 1)));
+
+        Assert.Equal(ascending, await Keys(true));
+        Assert.Equal(descending, await Keys(false));
+
+        async Task<string> Keys(bool isAscending)
+        {
+            var request = new FilterV3RequestDto { Filter = new FilterV3Dto { Sort = SeriesFieldKeys.Sort(field, isAscending) } };
+            var keys = await unitOfWork.SeriesRepository.GetFilterJumpKeysAsync(user.Id, request);
+            var rows = await unitOfWork.SeriesRepository.GetSeriesDtoForFilterAsync(user.Id, new UserParams(), request);
+
+            return string.Join(", ", keys.Select(k => $"{k.Title} {k.Size} {rows[k.StartIndex].Name}"));
+        }
+
+        AppUserProgress Progress(Series read, int pagesRead) => new()
+        {
+            AppUserId = user.Id, ChapterId = read.Volumes[0].Chapters[0].Id, VolumeId = read.Volumes[0].Id, SeriesId = read.Id,
+            LibraryId = library.Id, PagesRead = pagesRead,
+        };
+
+        AppUserRating Rating(Series rated, float rating) => new()
+        {
+            AppUserId = user.Id, SeriesId = rated.Id, Rating = rating, HasBeenRated = true,
+        };
+    }
+
+    [Fact]
+    public async Task JumpKeys_KnowEverySort()
+    {
+        var (_, context, _) = await CreateDatabase();
+
+        foreach (var field in Enum.GetValues<SeriesSortField>())
+        {
+            await context.Series.ToJumpKeysAsync(1, field, true, 0);
+        }
     }
 
     [Fact]

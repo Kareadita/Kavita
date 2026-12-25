@@ -1,14 +1,22 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using Kavita.Models.DTOs.Filtering;
 using Kavita.Models.DTOs.Filtering.v2.SortFields;
 using Kavita.Models.DTOs.Filtering.v2.SortOptions;
+using Kavita.Models.DTOs.JumpBar;
 using Kavita.Models.Entities;
 
 namespace Kavita.Database.Extensions;
 
 public static class SeriesSortExtensions
 {
+    private static readonly float[] HourSteps = [0, 1, 2, 5, 10, 20, 50, 100];
+    private static readonly float[] ExternalRatingSteps = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90];
+    private static readonly float[] UnreadSteps = [0, 1, 5, 10, 20, 50, 100];
+
     /// <summary>
     /// Applies the correct sort based on <see cref="SeriesSortOptionDto"/>
     /// </summary>
@@ -57,5 +65,47 @@ public static class SeriesSortExtensions
 
         // Ties (same release year, unrated) otherwise come back in any order, so a page boundary can repeat or skip a series
         return ordered.ThenBy(s => s.SortName.ToLower()).ThenBy(s => s.Id);
+    }
+
+    /// <summary>
+    /// The jump bar for the same list as <see cref="Sort"/>. Each sort groups by exactly the value it orders by, or the positions are wrong
+    /// </summary>
+    /// <returns>Empty when there is nothing to group by</returns>
+    public static async Task<List<JumpKeyDto>> ToJumpKeysAsync(this IQueryable<Series> query, int userId, SeriesSortField field,
+        bool isAscending, int limit, CancellationToken ct = default)
+    {
+        return field switch
+        {
+            SeriesSortField.SortName => await query.Select(s => s.SortName).ToJumpKeysAsync(isAscending, limit, ct),
+            SeriesSortField.CreatedDate => await query.Select(s => (DateTime?) s.Created).ToJumpKeysAsync(isAscending, limit, ct: ct),
+            SeriesSortField.LastModifiedDate => await query.Select(s => (DateTime?) s.LastModified).ToJumpKeysAsync(isAscending, limit, ct: ct),
+            SeriesSortField.LastChapterAdded => await query.Select(s => (DateTime?) s.LastChapterAdded).ToJumpKeysAsync(isAscending, limit, ct: ct),
+            SeriesSortField.TimeToRead => await query.Select(s => (float?) s.AvgHoursToRead).ToJumpKeysAsync(HourSteps, isAscending, limit, ct: ct),
+            SeriesSortField.ReleaseYear => await query.Select(s => s.Metadata.ReleaseYear).ToJumpKeysAsync(isAscending, limit, ct),
+            SeriesSortField.ReadProgress => await query
+                .Select(s => s.Progress.Where(p => p.SeriesId == s.Id && p.AppUserId == userId).Max(p => (DateTime?) p.LastModifiedUtc))
+                .ToJumpKeysAsync(isAscending, limit, ct: ct),
+            // -1 is not set
+            SeriesSortField.AverageRating => await query
+                .Select(s => s.ExternalSeriesMetadata.AverageExternalRating > 0 ? (float?) s.ExternalSeriesMetadata.AverageExternalRating : null)
+                .ToJumpKeysAsync(ExternalRatingSteps, isAscending, limit, ct: ct),
+            SeriesSortField.UserRating => await query
+                .Select(s => s.Ratings.Where(r => r.SeriesId == s.Id && r.AppUserId == userId && r.Rating > 0).Max(r => (float?) r.Rating))
+                .ToJumpKeysAsync(JumpKeyExtensions.RatingSteps, isAscending, limit, ct: ct),
+            SeriesSortField.CommunityRating => await query
+                .Select(s => s.Ratings.Where(r => r.HasBeenRated).Average(r => (float?) r.Rating))
+                .ToJumpKeysAsync(JumpKeyExtensions.RatingSteps, isAscending, limit, isMissingLast: true, ct),
+            SeriesSortField.MetadataExpires => await query
+                .Select(s => s.IsBlacklisted || s.ExternalSeriesMetadata == null ? null : (DateTime?) s.ExternalSeriesMetadata.ValidUntilUtc)
+                .ToJumpKeysAsync(isAscending, limit, isMissingLast: true, ct),
+            SeriesSortField.UnreadChapterCount => await query
+                .Select(s => (float?) s.Volumes.Sum(v => v.Chapters.Count(c => c.UserProgress
+                    .Where(p => p.AppUserId == userId)
+                    .Select(p => p.PagesRead)
+                    .FirstOrDefault() == 0)))
+                .ToJumpKeysAsync(UnreadSteps, isAscending, limit, ct: ct),
+            SeriesSortField.Random => [],
+            _ => throw new ArgumentOutOfRangeException(nameof(field), field, null),
+        };
     }
 }

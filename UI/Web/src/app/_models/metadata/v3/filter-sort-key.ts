@@ -6,7 +6,6 @@ export enum FilterSortKey {
   SeriesTimeToRead = 'series.timeToRead',
   SeriesReadProgress = 'series.readProgress',
   ChapterNumber = 'chapter.number',
-  ChapterReleaseDate = 'chapter.releaseDate',
   ReadingListTitle = 'readingList.title',
   PersonName = 'person.name',
   AnnotationCreated = 'annotation.created',

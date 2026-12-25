@@ -1,4 +1,4 @@
-import {computed, Signal, signal} from '@angular/core';
+import {computed, signal} from '@angular/core';
 import {defer, forkJoin, from, Observable, of, Subscription, throwError} from 'rxjs';
 import {last, map, mergeMap, switchMap, tap, toArray} from 'rxjs/operators';
 import {JumpKey} from '../_models/jumpbar/jump-key';
@@ -7,6 +7,7 @@ import {ResumePosition} from '../_models/jumpbar/resume-position';
 import {VolumeGroup} from '../_models/metadata/v3/volume-group';
 import {PaginatedResult} from '../_models/pagination';
 import {CardSource} from './card-source';
+import {hasGoodSpread, pageJumpKeys} from './jump-keys';
 
 const pageSize = 100;
 const maxRequests = 2;
@@ -16,10 +17,8 @@ const pagesPerBlock = 10;
 export interface PagedSourceOptions<T> {
   /** Pages count from 1. After opening, a failure shows in `loadError`, so it needs no toast */
   loadPage: (page: number, pageSize: number, isOpening: boolean) => Observable<PaginatedResult<T[]>>;
-  /** Leave out when the sort has no letters or years */
-  loadJumpKeys?: () => Observable<JumpKey[]>;
-  /** Defaults to letters */
-  jumpKeyKind?: JumpKeyKind;
+  /** Empty when the sort has nothing to group by */
+  loadJumpKeys: () => Observable<JumpKey[]>;
   /** Which results share a card. Leave out when each has its own */
   loadVolumeGroups?: () => Observable<VolumeGroup[]>;
   /** Where the list opens. Defaults to the top */
@@ -44,11 +43,18 @@ export class PagedSource<T> implements CardSource<T> {
   private hasLettersError = signal(false);
 
   readonly start: ResumePosition;
-  readonly hasJumpBar: boolean;
-  readonly jumpKeyKind: Signal<JumpKeyKind>;
   readonly total = this.totalItems.asReadonly();
-  /** Undefined until they arrive */
-  readonly jumpKeys = this.letters.asReadonly();
+  private readonly spreadKeys = computed(() => {
+    const keys = this.letters();
+    return keys && hasGoodSpread(keys) ? keys : undefined;
+  });
+  /** Undefined until they arrive. Page numbers when the server's keys would not split the list well */
+  readonly jumpKeys = computed(() => this.letters() && (this.spreadKeys() ?? pageJumpKeys(this.total())));
+  readonly jumpKeyKind = computed(() => {
+    const [key] = this.letters() ?? [];
+    if (this.spreadKeys() || !this.letters()) return key?.kind ?? JumpKeyKind.Letter;
+    return key ? JumpKeyKind.PageInstead : JumpKeyKind.Page;
+  });
   readonly volumeGroups = this.groups.asReadonly();
   /** The last request failed. Its slots load again when they are next asked for */
   readonly loadError = computed(() => this.hasPageError() || this.hasLettersError());
@@ -69,8 +75,6 @@ export class PagedSource<T> implements CardSource<T> {
   constructor(options: PagedSourceOptions<T>) {
     this.options = options;
     this.start = options.start ?? {slot: 0, offset: 0};
-    this.hasJumpBar = options.loadJumpKeys !== undefined;
-    this.jumpKeyKind = signal(options.jumpKeyKind ?? JumpKeyKind.Letter).asReadonly();
     this.range = {from: this.start.slot, to: this.start.slot, direction: 1};
   }
 
@@ -280,7 +284,7 @@ export class PagedSource<T> implements CardSource<T> {
 
   private loadLetters() {
     this.lettersRequest?.unsubscribe();
-    this.lettersRequest = this.options.loadJumpKeys?.().subscribe({
+    this.lettersRequest = this.options.loadJumpKeys().subscribe({
       next: keys => {
         this.hasLettersError.set(false);
         this.letters.set(keys);

@@ -222,11 +222,11 @@ public class FilterController(
     }
 
     /// <summary>
-    /// The first letters in a v3 filter's results, with how many results each has and the position of its first one.
-    /// Everything that isn't a letter is under "#"
+    /// Where the letters, dates or numbers a v3 filter sorts by start in its results, with how many results each has
     /// </summary>
-    /// <remarks>A Chapter filter gives the letters of the series names when sorted by number, and years when sorted by release date,
-    /// with "?" for no date. Empty for Annotation filters and for every other sort</remarks>
+    /// <remarks>Names give letters, with "#" for anything else. Dates give years, or months ("2024-04") when there are few years.
+    /// Numbers give the start of each step. "?" is for results without a value. Empty for Annotation filters, for a random or reading list
+    /// order, and for Person and ReadingList filters that aren't sorted by name</remarks>
     /// <param name="request">The same body as the matching results route</param>
     /// <param name="context">Leaves out libraries hidden from this part of the UI. Only Series and Chapter filters use it</param>
     /// <returns></returns>

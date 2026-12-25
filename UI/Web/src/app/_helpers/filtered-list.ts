@@ -1,11 +1,10 @@
 import {Location} from '@angular/common';
-import {effect, inject, signal} from '@angular/core';
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {computed, effect, inject, signal} from '@angular/core';
+import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {ActivatedRoute} from '@angular/router';
 import {EMPTY, Subject, switchMap} from 'rxjs';
 import {catchError, debounceTime, filter} from 'rxjs/operators';
 import {BulkSelectionEntityDataSource, BulkSelectionService} from '../cards/bulk-selection.service';
-import {JumpKeyKind} from '../_models/jumpbar/jump-key-kind';
 import {ResumePosition} from '../_models/jumpbar/resume-position';
 import {Filter} from '../_models/metadata/v3/filter';
 import {FilterEntity} from '../_models/metadata/v3/filter-entity';
@@ -14,7 +13,7 @@ import {FilterRule} from '../_models/metadata/v3/filter-rule';
 import {FilterResults, FilterV3Service} from '../_services/filter-v3.service';
 import {JumpbarService} from '../_services/jumpbar.service';
 import {Message, MessageHubService} from '../_services/message-hub.service';
-import {createFilter, hasJumpKeys, isSameFilter, sortsByReleaseDate} from './filter-tree';
+import {createFilter, getSort, isSameFilter} from './filter-tree';
 import {PagedSource} from './paged-source';
 import {generateSeed} from './random';
 
@@ -67,6 +66,13 @@ export class FilteredList<E extends FilterEntity> {
   readonly source = this.currentSource.asReadonly();
   readonly isLoading = this.isOpening.asReadonly();
   readonly hasFailed = this.hasOpenFailed.asReadonly();
+
+  private readonly catalogue = toSignal(this.filterService.getCatalogue().pipe(catchError(() => EMPTY)));
+  /** What the list is sorted by, in words */
+  readonly sortLabel = computed(() => {
+    const sorts = this.catalogue()?.entities.find(entity => entity.value === this.options.entity)?.sorts;
+    return sorts?.find(sort => sort.value === getSort(this.filter()).field)?.label ?? '';
+  });
 
   constructor(options: FilteredListOptions<E>) {
     this.options = options;
@@ -159,8 +165,7 @@ export class FilteredList<E extends FilterEntity> {
     return new PagedSource<FilterResults[E]>({
       start,
       loadPage: (page, pageSize, isOpening) => this.filterService.getPage(request, page, pageSize, {skipErrorToast: !isOpening}),
-      loadJumpKeys: hasJumpKeys(request.filter) ? () => this.filterService.getJumpKeys(request) : undefined,
-      jumpKeyKind: sortsByReleaseDate(request.filter) ? JumpKeyKind.Year : JumpKeyKind.Letter,
+      loadJumpKeys: () => this.filterService.getJumpKeys(request),
       loadVolumeGroups: this.options.groupsVolumes ? () => this.filterService.getVolumeGroups(request) : undefined,
     });
   }
