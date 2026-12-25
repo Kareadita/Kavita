@@ -51,6 +51,35 @@ public class KoreaderHelperTests
     }
 
     [Theory]
+    [InlineData("/body[1]/DocFragment[4]/body[1]/div[1]/blockquote[33]/p[1]/span[1]/span[1]/span[1]/text()[1].89", 3, "//body/div[1]/blockquote[33]/p[1]/span[1]/span[1]/span[1]")]
+    [InlineData("/body[1]/DocFragment[28]/body[1]/p[99].0", 27, "//body/p[99]")]
+    [InlineData("/body[1]/DocFragment[5]/body[1]/section[1]/div[2]", 4, "//body/section[1]/div[2]")]
+    [InlineData("/body[1]/DocFragment[11]/body[1]/div[1]/a[1]", 10, null)]
+    [InlineData("/body[1]/DocFragment[10].0", 9, null)]
+    [InlineData("/body[1]/DocFragment[4]/body[1]", 3, null)]
+    public void UpdateProgressDto_IndexedSteps(string koreaderPosition, int expectedPage, string? expectedScrollId)
+    {
+        var actual = EmptyProgressDto();
+
+        KoreaderHelper.UpdateProgressDto(actual, koreaderPosition);
+
+        Assert.Equal(expectedPage, actual.PageNum);
+        Assert.Equal(expectedScrollId, actual.BookScrollId);
+    }
+
+    [Theory]
+    [InlineData("/body[1]/DocFragment[4]/body[1]/div[1]/blockquote[33]/p[1]/span[1]/text()[1].89", "/body/DocFragment[4]/body/div[1]/blockquote[33]/p[1]/span[1].0")]
+    [InlineData("/body/DocFragment[4]/body/div/blockquote[33]/p/text().89", "/body/DocFragment[4]/body/div/blockquote[33]/p.0")]
+    public void UpdateProgressDto_RoundTrips(string pushed, string expectedPulled)
+    {
+        var progress = EmptyProgressDto();
+
+        KoreaderHelper.UpdateProgressDto(progress, pushed);
+
+        Assert.Equal(expectedPulled, KoreaderHelper.GetKoreaderPosition(progress));
+    }
+
+    [Theory]
     [InlineData("/body/DocFragment[10].0", 9, null)] // Short path - no scroll ID determinable
     [InlineData("/body/DocFragment[5]", 4, null)]
     [InlineData("/body/DocFragment[1]/body", 0, null)] // Too short for full path extraction
