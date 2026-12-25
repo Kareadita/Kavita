@@ -15,13 +15,14 @@ import {LibraryType} from "../_models/library/library";
 import {Volume} from "../_models/volume";
 import {Chapter} from "../_models/chapter";
 import {Series} from "../_models/series";
+import {StandaloneChapter} from "../_models/standalone-chapter";
 import {PageBookmark} from "../_models/readers/page-bookmark";
 import {UserCollection} from "../_models/collection-tag";
 import {ReadingList} from "../_models/reading-list/reading-list";
 import {Annotation} from "../book-reader/_models/annotations/annotation";
 import {SideNavStream} from "../_models/sidenav/sidenav-stream";
 
-export type BulkSelectionEntityDataSource = 'volume' | 'chapter' | 'special' | 'series' | 'bookmark' | 'bookmarkData' | 'sideNavStream' | 'collection' | 'readingList' | 'annotations';
+export type BulkSelectionEntityDataSource = 'volume' | 'chapter' | 'special' | 'series' | 'bookmark' | 'bookmarkData' | 'sideNavStream' | 'collection' | 'readingList' | 'annotations' | 'chapterResult';
 
 /** a closure over a signal/array, called at trigger time **/
 export type BulkDataGetter<T> = () => T[];
@@ -60,6 +61,7 @@ export class BulkSelectionService {
 
   private debug: boolean = false;
   private prevIndex: number = 0;
+  private prevEnd: number = 0;
   private prevDataSource!: BulkSelectionEntityDataSource;
   private selectedCards: { [key: string]: {[key: number]: boolean} } = {};
   private dataSourceMax: { [key: string]: number} = {};
@@ -104,16 +106,21 @@ export class BulkSelectionService {
         this.deselectAll();
         this.dataSourceMax = {};
         this.prevIndex = 0;
+        this.prevEnd = 0;
         this.clearRegistrations();
       });
   }
 
-  handleCardSelection(dataSource: BulkSelectionEntityDataSource, index: number, maxIndex: number, wasSelected: boolean) {
+  /**
+   * @param span How many entities the card stands for, from `index` on. All of them are selected together
+   */
+  handleCardSelection(dataSource: BulkSelectionEntityDataSource, index: number, maxIndex: number, wasSelected: boolean, span: number = 1) {
+    const end = index + span - 1;
     if (this.isShiftDown) {
 
       if (dataSource === this.prevDataSource) {
         this.debugLog('Selecting ' + dataSource + ' cards from ' + this.prevIndex + ' to ' + index + ' as ' + !wasSelected);
-        this.selectCards(dataSource, this.prevIndex, index, !wasSelected);
+        this.selectCards(dataSource, Math.min(this.prevIndex, index), Math.max(this.prevEnd, end), !wasSelected);
       } else {
         const isForwardSelection = index > this.prevIndex;
 
@@ -131,9 +138,10 @@ export class BulkSelectionService {
       }
     } else {
       this.debugLog('Selecting ' + dataSource + ' cards at ' + index);
-      this.selectCards(dataSource, index, index, !wasSelected);
+      this.selectCards(dataSource, index, end, !wasSelected);
     }
     this.prevIndex = index;
+    this.prevEnd = end;
     this.prevDataSource = dataSource;
     this.debugLog("Setting max for " + dataSource + " to " + maxIndex);
     this.dataSourceMax[dataSource] = maxIndex;
@@ -256,6 +264,14 @@ export class BulkSelectionService {
         const annotations = this.resolveEntities<Annotation>('annotations');
         return this.actionService.handleBulkAnnotationAction(action, annotations);
       });
+    }
+
+    if (this.hasDataSource('chapterResult')) {
+      const actions = this.applyFilterToList(this.actionFactory.getChapterActions(0, 0, LibraryType.Manga, shouldRender),
+        [Action.AddToReadingList, Action.MarkAsRead, Action.MarkAsReadWithSession, Action.MarkAsUnread]);
+      return this.wireBulkCallback(actions, (action) => this.loadSelected<StandaloneChapter>('chapterResult').pipe(
+        switchMap(chapters => this.actionService.handleBulkChapterResultAction(action, chapters)),
+      ));
     }
 
     // Volume/Chapter/Special (series-detail or volume-detail)

@@ -4,9 +4,11 @@ import {ReaderService} from "./reader.service";
 import {ActionableEntity, ActionFactoryService} from "./action-factory.service";
 import {DownloadService} from "../shared/_services/download.service";
 import {Router} from "@angular/router";
+import {RecommendationSourcePipe} from "../_pipes/recommendation-source.pipe";
 import {RelationshipPipe} from "../_pipes/relationship.pipe";
 import {Series} from "../_models/series";
-import {CardEntity, ChapterCardEntity, RelatedSeriesCardEntity, SeriesCardEntity} from "../_models/card/card-entity";
+import {CardEntity, ChapterCardEntity, ChapterGroup, SeriesCardEntity} from "../_models/card/card-entity";
+import {StandaloneChapter} from "../_models/standalone-chapter";
 import {EntityTitleService} from "./entity-title.service";
 import {
   ActionableCardConfiguration,
@@ -19,7 +21,6 @@ import {Chapter, LooseLeafOrDefaultNumber} from "../_models/chapter";
 import {Volume} from "../_models/volume";
 import {UserCollection} from "../_models/collection-tag";
 import {ReadingList} from "../_models/reading-list/reading-list";
-import {LibraryType} from "../_models/library/library";
 import {MangaFormat} from "../_models/manga-format";
 import {User} from "../_models/user/user";
 import {PageBookmark} from "../_models/readers/page-bookmark";
@@ -32,14 +33,14 @@ import {Action} from "../_models/actionables/action";
 export interface ConfigCardFactoryBaseParameters<T> {
   shouldRenderAction?: (action: ActionItem<T>, entity: T, user: User) => boolean,
   titleRef?: TemplateRef<{ $implicit: CardEntity }> | undefined,
-  metaTitleRef?: TemplateRef<{ $implicit: CardEntity }> | undefined,
+  subtitleRef?: TemplateRef<{ $implicit: CardEntity }> | undefined,
   overrides?: BaseCardConfigurationOverrides<T>,
 }
 
 export interface ConfigCardFactoryActionableParameters<T extends ActionableEntity> {
   shouldRenderAction?: (action: ActionItem<T>, entity: T, user: User) => boolean,
   titleRef?: TemplateRef<{ $implicit: CardEntity }> | undefined,
-  metaTitleRef?: TemplateRef<{ $implicit: CardEntity }> | undefined,
+  subtitleRef?: TemplateRef<{ $implicit: CardEntity }> | undefined,
   overrides?: CardConfigurationOverrides<T>,
 }
 
@@ -47,6 +48,14 @@ export interface ConfigCardFactoryChapterVolumeParameters<T extends ActionableEn
   seriesId: number;
   libraryId: number;
   libraryType: number;
+  seriesName?: string;
+}
+
+export interface ConfigCardFactorySeriesParameters extends ConfigCardFactoryActionableParameters<Series> {
+  /** Sort of the list the card is in. The subtitle shows its value */
+  sortField?: string;
+  /** For a list that only holds series of one library */
+  hideLibrary?: boolean;
 }
 
 
@@ -71,6 +80,7 @@ export class CardConfigFactory {
   private readonly downloadService = inject(DownloadService);
   private readonly router = inject(Router);
   private readonly relationshipPipe = new RelationshipPipe();
+  private readonly recommendationSourcePipe = new RecommendationSourcePipe();
   private readonly entityTitleService = inject(EntityTitleService);
   private readonly accountService = inject(AccountService);
 
@@ -78,7 +88,7 @@ export class CardConfigFactory {
    * Creates configuration for Series cards
    */
   forSeries(
-    params?: ConfigCardFactoryActionableParameters<Series>,
+    params?: ConfigCardFactorySeriesParameters,
     onDeck: boolean = false,
   ): ActionableCardConfiguration<Series> {
     const defaults: ActionableCardConfiguration<Series> = {
@@ -89,16 +99,16 @@ export class CardConfigFactory {
       coverFunc: (s) => this.imageService.getSeriesCoverImage(s.id),
       titleFunc: (s) => s.name,
       titleRouteFunc: (s) => `/library/${s.libraryId}/series/${s.id}`,
-      metaTitleFunc: (s, wrapper) => {
-        const seriesWrapper = wrapper as SeriesCardEntity;
-        if (seriesWrapper.relation) {
-          return this.relationshipPipe.transform(seriesWrapper.relation);
-        }
-        return s.localizedName || s.name;
+      subtitleFunc: (s, wrapper) => {
+        const {relation, recommendationSource} = wrapper as SeriesCardEntity;
+        if (relation) return this.relationshipPipe.transform(relation);
+        if (recommendationSource) return this.recommendationSourcePipe.transform(recommendationSource);
+
+        return this.entityTitleService.seriesSubtitle(s, params?.sortField, params?.hideLibrary);
       },
       titleTemplate: params?.titleRef,
-      metaTitleTemplate: params?.metaTitleRef,
-      tooltipFunc: (s) => s.name,
+      subtitleTemplate: params?.subtitleRef,
+      tooltipFunc: (s) => this.entityTitleService.seriesWithLocalizedName(s.name, s.localizedName),
       progressFunc: (s) => ({ pages: s.pages, pagesRead: s.pagesRead }),
 
       formatBadgeFunc: (s) => s.format,
@@ -134,18 +144,12 @@ export class CardConfigFactory {
       coverFunc: (s) => this.imageService.getSeriesCoverImage(s.series.id),
       titleFunc: (s) => s.series.name,
       titleRouteFunc: (s) => `/library/${s.series.libraryId}/series/${s.series.id}`,
-      metaTitleFunc: (s, wrapper) => {
-        const seriesWrapper = wrapper as RelatedSeriesCardEntity;
-        if (seriesWrapper.data.relation) {
-          return this.relationshipPipe.transform(seriesWrapper.data.relation);
-        }
-        return s.series.localizedName || s.series.name;
-      },
-      tooltipFunc: (s) => s.series.name,
+      subtitleFunc: (s) => this.relationshipPipe.transform(s.relation),
+      tooltipFunc: (s) => this.entityTitleService.seriesWithLocalizedName(s.series.name, s.series.localizedName),
       progressFunc: (s) => ({ pages: s.series.pages, pagesRead: s.series.pagesRead }),
 
       titleTemplate: params?.titleRef,
-      metaTitleTemplate: params?.metaTitleRef,
+      subtitleTemplate: params?.subtitleRef,
 
       formatBadgeFunc: (s) => s.series.format,
       countFunc: () => 0,
@@ -173,12 +177,12 @@ export class CardConfigFactory {
       titleFunc: (s) => s.series!.name,
       titleRouteFunc: (s) => `/library/${s.series!.libraryId}/series/${s.seriesId}`,
       titleRouteParamsFunc: (s) => {return { bookmarkMode: true }},
-      metaTitleFunc: (s, wrapper) => s.series!.name,
+      subtitleFunc: () => '',
       tooltipFunc: (s) => s.series!.name,
       progressFunc: (s) => ({ pages: s.series!.pages, pagesRead: s.series!.pagesRead }),
 
       titleTemplate: params?.titleRef,
-      metaTitleTemplate: params?.metaTitleRef,
+      subtitleTemplate: params?.subtitleRef,
 
       formatBadgeFunc: (s) => s.series!.format,
       countFunc: () => 0,
@@ -210,16 +214,11 @@ export class CardConfigFactory {
       coverFunc: (c) => this.imageService.getChapterCoverImage(c.id),
       titleFunc: (c) => this.entityTitleService.computeTitle(c, params.libraryType, { prioritizeTitleName: false }),
       titleRouteFunc: (c) => `/library/${params.libraryId}/series/${params.seriesId}/chapter/${c.id}`,
-      metaTitleFunc: (c, wrapper) => {
-        if (c.isSpecial) {
-          return c.title || c.range;
-        }
-        return c.titleName || '';
-      },
+      subtitleFunc: (c) => this.entityTitleService.chapterSubtitle(c, params.seriesName),
       tooltipFunc: (c) => c.titleName || c.title || (c.range === (LooseLeafOrDefaultNumber + '') ? '' : c.range),
       progressFunc: (c) => ({ pages: c.pages, pagesRead: c.pagesRead }),
       titleTemplate: params?.titleRef,
-      metaTitleTemplate: params?.metaTitleRef,
+      subtitleTemplate: params?.subtitleRef,
 
       formatBadgeFunc: () => null,
       countFunc: (c) => c.files?.length > 1 && c.files[0].format !== MangaFormat.IMAGE ? c.files.length : 0,
@@ -248,6 +247,64 @@ export class CardConfigFactory {
   }
 
   /**
+   * Creates configuration for an issue shown away from its series, such as in filter results
+   */
+  forChapterResult(chapter: StandaloneChapter): ActionableCardConfiguration<Chapter> {
+    const {seriesId, libraryId, libraryType, seriesName} = chapter;
+    const title = this.entityTitleService.chapterResultTitle(chapter);
+
+    return this.forChapter({
+      seriesId, libraryId, libraryType,
+      overrides: {
+        selectionType: 'chapterResult',
+        titleFunc: () => title,
+        subtitleFunc: () => seriesName,
+        tooltipFunc: (c) => c.titleName || title,
+        countFunc: () => 0,
+        ariaLabelFunc: () => `${seriesName} ${title}`,
+      }
+    });
+  }
+
+  /**
+   * Creates configuration for issue results that share a volume
+   */
+  forChapterGroup(): BaseCardConfiguration<ChapterGroup> {
+    const volumeName = (g: ChapterGroup) => this.entityTitleService.chapterGroupTitle(g.chapters);
+
+    return {
+      allowSelection: true,
+      selectionType: 'chapterResult',
+      stacked: true,
+      suppressArchiveWarning: false,
+
+      coverFunc: (g) => this.imageService.getVolumeCoverImage(g.volumeId),
+      titleFunc: volumeName,
+      titleRouteFunc: (g) => `/library/${g.libraryId}/series/${g.seriesId}/volume/${g.volumeId}`,
+      subtitleFunc: (g) => g.seriesName,
+      tooltipFunc: volumeName,
+      progressFunc: (g) => ({
+        pages: g.chapters.reduce((sum, c) => sum + c.pages, 0),
+        pagesRead: g.chapters.reduce((sum, c) => sum + c.pagesRead, 0),
+      }),
+
+      countFunc: (g) => g.chapters.length,
+      ariaLabelFunc: (g) => `${g.seriesName} ${volumeName(g)}`,
+
+      readFunc: null,
+      clickFunc: (g) => this.router.navigate(['library', g.libraryId, 'series', g.seriesId, 'volume', g.volumeId]),
+
+      progressUpdateStrategy: {
+        getMatchCriteria: (g) => ({volumeId: g.volumeId}),
+        applyUpdate: (g, event) => ({
+          ...g,
+          chapters: g.chapters.map(c => c.id === event.chapterId ? {...c, pagesRead: event.pagesRead} : c),
+        }),
+      },
+    };
+  }
+
+  /**
    * Creates configuration for Volume cards
    */
   forVolume(
@@ -261,22 +318,12 @@ export class CardConfigFactory {
       coverFunc: (v) => this.imageService.getVolumeCoverImage(v.id),
       titleFunc: (v) => v.name,
       titleRouteFunc: (v) => `/library/${params.libraryId}/series/${params.seriesId}/volume/${v.id}`,
-      metaTitleFunc: (v) => {
-        if (params.libraryType === LibraryType.Images) return '';
-        if ([LibraryType.LightNovel || LibraryType.Book].includes(params.libraryType)) {
-          return v.name;
-        }
-        if (v.hasOwnProperty('chapters') && v.chapters.length === 1 && v.chapters[0].titleName) {
-          return v.chapters[0].titleName;
-        }
-
-        return v.name;
-      },
+      subtitleFunc: (v) => this.entityTitleService.volumeSubtitle(v, params.libraryType, params.seriesName),
       tooltipFunc: (v) => v.name,
       progressFunc: (v) => ({ pages: v.pages, pagesRead: v.pagesRead }),
 
       titleTemplate: params?.titleRef,
-      metaTitleTemplate: params?.metaTitleRef,
+      subtitleTemplate: params?.subtitleRef,
 
       formatBadgeFunc: () => null,
       // Show file count if there are duplicate files for volume, not just chapter count
@@ -332,12 +379,12 @@ export class CardConfigFactory {
       coverFunc: (c) => this.imageService.getCollectionCoverImage(c.id),
       titleFunc: (c) => c.title,
       titleRouteFunc: (c) => `/collections/${c.id}`,
-      metaTitleFunc: (c) => '',
+      subtitleFunc: (c) => c.owner,
       tooltipFunc: (c) => c.title,
       progressFunc: () => ({ pages: 0, pagesRead: 0 }),
 
       titleTemplate: params?.titleRef,
-      metaTitleTemplate: params?.metaTitleRef,
+      subtitleTemplate: params?.subtitleRef,
 
       formatBadgeFunc: () => null,
       countFunc: (c) => c.itemCount,
@@ -374,12 +421,12 @@ export class CardConfigFactory {
       coverFunc: (r) => this.imageService.getReadingListCoverImage(r.id),
       titleFunc: (r) => r.title,
       titleRouteFunc: (r) => `/lists/${r.id}`,
-      metaTitleFunc: (r) => r.summary || '',
+      subtitleFunc: (r) => this.entityTitleService.readingListSubtitle(r),
       tooltipFunc: (r) => r.title,
       progressFunc: () => ({ pages: 0, pagesRead: 0 }),
 
       titleTemplate: params?.titleRef,
-      metaTitleTemplate: params?.metaTitleRef,
+      subtitleTemplate: params?.subtitleRef,
 
       formatBadgeFunc: () => null,
       countFunc: (r) => r.itemCount,
@@ -410,10 +457,10 @@ export class CardConfigFactory {
       coverFunc: (s) => this.imageService.getSeriesCoverImage(s.seriesId),
       titleFunc: (s) => s.seriesName,
       titleRouteFunc: (s) => `/library/${s.libraryId}/series/${s.seriesId}`,
-      metaTitleFunc: (s, wrapper) => s.localizedSeriesName || s.seriesName,
+      subtitleFunc: (s) => this.entityTitleService.formatDate(s.created),
       titleTemplate: params?.titleRef,
-      metaTitleTemplate: params?.metaTitleRef,
-      tooltipFunc: (s) => s.seriesName,
+      subtitleTemplate: params?.subtitleRef,
+      tooltipFunc: (s) => this.entityTitleService.seriesWithLocalizedName(s.seriesName, s.localizedSeriesName),
       progressFunc: (s) => ({ pages: 0, pagesRead: 0 }),
 
       formatBadgeFunc: (s) => s.format,

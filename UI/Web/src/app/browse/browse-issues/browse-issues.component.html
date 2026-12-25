@@ -1,0 +1,38 @@
+<div class="main-container container-fluid">
+  <ng-container *transloco="let t; prefix: 'browse-issues'">
+    <app-side-nav-companion-bar>
+      <h4 title>{{title()}}</h4>
+      @if (list.source(); as source) {
+        <h5 subtitle>{{source.total() | filterResultCount: FilterEntity.Chapter}}</h5>
+      }
+      <app-filter-bar actions [filter]="list.filter()" [canSwitchEntity]="true" (changed)="list.apply($event)" />
+    </app-side-nav-companion-bar>
+
+    <app-card-detail-layout [isLoading]="list.isLoading() || !!cards()?.isWaiting()"
+                            [source]="cards()"
+                            [trackByIdentity]="trackByIdentity"
+                            [filteringDisabled]="true"
+    >
+      <ng-template #topBar>
+        <app-bulk-operations />
+      </ng-template>
+
+      <ng-template #cardItem let-item>
+        <app-chapter-result-card [card]="item" [maxIndex]="list.source()!.total()" (reload)="list.refresh()" (changed)="list.update($event)" />
+      </ng-template>
+
+      <ng-template #noData>
+        @if (list.hasFailed() || cards()?.loadError()) {
+          <app-empty-state [isError]="true" titleKey="load-failed" i18nPrefix="browse-issues">
+            <i icon class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+            <button actions type="button" class="btn btn-primary mt-3" (click)="list.refresh()">{{t('retry')}}</button>
+          </app-empty-state>
+        } @else {
+          <app-empty-state titleKey="no-data" descriptionKey="no-data-description" i18nPrefix="browse-issues">
+            <i icon class="fa-solid fa-filter" aria-hidden="true"></i>
+          </app-empty-state>
+        }
+      </ng-template>
+    </app-card-detail-layout>
+  </ng-container>
+</div>

@@ -415,9 +415,17 @@ public static class Defaults
     },
     new()
     {
+        Name = "browse-issues",
+        StreamType = SideNavStreamType.BrowseIssues,
+        Order = 6,
+        IsProvided = true,
+        Visible = true
+    },
+    new()
+    {
         Name = "browse-authors",
         StreamType = SideNavStreamType.BrowsePeople,
-        Order = 6,
+        Order = 7,
         IsProvided = true,
         Visible = true
     }

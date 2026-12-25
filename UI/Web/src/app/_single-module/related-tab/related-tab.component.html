@@ -14,9 +14,6 @@
         <ng-template #carouselItem let-item let-idx>
         <app-entity-card [entity]="item" [config]="collectionConfig()" [index]="idx" [maxIndex]="collectionEntities().length"
                          (reload)="reload.emit({entity: 'collection', id: $event})">
-          <ng-template #subtitle>
-            <app-collection-owner [collection]="item.data" />
-          </ng-template>
           <ng-template #title let-entity>
             <app-promoted-icon [promoted]="entity.data.promoted" /> {{entity.data.title}}
           </ng-template>

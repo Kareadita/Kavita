@@ -3,20 +3,8 @@
 // =============================================================================
 
 :host {
-  --source-badge-bg-color: var(--primary-color);
-  --source-badge-text-color: var(--btn-primary-text-color);
-}
-
-.source-badge {
-  position: absolute;
-  top: 0.3125rem;
-  left: 0.3125rem;
-  z-index: 10;
-  background-color: var(--source-badge-bg-color);
-  color: var(--source-badge-text-color);
-  font-size: 0.7rem;
-  pointer-events: none;
-  border: 0.0625rem solid var(--primary-color-darkest-shade);
+  --card-stack-bg-color: var(--elevation-layer2-dark-solid);
+  --card-stack-edge-color: color-mix(in srgb, var(--body-text-color) 35%, transparent);
 }
 
 .card {
@@ -76,33 +64,6 @@
     overflow: hidden;
   }
 
-  .card-body {
-    position: absolute;
-    bottom: 2.4375rem;
-    z-index: 115;
-    width: 100%;
-    max-height: 3.625rem;
-    padding: 0 0.3125rem !important;
-    background-color: var(--card-body-bg-color);
-    border-width: var(--card-border-width);
-    border-style: var(--card-border-style);
-    border-color: var(--card-border-color);
-    font-size: 0.8rem;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-
-    > div:nth-child(2) {
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      height: 2.5rem;
-      overflow: hidden;
-      font-size: 0.8rem;
-    }
-  }
-
   .card-overlay {
     position: absolute;
     top: 0;
@@ -121,8 +82,7 @@
     border-top-left-radius: 0.25rem;
     border-top-right-radius: 0.25rem;
 
-    .card-title,
-    & + .card-body {
+    .card-title {
       color: var(--card-overlay-text-color);
     }
   }
@@ -143,6 +103,7 @@
     min-width: 0;
     max-width: none;
     margin: 0;
+    padding: 0;
     font-size: 0.8rem;
     text-align: center;
 
@@ -197,12 +158,6 @@
     .overlay-information {
       visibility: visible;
       display: block;
-    }
-
-    & + .meta-title {
-      display: -webkit-box;
-      visibility: visible;
-      pointer-events: none;
     }
   }
 
@@ -262,21 +217,6 @@
         }
       }
     }
-  }
-}
-
-// =============================================================================
-// META TITLE (Hidden by default, shown on hover)
-// =============================================================================
-
-.meta-title {
-  display: none;
-  visibility: hidden;
-  pointer-events: none;
-  border-width: 0;
-
-  .card-title {
-    max-width: unset;
   }
 }
 
@@ -350,6 +290,33 @@
   text-decoration: none;
 }
 
+
+.stacked {
+  isolation: isolate;
+
+  &::before, &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    height: 1rem;
+    border: 1px solid var(--card-stack-edge-color);
+    border-radius: var(--card-border-radius);
+    background-color: var(--card-stack-bg-color);
+  }
+
+  &::before {
+    top: -0.25rem;
+    left: 0.25rem;
+    right: 0.25rem;
+  }
+
+  &::after {
+    top: -0.4375rem;
+    left: 0.5rem;
+    right: 0.5rem;
+    z-index: -2;
+  }
+}
 
 .selected-highlight {
   outline: 0.125rem solid var(--primary-color);

@@ -23,6 +23,7 @@ using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Kobo;
 using Kavita.Models.Entities.MetadataMatching;
 using Kavita.Models.Entities.User;
+using Kavita.Models.Helpers;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -114,17 +115,23 @@ public static class Seed
         foreach (var user in allUsers)
         {
             user.SideNavStreams ??= [];
-            foreach (var defaultStream in Defaults.DefaultSideNavStreams)
+            for (var i = 0; i < Defaults.DefaultSideNavStreams.Length; i++)
             {
+                var defaultStream = Defaults.DefaultSideNavStreams[i];
                 if (user.SideNavStreams.Any(s => s.Name == defaultStream.Name && s.StreamType == defaultStream.StreamType)) continue;
                 var newStream = new AppUserSideNavStream()
                 {
                     Name = defaultStream.Name,
                     IsProvided = defaultStream.IsProvided,
-                    Order = defaultStream.Order,
                     StreamType = defaultStream.StreamType,
                     Visible = defaultStream.Visible,
                 };
+
+                // Users reorder their side nav, so the default order can be anywhere in it
+                var ordered = user.SideNavStreams.OrderBy(s => s.Order).ToList();
+                var previousIndex = i == 0 ? -1 : ordered.FindIndex(s => s.StreamType == Defaults.DefaultSideNavStreams[i - 1].StreamType);
+                ordered.Insert(previousIndex + 1, newStream);
+                OrderableHelper.ReorderItems(ordered);
 
                 user.SideNavStreams.Add(newStream);
             }

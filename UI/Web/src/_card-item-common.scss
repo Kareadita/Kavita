@@ -83,13 +83,6 @@ $image-width: 10rem;
   }
 }
 
-.meta-title {
-  display: none;
-  visibility: hidden;
-  pointer-events: none;
-  border-width: 0;
-}
-
 .overlay {
   &:hover {
     .bulk-mode {
@@ -103,12 +96,6 @@ $image-width: 10rem;
       .overlay-information {
         visibility: visible;
         display: block;
-      }
-
-      & + .meta-title {
-        display: -webkit-box;
-        visibility: visible;
-        pointer-events: none;
       }
     }
 
@@ -167,7 +154,7 @@ $image-width: 10rem;
     align-items: center;
     padding: 0 0.3125rem;
 
-    :first-child {
+    > :first-child {
       min-width: 1.375rem;
     }
 
@@ -175,7 +162,7 @@ $image-width: 10rem;
       font-size: 0.8rem;
       margin: 0;
       text-align: center;
-      max-width: 5.625rem;
+      max-width: none;
 
       a {
         overflow: hidden;
@@ -194,12 +181,6 @@ $image-width: 10rem;
 
 ::ng-deep app-card-actionables .dropdown .dropdown-toggle {
   padding: 0 0.3125rem;
-}
-
-.meta-title {
-  .card-title {
-    max-width: unset;
-  }
 }
 
 .card-title {

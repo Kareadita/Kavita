@@ -58,7 +58,7 @@
       {{field.label}}
       @if (category) {
         <small>{{category}}</small>
-      } @else if (field.requiresKavitaPlus && field.category !== FilterFieldCategory.KavitaPlus) {
+      } @else if (field.requiresKavitaPlus && activeCategory().value !== FilterFieldCategory.KavitaPlus) {
         <small>{{t('kavita-plus-label')}}</small>
       }
     </button>

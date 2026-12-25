@@ -7,7 +7,7 @@
       @if (list.source(); as source) {
         <h5 subtitle>{{t('series-count', {num: source.total() | number})}}</h5>
       }
-      <app-filter-bar actions [filter]="list.filter()" (changed)="list.apply($event)" />
+      <app-filter-bar actions [filter]="list.filter()" [canSwitchEntity]="true" (changed)="list.apply($event)" />
     </app-side-nav-companion-bar>
 
     <app-card-detail-layout [isLoading]="list.isLoading()"
@@ -22,7 +22,8 @@
 
       <ng-template #cardItem let-item let-position="idx">
         <app-series-card [series]="item" (reload)="list.refresh()" (dataChanged)="updateSeries($event)"
-                         [index]="position" [maxIndex]="list.source()!.total()" [allowSelection]="true" />
+                         [index]="position" [maxIndex]="list.source()!.total()" [allowSelection]="true"
+                         [sortField]="list.filter().sort?.field" />
       </ng-template>
 
       <ng-template #noData>

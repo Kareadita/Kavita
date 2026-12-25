@@ -10,13 +10,10 @@ import {SeriesPreviewDrawerComponent} from "../../_single-module/series-preview-
 import {ProgressUpdateResult} from "../../_models/card/card-configuration";
 import {DrawerService} from "../../_services/drawer.service";
 import {RecommendationSource} from "../../_models/kavitaplus/recommendation-source.enum";
-import {RecommendationSourcePipe} from "../../_pipes/recommendation-source.pipe";
-import {SeriesCardEntity} from "../../_models/card/card-entity";
 
 @Component({
   selector: 'app-series-card',
   imports: [FormsModule, EntityCardComponent],
-  providers: [RecommendationSourcePipe],
   templateUrl: './series-card.component.html',
   styleUrls: ['./series-card.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -26,15 +23,17 @@ export class SeriesCardComponent {
   private readonly router = inject(Router);
   private readonly drawerService = inject(DrawerService);
   private readonly configFactory = inject(CardConfigFactory);
-  private readonly recommendationSourcePipe = inject(RecommendationSourcePipe);
 
   series = input.required<Series>();
-  suppressLibraryLink = input<boolean>(false);
+  /** For a list that only holds series of one library */
+  hideLibrary = input<boolean>(false);
+  /** Sort of the list the card is in. The subtitle shows its value */
+  sortField = input<string>();
   allowSelection = input<boolean>(false);
   relation = input<RelationKind | undefined>(undefined);
   isOnDeck = input<boolean>(false);
   previewOnClick = input<boolean>(false);
-  /** When set, renders a source badge over the cover (used in recommendations) */
+  /** When set, shows as the subtitle (used in recommendations) */
   recommendationSource = input<RecommendationSource | undefined>(undefined);
   /* Required to open external series drawer */
   recommendedBySeriesId = input<number>(0);
@@ -64,13 +63,11 @@ export class SeriesCardComponent {
 
   config = computed(() => {
     return this.configFactory.forSeries({
+      sortField: this.sortField(),
+      hideLibrary: this.hideLibrary(),
       overrides: {
         allowSelection: this.allowSelection(),
         clickFunc: this.handleClick.bind(this),
-        overlayBadgeFunc: (_, wrapper) => {
-          const source = (wrapper as SeriesCardEntity).recommendationSource;
-          return source ? this.recommendationSourcePipe.transform(source) : null;
-        }
       }
     });
   });

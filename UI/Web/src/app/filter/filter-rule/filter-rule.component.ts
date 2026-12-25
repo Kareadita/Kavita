@@ -17,7 +17,7 @@ import {TranslocoDirective} from '@jsverse/transloco';
 import {NgbDropdown, NgbDropdownItem, NgbDropdownMenu, NgbDropdownToggle} from '@ng-bootstrap/ng-bootstrap';
 import {EMPTY, filter, mergeMap} from 'rxjs';
 import {catchError} from 'rxjs/operators';
-import {getListValues, getUsableFields, isComplete, needsValue, takesManyValues} from '../../_helpers/filter-tree';
+import {getListValues, getUsableFields, isComplete, needsValue, sharesLabelWithIssueField, takesManyValues} from '../../_helpers/filter-tree';
 import {generateUniqueId} from '../../_helpers/random';
 import {FieldCatalogue} from '../../_models/metadata/v3/field-catalogue';
 import {FieldDefinition, FilterOptionSource, FilterValueType} from '../../_models/metadata/v3/field-definition';
@@ -92,6 +92,12 @@ export class FilterRuleComponent {
 
   /** Missing when the field is gone, or only for admins */
   protected readonly field = computed(() => getUsableFields(this.catalogue(), this.entity()).get(this.rule().field));
+  /** An issue field in a series filter, left behind by a switch */
+  protected readonly issueOnlyField = computed(() => this.field() ? undefined : getUsableFields(this.catalogue(), FilterEntity.Chapter).get(this.rule().field));
+  protected readonly needsSeriesLabel = computed(() => {
+    const field = this.field();
+    return this.entity() === FilterEntity.Chapter && !!field && sharesLabelWithIssueField(this.catalogue(), field);
+  });
   protected readonly control = computed(() => {
     const field = this.field();
     return field && controls[field.valueType];

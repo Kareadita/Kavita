@@ -203,6 +203,15 @@ public class FilterServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
         Assert.Equal(["Promoted List", "Teen Private"], await Labels(data, data.TeenId, "chapter.readingLists"));
     }
 
+    [Fact]
+    public async Task Options_Series_HiddenLibraryAndAgeRatingLeftOut()
+    {
+        var data = await Setup();
+
+        Assert.Equal(["Mature Series", "Teen Series"], await Labels(data, data.ReaderId, "series.series", "series"));
+        Assert.Equal(["Teen Series"], await Labels(data, data.TeenId, "series.series"));
+    }
+
     [Theory]
     [InlineData("en")]
     [InlineData("de")]

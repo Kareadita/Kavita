@@ -27,6 +27,10 @@ export interface FilteredListOptions<E extends FilterEntity> {
   selectAs?: BulkSelectionEntityDataSource;
   /** Whether this server event can change the results */
   refreshOn?: (message: Message<unknown>) => boolean;
+  /** For cards that can hold several results. Pages load in order from the top, without letters */
+  loadsFromTop?: boolean;
+  /** Bulk changes show on the cards and nothing reloads, so an issue marked as read stays in an unread list for now */
+  updatesInPlace?: boolean;
 }
 
 /**
@@ -73,7 +77,11 @@ export class FilteredList<E extends FilterEntity> {
       this.bulkSelectionService.registerPostAction(res => {
         if (res.effect === 'none') return;
 
-        this.refresh();
+        if (res.effect === 'update' && options.updatesInPlace) {
+          this.update(res.entity);
+        } else {
+          this.refresh();
+        }
       });
     }
 
@@ -106,8 +114,13 @@ export class FilteredList<E extends FilterEntity> {
     this.open(this.jumpbarService.getResume(this.location.path()));
   }
 
-  /** Shows the results of another filter or sort, from the top */
+  /** Shows the results of another filter or sort, from the top. A filter for another entity opens that entity's page */
   apply(filter: Filter) {
+    if (filter.entity !== this.options.entity) {
+      this.filterService.openFilter(filter).subscribe();
+      return;
+    }
+
     if (!isSameFilter({...filter, sort: null}, {...this.filter(), sort: null})) {
       this.currentLinkTitle.set(null);
     }
@@ -116,6 +129,12 @@ export class FilteredList<E extends FilterEntity> {
     this.bulkSelectionService.deselectAll();
     this.open();
     this.filterService.updateUrl(filter, this.defaultFilter, {title: this.linkTitle()}).subscribe();
+  }
+
+  /** Puts changed results on their cards */
+  update(changed: FilterResults[E][]) {
+    const byId = new Map(changed.map(item => [item.id, item]));
+    this.source()?.update(item => byId.has(item.id), item => ({...item, ...byId.get(item.id)}));
   }
 
   /** Loads the same list again without moving the reader */
@@ -139,7 +158,10 @@ export class FilteredList<E extends FilterEntity> {
     return new PagedSource<FilterResults[E]>({
       start,
       loadPage: (page, pageSize, isOpening) => this.filterService.getPage(request, page, pageSize, {skipErrorToast: !isOpening}),
-      loadJumpKeys: hasDefaultSortField(request.filter) ? () => this.filterService.getJumpKeys(request) : undefined,
+      loadJumpKeys: hasDefaultSortField(request.filter) && !this.options.loadsFromTop
+        ? () => this.filterService.getJumpKeys(request)
+        : undefined,
+      loadsFromTop: this.options.loadsFromTop,
     });
   }
 }

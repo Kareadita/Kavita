@@ -6,6 +6,7 @@
         "collections": "Collections",
         "browse-genres": "Browse Genres",
         "browse-tags": "Browse Tags",
+        "browse-issues": "{{side-nav.browse-issues}}",
         "want-to-read": "Want To Read",
         "reading-lists": "Reading Lists",
         "settings": "Settings",
@@ -976,6 +977,9 @@
     "filter-drawer": {
         "title": "{{common.filter}}",
         "close": "{{common.close}}",
+        "show-label": "Show",
+        "series": "Series",
+        "issues": "Issues",
         "sort-label": "Sort by",
         "limit-label": "Limit",
         "no-limit": "No limit",
@@ -1029,6 +1033,8 @@
         "remove": "{{common.remove}}",
         "years-unit": "years",
         "needs-value": "Needs a value. Ignored until then.",
+        "series-field-label": "{{field}} (series)",
+        "issue-only-field":"This field only works on issues. The rule is left out when you apply.",
         "unavailable-field": "This field isn't available to you. The rule is left out when you apply."
     },
 
@@ -1038,6 +1044,7 @@
         "categories-alt": "Categories",
         "back-alt": "Back to categories",
         "kavita-plus-label": "Kavita+",
+        "series": "Series",
         "no-matches": "No field matches"
     },
 
@@ -1049,6 +1056,15 @@
         "no-values": "Nothing to choose from yet",
         "show-more": "Show more",
         "loading": "{{common.loading}}"
+    },
+
+    "filter-switch-note-pipe": {
+        "issue-rule": "{{count}} rule now checks each issue.",
+        "issue-rules": "{{count}} rules now check each issue.",
+        "series-rule": "{{count}} rule now checks the series.",
+        "series-rules": "{{count}} rules now check the series.",
+        "unusable-rule": "{{count}} rule has no series version.",
+        "unusable-rules": "{{count}} rules have no series version."
     },
 
     "filter-result-count-pipe": {
@@ -2141,6 +2157,7 @@
         "browse-people": "Browse People",
         "filter-label": "{{common.filter}}",
         "all-series": "All Series",
+        "browse-issues": "Books & Issues",
         "clear": "{{common.clear}}",
         "donate": "Donate",
         "donate-tooltip": "You can remove this by subscribing to Kavita+",
@@ -2149,6 +2166,14 @@
         "more": "More",
         "customize": "{{settings.customize}}",
         "edit": "{{common.edit}}"
+    },
+
+    "browse-issues": {
+        "title": "{{side-nav.browse-issues}}",
+        "no-data": "{{common.no-data}}",
+        "no-data-description": "No issues to show. Change or clear the filter to see more.",
+        "load-failed": "Could not load issues",
+        "retry": "{{card-detail-layout.retry}}"
     },
 
     "browse-people": {
@@ -2358,6 +2383,8 @@
     "bookmarks": {
         "title": "{{side-nav.bookmarks}}",
         "series-count": "{{common.series-count}}",
+        "bookmark-label": "{{num}} bookmark",
+        "bookmarks-label": "{{num}} bookmarks",
         "no-data": "There are no bookmarks. Try creating",
         "no-data-2": "one.",
         "confirm-delete": "Are you sure you want to clear all bookmarks for multiple series? This cannot be undone.",
@@ -2514,6 +2541,8 @@
         "book-num": "Book {{num}}",
         "volume-num": "Volume {{num}}",
         "single-volume": "Single Volume",
+        "volume-with-chapters": "{{volume}}, {{chapters}}",
+        "percent-read": "{{percent}}% read",
 
         "book-title": "Book",
         "book-title-plural": "Books",
@@ -4849,6 +4878,7 @@
         "reading-lists": "{{side-nav.reading-lists}}",
         "bookmarks": "{{side-nav.bookmarks}}",
         "all-series": "{{side-nav.all-series}}",
+        "browse-issues": "{{side-nav.browse-issues}}",
         "browse-authors": "{{side-nav.browse-people}}"
     },
 

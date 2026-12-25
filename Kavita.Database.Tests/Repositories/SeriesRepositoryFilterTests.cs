@@ -269,6 +269,7 @@ public class SeriesRepositoryFilterTests(ITestOutputHelper outputHelper) : Abstr
 
     [Theory]
     [InlineData(SeriesFilterField.Libraries)]
+    [InlineData(SeriesFilterField.Series)]
     [InlineData(SeriesFilterField.Genres)]
     [InlineData(SeriesFilterField.Tags)]
     [InlineData(SeriesFilterField.Writers)]
@@ -290,6 +291,32 @@ public class SeriesRepositoryFilterTests(ITestOutputHelper outputHelper) : Abstr
 
         Assert.Empty(contains.Intersect(notContains));
         Assert.Equal(all, contains.Concat(notContains).Order());
+    }
+
+    /// <summary>
+    /// Most standalone books are stored as a special, so leaving specials out would count them as 0
+    /// </summary>
+    [Fact]
+    public async Task V3_ChapterCount_CountsSpecials()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var library = new LibraryBuilder("Books")
+            .WithSeries(new SeriesBuilder("Standalone")
+                .WithVolume(new VolumeBuilder(ParserConstants.SpecialVolume).WithChapter(new ChapterBuilder("Book").WithIsSpecial(true).Build()).Build())
+                .Build())
+            .WithSeries(new SeriesBuilder("Book And Special")
+                .WithVolume(new VolumeBuilder("1").WithChapter(new ChapterBuilder(ParserConstants.DefaultChapter).Build()).Build())
+                .WithVolume(new VolumeBuilder(ParserConstants.SpecialVolume).WithChapter(new ChapterBuilder("Extra").WithIsSpecial(true).Build()).Build())
+                .Build())
+            .Build();
+        context.Library.Add(library);
+        context.AppUser.Add(new AppUserBuilder("reader", "reader@example.com").WithLibrary(library).Build());
+        await context.SaveChangesAsync();
+
+        var result = await unitOfWork.SeriesRepository.GetSeriesDtoForFilterAsync(context.AppUser.Single().Id, new UserParams(),
+            Request(FilterCombination.And, Rule(SeriesFilterField.ChapterCount, FilterComparison.Equal, 1)));
+
+        Assert.Equal("Standalone", Assert.Single(result).Name);
     }
 
     [Fact]

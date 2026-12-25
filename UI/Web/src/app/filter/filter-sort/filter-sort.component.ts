@@ -1,6 +1,6 @@
 import {ChangeDetectionStrategy, Component, computed, input, output} from '@angular/core';
 import {TranslocoDirective} from '@jsverse/transloco';
-import {getSort} from '../../_helpers/filter-tree';
+import {getSort, getUsableSorts} from '../../_helpers/filter-tree';
 import {FieldCatalogue} from '../../_models/metadata/v3/field-catalogue';
 import {Filter, FilterSort} from '../../_models/metadata/v3/filter';
 
@@ -18,7 +18,7 @@ export class FilterSortComponent {
   changed = output<FilterSort>();
 
   protected readonly sort = computed(() => getSort(this.filter()));
-  protected readonly sorts = computed(() => this.catalogue().entities.find(e => e.value === this.filter().entity)?.sorts ?? []);
+  protected readonly sorts = computed(() => getUsableSorts(this.filter(), this.catalogue()));
 
   protected changeField(event: Event) {
     this.changed.emit({...this.sort(), field: (event.target as HTMLSelectElement).value});

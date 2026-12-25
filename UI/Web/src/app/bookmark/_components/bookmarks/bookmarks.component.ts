@@ -15,7 +15,7 @@ import {BulkOperationsComponent} from '../../../cards/bulk-operations/bulk-opera
 import {
   SideNavCompanionBarComponent
 } from '../../../sidenav/_components/side-nav-companion-bar/side-nav-companion-bar.component';
-import {TranslocoDirective} from "@jsverse/transloco";
+import {translate, TranslocoDirective} from "@jsverse/transloco";
 import {FilterV2} from "../../../_models/metadata/v2/filter-v2";
 import {WikiLink} from "../../../_models/wiki";
 import {SeriesFilterField} from "../../../_models/metadata/v2/series-filter-field";
@@ -67,6 +67,10 @@ export class BookmarksComponent {
     const seriesIds = this.seriesIds();
     return this.cardConfigFactory.forBookmark({overrides: {
         countFunc: entity => seriesIds[entity.seriesId],
+        subtitleFunc: entity => {
+          const num = seriesIds[entity.seriesId];
+          return translate(num === 1 ? 'bookmarks.bookmark-label' : 'bookmarks.bookmarks-label', {num});
+        },
       }});
   });
 

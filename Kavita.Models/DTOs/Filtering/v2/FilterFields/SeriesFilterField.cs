@@ -112,6 +112,15 @@ public enum SeriesFilterField
     /// <remarks>v3 only</remarks>
     [Description("Reading Lists")]
     ReadingLists = 43,
+    /// <remarks>v3 only</remarks>
+    [Description("Series")]
+    Series = 44,
+    /// <summary>
+    /// Every chapter of the series, specials included
+    /// </summary>
+    /// <remarks>v3 only</remarks>
+    [Description("Chapter Count")]
+    ChapterCount = 45,
 }
 
 

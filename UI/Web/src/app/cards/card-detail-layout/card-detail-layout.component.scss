@@ -1,7 +1,8 @@
 .viewport-container {
     display: flex;
     flex-direction: row;
-    width: 100%;
+    // Leaves room for its ms-1, or the last column runs off a phone screen
+    width: calc(100% - 0.25rem);
     height: calc((var(--vh) *100) - 9.8125rem);
     margin-bottom: 0.625rem;
 

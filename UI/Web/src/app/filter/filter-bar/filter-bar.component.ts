@@ -24,6 +24,8 @@ export class FilterBarComponent {
   private readonly filterService = inject(FilterV3Service);
 
   filter = input.required<Filter>();
+  /** Offers to switch between series and issues. The page then gets a filter for the other entity */
+  canSwitchEntity = input(false);
 
   changed = output<Filter>();
 
@@ -49,6 +51,7 @@ export class FilterBarComponent {
     });
     this.drawer.setInput('filter', this.filter());
     this.drawer.setInput('catalogue', catalogue);
+    this.drawer.setInput('canSwitchEntity', this.canSwitchEntity());
     this.drawer.closed.subscribe((filter: Filter) => this.changed.emit(filter));
   }
 }

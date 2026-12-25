@@ -1,5 +1,6 @@
 import {ReadingList, ReadingListItem} from "../reading-list/reading-list";
 import {Chapter} from "../chapter";
+import {StandaloneChapter} from "../standalone-chapter";
 import {Series} from "../series";
 import {RelationKind} from "../series-detail/relation-kind";
 import {Volume} from "../volume";
@@ -26,6 +27,7 @@ export type CardEntity =
   | ReadingListCardEntity
   | VolumeCardEntity
   | ChapterCardEntity
+  | ChapterGroupCardEntity
   | ReadingListItemCardEntity
   | BookmarkCardEntity
   | RelatedSeriesCardEntity
@@ -72,6 +74,20 @@ export interface ChapterCardEntity {
   suppressArchiveWarning?: boolean;
 }
 
+/** Issue results of one volume on one card */
+export interface ChapterGroup {
+  volumeId: number;
+  seriesId: number;
+  libraryId: number;
+  seriesName: string;
+  chapters: StandaloneChapter[];
+}
+
+export interface ChapterGroupCardEntity {
+  entityType: 'chapterGroup';
+  data: ChapterGroup;
+}
+
 export interface ReadingListItemCardEntity {
   entityType: 'readinglist-item';
   data: ReadingListItem;
@@ -100,6 +116,7 @@ export const CardEntityGuards = {
   isReadingList: (e: CardEntity): e is ReadingListCardEntity => e.entityType === 'readinglist',
   isVolume: (e: CardEntity): e is VolumeCardEntity => e.entityType === 'volume',
   isChapter: (e: CardEntity): e is ChapterCardEntity => e.entityType === 'chapter',
+  isChapterGroup: (e: CardEntity): e is ChapterGroupCardEntity => e.entityType === 'chapterGroup',
   isReadingListItem: (e: CardEntity): e is ReadingListItemCardEntity => e.entityType === 'readinglist-item',
   isBookmark: (e: CardEntity): e is BookmarkCardEntity => e.entityType === 'bookmark',
   isRelatedSeries: (e: CardEntity): e is RelatedSeriesCardEntity => e.entityType === 'related',
@@ -147,6 +164,11 @@ export const CardEntityFactory = {
     libraryId,
     ...context
   }),
+
+  chapterGroup: (chapters: StandaloneChapter[]): ChapterGroupCardEntity => {
+    const {volumeId, seriesId, libraryId, seriesName} = chapters[0];
+    return {entityType: 'chapterGroup', data: {volumeId, seriesId, libraryId, seriesName, chapters}};
+  },
 
   readingListItem: (data: ReadingListItem): ReadingListItemCardEntity => ({
     entityType: 'readinglist-item',

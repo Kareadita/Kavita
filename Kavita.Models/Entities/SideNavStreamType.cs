@@ -1,4 +1,6 @@
-﻿namespace Kavita.Models.Entities;
+﻿using System.ComponentModel;
+
+namespace Kavita.Models.Entities;
 
 public enum SideNavStreamType
 {
@@ -10,5 +12,7 @@ public enum SideNavStreamType
     ExternalSource = 6,
     AllSeries = 7,
     WantToRead = 8,
-    BrowsePeople = 9
+    BrowsePeople = 9,
+    [Description("Browse Issues")]
+    BrowseIssues = 10
 }

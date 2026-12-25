@@ -1,5 +1,6 @@
 <ng-container *transloco="let t; prefix: 'filter-rule'">
-  @let name = field()?.label ?? rule().field;
+  @let label = (field() ?? issueOnlyField())?.label ?? rule().field;
+  @let name = needsSeriesLabel() ? t('series-field-label', {field: label}) : label;
 
   <div class="d-flex align-items-start gap-1">
     <div class="controls d-flex flex-wrap align-items-start gap-2 flex-fill">
@@ -116,7 +117,7 @@
   </div>
 
   @if (!field()) {
-    <p class="message mb-0 mt-1"><i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i>{{t('unavailable-field')}}</p>
+    <p class="message mb-0 mt-1"><i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i>{{issueOnlyField() ? t('issue-only-field') : t('unavailable-field')}}</p>
   } @else if (!isComplete()) {
     <p class="message mb-0 mt-1">{{t('needs-value')}}</p>
   }

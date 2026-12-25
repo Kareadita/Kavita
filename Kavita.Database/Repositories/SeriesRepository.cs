@@ -676,6 +676,23 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
         return await (await FilteredSeries(userId, request, queryContext, ct)).CountWithLimitAsync(request.Filter.Limit, ct);
     }
 
+    public async Task<PagedList<FilterOptionDto>> GetFilterOptionsAsync(int userId, string? query, IList<int>? ids, UserParams userParams,
+        CancellationToken ct = default)
+    {
+        var visibleSeriesIds = await context.GetVisibleSeriesIds(userId, ct);
+        var normalized = query.ToNormalized();
+
+        var series = context.Series
+            .Where(s => visibleSeriesIds.Contains(s.Id))
+            .WhereIf(ids != null, s => ids!.Contains(s.Id))
+            .WhereIf(ids == null && normalized.Length > 0, s => s.NormalizedName.Contains(normalized) || s.NormalizedLocalizedName.Contains(normalized))
+            .OrderBy(s => s.SortName)
+            .ThenBy(s => s.Id)
+            .Select(s => new FilterOptionDto(s.Id.ToString(), s.Name));
+
+        return await PagedList<FilterOptionDto>.CreateAsync(series, userParams, ct);
+    }
+
     public async Task<List<JumpKeyDto>> GetFilterJumpKeysAsync(int userId, FilterV3RequestDto request,
         QueryContext queryContext = QueryContext.None, CancellationToken ct = default)
     {

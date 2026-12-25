@@ -16,7 +16,10 @@ import {
 } from '../../../sidenav/_components/side-nav-companion-bar/side-nav-companion-bar.component';
 import {TranslocoDirective} from "@jsverse/transloco";
 import {ScrobbleProvider} from "../../../_services/scrobbling.service";
-import {CollectionOwnerComponent} from "../collection-owner/collection-owner.component";
+import {NgbTooltip} from "@ng-bootstrap/ng-bootstrap";
+import {ProviderImagePipe} from "../../../_pipes/provider-image.pipe";
+import {ScrobbleProviderNamePipe} from "../../../_pipes/scrobble-provider-name.pipe";
+import {ImageComponent} from "../../../shared/image/image.component";
 import {User} from "../../../_models/user/user";
 import {BulkOperationsComponent} from "../../../cards/bulk-operations/bulk-operations.component";
 import {BulkSelectionService} from "../../../cards/bulk-selection.service";
@@ -44,7 +47,8 @@ import {Tag} from "../../../_models/tag";
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [SideNavCompanionBarComponent, CardDetailLayoutComponent, DecimalPipe,
-    TranslocoDirective, CollectionOwnerComponent, BulkOperationsComponent, EntityCardComponent, PromotedIconComponent]
+    TranslocoDirective, BulkOperationsComponent, EntityCardComponent, PromotedIconComponent, ImageComponent, NgbTooltip,
+    ProviderImagePipe, ScrobbleProviderNamePipe]
 })
 export class AllCollectionsComponent implements OnInit {
 
@@ -69,7 +73,7 @@ export class AllCollectionsComponent implements OnInit {
 
   collectionConfig = computed(() => {
     return this.cardConfigFactory.forCollection({shouldRenderAction: this.shouldRenderCollection.bind(this),
-      titleRef: this.cardTitleTemplateRef(), metaTitleRef: this.cardSubtitleTemplateRef()});
+      titleRef: this.cardTitleTemplateRef(), subtitleRef: this.cardSubtitleTemplateRef()});
   });
 
   jumpbarKeys = computed(() => this.jumpbarService.getJumpKeys(this.collections(), (t: Tag) => t.title));

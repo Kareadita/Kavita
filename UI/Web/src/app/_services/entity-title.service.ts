@@ -1,9 +1,16 @@
 import {inject, Injectable} from '@angular/core';
 import {TranslocoService} from '@jsverse/transloco';
+import {DateTime} from 'luxon';
 import {UtilityService} from '../shared/_services/utility.service';
 import {Chapter, LooseLeafOrDefaultNumber, SpecialVolumeNumber} from '../_models/chapter';
+import {hasRealVolume} from '../_helpers/group-chapters';
 import {LibraryType} from '../_models/library/library';
+import {StandaloneChapter} from '../_models/standalone-chapter';
+import {FilterSortKey} from '../_models/metadata/v3/filter-sort-key';
+import {ReadingList} from '../_models/reading-list/reading-list';
+import {Series} from '../_models/series';
 import {Volume} from '../_models/volume';
+import {ReadTimePipe} from '../_pipes/read-time.pipe';
 import {ScrobbleEventType} from '../_models/scrobbling/scrobble-event';
 import {KavitaPlusScrobbleDetails} from "../_models/kavitaplus/kavita-plus-scrobble-details";
 
@@ -12,6 +19,7 @@ const LooseLeafOrSpecial = LooseLeafOrDefaultNumber + '';
 @Injectable({ providedIn: 'root' })
 export class EntityTitleService {
   private readonly translocoService = inject(TranslocoService);
+  private readonly readTimePipe = new ReadTimePipe();
   private readonly utilityService = inject(UtilityService);
 
 
@@ -51,6 +59,90 @@ export class EntityTitleService {
       default:
         return 'common.chapter-num-shorthand';
     }
+  }
+
+  /** The number of an issue shown away from its series: "Issue #12", "Volume 3 Chapter 14" or "Volume 3" */
+  chapterResultTitle(chapter: StandaloneChapter): string {
+    const isBook = chapter.libraryType === LibraryType.Book || chapter.libraryType === LibraryType.LightNovel;
+    const title = this.computeTitle(chapter, chapter.libraryType, {prioritizeTitleName: isBook});
+    // A Comic Vine volume is named after its year, which the series name already has
+    if (chapter.isSpecial || isBook || chapter.libraryType === LibraryType.ComicVine || !hasRealVolume(chapter)) return title;
+
+    const volume = this.translocoService.translate('entity-title.volume-num', {num: chapter.volumeTitle});
+    return chapter.range === LooseLeafOrSpecial ? volume : `${volume} ${title}`;
+  }
+
+  /** Several issues of one volume: "Vol 3, Ch 12-17" */
+  chapterGroupTitle(chapters: StandaloneChapter[]): string {
+    const volume = this.translocoService.translate('common.volume-num-shorthand', {num: chapters[0].volumeTitle});
+    const numbered = chapters.filter(c => c.minNumber !== LooseLeafOrDefaultNumber);
+    if (numbered.length === 0) return volume;
+
+    const first = Math.min(...numbered.map(c => c.minNumber));
+    const last = Math.max(...numbered.map(c => c.maxNumber));
+    const range = first === last ? `${first}` : `${first}-${last}`;
+    return this.translocoService.translate('entity-title.volume-with-chapters', {
+      volume,
+      chapters: this.translocoService.translate(this.chapterKey(chapters[0].libraryType), {num: range}),
+    });
+  }
+
+  /** What the list is sorted by, when the series carries it, else its library */
+  seriesSubtitle(series: Series, sortField?: string, hideLibrary: boolean = false): string {
+    switch (sortField) {
+      case FilterSortKey.SeriesCreated:
+        return this.formatDate(series.created);
+      case FilterSortKey.SeriesLastChapterAdded:
+        return this.formatDate(series.lastChapterAdded);
+      case FilterSortKey.SeriesTimeToRead: {
+        const hours = Math.round(series.avgHoursToRead);
+        return this.readTimePipe.transform({...series, minHoursToRead: hours, maxHoursToRead: hours});
+      }
+      case FilterSortKey.SeriesReadProgress:
+        return this.translocoService.translate('entity-title.percent-read',
+          {percent: series.pages === 0 ? 0 : Math.floor(series.pagesRead / series.pages * 100)});
+      default:
+        return hideLibrary ? '' : series.libraryName;
+    }
+  }
+
+  /** "Parasyte (Kiseijuu)", or only the name when both are the same */
+  seriesWithLocalizedName(name: string, localizedName: string | null): string {
+    return !localizedName || localizedName.toLowerCase() === name.toLowerCase() ? name : `${name} (${localizedName})`;
+  }
+
+  chapterSubtitle(chapter: Chapter, seriesName: string = ''): string {
+    const title = chapter.isSpecial ? chapter.title || chapter.range : chapter.titleName;
+    return !title || this.isSeriesAndNumber(title, seriesName) ? '' : title;
+  }
+
+  /** The title of the only issue in the volume, or how many it has */
+  volumeSubtitle(volume: Volume, libraryType: LibraryType, seriesName: string = ''): string {
+    const chapters = volume.chapters ?? [];
+    if (chapters.length === 0) return '';
+    if (chapters.length === 1) return this.chapterSubtitle(chapters[0], seriesName);
+
+    const isComic = libraryType === LibraryType.Comic || libraryType === LibraryType.ComicVine;
+    return this.translocoService.translate(isComic ? 'common.issue-count' : 'common.chapter-count', {num: chapters.length});
+  }
+
+  /** The years it covers, or its owner */
+  readingListSubtitle(list: ReadingList): string {
+    if (!list.startingYear) return list.ownedUserName;
+    return list.endingYear > list.startingYear ? `${list.startingYear} - ${list.endingYear}` : `${list.startingYear}`;
+  }
+
+  /** For dates the server stores in its own time zone */
+  formatDate(date: string | null): string {
+    if (!date || date.startsWith('0001-01-01')) return '';
+    return DateTime.fromISO(date).setLocale(navigator.language).toLocaleString(DateTime.DATE_MED);
+  }
+
+  /** Comic tags often repeat both: "Y: The Last Man #2" in the series "Y - The Last Man" */
+  private isSeriesAndNumber(title: string, seriesName: string): boolean {
+    const simplify = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+    const series = simplify(seriesName);
+    return series !== '' && simplify(title).startsWith(series) && /^\d*$/.test(simplify(title).slice(series.length));
   }
 
   formatChapterName(libraryType: LibraryType, plural: boolean = false) {

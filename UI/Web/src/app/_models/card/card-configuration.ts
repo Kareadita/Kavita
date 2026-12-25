@@ -22,6 +22,9 @@ export interface BaseCardConfiguration<T> {
   /** Entity type identifier for bulk selection tracking */
   selectionType: BulkSelectionEntityDataSource;
 
+  /** Draws the edge of a second card behind the cover, for a card that stands for several entities */
+  stacked?: boolean;
+
   /** Suppress Archive Warning when page count is 0 **/
   suppressArchiveWarning: boolean;
 
@@ -34,8 +37,8 @@ export interface BaseCardConfiguration<T> {
   /** Returns the router link for the title */
   titleRouteFunc: (entity: T) => string;
 
-  /** Returns the meta title text (area above the main title). Required as fallback. */
-  metaTitleFunc: (entity: T, wrapper: CardEntity) => string;
+  /** Returns the line under the title. Not shown when empty or the same as the title */
+  subtitleFunc: (entity: T, wrapper: CardEntity) => string;
 
   /** Returns tooltip text for the title */
   tooltipFunc: (entity: T) => string;
@@ -45,12 +48,6 @@ export interface BaseCardConfiguration<T> {
 
   /** Returns the MangaFormat for the format badge, or null to hide */
   formatBadgeFunc?: (entity: T) => MangaFormat | null;
-
-  /**
-   * Returns already-localized text for an overlay badge shown in the top-left of the cover, or null to hide.
-   * Domain-agnostic: callers translate before returning (e.g. a recommendation source label).
-   */
-  overlayBadgeFunc?: (entity: T, wrapper: CardEntity) => string | null;
 
   /** Returns count for the badge (e.g., volume count, file count). 0 or 1 hides the badge. */
   countFunc?: (entity: T) => number;
@@ -68,10 +65,10 @@ export interface BaseCardConfiguration<T> {
   titleTemplate?: TemplateRef<{ $implicit: CardEntity }>;
 
   /**
-   * Optional template for meta title area. Takes precedence over metaTitleFunc.
+   * Optional template for the line under the title. Takes precedence over subtitleFunc.
    * Context: { $implicit: CardEntity } - the full wrapper, not just data
    */
-  metaTitleTemplate?: TemplateRef<{ $implicit: CardEntity }>;
+  subtitleTemplate?: TemplateRef<{ $implicit: CardEntity }>;
 
   /** Callback when the read button is clicked */
   readFunc: ((entity: T) => void) | null;

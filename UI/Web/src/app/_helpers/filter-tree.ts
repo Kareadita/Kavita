@@ -1,5 +1,5 @@
 import {ChapterFieldKey} from '../_models/metadata/v3/chapter-field-key';
-import {FieldCatalogue} from '../_models/metadata/v3/field-catalogue';
+import {FieldCatalogue, FilterSortOption} from '../_models/metadata/v3/field-catalogue';
 import {FieldDefinition, FilterValueType} from '../_models/metadata/v3/field-definition';
 import {Filter, FilterSort} from '../_models/metadata/v3/filter';
 import {FilterEntity} from '../_models/metadata/v3/filter-entity';
@@ -104,6 +104,29 @@ export function hasDefaultSortField(filter: Filter): boolean {
   return getSort(filter).field === defaultSortFields[filter.entity];
 }
 
+/** The sorts this filter can use. Reading list order needs a rule that puts every result in one list */
+export function getUsableSorts(filter: Filter, catalogue: FieldCatalogue): FilterSortOption[] {
+  const sorts = catalogue.entities.find(e => e.value === filter.entity)?.sorts ?? [];
+  return sorts.filter(sort => !sort.requiresField || namesOneValue(filter.root, sort.requiresField));
+}
+
+/** Goes back to the default sort when the rule the sort needs is gone */
+export function dropUnusableSort<E extends FilterEntity>(filter: Filter<E>, catalogue: FieldCatalogue): Filter<E> {
+  if (!filter.sort || getUsableSorts(filter, catalogue).some(sort => sort.value === filter.sort!.field)) return filter;
+  return {...filter, sort: null};
+}
+
+// Mirrors FilterV3Validator.OrderingReadingListId on the server
+function namesOneValue(root: FilterGroup, field: string): boolean {
+  if (root.op !== FilterOperator.And) return false;
+
+  const values = root.children
+    .filter(child => child.type === FilterNodeType.Rule)
+    .filter(rule => rule.field === field && (rule.comparison === FilterRuleComparison.Contains || rule.comparison === FilterRuleComparison.Equal))
+    .flatMap(getListValues);
+  return new Set(values).size === 1;
+}
+
 export function getListValues(rule: FilterRule): string[] {
   return rule.value.split(',').map(value => value.trim()).filter(value => value !== '');
 }
@@ -129,6 +152,12 @@ export function getUsableFields(catalogue: FieldCatalogue, entity: FilterEntity)
     .filter(e => entities.includes(e.value))
     .flatMap(e => e.fields)
     .map(field => [field.key, field]));
+}
+
+/** An issue filter can hold both "Genres" of the issue and "Genres" of its series */
+export function sharesLabelWithIssueField(catalogue: FieldCatalogue, field: FieldDefinition): boolean {
+  const issueFields = catalogue.entities.find(e => e.value === FilterEntity.Chapter)?.fields ?? [];
+  return issueFields.some(other => other.key !== field.key && other.label === field.label);
 }
 
 /** Leaves out rules with no value yet, rules the entity cannot use, and groups left with nothing in them */

@@ -217,7 +217,7 @@ class SeriesDetailComponent implements OnInit, AfterViewInit {
     const seriesId = this.seriesId();
     const libraryId = this.libraryId();
     const libraryType = this.libraryType();
-    return this.cardConfigFactory.forVolume({seriesId, libraryId, libraryType})
+    return this.cardConfigFactory.forVolume({seriesId, libraryId, libraryType, seriesName: this.series().name})
   });
   chapters = signal<Chapter[]>([]);
   chapterEntities = computed(() => this.chapters().map(v => CardEntityFactory.chapter(v, this.seriesId(), this.libraryId())));
@@ -225,7 +225,7 @@ class SeriesDetailComponent implements OnInit, AfterViewInit {
     const seriesId = this.seriesId();
     const libraryId = this.libraryId();
     const libraryType = this.libraryType();
-    return this.cardConfigFactory.forChapter({seriesId, libraryId, libraryType})
+    return this.cardConfigFactory.forChapter({seriesId, libraryId, libraryType, seriesName: this.series().name})
   });
   specials = signal<Chapter[]>([]);
   specialEntities = computed(() => this.specials().map(v => CardEntityFactory.chapter(v, this.seriesId(), this.libraryId())));

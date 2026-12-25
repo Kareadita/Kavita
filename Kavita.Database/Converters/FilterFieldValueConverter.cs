@@ -94,7 +94,7 @@ public static class SeriesFilterFieldValueConverter
                 .Where(s => !string.IsNullOrEmpty(s))
                 .Select(int.Parse)
                 .ToList(),
-            SeriesFilterField.Libraries or SeriesFilterField.ReadingLists => value.Split(',')
+            SeriesFilterField.Libraries or SeriesFilterField.ReadingLists or SeriesFilterField.Series => value.Split(',')
                 .Where(s => !string.IsNullOrEmpty(s))
                 .Select(int.Parse)
                 .ToList(),
@@ -109,6 +109,7 @@ public static class SeriesFilterFieldValueConverter
             SeriesFilterField.ReadTime => value.AsFloat(),
             SeriesFilterField.AverageRating => string.IsNullOrEmpty(value) ? 0f : value.AsFloat(),
             SeriesFilterField.FileSize => value.ParseHumanReadableBytes(),
+            SeriesFilterField.ChapterCount => value.AsFloat(),
             SeriesFilterField.CommunityRating => string.IsNullOrEmpty(value) ? 0f : value.AsFloat(),
             SeriesFilterField.IsMatched or SeriesFilterField.HasExternalReviews or SeriesFilterField.HasRecommendations
                 or SeriesFilterField.MatchFailed => bool.Parse(value),

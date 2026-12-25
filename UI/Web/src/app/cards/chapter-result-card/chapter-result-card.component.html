@@ -1,0 +1,20 @@
+@if (isGroup()) {
+  <app-entity-card
+    [entity]="group()"
+    [config]="groupConfig"
+    [index]="card().slot"
+    [span]="card().chapters.length"
+    [maxIndex]="maxIndex()"
+    (progressUpdated)="changed.emit($event.entity!.chapters)"
+  />
+} @else {
+  <app-entity-card
+    [entity]="chapter()"
+    [config]="chapterConfig()"
+    [index]="card().slot"
+    [maxIndex]="maxIndex()"
+    (reload)="reload.emit()"
+    (dataChanged)="updateChapter($event)"
+    (progressUpdated)="updateChapter($event.entity!)"
+  />
+}

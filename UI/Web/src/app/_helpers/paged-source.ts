@@ -1,13 +1,14 @@
 import {computed, signal} from '@angular/core';
-import {defer, forkJoin, from, Observable, of, Subscription, throwError} from 'rxjs';
-import {last, map, mergeMap, switchMap, tap} from 'rxjs/operators';
+import {defer, from, Observable, of, Subscription, throwError} from 'rxjs';
+import {last, map, mergeMap, switchMap, tap, toArray} from 'rxjs/operators';
 import {JumpKey} from '../_models/jumpbar/jump-key';
 import {ResumePosition} from '../_models/jumpbar/resume-position';
 import {PaginatedResult} from '../_models/pagination';
+import {CardSource} from './card-source';
 
 const pageSize = 100;
 const maxRequests = 2;
-/** Loading a long selection takes one request for this many pages */
+/** Loading many pages at once takes one request for this many */
 const pagesPerBlock = 10;
 
 export interface PagedSourceOptions<T> {
@@ -17,6 +18,8 @@ export interface PagedSourceOptions<T> {
   loadJumpKeys?: () => Observable<JumpKey[]>;
   /** Where the list opens. Defaults to the top */
   start?: ResumePosition;
+  /** Opens with everything above the start too, for a page that can't place a result without the ones before it */
+  loadsFromTop?: boolean;
 }
 
 /** The list changed while slots were selected, so some of them may stand for another result than the user picked */
@@ -26,7 +29,7 @@ export class ListChangedError extends Error {}
  * One list of results, loaded in pages wherever the reader is. A slot is a result's position in the whole list.
  * A new filter or sort is a new source
  */
-export class PagedSource<T> {
+export class PagedSource<T> implements CardSource<T> {
   private readonly options: PagedSourceOptions<T>;
 
   private pages = signal<ReadonlyMap<number, T[]>>(new Map());
@@ -42,6 +45,16 @@ export class PagedSource<T> {
   readonly jumpKeys = this.letters.asReadonly();
   /** The last request failed. Its slots load again when they are next asked for */
   readonly loadError = computed(() => this.hasPageError() || this.hasLettersError());
+  /** The results before the first page that is missing */
+  readonly loadedFromTop = computed(() => {
+    const pages = this.pages();
+    const results: T[] = [];
+    for (let page = 0; pages.has(page); page++) {
+      results.push(...pages.get(page)!);
+    }
+    return results;
+  });
+  readonly isFullyLoaded = computed(() => this.loadedFromTop().length >= this.total());
 
   private readonly requests = new Map<number, Subscription>();
   private queue: number[] = [];
@@ -63,13 +76,18 @@ export class PagedSource<T> {
     this.range = {from: this.start.slot, to: this.start.slot, direction: 1};
   }
 
-  /** Emits this source once its first page is in */
+  /** Emits this source once its first pages are in */
   open(): Observable<PagedSource<T>> {
     this.loadLetters();
 
     const page = Math.floor(this.start.slot / pageSize);
-    return this.options.loadPage(page + 1, pageSize, true).pipe(
-      tap(response => this.replacePages([page], [response])),
+    // One page further when coming back, since a volume card at the end of a page needs the next one
+    const pages = this.options.loadsFromTop && this.start.slot > 0
+      ? Array.from({length: page + 2}, (_, i) => i)
+      : [page];
+    return this.requestPages(pages, true).pipe(
+      toArray(),
+      tap(loads => this.replacePages(loads)),
       map(() => this),
     );
   }
@@ -77,6 +95,10 @@ export class PagedSource<T> {
   /** Undefined while the slot's page is loading */
   itemAt(slot: number): T | undefined {
     return this.pages().get(Math.floor(slot / pageSize))?.[slot % pageSize];
+  }
+
+  resultSlot(slot: number): number {
+    return slot;
   }
 
   /** Loads the pages these slots are on, then the next one in the scroll direction. Drops requests for any other page */
@@ -128,11 +150,10 @@ export class PagedSource<T> {
     this.refreshRequest?.unsubscribe();
     this.loadLetters();
 
-    const pages = this.pagesOf(this.range);
-    this.refreshRequest = forkJoin(pages.map(page => this.options.loadPage(page + 1, pageSize, false))).subscribe({
-      next: responses => {
+    this.refreshRequest = this.requestPages(this.pagesOf(this.range)).pipe(toArray()).subscribe({
+      next: loads => {
         this.refreshRequest = undefined;
-        this.replacePages(pages, responses);
+        this.replacePages(loads);
         this.ensureRange(this.range.from, this.range.to, this.range.direction);
       },
       error: () => {
@@ -230,35 +251,38 @@ export class PagedSource<T> {
   }
 
   private loadMissing(pages: number[]): Observable<unknown> {
+    return this.requestPages(pages).pipe(
+      tap(load => {
+        if (load.total !== this.totalItems()) {
+          this.isStale = true;
+          throw new ListChangedError();
+        }
+
+        this.pages.update(loaded => new Map([...load.pages, ...loaded]));
+      }),
+      last(),
+    );
+  }
+
+  /** Emits once per request. Three or more pages of a block share one */
+  private requestPages(pages: number[], isOpening: boolean = false): Observable<LoadedPages<T>> {
     const blocks = new Map<number, number[]>();
     for (const page of pages) {
       const block = Math.floor(page / pagesPerBlock);
       blocks.set(block, [...blocks.get(block) ?? [], page]);
     }
 
-    const loads = [...blocks].map(([block, missing]) => missing.length === 1
-      ? {first: missing[0], request: {page: missing[0] + 1, size: pageSize}, missing}
-      : {first: block * pagesPerBlock, request: {page: block + 1, size: pageSize * pagesPerBlock}, missing});
+    const requests = [...blocks].flatMap(([block, wanted]) => wanted.length < 3
+      ? wanted.map(page => ({first: page, request: {page: page + 1, size: pageSize}, wanted: [page]}))
+      : [{first: block * pagesPerBlock, request: {page: block + 1, size: pageSize * pagesPerBlock}, wanted}]);
 
-    return from(loads).pipe(
-      mergeMap(({first, request, missing}) => this.options.loadPage(request.page, request.size, false).pipe(
-        tap(response => {
-          if (response.pagination.totalItems !== this.totalItems()) {
-            this.isStale = true;
-            throw new ListChangedError();
-          }
-
-          this.pages.update(loaded => {
-            const next = new Map(loaded);
-            for (const page of missing.filter(page => !next.has(page))) {
-              const start = (page - first) * pageSize;
-              next.set(page, response.result.slice(start, start + pageSize));
-            }
-            return next;
-          });
-        }),
+    return from(requests).pipe(
+      mergeMap(({first, request, wanted}) => this.options.loadPage(request.page, request.size, isOpening).pipe(
+        map(response => ({
+          total: response.pagination.totalItems,
+          pages: new Map(wanted.map(page => [page, response.result.slice((page - first) * pageSize, (page - first + 1) * pageSize)])),
+        })),
       ), maxRequests),
-      last(),
     );
   }
 
@@ -276,12 +300,12 @@ export class PagedSource<T> {
     });
   }
 
-  private replacePages(pages: number[], responses: PaginatedResult<T[]>[]) {
+  private replacePages(loads: LoadedPages<T>[]) {
     this.isStale = false;
     this.doubtfulSlots.clear();
     this.hasPageError.set(false);
-    this.pages.set(new Map(pages.map((page, i) => [page, responses[i].result])));
-    this.totalItems.set(responses[responses.length - 1].pagination.totalItems);
+    this.pages.set(new Map(loads.flatMap(load => [...load.pages])));
+    this.totalItems.set(loads[loads.length - 1].total);
   }
 
   private cancelPages() {
@@ -300,6 +324,11 @@ export class PagedSource<T> {
   private lastPage() {
     return Math.max(Math.ceil(this.totalItems() / pageSize) - 1, 0);
   }
+}
+
+interface LoadedPages<T> {
+  total: number;
+  pages: Map<number, T[]>;
 }
 
 interface SlotRange {

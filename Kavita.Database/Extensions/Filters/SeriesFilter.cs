@@ -260,6 +260,20 @@ public static class SeriesFilter
             : s => !EF.Parameter(libraryIds).Contains(s.LibraryId);
     }
 
+    public static Expression<Func<Series, bool>>? HasSeries(FilterComparison comparison, IList<int> seriesIds)
+    {
+        if (seriesIds.Count == 0) return null;
+
+        return comparison is FilterComparison.Equal or FilterComparison.Contains
+            ? s => seriesIds.Contains(s.Id)
+            : s => !seriesIds.Contains(s.Id);
+    }
+
+    public static Expression<Func<Series, bool>> HasChapterCount(FilterComparison comparison, float count)
+    {
+        return CompareNumber<Series>(s => s.Volumes.SelectMany(v => v.Chapters).Count(), comparison, count);
+    }
+
     /// <param name="visibleItems">Items of the reading lists the user can see: their own and promoted ones</param>
     public static Expression<Func<Series, bool>>? HasReadingLists(FilterComparison comparison, IList<int> readingLists,
         IQueryable<ReadingListItem> visibleItems)

@@ -147,6 +147,11 @@ public interface ISeriesRepository
     /// <exception cref="KavitaException">The filter is invalid or too large. The message is a localization key</exception>
     Task<int> GetFilterCountAsync(int userId, FilterV3RequestDto request, QueryContext queryContext = QueryContext.None, CancellationToken ct = default);
     /// <summary>
+    /// The series the user can see, by name
+    /// </summary>
+    /// <param name="ids">When set, only these series, and <paramref name="query"/> is ignored</param>
+    Task<PagedList<FilterOptionDto>> GetFilterOptionsAsync(int userId, string? query, IList<int>? ids, UserParams userParams, CancellationToken ct = default);
+    /// <summary>
     /// Where each letter starts in the results of <see cref="GetSeriesDtoForFilterAsync"/>. Empty unless sorted by sort name
     /// </summary>
     /// <exception cref="KavitaException">The filter is invalid or too large. The message is a localization key</exception>

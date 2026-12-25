@@ -54,6 +54,11 @@
                                    [cdkDragDisabled]="!editMode" [cdkDragData]="navStream" [editMode]="editMode" icon="fa-regular fa-rectangle-list" [title]="t('all-series')" link="/all-series/" />
               }
 
+              @case (SideNavStreamType.BrowseIssues) {
+                <app-side-nav-item cdkDrag cdkDragBoundary=".side-nav-container" cdkDragPreviewContainer="parent" [cdkDragDisabled]="!editMode"
+                                   [cdkDragData]="navStream" [editMode]="editMode" icon="fa-regular fa-file-lines" [title]="t('browse-issues')" link="/browse/issues/" />
+              }
+
               @case (SideNavStreamType.Bookmarks) {
                 <app-side-nav-item cdkDrag cdkDragBoundary=".side-nav-container" cdkDragPreviewContainer="parent" [cdkDragDisabled]="!editMode"
                                    [cdkDragData]="navStream" [editMode]="editMode" icon="fa-bookmark" [title]="t('bookmarks')" link="/bookmarks/" />

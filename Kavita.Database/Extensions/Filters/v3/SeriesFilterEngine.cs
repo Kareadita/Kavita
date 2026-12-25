@@ -52,6 +52,8 @@ public static class SeriesFilterEngine
             SeriesFilterField.Genres => SeriesFilter.HasGenre(comparison, (IList<int>) value),
             SeriesFilterField.CollectionTags => SeriesFilter.HasCollectionTags(comparison, (IList<int>) value, userId),
             SeriesFilterField.Libraries => SeriesFilter.HasLibrary(comparison, (IList<int>) value),
+            SeriesFilterField.Series => SeriesFilter.HasSeries(comparison, (IList<int>) value),
+            SeriesFilterField.ChapterCount => SeriesFilter.HasChapterCount(comparison, (float) value),
             SeriesFilterField.WantToRead => SeriesFilter.HasWantToRead((bool) value, context.AppUser
                 .Where(u => u.Id == userId)
                 .SelectMany(u => u.WantToRead)

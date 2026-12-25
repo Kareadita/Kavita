@@ -12,6 +12,7 @@ import {
   LibrarySettingsModalComponent
 } from '../sidenav/_modals/library-settings-modal/library-settings-modal.component';
 import {Chapter} from '../_models/chapter';
+import {StandaloneChapter} from '../_models/standalone-chapter';
 import {Device} from '../_models/device/device';
 import {Library, LibraryType} from '../_models/library/library';
 import {ReadingList} from '../_models/reading-list/reading-list';
@@ -1229,6 +1230,33 @@ export class ActionService {
 
       default:
         return of(this.fromAction(action, [...volumes, ...chapters], 'none'));
+    }
+  }
+
+  /** For chapters of any series. A mark returns changed copies */
+  handleBulkChapterResultAction(action: ActionItem<any>, chapters: StandaloneChapter[]): Observable<ActionResult<StandaloneChapter[]>> {
+    const chapterIds = chapters.map(c => c.id);
+
+    switch (action.action) {
+      case Action.MarkAsRead:
+      case Action.MarkAsReadWithSession:
+        return this.readerService.markMultipleChaptersRead(chapterIds, action.action === Action.MarkAsReadWithSession).pipe(
+          tap(() => this.toastr.success(translate('toasts.mark-read'))),
+          map(() => this.fromAction(action, chapters.map(c => ({...c, pagesRead: c.pages})), 'update'))
+        );
+
+      case Action.MarkAsUnread:
+        return this.readerService.markMultipleChaptersUnread(chapterIds).pipe(
+          tap(() => this.toastr.success(translate('toasts.mark-unread'))),
+          map(() => this.fromAction(action, chapters.map(c => ({...c, pagesRead: 0})), 'update'))
+        );
+
+      case Action.AddToReadingList:
+        // The server reads the series from each chapter and uses this id only for volumes
+        return this.handleBulkVolumeChapterAction(action, [], chapters, 0);
+
+      default:
+        return of(this.fromAction(action, chapters, 'none'));
     }
   }
 

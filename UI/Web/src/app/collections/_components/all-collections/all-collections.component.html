@@ -22,7 +22,12 @@
         <app-entity-card [entity]="item" [index]="position" [maxIndex]="collectionEntities().length"
                          [config]="collectionConfig()" (reload)="loadPage()" (dataChanged)="updateCollection($event)">
           <ng-template #subtitle let-entity>
-            <app-collection-owner [collection]="entity.data" />
+            {{entity.data.owner}}
+            @if (entity.data.source !== ScrobbleProvider.Kavita) {
+              <app-image class="d-inline-block align-middle" [imageUrl]="entity.data.source | providerImage" width="0.75rem" height="0.75rem"
+                         [ngbTooltip]="entity.data.source | scrobbleProviderName"
+                         [attr.aria-label]="entity.data.source | scrobbleProviderName" />
+            }
           </ng-template>
           <ng-template #title let-entity>
             <app-promoted-icon [promoted]="entity.data.promoted" /> {{entity.data.title}}

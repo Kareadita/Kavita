@@ -10,6 +10,29 @@
   </div>
 
   <div class="offcanvas-body pt-0">
+    @if (canSwitchEntity()) {
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <span id="filter-drawer-show">{{t('show-label')}}</span>
+        <div class="btn-group" role="group" aria-labelledby="filter-drawer-show">
+          @let entity = draft().entity;
+          <button type="button" class="btn btn-outline-secondary" [class.chosen]="entity === FilterEntity.Series" [attr.aria-pressed]="entity === FilterEntity.Series" (click)="switchEntity(FilterEntity.Series)">{{t('series')}}</button>
+          <button type="button" class="btn btn-outline-secondary" [class.chosen]="entity === FilterEntity.Chapter" [attr.aria-pressed]="entity === FilterEntity.Chapter" (click)="switchEntity(FilterEntity.Chapter)">{{t('issues')}}</button>
+        </div>
+      </div>
+
+      <div role="status">
+        @if (switched(); as step) {
+          @let note = step.converted | filterSwitchNote;
+          @if (note) {
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+              <span>{{note}}</span>
+              <button type="button" class="btn btn-outline-secondary" (click)="undoSwitch(step.before)">{{t('undo')}}</button>
+            </div>
+          }
+        }
+      </div>
+    }
+
     <app-filter-group [group]="draft().root" [catalogue]="catalogue()" [entity]="draft().entity" (edited)="edit($event)" />
 
     <div class="results d-flex flex-wrap gap-3 mt-3 pt-3">

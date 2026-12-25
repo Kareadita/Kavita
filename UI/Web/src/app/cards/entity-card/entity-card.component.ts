@@ -89,6 +89,9 @@ export class EntityCardComponent<T> implements OnInit {
   /** Total items in the list - drives bulk selection range */
   maxIndex = input<number>(1);
 
+  /** How many entities of the list the card stands for, from index on. They are selected together */
+  span = input<number>(1);
+
   // ============================================================
   // OUTPUTS
   // ============================================================
@@ -134,10 +137,11 @@ export class EntityCardComponent<T> implements OnInit {
     this.config().titleRouteParamsFunc?.(this.data()) ?? {}
   );
 
-  /** Meta title text (fallback when no template) */
-  protected readonly metaTitle: Signal<string> = computed(() =>
-    this.config().metaTitleFunc(this.data(), this.entity()) ?? ''
-  );
+  /** The line under the title. Empty when it would repeat the title */
+  protected readonly subtitle: Signal<string> = computed(() => {
+    const subtitle = this.config().subtitleFunc(this.data(), this.entity())?.trim() ?? '';
+    return subtitle.toLowerCase() === this.title()?.trim().toLowerCase() ? '' : subtitle;
+  });
 
   /** Tooltip text */
   protected readonly tooltip: Signal<string> = computed(() =>
@@ -152,11 +156,6 @@ export class EntityCardComponent<T> implements OnInit {
   /** Format badge value (null hides it) */
   protected readonly formatBadge: Signal<MangaFormat | null> = computed(() =>
     this.config().formatBadgeFunc?.(this.data()) ?? null
-  );
-
-  /** Overlay badge text shown over the cover (null hides it) */
-  protected readonly overlayBadge: Signal<string | null> = computed(() =>
-    this.config().overlayBadgeFunc?.(this.data(), this.entity()) ?? null
   );
 
   /** Count badge value (0 or 1 hides it) */
@@ -219,25 +218,11 @@ export class EntityCardComponent<T> implements OnInit {
     return this.themeService.getCssVariable('--card-image-height');
   });
 
-  /** Check if meta title is not empty/null **/
-  protected readonly shouldRenderMetaTitle = computed(() => {
-    const metadataTitle = this.metaTitle();
-    const hasTemplate = this.hasMetaTitleTemplate();
-    return !!metadataTitle || hasTemplate;
-  });
-
-  /** Check if meta title template is provided */
-  protected readonly hasMetaTitleTemplate = computed(() => {
-    return !!this.config().metaTitleTemplate;
-  });
-
   protected readonly hasTitleTemplate = computed(() => {
     return !!this.config().titleTemplate;
   });
 
-  protected readonly metaTitleTemplate = computed(() =>  {
-    return this.config().metaTitleTemplate;
-  });
+  protected readonly subtitleTemplate = computed(() => this.config().subtitleTemplate);
 
   protected readonly titleTemplate = computed(() =>  {
     return this.config().titleTemplate;
@@ -373,7 +358,8 @@ export class EntityCardComponent<T> implements OnInit {
       this.config().selectionType,
       this.index(),
       this.maxIndex(),
-      existingState
+      existingState,
+      this.span()
     );
 
     this.selection.emit(!existingState);

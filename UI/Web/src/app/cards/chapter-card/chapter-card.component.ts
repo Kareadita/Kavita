@@ -44,6 +44,9 @@ export class ChapterCardComponent implements OnChanges {
   seriesId = input.required<number>();
   chapter = input.required<Chapter>();
   libraryType = input.required<number>();
+  seriesName = input<string>('');
+  /** For issues of different series side by side. The subtitle is then the series instead of the issue's own title */
+  showSeriesName = input<boolean>(false);
 
   index = input<number>(0);
   maxIndex = input<number>(1);
@@ -86,7 +89,10 @@ export class ChapterCardComponent implements OnChanges {
   });
 
   config = computed<BaseCardConfiguration<Chapter>>(() => {
+    const seriesName = this.seriesName();
+
     return this.configFactory.forChapter({
+      seriesName,
       seriesId: this.seriesId(),
       libraryId: this.libraryId(),
       libraryType: this.libraryType(),
@@ -94,6 +100,7 @@ export class ChapterCardComponent implements OnChanges {
         allowSelection: this.allowSelection(),
         actionableFunc: () => this.actions(),
         selectionType: this.dataSource(),
+        ...(this.showSeriesName() ? {subtitleFunc: () => seriesName} : {}),
       }
     });
   });

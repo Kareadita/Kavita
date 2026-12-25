@@ -289,6 +289,16 @@ export class ReaderService {
     return this.httpClient.post(this.baseUrl + 'reader/mark-multiple-unread', {seriesId, volumeIds, chapterIds});
   }
 
+  /** The chapters can belong to different series */
+  markMultipleChaptersRead(chapterIds: number[], generateReadingSession: boolean = false) {
+    return this.httpClient.post(this.baseUrl + 'reader/mark-multiple-chapters-read', {chapterIds, generateReadingSession});
+  }
+
+  /** The chapters can belong to different series */
+  markMultipleChaptersUnread(chapterIds: number[]) {
+    return this.httpClient.post(this.baseUrl + 'reader/mark-multiple-chapters-unread', {chapterIds});
+  }
+
   markMultipleSeriesRead(seriesIds: Array<number>, generateReadingSession: boolean = false) {
     return this.httpClient.post(this.baseUrl + 'reader/mark-multiple-series-read', {seriesIds, generateReadingSession});
   }

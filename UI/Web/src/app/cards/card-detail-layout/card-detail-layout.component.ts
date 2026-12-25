@@ -39,7 +39,7 @@ import {JumpbarService} from "../../_services/jumpbar.service";
 import {Pagination} from "../../_models/pagination";
 import {JumpKey} from "../../_models/jumpbar/jump-key";
 import {FilterEvent, SeriesSortField} from "../../_models/metadata/series-filter";
-import {PagedSource} from "../../_helpers/paged-source";
+import {CardSource} from "../../_helpers/card-source";
 import {ResumePosition} from "../../_models/jumpbar/resume-position";
 import {CardPlaceholderComponent} from "../card-placeholder/card-placeholder.component";
 import {BannerComponent} from "../../shared/_components/banner/banner.component";
@@ -89,7 +89,7 @@ export class CardDetailLayoutComponent<TFilter extends number, TSort extends num
   /**
    * Loads the items in pages, wherever the reader is. Use instead of items, pagination, jumpBarKeys and customSort
    */
-  source = input<PagedSource<any>>();
+  source = input<CardSource<any>>();
 
   /**
    * Parent scroll for virtualize pagination
@@ -227,7 +227,7 @@ export class CardDetailLayoutComponent<TFilter extends number, TSort extends num
           this.notePlace();
         }
         if (this.placeUrl !== undefined) {
-          this.jumpbarService.saveResume(this.placeUrl, this.place);
+          this.jumpbarService.saveResume(this.placeUrl, {...this.place, slot: this.source()?.resultSlot(this.place.slot) ?? this.place.slot});
         }
         this.isLeaving = true;
       } else if (event instanceof RoutesRecognized) {
@@ -321,7 +321,7 @@ export class CardDetailLayoutComponent<TFilter extends number, TSort extends num
     this.source()?.retry();
   }
 
-  private goTo(source: PagedSource<any>, position: ResumePosition) {
+  private goTo(source: CardSource<any>,position: ResumePosition) {
     const scroller = this.virtualScroller();
     if (!scroller) return;
 
@@ -334,7 +334,7 @@ export class CardDetailLayoutComponent<TFilter extends number, TSort extends num
     source.ensureRange(position.slot, position.slot + endIndexWithBuffer - startIndexWithBuffer);
   }
 
-  private checkScroll(source: PagedSource<any>) {
+  private checkScroll(source: CardSource<any>) {
     if (this.scrollCheck !== undefined) return;
 
     this.scrollCheck = setTimeout(() => {

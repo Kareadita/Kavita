@@ -175,6 +175,7 @@
                   @for(item of scroll.viewPortItems; let idx = $index; track item.id + '_chapter') {
                     <app-chapter-card class="col-auto mt-2 mb-2" [chapter]="item"
                                       [seriesId]="seriesId()"
+                                      [seriesName]="series().name"
                                       [libraryId]="libraryId()"
                                       [libraryType]="libraryType()"
                                       [index]="scroll.viewPortInfo.startIndexWithBuffer + idx"

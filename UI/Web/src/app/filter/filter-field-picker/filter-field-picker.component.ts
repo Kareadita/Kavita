@@ -11,7 +11,7 @@ import {
   output,
   signal
 } from '@angular/core';
-import {TranslocoDirective} from '@jsverse/transloco';
+import {translateSignal, TranslocoDirective} from '@jsverse/transloco';
 import {moveFocusByArrow} from '../../_helpers/arrow-focus';
 import {FieldCatalogue} from '../../_models/metadata/v3/field-catalogue';
 import {FieldDefinition, FilterFieldCategory} from '../../_models/metadata/v3/field-definition';
@@ -42,17 +42,27 @@ export class FilterFieldPickerComponent {
   picked = output<FieldDefinition>();
   closed = output<void>();
 
+  private readonly seriesLabel = translateSignal('filter-field-picker.series');
+
   protected query = signal('');
   /** On a phone the categories and their fields do not fit side by side */
   protected showsFields = linkedSignal(() => this.selected() !== undefined);
 
   protected readonly categories = computed<FieldCategory[]>(() => {
     const {categories, entities} = this.catalogue();
-    const fields = entities.find(e => e.value === this.entity())?.fields ?? [];
+    const getFields = (entity: FilterEntity) => entities.find(e => e.value === entity)?.fields ?? [];
+    const fields = getFields(this.entity());
 
-    return categories
+    const own: FieldCategory[] = categories
       .map(category => ({...category, fields: fields.filter(field => field.category === category.value)}))
       .filter(category => category.fields.length > 0);
+    if (this.entity() !== FilterEntity.Chapter) return own;
+
+    return [...own, {
+      value: FilterEntity.Series,
+      label: this.seriesLabel(),
+      fields: [...getFields(FilterEntity.Series)].sort((a, b) => a.label.localeCompare(b.label)),
+    }];
   });
 
   protected activeCategory = linkedSignal(() => {
@@ -113,7 +123,8 @@ export class FilterFieldPickerComponent {
 }
 
 interface FieldCategory {
-  value: FilterFieldCategory;
+  /** `series` holds every series field of an issue filter */
+  value: FilterFieldCategory | FilterEntity.Series;
   label: string;
   fields: FieldDefinition[];
 }

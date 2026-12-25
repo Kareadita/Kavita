@@ -17,6 +17,7 @@ public class SeriesFieldKeysTests
         [
             "series.ageRating",
             "series.averageRating",
+            "series.chapterCount",
             "series.characters",
             "series.collectionTags",
             "series.colorist",
@@ -50,6 +51,7 @@ public class SeriesFieldKeysTests
             "series.readingDate",
             "series.readingLists",
             "series.releaseYear",
+            "series.series",
             "series.seriesName",
             "series.summary",
             "series.tags",

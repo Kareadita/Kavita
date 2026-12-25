@@ -2,6 +2,7 @@
   <div
     class="card-item-container card position-relative"
     [class.selected-highlight]="isSelected()"
+    [class.stacked]="config().stacked"
     [attr.aria-label]="ariaLabel()"
     role="article"
   >
@@ -25,10 +26,6 @@
 
       <!-- Overlay gradient -->
       <div class="card-overlay"></div>
-
-      @if (overlayBadge(); as badge) {
-        <span class="source-badge badge rounded-pill">{{ badge }}</span>
-      }
 
       @if (entityProgress.pagesRead === 0 && entityProgress.pages > 0) {
         <div class="badge-container">
@@ -97,23 +94,6 @@
       }
     </div>
 
-    <!-- Meta Title Area (above main title) -->
-    @if (shouldRenderMetaTitle()) {
-      <div
-        class="card-body meta-title"
-        [ngbTooltip]="metaTitle().length > 34 ? metaTitle() : null">
-        @if (hasMetaTitleTemplate()) {
-          <div class="card-content d-flex justify-content-center align-items-center text-center" style="width:100%;min-height:3.625rem;">
-            <ng-container *ngTemplateOutlet="metaTitleTemplate()!; context: { $implicit: entity() }" />
-          </div>
-        } @else {
-          <div class="card-content d-flex justify-content-center align-items-center text-center" style="width:100%;min-height:3.625rem;">
-            {{ metaTitle() }}
-          </div>
-        }
-      </div>
-    }
-
     <!-- Footer: Format Badge, Title, Actions -->
     <div class="card-title-container">
       @if (formatBadge()) {
@@ -123,20 +103,29 @@
         <!--<span class="card-format"></span>-->
       }
 
-      <!-- Title Link -->
-      <span
-        class="card-title"
-        [ngbTooltip]="tooltip()"
-        placement="top"
-        [id]="'entity-' + entityId()">
-        <a class="dark-exempt btn-icon" [routerLink]="titleRoute()" [queryParams]="titleRouteParams()">
-          @if (hasTitleTemplate()) {
-            <ng-container *ngTemplateOutlet="titleTemplate()!; context: { $implicit: entity() }" />
-          } @else {
-            {{ title() }}
-          }
-        </a>
-      </span>
+      <div class="card-labels flex-fill">
+        <span
+          class="card-title"
+          [ngbTooltip]="tooltip()"
+          placement="top"
+          [id]="'entity-' + entityId()">
+          <a class="dark-exempt btn-icon" [routerLink]="titleRoute()" [queryParams]="titleRouteParams()">
+            @if (hasTitleTemplate()) {
+              <ng-container *ngTemplateOutlet="titleTemplate()!; context: { $implicit: entity() }" />
+            } @else {
+              {{ title() }}
+            }
+          </a>
+        </span>
+
+        @if (subtitleTemplate(); as template) {
+          <span class="card-caption">
+            <ng-container *ngTemplateOutlet="template; context: { $implicit: entity() }" />
+          </span>
+        } @else if (subtitle(); as text) {
+          <span class="card-caption" [ngbTooltip]="text" placement="top">{{ text }}</span>
+        }
+      </div>
 
       <!-- Action Menu -->
       @if (hasActionables()) {

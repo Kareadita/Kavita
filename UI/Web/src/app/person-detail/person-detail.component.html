@@ -92,7 +92,8 @@
      <div class="row mt-2">
        <app-carousel-reel [items]="(chaptersByRole()[role] | async) ?? []" [title]="t('individual-role-title', {role: (role | personRole)})" (sectionClick)="loadFilterByRole(role)">
          <ng-template #carouselItem let-item>
-           <app-chapter-card [chapter]="item" [libraryId]="item.libraryId" [libraryType]="item.libraryType" [seriesId]="item.seriesId" [allowSelection]="false" />
+           <app-chapter-card [chapter]="item" [libraryId]="item.libraryId" [libraryType]="item.libraryType" [seriesId]="item.seriesId"
+                            [seriesName]="item.seriesName" [showSeriesName]="true" [allowSelection]="false" />
          </ng-template>
        </app-carousel-reel>
      </div>

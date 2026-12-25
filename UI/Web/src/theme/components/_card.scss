@@ -103,6 +103,31 @@ $image-filter-height: 10rem;
         margin: 0 auto;
     }
 
+    .card-title-container {
+        height: var(--card-footer-height);
+
+        .card-labels {
+            min-width: 0;
+            padding: 0 0.3125rem;
+            text-align: center;
+        }
+
+        .card-labels .card-title {
+            max-width: none;
+            padding: 0;
+        }
+    }
+
+    .card-caption {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--card-caption-text-color);
+        font-size: 0.7rem;
+        line-height: 1.2;
+    }
+
     .card-overlay {
         position: absolute;
         top: 0;

@@ -13,6 +13,11 @@
   }
 }
 
+.chosen {
+  color: var(--btn-primary-text-color);
+  background-color: var(--btn-primary-bg-color);
+}
+
 .results {
   border-top: 1px solid var(--hr-color);
 }

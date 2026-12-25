@@ -398,6 +398,8 @@
     "filter-field.series.readProgress": "Read Progress",
     "filter-field.series.readTime": "Read Time",
     "filter-field.series.releaseYear": "Release Year",
+    "filter-field.series.chapterCount": "Issue Count",
+    "filter-field.series.series": "Series",
     "filter-field.series.seriesName": "Series Name",
     "filter-field.series.summary": "Summary",
     "filter-field.series.tags": "Tags",
