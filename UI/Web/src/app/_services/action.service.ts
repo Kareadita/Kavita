@@ -29,6 +29,8 @@ import {CollectionTagService} from "./collection-tag.service";
 import {ReadingListService} from "./reading-list.service";
 import {ChapterService} from "./chapter.service";
 import {VolumeService} from "./volume.service";
+import {EntityTitleService} from "./entity-title.service";
+import {ChapterGroup} from "../_models/card/card-entity";
 import {MatchSeriesModalComponent} from "../_single-module/match-series-modal/match-series-modal.component";
 import {
   BulkSetReadingProfileModalComponent
@@ -88,6 +90,7 @@ export class ActionService {
 
   private readonly chapterService = inject(ChapterService);
   private readonly volumeService = inject(VolumeService);
+  private readonly entityTitleService = inject(EntityTitleService);
   private readonly libraryService = inject(LibraryService);
   private readonly seriesService = inject(SeriesService);
   private readonly readerService = inject(ReaderService);
@@ -1622,6 +1625,54 @@ export class ActionService {
         callback(false);
       }
     });
+  }
+
+  /**
+   * For a card with the matching issues of one volume, which can be fewer than the volume has. Reading, lists and devices
+   * use the issues on the card. Edit, download and delete use the whole volume
+   */
+  handleChapterGroupAction(action: ActionItem<ChapterGroup>, group: ChapterGroup): Observable<ActionResult<ChapterGroup>> {
+    const {volumeId, seriesId, libraryId, chapters} = group;
+    const libraryType = chapters[0].libraryType;
+
+    switch (action.action) {
+      case Action.IncognitoRead: {
+        const [first] = [...chapters].sort((a, b) => a.sortOrder - b.sortOrder);
+        this.readerService.readChapter(libraryId, seriesId, first, true);
+        return of(this.fromAction(action, group, 'none'));
+      }
+
+      case Action.SendTo:
+        return this.handleBulkVolumeChapterAction(action, [], chapters, seriesId, libraryId).pipe(
+          map(() => this.fromAction(action, group, 'none'))
+        );
+
+      case Action.Delete:
+        return this.volumeService.getVolumeMetadata(volumeId).pipe(
+          switchMap(volume => from(this.confirmService.confirm(translate('toasts.confirm-delete-volume-with-contents', {
+            series: group.seriesName,
+            volume: translate('entity-title.volume-num', {num: volume.name}),
+            contents: this.entityTitleService.volumeSubtitle(volume, libraryType),
+          })))),
+          filter(confirmed => confirmed),
+          switchMap(() => this.volumeService.deleteVolume(volumeId)),
+          filter(success => success),
+          tap(() => this.toastr.success(translate('toasts.volume-deleted'))),
+          map(() => this.fromAction(action, group, 'remove'))
+        );
+
+      case Action.Edit:
+      case Action.Download:
+        return this.volumeService.getVolumeMetadata(volumeId).pipe(
+          switchMap(volume => this.handleVolumeAction(action as unknown as ActionItem<Volume>, volume, seriesId, libraryId, libraryType)),
+          map(result => this.fromAction(action, group, result.effect === 'none' ? 'none' : 'reload'))
+        );
+
+      default:
+        return this.handleBulkChapterResultAction(action, chapters).pipe(
+          map(result => this.fromAction(action, {...group, chapters: result.entity}, result.effect))
+        );
+    }
   }
 
   private handleEditModal<T>(ref: NgbModalRef, action: ActionItem<T>, fallbackEntity: T): Observable<ActionResult<T>> {

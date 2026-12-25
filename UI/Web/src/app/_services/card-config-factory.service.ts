@@ -7,7 +7,7 @@ import {Router} from "@angular/router";
 import {RecommendationSourcePipe} from "../_pipes/recommendation-source.pipe";
 import {RelationshipPipe} from "../_pipes/relationship.pipe";
 import {Series} from "../_models/series";
-import {CardEntity, ChapterCardEntity, ChapterGroup, SeriesCardEntity} from "../_models/card/card-entity";
+import {CardEntity, ChapterCardEntity, ChapterGroup, getGroupProgress, SeriesCardEntity} from "../_models/card/card-entity";
 import {StandaloneChapter} from "../_models/standalone-chapter";
 import {EntityTitleService} from "./entity-title.service";
 import {
@@ -269,7 +269,7 @@ export class CardConfigFactory {
   /**
    * Creates configuration for issue results that share a volume
    */
-  forChapterGroup(): BaseCardConfiguration<ChapterGroup> {
+  forChapterGroup(): ActionableCardConfiguration<ChapterGroup> {
     const volumeName = (g: ChapterGroup) => this.entityTitleService.chapterGroupTitle(g.chapters);
 
     return {
@@ -283,13 +283,12 @@ export class CardConfigFactory {
       titleRouteFunc: (g) => `/library/${g.libraryId}/series/${g.seriesId}/volume/${g.volumeId}`,
       subtitleFunc: (g) => g.seriesName,
       tooltipFunc: volumeName,
-      progressFunc: (g) => ({
-        pages: g.chapters.reduce((sum, c) => sum + c.pages, 0),
-        pagesRead: g.chapters.reduce((sum, c) => sum + c.pagesRead, 0),
-      }),
+      progressFunc: getGroupProgress,
 
       countFunc: (g) => g.chapters.length,
       ariaLabelFunc: (g) => `${g.seriesName} ${volumeName(g)}`,
+
+      actionableFunc: () => this.actionFactory.getChapterGroupActions(),
 
       readFunc: null,
       clickFunc: (g) => this.router.navigate(['library', g.libraryId, 'series', g.seriesId, 'volume', g.volumeId]),

@@ -8,7 +8,7 @@
       <app-filter-bar actions [filter]="list.filter()" [canSwitchEntity]="true" (changed)="list.apply($event)" />
     </app-side-nav-companion-bar>
 
-    <app-card-detail-layout [isLoading]="list.isLoading() || !!cards()?.isWaiting()"
+    <app-card-detail-layout [isLoading]="list.isLoading()"
                             [source]="cards()"
                             [trackByIdentity]="trackByIdentity"
                             [filteringDisabled]="true"

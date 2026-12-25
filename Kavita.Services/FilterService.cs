@@ -96,7 +96,8 @@ public class FilterService(IUnitOfWork unitOfWork, ILocalizationService localiza
             FilterEntityType.Series => await unitOfWork.SeriesRepository.GetFilterJumpKeysAsync(userId, request, context, ct),
             FilterEntityType.ReadingList => await unitOfWork.ReadingListRepository.GetFilterJumpKeysAsync(userId, request, ct),
             FilterEntityType.Person => await unitOfWork.PersonRepository.GetFilterJumpKeysAsync(userId, request, ct),
-            FilterEntityType.Chapter or FilterEntityType.Annotation => [],
+            FilterEntityType.Chapter => await unitOfWork.ChapterRepository.GetFilterJumpKeysAsync(userId, request, context, ct),
+            FilterEntityType.Annotation => [],
             _ => throw new KavitaException("smart-filter-entity-not-supported"),
         };
     }

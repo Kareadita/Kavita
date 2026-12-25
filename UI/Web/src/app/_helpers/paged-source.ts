@@ -1,8 +1,10 @@
-import {computed, signal} from '@angular/core';
-import {defer, from, Observable, of, Subscription, throwError} from 'rxjs';
+import {computed, Signal, signal} from '@angular/core';
+import {defer, forkJoin, from, Observable, of, Subscription, throwError} from 'rxjs';
 import {last, map, mergeMap, switchMap, tap, toArray} from 'rxjs/operators';
 import {JumpKey} from '../_models/jumpbar/jump-key';
+import {JumpKeyKind} from '../_models/jumpbar/jump-key-kind';
 import {ResumePosition} from '../_models/jumpbar/resume-position';
+import {VolumeGroup} from '../_models/metadata/v3/volume-group';
 import {PaginatedResult} from '../_models/pagination';
 import {CardSource} from './card-source';
 
@@ -14,12 +16,14 @@ const pagesPerBlock = 10;
 export interface PagedSourceOptions<T> {
   /** Pages count from 1. After opening, a failure shows in `loadError`, so it needs no toast */
   loadPage: (page: number, pageSize: number, isOpening: boolean) => Observable<PaginatedResult<T[]>>;
-  /** Leave out when the sort has no letters */
+  /** Leave out when the sort has no letters or years */
   loadJumpKeys?: () => Observable<JumpKey[]>;
+  /** Defaults to letters */
+  jumpKeyKind?: JumpKeyKind;
+  /** Which results share a card. Leave out when each has its own */
+  loadVolumeGroups?: () => Observable<VolumeGroup[]>;
   /** Where the list opens. Defaults to the top */
   start?: ResumePosition;
-  /** Opens with everything above the start too, for a page that can't place a result without the ones before it */
-  loadsFromTop?: boolean;
 }
 
 /** The list changed while slots were selected, so some of them may stand for another result than the user picked */
@@ -35,26 +39,19 @@ export class PagedSource<T> implements CardSource<T> {
   private pages = signal<ReadonlyMap<number, T[]>>(new Map());
   private totalItems = signal(0);
   private letters = signal<JumpKey[] | undefined>(undefined);
+  private groups = signal<VolumeGroup[]>([]);
   private hasPageError = signal(false);
   private hasLettersError = signal(false);
 
   readonly start: ResumePosition;
-  readonly hasLetters: boolean;
+  readonly hasJumpBar: boolean;
+  readonly jumpKeyKind: Signal<JumpKeyKind>;
   readonly total = this.totalItems.asReadonly();
   /** Undefined until they arrive */
   readonly jumpKeys = this.letters.asReadonly();
+  readonly volumeGroups = this.groups.asReadonly();
   /** The last request failed. Its slots load again when they are next asked for */
   readonly loadError = computed(() => this.hasPageError() || this.hasLettersError());
-  /** The results before the first page that is missing */
-  readonly loadedFromTop = computed(() => {
-    const pages = this.pages();
-    const results: T[] = [];
-    for (let page = 0; pages.has(page); page++) {
-      results.push(...pages.get(page)!);
-    }
-    return results;
-  });
-  readonly isFullyLoaded = computed(() => this.loadedFromTop().length >= this.total());
 
   private readonly requests = new Map<number, Subscription>();
   private queue: number[] = [];
@@ -72,7 +69,8 @@ export class PagedSource<T> implements CardSource<T> {
   constructor(options: PagedSourceOptions<T>) {
     this.options = options;
     this.start = options.start ?? {slot: 0, offset: 0};
-    this.hasLetters = options.loadJumpKeys !== undefined;
+    this.hasJumpBar = options.loadJumpKeys !== undefined;
+    this.jumpKeyKind = signal(options.jumpKeyKind ?? JumpKeyKind.Letter).asReadonly();
     this.range = {from: this.start.slot, to: this.start.slot, direction: 1};
   }
 
@@ -80,14 +78,8 @@ export class PagedSource<T> implements CardSource<T> {
   open(): Observable<PagedSource<T>> {
     this.loadLetters();
 
-    const page = Math.floor(this.start.slot / pageSize);
-    // One page further when coming back, since a volume card at the end of a page needs the next one
-    const pages = this.options.loadsFromTop && this.start.slot > 0
-      ? Array.from({length: page + 2}, (_, i) => i)
-      : [page];
-    return this.requestPages(pages, true).pipe(
-      toArray(),
-      tap(loads => this.replacePages(loads)),
+    return this.requestList([Math.floor(this.start.slot / pageSize)], true).pipe(
+      tap(list => this.replaceList(list)),
       map(() => this),
     );
   }
@@ -141,7 +133,7 @@ export class PagedSource<T> implements CardSource<T> {
     });
   }
 
-  /** Loads the total, the letters and the pages in view again. What is on screen stays until they are in */
+  /** Loads the total, the letters, the groups and the pages in view again. What is on screen stays until they are in */
   refresh() {
     this.isStale = true;
     if (this.isSelected) return;
@@ -150,10 +142,10 @@ export class PagedSource<T> implements CardSource<T> {
     this.refreshRequest?.unsubscribe();
     this.loadLetters();
 
-    this.refreshRequest = this.requestPages(this.pagesOf(this.range)).pipe(toArray()).subscribe({
-      next: loads => {
+    this.refreshRequest = this.requestList(this.pagesOf(this.range)).subscribe({
+      next: list => {
         this.refreshRequest = undefined;
-        this.replacePages(loads);
+        this.replaceList(list);
         this.ensureRange(this.range.from, this.range.to, this.range.direction);
       },
       error: () => {
@@ -300,11 +292,19 @@ export class PagedSource<T> implements CardSource<T> {
     });
   }
 
-  private replacePages(loads: LoadedPages<T>[]) {
+  private requestList(pages: number[], isOpening: boolean = false): Observable<LoadedList<T>> {
+    return forkJoin({
+      loads: this.requestPages(pages, isOpening).pipe(toArray()),
+      groups: this.options.loadVolumeGroups?.() ?? of([]),
+    });
+  }
+
+  private replaceList({loads, groups}: LoadedList<T>) {
     this.isStale = false;
     this.doubtfulSlots.clear();
     this.hasPageError.set(false);
     this.pages.set(new Map(loads.flatMap(load => [...load.pages])));
+    this.groups.set(groups);
     this.totalItems.set(loads[loads.length - 1].total);
   }
 
@@ -329,6 +329,11 @@ export class PagedSource<T> implements CardSource<T> {
 interface LoadedPages<T> {
   total: number;
   pages: Map<number, T[]>;
+}
+
+interface LoadedList<T> {
+  loads: LoadedPages<T>[];
+  groups: VolumeGroup[];
 }
 
 interface SlotRange {

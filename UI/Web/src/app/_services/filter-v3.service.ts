@@ -18,6 +18,7 @@ import {FilterNodeType} from '../_models/metadata/v3/filter-node-type';
 import {FilterOption, FilterOptionsRequest} from '../_models/metadata/v3/filter-option';
 import {FilterRequest} from '../_models/metadata/v3/filter-request';
 import {SavedFilter} from '../_models/metadata/v3/saved-filter';
+import {VolumeGroup} from '../_models/metadata/v3/volume-group';
 import {PaginatedResult} from '../_models/pagination';
 import {ReadingList} from '../_models/reading-list/reading-list';
 import {Series} from '../_models/series';
@@ -71,9 +72,17 @@ export class FilterV3Service {
     });
   }
 
-  /** Where each letter starts in the results. Empty unless they are sorted by name. A failure shows no toast */
+  /** Where each letter or year starts in the results. Empty when the sort has neither. A failure shows no toast */
   getJumpKeys(request: FilterRequest, context: QueryContext = QueryContext.None): Observable<JumpKey[]> {
     return this.httpClient.post<JumpKey[]>(`${this.baseUrl}/jump-keys`, this.toRequestBody(request), {
+      params: {context},
+      context: new HttpContext().set(SKIP_ERROR_TOAST, true),
+    });
+  }
+
+  /** Which issue results are neighbours of the same volume. A failure shows no toast */
+  getVolumeGroups(request: FilterRequest, context: QueryContext = QueryContext.None): Observable<VolumeGroup[]> {
+    return this.httpClient.post<VolumeGroup[]>(`${this.baseUrl}/chapters/volume-groups`, this.toRequestBody(request), {
       params: {context},
       context: new HttpContext().set(SKIP_ERROR_TOAST, true),
     });

@@ -21,13 +21,14 @@ import {ActionService} from "./action.service";
 import {ActionItem, ActionShouldRenderFunc} from "../_models/actionables/action-item";
 import {Action} from "../_models/actionables/action";
 import {ActionResultCallback} from "../_models/actionables/action-result";
+import {ChapterGroup, getGroupProgress} from "../_models/card/card-entity";
 import {SettingsService} from "../admin/settings.service";
 
 
 /**
  * Entities that can be actioned upon
  */
-export type ActionableEntity = Volume | Series | Chapter | ReadingList | UserCollection | Person | Library | SideNavStream | SmartFilter | ClientDevice | PageBookmark | null;
+export type ActionableEntity = Volume | Series | Chapter | ChapterGroup |ReadingList | UserCollection | Person | Library | SideNavStream | SmartFilter | ClientDevice | PageBookmark | null;
 
 @Injectable({
   providedIn: 'root',
@@ -86,6 +87,15 @@ export class ActionFactoryService {
       this.volumeActions,
       (action, entity) => this.actionService.handleVolumeAction(action, entity, seriesId, libraryId, libraryType),
       shouldRenderFunc
+    );
+  }
+
+  /** The volume menu, for a card with the matching issues of one volume */
+  getChapterGroupActions(): Array<ActionItem<ChapterGroup>> {
+    return this.applyCallbackToList<ChapterGroup>(
+      this.volumeActions as unknown as Array<ActionItem<ChapterGroup>>,
+      (action, group) => this.actionService.handleChapterGroupAction(action, group),
+      (action, group, user) => this.basicReadRender(action, getGroupProgress(group), user)
     );
   }
 

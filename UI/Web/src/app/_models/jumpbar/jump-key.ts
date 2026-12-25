@@ -4,4 +4,6 @@ export interface JumpKey {
     title: string;
     /** Position of the first item in the whole list. Only sent by the server */
     startIndex?: number;
+    /** Only on page numbers: how many pages there are */
+    pageCount?: number;
 }

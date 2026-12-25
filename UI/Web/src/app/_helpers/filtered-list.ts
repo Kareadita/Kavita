@@ -5,6 +5,7 @@ import {ActivatedRoute} from '@angular/router';
 import {EMPTY, Subject, switchMap} from 'rxjs';
 import {catchError, debounceTime, filter} from 'rxjs/operators';
 import {BulkSelectionEntityDataSource, BulkSelectionService} from '../cards/bulk-selection.service';
+import {JumpKeyKind} from '../_models/jumpbar/jump-key-kind';
 import {ResumePosition} from '../_models/jumpbar/resume-position';
 import {Filter} from '../_models/metadata/v3/filter';
 import {FilterEntity} from '../_models/metadata/v3/filter-entity';
@@ -13,7 +14,7 @@ import {FilterRule} from '../_models/metadata/v3/filter-rule';
 import {FilterResults, FilterV3Service} from '../_services/filter-v3.service';
 import {JumpbarService} from '../_services/jumpbar.service';
 import {Message, MessageHubService} from '../_services/message-hub.service';
-import {createFilter, hasDefaultSortField, isSameFilter} from './filter-tree';
+import {createFilter, hasJumpKeys, isSameFilter, sortsByReleaseDate} from './filter-tree';
 import {PagedSource} from './paged-source';
 import {generateSeed} from './random';
 
@@ -27,8 +28,8 @@ export interface FilteredListOptions<E extends FilterEntity> {
   selectAs?: BulkSelectionEntityDataSource;
   /** Whether this server event can change the results */
   refreshOn?: (message: Message<unknown>) => boolean;
-  /** For cards that can hold several results. Pages load in order from the top, without letters */
-  loadsFromTop?: boolean;
+  /** Loads which issues share a volume card. Only for issues */
+  groupsVolumes?: boolean;
   /** Bulk changes show on the cards and nothing reloads, so an issue marked as read stays in an unread list for now */
   updatesInPlace?: boolean;
 }
@@ -158,10 +159,9 @@ export class FilteredList<E extends FilterEntity> {
     return new PagedSource<FilterResults[E]>({
       start,
       loadPage: (page, pageSize, isOpening) => this.filterService.getPage(request, page, pageSize, {skipErrorToast: !isOpening}),
-      loadJumpKeys: hasDefaultSortField(request.filter) && !this.options.loadsFromTop
-        ? () => this.filterService.getJumpKeys(request)
-        : undefined,
-      loadsFromTop: this.options.loadsFromTop,
+      loadJumpKeys: hasJumpKeys(request.filter) ? () => this.filterService.getJumpKeys(request) : undefined,
+      jumpKeyKind: sortsByReleaseDate(request.filter) ? JumpKeyKind.Year : JumpKeyKind.Letter,
+      loadVolumeGroups: this.options.groupsVolumes ? () => this.filterService.getVolumeGroups(request) : undefined,
     });
   }
 }

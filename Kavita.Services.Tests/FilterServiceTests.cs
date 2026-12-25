@@ -292,6 +292,7 @@ public class FilterServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
     [InlineData(FilterEntityType.Series, 2, 1)]
     [InlineData(FilterEntityType.ReadingList, 3, 2)]
     [InlineData(FilterEntityType.Person, 5, 3)]
+    [InlineData(FilterEntityType.Chapter, 2, 1)]
     public async Task JumpKeys_SizesAddUpToTheCount(FilterEntityType entity, int reader, int teen)
     {
         var data = await Setup();

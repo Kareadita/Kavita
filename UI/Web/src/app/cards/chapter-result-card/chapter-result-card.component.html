@@ -5,6 +5,8 @@
     [index]="card().slot"
     [span]="card().chapters.length"
     [maxIndex]="maxIndex()"
+    (reload)="reload.emit()"
+    (dataChanged)="changed.emit($event.chapters)"
     (progressUpdated)="changed.emit($event.entity!.chapters)"
   />
 } @else {

@@ -35,22 +35,27 @@ import {FilterSettingsBase, ValidFilterEntity} from "../../metadata-filter/filte
 import {ActionItem} from "../../_models/actionables/action-item";
 import {ActionResult} from "../../_models/actionables/action-result";
 import {MetadataService} from "../../_services/metadata.service";
-import {JumpbarService} from "../../_services/jumpbar.service";
+import {JumpbarService, keySize} from "../../_services/jumpbar.service";
 import {Pagination} from "../../_models/pagination";
 import {JumpKey} from "../../_models/jumpbar/jump-key";
+import {JumpKeyKind} from "../../_models/jumpbar/jump-key-kind";
 import {FilterEvent, SeriesSortField} from "../../_models/metadata/series-filter";
 import {CardSource} from "../../_helpers/card-source";
 import {ResumePosition} from "../../_models/jumpbar/resume-position";
 import {CardPlaceholderComponent} from "../card-placeholder/card-placeholder.component";
 import {BannerComponent} from "../../shared/_components/banner/banner.component";
 import {isDetailPage} from "../../_helpers/detail-page";
+import {minJumpKeys} from "../../_helpers/jump-keys";
+import {isMobileDevice} from "../../_helpers/browser";
+import {NgbTooltip} from "@ng-bootstrap/ng-bootstrap";
+import {JumpKeyKindPipe} from "../../_pipes/jump-key-kind.pipe";
+import {JumpKeyLabelPipe} from "../../_pipes/jump-key-label.pipe";
 
 
 const ANIMATION_TIME_MS = 0;
 const scrollCheckMs = 100;
 /** Scrolling past more cards than this between two checks is dragging the scrollbar. Nothing loads until it slows down */
 const fastScrollSlots = 100;
-const minJumpKeys = 4;
 
 /**
  * Provides a virtualized card layout, jump bar, and metadata filter bar.
@@ -66,7 +71,8 @@ const minJumpKeys = 4;
  */
 @Component({
   selector: 'app-card-detail-layout',
-  imports: [LoadingComponent, VirtualScrollerComponent, CardActionablesComponent, MetadataFilterComponent, TranslocoDirective, NgTemplateOutlet, NgClass, EmptyStateComponent, CardPlaceholderComponent, BannerComponent],
+  imports: [LoadingComponent, VirtualScrollerComponent, CardActionablesComponent, MetadataFilterComponent, TranslocoDirective, NgTemplateOutlet, NgClass, EmptyStateComponent, CardPlaceholderComponent, BannerComponent,
+    NgbTooltip, JumpKeyKindPipe, JumpKeyLabelPipe],
   templateUrl: './card-detail-layout.component.html',
   styleUrls: ['./card-detail-layout.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -170,7 +176,7 @@ export class CardDetailLayoutComponent<TFilter extends number, TSort extends num
 
     const source = this.source();
     if (!source) return hasKeys && this.items().length > 0 && overflows;
-    if (!source.hasLetters || source.total() === 0) return false;
+    if (!source.hasJumpBar || source.total() === 0) return false;
 
     // Keeps the bar's width free until the letters are in. Adding it later could drop a column and move every card
     const isMeasured = (viewport?.endIndex ?? 0) > 0;
@@ -186,14 +192,27 @@ export class CardDetailLayoutComponent<TFilter extends number, TSort extends num
     return {currentPage: 1, itemsPerPage: items.length, totalItems: items.length, totalPages: 1};
   });
 
+  protected readonly jumpKeyKind = computed(() => this.source()?.jumpKeyKind() ?? JumpKeyKind.Letter);
+  protected readonly hasPageKeys = computed(() => [JumpKeyKind.Page, JumpKeyKind.PageInsteadOfYear].includes(this.jumpKeyKind()));
+  /** Letters explain themselves */
+  protected readonly legendIcon = computed(() => {
+    if (this.hasPageKeys()) return 'fa-regular fa-file-lines';
+    return this.jumpKeyKind() === JumpKeyKind.Year ? 'fa-regular fa-calendar' : undefined;
+  });
+
   jumpBarKeysToRender = computed(() => {
     const source = this.source();
     const keys = source ? source.jumpKeys() ?? [] : this.jumpBarKeys();
-    const height = this.viewportHeight();
-    return height > 0
-      ? this.jumpbarService.generateJumpBar(keys, height)
-      : [...keys];
+    if (this.viewportHeight() <= 0) return [...keys];
+
+    const height = this.viewportHeight() - (this.legendIcon() ? keySize : 0);
+    return this.hasPageKeys()
+      ? this.jumpbarService.generatePageBar(keys, height)
+      : this.jumpbarService.generateJumpBar(keys, height);
   });
+
+  /** Years and page numbers. The whole bar takes the smaller size, also for page 1 */
+  protected readonly hasLongKeys = computed(() => this.jumpBarKeysToRender().some(key => key.title.length > 2));
 
   hasCustomSort = computed(() => {
     const customSort = this.customSort();
@@ -210,6 +229,9 @@ export class CardDetailLayoutComponent<TFilter extends number, TSort extends num
     const defaultOptions = isNonStandardEntity ? SeriesSortField.SortName : this.metadataService.getDefaultSortField(entityType);
     return (defaultOptions !== filter?.sortOptions?.sortField) || !filter?.sortOptions?.isAscending;
   });
+
+  /** On a touch screen the tooltip would stay open over the cards after a jump */
+  protected readonly isMobileDevice = isMobileDevice();
 
   trackItem = (index: number, item: any) => {
     const source = this.source();

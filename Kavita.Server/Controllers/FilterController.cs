@@ -225,9 +225,10 @@ public class FilterController(
     /// The first letters in a v3 filter's results, with how many results each has and the position of its first one.
     /// Everything that isn't a letter is under "#"
     /// </summary>
-    /// <remarks>Empty for Chapter and Annotation filters, and when the filter doesn't sort by name</remarks>
+    /// <remarks>A Chapter filter gives the letters of the series names when sorted by number, and years when sorted by release date,
+    /// with "?" for no date. Empty for Annotation filters and for every other sort</remarks>
     /// <param name="request">The same body as the matching results route</param>
-    /// <param name="context">Leaves out libraries hidden from this part of the UI. Only Series filters use it</param>
+    /// <param name="context">Leaves out libraries hidden from this part of the UI. Only Series and Chapter filters use it</param>
     /// <returns></returns>
     [HttpPost("v3/jump-keys")]
     [SmartFilterErrors]
@@ -278,6 +279,20 @@ public class FilterController(
         Response.AddPaginationHeader(chapters.CurrentPage, chapters.PageSize, chapters.TotalCount, chapters.TotalPages);
 
         return Ok(chapters);
+    }
+
+    /// <summary>
+    /// Where the results of a Chapter filter have two or more neighbours of the same volume, for a client that shows them as one card
+    /// </summary>
+    /// <remarks>Loose chapters and specials are never grouped</remarks>
+    /// <param name="request">The same body as <c>v3/chapters</c>, with the same seed when the sort is random</param>
+    /// <param name="context">Leaves out libraries hidden from this part of the UI</param>
+    /// <returns></returns>
+    [HttpPost("v3/chapters/volume-groups")]
+    [SmartFilterErrors]
+    public async Task<ActionResult<List<VolumeGroupDto>>> GetChapterVolumeGroupsV3(FilterV3RequestDto request, [FromQuery] QueryContext context = QueryContext.None)
+    {
+        return Ok(await unitOfWork.ChapterRepository.GetFilterVolumeGroupsAsync(UserId, request, context, HttpContext.RequestAborted));
     }
 
     /// <summary>

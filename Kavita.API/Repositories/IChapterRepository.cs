@@ -7,6 +7,7 @@ using Kavita.Common;
 using Kavita.Common.Helpers;
 using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.Filtering.v3;
+using Kavita.Models.DTOs.JumpBar;
 using Kavita.Models.Metadata;
 using Kavita.Models.DTOs.KavitaPlus.Scrobble;
 using Kavita.Models.DTOs.Kobo;
@@ -90,6 +91,17 @@ public interface IChapterRepository
     /// </summary>
     /// <exception cref="KavitaException">The filter is invalid or too large. The message is a localization key</exception>
     Task<int> GetFilterCountAsync(int userId, FilterV3RequestDto request, QueryContext queryContext = QueryContext.None, CancellationToken ct = default);
+    /// <summary>
+    /// Where each letter of the series names, or each release year, starts in <see cref="GetChapterDtoForFilterAsync"/>.
+    /// Empty when the filter sorts by anything else
+    /// </summary>
+    /// <exception cref="KavitaException">The filter is invalid or too large. The message is a localization key</exception>
+    Task<List<JumpKeyDto>> GetFilterJumpKeysAsync(int userId, FilterV3RequestDto request, QueryContext queryContext = QueryContext.None, CancellationToken ct = default);
+    /// <summary>
+    /// Where <see cref="GetChapterDtoForFilterAsync"/> has two or more neighbours of the same volume. Loose chapters and specials are never grouped
+    /// </summary>
+    /// <exception cref="KavitaException">The filter is invalid or too large. The message is a localization key</exception>
+    Task<List<VolumeGroupDto>> GetFilterVolumeGroupsAsync(int userId, FilterV3RequestDto request, QueryContext queryContext = QueryContext.None, CancellationToken ct = default);
     Task<(int VolumeId, int SeriesId, int LibraryId)?> GetParentIdsForChapter(int chapterId, CancellationToken ct = default);
     Task<LibraryType?> GetLibraryTypeAsync(int chapterId, CancellationToken ct = default);
     Task<IEnumerable<int>> GetChapterIdsInSeries(int seriesId, IEnumerable<int> chapterIds, CancellationToken ct = default);

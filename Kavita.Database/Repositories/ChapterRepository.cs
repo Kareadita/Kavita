@@ -14,6 +14,7 @@ using Kavita.Database.Extensions;
 using Kavita.Database.Extensions.Filters;
 using Kavita.Database.Extensions.Filters.v3;
 using Kavita.Models.DTOs.Filtering.v3;
+using Kavita.Models.DTOs.JumpBar;
 using Kavita.Models.Constants;
 using Kavita.Models.DTOs;
 using Kavita.Models.Metadata;
@@ -478,16 +479,7 @@ public class ChapterRepository(DataContext context, IMapper mapper) : IChapterRe
     public async Task<PagedList<StandaloneChapterDto>> GetChapterDtoForFilterAsync(int userId, UserParams userParams,
         FilterV3RequestDto request, QueryContext queryContext = QueryContext.None, CancellationToken ct = default)
     {
-        var filtered = await FilteredChapters(userId, request, queryContext, ct);
-        var sort = request.Filter.Sort;
-        var readingListId = FilterV3Validator.OrderingReadingListId(request.Filter, request.Scope);
-        var sortField = sort == null
-            ? readingListId == null ? ChapterSortField.Number : ChapterSortField.ReadingListOrder
-            : ChapterFieldKeys.SortsByKey[sort.Field];
-
-        var ordered = filtered
-            .Sort(userId, sortField, sort?.IsAscending ?? true, readingListId, request.Seed)
-            .ApplyLimit(request.Filter.Limit);
+        var ordered = SortAndLimit(await FilteredChapters(userId, request, queryContext, ct), userId, request);
 
         return await PagedList<StandaloneChapterDto>.CreateByIdAsync(ordered, c => c.Id,
             pageIds => context.Chapter
@@ -501,6 +493,76 @@ public class ChapterRepository(DataContext context, IMapper mapper) : IChapterRe
         CancellationToken ct = default)
     {
         return await (await FilteredChapters(userId, request, queryContext, ct)).CountWithLimitAsync(request.Filter.Limit, ct);
+    }
+
+    public async Task<List<JumpKeyDto>> GetFilterJumpKeysAsync(int userId, FilterV3RequestDto request, QueryContext queryContext = QueryContext.None,
+        CancellationToken ct = default)
+    {
+        var filtered = await FilteredChapters(userId, request, queryContext, ct);
+        var isAscending = request.Filter.Sort?.IsAscending ?? true;
+
+        return SortFieldOf(request) switch
+        {
+            ChapterSortField.Number => await filtered.Select(c => c.Volume.Series.SortName).ToJumpKeysAsync(isAscending, request.Filter.Limit, ct),
+            ChapterSortField.ReleaseDate => await filtered.Select(c => c.ReleaseDate).ToJumpKeysAsync(isAscending, request.Filter.Limit, ct),
+            _ => [],
+        };
+    }
+
+    public async Task<List<VolumeGroupDto>> GetFilterVolumeGroupsAsync(int userId, FilterV3RequestDto request, QueryContext queryContext = QueryContext.None,
+        CancellationToken ct = default)
+    {
+        var volumes = SortAndLimit(await FilteredChapters(userId, request, queryContext, ct), userId, request)
+            .Select(c => new
+            {
+                c.VolumeId,
+                CanGroup = c.Volume.MinNumber != ParserConstants.LooseLeafVolumeNumber && c.Volume.MinNumber != ParserConstants.SpecialVolumeNumber,
+            })
+            .AsAsyncEnumerable();
+
+        var groups = new List<VolumeGroupDto>();
+        var position = 0;
+        var start = 0;
+        int? current = null;
+
+        await foreach (var volume in volumes.WithCancellation(ct))
+        {
+            if (!volume.CanGroup || volume.VolumeId != current)
+            {
+                AddGroup();
+                start = position;
+                current = volume.CanGroup ? volume.VolumeId : null;
+            }
+
+            position++;
+        }
+
+        AddGroup();
+
+        return groups;
+
+        void AddGroup()
+        {
+            if (position - start > 1)
+            {
+                groups.Add(new VolumeGroupDto(start, position - start));
+            }
+        }
+    }
+
+    private static IQueryable<Chapter> SortAndLimit(IQueryable<Chapter> filtered, int userId, FilterV3RequestDto request)
+    {
+        return filtered
+            .Sort(userId, SortFieldOf(request), request.Filter.Sort?.IsAscending ?? true,
+                FilterV3Validator.OrderingReadingListId(request.Filter, request.Scope), request.Seed)
+            .ApplyLimit(request.Filter.Limit);
+    }
+
+    private static ChapterSortField SortFieldOf(FilterV3RequestDto request)
+    {
+        if (request.Filter.Sort != null) return ChapterFieldKeys.SortsByKey[request.Filter.Sort.Field];
+
+        return FilterV3Validator.OrderingReadingListId(request.Filter, request.Scope) == null ? ChapterSortField.Number : ChapterSortField.ReadingListOrder;
     }
 
     /// <summary>

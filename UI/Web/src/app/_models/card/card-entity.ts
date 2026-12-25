@@ -1,5 +1,6 @@
 import {ReadingList, ReadingListItem} from "../reading-list/reading-list";
 import {Chapter} from "../chapter";
+import {IHasProgress} from "../common/i-has-progress";
 import {StandaloneChapter} from "../standalone-chapter";
 import {Series} from "../series";
 import {RelationKind} from "../series-detail/relation-kind";
@@ -81,6 +82,13 @@ export interface ChapterGroup {
   libraryId: number;
   seriesName: string;
   chapters: StandaloneChapter[];
+}
+
+export function getGroupProgress(group: ChapterGroup): IHasProgress {
+  return {
+    pages: group.chapters.reduce((sum, c) => sum + c.pages, 0),
+    pagesRead: group.chapters.reduce((sum, c) => sum + c.pagesRead, 0),
+  };
 }
 
 export interface ChapterGroupCardEntity {

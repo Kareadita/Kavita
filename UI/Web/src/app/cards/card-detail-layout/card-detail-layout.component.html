@@ -86,13 +86,20 @@
 
   <ng-template #jumpBar>
     <div class="jump-bar">
+      @if (jumpBarKeysToRender().length > 0 && legendIcon(); as icon) {
+        @let legend = jumpKeyKind() | jumpKeyKind;
+        <button type="button" class="btn btn-link legend" [ngbTooltip]="legend" placement="left" container="body" [attr.aria-label]="legend">
+          <i [class]="icon" aria-hidden="true"></i>
+        </button>
+      }
       @for(jumpKey of jumpBarKeysToRender(); track jumpKey.key; let i = $index) {
         <button type="button" class="btn btn-link flip-button" [ngClass]="{'disabled': hasCustomSort()}" [disabled]="hasCustomSort()"
-          [attr.aria-label]="t('jump-to-alt', {letter: jumpKey.title, count: jumpKey.size})"
+          [ngbTooltip]="jumpKey | jumpKeyLabel" [disableTooltip]="!legendIcon() || isMobileDevice" placement="left" container="body"
+          [attr.aria-label]="jumpKey | jumpKeyLabel"
           (click)="scrollTo(jumpKey)">
           <div class="flip-button-inner">
-            <div class="flip-button-front">{{jumpKey.title}}</div>
-            <div class="flip-button-back">{{jumpKey.size}}</div>
+            <div class="flip-button-front" [class.long]="hasLongKeys()">{{jumpKey.title}}</div>
+            <div class="flip-button-back" [class.long]="hasLongKeys() || jumpKey.size > 99">{{hasPageKeys() ? jumpKey.title : jumpKey.size}}</div>
           </div>
         </button>
       }

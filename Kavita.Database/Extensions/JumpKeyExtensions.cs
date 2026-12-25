@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -11,6 +12,7 @@ namespace Kavita.Database.Extensions;
 public static class JumpKeyExtensions
 {
     private const string NotALetter = "#";
+    private const string NoDate = "?";
 
     /// <summary>
     /// Counts the names per first letter, for a list sorted by <c>name.ToLower()</c>. Anything but a letter counts as "#"
@@ -27,17 +29,39 @@ public static class JumpKeyExtensions
             .OrderByDirection(g => g.FirstCharacter, isAscending)
             .ToListAsync(ct);
 
+        // SQLite lowercases ASCII only, so "Élan" and "élan" arrive as two groups with others between them
+        return ToJumpKeys(groups.Select(g => new KeyCount(ToTitle(g.FirstCharacter), g.Count)), limit);
+    }
+
+    /// <summary>
+    /// Counts the dates per year, for a list sorted by date. A missing date counts as "?"
+    /// </summary>
+    /// <param name="dates">The dates the list is sorted by. Their order here does not matter</param>
+    /// <param name="limit">Counts only the first results, as <see cref="Filters.FilterQueryBuilder.ApplyLimit{T}"/> does. 0 is no limit</param>
+    /// <returns>Years in the order they appear in the list</returns>
+    public static async Task<List<JumpKeyDto>> ToJumpKeysAsync(this IQueryable<DateTime> dates, bool isAscending, int limit,
+        CancellationToken ct = default)
+    {
+        var groups = await dates
+            .GroupBy(date => date.Year)
+            .Select(g => new { Year = g.Key, Count = g.Count() })
+            .OrderByDirection(g => g.Year, isAscending)
+            .ToListAsync(ct);
+
+        return ToJumpKeys(groups.Select(g => new KeyCount(ToTitle(g.Year), g.Count)), limit);
+    }
+
+    private static List<JumpKeyDto> ToJumpKeys(IEnumerable<KeyCount> counts, int limit)
+    {
         var keys = new List<JumpKeyDto>();
         var keysByTitle = new Dictionary<string, JumpKeyDto>();
         var position = 0;
 
-        foreach (var group in groups)
+        foreach (var (title, count) in counts)
         {
-            var size = limit <= 0 ? group.Count : Math.Min(group.Count, limit - position);
+            var size = limit <= 0 ? count : Math.Min(count, limit - position);
             if (size <= 0) break;
 
-            // SQLite lowercases ASCII only, so "Élan" and "élan" arrive as two groups with others between them
-            var title = ToTitle(group.FirstCharacter);
             if (!keysByTitle.TryGetValue(title, out var key))
             {
                 key = new JumpKeyDto { Key = title, Title = title, StartIndex = position };
@@ -56,4 +80,11 @@ public static class JumpKeyExtensions
     {
         return firstCharacter.Length > 0 && char.IsLetter(firstCharacter, 0) ? firstCharacter.ToUpperInvariant() : NotALetter;
     }
+
+    private static string ToTitle(int year)
+    {
+        return year == DateTime.MinValue.Year ? NoDate : year.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private readonly record struct KeyCount(string Title, int Count);
 }

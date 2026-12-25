@@ -57,13 +57,8 @@
     min-width: 2.1875rem;
     font-size: 0.8125rem;
     overflow: hidden;
-    padding: 0 0.3125rem;
     align-items: center;
     justify-content: space-around;
-
-    @media (max-width: 576px) {
-        padding: 0 0.3125rem 0 0.3125rem;
-    }
 
     .btn {
       text-decoration: none;
@@ -88,6 +83,16 @@
 
       &:hover {
         color: var(--primary-color);
+      }
+
+      // The bar's overflow would cut off a ring around the button
+      &:focus-visible {
+        box-shadow: inset 0 0 0 var(--btn-focus-ring-width) var(--btn-focus-boxshadow-color);
+      }
+
+      &.legend {
+        width: 100%;
+        text-align: center;
       }
 
       .active {
@@ -142,7 +147,7 @@ h2 {
   cursor: pointer;
   padding: 0;
   margin: 0;
-  width: 1.5625rem;
+  width: 100%;
   height: 1.5625rem;
   position: relative;
   overflow: hidden;
@@ -175,6 +180,11 @@ h2 {
   font-size: 1.125rem;
   border-radius: 0.25rem;
   transform-style: preserve-3d;
+
+  // Years, page numbers and large counts
+  &.long {
+    font-size: 0.75rem;
+  }
 }
 
 .flip-button-back {

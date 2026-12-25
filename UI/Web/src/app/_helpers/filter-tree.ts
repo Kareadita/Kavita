@@ -104,6 +104,15 @@ export function hasDefaultSortField(filter: Filter): boolean {
   return getSort(filter).field === defaultSortFields[filter.entity];
 }
 
+/** Whether the server can say where each letter or year starts in this sort */
+export function hasJumpKeys(filter: Filter): boolean {
+  return hasDefaultSortField(filter) || sortsByReleaseDate(filter);
+}
+
+export function sortsByReleaseDate(filter: Filter): boolean {
+  return getSort(filter).field === FilterSortKey.ChapterReleaseDate;
+}
+
 /** The sorts this filter can use. Reading list order needs a rule that puts every result in one list */
 export function getUsableSorts(filter: Filter, catalogue: FieldCatalogue): FilterSortOption[] {
   const sorts = catalogue.entities.find(e => e.value === filter.entity)?.sorts ?? [];

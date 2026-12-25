@@ -9,6 +9,7 @@ using Kavita.Common.Helpers;
 using Kavita.Database.Extensions.Filters.v3;
 using Kavita.Models.Builders;
 using Kavita.Models.Constants;
+using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.Entities;
@@ -145,6 +146,65 @@ public class ChapterRepositoryFilterTests(ITestOutputHelper outputHelper) : Abst
         Assert.Equal("Hidden Horror", Assert.Single(dashboard).SeriesName);
         Assert.Equal(1, await data.UnitOfWork.ChapterRepository.GetFilterCountAsync(data.AdminId, request, QueryContext.Dashboard));
         Assert.Equal(6, (await RunFilter(data, data.AdminId, request)).Count);
+    }
+
+    [Theory]
+    [InlineData(ChapterSortField.Number, true, "H 1, M 1, T 3, U 1")]
+    [InlineData(ChapterSortField.Number, false, "U 1, T 3, M 1, H 1")]
+    [InlineData(ChapterSortField.ReleaseDate, true, "? 3, 2020 1, 2021 1, 2022 1")]
+    [InlineData(ChapterSortField.ReleaseDate, false, "2022 1, 2021 1, 2020 1, ? 3")]
+    [InlineData(ChapterSortField.Pages, true, "")]
+    public async Task JumpKeys_FollowTheSort(ChapterSortField field, bool isAscending, string expected)
+    {
+        var data = await Setup();
+        var request = Request(FilterCombination.And);
+        request.Filter.Sort = ChapterFieldKeys.Sort(field, isAscending);
+
+        var keys = await data.UnitOfWork.ChapterRepository.GetFilterJumpKeysAsync(data.AdminId, request);
+        var rows = await data.UnitOfWork.ChapterRepository.GetChapterDtoForFilterAsync(data.AdminId, new UserParams(), request);
+
+        Assert.Equal(expected, string.Join(", ", keys.Select(k => $"{k.Title} {k.Size}")));
+        Assert.All(keys, key => Assert.Equal(rows.FindIndex(r => KeyOf(r) == key.Key), key.StartIndex));
+
+        string KeyOf(StandaloneChapterDto row) => field == ChapterSortField.Number
+            ? row.SeriesName[..1]
+            : row.ReleaseDate == DateTime.MinValue ? "?" : row.ReleaseDate.Year.ToString();
+    }
+
+    [Fact]
+    public async Task VolumeGroups_CoverOnlyNeighboursOfARealVolume()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var library = new LibraryBuilder("A")
+            .WithSeries(new SeriesBuilder("A")
+                .WithVolume(new VolumeBuilder("1").WithChapters([Dated("1", 2020), Dated("2", 2022), Dated("3", 2022)]).Build())
+                .WithVolume(new VolumeBuilder(ParserConstants.LooseLeafVolume).WithChapters([Dated("4", 2021), Dated("5", 2021)]).Build())
+                .Build())
+            .WithSeries(new SeriesBuilder("B")
+                .WithVolume(new VolumeBuilder("1").WithChapters([Dated("1", 2020), Dated("2", 2020)]).Build())
+                .Build())
+            .Build();
+        context.Library.Add(library);
+        var user = new AppUserBuilder("reader", "reader@example.com").WithLibrary(library).Build();
+        context.AppUser.Add(user);
+        await context.SaveChangesAsync();
+
+        // Loose chapters sort before volume 1: A 4, A 5, A 1, A 2, A 3, B 1, B 2
+        Assert.Equal([new VolumeGroupDto(2, 3), new VolumeGroupDto(5, 2)], await Groups(ChapterSortField.Number));
+        // A 1, B 1, B 2, A 4, A 5, A 2, A 3
+        Assert.Equal([new VolumeGroupDto(1, 2), new VolumeGroupDto(5, 2)], await Groups(ChapterSortField.ReleaseDate));
+        Assert.Equal([new VolumeGroupDto(2, 2)], await Groups(ChapterSortField.Number, limit: 4));
+
+        async Task<List<VolumeGroupDto>> Groups(ChapterSortField field, int limit = 0)
+        {
+            var request = Request(FilterCombination.And);
+            request.Filter.Sort = ChapterFieldKeys.Sort(field, true);
+            request.Filter.Limit = limit;
+            return await unitOfWork.ChapterRepository.GetFilterVolumeGroupsAsync(user.Id, request);
+        }
+
+        static Chapter Dated(string number, int year) => new ChapterBuilder(number).WithSortOrder(float.Parse(number))
+            .WithReleaseDate(new DateTime(year, 1, 1)).Build();
     }
 
     [Fact]

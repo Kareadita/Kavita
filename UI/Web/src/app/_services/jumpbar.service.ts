@@ -2,7 +2,7 @@ import {Injectable} from '@angular/core';
 import {JumpKey} from '../_models/jumpbar/jump-key';
 import {ResumePosition} from '../_models/jumpbar/resume-position';
 
-const keySize = 25; // Height of the JumpBar button
+export const keySize = 25; // Height of the JumpBar button
 
 @Injectable({
   providedIn: 'root'
@@ -59,6 +59,14 @@ export class JumpbarService {
     const shown = new Set([jumpBarKeys[0], ...largest, jumpBarKeys[last]]);
 
     return jumpBarKeys.filter(key => shown.has(key));
+  }
+
+  /** The page numbers that fit, evenly spaced from the first to the last */
+  generatePageBar(pageKeys: Array<JumpKey>, currentSize: number) {
+    const fits = Math.max(Math.floor(currentSize / keySize), 2);
+    if (pageKeys.length <= fits) return [...pageKeys];
+
+    return Array.from({length: fits}, (_, i) => pageKeys[Math.round(i * (pageKeys.length - 1) / (fits - 1))]);
   }
 
   /**

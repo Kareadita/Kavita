@@ -33,13 +33,13 @@ export class BrowseIssuesComponent {
     entity: FilterEntity.Chapter,
     selectAs: 'chapterResult',
     refreshOn: message => refreshEvents.includes(message.event),
-    loadsFromTop: true,
+    groupsVolumes: true,
     updatesInPlace: true,
   });
 
   protected readonly cards = computed(() => {
     const results = this.list.source();
-    // The cards change with every page, and only a new list may replace the source
+    // The volume groups change with a refresh, and only a new list may replace the source
     return results ? untracked(() => new ChapterCardSource(results)) : undefined;
   });
   protected readonly title = computed(() => this.list.linkTitle() || this.list.filter().name || translate('browse-issues.title'));
@@ -48,13 +48,6 @@ export class BrowseIssuesComponent {
     effect(() => {
       const title = this.title();
       untracked(() => this.kavitaTitleStrategy.setFormattedTitle(title));
-    });
-
-    // A page can add no card at all when one long volume fills it, and then the grid has no reason to ask for the next
-    effect(() => {
-      const cards = this.cards();
-      this.list.source()?.loadedFromTop();
-      untracked(() => cards?.loadWanted());
     });
   }
 
