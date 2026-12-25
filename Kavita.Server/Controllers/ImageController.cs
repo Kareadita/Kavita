@@ -32,6 +32,23 @@ public class ImageController(IUnitOfWork unitOfWork, IDirectoryService directory
 {
 
     /// <summary>
+    /// Serves a replaceable cover image so clients must revalidate before reusing a cached copy.
+    /// </summary>
+    private ActionResult RevalidatingCoverFile(string path)
+    {
+        var result = PhysicalFile(path);
+        if (result is PhysicalFileResult fileResult && System.IO.File.Exists(path))
+        {
+            var info = new System.IO.FileInfo(path);
+            fileResult.EntityTag = new Microsoft.Net.Http.Headers.EntityTagHeaderValue(
+                $"\"{info.Name}-{info.Length:x}-{info.LastWriteTimeUtc.Ticks:x}\"");
+            Response.Headers.CacheControl = "private, no-cache";
+        }
+        return result;
+    }
+
+
+    /// <summary>
     /// Returns cover image for Chapter
     /// </summary>
     /// <param name="chapterId"></param>
@@ -45,7 +62,7 @@ public class ImageController(IUnitOfWork unitOfWork, IDirectoryService directory
         if (string.IsNullOrEmpty(cover)) return NotFound();
 
         var path = Path.Join(directoryService.CoverImageDirectory, cover);
-        return PhysicalFile(path);
+        return RevalidatingCoverFile(path);
     }
 
     /// <summary>
@@ -62,7 +79,7 @@ public class ImageController(IUnitOfWork unitOfWork, IDirectoryService directory
         if (string.IsNullOrEmpty(cover)) return NotFound();
 
         var path = Path.Join(directoryService.CoverImageDirectory, cover);
-        return PhysicalFile(path);
+        return RevalidatingCoverFile(path);
     }
 
     /// <summary>
@@ -79,7 +96,7 @@ public class ImageController(IUnitOfWork unitOfWork, IDirectoryService directory
         if (string.IsNullOrEmpty(cover)) return NotFound();
 
         var path = Path.Join(directoryService.CoverImageDirectory, cover);
-        return PhysicalFile(path);
+        return RevalidatingCoverFile(path);
     }
 
     /// <summary>
@@ -96,7 +113,7 @@ public class ImageController(IUnitOfWork unitOfWork, IDirectoryService directory
         if (string.IsNullOrEmpty(cover)) return NotFound();
 
         var path = Path.Join(directoryService.CoverImageDirectory, cover);
-        return PhysicalFile(path);
+        return RevalidatingCoverFile(path);
     }
 
     /// <summary>
@@ -115,7 +132,7 @@ public class ImageController(IUnitOfWork unitOfWork, IDirectoryService directory
         if (string.IsNullOrEmpty(cover)) return NotFound();
 
         var path = Path.Join(directoryService.CoverImageDirectory, cover);
-        return PhysicalFile(path);
+        return RevalidatingCoverFile(path);
     }
 
     /// <summary>
@@ -134,7 +151,7 @@ public class ImageController(IUnitOfWork unitOfWork, IDirectoryService directory
         if (string.IsNullOrEmpty(cover)) return NotFound();
 
         var path = Path.Join(directoryService.CoverImageDirectory, cover);
-        return PhysicalFile(path);
+        return RevalidatingCoverFile(path);
     }
 
     /// <summary>
@@ -248,7 +265,7 @@ public class ImageController(IUnitOfWork unitOfWork, IDirectoryService directory
         if (cover == null) return NotFound();
 
         var path = Path.Join(directoryService.CoverImageDirectory, cover);
-        return PhysicalFile(path);
+        return RevalidatingCoverFile(path);
     }
 
     /// <summary>
@@ -264,7 +281,7 @@ public class ImageController(IUnitOfWork unitOfWork, IDirectoryService directory
         if (cover == null) return NotFound();
 
         var path = Path.Join(directoryService.CoverImageDirectory, cover);
-        return CachedFile(path);
+        return RevalidatingCoverFile(path);
     }
 
     /// <summary>
