@@ -24,7 +24,7 @@ public sealed class ImageControllerTests : IDisposable
     private readonly string _coverPath;
     private readonly ServiceProvider _services = new ServiceCollection()
         .AddLogging()
-        .AddSingleton<IActionResultExecutor<PhysicalFileResult>, PhysicalFileResultExecutor>()
+        .AddSingleton<IActionResultExecutor<FileStreamResult>, FileStreamResultExecutor>()
         .BuildServiceProvider();
 
     public ImageControllerTests()
@@ -78,6 +78,7 @@ public sealed class ImageControllerTests : IDisposable
 
         Assert.Equal(StatusCodes.Status200OK, second.StatusCode);
         Assert.NotEqual(first.Headers.ETag, second.Headers.ETag);
+        Assert.Equal([4, 5, 6], ((MemoryStream) second.Body).ToArray());
     }
 
     [Fact]
@@ -91,10 +92,19 @@ public sealed class ImageControllerTests : IDisposable
         Assert.True(string.IsNullOrEmpty(response.Headers.CacheControl));
     }
 
+    [Fact]
+    public async Task GetSeriesCoverImage_CoverRemovedWhileServing_SendsOpenedCover()
+    {
+        var response = await RequestSeriesCover(beforeResult: () => File.Delete(_coverPath));
+
+        Assert.Equal(StatusCodes.Status200OK, response.StatusCode);
+        Assert.Equal([1, 2, 3], ((MemoryStream) response.Body).ToArray());
+    }
+
     /// <summary>
     /// Runs the endpoint and its result, as a client that has <paramref name="cached"/> stored
     /// </summary>
-    private async Task<HttpResponse> RequestSeriesCover(HttpResponse? cached = null)
+    private async Task<HttpResponse> RequestSeriesCover(HttpResponse? cached = null, Action? beforeResult = null)
     {
         var seriesRepository = Substitute.For<ISeriesRepository>();
         seriesRepository.GetSeriesCoverImageAsync(1, Arg.Any<CancellationToken>()).Returns(CoverName);
@@ -105,6 +115,7 @@ public sealed class ImageControllerTests : IDisposable
 
         var httpContext = new DefaultHttpContext { RequestServices = _services };
         httpContext.Request.Method = HttpMethods.Get;
+        httpContext.Response.Body = new MemoryStream();
         if (cached != null)
         {
             httpContext.Request.Headers.IfNoneMatch = cached.Headers.ETag;
@@ -119,6 +130,7 @@ public sealed class ImageControllerTests : IDisposable
         };
 
         var result = await controller.GetSeriesCoverImage(1);
+        beforeResult?.Invoke();
         await result.ExecuteResultAsync(controller.ControllerContext);
 
         return httpContext.Response;

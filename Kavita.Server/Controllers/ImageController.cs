@@ -38,14 +38,24 @@ public class ImageController(IUnitOfWork unitOfWork, IDirectoryService directory
     /// </summary>
     private ActionResult RevalidatingCoverFile(string path)
     {
-        // Read the file details once, as the cover can be replaced or removed at any time
-        var info = new FileInfo(path);
-        if (!info.Exists) return NotFound();
+        FileStream stream;
+        try
+        {
+            // A cover can be replaced or removed at any time, so take the validators and the content from one open file
+            stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete,
+                4096, useAsync: true);
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+        {
+            return NotFound();
+        }
 
+        var fileName = Path.GetFileName(path);
+        var lastModified = System.IO.File.GetLastWriteTimeUtc(stream.SafeFileHandle);
+        var etag = new EntityTagHeaderValue($"\"{fileName}-{stream.Length:x}-{lastModified.Ticks:x}\"");
         Response.Headers.CacheControl = "private, no-cache";
-        var etag = new EntityTagHeaderValue($"\"{info.Name}-{info.Length:x}-{info.LastWriteTimeUtc.Ticks:x}\"");
 
-        return PhysicalFile(path, MimeTypeMap.GetMimeType(info.Extension), info.Name, info.LastWriteTimeUtc, etag,
+        return File(stream, MimeTypeMap.GetMimeType(Path.GetExtension(path)), fileName, lastModified, etag,
             enableRangeProcessing: true);
     }
 
@@ -263,7 +273,7 @@ public class ImageController(IUnitOfWork unitOfWork, IDirectoryService directory
     {
         var ct = HttpContext.RequestAborted;
         var cover = await unitOfWork.UserRepository.GetPersonCoverImageAsync(personId, ct);
-        if (cover == null) return NotFound();
+        if (string.IsNullOrEmpty(cover)) return NotFound();
 
         var path = Path.Join(directoryService.CoverImageDirectory, cover);
         return RevalidatingCoverFile(path);
@@ -279,7 +289,7 @@ public class ImageController(IUnitOfWork unitOfWork, IDirectoryService directory
     {
         var ct = HttpContext.RequestAborted;
         var cover = await unitOfWork.UserRepository.GetCoverImageAsync(userId, ct);
-        if (cover == null) return NotFound();
+        if (string.IsNullOrEmpty(cover)) return NotFound();
 
         var path = Path.Join(directoryService.CoverImageDirectory, cover);
         return RevalidatingCoverFile(path);
