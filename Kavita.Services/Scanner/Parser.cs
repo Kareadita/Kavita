@@ -128,8 +128,8 @@ public static partial class Parser
     /// Recognizes the Special token only
     /// </summary>
     /// <remarks>If SP\d+ is in the filename, we force treat it as a special regardless if volume or chapter might have been found.</remarks>
-    /// <remarks>Cannot be prefixed by characters or numbers</remarks>
-    private static readonly Regex SpecialMarkerRegex = new(@"(?<![a-z0-9])SP(?<Index>\d+)",
+    /// <remarks>Cannot be prefixed or suffixed by latin letters or numbers</remarks>
+    private static readonly Regex SpecialMarkerRegex = new(@"(?<![a-z0-9])SP(?<Index>\d+)(?![a-z\d])",
         MatchOptions, RegexTimeout);
 
     /// <summary>

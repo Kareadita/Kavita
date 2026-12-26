@@ -75,6 +75,8 @@ public class ParsingTests
     [InlineData("SP01 1. DEAD Tube Prologue", "1. DEAD Tube Prologue")]
     [InlineData("DEAD Tube Prologue sp01", "DEAD Tube Prologue")]
     [InlineData("DEAD Tube qrsp3abc", "DEAD Tube qrsp3abc")]
+    [InlineData("DEAD Tube sp3abc", "DEAD Tube sp3abc")]
+    [InlineData("SP01 Extra", "Extra")]
     public void CleanSpecialTitleTest(string input, string expected)
     {
         Assert.Equal(expected, CleanSpecialTitle(input));
@@ -90,6 +92,12 @@ public class ParsingTests
     [InlineData("Beastars_SP01", true)]
     [InlineData("公式ファンブックSP01", true)]
     [InlineData("Vol. 1 Ch. 2 qrsp3abc.cbz", false)]
+    [InlineData("Vol. 1 Ch. 2 sp3abc.cbz", false)]
+    [InlineData("Vol. 1 Ch. 2 sp31abc.cbz", false)]
+    [InlineData("SP01 Extra", true)]
+    [InlineData("SP01_Extra", true)]
+    [InlineData("Beastars sp01.cbz", true)]
+    [InlineData("SP01公式ファンブック", true)]
     public void HasSpecialTest(string input, bool expected)
     {
         Assert.Equal(expected,  HasSpecialMarker(input));
@@ -104,6 +112,9 @@ public class ParsingTests
     [InlineData("Batman Beyond - Return of the Joker (2001)", 0)]
     [InlineData("Beastars sp02", 2)]
     [InlineData("Vol. 1 Ch. 2 qrsp3abc.cbz", 0)]
+    [InlineData("Vol. 1 Ch. 2 sp3abc.cbz", 0)]
+    [InlineData("Vol. 1 Ch. 2 sp31abc.cbz", 0)]
+    [InlineData("SP01 Extra", 1)]
     [InlineData("Beastars SP99999999999", 0)]
     public void ParseSpecialIndexTest(string input, int expected)
     {

@@ -5,7 +5,7 @@ import {SettingItemComponent} from "../../settings/_components/setting-item/sett
 import {AccountService} from "../../_services/account.service";
 import {FormFieldDirective} from "../../_directives/form-field.directive";
 import {ValidationErrorsComponent} from "../../shared/_components/validation-errors/validation-errors.component";
-import {form, FormField, FormRoot, required} from "@angular/forms/signals";
+import {form, FormField, FormRoot, pattern, required} from "@angular/forms/signals";
 import {mustMatchValidator} from "../../_validators/must-match.validator";
 
 interface FormModel {
@@ -39,7 +39,9 @@ export class ChangePasswordComponent {
     required(p.confirmPassword);
     required(p.confirmPassword);
 
-    mustMatchValidator(p.password, p.confirmPassword);
+    // confirmPassword first so the error is for that path
+    mustMatchValidator(p.confirmPassword, p.password);
+    pattern(p.password, /^.{6,256}$/);
   });
 
   hasChangePasswordAbility = computed(() => {
