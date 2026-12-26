@@ -224,8 +224,8 @@
         "logout-other-devices-label": "他のデバイスからログアウト"
     },
     "change-email": {
-        "email-title": "メール",
-        "email-label": "新しいメール",
+        "email-title": "メールアドレス",
+        "email-label": "新しいメールアドレス",
         "current-password-label": "今のパスワード",
         "email-not-confirmed": "このメールアドレスは確認されていません",
         "email-confirmed": "このメールアドレスは確認されました",
@@ -960,7 +960,7 @@
         "clear-success": "すべてのメディア関連の問題が解消されました"
     },
     "manage-email-settings": {
-        "description": "Kavita の「デバイスに送信」などの一部の機能を使用するには、メールプロバイダーの設定が必要です。パスワードを忘れた場合の機能など、その他の機能については、メール設定なしでは管理者の介入が必要になります。",
+        "description": "Kavita の「デバイスに送信」などの一部の機能を使用するには、メール プロバイダーの設定が必要です。「パスワードを忘れた場合」などのその他の機能を利用するには、メール設定がない場合、管理者による操作が必要となります。",
         "setting-description": "Kavita 内でメールに基づく機能を使用するには、ホスト名と SMTP 設定の両方を入力する必要があります。",
         "send-to-warning": "デバイスへ送信する場合は、メールの設定を行う必要があります",
         "email-url-label": "メールサービス URL",
@@ -1213,7 +1213,7 @@
         "last-active-header": "最終アクティブ",
         "name-header": "名前",
         "too-many-libraries": "たくさん",
-        "pending-tooltip": "このユーザーはメールを認証していません",
+        "pending-tooltip": "このユーザーはメールアドレスの認証を行っていません",
         "identity-provider-oidc-tooltip": "OIDC",
         "sharing-header": "共有",
         "identity-provider-native-tooltip": "ネイティブ",
@@ -1278,7 +1278,7 @@
         "admin-device": "デバイス",
         "admin-oidc": "OpenID Connect",
         "insights-section-title": "インサイト",
-        "admin-activity": "活動",
+        "admin-activity": "アクティビティ",
         "admin-manage-tokens": "ユーザートークン",
         "font": "EPUB フォント",
         "admin-metadata": "メタデータ制御",
@@ -1367,7 +1367,7 @@
         "tags-title": "{{metadata-fields.tags-title}}"
     },
     "events-widget": {
-        "title-alt": "活動内容",
+        "title-alt": "アクティビティ",
         "reading-now": "現在 {{num}} 人が読書中です",
         "scan-scheduled": "{{libraryName}} をスキャン",
         "scan-libraries-scheduled": "すべてのライブラリをスキャン",
@@ -1377,7 +1377,7 @@
         "scan-folders-in-library-scheduled": "{{libraryName}} 内の {{count}} 個のフォルダーを確認",
         "scan-folders-scheduled": "{{count}} 個のフォルダーを確認",
         "filter-all-label": "すべて",
-        "filter-attention-label": "対応が必要です",
+        "filter-attention-label": "対応が必要",
         "filter-jobs-label": "タスク",
         "clear-finished-label": "完了済みをクリア",
         "dismiss-alt": "無視",
@@ -1934,7 +1934,10 @@
         "popular-decades-title": "人気の年代",
         "popular-reading-lists-title": "最も読まれている読書リスト",
         "popular-genres-title": "人気ジャンル",
-        "popular-tags-title": "人気のタグ"
+        "popular-tags-title": "人気のタグ",
+        "stats-loading": "データを解析しています。大規模なライブラリの場合、時間がかかることがあります。",
+        "stats-load-error-title": "サーバーの集計データを読み込めませんでした",
+        "stats-load-error-description": "ライブラリが非常に大きい場合やディスクの動作が遅い場合、このタイムアウトが発生することがあります。ページを更新して再度お試しください。"
     },
     "errors": {
         "series-doesnt-exist": "このシリーズはもう存在しません",
@@ -1960,7 +1963,10 @@
             "failed-to-update-email": "メールアドレスの更新に失敗しました",
             "failed-to-update-username": "ユーザー名の更新に失敗しました",
             "email-in-use": "メールアドレスは既に別のアカウントで使用されています",
-            "syncing-user": "OIDC からのアカウント同期に失敗しました。管理者にお問い合わせください"
+            "syncing-user": "OIDC からのアカウント同期に失敗しました。管理者にお問い合わせください",
+            "invalid-token": "ID プロバイダーから検証できないトークンが返されました。管理者にお問い合わせください",
+            "signing-key-invalid": "ID プロバイダーの署名証明書が無効か、有効期限が切れています。管理者にお問い合わせください",
+            "generic": "OIDC によるログインで問題が発生しました。もう一度お試しいただくか、管理者にお問い合わせください"
         },
         "delete-theme-in-use": "テーマは現在少なくとも 1 人のユーザーによって使用されているため、削除できません",
         "theme-manual-upload": "手動アップロードからテーマを作成する際に問題が発生しました",
@@ -1971,8 +1977,8 @@
         "upload-too-large": "ファイルが大きすぎてアップロードできません。小さい画像を選択してもう一度お試しください。",
         "invalid-form": "送信しようとしているフォームにエラーが含まれています",
         "import-fields": {
-            "non-unique-fields": "フィールドマッピングに一意の ID がありません。インポートファイルを修正してください",
-            "non-unique-age-ratings": "年齢制限のマッピングキーが一意ではありません。インポートファイルを修正してください"
+            "non-unique-fields": "フィールド マッピングに一意の ID が設定されていません。インポート ファイルを修正してください",
+            "non-unique-age-ratings": "年齢制限のマッピングキーが一意ではありません。インポート ファイルを修正してください"
         },
         "required-if-other-invalid": "{{other}} は無効です"
     },
@@ -1984,14 +1990,18 @@
     },
     "customize-dashboard-modal": {
         "title-smart-filters": "{{tabs.smart-filters-tab}}",
-        "description": "Kavita では、表示順序の変更、表示の切り替え、スマートフィルターや外部ソースをホームページやサイドナビゲーションに紐付けるなど、さまざまな要素をカスタマイズできます。"
+        "description": "Kavita では、並べ替えや表示・非表示の切り替え、スマート フィルターや外部ソースをホーム画面やサイド ナビゲーションに紐付けるなど、さまざまな要素をカスタマイズできます。"
     },
     "customize-dashboard-streams": {
         "add": "{{common.add}}",
         "filter": "{{common.filter}}",
         "clear": "{{common.clear}}",
         "smart-filter-title": "{{tabs.smart-filters-tab}}",
-        "no-data-filtered": "{{common.no-data-filtered}}"
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-smart-filters-title": "スマート フィルターはまだありません",
+        "no-smart-filters-description": "フィルタリングされた結果をスマート フィルターとして保存し、それをここに追加すると、ダッシュボードに表示されます。",
+        "go-to-smart-filters": "「スマート フィルター」へ移動",
+        "all-smart-filters-added": "すべてのスマート フィルターは、すでにダッシュボードに表示されています。"
     },
     "customize-sidenav-streams": {
         "add": "{{common.add}}",
@@ -2002,7 +2012,15 @@
         "reorder-when-filter-present": "フィルターが適用されている場合は、ドラッグ & ドロップで項目を並べ替えることはできません。{{customize-sidenav-streams.order-numbers-label}} を使用してください",
         "order-numbers-label": "{{reading-list-detail.order-numbers-label}}",
         "bulk-mode-label": "一括モード",
-        "no-data-filtered": "{{common.no-data-filtered}}"
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-smart-filters-title": "スマート フィルターはまだありません",
+        "no-smart-filters-description": "フィルタリングされた結果をスマート フィルターとして保存し、それをここに追加すると、サイド ナビゲーションに表示されます。",
+        "go-to-smart-filters": "「スマート フィルター」へ移動",
+        "all-smart-filters-added": "すべてのスマートフィルターは、すでにサイド ナビゲーションに表示されています。",
+        "no-external-sources-title": "外部ソースはまだありません",
+        "no-external-sources-description": "別の Kavita サーバーを追加し、それをここに追加すると、サイド ナビゲーションから追加したサーバーにアクセスできるようになります。",
+        "go-to-external-sources": "「外部ソース」へ移動",
+        "all-external-sources-added": "すべての外部ソースは、すでにサイド ナビゲーションに表示されています。"
     },
     "manage-external-sources": {
         "add-source": "追加",
@@ -2017,7 +2035,8 @@
         "edit-alt": "{{name}} を編集",
         "delete-alt": "{{name}} を削除",
         "confirm-delete": "{{name}} を削除しますか？",
-        "confirm-delete-in-side-nav": "{{name}} を削除しますか？サイド ナビゲーションからも削除されます。"
+        "confirm-delete-in-side-nav": "{{name}} を削除しますか？サイド ナビゲーションからも削除されます。",
+        "in-side-nav": "サイド ナビゲーション内"
     },
     "manage-smart-filters": {
         "delete": "{{common.delete}}",
@@ -2171,10 +2190,10 @@
         "change-email-no-email": "メールアドレスが更新されました",
         "device-updated": "デバイスが更新されました",
         "device-created": "デバイスが作成されました",
-        "delete-device": "このデバイスを削除してもよろしいですか?",
+        "delete-device": "このデバイスを削除してもよろしいですか？",
         "confirm-regen-covers": "表紙を更新すると、すべての表紙画像が再計算されます。これは負荷の高い操作です。代わりにスキャンを実行してもよろしいですか?",
         "confirm-delete-multiple-series": "{{count}} 個のシリーズを削除してもよろしいですか？ディスク上のファイルは変更されません。",
-        "confirm-delete-series": "このシリーズを削除してもよろしいですか? ディスク上のファイルは変更されません。",
+        "confirm-delete-series": "このシリーズを削除してもよろしいですか？ディスク上のファイルは変更されません。",
         "alert-bad-theme": "テーマに無効または安全でない CSS が含まれています。修正するには管理者にご連絡ください。ダークテーマがデフォルトで使用されます。",
         "confirm-library-delete": "{{name}} ライブラリを削除してもよろしいですか? この操作は元に戻せません。",
         "confirm-library-type-change": "ライブラリの種類を変更すると、異なる解析ルールで新たなスキャンが実行され、シリーズが再作成される可能性があります。そのため、進行状況やブックマークが失われる可能性があります。変更する前にバックアップを作成してください。続行してもよろしいですか?",
@@ -2193,7 +2212,7 @@
         "generate-colorscape-queued": "{{name}} のカラースケープを生成しました",
         "series-added-want-to-read": "「後で読む」リストからシリーズを追加しました",
         "confirm-delete-chapter": "この章を削除してもよろしいですか？ディスク上のファイルは変更されません。",
-        "confirm-delete-volume": "この巻を削除してもよろしいですか? ディスク上のファイルは変更されません。",
+        "confirm-delete-volume": "この巻を削除してもよろしいですか？ディスク上のファイルは変更されません。",
         "confirm-delete-auth-key": "この認証キーを削除してもよろしいですか?",
         "bulk-delete-libraries": "{{count}} 個のライブラリを削除してもよろしいですか?",
         "series-bound-to-reading-profile": "{{amount}} 件の閲覧プロファイルに紐付けられたシリーズ",
@@ -2250,7 +2269,21 @@
         "change-email-error": "メールアドレスを変更できませんでした。もう一度お試しいただくか、この現象が繰り返される場合はサポートまでお問い合わせください。",
         "reading-profile-switched": "閲覧プロファイル {{name}} を使用中",
         "reading-profile-switched-series": "{{seriesName}} に設定を適用中",
-        "reading-profile-switch-failed": "{{seriesName}} の閲覧プロファイルの読み込みに失敗しました。設定は保存されません"
+        "reading-profile-switch-failed": "{{seriesName}} の閲覧プロファイルの読み込みに失敗しました。設定は保存されません",
+        "confirm-clear-media-issues": "無視したものも含め、すべてのメディアの問題を削除しますか？問題が残っているファイルは、次回のスキャン時に再度報告されます。",
+        "debug-export-downloading": "デバッグ用ログのダウンロード中",
+        "scan-all-queued": "すべてのライブラリでスキャンが待機中です",
+        "confirm-delete-kobo-reading-list": "読書リストを削除してもよろしいですか？このリストは、Kobo へのメディア同期に使用されています。",
+        "confirm-delete-reading-lists": "複数の読書リストを削除してもよろしいですか？",
+        "confirm-delete-reading-lists-kobo": "複数の読書リストを削除してもよろしいですか？ これらのうち 1 つは、Kobo へのメディア同期に使用されています。",
+        "kobo-sync-point": {
+            "confirm-delete": "このデバイスを登録解除しますか？変換設定も削除されます。次回接続時に新規同期が開始されます。",
+            "deleted": "デバイスを登録解除しました",
+            "restored": "章が復元されました",
+            "copied": "デバイス ID をクリップボードにコピーしました"
+        },
+        "confirm-delete-kobo-collection": "コレクションを削除してもよろしいですか？このコレクションは、Kobo へのメディア同期に使用されています。",
+        "confirm-delete-collections-kobo": "複数のコレクションを削除してもよろしいですか？これらのうち 1 つは、Kobo へのメディア同期に使用されています。"
     },
     "actionable": {
         "scan-library": "ライブラリのスキャン",
@@ -2343,7 +2376,8 @@
         "add-to-dashboard": "ダッシュボードに追加",
         "add-to-dashboard-tooltip": "ダッシュボードの下部にスマートフィルターを追加します",
         "add-to-side-nav": "サイドナビゲーションに追加",
-        "add-to-side-nav-tooltip": "サイドナビゲーションの下部にスマートフィルターを追加します"
+        "add-to-side-nav-tooltip": "サイドナビゲーションの下部にスマートフィルターを追加します",
+        "kobo-sync": "Kobo Sync"
     },
     "preferences": {
         "left-to-right": "左から右へ",
@@ -3186,7 +3220,9 @@
     "profile-overview": {
         "want-to-read": "{{side-nav.want-to-read}}",
         "currently-reading": "現在読書中",
-        "just-finished-reading": "読み終えたばかり"
+        "just-finished-reading": "読み終えたばかり",
+        "no-data": "まだ何もありません",
+        "no-data-description": "シリーズは、閲覧中、読了、または「後で読む」に追加されると、ここに表示されます。"
     },
     "server-devices": {
         "client-devices-header": "{{manage-devices.client-devices-header}}",
@@ -3269,11 +3305,11 @@
         "joined-label": "登録:"
     },
     "profile-stat-bar": {
-        "books-read-tooltip": "読書数: {{count}} 冊",
-        "comics-read-tooltip": "読んだコミック: {{count}} 冊",
-        "pages-read-tooltip": "読んだページ数: {{count}} ページ",
-        "words-read-tooltip": "読んだ文字数: {{count}} 文字",
-        "authors-read-tooltip": "読んだ著者: {{count}}",
+        "books-read-tooltip": "{{count}} 冊読了",
+        "comics-read-tooltip": "{{count}} 冊のコミックを読了",
+        "pages-read-tooltip": "{{count}} ページ読了",
+        "words-read-tooltip": "{{count}} 文字読了",
+        "authors-read-tooltip": "{{count}} 人の著者の作品を読了",
         "reviews-tooltip": "レビュー: {{count}} 件",
         "ratings-tooltip": "評価: {{count}} 件",
         "books-read-label": "読んだ冊数",
@@ -3601,7 +3637,9 @@
         "filter-label": "シリーズで絞り込む",
         "clear-rating-alt": "評価フィルターを削除",
         "no-data-filtered": "{{common.no-data-filtered}}",
-        "no-data-filtered-description": "{{common.no-data-filtered-description}}"
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}",
+        "no-data-title": "表示するレビューはありません",
+        "no-data-description": "まだレビューがないか、このユーザーはレビューを公開していません。"
     },
     "profile-image": {
         "edit-image-alt": "画像を編集",
@@ -4095,8 +4133,7 @@
         "send-link-label": "支払い手続きに進む",
         "checkout-ready-label": "お支払いの準備ができました",
         "checkout-ready-help": "Stripe の安全な決済画面を開いて、更新手続きを完了してください。支払いが完了したら、この画面を閉じてから再度確認してください。",
-        "pay-now-label": "今すぐ支払う",
-        "link-sent-error": "更新手続きを開始できませんでした。もう一度お試しいただくか、サポートにお問い合わせください。"
+        "pay-now-label": "今すぐ支払う"
     },
     "cancel-license": {
         "close": "{{common.close}}",
@@ -4181,7 +4218,8 @@
         "registration-failed": "ライセンス認証に失敗しました。ライセンスキーとメールアドレスが正しいことを確認してください。",
         "already-registered": "このライセンスは別のサーバーに登録されています。「ライセンスのリセット」を先に実行してください。",
         "subscription-inactive": "お客様の定期購入は有効になっていません。kavitareader.com で更新してください。",
-        "internal-error": "内部エラーが発生しました。Kavita+ サポートにお問い合わせください。"
+        "internal-error": "内部エラーが発生しました。Kavita+ サポートにお問い合わせください。",
+        "blocked": "このアカウントでは Kavita+ をご利用いただけません。サポート（kavitareader@gmail.com）までお問い合わせください。"
     },
     "kavita-plus-subscription-status-pipe": {
         "active": "アクティブ",
@@ -4902,7 +4940,8 @@
         "scan-now": "今すぐスキャン",
         "details": "詳細",
         "download": "ダウンロード",
-        "open-scrobble-failures": "エラーを表示"
+        "open-scrobble-failures": "エラーを表示",
+        "open-media-issues": "「メディア関連の問題」を開く"
     },
     "upcoming-task-name-pipe": {
         "scan-libraries": "すべてのライブラリをスキャン",
@@ -4955,7 +4994,43 @@
         "scan-series-no-files-label": "{{seriesName}} のファイルが見つかりませんでした",
         "scan-series-no-files-description": "ファイルが存在するはずでしたが、見つかりませんでした。ファイル名を確認するか、シリーズを専用のフォルダーに分けてください。",
         "scan-series-folder-missing-label": "{{seriesName}} フォルダーが見つかりません",
-        "scan-series-folder-missing-description": "シリーズを削除するか、ライブラリをスキャンしてください。"
+        "scan-series-folder-missing-description": "シリーズを削除するか、ライブラリをスキャンしてください。",
+        "scan-series-failed-label": "{{libraryName}} 内の「{{seriesName}}」のスキャンに失敗しました",
+        "scan-no-work-label": "{{seriesName}} にはスキャン対象のファイルがありません",
+        "scan-no-work-description": "前回のスキャン以降、変更されたフォルダーはありません。",
+        "db-write-failed-label": "{{seriesName}} を保存できませんでした",
+        "library-scan-failed-label": "{{libraryName}} のスキャンに失敗しました",
+        "series-update-failed-label": "{{seriesName}} の更新に失敗しました",
+        "series-update-failed-description": "予期しないエラーにより、このシリーズの更新が停止しました。詳細はログをご確認ください。",
+        "series-removal-failed-label": "{{libraryName}} から削除済みのシリーズを削除できませんでした",
+        "series-removal-failed-description": "ファイルが消失したシリーズは、引き続きライブラリに登録されています。次回スキャン時に再試行されます。",
+        "scan-libraries-delayed-label": "待機中のすべてのライブラリをスキャン",
+        "scan-library-delayed-label": "{{libraryName}} のスキャンが待機中です",
+        "scan-series-delayed-label": "{{seriesName}} のスキャンが待機中です",
+        "scan-delayed-description": "別のスキャンが実行中です。スキャンは、リクエストされた順に 1 件ずつ実行されます。",
+        "backup-folder-unwritable-label": "バックアップに失敗しました",
+        "backup-folder-unwritable-description": "{{folder}} に書き込めません。",
+        "backup-exists-label": "{{event-message-pipe.backup-folder-unwritable-label}}",
+        "backup-exists-description": "{{path}} はすでに存在します。",
+        "cleanup-on-hold-label": "クリーンアップは延期されました",
+        "cleanup-on-hold-description": "メディア変換が実行中です。クリーンアップはメディア変換の後に行われます。",
+        "word-count-failed-label": "{{seriesName}} の単語数を計算できませんでした",
+        "word-count-failed-description": "{{filePath}} を読み込めません。",
+        "debug-export-ready-label": "デバッグログのエクスポートの準備完了",
+        "debug-export-ready-description": "{{size}}、{{time}} まで保管",
+        "debug-export-failed-label": "デバッグログのエクスポートに失敗しました",
+        "image-migration-summary-label": "画像の移行が完了しました",
+        "media-conversion-summary-label": "メディア変換が完了しました",
+        "image-cleanup-summary-description": "{{corrected}} 枚の画像を整理し、{{deleted}} 枚を削除して、{{size}} 枚を保存しました。",
+        "image-cleanup-summary-skipped-description": "{{corrected}} 枚の画像を整理し、{{deleted}} 枚を削除して、{{size}} 枚を保存しました。{{missing}} 枚は欠落しており、{{unreadable}} 枚は読み取れませんでした。ログにそれぞれの詳細が記載されています。",
+        "bookmark-directory-moved-label": "ブックマークを移動しました",
+        "bookmark-directory-moved-description": "{{moved}} のブックマーク画像を {{path}} に移動しました。",
+        "bookmark-directory-moved-skipped-description": "{{moved}} のブックマーク画像を {{path}} に移動しました。{{path}} にすでに同名のファイルがあったため、{{skipped}} は元のフォルダに残されました。ログにそれぞれの詳細が記載されています。",
+        "folder-watch-fallback-label": "ライブラリは現在、「ポーリング」モードで動作しています",
+        "folder-watch-fallback-errors-description": "{{folder}} の監視中にエラーが頻繁に発生したため、{{libraryName}} は「ポーリング」モードに切り替わりました。再度監視するには、ライブラリの「フォルダー」タブで「再試行」を選択してください。",
+        "folder-watch-fallback-missed-change-description": "ウォッチャーが {{folder}} の変更を検知できなかったため、{{libraryName}} は「ポーリング」モードに切り替わりました。再度監視するには、ライブラリの「フォルダー」タブで「再試行」を選択してください。",
+        "kepubify-checked-failed-label": "Kepubify はオフになっています",
+        "kepubify-checked-failed-description": "{{path}}: {{reason}}。書籍は標準的な epub 形式で Kobo に同期されます。"
     },
     "chapter-cap": {
         "next-scroll-hint": "スクロールまたはクリックして読む",
@@ -4980,5 +5055,20 @@
         "epub-not-strict": "EPUB に構造上のエラーがあります。寛容モードでインポートされました",
         "ambiguous-series": "複数のシリーズが一致しました。LocalizedSeries タグを編集してください",
         "kepub-conversion-failed": "kepub に変換できませんでした。Kobo デバイスには代わりに標準的な epub が配信されます"
+    },
+    "media-error-producer-pipe": {
+        "book-service": "書籍の処理",
+        "archive-service": "アーカイブの処理",
+        "scanner": "スキャナー",
+        "kepubify": "Kepub 変換"
+    },
+    "scan-outcome-message-pipe": {
+        "not-scanned": "Kavita には、このライブラリの前回のスキャン結果の記録がありません。スキャンを実行して、シリーズが表示されない原因を確認してください。",
+        "completed": "このライブラリにはシリーズがありますが、お使いのアカウントではアクセスできません。",
+        "completed-empty": "前回のスキャンでは、このライブラリにシリーズは見つかりませんでした。",
+        "root-empty": "このライブラリ内のフォルダーは、サーバー上で空になっています。",
+        "root-unreadable": "Kavita はこのライブラリ内のフォルダーを読み込めません。権限を確認してください。",
+        "root-missing": "このライブラリ内のフォルダーは、サーバー上に存在しません。",
+        "failed": "このライブラリの前回のスキャンは失敗しました。再度スキャンを行い、それでも失敗した場合はログを確認してください。"
     }
 }

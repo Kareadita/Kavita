@@ -1004,7 +1004,7 @@
         "last-scanned-title": "Última Varredura",
         "shared-folders-title": "Pastas",
         "type-title": "Tipo",
-        "scan-library": "Varrer Biblioteca",
+        "scan-library": "Escanear Biblioteca",
         "delete-library": "Excluir Biblioteca",
         "delete-library-by-name": "Excluir {{name}}",
         "edit-library": "Editar",
@@ -1147,7 +1147,7 @@
     "manage-tasks-settings": {
         "title": "Tarefas Recorrentes",
         "library-scan-label": "Escanear Biblioteca",
-        "library-scan-tooltip": "Com que frequência o Kavita varrerá e atualizará os metadados dos arquivos da biblioteca.",
+        "library-scan-tooltip": "Com que frequência o Kavita escaneará e atualizará os metadados dos arquivos da biblioteca.",
         "library-database-backup-label": "Backup Kavita",
         "library-database-backup-tooltip": "Com que frequência o Kavita fará backup do banco de dados e outros arquivos relacionados.",
         "cleanup-label": "Limpeza",
@@ -2313,8 +2313,8 @@
         "hours-left": "Horas restantes"
     },
     "actionable": {
-        "scan-library": "Varrer Biblioteca",
-        "scan-library-tooltip": "Varrer biblioteca por alterações. Use varredura forçada para verificar todas as pastas",
+        "scan-library": "Escanear Biblioteca",
+        "scan-library-tooltip": "Escanear biblioteca por alterações. Use varredura forçada para verificar todas as pastas",
         "refresh-covers": "Atualizar Capas",
         "refresh-covers-tooltip": "Regenerar todas as capas",
         "generate-colorscape": "Gerar Paleta de Cores",
@@ -2329,8 +2329,8 @@
         "mark-as-read-tooltip": "Marcar progresso como totalmente lido",
         "mark-as-unread": "Marcar como Não Lido",
         "mark-as-unread-tooltip": "Marcar progresso como não lido",
-        "scan-series": "Varrer Série",
-        "scan-series-tooltip": "Varrer Série por Alterações",
+        "scan-series": "Escanear Série",
+        "scan-series-tooltip": "Escanear Série por Alterações",
         "add-to": "Adicionar a",
         "add-to-want-to-read": "Adicionar a Quero Ler",
         "add-to-want-to-read-tooltip": "Adicionar série a Quero Ler",
@@ -2588,7 +2588,7 @@
         "asin-tooltip": "https://www.amazon.com/stores/J.K.-Rowling/author/{ASIN}",
         "alias-overlap": "Este alias já aponta para outra pessoa ou é o nome desta pessoa; considere mesclá-los.",
         "aliases-label": "Editar pseudônimos",
-        "aliases-tooltip": "Quando uma série é etiquetada com um alias de uma pessoa, essa pessoa é atribuída em vez de criar uma nova. Ao excluir um alias, será necessário revarrer a série para que a alteração seja aplicada.",
+        "aliases-tooltip": "Quando uma série é etiquetada com um alias de uma pessoa, essa pessoa é atribuída em vez de criar uma nova. Ao excluir um alias, será necessário reescanear a série para que a alteração seja aplicada.",
         "mal-tooltip-character": "https://myanimelist.net/character/{MalId}/",
         "anilist-tooltip-character": "https://anilist.co/character/{AniListId}/"
     },
@@ -4302,7 +4302,8 @@
         "registration-failed": "Falha na ativação da licença. Verifique se a chave de licença e o e-mail estão corretos.",
         "already-registered": "Esta licença está registrada em outro servidor. Use a opção \"Redefinir licença\" primeiro.",
         "subscription-inactive": "Sua assinatura não está ativa. Renove em kavitareader.com.",
-        "internal-error": "Ocorreu um erro interno. Entre em contato com o suporte do Kavita+."
+        "internal-error": "Ocorreu um erro interno. Entre em contato com o suporte do Kavita+.",
+        "blocked": "Esta conta não pode usar Kavita+. Entre em contato com o suporte em kavitareader@gmail.com."
     },
     "kavita-plus-provider-health-status-pipe": {
         "unknown-label": "Desconhecida",
@@ -4513,8 +4514,7 @@
         "checkout-ready-label": "Seu checkout está pronto",
         "checkout-ready-help": "Abra o checkout seguro do Stripe para concluir sua renovação. Você pode fechar esta janela assim que o pagamento for concluído e verificar novamente.",
         "pay-now-label": "Pagar agora",
-        "done-label": "{{common.done}}",
-        "link-sent-error": "Não foi possível iniciar a renovação. Por favor, tente novamente ou entre em contato com o suporte."
+        "done-label": "{{common.done}}"
     },
     "cancel-license": {
         "title": "Cancelar assinatura",

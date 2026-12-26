@@ -3405,8 +3405,7 @@
         "send-link-label": "Continuar al pago",
         "checkout-ready-label": "Tu pago está listo",
         "checkout-ready-help": "Abre el pago seguro de Stripe para completar tu renovación. Puedes cerrar esto una vez el pago esté completado y revisado.",
-        "pay-now-label": "Pagar ahora",
-        "link-sent-error": "No se pudo iniciar la renovación. Por favor, inténtalo de nuevo o contacta con soporte."
+        "pay-now-label": "Pagar ahora"
     },
     "cancel-license": {
         "close": "{{common.close}}",

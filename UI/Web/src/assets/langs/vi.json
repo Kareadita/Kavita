@@ -2927,8 +2927,7 @@
         "checkout-ready-label": "Trang thanh toán của bạn đã sẵn sàng",
         "checkout-ready-help": "Mở trang thanh toán bảo mật của Stripe để hoàn tất việc gia hạn. Bạn có thể đóng trang này sau khi thanh toán xong và kiểm tra lại.",
         "pay-now-label": "Thanh toán ngay",
-        "done-label": "{{common.done}}",
-        "link-sent-error": "Không thể bắt đầu gia hạn. Vui lòng thử lại hoặc liên hệ bộ phận hỗ trợ."
+        "done-label": "{{common.done}}"
     },
     "cancel-license": {
         "title": "Hủy gói đăng ký",

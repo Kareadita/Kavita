@@ -307,5 +307,6 @@
     "folder-unreadable": "Kavita はこのフォルダを読み取れません。権限を確認してください。",
     "external-source-host-format": "ホストは http:// または https:// で始まる必要があります",
     "theme-already-exists": "このテーマはすでにインストールされています",
-    "theme-download-failed": "テーマをダウンロードできません。後でもう一度お試しください"
+    "theme-download-failed": "テーマをダウンロードできません。後でもう一度お試しください",
+    "kavita-plus-blocked": "このアカウントでは Kavita+ をご利用いただけません。サポート（kavitareader@gmail.com）までお問い合わせください。"
 }

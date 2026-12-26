@@ -4398,8 +4398,7 @@
         "checkout-ready-label": "Tá do sheiceáil réidh",
         "checkout-ready-help": "Oscail an tseiceáil slán Stripe chun d’athnuachan a chríochnú. Is féidir leat é seo a dhúnadh nuair a bheidh an íocaíocht déanta agus seiceáil arís.",
         "pay-now-label": "Íoc anois",
-        "done-label": "{{common.done}}",
-        "link-sent-error": "Ní féidir an t-athnuachan a thosú. Déan iarracht eile nó déan teagmháil leis an bhfoireann tacaíochta."
+        "done-label": "{{common.done}}"
     },
     "cancel-license": {
         "title": "Cealaigh an síntiús",
