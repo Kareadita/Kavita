@@ -17,6 +17,8 @@ using Kavita.Services;
 using Kavita.Services.Plus;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Net.Http.Headers;
+using MimeTypes;
 using Kavita.Services.Helpers;
 
 namespace Kavita.Server.Controllers;
@@ -32,6 +34,32 @@ public class ImageController(IUnitOfWork unitOfWork, IDirectoryService directory
 {
 
     /// <summary>
+    /// Serves a replaceable cover image so clients must revalidate before reusing a cached copy.
+    /// </summary>
+    private ActionResult RevalidatingCoverFile(string path)
+    {
+        FileStream stream;
+        try
+        {
+            // A cover can be replaced or removed at any time, so take the validators and the content from one open file
+            stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete,
+                4096, useAsync: true);
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+        {
+            return NotFound();
+        }
+
+        var fileName = Path.GetFileName(path);
+        var lastModified = System.IO.File.GetLastWriteTimeUtc(stream.SafeFileHandle);
+        var etag = new EntityTagHeaderValue($"\"{fileName}-{stream.Length:x}-{lastModified.Ticks:x}\"");
+        Response.Headers.CacheControl = "private, no-cache";
+
+        return File(stream, MimeTypeMap.GetMimeType(Path.GetExtension(path)), fileName, lastModified, etag,
+            enableRangeProcessing: true);
+    }
+
+    /// <summary>
     /// Returns cover image for Chapter
     /// </summary>
     /// <param name="chapterId"></param>
@@ -45,7 +73,7 @@ public class ImageController(IUnitOfWork unitOfWork, IDirectoryService directory
         if (string.IsNullOrEmpty(cover)) return NotFound();
 
         var path = Path.Join(directoryService.CoverImageDirectory, cover);
-        return PhysicalFile(path);
+        return RevalidatingCoverFile(path);
     }
 
     /// <summary>
@@ -62,7 +90,7 @@ public class ImageController(IUnitOfWork unitOfWork, IDirectoryService directory
         if (string.IsNullOrEmpty(cover)) return NotFound();
 
         var path = Path.Join(directoryService.CoverImageDirectory, cover);
-        return PhysicalFile(path);
+        return RevalidatingCoverFile(path);
     }
 
     /// <summary>
@@ -79,7 +107,7 @@ public class ImageController(IUnitOfWork unitOfWork, IDirectoryService directory
         if (string.IsNullOrEmpty(cover)) return NotFound();
 
         var path = Path.Join(directoryService.CoverImageDirectory, cover);
-        return PhysicalFile(path);
+        return RevalidatingCoverFile(path);
     }
 
     /// <summary>
@@ -96,7 +124,7 @@ public class ImageController(IUnitOfWork unitOfWork, IDirectoryService directory
         if (string.IsNullOrEmpty(cover)) return NotFound();
 
         var path = Path.Join(directoryService.CoverImageDirectory, cover);
-        return PhysicalFile(path);
+        return RevalidatingCoverFile(path);
     }
 
     /// <summary>
@@ -115,7 +143,7 @@ public class ImageController(IUnitOfWork unitOfWork, IDirectoryService directory
         if (string.IsNullOrEmpty(cover)) return NotFound();
 
         var path = Path.Join(directoryService.CoverImageDirectory, cover);
-        return PhysicalFile(path);
+        return RevalidatingCoverFile(path);
     }
 
     /// <summary>
@@ -134,7 +162,7 @@ public class ImageController(IUnitOfWork unitOfWork, IDirectoryService directory
         if (string.IsNullOrEmpty(cover)) return NotFound();
 
         var path = Path.Join(directoryService.CoverImageDirectory, cover);
-        return PhysicalFile(path);
+        return RevalidatingCoverFile(path);
     }
 
     /// <summary>
@@ -245,10 +273,10 @@ public class ImageController(IUnitOfWork unitOfWork, IDirectoryService directory
     {
         var ct = HttpContext.RequestAborted;
         var cover = await unitOfWork.UserRepository.GetPersonCoverImageAsync(personId, ct);
-        if (cover == null) return NotFound();
+        if (string.IsNullOrEmpty(cover)) return NotFound();
 
         var path = Path.Join(directoryService.CoverImageDirectory, cover);
-        return PhysicalFile(path);
+        return RevalidatingCoverFile(path);
     }
 
     /// <summary>
@@ -261,10 +289,10 @@ public class ImageController(IUnitOfWork unitOfWork, IDirectoryService directory
     {
         var ct = HttpContext.RequestAborted;
         var cover = await unitOfWork.UserRepository.GetCoverImageAsync(userId, ct);
-        if (cover == null) return NotFound();
+        if (string.IsNullOrEmpty(cover)) return NotFound();
 
         var path = Path.Join(directoryService.CoverImageDirectory, cover);
-        return CachedFile(path);
+        return RevalidatingCoverFile(path);
     }
 
     /// <summary>
