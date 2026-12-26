@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -6,56 +7,120 @@ using Kavita.API.Repositories;
 using Kavita.API.Services;
 using Kavita.API.Services.Plus;
 using Kavita.API.Services.Metadata;
-using Kavita.Models.DTOs;
 using Kavita.Server.Controllers;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 
 namespace Kavita.Server.Tests.Controllers;
 
-public class ImageControllerTests
+public sealed class ImageControllerTests : IDisposable
 {
-    [Fact]
-    public async Task GetSeriesCoverImage_SetsCacheHeadersAndSupportsConditionalRequests()
+    private const string CoverName = "series1.png";
+
+    private readonly string _coverDir = Directory.CreateTempSubdirectory("kavita-image-controller-tests-").FullName;
+    private readonly string _coverPath;
+    private readonly ServiceProvider _services = new ServiceCollection()
+        .AddLogging()
+        .AddSingleton<IActionResultExecutor<PhysicalFileResult>, PhysicalFileResultExecutor>()
+        .BuildServiceProvider();
+
+    public ImageControllerTests()
     {
-        var tempDir = Path.Join(Path.GetTempPath(), "kavita-image-controller-tests-" + System.Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(tempDir);
-        var fileName = "series1.png";
-        var path = Path.Join(tempDir, fileName);
-        await File.WriteAllBytesAsync(path, [1, 2, 3]);
+        _coverPath = Path.Join(_coverDir, CoverName);
+        File.WriteAllBytes(_coverPath, [1, 2, 3]);
+    }
 
-        var seriesRepo = Substitute.For<ISeriesRepository>();
-        seriesRepo.GetSeriesCoverImageAsync(1, Arg.Any<CancellationToken>()).Returns(fileName);
+    public void Dispose()
+    {
+        _services.Dispose();
+        Directory.Delete(_coverDir, true);
+    }
+
+    [Fact]
+    public async Task GetSeriesCoverImage_RequiresRevalidation()
+    {
+        var response = await RequestSeriesCover();
+
+        Assert.Equal(StatusCodes.Status200OK, response.StatusCode);
+        Assert.Equal("image/png", response.ContentType);
+        Assert.Equal("private, no-cache", response.Headers.CacheControl);
+        Assert.False(string.IsNullOrEmpty(response.Headers.ETag));
+        Assert.False(string.IsNullOrEmpty(response.Headers.LastModified));
+    }
+
+    [Fact]
+    public async Task GetSeriesCoverImage_UnchangedCover_ReturnsNotModified()
+    {
+        var first = await RequestSeriesCover();
+
+        var second = await RequestSeriesCover(first);
+
+        Assert.Equal(StatusCodes.Status304NotModified, second.StatusCode);
+        Assert.Equal("private, no-cache", second.Headers.CacheControl);
+        Assert.Equal(first.Headers.ETag, second.Headers.ETag);
+    }
+
+    /// <summary>
+    /// The new file has the same name and size, and is older than the cached one, so Last-Modified alone would
+    /// answer 304
+    /// </summary>
+    [Fact]
+    public async Task GetSeriesCoverImage_ReplacedCover_ReturnsNewCover()
+    {
+        var first = await RequestSeriesCover();
+        await File.WriteAllBytesAsync(_coverPath, [4, 5, 6]);
+        File.SetLastWriteTimeUtc(_coverPath, DateTime.UtcNow.AddDays(-1));
+
+        var second = await RequestSeriesCover(first);
+
+        Assert.Equal(StatusCodes.Status200OK, second.StatusCode);
+        Assert.NotEqual(first.Headers.ETag, second.Headers.ETag);
+    }
+
+    [Fact]
+    public async Task GetSeriesCoverImage_MissingFile_ReturnsNotFound()
+    {
+        File.Delete(_coverPath);
+
+        var response = await RequestSeriesCover();
+
+        Assert.Equal(StatusCodes.Status404NotFound, response.StatusCode);
+        Assert.True(string.IsNullOrEmpty(response.Headers.CacheControl));
+    }
+
+    /// <summary>
+    /// Runs the endpoint and its result, as a client that has <paramref name="cached"/> stored
+    /// </summary>
+    private async Task<HttpResponse> RequestSeriesCover(HttpResponse? cached = null)
+    {
+        var seriesRepository = Substitute.For<ISeriesRepository>();
+        seriesRepository.GetSeriesCoverImageAsync(1, Arg.Any<CancellationToken>()).Returns(CoverName);
         var unitOfWork = Substitute.For<IUnitOfWork>();
-        unitOfWork.SeriesRepository.Returns(seriesRepo);
-
+        unitOfWork.SeriesRepository.Returns(seriesRepository);
         var directoryService = Substitute.For<IDirectoryService>();
-        directoryService.CoverImageDirectory.Returns(tempDir);
+        directoryService.CoverImageDirectory.Returns(_coverDir);
+
+        var httpContext = new DefaultHttpContext { RequestServices = _services };
+        httpContext.Request.Method = HttpMethods.Get;
+        if (cached != null)
+        {
+            httpContext.Request.Headers.IfNoneMatch = cached.Headers.ETag;
+            httpContext.Request.Headers.IfModifiedSince = cached.Headers.LastModified;
+        }
 
         var controller = new ImageController(unitOfWork, directoryService,
             Substitute.For<ILocalizationService>(), Substitute.For<ICoverDbService>(),
             Substitute.For<IExternalMetadataService>(), Substitute.For<IImageFileService>())
         {
-            ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() }
+            ControllerContext = new ControllerContext { HttpContext = httpContext }
         };
 
         var result = await controller.GetSeriesCoverImage(1);
+        await result.ExecuteResultAsync(controller.ControllerContext);
 
-        var fileResult = Assert.IsType<PhysicalFileResult>(result);
-        Assert.Equal(path, fileResult.FileName);
-        Assert.NotNull(fileResult.EntityTag);
-        Assert.False(fileResult.EntityTag!.IsWeak);
-        Assert.Contains("no-cache", controller.Response.Headers.CacheControl.ToString());
-        Assert.Contains("private", controller.Response.Headers.CacheControl.ToString());
-
-        // A changed cover file produces a different validator so clients re-fetch it.
-        var firstTag = fileResult.EntityTag.Tag;
-        await File.WriteAllBytesAsync(path, [1, 2, 3, 4]);
-        var second = await controller.GetSeriesCoverImage(1);
-        var secondResult = Assert.IsType<PhysicalFileResult>(second);
-        Assert.NotEqual(firstTag, secondResult.EntityTag!.Tag);
-
-        Directory.Delete(tempDir, true);
+        return httpContext.Response;
     }
 }

@@ -17,6 +17,8 @@ using Kavita.Services;
 using Kavita.Services.Plus;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Net.Http.Headers;
+using MimeTypes;
 using Kavita.Services.Helpers;
 
 namespace Kavita.Server.Controllers;
@@ -36,17 +38,16 @@ public class ImageController(IUnitOfWork unitOfWork, IDirectoryService directory
     /// </summary>
     private ActionResult RevalidatingCoverFile(string path)
     {
-        var result = PhysicalFile(path);
-        if (result is PhysicalFileResult fileResult && System.IO.File.Exists(path))
-        {
-            var info = new System.IO.FileInfo(path);
-            fileResult.EntityTag = new Microsoft.Net.Http.Headers.EntityTagHeaderValue(
-                $"\"{info.Name}-{info.Length:x}-{info.LastWriteTimeUtc.Ticks:x}\"");
-            Response.Headers.CacheControl = "private, no-cache";
-        }
-        return result;
-    }
+        // Read the file details once, as the cover can be replaced or removed at any time
+        var info = new FileInfo(path);
+        if (!info.Exists) return NotFound();
 
+        Response.Headers.CacheControl = "private, no-cache";
+        var etag = new EntityTagHeaderValue($"\"{info.Name}-{info.Length:x}-{info.LastWriteTimeUtc.Ticks:x}\"");
+
+        return PhysicalFile(path, MimeTypeMap.GetMimeType(info.Extension), info.Name, info.LastWriteTimeUtc, etag,
+            enableRangeProcessing: true);
+    }
 
     /// <summary>
     /// Returns cover image for Chapter
