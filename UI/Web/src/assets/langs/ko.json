@@ -4136,7 +4136,6 @@
         "checkout-ready-help": "Stripe 보안 결제창을 열어 갱신을 완료하십시오. 결제가 완료되면 창을 닫고 다시 확인하실 수 있습니다.",
         "pay-now-label": "지금 결제",
         "done-label": "{{common.done}}",
-        "link-sent-error": "갱신을 시작할 수 없습니다. 다시 시도하거나 지원 측으로 문의해 주십시오.",
         "on-file-label": "파일"
     },
     "cancel-license": {

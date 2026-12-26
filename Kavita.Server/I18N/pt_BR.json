@@ -184,7 +184,7 @@
     "report-stats": "Relatório de Estatísticas",
     "process-processed-scrobbling-events": "Processar Eventos de Scrobble Concluídos",
     "remove-from-want-to-read": "Limpeza de Quero Ler",
-    "scan-libraries": "Varrer Bibliotecas",
+    "scan-libraries": "Escanear Bibliotecas",
     "backup": "Backup",
     "update-yearly-stats": "Atualizar Estatísticas Anuais",
     "check-scrobbling-tokens": "Verificar Tokens de Scrobble",
@@ -307,5 +307,6 @@
     "folder-unreadable": "O Kavita não consegue ler esta pasta. Verifique as permissões dela.",
     "theme-already-exists": "Este tema já está instalado",
     "theme-download-failed": "Não foi possível baixar o tema, tente novamente mais tarde",
-    "external-source-host-format": "O Host deve começar com http:// ou https://"
+    "external-source-host-format": "O Host deve começar com http:// ou https://",
+    "kavita-plus-blocked": "Esta conta não pode usar o Kavita . Entre em contato com o suporte: kavitareader@gmail.com."
 }

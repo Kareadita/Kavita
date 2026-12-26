@@ -2116,8 +2116,7 @@
         "checkout-ready-label": "Uw betaling staat klaar",
         "checkout-ready-help": "Open de beveiligde Stripe-betaalpagina om uw verlenging te voltooien. U kunt dit venster sluiten zodra de betaling is gedaan en daarna opnieuw controleren.",
         "pay-now-label": "Betaal nu",
-        "done-label": "{{common.done}}",
-        "link-sent-error": "Het verlengen kan niet worden gestart. Probeer het opnieuw of neem contact op met support."
+        "done-label": "{{common.done}}"
     },
     "cancel-license": {
         "title": "Abonnement opzeggen",

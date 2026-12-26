@@ -3853,8 +3853,7 @@
         "checkout-ready-label": "您的支付已就绪",
         "checkout-ready-help": "请前往安全的 Stripe 支付页面完成续订。支付完成后，可关闭本页并重新检查。",
         "pay-now-label": "立即付款",
-        "done-label": "{{common.done}}",
-        "link-sent-error": "无法启动续订，请再试一次，或者联系客服。"
+        "done-label": "{{common.done}}"
     },
     "cancel-license": {
         "title": "取消订阅",

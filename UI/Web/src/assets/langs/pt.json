@@ -3942,8 +3942,7 @@
         "checkout-ready-label": "O seu checkout está pronto",
         "checkout-ready-help": "Abra o checkout seguro do Stripe para concluir a sua renovação. Pode fechar esta janela assim que o pagamento for concluído e verificar novamente.",
         "pay-now-label": "Pagar agora",
-        "done-label": "{{common.done}}",
-        "link-sent-error": "Não foi possível iniciar a renovação. Por favor, tente novamente ou entre em contacto com o apoio."
+        "done-label": "{{common.done}}"
     },
     "cancel-license": {
         "title": "Cancelar assinatura",
