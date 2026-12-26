@@ -5,4 +5,6 @@ export interface CommonStream {
   order: number;
   visible: boolean;
   smartFilterEncoded?: string;
+  /** Undefined when the server could not read the filter */
+  smartFilterV3?: string;
 }

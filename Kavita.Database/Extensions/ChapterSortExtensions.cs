@@ -13,6 +13,7 @@ namespace Kavita.Database.Extensions;
 public static class ChapterSortExtensions
 {
     private static readonly float[] PageSteps = [0, 20, 30, 50, 100, 150, 200, 250, 300, 500];
+    private static readonly float[] HourSteps = [0, 0.5f, 1, 2, 3, 5, 10, 20];
 
     /// <summary>
     /// Orders chapters by the sort field, then by series and chapter order. Null sorts by <see cref="ChapterSortField.Number"/>
@@ -42,6 +43,13 @@ public static class ChapterSortExtensions
                 .Where(r => r.AppUserId == userId && r.HasBeenRated)
                 .Max(r => (float?) r.Rating), isAscending),
             ChapterSortField.Pages => query.OrderByDirection(c => c.Pages, isAscending),
+            ChapterSortField.LastModified => query.OrderByDirection(c => c.LastModified, isAscending),
+            ChapterSortField.TimeToRead => query.OrderByDirection(c => c.AvgHoursToRead, isAscending),
+            ChapterSortField.WordCount => query.OrderByDirection(c => c.WordCount, isAscending),
+            ChapterSortField.AverageRating => query.OrderByDirection(c => c.AverageExternalRating, isAscending),
+            ChapterSortField.CommunityRating => query
+                .OrderBy(c => !c.Ratings.Any(r => r.HasBeenRated))
+                .ThenByDirection(c => c.Ratings.Where(r => r.HasBeenRated).Average(r => (float?) r.Rating), isAscending),
             ChapterSortField.Random => query.OrderByRandom(c => c.Id, seed),
             ChapterSortField.ReadingListOrder when readingListId != null => query.OrderByDirection(c => c.ReadingListItems
                 .Where(i => i.ReadingListId == readingListId)
@@ -79,6 +87,16 @@ public static class ChapterSortExtensions
                 .Select(c => c.Ratings.Where(r => r.AppUserId == userId && r.HasBeenRated).Max(r => (float?) r.Rating))
                 .ToJumpKeysAsync(JumpKeyExtensions.RatingSteps, isAscending, limit, ct: ct),
             ChapterSortField.Pages => await query.Select(c => (float?) c.Pages).ToJumpKeysAsync(PageSteps, isAscending, limit, ct: ct),
+            ChapterSortField.LastModified => await query.Select(c => (DateTime?) c.LastModified).ToJumpKeysAsync(isAscending, limit, ct: ct),
+            ChapterSortField.TimeToRead => await query.Select(c => (float?) c.AvgHoursToRead).ToJumpKeysAsync(HourSteps, isAscending, limit, ct: ct),
+            // Comics have no words
+            ChapterSortField.WordCount => await query.Select(c => c.WordCount > 0 ? (float?) c.WordCount : null)
+                .ToJumpKeysAsync(JumpKeyExtensions.WordSteps, isAscending, limit, ct: ct),
+            ChapterSortField.AverageRating => await query.Select(c => c.AverageExternalRating > 0 ? (float?) c.AverageExternalRating : null)
+                .ToJumpKeysAsync(JumpKeyExtensions.ExternalRatingSteps, isAscending, limit, ct: ct),
+            ChapterSortField.CommunityRating => await query
+                .Select(c => c.Ratings.Where(r => r.HasBeenRated).Average(r => (float?) r.Rating))
+                .ToJumpKeysAsync(JumpKeyExtensions.RatingSteps, isAscending, limit, isMissingLast: true, ct),
             ChapterSortField.Random or ChapterSortField.ReadingListOrder => [],
             _ => throw new ArgumentOutOfRangeException(nameof(field), field, null),
         };

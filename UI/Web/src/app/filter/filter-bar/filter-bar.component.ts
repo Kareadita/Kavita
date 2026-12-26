@@ -1,17 +1,23 @@
-import {ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, output} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, signal} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
-import {TranslocoDirective} from '@jsverse/transloco';
+import {translate, TranslocoDirective} from '@jsverse/transloco';
+import {ToastrService} from '@openng/ngx-toastr';
 import {EMPTY} from 'rxjs';
 import {catchError} from 'rxjs/operators';
 import {countRules} from '../../_helpers/filter-tree';
+import {FilteredList} from '../../_helpers/filtered-list';
 import {FieldCatalogue} from '../../_models/metadata/v3/field-catalogue';
-import {Filter, FilterSort} from '../../_models/metadata/v3/filter';
-import {DrawerService, TypedOffcanvasRef} from '../../_services/drawer.service';
+import {FilterSort} from '../../_models/metadata/v3/filter';
+import {FilterEntity} from '../../_models/metadata/v3/filter-entity';
+import {SavedFilter} from '../../_models/metadata/v3/saved-filter';
+import {AccountService} from '../../_services/account.service';
+import {BreakpointService} from '../../_services/breakpoint.service';
+import {DrawerService,TypedOffcanvasRef} from '../../_services/drawer.service';
 import {FilterV3Service} from '../../_services/filter-v3.service';
-import {FilterDrawerComponent} from '../filter-drawer/filter-drawer.component';
+import {FilterDrawerComponent, FilterDrawerResult} from '../filter-drawer/filter-drawer.component';
 import {FilterSortComponent} from '../filter-sort/filter-sort.component';
 
-/** The sort and the Filter button of a page. The page owns the filter and loads the results */
+/** The sort, the Filter button and the save buttons of a page. The list owns the filter and loads the results */
 @Component({
   selector: 'app-filter-bar',
   imports: [TranslocoDirective, FilterSortComponent],
@@ -22,16 +28,23 @@ import {FilterSortComponent} from '../filter-sort/filter-sort.component';
 export class FilterBarComponent {
   private readonly drawerService = inject(DrawerService);
   private readonly filterService = inject(FilterV3Service);
+  private readonly accountService = inject(AccountService);
+  private readonly toastr = inject(ToastrService);
+  protected readonly breakpointService = inject(BreakpointService);
 
-  filter = input.required<Filter>();
+  list = input.required<FilteredList<FilterEntity>>();
   /** Offers to switch between series and issues. The page then gets a filter for the other entity */
   canSwitchEntity = input(false);
 
-  changed = output<Filter>();
-
   // The error interceptor has already shown the reason
   protected readonly catalogue = toSignal(this.filterService.getCatalogue().pipe(catchError(() => EMPTY)));
-  protected readonly ruleCount = computed(() => countRules(this.filter().root));
+  protected readonly ruleCount = computed(() => countRules(this.list().filter().root));
+  protected readonly canSave = computed(() => !this.accountService.hasReadOnlyRole());
+  protected readonly changedFilter = computed(() => {
+    const saved = this.list().savedFilter()?.saved;
+    return saved && this.canSave() && this.list().isSavedFilterEdited() && this.filterService.isOwn(saved) ? saved : undefined;
+  });
+  protected isSaving = signal(false);
 
   private drawer: TypedOffcanvasRef<FilterDrawerComponent> | undefined;
 
@@ -40,18 +53,35 @@ export class FilterBarComponent {
   }
 
   protected changeSort(sort: FilterSort) {
-    this.changed.emit({...this.filter(), sort});
+    this.list().apply({...this.list().filter(), sort});
   }
 
-  protected openDrawer(catalogue: FieldCatalogue) {
+  protected saveChanges(saved: SavedFilter) {
+    const list = this.list();
+    const stored = {...list.filter(), name: saved.name};
+
+    this.isSaving.set(true);
+    this.filterService.save(stored).subscribe({
+      next: updated => {
+        this.isSaving.set(false);
+        this.toastr.success(translate('toasts.smart-filter-changes-saved', {name: updated.name}));
+        list.markSaved({saved: updated, stored});
+      },
+      error: () => this.isSaving.set(false),
+    });
+  }
+
+  protected openDrawer(catalogue: FieldCatalogue, startsSaving = false) {
     this.drawer = this.drawerService.open(FilterDrawerComponent, {
       position: 'end',
       panelClass: 'offcanvas-wide',
       ariaLabelledBy: 'filter-drawer-title',
     });
-    this.drawer.setInput('filter', this.filter());
+    this.drawer.setInput('filter', this.list().filter());
     this.drawer.setInput('catalogue', catalogue);
     this.drawer.setInput('canSwitchEntity', this.canSwitchEntity());
-    this.drawer.closed.subscribe((filter: Filter) => this.changed.emit(filter));
+    this.drawer.setInput('savedFilter', this.list().savedFilter());
+    this.drawer.setInput('startsSaving', startsSaving);
+    this.drawer.closed.subscribe(({filter, savedFilter}: FilterDrawerResult) => this.list().apply(filter, savedFilter));
   }
 }

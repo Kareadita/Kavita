@@ -21,6 +21,7 @@ export class ChapterResultCardComponent {
   card = input.required<ChapterResultCard>();
   /** Number of issues in all the results */
   maxIndex = input.required<number>();
+  allowSelection = input(true);
 
   /** Issues whose data changed, such as their progress */
   changed = output<StandaloneChapter[]>();
@@ -33,8 +34,9 @@ export class ChapterResultCardComponent {
     return CardEntityFactory.chapter(chapter, chapter.seriesId, chapter.libraryId, {libraryType: chapter.libraryType});
   });
 
-  protected readonly groupConfig = this.configFactory.forChapterGroup();
-  protected readonly chapterConfig = computed<BaseCardConfiguration<Chapter>>(() => this.configFactory.forChapterResult(this.card().chapters[0]));
+  protected readonly groupConfig = computed(() => ({...this.configFactory.forChapterGroup(), allowSelection: this.allowSelection()}));
+  protected readonly chapterConfig = computed<BaseCardConfiguration<Chapter>>(() =>
+    ({...this.configFactory.forChapterResult(this.card().chapters[0]), allowSelection: this.allowSelection()}));
 
   protected updateChapter(chapter: Chapter) {
     this.changed.emit([{...this.card().chapters[0], ...chapter}]);

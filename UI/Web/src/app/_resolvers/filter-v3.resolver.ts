@@ -1,7 +1,6 @@
 import {inject} from '@angular/core';
 import {RedirectCommand, ResolveFn, Router} from '@angular/router';
-import {catchError, map, of, switchMap} from 'rxjs';
-import {withOfferedComparisons} from '../_helpers/filter-tree';
+import {catchError, of} from 'rxjs';
 import {Filter} from '../_models/metadata/v3/filter';
 import {FilterV3Service} from '../_services/filter-v3.service';
 
@@ -18,11 +17,7 @@ export const filterV3Resolver: ResolveFn<Filter | null> = (route, state) => {
   // A v3 string is one parameter and can sit beside others like title. A v2 string is itself several parameters
   const encodedFilter = route.queryParamMap.keys.find(key => key.startsWith('3.')) ?? state.url.substring(queryStart + 1);
 
-  return filterService.decode(encodedFilter).pipe(
-    switchMap(filter => filterService.getCatalogue().pipe(
-      map(catalogue => withOfferedComparisons(filter, catalogue)),
-      catchError(() => of(filter)),
-    )),
+  return filterService.decodeForEditing(encodedFilter).pipe(
     // The error interceptor has already shown the reason
     catchError(() => of(new RedirectCommand(router.parseUrl('/all-filters')))),
   );

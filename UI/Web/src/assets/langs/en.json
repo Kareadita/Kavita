@@ -961,7 +961,11 @@
 
     "filter-bar": {
         "filter": "{{common.filter}}",
-        "rule-count-alt": "Rules: {{count}}"
+        "rule-count-alt": "Rules: {{count}}",
+        "update": "Update",
+        "update-name": "Update \"{{name}}\"",
+        "save-as": "Save as smart filter",
+        "clear": "{{common.clear}}"
     },
 
     "filter-sort": {
@@ -990,7 +994,28 @@
         "rule-removed": "Rule removed",
         "group-removed": "Group removed",
         "rules-cleared": "Rules cleared",
-        "undo": "Undo"
+        "undo": "Undo",
+        "edited-label": "Edited",
+        "open-saved": "Open saved",
+        "open-saved-alt": "Open a saved filter",
+        "update": "Update",
+        "save-as": "Save as",
+        "view-all": "View all smart filters",
+        "name-label": "Smart filter name",
+        "copy-name": "{{name}} (copy)",
+        "name-taken": "You already have \"{{name}}\". Saving replaces it.",
+        "dashboard-label": "Show on dashboard",
+        "side-nav-label": "Show in side nav",
+        "cancel": "{{common.cancel}}",
+        "save": "{{common.save}}",
+        "replace": "Replace"
+    },
+
+    "saved-filter-menu": {
+        "filter-label": "{{common.filter}}",
+        "close": "{{common.close}}",
+        "no-matches": "Nothing matches",
+        "view-all": "View all smart filters"
     },
 
     "filter-group": {
@@ -1102,7 +1127,7 @@
 
     "all-filters": {
         "title": "All Smart Filters",
-        "description": "Smart filters are saved filters that can be bound against the side nav and dashboard. You can create them for Series and Reading Lists by giving a name and using Save button.",
+        "description": "Smart filters are saved filters that can be bound against the side nav and dashboard. You can create them for Series, Issues and Reading Lists by filtering a page and saving it with a name.",
         "count": "{{count}} Total Smart Filters"
     },
 
@@ -5155,6 +5180,10 @@
         "confirm-delete-smart-filter": "Are you sure you want to delete this Smart Filter?",
         "smart-filter-deleted": "Smart Filter Deleted",
         "smart-filter-updated": "Created/Updated smart filter",
+        "smart-filter-saved": "Saved \"{{name}}\"",
+        "smart-filter-changes-saved": "Updated \"{{name}}\"",
+        "smart-filter-dashboard-failed": "\"{{name}}\" was saved, but could not be added to your dashboard",
+        "smart-filter-side-nav-failed": "\"{{name}}\" was saved, but could not be added to your side nav",
         "external-source-already-exists": "An External Source already exists with the same Name/Host/API Key",
         "tokens-expired": "One or more Connection tokens have expired. Scrobbling/Syncing are paused until you re-generate it in Kavita+ > Connections",
         "collection-tag-deleted": "Collection Tag deleted",

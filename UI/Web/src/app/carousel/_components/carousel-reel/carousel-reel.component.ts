@@ -97,6 +97,8 @@ export class CarouselReelComponent<T> {
   currentPage = signal<number>(1);
   pageSize = input(20);
   nextPageLoader = input<NextPageLoader<T> | null>(null);
+  /** Pages there are in all, when known. Without it, a first page with fewer than pageSize items counts as the only one */
+  pageCount = input<number>();
 
   paginationEnabled = computed(() => this.nextPageLoader() != null);
   loadingNextPage = signal(false);
@@ -110,7 +112,7 @@ export class CarouselReelComponent<T> {
   isNextDisabled = computed(() => {
     return this.isEnd()
       && (!this.paginationEnabled()
-        || this.items().length < this.pageSize()
+        || (this.pageCount() === undefined && this.items().length < this.pageSize())
         || this.currentPage() >= this.totalPages());
   });
 
@@ -152,7 +154,7 @@ export class CarouselReelComponent<T> {
 
     this.loadingNextPage.set(false);
     this.currentPage.set(1);
-    this.totalPages.set(DEFAULT_TOTAL_PAGES);
+    this.totalPages.set(this.pageCount() ?? DEFAULT_TOTAL_PAGES);
 
     this.lastAppendedItems = null;
   }

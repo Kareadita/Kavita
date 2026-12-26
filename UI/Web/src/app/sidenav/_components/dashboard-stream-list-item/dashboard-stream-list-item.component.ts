@@ -4,7 +4,7 @@ import {TranslocoDirective} from "@jsverse/transloco";
 import {DashboardStream} from "../../../_models/dashboard/dashboard-stream";
 import {StreamNamePipe} from "../../../_pipes/stream-name.pipe";
 import {StreamType} from "../../../_models/dashboard/stream-type.enum";
-import {FilterUtilitiesService} from "../../../shared/_services/filter-utilities.service";
+import {getSmartFilterLink} from "../../../_helpers/smart-filter-link";
 
 @Component({
   selector: 'app-dashboard-stream-list-item',
@@ -18,7 +18,7 @@ export class DashboardStreamListItemComponent {
   item = input.required<DashboardStream>();
   position = input.required<number>();
   loadFilterUrl = computed(() => {
-    return this.baseUrl + FilterUtilitiesService.getFilterLink(this.item().entityType, this.item().smartFilterEncoded ?? '');
+    return this.baseUrl + getSmartFilterLink(this.item());
   });
 
   hide = output<DashboardStream>();

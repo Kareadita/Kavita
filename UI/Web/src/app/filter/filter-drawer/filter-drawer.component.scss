@@ -13,6 +13,18 @@
   }
 }
 
+.titles {
+  min-width: 0;
+}
+
+.open-name {
+  color: var(--accent-text-color);
+}
+
+.saved-menu:not(.sheet) {
+  width: 20rem;
+}
+
 .chosen {
   color: var(--btn-primary-text-color);
   background-color: var(--btn-primary-bg-color);
@@ -32,4 +44,15 @@
 
 .footer {
   border-top: 1px solid var(--hr-color);
+}
+
+@media (max-width: 576px) {
+  .actions {
+    flex-wrap: wrap;
+  }
+
+  .apply {
+    order: -1;
+    flex-basis: 100%;
+  }
 }

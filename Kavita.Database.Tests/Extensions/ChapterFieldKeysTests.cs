@@ -58,14 +58,19 @@ public class ChapterFieldKeysTests
     {
         string[] expected =
         [
+            "chapter.averageRating",
+            "chapter.communityRating",
             "chapter.dateAdded",
+            "chapter.lastModified",
             "chapter.number",
             "chapter.pages",
             "chapter.random",
             "chapter.readLast",
             "chapter.readingListOrder",
             "chapter.releaseDate",
+            "chapter.timeToRead",
             "chapter.userRating",
+            "chapter.wordCount",
         ];
 
         Assert.Equal(expected, ChapterFieldKeys.Sorts.Values.Order(StringComparer.Ordinal));

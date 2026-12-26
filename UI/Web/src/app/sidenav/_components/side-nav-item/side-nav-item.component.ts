@@ -136,7 +136,8 @@ export class SideNavItemComponent {
     const fragment = this.fragment();
 
     if (queryParams && Object.keys(queryParams).length !== 0) {
-      this.router.navigateByUrl(this.link() + '?' + queryParams);
+      // A page can change its filter without the router knowing, and then the router takes this for the page it is on
+      this.router.navigateByUrl(this.link() + '?' + queryParams, {onSameUrlNavigation: 'reload'});
       return;
     } else if (fragment) {
       this.router.navigateByUrl(this.link() + '#' + fragment);

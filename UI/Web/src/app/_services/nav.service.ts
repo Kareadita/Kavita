@@ -10,7 +10,8 @@ import {
   signal
 } from '@angular/core';
 import {filter} from 'rxjs';
-import {HttpClient} from "@angular/common/http";
+import {HttpClient, HttpContext} from "@angular/common/http";
+import {SKIP_ERROR_TOAST} from "../_interceptors/error.interceptor";
 import {environment} from "../../environments/environment";
 import {SideNavStream} from "../_models/sidenav/sidenav-stream";
 import {TextResonse} from "../_types/text-response";
@@ -147,8 +148,9 @@ export class NavService {
     return this.httpClient.post(this.baseUrl + 'stream/update-sidenav-stream', stream, TextResonse);
   }
 
-  createSideNavStream(smartFilterId: number) {
-    return this.httpClient.post<SideNavStream>(this.baseUrl + 'stream/add-sidenav-stream?smartFilterId=' + smartFilterId, {});
+  createSideNavStream(smartFilterId: number, skipErrorToast = false) {
+    return this.httpClient.post<SideNavStream>(this.baseUrl + 'stream/add-sidenav-stream?smartFilterId=' + smartFilterId, {},
+      {context: new HttpContext().set(SKIP_ERROR_TOAST, skipErrorToast)});
   }
 
   createSideNavStreamFromExternalSource(externalSourceId: number) {

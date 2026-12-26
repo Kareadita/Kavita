@@ -34,6 +34,7 @@
             [items]="data"
             [title]="stream.name"
             [nextPageLoader]="smartFilterNextPage(stream)"
+            [pageCount]="streamPageCounts()[stream.id]"
             (sectionClick)="handleFilterSectionClick(stream)"
           >
             <ng-template #carouselItem let-item let-idx>
@@ -41,6 +42,10 @@
                 @case (FilterEntityType.Series) {
                   <app-entity-card [entity]="item" [config]="seriesConfig()" (reload)="reloadStream(stream.id, true)"
                                    (dataChanged)="reloadStream(stream.id)" />
+                }
+                @case (FilterEntityType.Chapter) {
+                  <app-chapter-result-card [card]="item" [maxIndex]="data.length" [allowSelection]="false"
+                                           (reload)="reloadStream(stream.id)" (changed)="reloadStream(stream.id)" />
                 }
                 @case (FilterEntityType.ReadingList) {
                   <app-entity-card [entity]="item" [index]="idx" [maxIndex]="data.length" [config]="readingListConfig()">

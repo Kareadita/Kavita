@@ -181,6 +181,11 @@ public class ChapterRepositoryFilterTests(ITestOutputHelper outputHelper) : Abst
     [InlineData(ChapterSortField.ReadLast, "? 2 A, 2024-03 1 C, 2024-05 1 D", "2024-05 1 D, 2024-03 1 C, ? 2 A")]
     [InlineData(ChapterSortField.UserRating, "? 2 A, 3.5 1 C, 5 1 D", "5 1 D, 3.5 1 C, ? 2 A")]
     [InlineData(ChapterSortField.Pages, "0 1 A, 20 2 B, 500 1 D", "500 1 D, 20 2 C, 0 1 A")]
+    [InlineData(ChapterSortField.LastModified, "2024-01 2 A, 2024-02 1 C, 2025-01 1 D", "2025-01 1 D, 2024-02 1 C, 2024-01 2 B")]
+    [InlineData(ChapterSortField.TimeToRead, "0 2 A, 2 1 C, 20 1 D", "20 1 D, 2 1 C, 0 2 B")]
+    [InlineData(ChapterSortField.WordCount, "? 2 A, 5000 1 C, 100000 1 D", "100000 1 D, 5000 1 C, ? 2 A")]
+    [InlineData(ChapterSortField.AverageRating, "? 2 A, 70 1 C, 90 1 D", "90 1 D, 70 1 C, ? 2 A")]
+    [InlineData(ChapterSortField.CommunityRating, "3.5 1 C, 5 1 D, ? 2 A", "5 1 D, 3.5 1 C, ? 2 A")]
     [InlineData(ChapterSortField.Random, "", "")]
     [InlineData(ChapterSortField.ReadingListOrder, "", "")]
     public async Task JumpKeys_StartWhereTheListHasThem(ChapterSortField field, string ascending, string descending)
@@ -207,13 +212,20 @@ public class ChapterRepositoryFilterTests(ITestOutputHelper outputHelper) : Abst
         var list = new ReadingListBuilder("List").WithAppUserId(user.Id)
             .WithItem(new ReadingListItemBuilder(0, series.Id, volume.Id, d.Id).Build()).Build();
         context.ReadingList.Add(list);
+        (c.WordCount, d.WordCount) = (6000, 120_000);
+        (c.AverageExternalRating, d.AverageExternalRating) = (75, 100);
         await context.SaveChangesAsync();
 
         // Saving stamps both dates with today
-        DateTime[] added = [new(2024, 1, 3), new(2024, 1, 20), new(2024, 2, 1), new(2025, 1, 1)];
-        foreach (var (chapter, date) in volume.Chapters.Zip(added))
+        DateTime[] dates = [new(2024, 1, 3), new(2024, 1, 20), new(2024, 2, 1), new(2025, 1, 1)];
+        float[] hours = [0.2f, 0.4f, 2, 30];
+        for (var i = 0; i < 4; i++)
         {
-            await context.Chapter.Where(x => x.Id == chapter.Id).ExecuteUpdateAsync(s => s.SetProperty(x => x.Created, date));
+            var (id, date, hour) = (volume.Chapters[i].Id, dates[i], hours[i]);
+            await context.Chapter.Where(x => x.Id == id).ExecuteUpdateAsync(s => s
+                .SetProperty(x => x.Created, date)
+                .SetProperty(x => x.LastModified, date)
+                .SetProperty(x => x.AvgHoursToRead, hour));
         }
         await context.AppUserProgresses.Where(p => p.ChapterId == c.Id).ExecuteUpdateAsync(s => s.SetProperty(p => p.LastModified, new DateTime(2024, 3, 1)));
         await context.AppUserProgresses.Where(p => p.ChapterId == d.Id).ExecuteUpdateAsync(s => s.SetProperty(p => p.LastModified, new DateTime(2024, 5, 1)));

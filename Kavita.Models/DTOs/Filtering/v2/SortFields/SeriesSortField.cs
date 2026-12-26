@@ -60,6 +60,12 @@ public enum SeriesSortField
     /// <remarks>v3 only, admin only</remarks>
     [Description("Metadata Expires")]
     MetadataExpires = 13,
+    /// <remarks>v3 only</remarks>
+    [Description("Pages")]
+    Pages = 14,
+    /// <remarks>v3 only</remarks>
+    [Description("Word Count")]
+    WordCount = 15,
 }
 
 

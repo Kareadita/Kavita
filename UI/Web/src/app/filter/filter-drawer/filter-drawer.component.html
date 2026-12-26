@@ -4,9 +4,33 @@
                            [minWidth]="400" [maxWidth]="maxWidth()" />
   }
 
-  <div class="offcanvas-header">
-    <h5 #heading class="offcanvas-title" id="filter-drawer-title" tabindex="-1">{{t('title')}}</h5>
-    <button type="button" class="btn-close" ngbAutofocus [attr.aria-label]="t('close')" (click)="close()"></button>
+  <div class="offcanvas-header gap-2">
+    <div class="titles flex-fill">
+      <h5 #heading class="offcanvas-title" id="filter-drawer-title" tabindex="-1">{{t('title')}}</h5>
+      @if (openFilter(); as open) {
+        <div class="open-name d-flex align-items-center">
+          <span class="text-truncate">{{open.saved.name}}</span>
+          @if (isEdited()) {
+            <span class="mx-1 dot-separator"></span>
+            <span class="flex-shrink-0">{{t('edited-label')}}</span>
+          }
+        </div>
+      }
+    </div>
+    @if (openableFilters().length > 0) {
+      <div ngbDropdown #savedDropdown="ngbDropdown" class="flex-shrink-0" autoClose="outside" [display]="breakpointService.isMobile() ? 'static' : 'dynamic'">
+        <button type="button" ngbDropdownToggle class="btn btn-secondary-text no-caret" aria-haspopup="dialog">
+          <i class="fa-solid fa-folder-open me-1" aria-hidden="true"></i>{{t('open-saved')}}
+        </button>
+        <div ngbDropdownMenu role="dialog" class="picker-menu saved-menu" [class.sheet]="breakpointService.isMobile()" [attr.aria-label]="t('open-saved-alt')">
+          @if (savedDropdown.isOpen()) {
+            <app-saved-filter-menu [filters]="openableFilters()" [selectedId]="openFilter()?.saved?.id"
+                                   (picked)="openSaved($event, savedDropdown)" (closed)="savedDropdown.close()" />
+          }
+        </div>
+      </div>
+    }
+    <button type="button" class="btn-close position-static flex-shrink-0 m-0" ngbAutofocus [attr.aria-label]="t('close')" (click)="close()"></button>
   </div>
 
   <div class="offcanvas-body pt-0">
@@ -67,13 +91,24 @@
         <button type="button" class="btn btn-outline-secondary" (click)="undoRemoval(step)">{{t('undo')}}</button>
       </div>
     }
-    <div class="d-flex justify-content-between gap-2">
-      <button type="button" class="btn btn-secondary-text" [disabled]="!hasRules()" (click)="clear()">{{t('clear')}}</button>
-      @let total = count();
-      <button type="button" class="btn btn-primary" [disabled]="isApplying()" (click)="apply()">
-        {{total === undefined ? t('show-results') : t('show-count', {results: total | filterResultCount: draft().entity})}}
-      </button>
-      <span class="visually-hidden" aria-live="polite">{{total === undefined ? '' : (total | filterResultCount: draft().entity)}}</span>
-    </div>
+    @if (isNaming()) {
+      <app-filter-save-form [filter]="usableDraft()" [suggestedName]="suggestedName()" [savedFilters]="savedFilters()"
+                            (saved)="onSaved($event)" (cancelled)="cancelNaming()" />
+    } @else {
+      <div class="actions d-flex align-items-center gap-2">
+        <button type="button" class="btn btn-secondary-text me-auto" [disabled]="!hasRules()" (click)="clear()">{{t('clear')}}</button>
+        @if (updatableFilter(); as saved) {
+          <button type="button" class="btn btn-outline-secondary" [disabled]="!isEdited() || isBusy()" (click)="saveChanges(saved)">{{t('update')}}</button>
+        }
+        @if (canSave()) {
+          <button #saveAsButton type="button" class="btn btn-outline-secondary" [disabled]="isBusy()" (click)="isNaming.set(true)">{{t('save-as')}}</button>
+        }
+        @let total = count();
+        <button type="button" class="btn btn-primary apply" [disabled]="isBusy()" (click)="apply()">
+          {{total === undefined ? t('show-results') : t('show-count', {results: total | filterResultCount: draft().entity})}}
+        </button>
+        <span class="visually-hidden" aria-live="polite">{{total === undefined ? '' : (total | filterResultCount: draft().entity)}}</span>
+      </div>
+    }
   </div>
 </ng-container>

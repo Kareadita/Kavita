@@ -115,7 +115,7 @@ export class CustomizeSidenavStreamsComponent implements OnDestroy {
         this.formModel.update(m => ({...m, accessibilityMode: true}));
       }
 
-      this.allSmartFilters.set(results[1]);
+      this.allSmartFilters.set(results[1].filter(f => f.filter !== null));
       this.allExternalSources.set(results[2]);
     });
   }

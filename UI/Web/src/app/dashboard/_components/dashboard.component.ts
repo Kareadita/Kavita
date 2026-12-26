@@ -36,13 +36,14 @@ import {QueryContext} from "../../_models/metadata/v2/query-context";
 import {LicenseService} from "../../_services/license.service";
 import {EntityCardComponent} from "../../cards/entity-card/entity-card.component";
 import {CardConfigFactory} from "../../_services/card-config-factory.service";
-import {CardEntity, CardEntityFactory, ReadingListCardEntity, SeriesCardEntity} from "../../_models/card/card-entity";
+import {CardEntity, CardEntityFactory} from "../../_models/card/card-entity";
+import {FilterRowCard} from "../../_helpers/filter-row";
+import {ChapterResultCardComponent} from "../../cards/chapter-result-card/chapter-result-card.component";
 import {PromotedIconComponent} from "../../shared/_components/promoted-icon/promoted-icon.component";
 import {FilterEntityType, renderableFilterEntityTypes} from "../../_models/metadata/v2/filter-entity-type";
-import {ReadingListService} from "../../_services/reading-list.service";
-import {PersonService} from "../../_services/person.service";
-import {AnnotationService} from "../../_services/annotation.service";
+import {FilterV3Service} from "../../_services/filter-v3.service";
 import {ScrobbleProviderNamePipe} from "../../_pipes/scrobble-provider-name.pipe";
+import {getSmartFilterLink} from "../../_helpers/smart-filter-link";
 import {FilterUtilitiesService} from "../../shared/_services/filter-utilities.service";
 import {AccountService} from "../../_services/account.service";
 import {LibraryService} from "../../_services/library.service";
@@ -83,7 +84,7 @@ const dashboardReloadEvents: string[] = [EVENTS.DashboardUpdate, EVENTS.SeriesAd
   styleUrls: ['./dashboard.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [SideNavCompanionBarComponent, CarouselReelComponent, TranslocoDirective,
-    NgTemplateOutlet, LoadingComponent, EntityCardComponent, PromotedIconComponent, DashboardEmptyStateComponent,
+    NgTemplateOutlet, LoadingComponent, EntityCardComponent, ChapterResultCardComponent, PromotedIconComponent, DashboardEmptyStateComponent,
     EmptyStateComponent, RouterLink]
 })
 export class DashboardComponent {
@@ -95,9 +96,7 @@ export class DashboardComponent {
   protected readonly accountService = inject(AccountService);
   private readonly libraryService = inject(LibraryService);
   protected readonly seriesService = inject(SeriesService);
-  private readonly readingListService = inject(ReadingListService);
-  private readonly personService = inject(PersonService);
-  private readonly annotationService = inject(AnnotationService);
+  private readonly filterService = inject(FilterV3Service);
   private readonly router = inject(Router);
   protected readonly imageService = inject(ImageService);
   private readonly messageHub = inject(MessageHubService);
@@ -132,6 +131,8 @@ export class DashboardComponent {
 
   private loadSubscription?: Subscription;
   protected readonly streamData = signal<Record<number, any[]>>({});
+  /** Pages of results per smart filter stream */
+  protected streamPageCounts = signal<Record<number, number>>({});
 
   private streamCount = signal(0);
   private streamResults = signal<Record<number, StreamResult>>({});
@@ -200,24 +201,11 @@ export class DashboardComponent {
     }
   }
 
-  smartFilterNextPage(stream: DashboardStream): NextPageLoader<SeriesCardEntity | ReadingListCardEntity> | null {
-    const filter = stream.smartFilterDecoded;
-    if (!filter) return null;
+  smartFilterNextPage(stream: DashboardStream): NextPageLoader<FilterRowCard> | null {
+    const request = stream.smartFilterRequest;
+    if (!request) return null;
 
-    switch (stream.entityType) {
-      case FilterEntityType.Series:
-        return (pageNum: number, pageSize: number) => {
-          return this.seriesService.getAllSeriesV2(pageNum, pageSize, filter, QueryContext.Dashboard)
-            .pipe(mapPaginatedResult(series => CardEntityFactory.series(series)));
-        }
-      case FilterEntityType.ReadingList:
-        return (pageNum: number, pageSize: number) => {
-          return this.readingListService.getAllReadingLists(filter, pageNum, pageSize)
-            .pipe(mapPaginatedResult(rl => CardEntityFactory.readingList(rl)));
-        }
-    }
-
-    return null;
+    return (pageNum: number, pageSize: number) => this.filterService.getRowPage(request, pageNum, pageSize);
   }
 
   onDeckNextPage(stream: DashboardStream) {
@@ -291,21 +279,14 @@ export class DashboardComponent {
         return this.seriesService.getRecentlyUpdatedSeries(1, 20)
           .pipe(map(d => d.map(series => CardEntityFactory.recentlyUpdatedSeries(series))));
       case StreamType.SmartFilter:
-        return this.filterUtilityService.decodeFilter(s.smartFilterEncoded!).pipe(
-          switchMap(filter => {
-            s.smartFilterDecoded = filter;
-            switch (s.entityType) {
-              case FilterEntityType.Series:
-                return this.seriesService.getAllSeriesV2(0, 20, filter, QueryContext.Dashboard).pipe(map(d => d.result.map(series => CardEntityFactory.series(series))));
-              case FilterEntityType.ReadingList:
-                return this.readingListService.getAllReadingLists(filter, 0, 20).pipe(map(d => d.result.map(rl => CardEntityFactory.readingList(rl))));
-              case FilterEntityType.Person:
-                return this.personService.getAuthorsToBrowse(filter, 0, 20).pipe(map(d => d.result));
-              case FilterEntityType.Annotation:
-                return this.annotationService.getAllAnnotationsFiltered(filter, 0, 20).pipe(map(d => d.result));
-              case FilterEntityType.Chapter:
-                return of([]);
-            }
+        return this.filterService.openRow(s.smartFilterV3 ?? s.smartFilterEncoded!).pipe(
+          switchMap(request => {
+            s.smartFilterRequest = request;
+            return this.filterService.getRowPage(request);
+          }),
+          map(({result, pagination}) => {
+            this.streamPageCounts.update(counts => ({...counts, [s.id]: pagination.totalPages}));
+            return result;
           }));
       case StreamType.MoreInGenre:
         return this.metadataService.getAllGenres([], QueryContext.Dashboard).pipe(
@@ -373,20 +354,7 @@ export class DashboardComponent {
   }
 
   async handleFilterSectionClick(stream: DashboardStream) {
-    switch (stream.entityType) {
-      case FilterEntityType.Series:
-        await this.router.navigateByUrl('all-series?' + stream.smartFilterEncoded);
-        break;
-      case FilterEntityType.ReadingList:
-        await this.router.navigateByUrl('lists?' + stream.smartFilterEncoded);
-        break;
-      case FilterEntityType.Annotation:
-        await this.router.navigateByUrl('browse/annotations?' + stream.smartFilterEncoded);
-        break;
-      case FilterEntityType.Person:
-        await this.router.navigateByUrl('browse/people?' + stream.smartFilterEncoded);
-        break;
-    }
+    await this.router.navigateByUrl(getSmartFilterLink(stream));
   }
 
   // TODO: See if we can put this into the carousel and have a custom tokens (not in the original list) to forward to a callback handler

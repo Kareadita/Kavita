@@ -217,7 +217,7 @@ public class FilterService(IUnitOfWork unitOfWork, ILocalizationService localiza
         var seriesSorts = SeriesFieldKeys.Sorts
             .Where(s => isAdmin || !SeriesFieldTable.AdminOnlySorts.Contains(s.Key))
             .Select(s => new SortRow(s.Value, SeriesFieldTable.KavitaPlusSorts.Contains(s.Key)));
-        var chapterSorts = ChapterFieldKeys.Sorts.Select(s => new SortRow(s.Value, false,
+        var chapterSorts = ChapterFieldKeys.Sorts.Select(s => new SortRow(s.Value, ChapterFieldTable.KavitaPlusSorts.Contains(s.Key),
             s.Key == ChapterSortField.ReadingListOrder ? ChapterFieldKeys.Fields[ChapterFilterField.ReadingLists] : null));
         var readingListSorts = ReadingListFieldKeys.Sorts.Values.Select(key => new SortRow(key, false));
         var personSorts = PersonFieldKeys.Sorts.Values.Select(key => new SortRow(key, false));

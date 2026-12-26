@@ -30,4 +30,20 @@ public enum ChapterSortField
     /// </summary>
     [Description("Reading List Order")]
     ReadingListOrder = 8,
+    [Description("Last Modified")]
+    LastModified = 9,
+    [Description("Time to Read")]
+    TimeToRead = 10,
+    [Description("Word Count")]
+    WordCount = 11,
+    /// <summary>
+    /// Kavita+ external average rating
+    /// </summary>
+    [Description("Average Rating")]
+    AverageRating = 12,
+    /// <summary>
+    /// Average of every user's rating on this server
+    /// </summary>
+    [Description("Community Rating")]
+    CommunityRating = 13,
 }

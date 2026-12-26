@@ -54,6 +54,8 @@ public static class ChapterFieldTable
 
     public static readonly FrozenDictionary<string, FilterFieldDefinition> ByKey = Rows.Values.ToFrozenDictionary(row => row.Key);
 
+    public static readonly FrozenSet<ChapterSortField> KavitaPlusSorts = new[] { ChapterSortField.AverageRating }.ToFrozenSet();
+
     private static FilterFieldDefinition Person(ChapterFilterField field, FilterFieldCategory category, PersonRole role)
     {
         return Row(field, category, FilterValueType.IdList, IdList, FilterOptionSource.Search) with { Role = role };

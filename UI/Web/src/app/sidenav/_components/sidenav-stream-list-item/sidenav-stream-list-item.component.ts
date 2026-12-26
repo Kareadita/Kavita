@@ -4,7 +4,7 @@ import {SideNavStream} from "../../../_models/sidenav/sidenav-stream";
 import {StreamNamePipe} from "../../../_pipes/stream-name.pipe";
 import {TranslocoDirective} from "@jsverse/transloco";
 import {SideNavStreamType} from "../../../_models/sidenav/sidenav-stream-type.enum";
-import {FilterUtilitiesService} from "../../../shared/_services/filter-utilities.service";
+import {getSmartFilterLink} from "../../../_helpers/smart-filter-link";
 
 @Component({
   selector: 'app-sidenav-stream-list-item',
@@ -30,7 +30,7 @@ export class SidenavStreamListItemComponent {
     return host + 'login' + (!!apiKey ? 'apiKey=' + apiKey : '');
   });
   loadFilterUrl = computed(() => {
-    return this.baseUrl + FilterUtilitiesService.getFilterLink(this.item().entityType, this.item().smartFilterEncoded ?? '');
+    return this.baseUrl + getSmartFilterLink(this.item());
   });
 
   protected readonly SideNavStreamType = SideNavStreamType;

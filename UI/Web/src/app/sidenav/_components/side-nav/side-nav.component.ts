@@ -29,6 +29,7 @@ import {BreakpointService} from "../../../_services/breakpoint.service";
 import {ActionItem} from "../../../_models/actionables/action-item";
 import {Action} from "../../../_models/actionables/action";
 import {ActionResult} from "../../../_models/actionables/action-result";
+import {getSmartFilterQuery} from "../../../_helpers/smart-filter-link";
 import {FilterUtilitiesService} from "../../../shared/_services/filter-utilities.service";
 import {EVENTS, MessageHubService} from "../../../_services/message-hub.service";
 import {ImageService} from "../../../_services/image.service";
@@ -239,6 +240,7 @@ export class SideNavComponent {
     });
   }
 
+  protected readonly getSmartFilterQuery = getSmartFilterQuery;
   protected readonly WikiLink = WikiLink;
   protected readonly ItemLimit = 13;
   protected readonly SideNavStreamType = SideNavStreamType;

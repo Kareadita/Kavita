@@ -2,9 +2,18 @@ app-filter-sort {
   max-width: 16rem;
 }
 
+.save {
+  max-width: 22rem;
+}
+
 @media (max-width: 576px) {
   app-filter-sort {
+    min-width: 10rem;
     max-width: 11rem;
+  }
+
+  .save {
+    order: 1;
   }
 
   // Off screen instead of removed, so the button keeps its name

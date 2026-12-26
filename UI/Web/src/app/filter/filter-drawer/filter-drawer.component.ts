@@ -10,17 +10,20 @@ import {
   signal,
   viewChild
 } from '@angular/core';
-import {takeUntilDestroyed, toObservable} from '@angular/core/rxjs-interop';
-import {TranslocoDirective} from '@jsverse/transloco';
-import {NgbActiveOffcanvas} from '@ng-bootstrap/ng-bootstrap';
+import {takeUntilDestroyed, toObservable, toSignal} from '@angular/core/rxjs-interop';
+import {translate, TranslocoDirective} from '@jsverse/transloco';
+import {NgbActiveOffcanvas, NgbDropdown, NgbDropdownMenu, NgbDropdownToggle} from '@ng-bootstrap/ng-bootstrap';
+import {ToastrService} from '@openng/ngx-toastr';
 import {connect, map, merge, Observable, of, switchMap, takeUntil, timer} from 'rxjs';
 import {catchError} from 'rxjs/operators';
 import {ConvertedFilter, convertEntity, dropUnusableRules, dropUnusableSort, isSameFilter} from '../../_helpers/filter-tree';
+import {v3PageEntities} from '../../_helpers/smart-filter-link';
 import {FieldCatalogue} from '../../_models/metadata/v3/field-catalogue';
 import {Filter, FilterSort} from '../../_models/metadata/v3/filter';
 import {FilterEntity} from '../../_models/metadata/v3/filter-entity';
 import {FilterGroup, FilterOperator} from '../../_models/metadata/v3/filter-group';
 import {FilterNodeType} from '../../_models/metadata/v3/filter-node-type';
+import {OpenSavedFilter, SavedFilter} from '../../_models/metadata/v3/saved-filter';
 import {FilterResultCountPipe} from '../../_pipes/filter-result-count.pipe';
 import {FilterSwitchNotePipe} from '../../_pipes/filter-switch-note.pipe';
 import {AccountService} from '../../_services/account.service';
@@ -31,8 +34,11 @@ import {
   OffCanvasResizeComponent,
   ResizeMode
 } from '../../shared/_components/off-canvas-resize/off-canvas-resize.component';
+import {filterDropdownConfig} from '../filter-dropdown-config';
 import {FilterGroupComponent, GroupEdit} from '../filter-group/filter-group.component';
+import {FilterSaveFormComponent} from '../filter-save-form/filter-save-form.component';
 import {FilterSortComponent} from '../filter-sort/filter-sort.component';
+import {SavedFilterMenuComponent} from '../saved-filter-menu/saved-filter-menu.component';
 
 const countDebounceMs = 500;
 const slowCountMs = 1000;
@@ -40,26 +46,34 @@ const undoMs = 8000;
 // The server reads the limit as a 32 bit number
 const maxLimit = 2147483647;
 
-/** Edits a copy of the filter. Closes with the new filter, or is dismissed with no change */
+/** Edits a copy of the filter. Closes with a FilterDrawerResult, or is dismissed with no change to the page */
 @Component({
   selector: 'app-filter-drawer',
-  imports: [TranslocoDirective, OffCanvasResizeComponent, FilterGroupComponent, FilterSortComponent, FilterResultCountPipe, FilterSwitchNotePipe],
+  imports: [TranslocoDirective, OffCanvasResizeComponent, FilterGroupComponent, FilterSortComponent, FilterResultCountPipe, FilterSwitchNotePipe,
+    FilterSaveFormComponent, SavedFilterMenuComponent, NgbDropdown, NgbDropdownMenu, NgbDropdownToggle],
   templateUrl: './filter-drawer.component.html',
   styleUrl: './filter-drawer.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [filterDropdownConfig],
 })
 export class FilterDrawerComponent {
   private readonly activeOffcanvas = inject(NgbActiveOffcanvas);
   private readonly filterService = inject(FilterV3Service);
   private readonly accountService = inject(AccountService);
+  private readonly toastr = inject(ToastrService);
   protected readonly breakpointService = inject(BreakpointService);
 
   filter = input.required<Filter>();
   catalogue = input.required<FieldCatalogue>();
   /** Offers to switch between series and issues */
   canSwitchEntity = input(false);
+  /** The smart filter the page has open */
+  savedFilter = input<OpenSavedFilter | null>(null);
+  /** Opens on the save step */
+  startsSaving = input(false);
 
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
+  private readonly saveAsButton = viewChild<ElementRef<HTMLElement>>('saveAsButton');
 
   protected readonly maxWidth = computed(() => Math.round(this.breakpointService.currentWidth() * 0.95));
 
@@ -71,7 +85,27 @@ export class FilterDrawerComponent {
   protected undo = signal<UndoStep | null>(null);
   /** The last switch, until its rules are edited */
   protected switched = signal<EntitySwitch | null>(null);
-  protected isApplying = signal(false);
+  protected isBusy = signal(false);
+
+  protected openFilter = linkedSignal(() => this.savedFilter());
+  protected readonly isEdited = computed(() => {
+    const open = this.openFilter();
+    return open !== null && !isSameFilter(open.stored, this.draft());
+  });
+  protected readonly canSave = computed(() => !this.accountService.hasReadOnlyRole());
+  protected readonly updatableFilter = computed(() => {
+    const saved = this.openFilter()?.saved;
+    return saved && this.canSave() && this.filterService.isOwn(saved) ? saved : undefined;
+  });
+  protected isNaming = linkedSignal(() => this.startsSaving());
+  protected readonly suggestedName = computed(() => {
+    const name = this.openFilter()?.saved.name;
+    return name ? translate('filter-drawer.copy-name', {name}) : '';
+  });
+  protected readonly savedFilters = toSignal(this.filterService.getSavedFilters().pipe(catchError(() => of([]))), {initialValue: []});
+  protected readonly openableFilters = computed(() =>
+    this.savedFilters().filter(saved => saved.filter !== null && v3PageEntities.includes(saved.entity)));
+  protected readonly usableDraft = computed(() => dropUnusableSort(dropUnusableRules(this.draft(), this.catalogue()), this.catalogue()));
 
   /** Undefined when it is not known, so the button does not promise a number */
   protected count = signal<number | undefined>(undefined);
@@ -149,14 +183,54 @@ export class FilterDrawerComponent {
   }
 
   protected apply() {
-    const filter = dropUnusableSort(dropUnusableRules(this.draft(), this.catalogue()), this.catalogue());
+    const filter = this.usableDraft();
 
     // Encoding also validates, so a filter the server refuses keeps the drawer and its edits open
-    this.isApplying.set(true);
+    this.isBusy.set(true);
     this.filterService.encode(filter).subscribe({
-      next: () => this.activeOffcanvas.close(filter),
-      error: () => this.isApplying.set(false),
+      next: () => this.closeWith({filter, savedFilter: this.openFilter()}),
+      error: () => this.isBusy.set(false),
     });
+  }
+
+  protected openSaved(saved: SavedFilter, dropdown: NgbDropdown) {
+    dropdown.close();
+    this.heading().nativeElement.focus();
+
+    this.filterService.openSaved(saved).subscribe(open => {
+      this.undo.set(null);
+      this.switched.set(null);
+      this.count.set(undefined);
+      this.isNaming.set(false);
+      this.openFilter.set(open);
+      this.draft.set(open.stored);
+    });
+  }
+
+  protected saveChanges(saved: SavedFilter) {
+    const stored = {...this.usableDraft(), name: saved.name};
+
+    this.isBusy.set(true);
+    this.filterService.save(stored).subscribe({
+      next: updated => {
+        this.toastr.success(translate('toasts.smart-filter-changes-saved', {name: updated.name}));
+        this.closeWith({filter: stored, savedFilter: {saved: updated, stored}});
+      },
+      error: () => this.isBusy.set(false),
+    });
+  }
+
+  protected onSaved(savedFilter: OpenSavedFilter) {
+    this.closeWith({filter: savedFilter.stored, savedFilter});
+  }
+
+  protected cancelNaming() {
+    this.isNaming.set(false);
+    setTimeout(() => this.saveAsButton()?.nativeElement.focus());
+  }
+
+  private closeWith(result: FilterDrawerResult) {
+    this.activeOffcanvas.close(result);
   }
 
   private changeRules(root: FilterGroup, undo: UndoStep | null) {
@@ -181,6 +255,12 @@ export class FilterDrawerComponent {
   protected readonly DrawerSizeKey = DrawerSizeKey;
   protected readonly FilterEntity = FilterEntity;
   protected readonly FilterNodeType = FilterNodeType;
+}
+
+export interface FilterDrawerResult {
+  filter: Filter;
+  /** The smart filter the result was opened from or saved as */
+  savedFilter: OpenSavedFilter | null;
 }
 
 interface EntitySwitch {

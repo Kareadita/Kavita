@@ -14,3 +14,17 @@ const hiddenVolumes = [`${LooseLeafOrDefaultNumber}`, `${SpecialVolumeNumber}`];
 export function hasRealVolume(chapter: StandaloneChapter): boolean {
   return !!chapter.volumeTitle && !hiddenVolumes.includes(chapter.volumeTitle);
 }
+
+/** Puts neighbouring issues of a volume on one card. Results loaded a page at a time use ChapterCardSource instead */
+export function groupChapters(chapters: StandaloneChapter[]): ChapterResultCard[] {
+  const cards: ChapterResultCard[] = [];
+  chapters.forEach((chapter, slot) => {
+    const last = cards.at(-1);
+    if (last && hasRealVolume(chapter) && last.chapters[0].volumeId === chapter.volumeId) {
+      last.chapters.push(chapter);
+    } else {
+      cards.push({slot, chapters: [chapter]});
+    }
+  });
+  return cards;
+}

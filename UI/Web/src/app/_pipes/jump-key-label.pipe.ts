@@ -1,6 +1,6 @@
 import {inject, Pipe, PipeTransform} from '@angular/core';
 import {TranslocoService} from '@jsverse/transloco';
-import {formatMonth, noValueKey} from '../_helpers/jump-keys';
+import {formatMonth, formatShortNumber, noValueKey} from '../_helpers/jump-keys';
 import {JumpKey} from '../_models/jumpbar/jump-key';
 import {JumpKeyKind} from '../_models/jumpbar/jump-key-kind';
 
@@ -14,7 +14,7 @@ export class JumpKeyLabelPipe implements PipeTransform {
   transform({key, title, size, pageCount, kind}: JumpKey): string {
     if (pageCount !== undefined) return this.translocoService.translate('jump-key-label-pipe.page', {page: title, count: pageCount});
     if (key === noValueKey) return this.translate(size, 'no-value', 'no-value-one');
-    if (kind === JumpKeyKind.Number) return this.translate(size, 'number', 'number-one', title);
+    if (kind === JumpKeyKind.Number) return this.translate(size, 'number', 'number-one', formatShortNumber(key));
 
     return this.translate(size, 'items', 'one-item', kind === JumpKeyKind.Month ? formatMonth(key) : title);
   }

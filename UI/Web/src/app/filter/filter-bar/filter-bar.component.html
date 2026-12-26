@@ -1,13 +1,27 @@
 @if (catalogue(); as fields) {
-  <div class="d-flex align-items-center gap-2" *transloco="let t; prefix: 'filter-bar'">
-    <app-filter-sort [filter]="filter()" [catalogue]="fields" (changed)="changeSort($event)" />
-    <button type="button" class="btn btn-outline-secondary text-nowrap" (click)="openDrawer(fields)">
-      <i class="fa-solid fa-filter" aria-hidden="true"></i>
-      <span class="label ms-1">{{t('filter')}}</span>
-      @if (ruleCount() > 0) {
-        <span class="badge rounded-pill text-bg-primary ms-1" aria-hidden="true">{{ruleCount()}}</span>
-        <span class="visually-hidden">{{t('rule-count-alt', {count: ruleCount()})}}</span>
-      }
-    </button>
+  <div class="d-flex flex-wrap align-items-center justify-content-end gap-2" *transloco="let t; prefix: 'filter-bar'">
+    @if (changedFilter(); as saved) {
+      <button type="button" class="btn btn-secondary-text save text-truncate" [disabled]="isSaving()" (click)="saveChanges(saved)">
+        {{breakpointService.isMobile() ? t('update') : t('update-name', {name: saved.name})}}
+      </button>
+    } @else if (list().hasUnsavedRules()) {
+      <div class="save d-flex gap-2">
+        @if (canSave()) {
+          <button type="button" class="btn btn-secondary-text text-nowrap" (click)="openDrawer(fields, true)">{{t('save-as')}}</button>
+        }
+        <button type="button" class="btn btn-secondary-text" (click)="list().clearRules()">{{t('clear')}}</button>
+      </div>
+    }
+    <div class="d-flex align-items-center gap-2">
+      <app-filter-sort [filter]="list().filter()" [catalogue]="fields" (changed)="changeSort($event)" />
+      <button type="button" class="btn btn-outline-secondary text-nowrap" (click)="openDrawer(fields)">
+        <i class="fa-solid fa-filter" aria-hidden="true"></i>
+        <span class="label ms-1">{{t('filter')}}</span>
+        @if (ruleCount() > 0) {
+          <span class="badge rounded-pill text-bg-primary ms-1" aria-hidden="true">{{ruleCount()}}</span>
+          <span class="visually-hidden">{{t('rule-count-alt', {count: ruleCount()})}}</span>
+        }
+      </button>
+    </div>
   </div>
 }

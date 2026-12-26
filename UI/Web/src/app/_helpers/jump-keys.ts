@@ -27,6 +27,11 @@ export function formatShortMonth(month: string): string {
   return toLocaleMonth(month, {month: 'numeric', year: '2-digit'});
 }
 
+/** 100000 as 100K */
+export function formatShortNumber(number: string): string {
+  return new Intl.NumberFormat(navigator.language, {notation: 'compact'}).format(Number(number));
+}
+
 function toLocaleMonth(month: string, format: Intl.DateTimeFormatOptions): string {
   return DateTime.fromISO(month).setLocale(navigator.language).toLocaleString(format);
 }

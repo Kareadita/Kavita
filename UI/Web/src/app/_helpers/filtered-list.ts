@@ -2,7 +2,7 @@ import {Location} from '@angular/common';
 import {computed, effect, inject, signal} from '@angular/core';
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {ActivatedRoute} from '@angular/router';
-import {EMPTY, Subject, switchMap} from 'rxjs';
+import {EMPTY, of, Subject, switchMap} from 'rxjs';
 import {catchError, debounceTime, filter} from 'rxjs/operators';
 import {BulkSelectionEntityDataSource, BulkSelectionService} from '../cards/bulk-selection.service';
 import {ResumePosition} from '../_models/jumpbar/resume-position';
@@ -10,12 +10,14 @@ import {Filter} from '../_models/metadata/v3/filter';
 import {FilterEntity} from '../_models/metadata/v3/filter-entity';
 import {FilterNode} from '../_models/metadata/v3/filter-group';
 import {FilterRule} from '../_models/metadata/v3/filter-rule';
+import {OpenSavedFilter} from '../_models/metadata/v3/saved-filter';
 import {FilterResults, FilterV3Service} from '../_services/filter-v3.service';
 import {JumpbarService} from '../_services/jumpbar.service';
 import {Message, MessageHubService} from '../_services/message-hub.service';
 import {createFilter, getSort, isSameFilter} from './filter-tree';
 import {PagedSource} from './paged-source';
 import {generateSeed} from './random';
+import {savedFilterIdParam} from './smart-filter-link';
 
 export interface FilteredListOptions<E extends FilterEntity> {
   entity: E;
@@ -55,6 +57,8 @@ export class FilteredList<E extends FilterEntity> {
 
   private currentFilter = signal<Filter<E>>(undefined!);
   private currentLinkTitle = signal<string | null>(this.route.snapshot.queryParamMap.get('title'));
+  private savedFilterId = signal(Number(this.route.snapshot.queryParamMap.get(savedFilterIdParam)) || null);
+  private currentSavedFilter = signal<OpenSavedFilter | null>(null);
   private currentSource = signal<PagedSource<FilterResults[E]> | undefined>(undefined);
   private isOpening = signal(true);
   private hasOpenFailed = signal(false);
@@ -62,6 +66,15 @@ export class FilteredList<E extends FilterEntity> {
   readonly filter = this.currentFilter.asReadonly();
   /** From the link that opened the page. It describes that filter, so it goes away when the rules change */
   readonly linkTitle = this.currentLinkTitle.asReadonly();
+  /** The smart filter this page was opened with, or was saved as. Null when there is none the user can see */
+  readonly savedFilter = this.currentSavedFilter.asReadonly();
+  readonly isSavedFilterEdited = computed(() => {
+    const open = this.savedFilter();
+    return open !== null && !isSameFilter(open.stored, this.filter());
+  });
+  /** Whether there is something to save or clear that no smart filter holds yet */
+  readonly hasUnsavedRules = computed(() =>
+    this.savedFilterId() === null && !isSameFilter({...this.defaultFilter, root: this.filter().root}, this.defaultFilter));
   /** Undefined until the first page is in */
   readonly source = this.currentSource.asReadonly();
   readonly isLoading = this.isOpening.asReadonly();
@@ -78,6 +91,8 @@ export class FilteredList<E extends FilterEntity> {
     this.options = options;
     this.defaultFilter = createFilter(options.entity, options.defaultRules);
     this.currentFilter.set(this.route.snapshot.data['filter'] ?? this.defaultFilter);
+
+    this.loadSavedFilter();
 
     if (options.selectAs) {
       this.bulkSelectionService.registerPagedSource(options.selectAs, () => this.source());
@@ -121,11 +136,18 @@ export class FilteredList<E extends FilterEntity> {
     this.open(this.jumpbarService.getResume(this.location.path()));
   }
 
-  /** Shows the results of another filter or sort, from the top. A filter for another entity opens that entity's page */
-  apply(filter: Filter) {
+  /**
+   * Shows the results of another filter or sort, from the top. A filter for another entity opens that entity's page
+   * @param saved The smart filter it comes from, when that is not the one already open
+   */
+  apply(filter: Filter, saved?: OpenSavedFilter | null) {
     if (filter.entity !== this.options.entity) {
-      this.filterService.openFilter(filter).subscribe();
+      this.filterService.openFilter(filter, {savedFilterId: saved?.saved.id ?? this.savedFilterId()}).subscribe();
       return;
+    }
+
+    if (saved) {
+      this.setSavedFilter(saved);
     }
 
     if (!isSameFilter({...filter, sort: null}, {...this.filter(), sort: null})) {
@@ -135,7 +157,19 @@ export class FilteredList<E extends FilterEntity> {
     this.currentFilter.set(filter as Filter<E>);
     this.bulkSelectionService.deselectAll();
     this.open();
-    this.filterService.updateUrl(filter, this.defaultFilter, {title: this.linkTitle()}).subscribe();
+    this.updateUrl();
+  }
+
+  /** The results on the page were saved as this smart filter, so nothing has to load */
+  markSaved(saved: OpenSavedFilter) {
+    this.currentFilter.set(saved.stored as Filter<E>);
+    this.setSavedFilter(saved);
+    this.updateUrl();
+  }
+
+  /** Back to the rules the page starts with. The sort and the limit stay */
+  clearRules() {
+    this.apply({...this.filter(), name: null, root: this.defaultFilter.root});
   }
 
   /** Puts changed results on their cards */
@@ -152,6 +186,35 @@ export class FilteredList<E extends FilterEntity> {
     } else {
       this.open(this.jumpbarService.getResume(this.location.path()));
     }
+  }
+
+  private setSavedFilter(saved: OpenSavedFilter) {
+    this.savedFilterId.set(saved.saved.id);
+    this.currentSavedFilter.set(saved);
+    this.currentLinkTitle.set(null);
+  }
+
+  private updateUrl() {
+    this.filterService.updateUrl(this.filter(), this.defaultFilter, {title: this.linkTitle(), savedFilterId: this.savedFilterId()}).subscribe();
+  }
+
+  private loadSavedFilter() {
+    const id = this.savedFilterId();
+    if (id === null) return;
+
+    this.filterService.getSavedFilters().pipe(
+      switchMap(filters => {
+        const saved = filters.find(f => f.id === id && f.filter !== null);
+        return saved ? this.filterService.openSaved(saved) : of(null);
+      }),
+      catchError(() => EMPTY),
+      takeUntilDestroyed(),
+    ).subscribe(saved => {
+      if (this.savedFilterId() !== id) return;
+
+      this.savedFilterId.set(saved?.saved.id ?? null);
+      this.currentSavedFilter.set(saved);
+    });
   }
 
   private open(start: ResumePosition = {slot: 0, offset: 0, seed: generateSeed()}) {

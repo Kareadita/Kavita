@@ -19,22 +19,19 @@ import {EmptyStateComponent} from "../../../shared/_components/empty-state/empty
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {CarouselReelComponent} from "../../../carousel/_components/carousel-reel/carousel-reel.component";
 import {SeriesCardComponent} from "../../../cards/series-card/series-card.component";
-import {Observable, of, switchMap, tap} from "rxjs";
-import {SeriesService} from "../../../_services/series.service";
-import {QueryContext} from "../../../_models/metadata/v2/query-context";
+import {Observable, switchMap, tap} from "rxjs";
 import {map, shareReplay} from "rxjs/operators";
-import {FilterUtilitiesService} from "../../../shared/_services/filter-utilities.service";
+import {getSmartFilterLink} from "../../../_helpers/smart-filter-link";
 import {ActionFactoryService} from "../../../_services/action-factory.service";
 import {ActionResult} from "../../../_models/actionables/action-result";
 import {FilterEntityType, renderableFilterEntityTypes} from "../../../_models/metadata/v2/filter-entity-type";
-import {ReadingListService} from "../../../_services/reading-list.service";
-import {PersonService} from "../../../_services/person.service";
-import {AnnotationService} from "../../../_services/annotation.service";
+import {FilterV3Service} from "../../../_services/filter-v3.service";
+import {ChapterResultCardComponent} from "../../../cards/chapter-result-card/chapter-result-card.component";
 import {FilterEntityTypePipe} from "../../../_pipes/filter-entity-type.pipe";
 import {CardConfigFactory} from "../../../_services/card-config-factory.service";
 import {EntityCardComponent} from "../../../cards/entity-card/entity-card.component";
 import {PromotedIconComponent} from "../../../shared/_components/promoted-icon/promoted-icon.component";
-import {CardEntity, CardEntityFactory} from "../../../_models/card/card-entity";
+import {CardEntity} from "../../../_models/card/card-entity";
 import {Action} from "../../../_models/actionables/action";
 import {User} from "../../../_models/user/user";
 import {ActionItem} from "../../../_models/actionables/action-item";
@@ -55,7 +52,7 @@ interface FormModel {
 @Component({
   selector: 'app-manage-smart-filters',
   imports: [FormField, TranslocoDirective, CarouselReelComponent, SeriesCardComponent, AsyncPipe, CardActionablesComponent,
-    FilterEntityTypePipe, EntityCardComponent, PromotedIconComponent, FilterFieldComponent, SettingSelectComponent,
+    FilterEntityTypePipe, EntityCardComponent, ChapterResultCardComponent, PromotedIconComponent, FilterFieldComponent, SettingSelectComponent,
     NgTemplateOutlet, RouterLink, EmptyStateComponent],
   templateUrl: './manage-smart-filters.component.html',
   styleUrls: ['./manage-smart-filters.component.scss'],
@@ -64,11 +61,7 @@ interface FormModel {
 export class ManageSmartFiltersComponent implements OnInit {
 
   private readonly filterService = inject(FilterService);
-  private readonly filterUtilityService = inject(FilterUtilitiesService);
-  private readonly seriesService = inject(SeriesService);
-  private readonly readingListService = inject(ReadingListService);
-  private readonly personService = inject(PersonService);
-  private readonly annotationService = inject(AnnotationService);
+  private readonly filterV3Service = inject(FilterV3Service);
   private readonly actionFactoryService = inject(ActionFactoryService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly cardConfigFactory = inject(CardConfigFactory);
@@ -102,7 +95,7 @@ export class ManageSmartFiltersComponent implements OnInit {
     entityType: AllTypes
   });
   protected readonly formGroup = form(this.formModel);
-  filterApiMap = signal<{ [key: number]: Observable<any> }>({});
+  filterApiMap = signal<Record<number, Observable<any[]>>>({});
   actions = computed(() => this.actionFactoryService.getSmartFilterActions(this.shouldRenderFunc.bind(this)));
   filterQuery = signal<string>('');
   private readonly dashboardFilters = signal<Set<number>>(new Set<number>());
@@ -140,7 +133,8 @@ export class ManageSmartFiltersComponent implements OnInit {
   }
 
   getFilterLink(filter: SmartFilter) {
-    return this.baseUrl + FilterUtilitiesService.getFilterLink(filter.entityType, filter.filter);
+    return this.baseUrl + getSmartFilterLink({entityType: filter.entityType, smartFilterId: filter.id,
+      smartFilterEncoded: filter.filterV2, smartFilterV3: filter.filter ?? undefined});
   }
 
   shouldRenderFunc(action: ActionItem<SmartFilter>, item: SmartFilter, user: User) {
@@ -159,25 +153,16 @@ export class ManageSmartFiltersComponent implements OnInit {
       const filters = allFilters.filter(f => renderableFilterEntityTypes.includes(f.entityType));
       this.filters.set(filters);
 
-      const newApiMap: { [key: number]: Observable<any> } = {};
+      const newApiMap: Record<number, Observable<any[]>> = {};
       this.filterApiMap.set({});
-      for (const filter of filters) {
-        newApiMap[filter.id] = this.filterUtilityService.decodeFilter(filter.filter).pipe(
-          switchMap(filter => {
-            switch (filter.entityType) {
-              case FilterEntityType.Series:
-                return this.seriesService.getAllSeriesV2(0, 20, filter, QueryContext.Dashboard).pipe(map(d => d.result));
-              case FilterEntityType.ReadingList:
-                return this.readingListService.getAllReadingLists(filter, 0, 20).pipe(map(d => d.result.map(rl => CardEntityFactory.readingList(rl))));
-              case FilterEntityType.Person:
-                return this.personService.getAuthorsToBrowse(filter, 0, 20).pipe(map(d => d.result));
-              case FilterEntityType.Annotation:
-                return this.annotationService.getAllAnnotationsFiltered(filter, 0, 20).pipe(map(d => d.result));
-              case FilterEntityType.Chapter:
-                return of([]);
-            }
-          }))
-          .pipe(takeUntilDestroyed(this.destroyRef), shareReplay({bufferSize: 1, refCount: true}));
+      for (const {id, filter} of filters) {
+        if (filter === null) continue;
+
+        newApiMap[id] = this.filterV3Service.openRow(filter).pipe(
+          switchMap(request => this.filterV3Service.getRowPage(request)),
+          map(page => page.result),
+          takeUntilDestroyed(this.destroyRef),
+          shareReplay({bufferSize: 1, refCount: true}));
       }
 
       this.filterApiMap.set(newApiMap);
@@ -189,7 +174,7 @@ export class ManageSmartFiltersComponent implements OnInit {
   }
 
   isErrored(filter: SmartFilter) {
-    return !decodeURIComponent(filter.filter).includes('¦');
+    return filter.filter === null;
   }
 
   handleActionCallback(result: ActionResult<SmartFilter>) {

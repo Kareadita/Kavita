@@ -7,7 +7,7 @@
       @if (list.source(); as source) {
         <h5 subtitle>{{t('series-count', {num: source.total() | number})}}</h5>
       }
-      <app-filter-bar actions [filter]="list.filter()" [canSwitchEntity]="true" (changed)="list.apply($event)" />
+      <app-filter-bar actions [list]="list" [canSwitchEntity]="true" />
     </app-side-nav-companion-bar>
 
     <app-card-detail-layout [isLoading]="list.isLoading()"

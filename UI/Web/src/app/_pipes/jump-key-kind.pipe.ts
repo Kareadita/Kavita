@@ -1,6 +1,6 @@
 import {inject, Pipe, PipeTransform} from '@angular/core';
 import {TranslocoService} from '@jsverse/transloco';
-import {formatMonth, formatShortMonth, noValueKey, resultsPerPageKey} from '../_helpers/jump-keys';
+import {formatMonth, formatShortMonth, formatShortNumber, noValueKey, resultsPerPageKey} from '../_helpers/jump-keys';
 import {JumpKey} from '../_models/jumpbar/jump-key';
 import {JumpKeyKind} from '../_models/jumpbar/jump-key-kind';
 
@@ -31,7 +31,7 @@ export class JumpKeyKindPipe implements PipeTransform {
       case JumpKeyKind.Month:
         return this.translocoService.translate('jump-key-kind-pipe.month', {sort, short: formatShortMonth(example), long: formatMonth(example)});
       case JumpKeyKind.Number:
-        return this.translocoService.translate('jump-key-kind-pipe.number', {sort, example});
+        return this.translocoService.translate('jump-key-kind-pipe.number', {sort, example: formatShortNumber(example)});
       case JumpKeyKind.Page:
         return this.translocoService.translate('jump-key-kind-pipe.page', {count: resultsPerPageKey});
       case JumpKeyKind.PageInstead:

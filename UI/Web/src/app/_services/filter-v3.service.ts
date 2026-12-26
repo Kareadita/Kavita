@@ -6,7 +6,10 @@ import {Observable, of, switchMap, throwError} from 'rxjs';
 import {catchError, map, shareReplay} from 'rxjs/operators';
 import {environment} from '../../environments/environment';
 import {Annotation} from '../book-reader/_models/annotations/annotation';
-import {isSameFilter, withNewIds, withoutIds} from '../_helpers/filter-tree';
+import {isSameFilter, withNewIds, withOfferedComparisons, withoutIds} from '../_helpers/filter-tree';
+import {FilterRowCard, toRowCards} from '../_helpers/filter-row';
+import {generateSeed} from '../_helpers/random';
+import {FilterLinkOptions, toFilterQuery} from '../_helpers/smart-filter-link';
 import {SKIP_ERROR_TOAST} from '../_interceptors/error.interceptor';
 import {JumpKey} from '../_models/jumpbar/jump-key';
 import {BrowsePerson} from '../_models/metadata/browse/browse-person';
@@ -17,7 +20,7 @@ import {FilterEntity} from '../_models/metadata/v3/filter-entity';
 import {FilterNodeType} from '../_models/metadata/v3/filter-node-type';
 import {FilterOption, FilterOptionsRequest} from '../_models/metadata/v3/filter-option';
 import {FilterRequest} from '../_models/metadata/v3/filter-request';
-import {SavedFilter} from '../_models/metadata/v3/saved-filter';
+import {OpenSavedFilter, SavedFilter} from '../_models/metadata/v3/saved-filter';
 import {VolumeGroup} from '../_models/metadata/v3/volume-group';
 import {PaginatedResult} from '../_models/pagination';
 import {ReadingList} from '../_models/reading-list/reading-list';
@@ -101,6 +104,17 @@ export class FilterV3Service {
       map(response => this.utilityService.createPaginatedResult<FilterResults[E]>(response)));
   }
 
+  /** What getRowPage needs for each page of a saved filter's row */
+  openRow(encodedFilter: string): Observable<FilterRequest> {
+    return this.decode(encodedFilter).pipe(map(filter => ({scope: [], filter, seed: generateSeed()})));
+  }
+
+  /** Results as cards, without the libraries hidden from the dashboard. A volume's issues share a card, so there can be fewer than pageSize */
+  getRowPage(request: FilterRequest, pageNum: number = 1, pageSize: number = 20): Observable<PaginatedResult<FilterRowCard[]>> {
+    return this.getPage(request, pageNum, pageSize, {context: QueryContext.Dashboard}).pipe(
+      map(({result, pagination}) => ({pagination, result: toRowCards(request.filter.entity, result)})));
+  }
+
   encode(filter: Filter): Observable<string> {
     return this.httpClient.post<string>(`${this.baseUrl}/encode`, this.toFilterBody(filter), TextResonse);
   }
@@ -112,8 +126,25 @@ export class FilterV3Service {
       map(filter => ({...filter, root: withNewIds({...filter.root, type: FilterNodeType.Group})})));
   }
 
+  /** Like decode, with the comparisons the filter drawer offers. Comparisons that give the same results become one */
+  decodeForEditing(encodedFilter: string): Observable<Filter> {
+    return this.decode(encodedFilter).pipe(switchMap(filter => this.getCatalogue().pipe(
+      map(catalogue => withOfferedComparisons(filter, catalogue)),
+      catchError(() => of(filter)),
+    )));
+  }
+
+  /** The user's own, and the ones other users promoted */
   getSavedFilters(): Observable<SavedFilter[]> {
     return this.httpClient.get<SavedFilter[]>(this.baseUrl);
+  }
+
+  openSaved(saved: SavedFilter): Observable<OpenSavedFilter> {
+    return this.decodeForEditing(saved.filter ?? '').pipe(map(stored => ({saved, stored})));
+  }
+
+  isOwn(saved: SavedFilter): boolean {
+    return saved.owner === this.accountService.currentUser()?.username;
   }
 
   /** Creates the filter, or updates the user's filter with the same name */
@@ -126,23 +157,20 @@ export class FilterV3Service {
     return pageRoutes[entity];
   }
 
-  openFilter(filter: Filter, options: {title?: string | null} = {}): Observable<boolean> {
+  openFilter(filter: Filter, options: FilterLinkOptions = {}): Observable<boolean> {
     return this.encode(filter).pipe(switchMap(encodedFilter =>
-      this.router.navigateByUrl(`/${this.filterRoute(filter.entity)}?${this.toQuery(encodedFilter, options.title)}`)));
+      this.router.navigateByUrl(`/${this.filterRoute(filter.entity)}?${toFilterQuery(encodedFilter, options)}`)));
   }
 
   /**
    * Puts the filter in the address bar without loading the page again, so a reload or a shared link shows the same results
    * @param defaultFilter What the page shows without a filter in its link
    */
-  updateUrl(filter: Filter, defaultFilter: Filter, options: {title?: string | null} = {}): Observable<void> {
-    const query$ = isSameFilter(filter, defaultFilter) ? of('') : this.encode(filter).pipe(map(encoded => this.toQuery(encoded, options.title)));
+  updateUrl(filter: Filter, defaultFilter: Filter, options: FilterLinkOptions = {}): Observable<void> {
+    const needsNoLink = !options.savedFilterId && isSameFilter(filter, defaultFilter);
+    const query$ = needsNoLink ? of('') : this.encode(filter).pipe(map(encoded => toFilterQuery(encoded, options)));
     return query$.pipe(map(query =>
       this.location.replaceState(this.location.path().split('?')[0], query, this.location.getState())));
-  }
-
-  private toQuery(encodedFilter: string, title?: string | null) {
-    return encodedFilter + (title ? `&title=${encodeURIComponent(title)}` : '');
   }
 
   private toRequestBody(request: FilterRequest) {

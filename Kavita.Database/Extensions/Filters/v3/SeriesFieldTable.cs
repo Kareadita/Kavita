@@ -91,7 +91,7 @@ public static class SeriesFieldTable
     #region V3 Only
 
     public static readonly FrozenSet<SeriesSortField> V3OnlySorts =
-        new[] { SeriesSortField.CommunityRating, SeriesSortField.MetadataExpires }.ToFrozenSet();
+        new[] { SeriesSortField.CommunityRating, SeriesSortField.MetadataExpires, SeriesSortField.Pages, SeriesSortField.WordCount }.ToFrozenSet();
 
     private static FilterFieldDefinition KavitaPlus(SeriesFilterField field, FilterValueType valueType, FilterComparison[] comparisons,
         FilterOptionSource options = FilterOptionSource.None)

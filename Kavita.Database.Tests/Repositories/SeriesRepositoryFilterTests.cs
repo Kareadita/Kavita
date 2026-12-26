@@ -147,6 +147,8 @@ public class SeriesRepositoryFilterTests(ITestOutputHelper outputHelper) : Abstr
     [InlineData(SeriesSortField.CommunityRating, "3.5 1 C, 5 1 D, ? 2 A", "5 1 D, 3.5 1 C, ? 2 A")]
     [InlineData(SeriesSortField.MetadataExpires, "2027-01 1 C, 2027-03 1 D, ? 2 A", "2027-03 1 D, 2027-01 1 C, ? 2 A")]
     [InlineData(SeriesSortField.UnreadChapterCount, "0 1 D, 1 3 A", "1 3 A, 0 1 D")]
+    [InlineData(SeriesSortField.Pages, "0 2 A, 200 1 C, 5000 1 D", "5000 1 D, 200 1 C, 0 2 B")]
+    [InlineData(SeriesSortField.WordCount, "? 2 A, 5000 1 C, 100000 1 D", "100000 1 D, 5000 1 C, ? 2 A")]
     [InlineData(SeriesSortField.Random, "", "")]
     public async Task JumpKeys_StartWhereTheListHasThem(SeriesSortField field, string ascending, string descending)
     {
@@ -179,14 +181,18 @@ public class SeriesRepositoryFilterTests(ITestOutputHelper outputHelper) : Abstr
         // Saving stamps the dates with today
         DateTime[] dates = [new(2024, 1, 3), new(2024, 1, 20), new(2024, 2, 1), new(2025, 1, 1)];
         float[] hours = [0.2f, 0.9f, 2, 140];
+        int[] pages = [5, 50, 250, 6000];
+        long[] words = [0, 0, 6000, 120_000];
         for (var i = 0; i < 4; i++)
         {
-            var (id, date, hour) = (series[i].Id, dates[i], hours[i]);
+            var (id, date, hour, page, word) = (series[i].Id, dates[i], hours[i], pages[i], words[i]);
             await context.Series.Where(s => s.Id == id).ExecuteUpdateAsync(set => set
                 .SetProperty(s => s.Created, date)
                 .SetProperty(s => s.LastModified, date)
                 .SetProperty(s => s.LastChapterAdded, date)
-                .SetProperty(s => s.AvgHoursToRead, hour));
+                .SetProperty(s => s.AvgHoursToRead, hour)
+                .SetProperty(s => s.Pages, page)
+                .SetProperty(s => s.WordCount, word));
         }
         await context.AppUserProgresses.Where(p => p.SeriesId == c.Id).ExecuteUpdateAsync(s => s.SetProperty(p => p.LastModifiedUtc, new DateTime(2024, 3, 1)));
         await context.AppUserProgresses.Where(p => p.SeriesId == d.Id).ExecuteUpdateAsync(s => s.SetProperty(p => p.LastModifiedUtc, new DateTime(2024, 5, 1)));

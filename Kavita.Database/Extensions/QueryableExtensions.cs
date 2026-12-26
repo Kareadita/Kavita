@@ -346,6 +346,11 @@ public static class QueryableExtensions
         return isAscending ? query.OrderBy(keySelector) : query.OrderByDescending(keySelector);
     }
 
+    public static IOrderedQueryable<T> ThenByDirection<T, TKey>(this IOrderedQueryable<T> query, Expression<Func<T, TKey>> keySelector, bool isAscending)
+    {
+        return isAscending ? query.ThenBy(keySelector) : query.ThenByDescending(keySelector);
+    }
+
     /// <summary>
     /// A shuffled order that is the same every time for the same seed. Without a seed, every run gives a new order
     /// </summary>

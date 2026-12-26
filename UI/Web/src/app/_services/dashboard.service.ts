@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import {TextResonse} from "../_types/text-response";
-import {HttpClient} from "@angular/common/http";
+import {HttpClient, HttpContext} from "@angular/common/http";
+import {SKIP_ERROR_TOAST} from "../_interceptors/error.interceptor";
 import {environment} from "../../environments/environment";
 import {DashboardStream} from "../_models/dashboard/dashboard-stream";
 
@@ -24,8 +25,9 @@ export class DashboardService {
     return this.httpClient.post(this.baseUrl + 'stream/update-dashboard-stream', stream, TextResonse);
   }
 
-  createDashboardStream(smartFilterId: number) {
-    return this.httpClient.post<DashboardStream>(this.baseUrl + 'stream/add-dashboard-stream?smartFilterId=' + smartFilterId, {});
+  createDashboardStream(smartFilterId: number, skipErrorToast = false) {
+    return this.httpClient.post<DashboardStream>(this.baseUrl + 'stream/add-dashboard-stream?smartFilterId=' + smartFilterId, {},
+      {context: new HttpContext().set(SKIP_ERROR_TOAST, skipErrorToast)});
   }
 
   deleteSmartFilterStream(streamId: number) {

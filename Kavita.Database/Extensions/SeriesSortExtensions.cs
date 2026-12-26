@@ -14,8 +14,8 @@ namespace Kavita.Database.Extensions;
 public static class SeriesSortExtensions
 {
     private static readonly float[] HourSteps = [0, 1, 2, 5, 10, 20, 50, 100];
-    private static readonly float[] ExternalRatingSteps = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90];
     private static readonly float[] UnreadSteps = [0, 1, 5, 10, 20, 50, 100];
+    private static readonly float[] PageSteps = [0, 100, 200, 500, 1_000, 2_000, 5_000, 10_000, 20_000, 50_000];
 
     /// <summary>
     /// Applies the correct sort based on <see cref="SeriesSortOptionDto"/>
@@ -52,6 +52,8 @@ public static class SeriesSortExtensions
             SeriesSortField.MetadataExpires => query
                 .OrderBy(s => s.IsBlacklisted || s.ExternalSeriesMetadata == null || s.ExternalSeriesMetadata.ValidUntilUtc <= DateTime.MinValue)
                 .ThenDoOrderBy(s => s.ExternalSeriesMetadata.ValidUntilUtc, sortOptions),
+            SeriesSortField.Pages => query.DoOrderBy(s => s.Pages, sortOptions),
+            SeriesSortField.WordCount => query.DoOrderBy(s => s.WordCount, sortOptions),
             SeriesSortField.Random => query.OrderByRandom(s => s.Id, seed),
             SeriesSortField.UnreadChapterCount => query.DoOrderBy(s => s.Volumes.Sum(
                 v => v.Chapters.Count(
@@ -88,7 +90,7 @@ public static class SeriesSortExtensions
             // -1 is not set
             SeriesSortField.AverageRating => await query
                 .Select(s => s.ExternalSeriesMetadata.AverageExternalRating > 0 ? (float?) s.ExternalSeriesMetadata.AverageExternalRating : null)
-                .ToJumpKeysAsync(ExternalRatingSteps, isAscending, limit, ct: ct),
+                .ToJumpKeysAsync(JumpKeyExtensions.ExternalRatingSteps, isAscending, limit, ct: ct),
             SeriesSortField.UserRating => await query
                 .Select(s => s.Ratings.Where(r => r.SeriesId == s.Id && r.AppUserId == userId && r.Rating > 0).Max(r => (float?) r.Rating))
                 .ToJumpKeysAsync(JumpKeyExtensions.RatingSteps, isAscending, limit, ct: ct),
@@ -104,6 +106,10 @@ public static class SeriesSortExtensions
                     .Select(p => p.PagesRead)
                     .FirstOrDefault() == 0)))
                 .ToJumpKeysAsync(UnreadSteps, isAscending, limit, ct: ct),
+            SeriesSortField.Pages => await query.Select(s => (float?) s.Pages).ToJumpKeysAsync(PageSteps, isAscending, limit, ct: ct),
+            // Comics have no words
+            SeriesSortField.WordCount => await query.Select(s => s.WordCount > 0 ? (float?) s.WordCount : null)
+                .ToJumpKeysAsync(JumpKeyExtensions.WordSteps, isAscending, limit, ct: ct),
             SeriesSortField.Random => [],
             _ => throw new ArgumentOutOfRangeException(nameof(field), field, null),
         };

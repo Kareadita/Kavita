@@ -76,6 +76,7 @@ public class SeriesFieldKeysTests
             "series.lastChapterAdded",
             "series.lastModifiedDate",
             "series.metadataExpires",
+            "series.pages",
             "series.random",
             "series.readProgress",
             "series.releaseYear",
@@ -83,6 +84,7 @@ public class SeriesFieldKeysTests
             "series.timeToRead",
             "series.unreadChapterCount",
             "series.userRating",
+            "series.wordCount",
         ];
 
         Assert.Equal(expected, SeriesFieldKeys.Sorts.Values.Order(StringComparer.Ordinal));

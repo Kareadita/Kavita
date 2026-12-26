@@ -57,7 +57,7 @@ export class CustomizeDashboardStreamsComponent {
         this.accessibilityMode.set(true);
       }
 
-      this.allSmartFilters.set(results[1].filter(f => renderableFilterEntityTypes.includes(f.entityType)));
+      this.allSmartFilters.set(results[1].filter(f => f.filter !== null && renderableFilterEntityTypes.includes(f.entityType)));
     });
   }
 
