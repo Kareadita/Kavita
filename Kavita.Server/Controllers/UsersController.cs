@@ -30,7 +30,8 @@ public class UsersController(
     IMapper mapper,
     IEventHub eventHub,
     ILocalizationService localizationService,
-    IScrobblingService scrobblingService)
+    IScrobblingService scrobblingService,
+    ISmartFilterService smartFilterService)
     : BaseApiController
 {
     [Authorize(Policy = PolicyGroups.AdminPolicy)]
@@ -49,9 +50,15 @@ public class UsersController(
             unitOfWork.AnnotationRepository.Update(annotation);
         }
 
+        var movedUserIds = await smartFilterService.HandOverPinnedFilters(user.Id, ct);
+
         unitOfWork.UserRepository.Delete(user);
 
-        if (await unitOfWork.CommitAsync(ct)) return Ok();
+        if (await unitOfWork.CommitAsync(ct))
+        {
+            await smartFilterService.SendStreamUpdates(movedUserIds, ct);
+            return Ok();
+        }
 
         return BadRequest(await localizationService.TranslateAsync(UserId, "generic-user-delete"));
     }

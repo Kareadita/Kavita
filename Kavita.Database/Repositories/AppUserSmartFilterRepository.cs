@@ -34,7 +34,8 @@ public class AppUserSmartFilterRepository(DataContext context, IMapper mapper) :
     public async Task<IList<SmartFilterDto>> GetAllDtosByUserId(int userId, CancellationToken ct = default)
     {
         return await context.AppUserSmartFilter
-            .Where(f => f.AppUserId == userId)
+            .WhereOwnedOrPromoted(userId)
+            .OrderByOwnFirst(userId)
             .ProjectTo<SmartFilterDto>(mapper.ConfigurationProvider)
             .ToListAsync(ct);
     }
@@ -43,8 +44,9 @@ public class AppUserSmartFilterRepository(DataContext context, IMapper mapper) :
         CancellationToken ct = default)
     {
         var filters = context.AppUserSmartFilter
-            .Where(f => f.AppUserId == userId)
+            .WhereOwnedOrPromoted(userId)
             .Where(f => filterEntityTypes.Contains(f.EntityType))
+            .OrderByOwnFirst(userId)
             .ProjectTo<SmartFilterDto>(mapper.ConfigurationProvider);
 
         return PagedList<SmartFilterDto>.CreateAsync(filters, userParams, ct);
@@ -54,5 +56,19 @@ public class AppUserSmartFilterRepository(DataContext context, IMapper mapper) :
     {
         return await context.AppUserSmartFilter
             .FirstOrDefaultAsync(d => d.Id == smartFilterId, ct);
+    }
+
+    public async Task<IList<AppUserSmartFilter>> GetByIds(IList<int> smartFilterIds, CancellationToken ct = default)
+    {
+        return await context.AppUserSmartFilter
+            .Where(f => smartFilterIds.Contains(f.Id))
+            .ToListAsync(ct);
+    }
+
+    public async Task<IList<AppUserSmartFilter>> GetByOwnerIds(IList<int> userIds, CancellationToken ct = default)
+    {
+        return await context.AppUserSmartFilter
+            .Where(f => userIds.Contains(f.AppUserId))
+            .ToListAsync(ct);
     }
 }

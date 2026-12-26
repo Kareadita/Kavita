@@ -427,6 +427,24 @@ public static class QueryableExtensions
     }
 
     /// <summary>
+    /// Filters to smart filters the user owns and the ones other users promoted
+    /// </summary>
+    public static IQueryable<AppUserSmartFilter> WhereOwnedOrPromoted(this IQueryable<AppUserSmartFilter> query, int userId)
+    {
+        return query.Where(f => f.AppUserId == userId || f.Promoted);
+    }
+
+    /// <summary>
+    /// The user's own smart filters first, then other users'
+    /// </summary>
+    public static IQueryable<AppUserSmartFilter> OrderByOwnFirst(this IQueryable<AppUserSmartFilter> query, int userId)
+    {
+        return query
+            .OrderBy(f => f.AppUserId != userId)
+            .ThenBy(f => f.Id);
+    }
+
+    /// <summary>
     /// Filters a sequence to elements where the specified key falls within an inclusive range.
     /// </summary>
     /// <param name="keySelector">Expression to extract the comparable key</param>

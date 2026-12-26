@@ -302,7 +302,8 @@ public class AutoMapperProfiles : Profile
         CreateMap<AppUserTableOfContent, PersonalToCDto>();
 
 
-        CreateMap<AppUserSmartFilter, SmartFilterDto>();
+        CreateMap<AppUserSmartFilter, SmartFilterDto>()
+            .ForMember(dest => dest.Owner, opt => opt.MapFrom(src => src.AppUser.UserName));
         CreateMap<AppUserDashboardStream, DashboardStreamDto>();
 
         // This is for cloning to ensure the records don't get overwritten when setting from SeedData

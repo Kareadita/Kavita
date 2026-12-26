@@ -3,7 +3,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Kavita.Models.DTOs.Dashboard;
 using Kavita.Models.DTOs.SideNav;
-using Kavita.Models.Entities.User;
 
 namespace Kavita.API.Services;
 
@@ -28,6 +27,4 @@ public interface IStreamService
     Task DeleteExternalSource(int userId, int externalSourceId, CancellationToken ct = default);
     Task<bool> ExternalSourceExists(int userId, ExternalSourceDto dto, CancellationToken ct = default);
     Task DeleteSideNavSmartFilterStream(int userId, int sideNavStreamId, CancellationToken ct = default);
-    Task DeleteDashboardSmartFilterStream(int userId, int dashboardStreamId, CancellationToken ct = default);
-    Task RenameSmartFilterStreams(AppUserSmartFilter smartFilter, CancellationToken ct = default);
-}
+    Task DeleteDashboardSmartFilterStream(int userId, int dashboardStreamId, CancellationToken ct = default);}

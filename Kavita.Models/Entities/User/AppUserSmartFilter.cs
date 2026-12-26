@@ -14,6 +14,10 @@ public class AppUserSmartFilter
     /// </summary>
     public required string Filter { get; set; }
     public required FilterEntityType EntityType { get; set; }
+    /// <summary>
+    /// Every user can see and pin the filter. It runs with the viewer's own progress and restrictions
+    /// </summary>
+    public bool Promoted { get; set; }
 
     public int AppUserId { get; set; }
     public AppUser AppUser { get; set; }

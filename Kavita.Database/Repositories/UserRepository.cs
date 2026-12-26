@@ -448,11 +448,11 @@ public class UserRepository(DataContext context, UserManager<AppUser> userManage
     }
 
 
-    public async Task<IList<AppUserDashboardStream>> GetDashboardStreamWithFilter(int filterId, CancellationToken ct = default)
+    public async Task<IList<AppUserDashboardStream>> GetDashboardStreamsWithFilters(IList<int> filterIds, CancellationToken ct = default)
     {
         return await context.AppUserDashboardStream
             .Include(d => d.SmartFilter)
-            .Where(d => d.SmartFilter != null && d.SmartFilter.Id == filterId)
+            .Where(d => d.SmartFilter != null && filterIds.Contains(d.SmartFilter.Id))
             .AsSplitQuery()
             .ToListAsync(ct);
     }
@@ -519,11 +519,11 @@ public class UserRepository(DataContext context, UserManager<AppUser> userManage
             .FirstOrDefaultAsync(d => d.Id == streamId, ct);
     }
 
-    public async Task<IList<AppUserSideNavStream>> GetSideNavStreamWithFilter(int filterId, CancellationToken ct = default)
+    public async Task<IList<AppUserSideNavStream>> GetSideNavStreamsWithFilters(IList<int> filterIds, CancellationToken ct = default)
     {
         return await context.AppUserSideNavStream
             .Include(d => d.SmartFilter)
-            .Where(d => d.SmartFilter != null && d.SmartFilter.Id == filterId)
+            .Where(d => d.SmartFilter != null && filterIds.Contains(d.SmartFilter.Id))
             .ToListAsync(ct);
     }
 

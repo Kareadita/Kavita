@@ -71,7 +71,7 @@ public class StreamService(
         var smartFilter = await unitOfWork.AppUserSmartFilterRepository.GetById(smartFilterId, ct);
         if (smartFilter == null) throw new KavitaException(await localizationService.TranslateAsync(userId, "smart-filter-doesnt-exist"));
 
-        if (smartFilter.AppUserId != userId)
+        if (smartFilter.AppUserId != userId && !smartFilter.Promoted)
         {
             throw new KavitaNotFoundException();
         }
@@ -180,7 +180,7 @@ public class StreamService(
         var smartFilter = await unitOfWork.AppUserSmartFilterRepository.GetById(smartFilterId, ct);
         if (smartFilter == null) throw new KavitaException(await localizationService.TranslateAsync(userId, "smart-filter-doesnt-exist"));
 
-        if (smartFilter.AppUserId != userId)
+        if (smartFilter.AppUserId != userId && !smartFilter.Promoted)
         {
             throw new KavitaNotFoundException();
         }
@@ -474,23 +474,4 @@ public class StreamService(
             logger.LogError(ex, "There was an exception deleting Dashboard Smart Filter Stream: {FilterId}", dashboardStreamId);
             throw;
         }
-    }
-
-    public async Task RenameSmartFilterStreams(AppUserSmartFilter smartFilter, CancellationToken ct = default)
-    {
-        var sideNavStreams = await unitOfWork.UserRepository.GetSideNavStreamWithFilter(smartFilter.Id, ct);
-        var dashboardStreams = await unitOfWork.UserRepository.GetDashboardStreamWithFilter(smartFilter.Id, ct);
-
-        foreach (var sideNavStream in sideNavStreams)
-        {
-            sideNavStream.Name = smartFilter.Name;
-        }
-
-        foreach (var dashboardStream in dashboardStreams)
-        {
-            dashboardStream.Name = smartFilter.Name;
-        }
-
-        await unitOfWork.CommitAsync(ct);
-    }
-}
+    }}

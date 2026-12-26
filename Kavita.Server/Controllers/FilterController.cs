@@ -7,11 +7,9 @@ using System.Threading.Tasks;
 using Kavita.API.Database;
 using Kavita.API.Repositories;
 using Kavita.API.Services;
-using Kavita.API.Services.SignalR;
 using Kavita.Common;
 using Kavita.Common.Helpers;
 using Kavita.Database.Extensions.Filters.v3;
-using Kavita.Models;
 using Kavita.Models.Constants;
 using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.Dashboard;
@@ -22,25 +20,19 @@ using Kavita.Models.DTOs.JumpBar;
 using Kavita.Models.DTOs.Metadata.Browse;
 using Kavita.Models.DTOs.Reader;
 using Kavita.Models.DTOs.ReadingLists;
-using Kavita.Models.DTOs.SignalR;
-using Kavita.Models.Entities.User;
 using Kavita.Server.Attributes;
 using Kavita.Server.Extensions;
 using Kavita.Services.Helpers.SmartFilter;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
 
 namespace Kavita.Server.Controllers;
 
 public class FilterController(
     IUnitOfWork unitOfWork,
     ILocalizationService localizationService,
-    IStreamService streamService,
     ISmartFilterService smartFilterService,
     IFilterService filterService,
-    ISeriesService seriesService,
-    ILogger<FilterController> logger,
-    IEventHub eventHub)
+    ISeriesService seriesService)
     : BaseApiController
 {
     /// <summary>
@@ -112,7 +104,7 @@ public class FilterController(
     }
 
     /// <summary>
-    /// All Smart Filters for the authenticated user. Leaves out filters v2 cannot hold, such as ones with nested groups
+    /// All Smart Filters for the authenticated user, and the ones other users promoted. Leaves out filters v2 cannot hold, such as ones with nested groups
     /// </summary>
     /// <remarks>Deprecated since v1.0.0, use <c>GET api/filter/v3</c></remarks>
     /// <returns></returns>
@@ -124,7 +116,7 @@ public class FilterController(
     }
 
     /// <summary>
-    /// All Smart Filters for the authenticated user
+    /// All Smart Filters for the authenticated user, and the ones other users promoted
     /// </summary>
     /// <returns></returns>
     [HttpGet("v3")]
@@ -182,29 +174,30 @@ public class FilterController(
     [DisallowRole(PolicyConstants.ReadOnlyRole)]
     public async Task<ActionResult> DeleteFilter(int filterId)
     {
-        var ct = HttpContext.RequestAborted;
-        var filter = await unitOfWork.AppUserSmartFilterRepository.GetById(filterId, ct);
-        if (filter == null) return Ok();
-
-        if (filter.AppUserId != UserId)
-        {
-            return NotFound();
-        }
-
-        // This needs to delete any dashboard filters that have it too
-        var streams = await unitOfWork.UserRepository.GetDashboardStreamWithFilter(filter.Id, ct);
-        unitOfWork.UserRepository.Delete(streams);
-
-        var streams2 = await unitOfWork.UserRepository.GetSideNavStreamWithFilter(filter.Id, ct);
-        unitOfWork.UserRepository.Delete(streams2);
-
-        unitOfWork.AppUserSmartFilterRepository.Delete(filter);
-        await unitOfWork.CommitAsync(ct);
-
-        await eventHub.SendMessageToAsync(MessageFactory.SideNavUpdate, MessageFactory.SideNavUpdateEvent(UserId),
-            UserId, ct);
+        await smartFilterService.DeleteFilter(UserId, filterId, HttpContext.RequestAborted);
 
         return Ok();
+    }
+
+    /// <summary>
+    /// Shares the caller's Smart Filters with every user, or takes them back. Admins can also take back other users' filters
+    /// </summary>
+    /// <remarks>Needs the Promote or Admin role. Each user sees results for their own progress, libraries and age restriction.
+    /// Taking a filter back removes it from other users' dashboard and side nav</remarks>
+    /// <param name="dto"></param>
+    /// <returns>The caller's private collections and reading lists the promoted filters use. Other users get no results from those</returns>
+    [HttpPost("promote-multiple")]
+    [DisallowRole(PolicyConstants.ReadOnlyRole)]
+    [SmartFilterErrors]
+    public async Task<ActionResult<IList<SmartFilterPrivateListDto>>> PromoteMultipleFilters(PromoteSmartFiltersDto dto)
+    {
+        var isAdmin = User.IsInRole(PolicyConstants.AdminRole);
+        if (!isAdmin && !User.IsInRole(PolicyConstants.PromoteRole))
+        {
+            return BadRequest(await localizationService.TranslateAsync(UserId, "permission-denied"));
+        }
+
+        return Ok(await smartFilterService.UpdatePromotion(UserId, isAdmin, dto, HttpContext.RequestAborted));
     }
 
     /// <summary>
@@ -451,44 +444,11 @@ public class FilterController(
     /// <returns></returns>
     [HttpPost("rename")]
     [DisallowRole(PolicyConstants.ReadOnlyRole)]
+    [SmartFilterErrors]
     public async Task<ActionResult> RenameFilter([FromQuery] int filterId, [FromQuery] [Required] string name)
     {
-        var ct = HttpContext.RequestAborted;
-        try
-        {
-            var user = await unitOfWork.UserRepository.GetUserByIdAsync(UserId, AppUserIncludes.SmartFilters, ct);
-            if (user == null) return Unauthorized();
+        await smartFilterService.RenameFilter(UserId, filterId, name, HttpContext.RequestAborted);
 
-            name = name.Trim();
-
-            if (string.IsNullOrWhiteSpace(name))
-            {
-                return BadRequest(await localizationService.TranslateAsync(user.Id, "smart-filter-name-required"));
-            }
-
-            if (Defaults.DefaultStreams.Any(s => s.Name.Equals(name, StringComparison.InvariantCultureIgnoreCase)))
-            {
-                return BadRequest(await localizationService.TranslateAsync(user.Id, "smart-filter-system-name"));
-            }
-
-            var filter = user.SmartFilters.FirstOrDefault(f => f.Id == filterId);
-            if (filter == null)
-            {
-                return BadRequest(await localizationService.TranslateAsync(user.Id, "filter-not-found"));
-            }
-
-            filter.Name = name;
-            unitOfWork.AppUserSmartFilterRepository.Update(filter);
-            await unitOfWork.CommitAsync(ct);
-
-            await streamService.RenameSmartFilterStreams(filter, ct);
-            return Ok();
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "There was an exception when renaming smart filter: {FilterId}", filterId);
-            return BadRequest(await localizationService.TranslateAsync(UserId, "generic-error"));
-        }
-
+        return Ok();
     }
 }

@@ -128,16 +128,19 @@ public static class FilterV3Validator
             return true;
         }
 
-        return (scope ?? []).Any(rule => IsAdminOnly(filter.Entity, rule)) || UsesAdminOnly(filter.Entity, filter.Root);
+        return (scope ?? []).Concat(Rules(filter.Root)).Any(rule => IsAdminOnly(filter.Entity, rule));
     }
 
-    private static bool UsesAdminOnly(FilterEntityType entity, FilterGroupDto? group)
+    /// <summary>
+    /// Every rule in the group and the groups inside it
+    /// </summary>
+    public static IEnumerable<FilterRuleDto> Rules(FilterGroupDto? group)
     {
-        return group?.Children != null && group.Children.Any(child => child switch
+        return (group?.Children ?? []).SelectMany(child => child switch
         {
-            FilterGroupDto nested => UsesAdminOnly(entity, nested),
-            FilterRuleDto rule => IsAdminOnly(entity, rule),
-            _ => false,
+            FilterGroupDto nested => Rules(nested),
+            FilterRuleDto rule => [rule],
+            _ => [],
         });
     }
 
@@ -187,7 +190,7 @@ public static class FilterV3Validator
     }
 
     // TODO: Move these splits into a common extension
-    internal static string[] SplitList(string value)
+    public static string[] SplitList(string value)
     {
         return value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
     }

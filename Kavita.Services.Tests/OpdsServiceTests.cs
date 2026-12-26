@@ -32,6 +32,7 @@ using Kavita.Services.Helpers.SmartFilter;
 using Kavita.Services.Reading;
 using Kavita.Services.ReadingLists;
 using Kavita.Services.Scanner;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
@@ -864,6 +865,48 @@ public class OpdsServiceTests(ITestOutputHelper testOutputHelper) : AbstractDbTe
         });
 
         Assert.Equal(["Chapters", "Series"], feed.Entries.Select(e => e.Title).Order());
+    }
+
+    [Fact]
+    public async Task ResolveSmartFilter_PromotedFilter_RunsAsTheViewer()
+    {
+        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (opdsService, readerService) = SetupService(unitOfWork, mapper);
+        var owner = await SetupSeriesAndUser(context, unitOfWork, 2);
+        var hiddenLibrary = new LibraryBuilder("Hidden").Build();
+        var hiddenSeries = new SeriesBuilder("Hidden")
+            .WithVolume(new VolumeBuilder(Parser.LooseLeafVolume)
+                .WithChapter(new ChapterBuilder("1")
+                    .WithPages(10)
+                    .WithFile(new MangaFileBuilder(_testFilePath, MangaFormat.Archive, 10).Build())
+                    .Build())
+                .Build())
+            .Build();
+        hiddenSeries.Library = hiddenLibrary;
+        context.Series.Add(hiddenSeries);
+        owner.Libraries.Add(hiddenLibrary);
+        var viewer = new AppUserBuilder("viewer", "viewer")
+            .WithLibrary(await context.Library.FirstAsync(l => l.Name == "Test Lib"))
+            .WithLocale("en")
+            .Build();
+        context.AppUser.Add(viewer);
+        await context.SaveChangesAsync();
+        await readerService.MarkChaptersAsRead(owner, 1, [await unitOfWork.ChapterRepository.GetChapterAsync(1)]);
+        await unitOfWork.CommitAsync();
+        var smartFilter = await CreateSmartFilter(context, owner.Id, "Unread",
+            ChapterFilter(ChapterFieldKeys.Rule(ChapterFilterField.ReadProgress, FilterComparison.Equal, "0")),
+            FilterEntityType.Chapter);
+
+        await Assert.ThrowsAsync<OpdsException>(async () =>
+            await opdsService.ResolveSmartFilter(await SmartFilterRequest(unitOfWork, viewer, smartFilter.Id)));
+
+        smartFilter.Promoted = true;
+        await context.SaveChangesAsync();
+        var ownerFeed = await opdsService.ResolveSmartFilter(await SmartFilterRequest(unitOfWork, owner, smartFilter.Id));
+        var viewerFeed = await opdsService.ResolveSmartFilter(await SmartFilterRequest(unitOfWork, viewer, smartFilter.Id));
+
+        Assert.Equal(["2", "3", "4", "5"], ownerFeed.Entries.Select(e => e.Id).Order());
+        Assert.Equal(["1", "2", "3", "4"], viewerFeed.Entries.Select(e => e.Id).Order());
     }
 
     private static string ChapterFilter(params FilterNodeDto[] rules)

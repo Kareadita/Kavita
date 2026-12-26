@@ -137,11 +137,11 @@ public interface IUserRepository
     /// <remarks>SmartFilterEncoded is the string as stored, which may be v3. <c>IStreamService</c> returns what clients can read</remarks>
     Task<IList<DashboardStreamDto>> GetDashboardStreams(int userId, bool visibleOnly = false, CancellationToken ct = default);
     Task<AppUserDashboardStream?> GetDashboardStream(int streamId, CancellationToken ct = default);
-    Task<IList<AppUserDashboardStream>> GetDashboardStreamWithFilter(int filterId, CancellationToken ct = default);
+    Task<IList<AppUserDashboardStream>> GetDashboardStreamsWithFilters(IList<int> filterIds,CancellationToken ct = default);
     /// <inheritdoc cref="GetDashboardStreams" path="/remarks"/>
     Task<IList<SideNavStreamDto>> GetSideNavStreams(int userId, bool visibleOnly = false, CancellationToken ct = default);
     Task<AppUserSideNavStream?> GetSideNavStream(int streamId, CancellationToken ct = default);
-    Task<IList<AppUserSideNavStream>> GetSideNavStreamWithFilter(int filterId, CancellationToken ct = default);
+    Task<IList<AppUserSideNavStream>> GetSideNavStreamsWithFilters(IList<int> filterIds,CancellationToken ct = default);
     Task<IList<AppUserSideNavStream>> GetSideNavStreamsByLibraryId(int libraryId, CancellationToken ct = default);
     Task<IList<AppUserSideNavStream>> GetSideNavStreamWithExternalSource(int externalSourceId, CancellationToken ct = default);
     Task<IList<AppUserSideNavStream>> GetDashboardStreamsByIds(IList<int> streamIds, CancellationToken ct = default);

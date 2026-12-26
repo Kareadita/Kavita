@@ -17,4 +17,12 @@ public sealed record SmartFilterDto
     /// </summary>
     [EnumDataType(typeof(FilterEntityType))]
     public required FilterEntityType EntityType { get; set; }
+    /// <summary>
+    /// Shared with every user on the server
+    /// </summary>
+    public bool Promoted { get; set; }
+    /// <summary>
+    /// Username of the user the filter belongs to
+    /// </summary>
+    public string Owner { get; set; }
 }
