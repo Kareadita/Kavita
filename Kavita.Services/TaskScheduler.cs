@@ -289,7 +289,7 @@ public class TaskScheduler : ITaskScheduler
         // Spread out license checks for the backend
         var randomKPlusLicenseCheck = Rnd.Next(0, 60);
         var randomKPlusLicenseCheckHour = Rnd.Next(0, 9);
-        RecurringJob.AddOrUpdate(LicenseCheckId, () => _licenseService.GetLicenseInfo(false, CancellationToken.None),
+        RecurringJob.AddOrUpdate(LicenseCheckId, () => CheckKavitaPlusLicense(CancellationToken.None),
             $"{randomKPlusLicenseCheck} {randomKPlusLicenseCheckHour}/9 * * *", RecurringJobOptions);
 
         if (!await _licenseService.HasActiveLicense(false, cancellationToken))
@@ -359,21 +359,44 @@ public class TaskScheduler : ITaskScheduler
         BackgroundJob.Enqueue<IOAuthService>(s => s.RefreshTokens(CancellationToken.None));
     }
 
+    public async Task CheckKavitaPlusLicense(CancellationToken cancellationToken = default)
+    {
+        var license = await _licenseService.GetLicenseInfo(false, cancellationToken);
+        if (license is { IsActive: false })
+        {
+            RemoveKavitaPlusTasks(false);
+            return;
+        }
+
+        if (license is not { IsActive: true } || GetNextRun(ProcessScrobblingEventsId) != null)
+        {
+            return;
+        }
+
+        _logger.LogInformation("Kavita+ license is active, but its tasks were not scheduled. Scheduling them now");
+        await ScheduleKavitaPlusTasks(cancellationToken);
+    }
+
 
     /// <summary>
     /// Removes any Kavita+ Recurring Jobs
     /// </summary>
-    public static void RemoveKavitaPlusTasks()
+    public static void RemoveKavitaPlusTasks(bool licenseCheck = true)
     {
         RecurringJob.RemoveIfExists(CheckScrobblingTokensId);
-        RecurringJob.RemoveIfExists(LicenseCheckId);
         RecurringJob.RemoveIfExists(ProcessScrobblingEventsId);
         RecurringJob.RemoveIfExists(ProcessProcessedScrobblingEventsId);
         RecurringJob.RemoveIfExists(KavitaPlusDataRefreshId);
         RecurringJob.RemoveIfExists(KavitaPlusStackSyncId);
         RecurringJob.RemoveIfExists(KavitaPlusWantToReadSyncId);
         RecurringJob.RemoveIfExists(PurgeKavitaPlusAuditLogsId);
+        RecurringJob.RemoveIfExists(TaskSchedulerConstants.RefreshConnectedTokensId);
         RecurringJob.RemoveIfExists(TaskSchedulerConstants.CreateReadStatusTransitionRuleEventsId);
+
+        if (licenseCheck)
+        {
+            RecurringJob.RemoveIfExists(TaskScheduler.LicenseCheckId);
+        }
     }
 
     #region StatsTasks
