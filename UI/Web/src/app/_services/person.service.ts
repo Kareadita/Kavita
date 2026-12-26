@@ -28,7 +28,7 @@ export class PersonService {
   }
 
   get(name: string) {
-    return this.httpClient.get<Person | null>(this.baseUrl + `person?name=${name}`);
+    return this.httpClient.get<Person | null>(this.baseUrl + `person?name=${encodeURIComponent(name)}`);
   }
 
   searchPerson(name: string) {
