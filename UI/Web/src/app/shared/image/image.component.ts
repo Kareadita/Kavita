@@ -9,6 +9,7 @@ import {
   input,
   linkedSignal,
   model,
+  OnInit,
   output,
   Renderer2,
   RendererStyleFlags2,
@@ -29,7 +30,7 @@ import {CoverUpdateEvent} from "../../_models/events/cover-update-event";
     styleUrls: ['./image.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ImageComponent {
+export class ImageComponent implements OnInit {
 
   private readonly destroyRef = inject(DestroyRef);
   protected readonly imageService = inject(ImageService);
@@ -87,28 +88,6 @@ export class ImageComponent {
   protected readonly src = computed(() => this.hasErrored() ? this.errorImage() : this.imageUrl());
 
   constructor() {
-    this.hubService.messages$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(res => {
-      if (!this.processEvents()) return;
-      if (res.event === EVENTS.CoverUpdate) {
-        const updateEvent = res.payload as CoverUpdateEvent;
-        const url = this.imageUrl();
-        if (url === undefined || url === null || url === '') return;
-        const entityType = this.imageService.getEntityTypeFromUrl(url);
-        if (entityType === updateEvent.entityType) {
-          const tokens = url.split('?')[1].split('&');
-
-          //...seriesId=123&random=
-          let id = tokens[0].replace(entityType + 'Id=', '');
-          if (id.includes('&')) {
-            id = id.split('&')[0];
-          }
-          if (id === (updateEvent.id + '')) {
-            this.imageUrl.set(this.imageService.randomize(url));
-          }
-        }
-      }
-    });
-
     effect(() => {
       const elem = this.imgElem().nativeElement;
       const width = this.width();
@@ -138,6 +117,29 @@ export class ImageComponent {
     });
   }
 
+  ngOnInit() {
+    this.hubService.messages$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(res => {
+      if (!this.processEvents()) return;
+      if (res.event === EVENTS.CoverUpdate) {
+        const updateEvent = res.payload as CoverUpdateEvent;
+        const url = this.imageUrl();
+        if (url === undefined || url === null || url === '') return;
+        const entityType = this.imageService.getEntityTypeFromUrl(url);
+        if (entityType === updateEvent.entityType) {
+          const tokens = url.split('?')[1].split('&');
+
+          //...seriesId=123&random=
+          let id = tokens[0].replace(entityType + 'Id=', '');
+          if (id.includes('&')) {
+            id = id.split('&')[0];
+          }
+          if (id === (updateEvent.id + '')) {
+            this.imageUrl.set(this.imageService.randomize(url));
+          }
+        }
+      }
+    });
+  }
 
   protected onLoad() {
     if (this.hasErrored()) return;
