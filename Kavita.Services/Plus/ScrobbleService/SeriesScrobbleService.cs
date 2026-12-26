@@ -331,7 +331,11 @@ where T: IScrobbleProviderService
         {
             var countIfAllSpecial = await unitOfWork.SeriesRepository.GetChapterCountIfAllSpecials(ctx.Series.Id, ct);
             if (countIfAllSpecial is null or 0)
+            {
+                logger.LogTrace("[{Provider}/{UserId}] Ignoring reading update for {Series} ({SeriesId}) as only specials have been read, but the series has other chapters",
+                    Provider, ctx.User.Id, ctx.Series.Name, ctx.Series.Id);
                 return;
+            }
 
             // In case of a series only being specials, send the amount of specials as chapter count
             evt.ChapterNumber = countIfAllSpecial;
