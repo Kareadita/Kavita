@@ -1,7 +1,7 @@
 @let isLeftToRight = readingDirection() === ReadingDirection.LeftToRight;
 
 <div class="container-flex {{darkMode() ? 'dark-mode' : ''}} reader-container {{layoutMode() | columnLayoutClass}} {{writingStyle() | writingStyleClass}}"
-     tabindex="0" #reader>
+     tabindex="0" #reader (wheel)="onWheel($event)">
   <ng-container *transloco="let t; prefix: 'book-reader'">
     <div class="fixed-top" #stickyTop>
       <a class="visually-hidden-focusable focus-visible" href="javascript:void(0);" (click)="moveFocus()">{{t('skip-header')}}</a>
@@ -42,7 +42,7 @@
         <div #readingHtml class="book-content {{layoutMode() | columnLayoutClass}} {{writingStyle() | writingStyleClass}}"
              [ngStyle]="{'max-height': columnHeight(), 'max-width': verticalBookContentWidth(), 'width': verticalBookContentWidth(), 'column-width': columnWidth(), 'padding-bottom': bookContentPaddingBottom()}"
              [ngClass]="{'immersive': immersiveMode() && actionBarVisible, 'debug': debugMode()}"
-             [innerHtml]="page()" (click)="toggleMenu($event)" (mousedown)="mouseDown($event)" (wheel)="onWheel($event)"></div>
+             [innerHtml]="page()" (click)="toggleMenu($event)" (mousedown)="mouseDown($event)"></div>
 
           @if (shouldShowBottomActionBar()) {
             <div class="bottom-bar" (click)="$event.stopPropagation();">
