@@ -24,6 +24,7 @@ using Kavita.Models.Extensions;
 using Kavita.Server.Extensions;
 using Kavita.Server.Logging;
 using Kavita.Server.Middleware;
+using Kavita.Server.OpenTelemetry;
 using Kavita.Server.Swagger;
 using Kavita.Services.SignalR;
 using Microsoft.AspNetCore.Builder;
@@ -191,7 +192,8 @@ public class Startup
             .UseRecommendedSerializerSettings()
             .UseInMemoryStorage()
             .UseSerilogLogProvider()
-            .UseFilter(ActivatorUtilities.CreateInstance<ScanEndRetimeFilter>(provider)));
+            .UseFilter(ActivatorUtilities.CreateInstance<ScanEndRetimeFilter>(provider))
+            .UseFilter(ActivatorUtilities.CreateInstance<BackgroundJobMetricsFilter>(provider)));
             //.UseSQLiteStorage("config/Hangfire.db"));
             //// UseSQLiteStorage - SQLite has some issues around resuming jobs when aborted (and locking can cause high utilization)
             /// (NOTE: There is code to clear jobs on startup a redditor gave me)

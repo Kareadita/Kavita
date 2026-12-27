@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Kavita.API.OpenTelemetry;
 using Kavita.Common;
@@ -17,6 +18,7 @@ public static class TelemetryExtensions
 {
 
     public const string KavitaMeterName = "Kavita";
+    public const string KavitaMetricsPrefix = "kavita.server.";
     private const string MetricsPortKey = "Metrics:Port";
 
     private static readonly string[] BuiltInMeters =
@@ -33,7 +35,13 @@ public static class TelemetryExtensions
 
     public static IServiceCollection AddKavitaTelemetry(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddMetrics();
+        services.AddMetrics()
+            .AddSingleton<IScannerMetrics, ScannerMetrics>()
+            .AddSingleton<IBackgroundJobMetrics, BackgroundJobMetrics>()
+            .AddSingleton<IKavitaPlusMetrics, KavitaPlusMetrics>()
+            .AddSingleton<IFolderWatcherMetrics, FolderWatcherMetrics>()
+            .AddSingleton<IKoboMetrics, KoboMetrics>()
+            .AddSingleton<IImageMetrics, ImageMetrics>();
 
         services.AddOpenTelemetry()
             .ConfigureResource(rsc => rsc.AddService(BuildInfo.AppName, serviceVersion: BuildInfo.Version.ToString()))
@@ -85,5 +93,28 @@ public static class TelemetryExtensions
         if (port is null or < 1 or > 65535 || port == Configuration.Port) return null;
 
         return port;
+    }
+
+    internal static class DurationBuckets
+    {
+        /// <summary>10 ms to 1 minute</summary>
+        public static readonly IReadOnlyList<double> Short =
+            [0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60];
+
+        /// <summary>100 ms to 10 minutes</summary>
+        public static readonly IReadOnlyList<double> Medium =
+            [0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60, 120, 300, 600];
+
+        /// <summary>100 ms to 4 hours</summary>
+        public static readonly IReadOnlyList<double> Long =
+            [0.1, 0.5, 1, 5, 15, 30, 60, 300, 900, 1800, 3600, 7200, 14400];
+    }
+
+    internal static class Outcomes
+    {
+        public const string Key = "outcome";
+        public const string Success = "success";
+        public const string Failed = "failed";
+        public const string Cancelled = "cancelled";
     }
 }
