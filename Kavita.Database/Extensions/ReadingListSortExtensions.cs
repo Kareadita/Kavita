@@ -19,8 +19,10 @@ public static class ReadingListSortExtensions
         var ordered = field switch
         {
             null or ReadingListSortField.Title => query.OrderByDirection(r => r.Title.ToLower(), isAscending),
-            ReadingListSortField.ReleaseYearStart => query.OrderByDirection(r => r.StartingYear, isAscending),
-            ReadingListSortField.ReleaseYearEnd => query.OrderByDirection(r => r.EndingYear, isAscending),
+            ReadingListSortField.ReleaseYearStart => query.OrderByDirection(r => r.StartingYear, isAscending)
+                .ThenByDirection(r => r.StartingMonth, isAscending),
+            ReadingListSortField.ReleaseYearEnd => query.OrderByDirection(r => r.EndingYear, isAscending)
+                .ThenByDirection(r => r.EndingMonth, isAscending),
             ReadingListSortField.ItemCount => query.OrderByDirection(r => r.Items.Count, isAscending),
             _ => throw new ArgumentOutOfRangeException(nameof(field), field, null),
         };
