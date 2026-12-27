@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Kavita.API.Database;
+using Kavita.API.OpenTelemetry;
 using Kavita.API.Services.Plus;
 using Kavita.Database.Extensions;
 using Kavita.Models.DTOs.KavitaPlus;
@@ -18,7 +19,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Kavita.Services.Plus;
 
-public class KavitaPlusAuditService(IUnitOfWork unitOfWork, ILogger<KavitaPlusAuditService> logger)
+public class KavitaPlusAuditService(IUnitOfWork unitOfWork, ILogger<KavitaPlusAuditService> logger, IKavitaPlusMetrics kavitaPlusMetrics)
     : IKavitaPlusAuditService
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = false };
@@ -38,6 +39,8 @@ public class KavitaPlusAuditService(IUnitOfWork unitOfWork, ILogger<KavitaPlusAu
         ScrobbleError? scrobbleError = null,
         CancellationToken ct = default)
     {
+        kavitaPlusMetrics.EventLogged(eventType, status);
+
         try
         {
             if (payload != null && KavitaPlusAuditPayloads.TypesFor(eventType)?.Contains(payload.GetType()) != true)
