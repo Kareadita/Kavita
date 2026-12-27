@@ -20,6 +20,7 @@ public static class JumpKeyExtensions
     internal static readonly float[] RatingSteps = [0, 0.5f, 1, 1.5f, 2, 2.5f, 3, 3.5f, 4, 4.5f, 5];
     /// <summary>Percent</summary>
     internal static readonly float[] ExternalRatingSteps = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90];
+    internal static readonly float[] CountSteps = [0, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1_000, 2_000, 5_000];
     internal static readonly float[] WordSteps =
         [0, 1_000, 5_000, 10_000, 25_000, 50_000, 75_000, 100_000, 150_000, 200_000, 300_000, 500_000, 1_000_000];
 

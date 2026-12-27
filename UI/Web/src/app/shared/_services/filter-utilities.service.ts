@@ -2,7 +2,6 @@ import {inject, Injectable, PipeTransform} from '@angular/core';
 import {NavigationBehaviorOptions, Params, Router} from '@angular/router';
 import {MetadataService} from "../../_services/metadata.service";
 import {FilterV2} from "../../_models/metadata/v2/filter-v2";
-import {FilterCombination} from "../../_models/metadata/v2/filter-combination";
 import {allSeriesFilterFields, SeriesFilterField} from "../../_models/metadata/v2/series-filter-field";
 import {FilterComparison} from "../../_models/metadata/v2/filter-comparison";
 import {HttpClient} from "@angular/common/http";
@@ -29,7 +28,7 @@ import {
   AnnotationsFilterField
 } from "../../_models/metadata/v2/annotations-filter";
 import {allReadingListFilterFields, ReadingListFilterField} from "../../_models/metadata/v2/reading-list-filter-field";
-import {allReadingListSortFields, ReadingListSortField} from "../../_models/metadata/v2/reading-list-sort-field";
+import {allReadingListSortFields} from "../../_models/metadata/v2/reading-list-sort-field";
 import {FilterEntityType} from "../../_models/metadata/v2/filter-entity-type";
 import {allSeriesSortFields} from "../../_models/metadata/series-filter";
 
@@ -161,20 +160,6 @@ export class FilterUtilitiesService {
       case FilterEntityType.Chapter:
         return 'browse/issues' + encodedFilter;
     }
-  }
-
-
-  createReadingListV2Filter(): FilterV2<ReadingListFilterField> {
-    return {
-      entityType: FilterEntityType.ReadingList,
-      combination: FilterCombination.And,
-      statements: [],
-      limitTo: 0,
-      sortOptions: {
-        isAscending: true,
-        sortField: ReadingListSortField.Title
-      },
-    };
   }
 
   /**

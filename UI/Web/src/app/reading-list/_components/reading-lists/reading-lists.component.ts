@@ -1,177 +1,62 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  DestroyRef,
-  EventEmitter,
-  inject,
-  OnInit,
-  signal,
-  TemplateRef,
-  viewChild,
-} from '@angular/core';
+import {ChangeDetectionStrategy, Component, inject} from '@angular/core';
+import {TranslocoDirective} from '@jsverse/transloco';
+import {TranslocoSlotDirective} from '../../../_directives/transloco-slot.directive';
+import {filteredList} from '../../../_helpers/filtered-list';
+import {Action} from '../../../_models/actionables/action';
+import {ActionItem} from '../../../_models/actionables/action-item';
+import {FilterEntity} from '../../../_models/metadata/v3/filter-entity';
+import {ReadingList} from '../../../_models/reading-list/reading-list';
+import {WikiLink} from '../../../_models/wiki';
+import {FilterResultCountPipe} from '../../../_pipes/filter-result-count.pipe';
+import {AccountService} from '../../../_services/account.service';
+import {CardConfigFactory} from '../../../_services/card-config-factory.service';
+import {EVENTS} from '../../../_services/message-hub.service';
+import {BulkOperationsComponent} from '../../../cards/bulk-operations/bulk-operations.component';
 import {CardDetailLayoutComponent} from '../../../cards/card-detail-layout/card-detail-layout.component';
-import {DecimalPipe} from '@angular/common';
+import {FilterBarComponent} from '../../../filter/filter-bar/filter-bar.component';
+import {EmptyStateComponent} from '../../../shared/_components/empty-state/empty-state.component';
+import {TranslocoInjectComponent} from '../../../shared/_components/transloco-inject/transloco-inject.component';
 import {
   SideNavCompanionBarComponent
 } from '../../../sidenav/_components/side-nav-companion-bar/side-nav-companion-bar.component';
-import {TranslocoDirective} from "@jsverse/transloco";
-import {CardActionablesComponent} from "../../../_single-module/card-actionables/card-actionables.component";
-import {WikiLink} from "../../../_models/wiki";
-import {BulkSelectionService} from "../../../cards/bulk-selection.service";
-import {BulkOperationsComponent} from "../../../cards/bulk-operations/bulk-operations.component";
-import {User} from "../../../_models/user/user";
-import {CardEntity, CardEntityFactory, ReadingListCardEntity} from "../../../_models/card/card-entity";
-import {CardConfigFactory} from "../../../_services/card-config-factory.service";
-import {ActionItem} from "../../../_models/actionables/action-item";
-import {Action} from "../../../_models/actionables/action";
-import {ActionResult} from "../../../_models/actionables/action-result";
-import {FilterEvent} from "../../../_models/metadata/series-filter";
-import {ReadingListSortField} from "../../../_models/metadata/v2/reading-list-sort-field";
-import {ReadingListFilterField} from "../../../_models/metadata/v2/reading-list-filter-field";
-import {FilterUtilitiesService} from "../../../shared/_services/filter-utilities.service";
-import {FilterV2} from "../../../_models/metadata/v2/filter-v2";
-import {ReadingListFilterSettings} from "../../../metadata-filter/filter-settings";
-import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {FilterStatement} from "../../../_models/metadata/v2/filter-statement";
-import {ActivatedRoute} from "@angular/router";
-import {MetadataService} from "../../../_services/metadata.service";
-import {ReadingListComponent} from "../reading-list/reading-list.component";
-import {ReadingListService} from "../../../_services/reading-list.service";
-import {AccountService} from "../../../_services/account.service";
-import {ActionService} from "../../../_services/action.service";
-import {ReadingList} from "../../../_models/reading-list/reading-list";
-import {PaginatedResult, Pagination} from "../../../_models/pagination";
-import {JumpbarService} from "../../../_services/jumpbar.service";
-import {JumpKey} from "../../../_models/jumpbar/jump-key";
+import {ReadingListComponent} from '../reading-list/reading-list.component';
 
 @Component({
   selector: 'app-reading-lists',
   templateUrl: './reading-lists.component.html',
   styleUrls: ['./reading-lists.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SideNavCompanionBarComponent, CardActionablesComponent, CardDetailLayoutComponent, DecimalPipe,
-    TranslocoDirective, BulkOperationsComponent, ReadingListComponent]
+  imports: [SideNavCompanionBarComponent, FilterBarComponent, CardDetailLayoutComponent, BulkOperationsComponent, ReadingListComponent,
+    EmptyStateComponent, TranslocoDirective, TranslocoInjectComponent, TranslocoSlotDirective, FilterResultCountPipe]
 })
-export class ReadingListsComponent implements OnInit {
-  private readonly readingListService = inject(ReadingListService);
+export class ReadingListsComponent {
   private readonly accountService = inject(AccountService);
-  private readonly jumpbarService = inject(JumpbarService);
-  private readonly destroyRef = inject(DestroyRef);
-  private readonly route = inject(ActivatedRoute);
   private readonly cardConfigFactory = inject(CardConfigFactory);
-  private readonly filterUtilityService = inject(FilterUtilitiesService);
-  protected readonly bulkSelectionService = inject(BulkSelectionService);
-  protected readonly actionService = inject(ActionService);
-  protected readonly metadataService = inject(MetadataService);
 
-  protected titleTemplateRef = viewChild<TemplateRef<{ $implicit: CardEntity }>>('title');
-
-  lists = signal<ReadingList[]>([]);
-  listEntities = computed(() => this.lists().map(l => CardEntityFactory.readingList(l)));
-  readingListConfig = computed(() => {
-    return this.cardConfigFactory.forReadingList({titleRef: this.titleTemplateRef(), shouldRenderAction: this.shouldRenderReadingListAction.bind(this)});
+  protected readonly list = filteredList({
+    entity: FilterEntity.ReadingList,
+    selectAs: 'readingList',
+    refreshOn: message => message.event === EVENTS.ReadingListUpdated,
   });
-  isLoadingLists = signal<boolean>(false);
-  pagination = signal<Pagination | null>(null);
-  jumpbarKeys = signal<JumpKey[]>([]);
-  actions: {[key: number]: Array<ActionItem<ReadingList>>} = {};
-  globalActions: Array<ActionItem<any>> = []; // TODO: Why is this empty?
-  trackByIdentity = (index: number, item: ReadingListCardEntity) => `${item.data.id}`;
+  protected readonly cardConfig = this.cardConfigFactory.forReadingList({
+    shouldRenderAction: (action, entity) => this.shouldRenderAction(action, entity),
+  });
 
-  filterSettings = signal<ReadingListFilterSettings>(new ReadingListFilterSettings());
-  filterActive = signal<boolean>(false);
-  filterOpen: EventEmitter<boolean> = new EventEmitter();
-  refresh: EventEmitter<void> = new EventEmitter();
-  filter: FilterV2<ReadingListFilterField, ReadingListSortField> | undefined = undefined;
-  filterActiveCheck!: FilterV2<ReadingListFilterField>;
+  protected readonly FilterEntity = FilterEntity;
+  protected readonly WikiLink = WikiLink;
 
+  protected trackByIdentity = (_: number, item: ReadingList) => `${item.id}`;
 
-  constructor() {
-    this.isLoadingLists.set(true);
-
-    this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(data => {
-      this.filter = data['filter'] as FilterV2<ReadingListFilterField, ReadingListSortField>;
-
-      if (this.filter == null) {
-        this.filter = this.metadataService.createDefaultFilterDto('readinglist');
-        this.filter.statements.push(this.metadataService.createDefaultFilterStatement('readinglist') as FilterStatement<ReadingListFilterField>);
-      }
-
-      this.filterActiveCheck = this.filterUtilityService.createReadingListV2Filter();
-      const d = this.filterSettings();
-      this.filterSettings.set({...d, presetsV2: this.filter});
-
-      this.loadPage();
-    });
-  }
-
-  ngOnInit(): void {
-    this.bulkSelectionService.registerDataSource('readingList', () => this.lists());
-    this.bulkSelectionService.registerPostAction((res: ActionResult<ReadingList>) => {
-      if (res.effect === 'none') return;
-      this.loadPage();
-    });
-  }
-
-  performGlobalAction(event: ActionItem<void> | ActionResult<void>) {
-    // Skip ActionResults - they've already been handled
-    if ('effect' in event) return;
-  }
-
-  updateReadingList(updatedEntity: ReadingList) {
-    const originalEntity = this.lists().find(s => s.id == updatedEntity.id);
-    if (originalEntity) {
-      this.lists.update(l => [...l.map(item => {
-        if (item.id == updatedEntity.id) return updatedEntity;
-
-        return item;
-      })]);
-    }
-  }
-
-  loadPage() {
-    this.filterActive.set(this.filterUtilityService.isFilterActive(this.filter, this.filterActiveCheck));
-    this.isLoadingLists.set(true);
-
-    this.readingListService.getAllReadingLists(this.filter!).subscribe((readingLists: PaginatedResult<ReadingList[]>) => {
-      this.lists.set(readingLists.result);
-      this.pagination.set(readingLists.pagination);
-      this.jumpbarKeys.set(this.jumpbarService.getJumpKeys(readingLists.result, (rl: ReadingList) => rl.title));
-      this.isLoadingLists.set(false);
-    });
-  }
-
-  shouldRenderReadingListAction(action: ActionItem<ReadingList>, entity: ReadingList, user: User) {
-    const isPromoteAction = action.action === Action.Promote || action.action === Action.UnPromote;
-    const hasPromotionAbility = this.accountService.hasAdminRole() || this.accountService.hasPromoteRole();
-
-    if (isPromoteAction && !hasPromotionAbility) {
-      return false;
-    }
+  private shouldRenderAction(action: ActionItem<ReadingList>, entity: ReadingList) {
+    const canPromote = this.accountService.hasAdminRole() || this.accountService.hasPromoteRole();
 
     switch (action.action) {
       case Action.Promote:
-        return !entity.promoted;
+        return canPromote && !entity.promoted;
       case Action.UnPromote:
-        return entity.promoted;
+        return canPromote && entity.promoted;
       default:
         return true;
     }
   }
-
-  updateFilter(data: FilterEvent<ReadingListFilterField, ReadingListSortField>) {
-    if (data.filterV2 === undefined) return;
-    this.filter = data.filterV2;
-
-    if (data.isFirst) {
-      return;
-    }
-
-    this.filterUtilityService.updateUrlFromFilter(this.filter).subscribe((_) => {
-      this.loadPage();
-    });
-  }
-
-  protected readonly WikiLink = WikiLink;
 }

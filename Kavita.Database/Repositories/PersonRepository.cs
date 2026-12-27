@@ -124,9 +124,64 @@ public class PersonRepository(DataContext context, IMapper mapper) : IPersonRepo
         UserParams userParams, CancellationToken ct = default)
     {
         var visibleSeriesIds = await context.GetVisibleSeriesIds(userId, ct);
-        var sort = request.Filter.Sort;
+        var field = SortFieldOf(request);
+        var ordered = ToSortablePeople(FilteredPeople(request, visibleSeriesIds), visibleSeriesIds, field)
+            .Sort(field, request.Filter.Sort?.IsAscending ?? true)
+            .ApplyLimit(request.Filter.Limit);
 
-        var query = FilteredPeople(request, visibleSeriesIds)
+        return await PagedList<BrowsePersonDto>.CreateByIdAsync(ordered, p => p.Id,
+            pageIds => ToBrowsePeople(context.Person.Where(p => pageIds.Contains(p.Id)), visibleSeriesIds),
+            p => p.Id, userParams, ct);
+    }
+
+    public async Task<int> GetFilterCountAsync(int userId, FilterV3RequestDto request, CancellationToken ct = default)
+    {
+        var visibleSeriesIds = await context.GetVisibleSeriesIds(userId, ct);
+
+        return await FilteredPeople(request, visibleSeriesIds).CountWithLimitAsync(request.Filter.Limit, ct);
+    }
+
+    public async Task<List<JumpKeyDto>> GetFilterJumpKeysAsync(int userId, FilterV3RequestDto request, CancellationToken ct = default)
+    {
+        var visibleSeriesIds = await context.GetVisibleSeriesIds(userId, ct);
+        var field = SortFieldOf(request);
+
+        return await ToSortablePeople(FilteredPeople(request, visibleSeriesIds), visibleSeriesIds, field)
+            .ToJumpKeysAsync(field, request.Filter.Sort?.IsAscending ?? true, request.Filter.Limit, ct);
+    }
+
+    private static PersonSortField SortFieldOf(FilterV3RequestDto request)
+    {
+        return request.Filter.Sort == null ? PersonSortField.Name : PersonFieldKeys.SortsByKey[request.Filter.Sort.Field];
+    }
+
+    /// <summary>
+    /// People with the value they are sorted by. <see cref="ToBrowsePeople"/> fills the whole card
+    /// </summary>
+    private IQueryable<BrowsePersonDto> ToSortablePeople(IQueryable<Person> people, IQueryable<int> visibleSeriesIds, PersonSortField field)
+    {
+        if (field != PersonSortField.ChapterCount) return ToBrowsePeople(people, visibleSeriesIds);
+
+        // Counting per person instead takes 4 times as long with 2.4 million chapter credits
+        var chapterCounts = context.ChapterPeople
+            .Where(cp => visibleSeriesIds.Contains(cp.Chapter.Volume.SeriesId))
+            .GroupBy(cp => cp.PersonId)
+            .Select(g => new { PersonId = g.Key, Count = g.Select(cp => cp.ChapterId).Distinct().Count() });
+
+        return people.LeftJoin(chapterCounts, p => p.Id, c => c.PersonId, (p, c) => new BrowsePersonDto
+        {
+            Id = p.Id,
+            Name = p.Name,
+            ChapterCount = (int?) c!.Count ?? 0,
+        });
+    }
+
+    /// <summary>
+    /// People as cards, with counts of only the visible series and their chapters
+    /// </summary>
+    private static IQueryable<BrowsePersonDto> ToBrowsePeople(IQueryable<Person> people, IQueryable<int> visibleSeriesIds)
+    {
+        return people
             .AsNoTracking()
             .Select(p => new BrowsePersonDto
             {
@@ -144,27 +199,7 @@ public class PersonRepository(DataContext context, IMapper mapper) : IPersonRepo
                     .Select(cp => cp.ChapterId)
                     .Distinct()
                     .Count(),
-            })
-            .Sort(sort == null ? null : PersonFieldKeys.SortsByKey[sort.Field], sort?.IsAscending ?? true)
-            .ApplyLimit(request.Filter.Limit);
-
-        return await PagedList<BrowsePersonDto>.CreateAsync(query, userParams.PageNumber, userParams.PageSize, ct);
-    }
-
-    public async Task<int> GetFilterCountAsync(int userId, FilterV3RequestDto request, CancellationToken ct = default)
-    {
-        var visibleSeriesIds = await context.GetVisibleSeriesIds(userId, ct);
-
-        return await FilteredPeople(request, visibleSeriesIds).CountWithLimitAsync(request.Filter.Limit, ct);
-    }
-
-    public async Task<List<JumpKeyDto>> GetFilterJumpKeysAsync(int userId, FilterV3RequestDto request, CancellationToken ct = default)
-    {
-        var filtered = FilteredPeople(request, await context.GetVisibleSeriesIds(userId, ct));
-        var sort = request.Filter.Sort;
-        if (sort != null && PersonFieldKeys.SortsByKey[sort.Field] != PersonSortField.Name) return [];
-
-        return await filtered.Select(p => p.Name).ToJumpKeysAsync(sort?.IsAscending ?? true, request.Filter.Limit, ct);
+            });
     }
 
     /// <summary>

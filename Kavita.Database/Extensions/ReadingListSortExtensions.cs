@@ -1,6 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using Kavita.Models.DTOs.Filtering.v2.SortFields;
+using Kavita.Models.DTOs.JumpBar;
 using Kavita.Models.Entities.ReadingLists;
 
 namespace Kavita.Database.Extensions;
@@ -22,5 +26,22 @@ public static class ReadingListSortExtensions
         };
 
         return ordered.ThenBy(r => r.Id);
+    }
+
+    /// <summary>
+    /// The jump bar for the same list as <see cref="Sort"/>. Each sort groups by exactly the value it orders by, or the positions are wrong
+    /// </summary>
+    public static async Task<List<JumpKeyDto>> ToJumpKeysAsync(this IQueryable<ReadingList> query, ReadingListSortField? field,
+        bool isAscending, int limit, CancellationToken ct = default)
+    {
+        return field switch
+        {
+            null or ReadingListSortField.Title => await query.Select(r => r.Title).ToJumpKeysAsync(isAscending, limit, ct),
+            ReadingListSortField.ReleaseYearStart => await query.Select(r => r.StartingYear).ToJumpKeysAsync(isAscending, limit, ct),
+            ReadingListSortField.ReleaseYearEnd => await query.Select(r => r.EndingYear).ToJumpKeysAsync(isAscending, limit, ct),
+            ReadingListSortField.ItemCount => await query.Select(r => (float?) r.Items.Count)
+                .ToJumpKeysAsync(JumpKeyExtensions.CountSteps, isAscending, limit, ct: ct),
+            _ => throw new ArgumentOutOfRangeException(nameof(field), field, null),
+        };
     }
 }

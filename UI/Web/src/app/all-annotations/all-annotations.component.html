@@ -1,40 +1,38 @@
 <div class="main-container container-fluid">
   <ng-container *transloco="let t; prefix:'all-annotations'" >
-    <app-side-nav-companion-bar [hasFilter]="true" (filterOpen)="filterOpen.emit($event)" [filterActive]="filterActive()">
+    <app-side-nav-companion-bar>
       <h2 title>
         <span>{{t('title')}}</span>
       </h2>
-
-      <h6 subtitle>{{t('annotations-count', {num: pagination().totalItems | number})}} </h6>
-
+      @if (list.source(); as source) {
+        <h6 subtitle>{{source.total() | filterResultCount: FilterEntity.Annotation}}</h6>
+      }
+      <div actions class="d-flex flex-wrap align-items-center justify-content-end gap-2">
+        @if (!accountService.hasReadOnlyRole()) {
+          <button type="button" class="btn btn-outline-secondary" [disabled]="!list.source()?.total()" (click)="exportFilter()">{{t('export')}}</button>
+        }
+        <app-filter-bar [list]="list" />
+      </div>
     </app-side-nav-companion-bar>
 
-    <app-card-detail-layout
-      [isLoading]="isLoading()"
-      [items]="annotations()"
-      [pagination]="pagination()"
-      [trackByIdentity]="trackByIdentity"
-      [jumpBarKeys]="[]"
-      [filteringDisabled]="true"
-      [refresh]="refresh"
-      [filterSettings]="filterSettings"
-      [filterOpen]="filterOpen"
-      (applyFilter)="updateFilter($event)"
+    <app-card-detail-layout [gridColumnsTemplate]="'repeat(auto-fill, min(25rem, 100%))'"
+                            [isLoading]="list.isLoading()"
+                            [source]="list.source()"
+                            [sortLabel]="list.sortLabel()"
+                            [trackByIdentity]="trackByIdentity"
+                            [filteringDisabled]="true"
+                            [hasFailed]="list.hasFailed()"
+                            (retry)="list.refresh()"
     >
 
       <ng-template #topBar>
         <app-bulk-operations  />
       </ng-template>
 
-      <ng-template #extraButtons>
-        <button class="btn btn-secondary ms-2" (click)="exportFilter()">
-          {{t('export')}}
-        </button>
-      </ng-template>
-
       <ng-template #cardItem let-item let-position="idx">
         <app-annotation-card
           [annotation]="item"
+          (annotationChange)="list.update([$event])"
           [allowEdit]="false"
           [isInReader]="false"
           [showInReaderLink]="true"
@@ -42,20 +40,19 @@
           [openInIncognitoMode]="true"
           [showSelectionBox]="true"
           [showLocationInformation]="true"
-          [listenToUpdates]="true"
           [selected]="bulkSelectionService.isCardSelected('annotations', position)"
-          (selection)="bulkSelectionService.handleCardSelection('annotations', position, annotations().length, $event)"
+          (selection)="bulkSelectionService.handleCardSelection('annotations', position, list.source()!.total(), $event)"
         />
       </ng-template>
 
       <ng-template #noData>
-        @if (filterActive()) {
-          <app-empty-state titleKey="no-data-filtered" descriptionKey="no-data-filtered-description" i18nPrefix="all-annotations">
-            <i icon class="fa-solid fa-filter" aria-hidden="true"></i>
-          </app-empty-state>
-        } @else {
+        @if (list.hasDefaultRules()) {
           <app-empty-state titleKey="no-data" descriptionKey="no-data-description" i18nPrefix="all-annotations">
             <i icon class="fa-solid fa-highlighter" aria-hidden="true"></i>
+          </app-empty-state>
+        } @else {
+          <app-empty-state titleKey="no-data-filtered" descriptionKey="no-data-filtered-description" i18nPrefix="all-annotations">
+            <i icon class="fa-solid fa-filter" aria-hidden="true"></i>
           </app-empty-state>
         }
       </ng-template>

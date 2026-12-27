@@ -17,7 +17,6 @@ import {ToastrService} from '@openng/ngx-toastr';
 import {connect, map, merge, Observable, of, switchMap, takeUntil, timer} from 'rxjs';
 import {catchError} from 'rxjs/operators';
 import {ConvertedFilter, convertEntity, dropUnusableRules, dropUnusableSort, isSameFilter, withScope} from '../../_helpers/filter-tree';
-import {v3PageEntities} from '../../_helpers/smart-filter-link';
 import {FieldCatalogue} from '../../_models/metadata/v3/field-catalogue';
 import {Filter, FilterSort} from '../../_models/metadata/v3/filter';
 import {FilterEntity} from '../../_models/metadata/v3/filter-entity';
@@ -81,6 +80,9 @@ export class FilterDrawerComponent {
   protected readonly maxWidth = computed(() => Math.round(this.breakpointService.currentWidth() * 0.95));
 
   protected draft = linkedSignal(() => this.filter());
+  /** An opened smart filter can be for people, lists or annotations, which have no such switch */
+  protected readonly showsEntitySwitch = computed(() =>
+    this.canSwitchEntity() && [FilterEntity.Series, FilterEntity.Chapter].includes(this.draft().entity));
   protected readonly hasRules = computed(() => this.draft().root.children.length > 0);
   protected readonly collapsesRelated = computed(() =>
     this.draft().collapseSeriesRelationships ?? this.accountService.currentUser()?.preferences.collapseSeriesRelationships ?? false);
@@ -106,8 +108,7 @@ export class FilterDrawerComponent {
     return name ? translate('filter-drawer.copy-name', {name}) : '';
   });
   protected readonly savedFilters = toSignal(this.filterService.getSavedFilters().pipe(catchError(() => of([]))), {initialValue: []});
-  protected readonly openableFilters = computed(() =>
-    this.savedFilters().filter(saved => saved.filter !== null && v3PageEntities.includes(saved.entity)));
+  protected readonly openableFilters = computed(() => this.savedFilters().filter(saved => saved.filter !== null));
   protected readonly usableDraft = computed(() => dropUnusableSort(dropUnusableRules(this.draft(), this.catalogue()), this.catalogue()));
   protected readonly filterToSave = computed(() => withScope(this.usableDraft(), this.scopeFor(this.draft().entity)));
 

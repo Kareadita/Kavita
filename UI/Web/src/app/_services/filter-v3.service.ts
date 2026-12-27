@@ -190,7 +190,8 @@ export class FilterV3Service {
       this.location.replaceState(this.location.path().split('?')[0], query, this.location.getState())));
   }
 
-  private toRequestBody(request: FilterRequest) {
+  /** What the server's v3 routes take */
+  toRequestBody(request: FilterRequest) {
     return {scope: request.scope.map(withoutIds), filter: this.toFilterBody(request.filter), seed: request.seed};
   }
 

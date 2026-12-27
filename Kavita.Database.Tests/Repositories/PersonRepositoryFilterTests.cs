@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -8,6 +9,7 @@ using Kavita.Models.Builders;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v2.FilterFields;
 using Kavita.Models.DTOs.Filtering.v2.Requests;
+using Kavita.Models.DTOs.Filtering.v2.SortFields;
 using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.Entities.Enums;
 using Kavita.Services.Builders;
@@ -159,6 +161,50 @@ public class PersonRepositoryFilterTests(ITestOutputHelper outputHelper) : Abstr
             PersonFieldKeys.Rule(PersonFilterField.Library, FilterComparison.MustContains, $"{data.LibAId},{data.LibBId}")));
 
         Assert.Empty(names);
+    }
+
+    /// <summary>
+    /// Each key is written as "title size name", with the name of the person the list has at the key's position
+    /// </summary>
+    [Theory]
+    [InlineData(PersonSortField.Name, "A 1 Ann Nocenti, M 1 Mature Only, T 1 Tom King", "T 1 Tom King, M 1 Mature Only, A 1 Ann Nocenti")]
+    [InlineData(PersonSortField.SeriesCount, "0 2 Ann Nocenti, 2 1 Tom King", "2 1 Tom King, 0 2 Ann Nocenti")]
+    [InlineData(PersonSortField.ChapterCount, "0 1 Tom King, 1 1 Mature Only, 2 1 Ann Nocenti", "2 1 Ann Nocenti, 1 1 Mature Only, 0 1 Tom King")]
+    public async Task JumpKeys_StartWhereTheListHasThem(PersonSortField field, string ascending, string descending)
+    {
+        var data = await Setup();
+
+        Assert.Equal(ascending, await JumpKeys(data, data.ReaderId, field, true));
+        Assert.Equal(descending, await JumpKeys(data, data.ReaderId, field, false));
+    }
+
+    [Fact]
+    public async Task JumpKeys_CountOnlySeriesTheUserSees()
+    {
+        var data = await Setup();
+
+        Assert.Equal("0 1 Ann Nocenti, 1 1 Tom King", await JumpKeys(data, data.TeenId, PersonSortField.SeriesCount, true));
+    }
+
+    [Fact]
+    public async Task JumpKeys_KnowEverySort()
+    {
+        var data = await Setup();
+
+        foreach (var field in Enum.GetValues<PersonSortField>())
+        {
+            await JumpKeys(data, data.ReaderId, field, true);
+        }
+    }
+
+    private static async Task<string> JumpKeys(PersonTestData data, int userId, PersonSortField field, bool isAscending)
+    {
+        var request = PersonRequest();
+        request.Filter.Sort = PersonFieldKeys.Sort(field, isAscending);
+        var keys = await data.UnitOfWork.PersonRepository.GetFilterJumpKeysAsync(userId, request);
+        var rows = await data.UnitOfWork.PersonRepository.GetBrowsePersonDtos(userId, request, new UserParams());
+
+        return string.Join(", ", keys.Select(k => $"{k.Title} {k.Size} {rows[k.StartIndex].Name}"));
     }
 
     private static FilterV3RequestDto PersonRequest(params FilterNodeDto[] rules) => new()

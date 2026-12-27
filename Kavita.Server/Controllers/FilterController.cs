@@ -218,8 +218,8 @@ public class FilterController(
     /// Where the letters, dates or numbers a v3 filter sorts by start in its results, with how many results each has
     /// </summary>
     /// <remarks>Names give letters, with "#" for anything else. Dates give years, or months ("2024-04") when there are few years.
-    /// Numbers give the start of each step. "?" is for results without a value. Empty for Annotation filters, for a random or reading list
-    /// order, and for Person and ReadingList filters that aren't sorted by name</remarks>
+    /// Numbers give the start of each step. "?" is for results without a value. Empty for a random or reading list order, and for
+    /// annotations sorted by color</remarks>
     /// <param name="request">The same body as the matching results route</param>
     /// <param name="context">Leaves out libraries hidden from this part of the UI. Only Series and Chapter filters use it</param>
     /// <returns></returns>

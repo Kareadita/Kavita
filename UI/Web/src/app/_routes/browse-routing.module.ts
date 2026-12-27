@@ -4,7 +4,6 @@ import {BrowseGenresComponent} from "../browse/browse-genres/browse-genres.compo
 import {BrowseTagsComponent} from "../browse/browse-tags/browse-tags.component";
 import {BrowseIssuesComponent} from "../browse/browse-issues/browse-issues.component";
 import {filterV3Resolver} from "../_resolvers/filter-v3.resolver";
-import {UrlFilterResolver} from "../_resolvers/url-filter.resolver";
 import {AllAnnotationsComponent} from "../all-annotations/all-annotations.component";
 
 
@@ -12,13 +11,13 @@ export const routes: Routes = [
   // Legacy route
   {path: 'authors', component: BrowsePeopleComponent, pathMatch: 'full',
     resolve: {
-      filter: UrlFilterResolver
+      filter: filterV3Resolver
     },
     runGuardsAndResolvers: 'always',
   },
   {path: 'people', component: BrowsePeopleComponent, pathMatch: 'full',
     resolve: {
-      filter: UrlFilterResolver
+      filter: filterV3Resolver
     },
     runGuardsAndResolvers: 'always',
   },
@@ -33,7 +32,7 @@ export const routes: Routes = [
   {path: 'tags', component: BrowseTagsComponent, pathMatch: 'full', title: 'title.browse-tags'},
   {path: 'annotations', component: AllAnnotationsComponent, pathMatch: 'full',
     resolve: {
-      filter: UrlFilterResolver,
+      filter: filterV3Resolver,
     },
     runGuardsAndResolvers: 'always'
   }

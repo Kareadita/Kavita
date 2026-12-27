@@ -1,6 +1,6 @@
 import {computed, inject, Injectable, signal} from '@angular/core';
 import {environment} from "../../environments/environment";
-import {HttpClient, HttpParams} from "@angular/common/http";
+import {HttpClient} from "@angular/common/http";
 import {Annotation} from '../book-reader/_models/annotations/annotation';
 import {TextResonse} from "../_types/text-response";
 import {asyncScheduler, map, of, tap} from "rxjs";
@@ -12,10 +12,9 @@ import {Router} from "@angular/router";
 import {SAVER, Saver} from "../_providers/saver.provider";
 import {download} from "../shared/_models/download";
 import {DEBOUNCE_TIME} from "../shared/_services/download.service";
-import {FilterV2} from "../_models/metadata/v2/filter-v2";
-import {AnnotationsFilterField, AnnotationsSortField} from "../_models/metadata/v2/annotations-filter";
-import {UtilityService} from "../shared/_services/utility.service";
-import {PaginatedResult} from "../_models/pagination";
+import {FilterEntity} from "../_models/metadata/v3/filter-entity";
+import {FilterRequest} from "../_models/metadata/v3/filter-request";
+import {FilterV3Service} from "./filter-v3.service";
 
 /**
  * Represents any modification (create/delete/edit) that occurs to annotations
@@ -34,7 +33,7 @@ export class AnnotationService {
 
   private readonly httpClient = inject(HttpClient);
   private readonly accountService = inject(AccountService);
-  private readonly utilityService = inject(UtilityService);
+  private readonly filterService = inject(FilterV3Service);
   private readonly messageHub = inject(MessageHubService);
   private readonly router = inject(Router);
   private readonly baseUrl = environment.apiUrl;
@@ -73,16 +72,6 @@ export class AnnotationService {
       this._annotations.set(annotations);
       return annotations;
     }));
-  }
-
-  getAllAnnotationsFiltered(filter: FilterV2<AnnotationsFilterField, AnnotationsSortField>, pageNum?: number, itemsPerPage?: number) {
-    const params = this.utilityService.addPaginationIfExists(new HttpParams(), pageNum, itemsPerPage);
-
-    return this.httpClient.post<PaginatedResult<Annotation>[]>(this.baseUrl + 'annotation/all-filtered', filter, {observe: 'response', params}).pipe(
-      map((res: any) => {
-        return this.utilityService.createPaginatedResult<Annotation>(res);
-      }),
-    );
   }
 
   getAnnotationsForSeries(seriesId: number) {
@@ -169,15 +158,9 @@ export class AnnotationService {
     this.router.navigate(['/library', item.libraryId, 'series', item.seriesId, 'book', item.chapterId], { queryParams: { annotation: item.id } });
   }
 
-  exportFilter(filter: FilterV2<AnnotationsFilterField, AnnotationsSortField>, pageNum?: number, itemsPerPage?: number) {
-    const params = this.utilityService.addPaginationIfExists(new HttpParams(), pageNum, itemsPerPage);
-
-    return this.httpClient.post(this.baseUrl + 'annotation/export-filter', filter, {
-      observe: 'events',
-      responseType: 'blob',
-      reportProgress: true,
-      params}).
-    pipe(
+  exportFilter(request: FilterRequest<FilterEntity.Annotation>) {
+    return this.httpClient.post(this.baseUrl + 'annotation/v3/export-filter', this.filterService.toRequestBody(request),
+      {observe: 'events', responseType: 'blob', reportProgress: true}).pipe(
       throttleTime(DEBOUNCE_TIME, asyncScheduler, { leading: true, trailing: true }),
       download((blob, filename) => {
         this.save(blob, decodeURIComponent(filename));

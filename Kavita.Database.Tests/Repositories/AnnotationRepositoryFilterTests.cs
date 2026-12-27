@@ -1,18 +1,22 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Kavita.API.Database;
 using Kavita.Common.Helpers;
+using Kavita.Database.Extensions;
 using Kavita.Database.Extensions.Filters.v3;
 using Kavita.Models.Builders;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v2.FilterFields;
 using Kavita.Models.DTOs.Filtering.v2.Requests;
+using Kavita.Models.DTOs.Filtering.v2.SortFields;
 using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.User;
 using Kavita.Services.Builders;
 using Kavita.Services.Helpers.SmartFilter;
+using Microsoft.EntityFrameworkCore;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -197,6 +201,58 @@ public class AnnotationRepositoryFilterTests(ITestOutputHelper outputHelper) : A
             AnnotationFieldKeys.Rule(AnnotationFilterField.Spoiler, FilterComparison.Equal, "true"));
 
         Assert.Equal(["Mine superman spoiler"], texts);
+    }
+
+    /// <summary>
+    /// Each key is written as "title size text", with the text of the annotation the list has at the key's position
+    /// </summary>
+    [Theory]
+    [InlineData(AnnotationSortField.Created, "2024-01 2 Mine batman, 2024-02 1 Shared batman, 2025-01 1 Shared superman slot 2",
+        "2025-01 1 Shared superman slot 2, 2024-02 1 Shared batman, 2024-01 2 Mine superman spoiler")]
+    [InlineData(AnnotationSortField.LastModified, "2024-01 2 Mine batman, 2024-02 1 Shared batman, 2025-01 1 Shared superman slot 2",
+        "2025-01 1 Shared superman slot 2, 2024-02 1 Shared batman, 2024-01 2 Mine superman spoiler")]
+    [InlineData(AnnotationSortField.Owner, "R 2 Mine batman, S 2 Shared batman", "S 2 Shared batman, R 2 Mine batman")]
+    [InlineData(AnnotationSortField.Color, "", "")]
+    public async Task JumpKeys_StartWhereTheListHasThem(AnnotationSortField field, string ascending, string descending)
+    {
+        var data = await Setup();
+        var context = data.UnitOfWork.DataContext;
+        await SetDate("Mine batman", new DateTime(2024, 1, 3));
+        await SetDate("Mine superman spoiler", new DateTime(2024, 1, 20));
+        await SetDate("Shared batman", new DateTime(2024, 2, 1));
+        await SetDate("Shared superman slot 2", new DateTime(2025, 1, 1));
+        // "S" sorts before "r" unless case is ignored
+        await context.AppUser.Where(u => u.UserName == "sharer").ExecuteUpdateAsync(set => set.SetProperty(u => u.UserName, "Sharer"));
+
+        Assert.Equal(ascending, await Keys(true));
+        Assert.Equal(descending, await Keys(false));
+
+        async Task<string> Keys(bool isAscending)
+        {
+            var request = new FilterV3RequestDto
+            {
+                Filter = new FilterV3Dto { Entity = FilterEntityType.Annotation, Sort = AnnotationFieldKeys.Sort(field, isAscending) },
+            };
+            var keys = await data.UnitOfWork.AnnotationRepository.GetFilterJumpKeysAsync(data.ReaderId, request);
+            var rows = await data.UnitOfWork.AnnotationRepository.GetAnnotationDtos(data.ReaderId, request, new UserParams());
+
+            return string.Join(", ", keys.Select(k => $"{k.Title} {k.Size} {rows[k.StartIndex].SelectedText}"));
+        }
+
+        Task SetDate(string text, DateTime date) => context.AppUserAnnotation
+            .Where(a => a.SelectedText == text)
+            .ExecuteUpdateAsync(set => set.SetProperty(a => a.CreatedUtc, date).SetProperty(a => a.LastModifiedUtc, date));
+    }
+
+    [Fact]
+    public async Task JumpKeys_KnowEverySort()
+    {
+        var data = await Setup();
+
+        foreach (var field in Enum.GetValues<AnnotationSortField>())
+        {
+            await data.UnitOfWork.DataContext.AppUserAnnotation.ToJumpKeysAsync(field, true, 0);
+        }
     }
 
     private sealed record AnnotationTestData(IUnitOfWork UnitOfWork, int ReaderId, int BatmanId);

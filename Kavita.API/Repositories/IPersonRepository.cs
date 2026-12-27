@@ -59,7 +59,7 @@ public interface IPersonRepository
     /// </summary>
     Task<int> GetFilterCountAsync(int userId, FilterV3RequestDto request, CancellationToken ct = default);
     /// <summary>
-    /// Where each letter starts in the results of <see cref="GetBrowsePersonDtos"/>. Empty unless sorted by name
+    /// Where each letter or count starts in the results of <see cref="GetBrowsePersonDtos"/>
     /// </summary>
     Task<List<JumpKeyDto>> GetFilterJumpKeysAsync(int userId, FilterV3RequestDto request, CancellationToken ct = default);
     Task<Person?> GetPersonById(int personId, PersonIncludes includes = PersonIncludes.None, CancellationToken ct = default);

@@ -1,9 +1,5 @@
 import {FilterEntityType} from '../_models/metadata/v2/filter-entity-type';
-import {FilterEntity, toFilterEntity} from '../_models/metadata/v3/filter-entity';
 import {FilterUtilitiesService} from '../shared/_services/filter-utilities.service';
-
-/** Entities whose page reads v3 links. The other pages still need the v2 string */
-export const v3PageEntities: FilterEntity[] = [FilterEntity.Series, FilterEntity.Chapter];
 
 export const savedFilterIdParam = 'filterId';
 
@@ -34,8 +30,6 @@ export function toFilterQuery(encodedFilter: string, {title, savedFilterId}: Fil
 }
 
 export function getSmartFilterQuery(link: SmartFilterLink): string {
-  if (!v3PageEntities.includes(toFilterEntity(link.entityType))) return link.smartFilterEncoded ?? '';
-
   return toFilterQuery(link.smartFilterV3 ?? link.smartFilterEncoded ?? '', {savedFilterId: link.smartFilterId});
 }
 

@@ -32,7 +32,7 @@ public interface IFilterService
     Task<int> GetCount(int userId, FilterV3RequestDto request, QueryContext context = QueryContext.None, CancellationToken ct = default);
 
     /// <summary>
-    /// Where each letter starts in the filter's results. Empty for issues and annotations, and for sorts other than by name
+    /// Where each letter, date or number the filter sorts by starts in its results. Empty when the sort has none of them
     /// </summary>
     /// <param name="userId"></param>
     /// <param name="request"></param>

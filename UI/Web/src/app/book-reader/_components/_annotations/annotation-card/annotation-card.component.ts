@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  effect,
   inject,
   input,
   model,
@@ -23,8 +22,6 @@ import {ColorscapeService} from "../../../../_services/colorscape.service";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {NgbTooltip} from "@ng-bootstrap/ng-bootstrap";
 import {AccountService} from "../../../../_services/account.service";
-import {EVENTS, MessageHubService} from "../../../../_services/message-hub.service";
-import {AnnotationUpdateEvent} from "../../../../_models/events/annotation-update-event";
 import {AnnotationLikesComponent} from "../annotation-likes/annotation-likes.component";
 import {ProfileIconComponent} from "../../../../_single-module/profile-icon/profile-icon.component";
 import {UtcToLocalTimePipe} from "../../../../_pipes/utc-to-local-time.pipe";
@@ -57,7 +54,6 @@ export class AnnotationCardComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly highlightSlotPipe = new SlotColorPipe();
   protected readonly accountService = inject(AccountService);
-  private readonly messageHub = inject(MessageHubService);
 
   annotation = model.required<Annotation>();
   allowEdit = input<boolean>(true);
@@ -85,10 +81,6 @@ export class AnnotationCardComponent {
   openInIncognitoMode = input<boolean>(false);
   isInReader = input<boolean>(true);
   /**
-   * If enabled, listens to annotation updates
-   */
-  listenToUpdates = input<boolean>(false);
-  /**
    * If the card is rendered inside the book reader. Used for styling the confirm button
    */
   inBookReader = input<boolean>(false);
@@ -105,18 +97,6 @@ export class AnnotationCardComponent {
   hasClicked = signal<boolean>(false);
 
   constructor() {
-
-    effect(() => {
-      const enabled = this.listenToUpdates();
-      const event = this.messageHub.messageSignal();
-      if (!enabled || event?.event !== EVENTS.AnnotationUpdate) return;
-
-      const newAnnotation = (event.payload as AnnotationUpdateEvent).annotation;
-      if (this.annotation().id != newAnnotation.id) return;
-
-      this.annotation.set(newAnnotation);
-    });
-
     this.titleColor = computed(() => {
       const annotation = this.annotation();
       const slots = this.annotationService.slots();

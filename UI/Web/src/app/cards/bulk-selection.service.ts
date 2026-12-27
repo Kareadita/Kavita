@@ -252,18 +252,16 @@ export class BulkSelectionService {
 
     if (this.hasDataSource('readingList')) {
       const actions = this.applyFilterToList(this.actionFactory.getReadingListActions(shouldRender), [Action.Promote, Action.UnPromote, Action.Delete, Action.Download]);
-      return this.wireBulkCallback(actions, (action) => {
-        const readingLists = this.resolveEntities<ReadingList>('readingList');
-        return this.actionService.handleBulkReadingListAction(action, readingLists);
-      });
+      return this.wireBulkCallback(actions, (action) => this.loadSelected<ReadingList>('readingList').pipe(
+        switchMap(readingLists => this.actionService.handleBulkReadingListAction(action, readingLists)),
+      ));
     }
 
     if (this.hasDataSource('annotations')) {
       const actions = this.actionFactory.getAnnotationActions(shouldRender);
-      return this.wireBulkCallback(actions, (action) => {
-        const annotations = this.resolveEntities<Annotation>('annotations');
-        return this.actionService.handleBulkAnnotationAction(action, annotations);
-      });
+      return this.wireBulkCallback(actions, (action) => this.loadSelected<Annotation>('annotations').pipe(
+        switchMap(annotations => this.actionService.handleBulkAnnotationAction(action, annotations)),
+      ));
     }
 
     if (this.hasDataSource('chapterResult')) {

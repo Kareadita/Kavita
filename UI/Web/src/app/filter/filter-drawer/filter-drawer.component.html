@@ -34,7 +34,7 @@
   </div>
 
   <div class="offcanvas-body pt-0">
-    @if (canSwitchEntity()) {
+    @if (showsEntitySwitch()) {
       <div class="d-flex align-items-center gap-3 mb-3">
         <span id="filter-drawer-show">{{t('show-label')}}</span>
         <div class="btn-group" role="group" aria-labelledby="filter-drawer-show">

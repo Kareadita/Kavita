@@ -1,6 +1,6 @@
 <ng-container *transloco="let t; prefix: 'filter-group'">
   @if (isEmptyFilter()) {
-    <p>{{t('empty-description')}}</p>
+    <p>{{suggestions().length > 0 ? t('empty-description') : t('empty-description-no-suggestions')}}</p>
     <div class="d-flex flex-wrap gap-2 mb-2">
       @for (suggestion of suggestions(); track suggestion.name) {
         <button type="button" class="btn btn-outline-secondary" (click)="addRule(suggestion.field, suggestion.value)">

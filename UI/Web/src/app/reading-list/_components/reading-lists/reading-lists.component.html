@@ -1,28 +1,21 @@
 <div class="main-container container-fluid">
   <ng-container *transloco="let t; prefix: 'reading-lists'">
-    <app-side-nav-companion-bar [hasFilter]="true" (filterOpen)="filterOpen.emit($event)" [filterActive]="filterActive()">
-      <h4 title>
-        <span>{{t('title')}}</span>
-        <app-card-actionables [actions]="globalActions" (actionHandler)="performGlobalAction($event)" />
-      </h4>
-      @if (pagination()) {
-        <h5 subtitle class="subtitle-with-actionables">{{t('item-count', {num: pagination()!.totalItems | number})}}</h5>
+    <app-side-nav-companion-bar>
+      <h4 title>{{t('title')}}</h4>
+      @if (list.source(); as source) {
+        <h5 subtitle>{{source.total() | filterResultCount: FilterEntity.ReadingList}}</h5>
       }
-
+      <app-filter-bar actions [list]="list" />
     </app-side-nav-companion-bar>
 
-    <app-card-detail-layout
-      [gridColumnsTemplate]="'repeat(auto-fill, minmax(30rem, 1fr))'"
-      [isLoading]="isLoadingLists()"
-      [items]="listEntities()"
-      [pagination]="pagination()!"
-      [jumpBarKeys]="jumpbarKeys()"
-      [trackByIdentity]="trackByIdentity"
-      [refresh]="refresh"
-      [filterSettings]="filterSettings()"
-      [filterOpen]="filterOpen"
-      [filteringDisabled]="true"
-      (applyFilter)="updateFilter($event)"
+    <app-card-detail-layout [gridColumnsTemplate]="'repeat(auto-fill, minmax(min(30rem, 100%), 1fr))'"
+                            [isLoading]="list.isLoading()"
+                            [source]="list.source()"
+                            [sortLabel]="list.sortLabel()"
+                            [trackByIdentity]="trackByIdentity"
+                            [filteringDisabled]="true"
+                            [hasFailed]="list.hasFailed()"
+                            (retry)="list.refresh()"
     >
 
       <ng-template #topBar>
@@ -31,13 +24,26 @@
 
       <ng-template #cardItem let-item let-position="idx" >
         <div class="px-1">
-          <app-reading-list [entity]="item" [index]="position" [maxIndex]="listEntities().length" [config]="readingListConfig()"
-                            (reload)="loadPage()" (dataChanged)="updateReadingList($event)" />
+          <app-reading-list [data]="item" [index]="position" [maxIndex]="list.source()!.total()" [config]="cardConfig"
+                            (reload)="list.refresh()" (dataChanged)="list.update([$event])" />
         </div>
       </ng-template>
 
       <ng-template #noData>
-        {{t('no-data')}} {{t('create-one-part-1')}} <a [href]="WikiLink.ReadingLists" rel="noopener noreferrer" target="_blank">{{t('create-one-part-2')}}<i class="fa fa-external-link-alt ms-1" aria-hidden="true"></i></a>.
+        @if (list.hasDefaultRules()) {
+          <app-empty-state titleKey="no-data" i18nPrefix="reading-lists">
+            <i icon class="fa-solid fa-list-ol" aria-hidden="true"></i>
+            <app-transloco-inject actions key="reading-lists.create-one">
+              <ng-template translocoSlot="wikiLink">
+                <a [href]="WikiLink.ReadingLists" rel="noopener noreferrer" target="_blank">{{t('create-one-link')}}<i class="fa fa-external-link-alt ms-1" aria-hidden="true"></i></a>
+              </ng-template>
+            </app-transloco-inject>
+          </app-empty-state>
+        } @else {
+          <app-empty-state titleKey="no-data-filtered" descriptionKey="no-data-filtered-description" i18nPrefix="reading-lists">
+            <i icon class="fa-solid fa-filter" aria-hidden="true"></i>
+          </app-empty-state>
+        }
       </ng-template>
     </app-card-detail-layout>
 

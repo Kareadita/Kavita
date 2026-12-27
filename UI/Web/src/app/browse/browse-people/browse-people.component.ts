@@ -1,127 +1,46 @@
-import {ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, EventEmitter, inject} from '@angular/core';
+import {ChangeDetectionStrategy, Component, inject} from '@angular/core';
+import {Router} from '@angular/router';
+import {TranslocoDirective} from '@jsverse/transloco';
+import {createRule} from '../../_helpers/filter-tree';
+import {filteredList} from '../../_helpers/filtered-list';
+import {BrowsePerson} from '../../_models/metadata/browse/browse-person';
+import {PersonRole} from '../../_models/metadata/person';
+import {FilterEntity} from '../../_models/metadata/v3/filter-entity';
+import {FilterRuleComparison} from '../../_models/metadata/v3/filter-rule';
+import {PersonFieldKey} from '../../_models/metadata/v3/person-field-key';
+import {CompactNumberPipe} from '../../_pipes/compact-number.pipe';
+import {FilterResultCountPipe} from '../../_pipes/filter-result-count.pipe';
+import {ImageService} from '../../_services/image.service';
+import {CardDetailLayoutComponent} from '../../cards/card-detail-layout/card-detail-layout.component';
+import {PersonCardComponent} from '../../cards/person-card/person-card.component';
+import {FilterBarComponent} from '../../filter/filter-bar/filter-bar.component';
+import {EmptyStateComponent} from '../../shared/_components/empty-state/empty-state.component';
 import {
   SideNavCompanionBarComponent
-} from "../../sidenav/_components/side-nav-companion-bar/side-nav-companion-bar.component";
-import {CardDetailLayoutComponent} from "../../cards/card-detail-layout/card-detail-layout.component";
-import {DecimalPipe} from "@angular/common";
-import {Pagination} from "../../_models/pagination";
-import {JumpKey} from "../../_models/jumpbar/jump-key";
-import {ActivatedRoute, Router} from "@angular/router";
-import {PersonService} from "../../_services/person.service";
-import {BrowsePerson} from "../../_models/metadata/browse/browse-person";
-import {JumpbarService} from "../../_services/jumpbar.service";
-import {PersonCardComponent} from "../../cards/person-card/person-card.component";
-import {ImageService} from "../../_services/image.service";
-import {TranslocoDirective} from "@jsverse/transloco";
-import {CompactNumberPipe} from "../../_pipes/compact-number.pipe";
-import {ReactiveFormsModule} from "@angular/forms";
-import {PersonSortField} from "../../_models/metadata/v2/person-sort-field";
-import {PersonFilterField} from "../../_models/metadata/v2/person-filter-field";
-import {FilterUtilitiesService} from "../../shared/_services/filter-utilities.service";
-import {FilterV2} from "../../_models/metadata/v2/filter-v2";
-import {PersonFilterSettings} from "../../metadata-filter/filter-settings";
-import {FilterEvent} from "../../_models/metadata/series-filter";
-import {EmptyStateComponent} from "../../shared/_components/empty-state/empty-state.component";
-import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {MetadataService} from "../../_services/metadata.service";
-import {FilterStatement} from "../../_models/metadata/v2/filter-statement";
-
+} from '../../sidenav/_components/side-nav-companion-bar/side-nav-companion-bar.component';
 
 @Component({
   selector: 'app-browse-people',
-  imports: [
-    SideNavCompanionBarComponent,
-    TranslocoDirective,
-    CardDetailLayoutComponent,
-    DecimalPipe,
-    PersonCardComponent,
-    CompactNumberPipe,
-    ReactiveFormsModule,
-    EmptyStateComponent,
-  ],
+  imports: [SideNavCompanionBarComponent, FilterBarComponent, TranslocoDirective, CardDetailLayoutComponent, PersonCardComponent,
+    CompactNumberPipe, FilterResultCountPipe, EmptyStateComponent],
   templateUrl: './browse-people.component.html',
   styleUrl: './browse-people.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class BrowsePeopleComponent {
-  protected readonly PersonSortField = PersonSortField;
-
-  private readonly cdRef = inject(ChangeDetectorRef);
-  private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
-  private readonly personService = inject(PersonService);
-  private readonly jumpbarService = inject(JumpbarService);
-  private readonly route = inject(ActivatedRoute);
-  private readonly filterUtilityService = inject(FilterUtilitiesService);
   protected readonly imageService = inject(ImageService);
-  protected readonly metadataService = inject(MetadataService);
 
-  isLoading = false;
-  authors: Array<BrowsePerson> = [];
-  pagination: Pagination = {currentPage: 0, totalPages: 0, totalItems: 0, itemsPerPage: 0};
-  refresh: EventEmitter<void> = new EventEmitter();
-  jumpKeys: Array<JumpKey> = [];
-  trackByIdentity = (index: number, item: BrowsePerson) => `${item.id}`;
-  filterSettings: PersonFilterSettings = new PersonFilterSettings();
-  filterActive: boolean = false;
-  filterOpen: EventEmitter<boolean> = new EventEmitter();
-  filter: FilterV2<PersonFilterField, PersonSortField> | undefined = undefined;
-  filterActiveCheck!: FilterV2<PersonFilterField>;
+  protected readonly list = filteredList({
+    entity: FilterEntity.Person,
+    defaultRules: [createRule(PersonFieldKey.Role, FilterRuleComparison.Contains, `${PersonRole.CoverArtist},${PersonRole.Writer}`)],
+  });
 
+  protected readonly FilterEntity = FilterEntity;
 
-  constructor() {
-    this.isLoading = true;
-    this.cdRef.markForCheck();
+  protected trackByIdentity = (_: number, item: BrowsePerson) => `${item.id}`;
 
-    this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(data => {
-      this.filter = (data['filter'] as FilterV2<PersonFilterField, PersonSortField> | null) ?? this.createDefaultFilter();
-      this.filterActiveCheck = this.createDefaultFilter();
-      this.filterSettings.presetsV2 = this.filter;
-
-      this.cdRef.markForCheck();
-      this.loadData();
-    });
-  }
-
-
-  loadData() {
-    if (!this.filter) {
-      this.filter = this.createDefaultFilter();
-    }
-
-    this.filterActive = this.filterUtilityService.isFilterActive(this.filter, this.filterActiveCheck);
-    this.cdRef.markForCheck();
-
-    this.personService.getAuthorsToBrowse(this.filter!).subscribe(d => {
-      this.authors = [...d.result];
-      this.pagination = d.pagination;
-      this.jumpKeys = this.jumpbarService.getJumpKeys(this.authors, d => d.name);
-      this.isLoading = false;
-      this.cdRef.markForCheck();
-    });
-  }
-
-  private createDefaultFilter() {
-    const filter = this.metadataService.createDefaultFilterDto<PersonFilterField, PersonSortField>('person');
-    filter.statements.push(this.metadataService.createDefaultFilterStatement('person') as FilterStatement<PersonFilterField>);
-    return filter;
-  }
-
-  goToPerson(person: BrowsePerson) {
+  protected goToPerson(person: BrowsePerson) {
     this.router.navigate(['person', person.name]);
-  }
-
-  updateFilter(data: FilterEvent<PersonFilterField, PersonSortField>) {
-    if (data.filterV2 === undefined) return;
-    this.filter = data.filterV2;
-
-    if (data.isFirst) {
-      this.loadData();
-      return;
-    }
-
-    this.filterUtilityService.updateUrlFromFilter(this.filter).subscribe((_) => {
-      this.loadData();
-    });
   }
 }

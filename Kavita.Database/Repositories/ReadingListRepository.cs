@@ -14,7 +14,6 @@ using Kavita.Database.Extensions.Filters.v3;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v2.FilterFields;
 using Kavita.Models.DTOs.Filtering.v2.Requests;
-using Kavita.Models.DTOs.Filtering.v2.SortFields;
 using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.DTOs.JumpBar;
 using Kavita.Models.DTOs.Person;
@@ -619,11 +618,10 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
 
     public async Task<List<JumpKeyDto>> GetFilterJumpKeysAsync(int userId, FilterV3RequestDto request, CancellationToken ct = default)
     {
-        var filtered = await FilteredReadingLists(userId, request, ct);
         var sort = request.Filter.Sort;
-        if (sort != null && ReadingListFieldKeys.SortsByKey[sort.Field] != ReadingListSortField.Title) return [];
 
-        return await filtered.Select(r => r.Title).ToJumpKeysAsync(sort?.IsAscending ?? true, request.Filter.Limit, ct);
+        return await (await FilteredReadingLists(userId, request, ct))
+            .ToJumpKeysAsync(sort == null ? null : ReadingListFieldKeys.SortsByKey[sort.Field], sort?.IsAscending ?? true, request.Filter.Limit, ct);
     }
 
     /// <summary>

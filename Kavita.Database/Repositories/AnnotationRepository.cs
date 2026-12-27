@@ -14,6 +14,7 @@ using Kavita.Database.Extensions.Filters.v3;
 using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.Annotations;
 using Kavita.Models.DTOs.Filtering.v3;
+using Kavita.Models.DTOs.JumpBar;
 using Kavita.Models.DTOs.Reader;
 using Kavita.Models.Entities.User;
 using Microsoft.EntityFrameworkCore;
@@ -92,6 +93,14 @@ public class AnnotationRepository(DataContext context, IMapper mapper) : IAnnota
     public async Task<int> GetFilterCountAsync(int userId, FilterV3RequestDto request, CancellationToken ct = default)
     {
         return await (await FilteredAnnotations(userId, request, ct)).CountWithLimitAsync(request.Filter.Limit, ct);
+    }
+
+    public async Task<List<JumpKeyDto>> GetFilterJumpKeysAsync(int userId, FilterV3RequestDto request, CancellationToken ct = default)
+    {
+        var sort = request.Filter.Sort;
+
+        return await (await FilteredAnnotations(userId, request, ct))
+            .ToJumpKeysAsync(sort == null ? null : AnnotationFieldKeys.SortsByKey[sort.Field], sort?.IsAscending ?? true, request.Filter.Limit, ct);
     }
 
     /// <summary>

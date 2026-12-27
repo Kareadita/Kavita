@@ -7,7 +7,7 @@ import {volumeResolver} from "./_resolvers/volume.resolver";
 import {chapterResolver} from "./_resolvers/chapter.resolver";
 import {personResolver} from "./_resolvers/person.resolver";
 import {readingListResolver} from "./_resolvers/reading-list.resolver";
-import {UrlFilterResolver} from "./_resolvers/url-filter.resolver";
+import {filterV3Resolver} from "./_resolvers/filter-v3.resolver";
 import {ThemeComponent} from "./single-module/theme/theme.component";
 
 export const routes: Routes = [
@@ -75,7 +75,7 @@ export const routes: Routes = [
         loadComponent: () => import('./reading-list/_components/reading-lists/reading-lists.component').then(c => c.ReadingListsComponent),
         runGuardsAndResolvers: 'always',
         resolve: {
-          filter: UrlFilterResolver
+          filter: filterV3Resolver
         }
       },
       {

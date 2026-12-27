@@ -5,6 +5,7 @@ using Kavita.Common.Helpers;
 using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.Annotations;
 using Kavita.Models.DTOs.Filtering.v3;
+using Kavita.Models.DTOs.JumpBar;
 using Kavita.Models.DTOs.Reader;
 using Kavita.Models.Entities.User;
 
@@ -27,6 +28,10 @@ public interface IAnnotationRepository
     /// The total <see cref="GetAnnotationDtos"/> gives for the same filter, without sorting or loading rows
     /// </summary>
     Task<int> GetFilterCountAsync(int userId, FilterV3RequestDto request, CancellationToken ct = default);
+    /// <summary>
+    /// Where each date or owner's letter starts in the results of <see cref="GetAnnotationDtos"/>. Empty when sorted by color
+    /// </summary>
+    Task<List<JumpKeyDto>> GetFilterJumpKeysAsync(int userId, FilterV3RequestDto request, CancellationToken ct = default);
     /// <summary>
     /// The user and the users whose annotations they can see
     /// </summary>

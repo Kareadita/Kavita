@@ -9,7 +9,6 @@ import {DateYearRangePipe} from "../../../_pipes/date-year-range.pipe";
 import {ScrollService} from "../../../_services/scroll.service";
 import {BulkSelectionService} from "../../../cards/bulk-selection.service";
 import {BreakpointService} from "../../../_services/breakpoint.service";
-import {ReadingListCardEntity} from "../../../_models/card/card-entity";
 import {ActionableCardConfiguration, hasActionables} from "../../../_models/card/card-configuration";
 import {ReadingList} from "../../../_models/reading-list/reading-list";
 import {ActionableEntity} from "../../../_services/action-factory.service";
@@ -37,7 +36,7 @@ export class ReadingListComponent {
   protected readonly bulkSelectionService = inject(BulkSelectionService);
   protected readonly breakpointService = inject(BreakpointService);
 
-  entity = input.required<ReadingListCardEntity>();
+  data = input.required<ReadingList>();
   config = input.required<ActionableCardConfiguration<ReadingList>>();
   index = input<number>(0);
   maxIndex = input<number>(1);
@@ -45,7 +44,6 @@ export class ReadingListComponent {
   readonly reload = output<number>();
   readonly dataChanged = output<ReadingList>();
 
-  protected readonly data = computed(() => this.entity().data);
   protected readonly coverUrl = computed(() => this.config().coverFunc(this.data()));
   protected readonly title = computed(() => this.config().titleFunc(this.data()));
   protected readonly titleRoute = computed(() => this.config().titleRouteFunc(this.data()));

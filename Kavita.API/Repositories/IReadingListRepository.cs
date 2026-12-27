@@ -89,7 +89,7 @@ public interface IReadingListRepository
     /// </summary>
     Task<int> GetFilterCountAsync(int userId, FilterV3RequestDto request, CancellationToken ct = default);
     /// <summary>
-    /// Where each letter starts in the results of <see cref="GetBrowseReadingListDtos"/>. Empty unless sorted by title
+    /// Where each letter, year or count starts in the results of <see cref="GetBrowseReadingListDtos"/>
     /// </summary>
     Task<List<JumpKeyDto>> GetFilterJumpKeysAsync(int userId, FilterV3RequestDto request, CancellationToken ct = default);
     Task<ReadingList?> GetReadingListBySourcePathStemAsync(string sourcePathStem, int userId, ReadingListProvider provider, ReadingListIncludes includes = ReadingListIncludes.Items, CancellationToken ct = default);

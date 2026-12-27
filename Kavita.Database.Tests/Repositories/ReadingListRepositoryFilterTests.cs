@@ -1,18 +1,22 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Kavita.API.Database;
 using Kavita.Common.Helpers;
+using Kavita.Database.Extensions;
 using Kavita.Database.Extensions.Filters.v3;
 using Kavita.Models.Builders;
 using Kavita.Models.DTOs.Filtering.v2;
 using Kavita.Models.DTOs.Filtering.v2.FilterFields;
 using Kavita.Models.DTOs.Filtering.v2.Requests;
+using Kavita.Models.DTOs.Filtering.v2.SortFields;
 using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 using Kavita.Services.Builders;
 using Kavita.Services.Helpers.SmartFilter;
+using Microsoft.EntityFrameworkCore;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -164,6 +168,54 @@ public class ReadingListRepositoryFilterTests(ITestOutputHelper outputHelper) : 
             Statement(ReadingListFilterField.Writer, FilterComparison.Contains, data.AnnId));
 
         Assert.Equal(["Promoted Teen Ann"], titles);
+    }
+
+    /// <summary>
+    /// Each key is written as "title size name", with the title of the list at the key's position
+    /// </summary>
+    [Theory]
+    [InlineData(ReadingListSortField.Title, "A 1 Ann Solo, P 2 Promoted Mature, T 1 Tom Event", "T 1 Tom Event, P 2 Promoted Teen Ann, A 1 Ann Solo")]
+    [InlineData(ReadingListSortField.ReleaseYearStart, "? 1 Tom Event, 1999 2 Ann Solo, 2020 1 Promoted Teen Ann",
+        "2020 1 Promoted Teen Ann, 1999 2 Ann Solo, ? 1 Tom Event")]
+    [InlineData(ReadingListSortField.ReleaseYearEnd, "? 1 Tom Event, 2001 1 Ann Solo, 2020 2 Promoted Mature",
+        "2020 2 Promoted Mature, 2001 1 Ann Solo, ? 1 Tom Event")]
+    [InlineData(ReadingListSortField.ItemCount, "1 2 Ann Solo, 2 2 Tom Event", "2 2 Promoted Mature, 1 2 Ann Solo")]
+    public async Task JumpKeys_StartWhereTheListHasThem(ReadingListSortField field, string ascending, string descending)
+    {
+        var data = await Setup();
+        await SetYears("Ann Solo", 1999, 2001);
+        await SetYears("Promoted Mature", 1999, 2020);
+        await SetYears("Promoted Teen Ann", 2020, 2020);
+
+        Assert.Equal(ascending, await Keys(true));
+        Assert.Equal(descending, await Keys(false));
+
+        async Task<string> Keys(bool isAscending)
+        {
+            var request = new FilterV3RequestDto
+            {
+                Filter = new FilterV3Dto { Entity = FilterEntityType.ReadingList, Sort = ReadingListFieldKeys.Sort(field, isAscending) },
+            };
+            var keys = await data.UnitOfWork.ReadingListRepository.GetFilterJumpKeysAsync(data.ReaderId, request);
+            var rows = await data.UnitOfWork.ReadingListRepository.GetBrowseReadingListDtos(data.ReaderId, request, new UserParams());
+
+            return string.Join(", ", keys.Select(k => $"{k.Title} {k.Size} {rows[k.StartIndex].Title}"));
+        }
+
+        Task SetYears(string title, int start, int end) => data.UnitOfWork.DataContext.ReadingList
+            .Where(r => r.Title == title)
+            .ExecuteUpdateAsync(set => set.SetProperty(r => r.StartingYear, start).SetProperty(r => r.EndingYear, end));
+    }
+
+    [Fact]
+    public async Task JumpKeys_KnowEverySort()
+    {
+        var data = await Setup();
+
+        foreach (var field in Enum.GetValues<ReadingListSortField>())
+        {
+            await data.UnitOfWork.DataContext.ReadingList.ToJumpKeysAsync(field, true, 0);
+        }
     }
 
     private sealed record ReadingListTestData(IUnitOfWork UnitOfWork, int ReaderId, int TeenId, int TomId, int AnnId);
