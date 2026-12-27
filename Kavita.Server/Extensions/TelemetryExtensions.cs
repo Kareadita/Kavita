@@ -1,0 +1,89 @@
+using System.Threading.Tasks;
+using Kavita.API.OpenTelemetry;
+using Kavita.Common;
+using Kavita.Common.EnvironmentInfo;
+using Kavita.Server.OpenTelemetry;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
+
+namespace Kavita.Server.Extensions;
+
+public static class TelemetryExtensions
+{
+
+    public const string KavitaMeterName = "Kavita";
+    private const string MetricsPortKey = "Metrics:Port";
+
+    private static readonly string[] BuiltInMeters =
+    [
+        "Microsoft.AspNetCore.Hosting",
+        "Microsoft.AspNetCore.Server.Kestrel",
+        "Microsoft.AspNetCore.Routing",
+        "Microsoft.AspNetCore.Diagnostics",
+        "Microsoft.AspNetCore.RateLimiting",
+        "Microsoft.AspNetCore.Http.Connections",
+        "System.Runtime",
+        "Microsoft.EntityFrameworkCore",
+    ];
+
+    public static IServiceCollection AddKavitaTelemetry(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddMetrics();
+
+        services.AddOpenTelemetry()
+            .ConfigureResource(rsc => rsc.AddService(BuildInfo.AppName, serviceVersion: BuildInfo.Version.ToString()))
+            .WithMetrics(metrics =>
+            {
+                metrics.AddMeter(KavitaMeterName)
+                    .AddMeter(BuiltInMeters)
+                    // Do not include server address for connections as it's PII
+                    .AddView(instrument => instrument.Meter.Name == "Microsoft.AspNetCore.Server.Kestrel"
+                        ? new MetricStreamConfiguration { ExcludedTagKeys = ["server.address"] }
+                        : null);
+
+                if (configuration.MetricsPort() is not null)
+                {
+                    metrics.AddPrometheusExporter();
+                }
+            });
+
+        return services;
+    }
+
+    public static IApplicationBuilder UseKavitaMetrics(this IApplicationBuilder applicationBuilder, IConfiguration configuration)
+    {
+        var port = configuration.MetricsPort();
+        if (!port.HasValue) return applicationBuilder;
+
+        return applicationBuilder.MapWhen(ctx => ctx.Connection.LocalPort == port.Value, app =>
+        {
+            app.UseOpenTelemetryPrometheusScrapingEndpoint();
+            app.Run(ctx =>
+            {
+                ctx.Response.StatusCode = StatusCodes.Status404NotFound;
+                return Task.CompletedTask;
+            });
+        });
+    }
+
+    public static void ConfigureKavitaMetrics(this KestrelServerOptions options, IConfiguration configuration)
+    {
+        var port = configuration.MetricsPort();
+        if (!port.HasValue) return;
+
+        options.ListenAnyOrIpAddresses(port.Value, lo => lo.Protocols = HttpProtocols.Http1AndHttp2);
+    }
+
+    private static int? MetricsPort(this IConfiguration configuration)
+    {
+        var port = configuration.GetValue<int?>(MetricsPortKey);
+        if (port is null or < 1 or > 65535 || port == Configuration.Port) return null;
+
+        return port;
+    }
+}

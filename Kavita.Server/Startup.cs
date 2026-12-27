@@ -67,6 +67,7 @@ public class Startup
         services.Configure<AppSettingsDto>(_config);
         services.AddMappings();
         services.AddApplicationServices(_config, _env);
+        services.AddKavitaTelemetry(_config);
 
         services.AddControllers(options =>
         {
@@ -239,6 +240,8 @@ public class Startup
 
         app.UseMiddleware<ExceptionMiddleware>();
         app.UseMiddleware<SecurityEventMiddleware>();
+
+        app.UseKavitaMetrics(_config);
 
         if (env.IsDevelopment())
         {

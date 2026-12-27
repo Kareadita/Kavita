@@ -13,6 +13,7 @@ using Kavita.Database;
 using Kavita.Database.Extensions;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.User;
+using Kavita.Server.Extensions;
 using Kavita.Server.Logging;
 using Kavita.Server.ManualMigrations;
 using Kavita.Services;
@@ -178,28 +179,10 @@ public class Program
             })
             .ConfigureWebHostDefaults(webBuilder =>
             {
-                webBuilder.UseKestrel((opts) =>
+                webBuilder.UseKestrel((ctx, opts) =>
                 {
-                    var ipAddresses = Configuration.IpAddresses;
-                    if (OsInfo.IsDocker || string.IsNullOrEmpty(ipAddresses) || ipAddresses.Equals(Configuration.DefaultIpAddresses))
-                    {
-                        opts.ListenAnyIP(HttpPort, options => { options.Protocols = HttpProtocols.Http1AndHttp2; });
-                    }
-                    else
-                    {
-                        foreach (var ipAddress in ipAddresses.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
-                        {
-                            try
-                            {
-                                var address = System.Net.IPAddress.Parse(ipAddress.Trim());
-                                opts.Listen(address, HttpPort, options => { options.Protocols = HttpProtocols.Http1AndHttp2; });
-                            }
-                            catch (Exception ex)
-                            {
-                                Log.Fatal(ex, "Could not parse ip address {IPAddress}", ipAddress);
-                            }
-                        }
-                    }
+                    opts.ListenAnyOrIpAddresses(HttpPort, lo => lo.Protocols = HttpProtocols.Http1AndHttp2);
+                    opts.ConfigureKavitaMetrics(ctx.Configuration);
                 });
 
                 webBuilder.UseStartup<Startup>();
