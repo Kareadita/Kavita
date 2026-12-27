@@ -175,6 +175,34 @@ export function isSameFilter(a: Filter, b: Filter): boolean {
   return JSON.stringify(toComparable(a)) === JSON.stringify(toComparable(b));
 }
 
+/** Whether the filter holds every rule of a page's scope, where they apply to all results */
+export function includesScope(filter: Filter, scope: FilterRule[]): boolean {
+  return filter.root.op === FilterOperator.And && scope.every(rule => filter.root.children.some(child => isSameRule(child, rule)));
+}
+
+/** Puts a page's scope in the filter itself, so it gives the same results on every page */
+export function withScope<E extends FilterEntity>(filter: Filter<E>, scope: FilterRule[]): Filter<E> {
+  if (scope.length === 0 || includesScope(filter, scope)) return filter;
+
+  const {root} = filter;
+  // withoutScope takes a group left alone as the old root, so a root that only holds a group has to go in whole
+  const isLoneGroup = root.children.length === 1 && root.children[0].type === FilterNodeType.Group;
+  const rules = root.op === FilterOperator.And && !isLoneGroup ? root.children : [root];
+
+  return {...filter, root: createGroup(FilterOperator.And, [...scope.map(withNewIds), ...rules])};
+}
+
+/** Takes the page's scope out of a filter that holds it, as the page applies it anyway. Undoes withScope */
+export function withoutScope<E extends FilterEntity>(filter: Filter<E>, scope: FilterRule[]): Filter<E> {
+  if (scope.length === 0 || !includesScope(filter, scope)) return filter;
+
+  const children = filter.root.children.filter(child => !scope.some(rule => isSameRule(child, rule)));
+  const [first] = children;
+  const root = children.length === 1 && first.type === FilterNodeType.Group ? first : {...filter.root, children};
+
+  return {...filter, root};
+}
+
 /**
  * Switches a filter between series and issues. Each rule moves to the same field on the other side when there is one.
  * The sort goes back to the default, because the two sides do not share sorts
@@ -260,6 +288,10 @@ function editNode(group: FilterGroup, id: number, edit: (node: FilterNode, paren
 
 function mapRules(group: FilterGroup, map: (rule: FilterRule) => FilterRule): FilterGroup {
   return {...group, children: group.children.map(child => child.type === FilterNodeType.Group ? mapRules(child, map) : map(child))};
+}
+
+function isSameRule(node: FilterNode, rule: FilterRule): boolean {
+  return node.type === FilterNodeType.Rule && node.field === rule.field && node.comparison === rule.comparison && node.value === rule.value;
 }
 
 function toComparable(filter: Filter) {

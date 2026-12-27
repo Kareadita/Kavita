@@ -61,10 +61,6 @@ export class AllSeriesComponent {
     });
   }
 
-  protected updateSeries(updatedSeries: Series) {
-    this.list.source()?.update(s => s.id === updatedSeries.id, s => ({...s, ...updatedSeries}));
-  }
-
   protected trackByIdentity = (_: number, item: Series) => `${item.name}_${item.localizedName}_${item.pagesRead}_${item.libraryId}`;
 
   private loadBrowseTitle(filter: Filter): Observable<string> {

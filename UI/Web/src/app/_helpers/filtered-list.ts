@@ -14,7 +14,7 @@ import {OpenSavedFilter} from '../_models/metadata/v3/saved-filter';
 import {FilterResults, FilterV3Service} from '../_services/filter-v3.service';
 import {JumpbarService} from '../_services/jumpbar.service';
 import {Message, MessageHubService} from '../_services/message-hub.service';
-import {createFilter, getSort, isSameFilter} from './filter-tree';
+import {createFilter, getSort, isSameFilter, withoutScope} from './filter-tree';
 import {PagedSource} from './paged-source';
 import {generateSeed} from './random';
 import {savedFilterIdParam} from './smart-filter-link';
@@ -23,8 +23,10 @@ export interface FilteredListOptions<E extends FilterEntity> {
   entity: E;
   /** What the page starts with when its link has no filter. The user can edit or remove them */
   defaultRules?: FilterNode[];
-  /** Always applied and never shown, such as the collection being viewed */
+  /** Always applied and never shown, such as the collection being viewed. Saved with a smart filter made on the page */
   scope?: FilterRule[];
+  /** Whether related series start as one card. Leave out to follow the user's preference */
+  collapsesRelated?: boolean;
   /** What the cards are selected as. Leave out when the page has no bulk actions */
   selectAs?: BulkSelectionEntityDataSource;
   /** Whether this server event can change the results */
@@ -63,6 +65,7 @@ export class FilteredList<E extends FilterEntity> {
   private isOpening = signal(true);
   private hasOpenFailed = signal(false);
 
+  readonly scope: FilterRule[];
   readonly filter = this.currentFilter.asReadonly();
   /** From the link that opened the page. It describes that filter, so it goes away when the rules change */
   readonly linkTitle = this.currentLinkTitle.asReadonly();
@@ -72,9 +75,10 @@ export class FilteredList<E extends FilterEntity> {
     const open = this.savedFilter();
     return open !== null && !isSameFilter(open.stored, this.filter());
   });
+  /** Whether the user left the rules as the page starts */
+  readonly hasDefaultRules = computed(() => isSameFilter({...this.defaultFilter, root: this.filter().root}, this.defaultFilter));
   /** Whether there is something to save or clear that no smart filter holds yet */
-  readonly hasUnsavedRules = computed(() =>
-    this.savedFilterId() === null && !isSameFilter({...this.defaultFilter, root: this.filter().root}, this.defaultFilter));
+  readonly hasUnsavedRules = computed(() => this.savedFilterId() === null && !this.hasDefaultRules());
   /** Undefined until the first page is in */
   readonly source = this.currentSource.asReadonly();
   readonly isLoading = this.isOpening.asReadonly();
@@ -89,8 +93,10 @@ export class FilteredList<E extends FilterEntity> {
 
   constructor(options: FilteredListOptions<E>) {
     this.options = options;
-    this.defaultFilter = createFilter(options.entity, options.defaultRules);
-    this.currentFilter.set(this.route.snapshot.data['filter'] ?? this.defaultFilter);
+    this.scope = options.scope ?? [];
+    this.defaultFilter = {...createFilter(options.entity, options.defaultRules), collapseSeriesRelationships: options.collapsesRelated};
+    // Links from before v3 hold the page's scope as a rule
+    this.currentFilter.set(withoutScope(this.route.snapshot.data['filter'] ?? this.defaultFilter, this.scope));
 
     this.loadSavedFilter();
 
@@ -205,7 +211,7 @@ export class FilteredList<E extends FilterEntity> {
     this.filterService.getSavedFilters().pipe(
       switchMap(filters => {
         const saved = filters.find(f => f.id === id && f.filter !== null);
-        return saved ? this.filterService.openSaved(saved) : of(null);
+        return saved ? this.filterService.openSaved(saved, this.scope) : of(null);
       }),
       catchError(() => EMPTY),
       takeUntilDestroyed(),
@@ -224,7 +230,7 @@ export class FilteredList<E extends FilterEntity> {
   }
 
   private createSource(start: ResumePosition): PagedSource<FilterResults[E]> {
-    const request = {scope: this.options.scope ?? [], filter: this.filter(), seed: start.seed};
+    const request = {scope: this.scope, filter: this.filter(), seed: start.seed};
     return new PagedSource<FilterResults[E]>({
       start,
       loadPage: (page, pageSize, isOpening) => this.filterService.getPage(request, page, pageSize, {skipErrorToast: !isOpening}),

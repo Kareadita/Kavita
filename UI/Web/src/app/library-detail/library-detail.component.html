@@ -1,50 +1,46 @@
 <div class="main-container container-fluid">
   <ng-container *transloco="let t">
-    <app-side-nav-companion-bar [hasFilter]="true" (filterOpen)="filterOpen.emit($event)" [filterActive]="filterActive">
+    <app-side-nav-companion-bar>
       <h4 title>
-        <span>{{libraryName()}}</span>
+        <span>{{library().name}}</span>
         <app-card-actionables [actions]="actions()" [entity]="library()" (actionHandler)="handleActionCallback($event)"  />
       </h4>
-      @if (active.fragment === '') {
-        <h5 subtitle class="subtitle-with-actionables">{{t('common.series-count', {num: pagination.totalItems | number})}} </h5>
+      @if (list.source(); as source) {
+        <h5 subtitle class="subtitle-with-actionables">{{t('common.series-count', {num: source.total() | number})}}</h5>
       }
-
+      <app-filter-bar actions [list]="list" />
     </app-side-nav-companion-bar>
-    <app-loading [absolute]="true" [loading]="bulkLoader" />
-    @if (filter) {
-      <app-card-detail-layout
-        [isLoading]="loadingSeries"
-        [items]="series()"
-        [pagination]="pagination"
-        [filterSettings]="filterSettings"
-        [trackByIdentity]="trackByIdentity"
-        [filterOpen]="filterOpen"
-        [jumpBarKeys]="jumpKeys()"
-        [refresh]="refresh"
-        (applyFilter)="updateFilter($event)"
-      >
 
-        <ng-template #topBar>
-          <app-bulk-operations />
-        </ng-template>
+    <app-card-detail-layout [isLoading]="list.isLoading()"
+                            [source]="list.source()"
+                            [sortLabel]="list.sortLabel()"
+                            [trackByIdentity]="trackByIdentity"
+                            [filteringDisabled]="true"
+                            [hasFailed]="list.hasFailed()"
+                            (retry)="list.refresh()"
+    >
 
-        <ng-template #cardItem let-item let-position="idx">
-          <app-series-card [series]="item" [hideLibrary]="true" (reload)="loadPage()"
-                           [index]="position" [maxIndex]="series().length" [allowSelection]="true" />
-        </ng-template>
+      <ng-template #topBar>
+        <app-bulk-operations />
+      </ng-template>
 
-        <ng-template #noData>
-          @if (filterActive) {
-            <app-empty-state titleKey="no-data-filtered" descriptionKey="no-data-filtered-description" i18nPrefix="library-detail">
-              <i icon class="fa-solid fa-filter" aria-hidden="true"></i>
-            </app-empty-state>
-          } @else {
-            <app-empty-state titleKey="no-data" descriptionKey="no-data-description" i18nPrefix="library-detail">
-              <i icon class="fa-solid fa-book" aria-hidden="true"></i>
-            </app-empty-state>
-          }
-        </ng-template>
-      </app-card-detail-layout>
-    }
+      <ng-template #cardItem let-item let-position="idx">
+        <app-series-card [series]="item" [hideLibrary]="true" (reload)="list.refresh()" (dataChanged)="list.update([$event])"
+                         [index]="position" [maxIndex]="list.source()!.total()" [allowSelection]="true"
+                         [sortField]="list.filter().sort?.field" />
+      </ng-template>
+
+      <ng-template #noData>
+        @if (list.hasDefaultRules()) {
+          <app-empty-state titleKey="no-data" descriptionKey="no-data-description" i18nPrefix="library-detail">
+            <i icon class="fa-solid fa-book" aria-hidden="true"></i>
+          </app-empty-state>
+        } @else {
+          <app-empty-state titleKey="no-data-filtered" descriptionKey="no-data-filtered-description" i18nPrefix="library-detail">
+            <i icon class="fa-solid fa-filter" aria-hidden="true"></i>
+          </app-empty-state>
+        }
+      </ng-template>
+    </app-card-detail-layout>
   </ng-container>
 </div>

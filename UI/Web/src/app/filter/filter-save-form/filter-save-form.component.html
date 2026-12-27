@@ -1,0 +1,29 @@
+<form *transloco="let t; prefix: 'filter-drawer'" (submit)="save($event)" (keydown.escape)="cancel($event)">
+  <label class="form-label" for="filter-save-name">{{t('name-label')}}</label>
+  <input #nameInput id="filter-save-name" type="text" class="form-control" autocomplete="off" aria-describedby="filter-save-taken"
+         [value]="name()" (input)="name.set(nameInput.value)" />
+  <p id="filter-save-taken" class="hint mb-0 mt-1" role="status">
+    @if (replaced(); as existing) {
+      {{t('name-taken', {name: existing.name})}}
+    }
+  </p>
+
+  <div class="d-flex flex-wrap gap-3 my-2">
+    <div class="form-check">
+      <input id="filter-save-dashboard" type="checkbox" class="form-check-input" [checked]="addsToDashboard() || isOnDashboard()"
+             [disabled]="isOnDashboard()" (change)="addsToDashboard.set($any($event.target).checked)" />
+      <label class="form-check-label" for="filter-save-dashboard">{{t('dashboard-label')}}</label>
+    </div>
+    <div class="form-check">
+      <input id="filter-save-side-nav" type="checkbox" class="form-check-input" [checked]="addsToSideNav() || isInSideNav()"
+             [disabled]="isInSideNav()" (change)="addsToSideNav.set($any($event.target).checked)" />
+      <label class="form-check-label" for="filter-save-side-nav">{{t('side-nav-label')}}</label>
+    </div>
+  </div>
+
+  <div class="d-flex flex-wrap align-items-center justify-content-end gap-2">
+    <a class="me-auto" routerLink="/all-filters" target="_blank">{{t('view-all')}}</a>
+    <button type="button" class="btn btn-secondary-text" (click)="cancel()">{{t('cancel')}}</button>
+    <button type="submit" class="btn btn-primary" [disabled]="!trimmedName() || isSaving()">{{replaced() ? t('replace') : t('save')}}</button>
+  </div>
+</form>

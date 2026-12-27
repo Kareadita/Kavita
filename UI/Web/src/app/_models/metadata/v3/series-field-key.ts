@@ -2,6 +2,7 @@
 export enum SeriesFieldKey {
   AgeRating = 'series.ageRating',
   Characters = 'series.characters',
+  CollectionTags = 'series.collectionTags',
   Colorist = 'series.colorist',
   CoverArtist = 'series.coverArtist',
   Editor = 'series.editor',
@@ -22,5 +23,6 @@ export enum SeriesFieldKey {
   Team = 'series.team',
   Translators = 'series.translators',
   UserRating = 'series.userRating',
+  WantToRead = 'series.wantToRead',
   Writers = 'series.writers',
 }

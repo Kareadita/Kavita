@@ -54,18 +54,6 @@ export class SeriesService {
     );
   }
 
-  getSeriesForLibraryV2(pageNum?: number, itemsPerPage?: number, filter?: FilterV2<SeriesFilterField>) {
-    let params = new HttpParams();
-    params = this.utilityService.addPaginationIfExists(params, pageNum, itemsPerPage);
-    const data = filter || {};
-
-    return this.httpClient.post<PaginatedResult<Series[]>>(this.baseUrl + 'series/v2', data, {observe: 'response', params}).pipe(
-      map((response: any) => {
-        return this.utilityService.createPaginatedResult(response, this.paginatedResults);
-      })
-    );
-  }
-
   getCurrentlyReading(userid: number, pageNum: number, itemsPerPage: number) {
     let params = new HttpParams().set('userId', userid);
     params = this.utilityService.addPaginationIfExists(params, pageNum, itemsPerPage);

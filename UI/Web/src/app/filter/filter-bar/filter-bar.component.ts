@@ -9,7 +9,7 @@ import {FilteredList} from '../../_helpers/filtered-list';
 import {FieldCatalogue} from '../../_models/metadata/v3/field-catalogue';
 import {FilterSort} from '../../_models/metadata/v3/filter';
 import {FilterEntity} from '../../_models/metadata/v3/filter-entity';
-import {SavedFilter} from '../../_models/metadata/v3/saved-filter';
+import {OpenSavedFilter} from '../../_models/metadata/v3/saved-filter';
 import {AccountService} from '../../_services/account.service';
 import {BreakpointService} from '../../_services/breakpoint.service';
 import {DrawerService,TypedOffcanvasRef} from '../../_services/drawer.service';
@@ -38,11 +38,12 @@ export class FilterBarComponent {
 
   // The error interceptor has already shown the reason
   protected readonly catalogue = toSignal(this.filterService.getCatalogue().pipe(catchError(() => EMPTY)));
-  protected readonly ruleCount = computed(() => countRules(this.list().filter().root));
+  /** A library page always has its own rule, and counting that would say it is filtered */
+  protected readonly ruleCount = computed(() => this.list().hasDefaultRules() ? 0 : countRules(this.list().filter().root));
   protected readonly canSave = computed(() => !this.accountService.hasReadOnlyRole());
   protected readonly changedFilter = computed(() => {
-    const saved = this.list().savedFilter()?.saved;
-    return saved && this.canSave() && this.list().isSavedFilterEdited() && this.filterService.isOwn(saved) ? saved : undefined;
+    const open = this.list().savedFilter();
+    return open && this.canSave() && this.list().isSavedFilterEdited() && this.filterService.isOwn(open.saved) ? open : undefined;
   });
   protected isSaving = signal(false);
 
@@ -56,16 +57,15 @@ export class FilterBarComponent {
     this.list().apply({...this.list().filter(), sort});
   }
 
-  protected saveChanges(saved: SavedFilter) {
+  protected saveChanges(open: OpenSavedFilter) {
     const list = this.list();
-    const stored = {...list.filter(), name: saved.name};
 
     this.isSaving.set(true);
-    this.filterService.save(stored).subscribe({
+    this.filterService.updateSaved(open, list.filter(), list.scope).subscribe({
       next: updated => {
         this.isSaving.set(false);
-        this.toastr.success(translate('toasts.smart-filter-changes-saved', {name: updated.name}));
-        list.markSaved({saved: updated, stored});
+        this.toastr.success(translate('toasts.smart-filter-changes-saved', {name: updated.saved.name}));
+        list.markSaved(updated);
       },
       error: () => this.isSaving.set(false),
     });
@@ -80,6 +80,7 @@ export class FilterBarComponent {
     this.drawer.setInput('filter', this.list().filter());
     this.drawer.setInput('catalogue', catalogue);
     this.drawer.setInput('canSwitchEntity', this.canSwitchEntity());
+    this.drawer.setInput('scope', this.list().scope);
     this.drawer.setInput('savedFilter', this.list().savedFilter());
     this.drawer.setInput('startsSaving', startsSaving);
     this.drawer.closed.subscribe(({filter, savedFilter}: FilterDrawerResult) => this.list().apply(filter, savedFilter));

@@ -1,8 +1,8 @@
 @if (catalogue(); as fields) {
   <div class="d-flex flex-wrap align-items-center justify-content-end gap-2" *transloco="let t; prefix: 'filter-bar'">
-    @if (changedFilter(); as saved) {
-      <button type="button" class="btn btn-secondary-text save text-truncate" [disabled]="isSaving()" (click)="saveChanges(saved)">
-        {{breakpointService.isMobile() ? t('update') : t('update-name', {name: saved.name})}}
+    @if (changedFilter(); as open) {
+      <button type="button" class="btn btn-secondary-text save text-truncate" [disabled]="isSaving()" (click)="saveChanges(open)">
+        {{breakpointService.isMobile() ? t('update') : t('update-name', {name: open.saved.name})}}
       </button>
     } @else if (list().hasUnsavedRules()) {
       <div class="save d-flex gap-2">

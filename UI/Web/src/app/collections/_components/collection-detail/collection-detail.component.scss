@@ -1,46 +1,6 @@
-@use '../../../../theme/variables' as theme;
-
 .main-container {
   margin-top: 0.625rem;
   padding: 0 0 0 0.625rem;
-}
-
-
-.poster {
-  width: 100%;
-  max-width: 18.75rem;
-}
-
-@media(max-width: theme.$grid-breakpoints-sm) {
-  .poster {
-    display: none;
-  }
-}
-
-@media(max-width: theme.$grid-breakpoints-sm) {
-  .read-btn--text {
-    display: none;
-  }
-}
-
-.card-container {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, 10rem);
-  grid-gap: 0.5rem;
-  justify-content: space-around;
-  padding-bottom: 1.25rem;
-}
-
-
-.virtual-scroller, virtual-scroller {
-  width: 100%;
-  height: calc(100vh - 5.3125rem);
-  max-height: calc(var(--vh)*100 - 10.625rem);
-}
-
-h2 {
-  margin-bottom: 0;
-  word-break: break-all;
 }
 
 .under-image {

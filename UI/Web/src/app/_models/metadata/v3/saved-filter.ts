@@ -16,5 +16,8 @@ export interface SavedFilter {
 /** A saved filter with its rules as they are stored, to tell whether the user changed them */
 export interface OpenSavedFilter {
   saved: SavedFilter;
+  /** Without the scope of the page it is open on */
   stored: Filter;
+  /** Whether the scope is stored with it, so an update has to put it back */
+  includesScope: boolean;
 }

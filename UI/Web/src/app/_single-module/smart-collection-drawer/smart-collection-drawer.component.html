@@ -30,7 +30,9 @@
     <div class="mb-3">
       <app-setting-item [title]="t('edit-collection-tags.series-tab')" [showEdit]="false" [canEdit]="false">
         <ng-template #titleExtra>
-          <span class="badge rounded-pill text-bg-primary ms-1" style="font-size: 0.6875rem">{{collection().totalSourceCount - series().length}} / {{collection().totalSourceCount | number}}</span>
+          @if (series(); as matched) {
+            <span class="badge rounded-pill text-bg-primary ms-1" style="font-size: 0.6875rem">{{collection().totalSourceCount - matched.length}} / {{collection().totalSourceCount | number}}</span>
+          }
         </ng-template>
 
         <ng-template #view>
@@ -39,7 +41,7 @@
           }
 
           <h6 class="section-title">{{t('edit-collection-tags.matched-series')}}</h6>
-          @for(s of series(); track s.name) {
+          @for(s of series(); track s.id) {
             <div class="row g-0">
               <del><a [routerLink]="['library', s.libraryId, 'series', s.id]" target="_blank" class="strike">{{s.name}}</a></del>
             </div>

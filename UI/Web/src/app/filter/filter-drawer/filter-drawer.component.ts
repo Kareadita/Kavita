@@ -16,13 +16,14 @@ import {NgbActiveOffcanvas, NgbDropdown, NgbDropdownMenu, NgbDropdownToggle} fro
 import {ToastrService} from '@openng/ngx-toastr';
 import {connect, map, merge, Observable, of, switchMap, takeUntil, timer} from 'rxjs';
 import {catchError} from 'rxjs/operators';
-import {ConvertedFilter, convertEntity, dropUnusableRules, dropUnusableSort, isSameFilter} from '../../_helpers/filter-tree';
+import {ConvertedFilter, convertEntity, dropUnusableRules, dropUnusableSort, isSameFilter, withScope} from '../../_helpers/filter-tree';
 import {v3PageEntities} from '../../_helpers/smart-filter-link';
 import {FieldCatalogue} from '../../_models/metadata/v3/field-catalogue';
 import {Filter, FilterSort} from '../../_models/metadata/v3/filter';
 import {FilterEntity} from '../../_models/metadata/v3/filter-entity';
 import {FilterGroup, FilterOperator} from '../../_models/metadata/v3/filter-group';
 import {FilterNodeType} from '../../_models/metadata/v3/filter-node-type';
+import {FilterRule} from '../../_models/metadata/v3/filter-rule';
 import {OpenSavedFilter, SavedFilter} from '../../_models/metadata/v3/saved-filter';
 import {FilterResultCountPipe} from '../../_pipes/filter-result-count.pipe';
 import {FilterSwitchNotePipe} from '../../_pipes/filter-switch-note.pipe';
@@ -67,6 +68,8 @@ export class FilterDrawerComponent {
   catalogue = input.required<FieldCatalogue>();
   /** Offers to switch between series and issues */
   canSwitchEntity = input(false);
+  /** Rules the page applies itself. They count and are saved with the filter, but are never shown */
+  scope = input<FilterRule[]>([]);
   /** The smart filter the page has open */
   savedFilter = input<OpenSavedFilter | null>(null);
   /** Opens on the save step */
@@ -94,8 +97,8 @@ export class FilterDrawerComponent {
   });
   protected readonly canSave = computed(() => !this.accountService.hasReadOnlyRole());
   protected readonly updatableFilter = computed(() => {
-    const saved = this.openFilter()?.saved;
-    return saved && this.canSave() && this.filterService.isOwn(saved) ? saved : undefined;
+    const open = this.openFilter();
+    return open && this.canSave() && this.filterService.isOwn(open.saved) ? open : undefined;
   });
   protected isNaming = linkedSignal(() => this.startsSaving());
   protected readonly suggestedName = computed(() => {
@@ -106,6 +109,7 @@ export class FilterDrawerComponent {
   protected readonly openableFilters = computed(() =>
     this.savedFilters().filter(saved => saved.filter !== null && v3PageEntities.includes(saved.entity)));
   protected readonly usableDraft = computed(() => dropUnusableSort(dropUnusableRules(this.draft(), this.catalogue()), this.catalogue()));
+  protected readonly filterToSave = computed(() => withScope(this.usableDraft(), this.scopeFor(this.draft().entity)));
 
   /** Undefined when it is not known, so the button does not promise a number */
   protected count = signal<number | undefined>(undefined);
@@ -197,7 +201,7 @@ export class FilterDrawerComponent {
     dropdown.close();
     this.heading().nativeElement.focus();
 
-    this.filterService.openSaved(saved).subscribe(open => {
+    this.filterService.openSaved(saved, this.scopeFor(saved.entity)).subscribe(open => {
       this.undo.set(null);
       this.switched.set(null);
       this.count.set(undefined);
@@ -207,21 +211,20 @@ export class FilterDrawerComponent {
     });
   }
 
-  protected saveChanges(saved: SavedFilter) {
-    const stored = {...this.usableDraft(), name: saved.name};
-
+  protected saveChanges(open: OpenSavedFilter) {
     this.isBusy.set(true);
-    this.filterService.save(stored).subscribe({
-      next: updated => {
-        this.toastr.success(translate('toasts.smart-filter-changes-saved', {name: updated.name}));
-        this.closeWith({filter: stored, savedFilter: {saved: updated, stored}});
+    this.filterService.updateSaved(open, this.usableDraft(), this.scopeFor(this.draft().entity)).subscribe({
+      next: savedFilter => {
+        this.toastr.success(translate('toasts.smart-filter-changes-saved', {name: savedFilter.saved.name}));
+        this.closeWith({filter: savedFilter.stored, savedFilter});
       },
       error: () => this.isBusy.set(false),
     });
   }
 
-  protected onSaved(savedFilter: OpenSavedFilter) {
-    this.closeWith({filter: savedFilter.stored, savedFilter});
+  protected onSaved(saved: SavedFilter) {
+    const stored = {...this.usableDraft(), name: saved.name};
+    this.closeWith({filter: stored, savedFilter: {saved, stored, includesScope: true}});
   }
 
   protected cancelNaming() {
@@ -244,8 +247,13 @@ export class FilterDrawerComponent {
     this.switched.set(null);
   }
 
+  /** A filter for another entity opens on that entity's page, which does not have this page's scope */
+  private scopeFor(entity: FilterEntity): FilterRule[] {
+    return entity === this.filter().entity ? this.scope() : [];
+  }
+
   private loadCount(filter: Filter): Observable<number | undefined> {
-    return this.filterService.getCount({scope: [], filter}).pipe(
+    return this.filterService.getCount({scope: this.scopeFor(filter.entity), filter}).pipe(
       catchError(() => of(undefined)),
       connect(count$ => merge(count$, timer(slowCountMs).pipe(map(() => undefined), takeUntil(count$)))),
     );

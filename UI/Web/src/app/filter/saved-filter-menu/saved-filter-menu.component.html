@@ -1,0 +1,30 @@
+<ng-container *transloco="let t; prefix: 'saved-filter-menu'">
+  @if (showsSearch() || breakpointService.isMobile()) {
+    <div class="d-flex align-items-center justify-content-end gap-2 p-2">
+      @if (showsSearch()) {
+        <app-filter-field class="flex-fill" [(query)]="query" [label]="t('filter-label')" />
+      }
+      @if (breakpointService.isMobile()) {
+        <button type="button" class="btn-close position-static flex-shrink-0 mt-0" [attr.aria-label]="t('close')" (click)="closed.emit()"></button>
+      }
+    </div>
+  }
+
+  <div class="options flex-fill p-2" [class.pt-0]="showsSearch()">
+    @for (filter of matches(); track filter.id) {
+      <button type="button" class="option w-100 d-flex align-items-center gap-2" [class.selected]="filter.id === selectedId()"
+              [attr.aria-current]="filter.id === selectedId() ? 'true' : null" (click)="picked.emit(filter)">
+        <i class="fa-solid fa-fw" [class.fa-book-open]="filter.entity === FilterEntity.Series"
+           [class.fa-file-lines]="filter.entity === FilterEntity.Chapter" aria-hidden="true"></i>
+        <span class="text-truncate">{{filter.name}}</span>
+        <app-promoted-icon [promoted]="filter.promoted" />
+      </button>
+    } @empty {
+      <p class="hint p-2 mb-0">{{t('no-matches')}}</p>
+    }
+  </div>
+
+  <div class="view-all flex-shrink-0 p-2">
+    <a class="option d-flex align-items-center text-decoration-none" routerLink="/all-filters">{{t('view-all')}}</a>
+  </div>
+</ng-container>

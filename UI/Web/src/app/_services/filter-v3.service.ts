@@ -6,7 +6,15 @@ import {Observable, of, switchMap, throwError} from 'rxjs';
 import {catchError, map, shareReplay} from 'rxjs/operators';
 import {environment} from '../../environments/environment';
 import {Annotation} from '../book-reader/_models/annotations/annotation';
-import {isSameFilter, withNewIds, withOfferedComparisons, withoutIds} from '../_helpers/filter-tree';
+import {
+  includesScope,
+  isSameFilter,
+  withNewIds,
+  withOfferedComparisons,
+  withoutIds,
+  withoutScope,
+  withScope
+} from '../_helpers/filter-tree';
 import {FilterRowCard, toRowCards} from '../_helpers/filter-row';
 import {generateSeed} from '../_helpers/random';
 import {FilterLinkOptions, toFilterQuery} from '../_helpers/smart-filter-link';
@@ -20,6 +28,7 @@ import {FilterEntity} from '../_models/metadata/v3/filter-entity';
 import {FilterNodeType} from '../_models/metadata/v3/filter-node-type';
 import {FilterOption, FilterOptionsRequest} from '../_models/metadata/v3/filter-option';
 import {FilterRequest} from '../_models/metadata/v3/filter-request';
+import {FilterRule} from '../_models/metadata/v3/filter-rule';
 import {OpenSavedFilter, SavedFilter} from '../_models/metadata/v3/saved-filter';
 import {VolumeGroup} from '../_models/metadata/v3/volume-group';
 import {PaginatedResult} from '../_models/pagination';
@@ -139,8 +148,16 @@ export class FilterV3Service {
     return this.httpClient.get<SavedFilter[]>(this.baseUrl);
   }
 
-  openSaved(saved: SavedFilter): Observable<OpenSavedFilter> {
-    return this.decodeForEditing(saved.filter ?? '').pipe(map(stored => ({saved, stored})));
+  /** @param scope Of the page it opens on */
+  openSaved(saved: SavedFilter, scope: FilterRule[]): Observable<OpenSavedFilter> {
+    return this.decodeForEditing(saved.filter ?? '').pipe(map(stored =>
+      ({saved, stored: withoutScope(stored, scope), includesScope: includesScope(stored, scope)})));
+  }
+
+  /** Stores the changes to an open smart filter */
+  updateSaved(open: OpenSavedFilter, changed: Filter, scope: FilterRule[]): Observable<OpenSavedFilter> {
+    const stored = {...changed, name: open.saved.name};
+    return this.save(open.includesScope ? withScope(stored, scope) : stored).pipe(map(saved => ({...open, saved, stored})));
   }
 
   isOwn(saved: SavedFilter): boolean {

@@ -101,6 +101,8 @@ export class CardDetailLayoutComponent<TFilter extends number, TSort extends num
   source = input<CardSource<any>>();
   /** What the source is sorted by, for the text about the jump bar */
   sortLabel = input('');
+  /** The source could not be opened at all, so there is nothing to show but a retry button */
+  hasFailed = input(false);
 
   /**
    * Parent scroll for virtualize pagination
@@ -135,6 +137,8 @@ export class CardDetailLayoutComponent<TFilter extends number, TSort extends num
 
   itemClicked = output<any>();
   applyFilter = output<FilterEvent>();
+  /** Load again after hasFailed */
+  retry = output<void>();
 
   itemTemplate = contentChild.required<TemplateRef<any>>('cardItem');
   noDataTemplate = contentChild<TemplateRef<any>>('noData');

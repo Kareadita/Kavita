@@ -37,7 +37,12 @@
       <div class="card-container">
         @if (rows().length === 0 && !isLoading()) {
           <div class="mb-3">
-            @if (noDataTemplate(); as noData) {
+            @if (hasFailed() || source()?.loadError()) {
+              <app-empty-state [isError]="true" titleKey="open-failed" i18nPrefix="card-detail-layout">
+                <i icon class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                <button actions type="button" class="btn btn-primary mt-3" (click)="retry.emit()">{{t('retry')}}</button>
+              </app-empty-state>
+            } @else if (noDataTemplate(); as noData) {
               <ng-container [ngTemplateOutlet]="noData" />
             } @else {
               <app-empty-state titleKey="no-data" i18nPrefix="card-detail-layout">

@@ -92,13 +92,13 @@
       </div>
     }
     @if (isNaming()) {
-      <app-filter-save-form [filter]="usableDraft()" [suggestedName]="suggestedName()" [savedFilters]="savedFilters()"
+      <app-filter-save-form [filter]="filterToSave()" [suggestedName]="suggestedName()" [savedFilters]="savedFilters()"
                             (saved)="onSaved($event)" (cancelled)="cancelNaming()" />
     } @else {
       <div class="actions d-flex align-items-center gap-2">
         <button type="button" class="btn btn-secondary-text me-auto" [disabled]="!hasRules()" (click)="clear()">{{t('clear')}}</button>
-        @if (updatableFilter(); as saved) {
-          <button type="button" class="btn btn-outline-secondary" [disabled]="!isEdited() || isBusy()" (click)="saveChanges(saved)">{{t('update')}}</button>
+        @if (updatableFilter(); as open) {
+          <button type="button" class="btn btn-outline-secondary" [disabled]="!isEdited() || isBusy()" (click)="saveChanges(open)">{{t('update')}}</button>
         }
         @if (canSave()) {
           <button #saveAsButton type="button" class="btn btn-outline-secondary" [disabled]="isBusy()" (click)="isNaming.set(true)">{{t('save-as')}}</button>

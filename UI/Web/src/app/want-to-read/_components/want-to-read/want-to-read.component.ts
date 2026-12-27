@@ -1,190 +1,37 @@
-import {DecimalPipe, DOCUMENT, NgStyle} from '@angular/common';
-import {
-  AfterContentChecked,
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  DestroyRef,
-  ElementRef,
-  EventEmitter,
-  inject,
-  OnInit,
-  viewChild
-} from '@angular/core';
-import {ActivatedRoute} from '@angular/router';
-import {debounceTime} from 'rxjs';
-import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {SeriesCardComponent} from '../../../cards/series-card/series-card.component';
-import {CardDetailLayoutComponent} from '../../../cards/card-detail-layout/card-detail-layout.component';
+import {DecimalPipe} from '@angular/common';
+import {ChangeDetectionStrategy, Component} from '@angular/core';
+import {TranslocoDirective} from '@jsverse/transloco';
+import {createRule} from '../../../_helpers/filter-tree';
+import {filteredList} from '../../../_helpers/filtered-list';
+import {FilterEntity} from '../../../_models/metadata/v3/filter-entity';
+import {FilterRuleComparison} from '../../../_models/metadata/v3/filter-rule';
+import {SeriesFieldKey} from '../../../_models/metadata/v3/series-field-key';
+import {Series} from '../../../_models/series';
+import {EVENTS} from '../../../_services/message-hub.service';
 import {BulkOperationsComponent} from '../../../cards/bulk-operations/bulk-operations.component';
+import {CardDetailLayoutComponent} from '../../../cards/card-detail-layout/card-detail-layout.component';
+import {SeriesCardComponent} from '../../../cards/series-card/series-card.component';
+import {FilterBarComponent} from '../../../filter/filter-bar/filter-bar.component';
+import {EmptyStateComponent} from '../../../shared/_components/empty-state/empty-state.component';
 import {
   SideNavCompanionBarComponent
 } from '../../../sidenav/_components/side-nav-companion-bar/side-nav-companion-bar.component';
-import {TranslocoDirective} from "@jsverse/transloco";
-import {FilterV2} from "../../../_models/metadata/v2/filter-v2";
-import {SeriesFilterField} from "../../../_models/metadata/v2/series-filter-field";
-import {SeriesFilterSettings} from "../../../metadata-filter/filter-settings";
-import {MetadataService} from "../../../_services/metadata.service";
-import {FilterStatement} from "../../../_models/metadata/v2/filter-statement";
-import {FilterComparison} from "../../../_models/metadata/v2/filter-comparison";
-import {ActionResult} from "../../../_models/actionables/action-result";
-import {BulkSelectionService} from "../../../cards/bulk-selection.service";
-import {JumpbarService} from "../../../_services/jumpbar.service";
-import {JumpKey} from "../../../_models/jumpbar/jump-key";
-import {ImageService} from "../../../_services/image.service";
-import {SeriesService} from "../../../_services/series.service";
-import {EVENTS, MessageHubService} from "../../../_services/message-hub.service";
-import {FilterUtilitiesService} from "../../../shared/_services/filter-utilities.service";
-import {ScrollService} from "../../../_services/scroll.service";
-import {Pagination} from "../../../_models/pagination";
-import {FilterEvent, SeriesSortField} from "../../../_models/metadata/series-filter";
-import {SeriesRemovedEvent} from "../../../_models/events/series-removed-event";
-import {Series} from "../../../_models/series";
-
 
 @Component({
-    selector: 'app-want-to-read',
-    templateUrl: './want-to-read.component.html',
-    styleUrls: ['./want-to-read.component.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [SideNavCompanionBarComponent, NgStyle, BulkOperationsComponent, CardDetailLayoutComponent, SeriesCardComponent, DecimalPipe, TranslocoDirective]
+  selector: 'app-want-to-read',
+  templateUrl: './want-to-read.component.html',
+  styleUrls: ['./want-to-read.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [SideNavCompanionBarComponent, FilterBarComponent, BulkOperationsComponent, CardDetailLayoutComponent, SeriesCardComponent,
+    EmptyStateComponent, DecimalPipe, TranslocoDirective]
 })
-export class WantToReadComponent implements OnInit, AfterContentChecked {
-  protected imageService = inject(ImageService);
-  private route = inject(ActivatedRoute);
-  private seriesService = inject(SeriesService);
-  protected bulkSelectionService = inject(BulkSelectionService);
-  private messageHub = inject(MessageHubService);
-  private filterUtilityService = inject(FilterUtilitiesService);
-  private document = inject<Document>(DOCUMENT);
-  private readonly cdRef = inject(ChangeDetectorRef);
-  private scrollService = inject(ScrollService);
-  private hubService = inject(MessageHubService);
-  private jumpbarService = inject(JumpbarService);
+export class WantToReadComponent {
+  protected readonly list = filteredList({
+    entity: FilterEntity.Series,
+    scope: [createRule(SeriesFieldKey.WantToRead, FilterRuleComparison.Equal, 'true')],
+    selectAs: 'series',
+    refreshOn: message => message.event === EVENTS.SeriesRemoved,
+  });
 
-
-  readonly scrollingBlock = viewChild<ElementRef<HTMLDivElement>>('scrollingBlock');
-  readonly companionBar = viewChild<ElementRef<HTMLDivElement>>('companionBar');
-  private readonly destroyRef = inject(DestroyRef);
-  private readonly metadataService = inject(MetadataService);
-
-  isLoading: boolean = true;
-  series: Array<Series> = [];
-  pagination: Pagination = new Pagination();
-  filter: FilterV2<SeriesFilterField, SeriesSortField> | undefined = undefined;
-  filterSettings: SeriesFilterSettings = new SeriesFilterSettings();
-  refresh: EventEmitter<void> = new EventEmitter();
-
-  filterActiveCheck!: FilterV2<SeriesFilterField>;
-  filterActive: boolean = false;
-
-  jumpbarKeys: Array<JumpKey> = [];
-
-  filterOpen: EventEmitter<boolean> = new EventEmitter();
-
-  trackByIdentity = (index: number, item: Series) => `${item.name}_${item.localizedName}_${item.pagesRead}`;
-
-
-  get ScrollingBlockHeight() {
-    if (this.scrollingBlock() === undefined) return 'calc(var(--vh)*100)';
-    const navbar = this.document.querySelector('.navbar') as HTMLElement;
-    if (navbar === null) return 'calc(var(--vh)*100)';
-
-    const companionHeight = this.companionBar()!.nativeElement.offsetHeight;
-    const navbarHeight = navbar.offsetHeight;
-    const totalHeight = companionHeight + navbarHeight + 21; //21px to account for padding
-    return 'calc(var(--vh)*100 - ' + totalHeight + 'px)';
-  }
-
-  constructor() {
-      this.bulkSelectionService.registerDataSource('series', () => this.series);
-      this.bulkSelectionService.registerPostAction((result: ActionResult<Series>) => {
-        this.loadPage();
-      });
-
-
-      this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(data => {
-        this.filter = data['filter'] as FilterV2<SeriesFilterField, SeriesSortField>;
-
-        const defaultStmt = {field: SeriesFilterField.WantToRead, value: 'true', comparison: FilterComparison.Equal} as FilterStatement<SeriesFilterField>;
-
-        if (this.filter == null) {
-          this.filter = this.metadataService.createDefaultFilterDto('series');
-          this.filter.statements.push(defaultStmt);
-        }
-
-
-        this.filterActiveCheck = this.metadataService.createDefaultFilterDto('series');
-        this.filterActiveCheck!.statements.push(defaultStmt);
-        this.filterSettings.presetsV2 =  this.filter;
-
-
-        this.cdRef.markForCheck();
-      });
-
-      this.hubService.messages$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event) => {
-        if (event.event === EVENTS.SeriesRemoved) {
-          const seriesRemoved = event.payload as SeriesRemovedEvent;
-          if (this.filterUtilityService.isFilterActive(this.filter, this.filterActiveCheck)) {
-            this.loadPage();
-            return;
-          }
-
-          this.series = this.series.filter(s => s.id != seriesRemoved.seriesId);
-          this.pagination.totalItems--;
-          this.cdRef.markForCheck();
-          this.refresh.emit();
-        }
-      });
-
-  }
-
-  ngOnInit(): void {
-    this.messageHub.messages$.pipe(takeUntilDestroyed(this.destroyRef), debounceTime(2000)).subscribe(event => {
-      if (event.event === EVENTS.SeriesRemoved) {
-        this.loadPage();
-      }
-    });
-  }
-
-  ngAfterContentChecked(): void {
-    this.scrollService.setScrollContainer(this.scrollingBlock());
-  }
-
-  removeSeries(seriesId: number) {
-    this.series = this.series.filter(s => s.id != seriesId);
-    this.pagination.totalItems--;
-    this.cdRef.markForCheck();
-    this.refresh.emit();
-  }
-
-  loadPage() {
-    this.filterActive = this.filterUtilityService.isFilterActive(this.filter, this.filterActiveCheck);
-    this.isLoading = true;
-    this.cdRef.markForCheck();
-
-    this.seriesService.getWantToRead(undefined, undefined, this.filter).subscribe(paginatedList => {
-      this.series = paginatedList.result;
-      this.pagination = paginatedList.pagination;
-      this.jumpbarKeys = this.jumpbarService.getJumpKeys(this.series, (series: Series) => series.name);
-      this.isLoading = false;
-      this.cdRef.markForCheck();
-    });
-  }
-
-  updateFilter(data: FilterEvent<SeriesFilterField, SeriesSortField>) {
-    if (data.filterV2 === undefined) return;
-    this.filter = data.filterV2;
-
-    if (data.isFirst) {
-      this.loadPage();
-      return;
-    }
-
-    this.filterUtilityService.updateUrlFromFilter(this.filter).subscribe((encodedFilter) => {
-      this.loadPage();
-    });
-  }
+  protected trackByIdentity = (_: number, item: Series) => `${item.id}_${item.name}_${item.localizedName}_${item.pagesRead}`;
 }
-
-

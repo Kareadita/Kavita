@@ -241,7 +241,8 @@
         "title": "Want To Read",
         "series-count": "{{common.series-count}}",
         "no-items": "There are no items. Try adding a series.",
-        "no-items-filtered": "{{common.no-data-filtered}}"
+        "no-items-filtered": "{{common.no-data-filtered}}",
+        "no-items-filtered-description": "{{common.no-data-filtered-description}}"
     },
 
     "user-preferences": {
@@ -954,9 +955,7 @@
         "title": "All Series",
         "series-count": "{{common.series-count}}",
         "no-data": "{{common.no-data}}",
-        "no-data-description": "No series to show. Change or clear the filter to see more.",
-        "load-failed": "Could not load series",
-        "retry": "{{card-detail-layout.retry}}"
+        "no-data-description": "No series to show. Change or clear the filter to see more."
     },
 
     "filter-bar": {
@@ -2217,9 +2216,7 @@
     "browse-issues": {
         "title": "{{side-nav.browse-issues}}",
         "no-data": "{{common.no-data}}",
-        "no-data-description": "No issues to show. Change or clear the filter to see more.",
-        "load-failed": "Could not load issues",
-        "retry": "{{card-detail-layout.retry}}"
+        "no-data-description": "No issues to show. Change or clear the filter to see more."
     },
 
     "browse-people": {
@@ -2453,6 +2450,7 @@
 
     "card-detail-layout": {
         "load-failed": "Could not load everything",
+        "open-failed": "Could not load the results",
         "retry": "Retry",
         "total-items": "{{count}} total items",
         "no-data": "{{common.no-data}}"
@@ -3521,6 +3519,8 @@
     "collection-detail": {
         "no-data": "There are no items. Try adding a series.",
         "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}",
+        "sync-details": "Sync Details",
         "sync-progress": "Series Collected: {{title}}",
         "last-sync": "Last Sync: {{date}}",
         "item-count": "{{common.item-count}}"

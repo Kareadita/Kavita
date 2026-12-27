@@ -1,6 +1,6 @@
 import {Routes} from '@angular/router';
 import {LibraryDetailComponent} from '../library-detail/library-detail.component';
-import {UrlFilterResolver} from "../_resolvers/url-filter.resolver";
+import {filterV3Resolver} from "../_resolvers/filter-v3.resolver";
 import {libraryResolver} from "../_resolvers/library.resolver";
 
 
@@ -11,7 +11,7 @@ export const routes: Routes = [
     data: {titleField: 'library', titleProp: 'name'},
     resolve: {
       library: libraryResolver,
-      filter: UrlFilterResolver
+      filter: filterV3Resolver
     }
   }
 ];
