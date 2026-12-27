@@ -6,7 +6,7 @@ import {EMPTY, of, Subject, switchMap} from 'rxjs';
 import {catchError, debounceTime, filter} from 'rxjs/operators';
 import {BulkSelectionEntityDataSource, BulkSelectionService} from '../cards/bulk-selection.service';
 import {ResumePosition} from '../_models/jumpbar/resume-position';
-import {Filter} from '../_models/metadata/v3/filter';
+import {Filter, FilterSort} from '../_models/metadata/v3/filter';
 import {FilterEntity} from '../_models/metadata/v3/filter-entity';
 import {FilterNode} from '../_models/metadata/v3/filter-group';
 import {FilterRule} from '../_models/metadata/v3/filter-rule';
@@ -26,6 +26,8 @@ export interface FilteredListOptions<E extends FilterEntity> {
   entity: E;
   /** What the page starts with when its link has no filter. The user can edit or remove them */
   defaultRules?: FilterNode[];
+  /** What the page starts sorted by when its link has no filter. Leave out for the server's own order */
+  defaultSort?: FilterSort;
   /** Always applied and never shown, such as the collection being viewed. Saved with a smart filter made on the page */
   scope?: FilterRule[];
   /** Lists in the page's other tabs. A filter for one of them opens on this page instead of on the entity's own page */
@@ -104,7 +106,11 @@ export class FilteredList<E extends FilterEntity> {
     this.options = options;
     this.scope = options.scope ?? [];
     this.scopes = {...options.siblingScopes, [options.entity]: this.scope};
-    this.defaultFilter = {...createFilter(options.entity, options.defaultRules), collapseSeriesRelationships: options.collapsesRelated};
+    this.defaultFilter = {
+      ...createFilter(options.entity, options.defaultRules),
+      sort: options.defaultSort,
+      collapseSeriesRelationships: options.collapsesRelated,
+    };
     // Links from before v3 hold the page's scope as a rule
     this.currentFilter.set(withoutScope((this.hasLink ? this.route.snapshot.data['filter'] : null) ?? this.defaultFilter, this.scope));
 

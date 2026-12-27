@@ -10,6 +10,7 @@ import {AnnotationUpdateEvent} from '../_models/events/annotation-update-event';
 import {AnnotationFieldKey} from '../_models/metadata/v3/annotation-field-key';
 import {FilterEntity} from '../_models/metadata/v3/filter-entity';
 import {FilterRuleComparison} from '../_models/metadata/v3/filter-rule';
+import {FilterSortKey} from '../_models/metadata/v3/filter-sort-key';
 import {User} from '../_models/user/user';
 import {FilterResultCountPipe} from '../_pipes/filter-result-count.pipe';
 import {AccountService} from '../_services/account.service';
@@ -44,6 +45,7 @@ export class AllAnnotationsComponent {
   protected readonly list = filteredList({
     entity: FilterEntity.Annotation,
     defaultRules: [createRule(AnnotationFieldKey.Owner, FilterRuleComparison.Contains, `${this.accountService.currentUser()!.id}`)],
+    defaultSort: {field: FilterSortKey.AnnotationCreated, isAscending: false},
     selectAs: 'annotations',
     updatesInPlace: true,
   });
