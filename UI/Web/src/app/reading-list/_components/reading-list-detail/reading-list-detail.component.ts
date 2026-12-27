@@ -58,9 +58,9 @@ import {ConfirmService} from "../../../shared/confirm.service";
 import {ColorscapeService} from "../../../_services/colorscape.service";
 import {ColorScapeKind} from "../../../_models/theme/colorscape";
 import {DateYearRangePipe} from "../../../_pipes/date-year-range.pipe";
-import {FilterComparison} from "../../../_models/metadata/v2/filter-comparison";
-import {FilterUtilitiesService} from "../../../shared/_services/filter-utilities.service";
-import {ReadingListFilterField} from "../../../_models/metadata/v2/reading-list-filter-field";
+import {FilterEntity} from "../../../_models/metadata/v3/filter-entity";
+import {FilterV3Service} from "../../../_services/filter-v3.service";
+import {ReadingListFieldKey} from "../../../_models/metadata/v3/reading-list-field-key";
 import {ReadingList, ReadingListInfo, ReadingListItem} from "../../../_models/reading-list/reading-list";
 import {ReadingListService} from "../../../_services/reading-list.service";
 import {ActionService} from "../../../_services/action.service";
@@ -106,7 +106,7 @@ export class ReadingListDetailComponent implements OnInit {
   private readonly confirmService = inject(ConfirmService);
   protected readonly breakpointService = inject(BreakpointService);
   private readonly colorscapeService = inject(ColorscapeService);
-  private readonly filterUtilityService = inject(FilterUtilitiesService);
+  private readonly filterService = inject(FilterV3Service);
 
 
   private readonly dateYearRangePipe = new DateYearRangePipe();
@@ -388,12 +388,13 @@ export class ReadingListDetailComponent implements OnInit {
     }, 10);
   }
 
-  openFilter(field: ReadingListFilterField, value: string | number) {
-    this.filterUtilityService.applyFilter(['lists'], field, FilterComparison.Equal, `${value}`).subscribe();
+  openFilter(field: ReadingListFieldKey, value: string | number) {
+    this.filterService.openFieldValue(FilterEntity.ReadingList, field, value).subscribe();
   }
 
   protected readonly Breakpoint = Breakpoint;
-  protected readonly ReadingListFilterField = ReadingListFilterField;
+  protected readonly FilterField = ReadingListFieldKey;
+  protected readonly FilterEntity = FilterEntity;
   protected readonly MangaFormat = MangaFormat;
   protected readonly Tabs = Tabs;
   protected readonly encodeURIComponent = encodeURIComponent;

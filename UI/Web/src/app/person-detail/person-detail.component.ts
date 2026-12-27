@@ -12,13 +12,14 @@ import {
 import {ReadMoreComponent} from "../shared/read-more/read-more.component";
 import {PersonRolePipe} from "../_pipes/person-role.pipe";
 import {CarouselReelComponent} from "../carousel/_components/carousel-reel/carousel-reel.component";
-import {FilterComparison} from "../_models/metadata/v2/filter-comparison";
-import {FilterUtilitiesService} from "../shared/_services/filter-utilities.service";
-import {FilterV2} from "../_models/metadata/v2/filter-v2";
-import {personRoleForSeriesFilterField, SeriesFilterField} from "../_models/metadata/v2/series-filter-field";
+import {FilterRuleComparison} from "../_models/metadata/v3/filter-rule";
+import {FilterV3Service} from "../_services/filter-v3.service";
+import {FilterEntity} from "../_models/metadata/v3/filter-entity";
+import {seriesFieldKeyForRole} from "../_models/metadata/v3/series-field-key";
 import {Series} from "../_models/series";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {FilterCombination} from "../_models/metadata/v2/filter-combination";
+import {FilterOperator} from "../_models/metadata/v3/filter-group";
+import {createFilter, createGroup, createRule} from "../_helpers/filter-tree";
 import {AccountService} from "../_services/account.service";
 import {CardActionablesComponent} from "../_single-module/card-actionables/card-actionables.component";
 import {ActionFactoryService} from "../_services/action-factory.service";
@@ -30,7 +31,6 @@ import {LicenseService} from "../_services/license.service";
 import {SafeUrlPipe} from "../_pipes/safe-url.pipe";
 import {EVENTS, MessageHubService} from "../_services/message-hub.service";
 import {BadgeExpanderComponent} from "../shared/badge-expander/badge-expander.component";
-import {MetadataService} from "../_services/metadata.service";
 import {SeriesCardComponent} from "../cards/series-card/series-card.component";
 import {ActionResult} from "../_models/actionables/action-result";
 import {getWritableResolvedData} from "../../libs/route-util";
@@ -66,7 +66,7 @@ interface PersonMergeEvent {
 export class PersonDetailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly filterUtilityService = inject(FilterUtilitiesService);
+  private readonly filterService = inject(FilterV3Service);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly personService = inject(PersonService);
   private readonly actionService = inject(ActionFactoryService);
@@ -75,12 +75,10 @@ export class PersonDetailComponent {
   protected readonly licenseService = inject(LicenseService);
   private readonly colorScapeService = inject(ColorscapeService);
   private readonly messageHubService = inject(MessageHubService)
-  private readonly metadataService = inject(MetadataService)
 
   person = getWritableResolvedData(this.route, 'person');
   personName = computed(() => this.person().name);
   works = signal<Series[]>([]);
-  filter = signal<FilterV2<SeriesFilterField> | null>(null);
   hasCoverImage = computed(() => this.person().hasCoverImage);
   personActions = this.actionService.getPersonActions();
 
@@ -113,58 +111,24 @@ export class PersonDetailComponent {
     this.person.set(person);
     this.colorScapeService.loadColorScape(ColorScapeKind.Person, person.id).subscribe();
 
-    const roles = person.roles;
-    if (roles) {
-      this.filter.set(this.createFilter(roles));
-    }
-
     // Fetch series known for this person
     this.personService.getSeriesMostKnownFor(person.id).subscribe(series => this.works.set(series));
   }
 
-  createFilter(roles: PersonRole[]) {
-    const filter = this.metadataService.createDefaultFilterDto('series');
-    filter.combination = FilterCombination.Or;
-    filter.limitTo = 20;
-
-    roles.forEach(pr => {
-      filter.statements.push({comparison: FilterComparison.Contains, value: this.person().id + '', field: personRoleForSeriesFilterField(pr)});
-    });
-
-    return filter;
-  }
-
   loadFilterByPerson() {
-    const loadPage = (person: Person) => {
-      // Create a filter of all roles with OR
-      const params: any = {};
-      params['page'] = 1;
-      params['title'] = translate('person-detail.browse-person-title', {name: person.name});
-
-      const searchFilter = {...this.filter()!};
-      searchFilter.limitTo = 0;
-
-      return this.filterUtilityService.applyFilterWithParams(['all-series'], searchFilter, params);
-    };
-
-
-    loadPage(this.person()).subscribe();
+    const {name, roles} = this.person();
+    this.openSeriesByRoles(roles ?? [], translate('person-detail.browse-person-title', {name}));
   }
 
   loadFilterByRole(role: PersonRole) {
-    const personPipe = new PersonRolePipe();
-    // Create a filter of all roles with OR
-    const params: any = {};
-    params['page'] = 1;
-    params['title'] = translate('person-detail.browse-person-by-role-title', {name: this.person().name, role: personPipe.transform(role)});
+    const roleName = new PersonRolePipe().transform(role);
+    this.openSeriesByRoles([role], translate('person-detail.browse-person-by-role-title', {name: this.person().name, role: roleName}));
+  }
 
-    const searchFilter = this.metadataService.createDefaultFilterDto('series');
-    searchFilter.limitTo = 0;
-    searchFilter.combination = FilterCombination.Or;
-
-    searchFilter.statements.push({comparison: FilterComparison.Contains, value: this.person().id + '', field: personRoleForSeriesFilterField(role)});
-
-    this.filterUtilityService.applyFilterWithParams(['all-series'], searchFilter, params).subscribe();
+  private openSeriesByRoles(roles: PersonRole[], title: string) {
+    const rules = roles.map(role => createRule(seriesFieldKeyForRole[role], FilterRuleComparison.Contains, `${this.person().id}`));
+    const root = createGroup(FilterOperator.Or, rules);
+    this.filterService.openFilter({...createFilter(FilterEntity.Series), root}, {title}).subscribe();
   }
 
   handleActionCallback(event: ActionResult<Person>) {
@@ -191,6 +155,4 @@ export class PersonDetailComponent {
         break;
     }
   }
-
-  protected readonly FilterField = SeriesFilterField;
 }

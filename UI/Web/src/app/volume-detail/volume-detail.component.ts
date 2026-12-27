@@ -34,14 +34,14 @@ import {
   NgbNavOutlet,
   NgbTooltip
 } from "@ng-bootstrap/ng-bootstrap";
-import {FilterUtilitiesService} from "../shared/_services/filter-utilities.service";
+import {FilterV3Service} from "../_services/filter-v3.service";
 import {Chapter, LooseLeafOrDefaultNumber} from "../_models/chapter";
 import {LibraryType} from "../_models/library/library";
 import {filter, tap} from "rxjs";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {translate, TranslocoDirective} from "@jsverse/transloco";
-import {FilterComparison} from "../_models/metadata/v2/filter-comparison";
-import {SeriesFilterField} from '../_models/metadata/v2/series-filter-field';
+import {FilterEntity} from "../_models/metadata/v3/filter-entity";
+import {ChapterFieldKey} from "../_models/metadata/v3/chapter-field-key";
 import {AgeRating} from '../_models/metadata/age-rating';
 import {Volume} from "../_models/volume";
 import {VolumeService} from "../_services/volume.service";
@@ -178,7 +178,7 @@ export class VolumeDetailComponent implements OnInit {
   private readonly readerService = inject(ReaderService);
   protected readonly accountService = inject(AccountService);
   private readonly modalService = inject(ModalService);
-  private readonly filterUtilityService = inject(FilterUtilitiesService);
+  private readonly filterService = inject(FilterV3Service);
   private readonly destroyRef = inject(DestroyRef);
   private readonly actionFactoryService = inject(ActionFactoryService);
   protected readonly utilityService = inject(UtilityService);
@@ -505,8 +505,8 @@ export class VolumeDetailComponent implements OnInit {
     }
   }
 
-  openFilter(field: SeriesFilterField, value: string | number) {
-    this.filterUtilityService.applyFilter(['all-series'], field, FilterComparison.Equal, `${value}`).subscribe();
+  openFilter(field: ChapterFieldKey, value: string | number) {
+    this.filterService.openFieldValue(FilterEntity.Chapter, field, value).subscribe();
   }
 
 
@@ -558,6 +558,7 @@ export class VolumeDetailComponent implements OnInit {
   protected readonly Breakpoint = Breakpoint;
   protected readonly AgeRating = AgeRating;
   protected readonly Tabs = Tabs;
-  protected readonly FilterField = SeriesFilterField;
+  protected readonly FilterField = ChapterFieldKey;
+  protected readonly FilterEntity = FilterEntity;
   protected readonly encodeURIComponent = encodeURIComponent;
 }

@@ -19,8 +19,9 @@ import {
   SideNavCompanionBarComponent
 } from '../../sidenav/_components/side-nav-companion-bar/side-nav-companion-bar.component';
 import {translate, TranslocoDirective} from "@jsverse/transloco";
-import {SeriesFilterField} from "../../_models/metadata/v2/series-filter-field";
-import {FilterComparison} from "../../_models/metadata/v2/filter-comparison";
+import {SeriesFieldKey} from "../../_models/metadata/v3/series-field-key";
+import {FilterRule, FilterRuleComparison} from "../../_models/metadata/v3/filter-rule";
+import {FilterSortKey} from "../../_models/metadata/v3/filter-sort-key";
 import {DashboardService} from "../../_services/dashboard.service";
 import {MetadataService} from "../../_services/metadata.service";
 import {RecommendationService} from "../../_services/recommendation.service";
@@ -44,14 +45,14 @@ import {FilterEntityType, renderableFilterEntityTypes} from "../../_models/metad
 import {FilterV3Service} from "../../_services/filter-v3.service";
 import {ScrobbleProviderNamePipe} from "../../_pipes/scrobble-provider-name.pipe";
 import {getSmartFilterLink} from "../../_helpers/smart-filter-link";
-import {FilterUtilitiesService} from "../../shared/_services/filter-utilities.service";
+import {createFilter, createRule} from "../../_helpers/filter-tree";
+import {FilterEntity} from "../../_models/metadata/v3/filter-entity";
 import {AccountService} from "../../_services/account.service";
 import {LibraryService} from "../../_services/library.service";
 import {SeriesService} from "../../_services/series.service";
 import {ImageService} from "../../_services/image.service";
 import {EVENTS, MessageHubService} from "../../_services/message-hub.service";
 import {RecentlyAddedItem} from "../../_models/recently-added-item";
-import {SeriesSortField} from "../../_models/metadata/series-filter";
 import {PaginatedResult} from "../../_models/pagination";
 import {DashboardEmptyStateComponent} from "./dashboard-empty-state/dashboard-empty-state.component";
 import {EmptyStateComponent} from "../../shared/_components/empty-state/empty-state.component";
@@ -90,7 +91,6 @@ const dashboardReloadEvents: string[] = [EVENTS.DashboardUpdate, EVENTS.SeriesAd
 export class DashboardComponent {
 
   private readonly destroyRef = inject(DestroyRef);
-  private readonly filterUtilityService = inject(FilterUtilitiesService);
   private readonly metadataService = inject(MetadataService);
   private readonly recommendationService = inject(RecommendationService);
   protected readonly accountService = inject(AccountService);
@@ -359,47 +359,30 @@ export class DashboardComponent {
 
   // TODO: See if we can put this into the carousel and have a custom tokens (not in the original list) to forward to a callback handler
   handleSectionClick(streamId: StreamId) {
-    if (streamId === StreamId.RecentlyUpdatedSeries) {
-      const params: any = {};
-      params['page'] = 1;
-      params['title'] = translate('dashboard.recently-updated-title');
-      const filter = this.metadataService.createDefaultFilterDto('series');
-      if (filter.sortOptions) {
-        filter.sortOptions.sortField = SeriesSortField.LastChapterAdded;
-        filter.sortOptions.isAscending = false;
-      }
-      this.filterUtilityService.applyFilterWithParams(['all-series'], filter, params).subscribe();
-    } else if (streamId === StreamId.OnDeck) {
-      const params: any = {};
-      params['page'] = 1;
-      params['title'] = translate('dashboard.on-deck-title');
-
-      const filter = this.metadataService.createDefaultFilterDto('series');
-      filter.statements.push({field: SeriesFilterField.ReadProgress, comparison: FilterComparison.GreaterThan, value: '0'});
-      filter.statements.push({field: SeriesFilterField.ReadProgress, comparison: FilterComparison.NotEqual, value: '100'});
-      if (filter.sortOptions) {
-        filter.sortOptions.sortField = SeriesSortField.ReadProgress;
-        filter.sortOptions.isAscending = false;
-      }
-      this.filterUtilityService.applyFilterWithParams(['all-series'], filter, params).subscribe();
-    } else if (streamId === StreamId.NewlyAddedSeries) {
-      const params: any = {};
-      params['page'] = 1;
-      params['title'] = translate('dashboard.recently-added-title');
-      const filter = this.metadataService.createDefaultFilterDto('series');
-      if (filter.sortOptions) {
-        filter.sortOptions.sortField = SeriesSortField.Created;
-        filter.sortOptions.isAscending = false;
-      }
-      this.filterUtilityService.applyFilterWithParams(['all-series'], filter, params).subscribe();
-    } else if (streamId === StreamId.MoreInGenre) {
-      const params: any = {};
-      params['page'] = 1;
-      params['title'] = translate('dashboard.more-in-genre-title', {genre: this.genre?.title});
-      const filter = this.metadataService.createDefaultFilterDto('series');
-      filter.statements.push({field: SeriesFilterField.Genres, value: this.genre?.id + '', comparison: FilterComparison.MustContains});
-      this.filterUtilityService.applyFilterWithParams(['all-series'], filter, params).subscribe();
+    switch (streamId) {
+      case StreamId.RecentlyUpdatedSeries:
+        this.openSection(translate('dashboard.recently-updated-title'), [], FilterSortKey.SeriesLastChapterAdded);
+        break;
+      case StreamId.OnDeck:
+        this.openSection(translate('dashboard.on-deck-title'), [
+          createRule(SeriesFieldKey.ReadProgress, FilterRuleComparison.GreaterThan, '0'),
+          createRule(SeriesFieldKey.ReadProgress, FilterRuleComparison.NotEqual, '100'),
+        ], FilterSortKey.SeriesReadProgress);
+        break;
+      case StreamId.NewlyAddedSeries:
+        this.openSection(translate('dashboard.recently-added-title'), [], FilterSortKey.SeriesCreated);
+        break;
+      case StreamId.MoreInGenre:
+        this.openSection(translate('dashboard.more-in-genre-title', {genre: this.genre?.title}), [
+          createRule(SeriesFieldKey.Genres, FilterRuleComparison.Contains, `${this.genre?.id}`),
+        ]);
+        break;
     }
+  }
+
+  private openSection(title: string, rules: FilterRule[], descendingSort?: FilterSortKey) {
+    const sort = descendingSort ? {field: descendingSort, isAscending: false} : null;
+    this.filterService.openFilter({...createFilter(FilterEntity.Series, rules), sort}, {title}).subscribe();
   }
 
   protected readonly SettingsTabId = SettingsTabId;

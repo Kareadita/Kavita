@@ -3,5 +3,6 @@ export enum ChapterFieldKey {
   Genres = 'chapter.genres',
   Language = 'chapter.language',
   ReadProgress = 'chapter.readProgress',
+  Tags = 'chapter.tags',
   Writers = 'chapter.writers',
 }

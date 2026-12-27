@@ -46,9 +46,9 @@ import {ReadMoreComponent} from "../shared/read-more/read-more.component";
 import {BasicMetadataInfo, DetailsTabComponent} from "../_single-module/details-tab/details-tab.component";
 import {EntityTitleComponent} from "../cards/entity-title/entity-title.component";
 import {EditChapterModalComponent} from "../_single-module/edit-chapter-modal/edit-chapter-modal.component";
-import {SeriesFilterField} from "../_models/metadata/v2/series-filter-field";
-import {FilterComparison} from "../_models/metadata/v2/filter-comparison";
-import {FilterUtilitiesService} from "../shared/_services/filter-utilities.service";
+import {ChapterFieldKey} from "../_models/metadata/v3/chapter-field-key";
+import {FilterEntity} from "../_models/metadata/v3/filter-entity";
+import {FilterV3Service} from "../_services/filter-v3.service";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {ReadingList} from "../_models/reading-list/reading-list";
 import {ReadingListService} from "../_services/reading-list.service";
@@ -141,7 +141,7 @@ export class ChapterDetailComponent implements OnInit {
   private readonly readerService = inject(ReaderService);
   protected readonly accountService = inject(AccountService);
   private readonly modalService = inject(ModalService);
-  private readonly filterUtilityService = inject(FilterUtilitiesService);
+  private readonly filterService = inject(FilterV3Service);
   private readonly destroyRef = inject(DestroyRef);
   private readonly readingListService = inject(ReadingListService);
   protected readonly breakpointService = inject(BreakpointService);
@@ -331,8 +331,8 @@ export class ChapterDetailComponent implements OnInit {
     this.location.replaceState(newUrl)
   }
 
-  openFilter(field: SeriesFilterField, value: string | number) {
-    this.filterUtilityService.applyFilter(['all-series'], field, FilterComparison.Equal, `${value}`).subscribe();
+  openFilter(field: ChapterFieldKey, value: string | number) {
+    this.filterService.openFieldValue(FilterEntity.Chapter, field, value).subscribe();
   }
 
   switchTabsToDetail() {
@@ -362,7 +362,8 @@ export class ChapterDetailComponent implements OnInit {
 
   protected readonly AgeRating = AgeRating;
   protected readonly Tabs = Tabs;
-  protected readonly FilterField = SeriesFilterField;
+  protected readonly FilterField = ChapterFieldKey;
+  protected readonly FilterEntity = FilterEntity;
   protected readonly LibraryType = LibraryType;
   protected readonly encodeURIComponent = encodeURIComponent;
   protected readonly NULL_DATE = NULL_DATE;

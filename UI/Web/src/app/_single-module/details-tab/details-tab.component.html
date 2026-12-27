@@ -96,7 +96,7 @@
         <div class="pill-row">
           @if (genres().length > 0) {
             @for (item of genres(); track item.id) {
-              <a href="javascript:void(0)" (click)="openGeneric(FilterField.Genres, item.id)">
+              <a href="javascript:void(0)" (click)="openFilter(genreField(), item.id)">
                 <app-tag-badge shape="pill" [selectionMode]="TagBadgeCursor.Clickable">{{item.title}}</app-tag-badge>
               </a>
             }
@@ -113,7 +113,7 @@
         <div class="pill-row">
           @if (tags().length > 0) {
             @for (item of tags(); track item.id) {
-              <a href="javascript:void(0)" (click)="openGeneric(FilterField.Tags, item.id)">
+              <a href="javascript:void(0)" (click)="openFilter(tagField(), item.id)">
                 <app-tag-badge shape="pill" [selectionMode]="TagBadgeCursor.Clickable">{{item.title}}</app-tag-badge>
               </a>
             }

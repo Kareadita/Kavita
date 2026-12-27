@@ -4,9 +4,11 @@ import {PersonBadgeComponent} from '../../shared/person-badge/person-badge.compo
 import {TranslocoDirective} from '@jsverse/transloco';
 import {IHasCast} from '../../_models/common/i-has-cast';
 import {PersonRole} from '../../_models/metadata/person';
-import {SeriesFilterField} from '../../_models/metadata/v2/series-filter-field';
-import {FilterComparison} from '../../_models/metadata/v2/filter-comparison';
-import {FilterUtilitiesService} from '../../shared/_services/filter-utilities.service';
+import {ChapterFieldKey} from '../../_models/metadata/v3/chapter-field-key';
+import {ReadingListFieldKey} from '../../_models/metadata/v3/reading-list-field-key';
+import {SeriesFieldKey} from '../../_models/metadata/v3/series-field-key';
+import {FilterEntity} from '../../_models/metadata/v3/filter-entity';
+import {FilterV3Service} from '../../_services/filter-v3.service';
 import {Genre} from '../../_models/metadata/genre';
 import {BaseTag} from '../../_models/tag';
 import {ImageComponent} from '../../shared/image/image.component';
@@ -35,6 +37,19 @@ import {MetadataService} from "../../_services/metadata.service";
 import {UtcToLocalTimePipe} from "../../_pipes/utc-to-local-time.pipe";
 import {DefaultDatePipe} from "../../_pipes/default-date.pipe";
 import {TimeDifferencePipe} from "../../_pipes/time-difference.pipe";
+
+type LinkEntity = FilterEntity.Series | FilterEntity.Chapter | FilterEntity.ReadingList;
+
+const genreFields: Record<LinkEntity, string | null> = {
+  [FilterEntity.Series]: SeriesFieldKey.Genres,
+  [FilterEntity.Chapter]: ChapterFieldKey.Genres,
+  [FilterEntity.ReadingList]: null,
+};
+const tagFields: Record<LinkEntity, string> = {
+  [FilterEntity.Series]: SeriesFieldKey.Tags,
+  [FilterEntity.Chapter]: ChapterFieldKey.Tags,
+  [FilterEntity.ReadingList]: ReadingListFieldKey.Tags,
+};
 
 export interface BasicMetadataInfo {
   readingTime?: IHasReadingTime | null;
@@ -79,12 +94,11 @@ export interface BasicMetadataInfo {
 export class DetailsTabComponent {
 
   protected readonly imageService = inject(ImageService);
-  private readonly filterUtilityService = inject(FilterUtilitiesService);
+  private readonly filterService = inject(FilterV3Service);
   private readonly metadataService = inject(MetadataService);
   protected readonly accountService = inject(AccountService);
 
   protected readonly PersonRole = PersonRole;
-  protected readonly FilterField = SeriesFilterField;
   protected readonly MangaFormat = MangaFormat;
   protected readonly TagBadgeCursor = TagBadgeCursor;
 
@@ -99,6 +113,11 @@ export class DetailsTabComponent {
   filePaths = input<string[]>([]);
   files = input<MangaFile[]>([]);
   basicMetadata = input<BasicMetadataInfo>();
+  /** What a genre or tag opens a list of. Reading lists have their own tags */
+  linksTo = input<LinkEntity>(FilterEntity.Series);
+
+  protected readonly genreField = computed(() => genreFields[this.linksTo()]);
+  protected readonly tagField = computed(() => tagFields[this.linksTo()]);
 
 
   showBasicMetadata = computed(() => !!this.basicMetadata());
@@ -129,8 +148,8 @@ export class DetailsTabComponent {
 
   }
 
-  openGeneric(queryParamName: SeriesFilterField, filter: string | number) {
-    if (queryParamName === SeriesFilterField.None) return;
-    this.filterUtilityService.applyFilter(['all-series'], queryParamName, FilterComparison.Equal, `${filter}`).subscribe();
+  openFilter(field: string | null, value: string | number) {
+    if (field === null) return;
+    this.filterService.openFieldValue(this.linksTo(), field, value).subscribe();
   }
 }

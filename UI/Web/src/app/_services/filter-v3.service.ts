@@ -1,12 +1,14 @@
 import {Location} from '@angular/common';
 import {HttpClient, HttpContext, HttpParams} from '@angular/common/http';
 import {inject, Injectable} from '@angular/core';
-import {Router} from '@angular/router';
+import {NavigationBehaviorOptions, Router} from '@angular/router';
 import {Observable, of, switchMap, throwError} from 'rxjs';
 import {catchError, map, shareReplay} from 'rxjs/operators';
 import {environment} from '../../environments/environment';
 import {Annotation} from '../book-reader/_models/annotations/annotation';
 import {
+  createFilter,
+  createRule,
   includesScope,
   isSameFilter,
   withNewIds,
@@ -28,7 +30,7 @@ import {FilterEntity} from '../_models/metadata/v3/filter-entity';
 import {FilterNodeType} from '../_models/metadata/v3/filter-node-type';
 import {FilterOption, FilterOptionsRequest} from '../_models/metadata/v3/filter-option';
 import {FilterRequest} from '../_models/metadata/v3/filter-request';
-import {FilterRule} from '../_models/metadata/v3/filter-rule';
+import {FilterRule, FilterRuleComparison} from '../_models/metadata/v3/filter-rule';
 import {OpenSavedFilter, SavedFilter} from '../_models/metadata/v3/saved-filter';
 import {VolumeGroup} from '../_models/metadata/v3/volume-group';
 import {PaginatedResult} from '../_models/pagination';
@@ -174,9 +176,14 @@ export class FilterV3Service {
     return pageRoutes[entity];
   }
 
-  openFilter(filter: Filter, options: FilterLinkOptions = {}): Observable<boolean> {
+  openFilter(filter: Filter, options: FilterLinkOptions = {}, extras?: NavigationBehaviorOptions): Observable<boolean> {
     return this.encode(filter).pipe(switchMap(encodedFilter =>
-      this.router.navigateByUrl(`/${this.filterRoute(filter.entity)}?${toFilterQuery(encodedFilter, options)}`)));
+      this.router.navigateByUrl(`/${this.filterRoute(filter.entity)}?${toFilterQuery(encodedFilter, options)}`, extras)));
+  }
+
+  /** Opens everything that has this value in a list field, such as the series of one genre */
+  openFieldValue(entity: FilterEntity, field: string, value: string | number, extras?: NavigationBehaviorOptions): Observable<boolean> {
+    return this.openFilter(createFilter(entity, [createRule(field, FilterRuleComparison.Contains, `${value}`)]), {}, extras);
   }
 
   /**

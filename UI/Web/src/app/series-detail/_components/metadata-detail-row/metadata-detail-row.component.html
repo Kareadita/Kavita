@@ -14,7 +14,7 @@
       <div class="publisher-img-container d-inline-flex align-items-center me-2 position-relative">
         <app-image [imageUrl]="imageService.getPublisherImage(entityValue.publishers[0].name)" [classes]="'me-2'" [hideOnError]="true" width="32px" height="32px"
                   aria-hidden="true" />
-        <div class="position-relative d-inline-block" (click)="openGeneric(FilterField.Publisher, entityValue.publishers[0].id)">{{entityValue.publishers[0].name}}</div>
+        <div class="position-relative d-inline-block" (click)="openFilter(FilterField.Publisher, entityValue.publishers[0].id)">{{entityValue.publishers[0].name}}</div>
 <!--        <app-publisher-flipper [publishers]="entityValue.publishers"></app-publisher-flipper>-->
       </div>
     }

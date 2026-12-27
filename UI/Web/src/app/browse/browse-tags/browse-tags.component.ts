@@ -9,13 +9,14 @@ import {TranslocoDirective} from "@jsverse/transloco";
 import {EmptyStateComponent} from "../../shared/_components/empty-state/empty-state.component";
 import {MetadataService} from "../../_services/metadata.service";
 import {JumpbarService} from "../../_services/jumpbar.service";
-import {FilterUtilitiesService} from "../../shared/_services/filter-utilities.service";
+import {FilterV3Service} from "../../_services/filter-v3.service";
 import {BrowseGenre} from "../../_models/metadata/browse/browse-genre";
 import {Pagination} from "../../_models/pagination";
 import {JumpKey} from "../../_models/jumpbar/jump-key";
 import {BrowsePerson} from "../../_models/metadata/browse/browse-person";
-import {SeriesFilterField} from "../../_models/metadata/v2/series-filter-field";
-import {FilterComparison} from "../../_models/metadata/v2/filter-comparison";
+import {ChapterFieldKey} from "../../_models/metadata/v3/chapter-field-key";
+import {SeriesFieldKey} from "../../_models/metadata/v3/series-field-key";
+import {FilterEntity} from "../../_models/metadata/v3/filter-entity";
 import {BrowseTag} from "../../_models/metadata/browse/browse-tag";
 import {CompactNumberPipe} from "../../_pipes/compact-number.pipe";
 
@@ -38,12 +39,10 @@ import {TruncatedTooltipDirective} from "../../_directives/truncated-tooltip.dir
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BrowseTagsComponent implements OnInit {
-  protected readonly FilterField = SeriesFilterField;
-
   private readonly cdRef = inject(ChangeDetectorRef);
   private readonly metadataService = inject(MetadataService);
   private readonly jumpbarService = inject(JumpbarService);
-  protected readonly filterUtilityService = inject(FilterUtilitiesService);
+  private readonly filterService = inject(FilterV3Service);
 
   isLoading = false;
   tags: Array<BrowseTag> = [];
@@ -65,8 +64,11 @@ export class BrowseTagsComponent implements OnInit {
     });
   }
 
-  openFilter(field: SeriesFilterField, tag: BrowseTag) {
-    if (tag.seriesCount === 0) return; // We don't yet have an issue page
-    this.filterUtilityService.applyFilter(['all-series'], field, FilterComparison.Equal, `${tag.id}`, openAsDetail).subscribe();
+  openFilter(tag: BrowseTag) {
+    if (tag.seriesCount > 0) {
+      this.filterService.openFieldValue(FilterEntity.Series, SeriesFieldKey.Tags, tag.id, openAsDetail).subscribe();
+    } else if (tag.chapterCount > 0) {
+      this.filterService.openFieldValue(FilterEntity.Chapter, ChapterFieldKey.Tags, tag.id, openAsDetail).subscribe();
+    }
   }
 }

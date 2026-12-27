@@ -57,7 +57,7 @@
 
     @if (externalSeriesValue) {
       <div class="mt-3">
-        <app-metadata-detail [items]="externalSeriesValue.genres" [libraryId]="0"  [heading]="t('series-preview-drawer.genres-label')">
+        <app-metadata-detail [items]="externalSeriesValue.genres" [heading]="t('series-preview-drawer.genres-label')">
           <ng-template #itemTemplate let-item>
             <span class="dark-exempt btn-icon not-clickable">{{item}}</span>
           </ng-template>
@@ -65,7 +65,7 @@
       </div>
 
       <div class="mt-3">
-        <app-metadata-detail [items]="externalSeriesValue.tags" [libraryId]="0"  [heading]="t('series-preview-drawer.tags-label')">
+        <app-metadata-detail [items]="externalSeriesValue.tags" [heading]="t('series-preview-drawer.tags-label')">
           <ng-template #itemTemplate let-item>
             <span class="dark-exempt btn-icon not-clickable">{{item.name}}</span>
           </ng-template>
@@ -73,7 +73,7 @@
       </div>
 
       <div class="mt-3">
-        <app-metadata-detail [items]="externalSeriesValue.staff" [libraryId]="0"  [heading]="t('series-preview-drawer.staff-label')" [includeComma]="false">
+        <app-metadata-detail [items]="externalSeriesValue.staff" [heading]="t('series-preview-drawer.staff-label')" [includeComma]="false">
           <ng-template #itemTemplate let-item>
             <div class="card mb-3">
               <div class="row g-0">
@@ -109,7 +109,7 @@
       <app-read-more [maxLength]="300" [text]="localSeriesValue.summary" />
 
       <div class="mt-3">
-        <app-metadata-detail [items]="localSeriesValue.genres" [libraryId]="0"  [heading]="t('series-preview-drawer.genres-label')">
+        <app-metadata-detail [items]="localSeriesValue.genres" [heading]="t('series-preview-drawer.genres-label')">
           <ng-template #itemTemplate let-item>
             <a class="dark-exempt btn-icon not-clickable">{{item.title}}</a>
           </ng-template>
@@ -117,7 +117,7 @@
       </div>
 
       <div class="mt-3">
-        <app-metadata-detail [items]="localSeriesValue.tags" [libraryId]="0" [heading]="t('series-preview-drawer.tags-label')">
+        <app-metadata-detail [items]="localSeriesValue.tags" [heading]="t('series-preview-drawer.tags-label')">
           <ng-template #itemTemplate let-item>
             <span class="dark-exempt btn-icon not-clickable">{{item.title}}</span>
           </ng-template>
@@ -125,7 +125,7 @@
       </div>
 
       <div class="mt-3">
-        <app-metadata-detail [items]="localStaff()" [libraryId]="0" [heading]="t('series-preview-drawer.staff-label')" [includeComma]="false">
+        <app-metadata-detail [items]="localStaff()" [heading]="t('series-preview-drawer.staff-label')" [includeComma]="false">
           <ng-template #itemTemplate let-item>
             <div class="card mb-3">
               <div class="row g-0">

@@ -1,3 +1,5 @@
+import {PersonRole} from '../person';
+
 /** The series fields the UI names itself. The full list comes from the FieldCatalogue */
 export enum SeriesFieldKey {
   AgeRating = 'series.ageRating',
@@ -19,6 +21,7 @@ export enum SeriesFieldKey {
   Publisher = 'series.publisher',
   ReadProgress = 'series.readProgress',
   ReleaseYear = 'series.releaseYear',
+  SeriesName = 'series.seriesName',
   Tags = 'series.tags',
   Team = 'series.team',
   Translators = 'series.translators',
@@ -26,3 +29,19 @@ export enum SeriesFieldKey {
   WantToRead = 'series.wantToRead',
   Writers = 'series.writers',
 }
+
+export const seriesFieldKeyForRole: Record<PersonRole, SeriesFieldKey> = {
+  [PersonRole.Writer]: SeriesFieldKey.Writers,
+  [PersonRole.Penciller]: SeriesFieldKey.Penciller,
+  [PersonRole.Inker]: SeriesFieldKey.Inker,
+  [PersonRole.Colorist]: SeriesFieldKey.Colorist,
+  [PersonRole.Letterer]: SeriesFieldKey.Letterer,
+  [PersonRole.CoverArtist]: SeriesFieldKey.CoverArtist,
+  [PersonRole.Editor]: SeriesFieldKey.Editor,
+  [PersonRole.Publisher]: SeriesFieldKey.Publisher,
+  [PersonRole.Character]: SeriesFieldKey.Characters,
+  [PersonRole.Translator]: SeriesFieldKey.Translators,
+  [PersonRole.Imprint]: SeriesFieldKey.Imprint,
+  [PersonRole.Team]: SeriesFieldKey.Team,
+  [PersonRole.Location]: SeriesFieldKey.Location,
+};

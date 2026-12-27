@@ -12,9 +12,9 @@ import {TranslocoDirective} from "@jsverse/transloco";
 import {LibraryType} from "../../../_models/library/library";
 import {ImageComponent} from "../../../shared/image/image.component";
 import {ImageService} from "../../../_services/image.service";
-import {FilterUtilitiesService} from "../../../shared/_services/filter-utilities.service";
-import {FilterComparison} from "../../../_models/metadata/v2/filter-comparison";
-import {SeriesFilterField} from "../../../_models/metadata/v2/series-filter-field";
+import {FilterV3Service} from "../../../_services/filter-v3.service";
+import {FilterEntity} from "../../../_models/metadata/v3/filter-entity";
+import {SeriesFieldKey} from "../../../_models/metadata/v3/series-field-key";
 import {MangaFormat} from "../../../_models/manga-format";
 import {SeriesFormatComponent} from "../../../shared/series-format/series-format.component";
 import {BytesPipe} from "../../../_pipes/bytes.pipe";
@@ -40,7 +40,7 @@ import {AccountService} from "../../../_services/account.service";
 })
 export class MetadataDetailRowComponent {
   protected readonly imageService = inject(ImageService);
-  private readonly filterUtilityService = inject(FilterUtilitiesService);
+  private readonly filterService = inject(FilterV3Service);
   private readonly accountService = inject(AccountService);
 
   entity = input.required<IHasCast>();
@@ -56,12 +56,11 @@ export class MetadataDetailRowComponent {
 
   hasDownloadRole = this.accountService.hasDownloadRole;
 
-  openGeneric(queryParamName: SeriesFilterField, filter: string | number) {
-    if (queryParamName === SeriesFilterField.None) return;
-    this.filterUtilityService.applyFilter(['all-series'], queryParamName, FilterComparison.Equal, `${filter}`).subscribe();
+  openFilter(field: SeriesFieldKey, value: string | number) {
+    this.filterService.openFieldValue(FilterEntity.Series, field, value).subscribe();
   }
 
   protected readonly LibraryType = LibraryType;
-  protected readonly FilterField = SeriesFilterField;
+  protected readonly FilterField = SeriesFieldKey;
   protected readonly MangaFormat = MangaFormat;
 }

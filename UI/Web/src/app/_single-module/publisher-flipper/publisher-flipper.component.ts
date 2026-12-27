@@ -1,10 +1,10 @@
 import {ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, signal} from '@angular/core';
 import {ImageComponent} from "../../shared/image/image.component";
-import {SeriesFilterField} from "../../_models/metadata/v2/series-filter-field";
+import {SeriesFieldKey} from "../../_models/metadata/v3/series-field-key";
 import {Person} from "../../_models/metadata/person";
 import {ImageService} from "../../_services/image.service";
-import {FilterComparison} from "../../_models/metadata/v2/filter-comparison";
-import {FilterUtilitiesService} from "../../shared/_services/filter-utilities.service";
+import {FilterEntity} from "../../_models/metadata/v3/filter-entity";
+import {FilterV3Service} from "../../_services/filter-v3.service";
 
 const ANIMATION_TIME = 3000;
 
@@ -20,7 +20,7 @@ const ANIMATION_TIME = 3000;
 export class PublisherFlipperComponent {
 
   protected readonly imageService = inject(ImageService);
-  private readonly filterUtilityService = inject(FilterUtilitiesService);
+  private readonly filterService = inject(FilterV3Service);
   private readonly destroyRef = inject(DestroyRef);
 
   publishers = input<Person[]>([]);
@@ -61,8 +61,8 @@ export class PublisherFlipperComponent {
     });
   }
 
-  openPublisher(filter: string | number) {
+  openPublisher(publisherId: string | number) {
     // TODO: once we build out publisher person-detail page, we can redirect there
-    this.filterUtilityService.applyFilter(['all-series'], SeriesFilterField.Publisher, FilterComparison.Equal, `${filter}`).subscribe();
+    this.filterService.openFieldValue(FilterEntity.Series, SeriesFieldKey.Publisher, publisherId).subscribe();
   }
 }

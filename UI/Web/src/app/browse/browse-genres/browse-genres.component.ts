@@ -13,9 +13,10 @@ import {Pagination} from "../../_models/pagination";
 import {JumpKey} from "../../_models/jumpbar/jump-key";
 import {MetadataService} from "../../_services/metadata.service";
 import {BrowseGenre} from "../../_models/metadata/browse/browse-genre";
-import {SeriesFilterField} from "../../_models/metadata/v2/series-filter-field";
-import {FilterComparison} from "../../_models/metadata/v2/filter-comparison";
-import {FilterUtilitiesService} from "../../shared/_services/filter-utilities.service";
+import {ChapterFieldKey} from "../../_models/metadata/v3/chapter-field-key";
+import {SeriesFieldKey} from "../../_models/metadata/v3/series-field-key";
+import {FilterEntity} from "../../_models/metadata/v3/filter-entity";
+import {FilterV3Service} from "../../_services/filter-v3.service";
 import {CompactNumberPipe} from "../../_pipes/compact-number.pipe";
 import {TruncatedTooltipDirective} from "../../_directives/truncated-tooltip.directive";
 
@@ -37,12 +38,10 @@ import {TruncatedTooltipDirective} from "../../_directives/truncated-tooltip.dir
 })
 export class BrowseGenresComponent implements OnInit {
 
-  protected readonly FilterField = SeriesFilterField;
-
   private readonly cdRef = inject(ChangeDetectorRef);
   private readonly metadataService = inject(MetadataService);
   private readonly jumpbarService = inject(JumpbarService);
-  private readonly filterUtilityService = inject(FilterUtilitiesService);
+  private readonly filterService = inject(FilterV3Service);
 
   isLoading = false;
   genres: Array<BrowseGenre> = [];
@@ -64,8 +63,11 @@ export class BrowseGenresComponent implements OnInit {
     });
   }
 
-  openFilter(field: SeriesFilterField, genre: BrowseGenre) {
-    if (genre.seriesCount === 0) return; // We don't yet have an issue page
-    this.filterUtilityService.applyFilter(['all-series'], field, FilterComparison.Equal, `${genre.id}`, openAsDetail).subscribe();
+  openFilter(genre: BrowseGenre) {
+    if (genre.seriesCount > 0) {
+      this.filterService.openFieldValue(FilterEntity.Series, SeriesFieldKey.Genres, genre.id, openAsDetail).subscribe();
+    } else if (genre.chapterCount > 0) {
+      this.filterService.openFieldValue(FilterEntity.Chapter, ChapterFieldKey.Genres, genre.id, openAsDetail).subscribe();
+    }
   }
 }

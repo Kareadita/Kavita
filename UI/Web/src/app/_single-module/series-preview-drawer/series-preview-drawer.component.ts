@@ -13,7 +13,6 @@ import {SeriesMetadata} from "../../_models/metadata/series-metadata";
 import {ReadMoreComponent} from "../../shared/read-more/read-more.component";
 import {ActionService} from "../../_services/action.service";
 import {ProviderImagePipe} from "../../_pipes/provider-image.pipe";
-import {SeriesFilterField} from "../../_models/metadata/v2/series-filter-field";
 import {AgeRating} from "../../_models/metadata/age-rating";
 import {AgeRatingImageComponent} from "../age-rating-image/age-rating-image.component";
 import {
@@ -38,8 +37,6 @@ export class SeriesPreviewDrawerComponent implements OnInit {
   private readonly imageService = inject(ImageService);
   private readonly actionService = inject(ActionService);
   protected readonly breakpointService = inject(BreakpointService);
-
-  protected readonly FilterField = SeriesFilterField;
 
   name = input.required<string>();
   seriesId = input.required<number>();

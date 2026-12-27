@@ -52,13 +52,13 @@ import {ThemeService} from "../../../_services/theme.service";
 import {BasicMetadataInfo, DetailsTabComponent} from "../../../_single-module/details-tab/details-tab.component";
 import {ChapterRemovedEvent} from "../../../_models/events/chapter-removed-event";
 import {SettingsTabId} from "../../../sidenav/preference-nav/preference-nav.component";
-import {SeriesFilterField} from "../../../_models/metadata/v2/series-filter-field";
+import {SeriesFieldKey} from "../../../_models/metadata/v3/series-field-key";
 import {AgeRating} from "../../../_models/metadata/age-rating";
 import {DefaultValuePipe} from "../../../_pipes/default-value.pipe";
 import {ExternalRatingComponent} from "../external-rating/external-rating.component";
 import {ReadMoreComponent} from "../../../shared/read-more/read-more.component";
-import {FilterComparison} from "../../../_models/metadata/v2/filter-comparison";
-import {FilterUtilitiesService} from "../../../shared/_services/filter-utilities.service";
+import {FilterEntity} from "../../../_models/metadata/v3/filter-entity";
+import {FilterV3Service} from "../../../_services/filter-v3.service";
 import {BadgeExpanderComponent} from "../../../shared/badge-expander/badge-expander.component";
 import {ScrobblingService} from "../../../_services/scrobbling.service";
 import {HourEstimateRange} from "../../../_models/series-detail/hour-estimate-range";
@@ -188,7 +188,7 @@ class SeriesDetailComponent implements OnInit, AfterViewInit {
   protected readonly themeService = inject(ThemeService);
   private readonly colorScapeService = inject(ColorscapeService);
   protected readonly annotationService = inject(AnnotationService);
-  private readonly filterUtilityService = inject(FilterUtilitiesService);
+  private readonly filterService = inject(FilterV3Service);
   private readonly scrobbleService = inject(ScrobblingService);
   private readonly location = inject(Location);
   private readonly document = inject(DOCUMENT);
@@ -947,8 +947,8 @@ class SeriesDetailComponent implements OnInit, AfterViewInit {
     this.isWantToRead.update(x => !x);
   }
 
-  openFilter(field: SeriesFilterField, value: string | number) {
-    this.filterUtilityService.applyFilter(['all-series'], field, FilterComparison.Equal, `${value}`).subscribe();
+  openFilter(field: SeriesFieldKey, value: string | number) {
+    this.filterService.openFieldValue(FilterEntity.Series, field, value).subscribe();
   }
 
   toggleScrobbling(evt: any) {
@@ -1002,7 +1002,7 @@ class SeriesDetailComponent implements OnInit, AfterViewInit {
   protected readonly LooseLeafOrSpecialNumber = LooseLeafOrDefaultNumber;
   protected readonly SpecialVolumeNumber = SpecialVolumeNumber;
   protected readonly SettingsTabId = SettingsTabId;
-  protected readonly FilterField = SeriesFilterField;
+  protected readonly FilterField = SeriesFieldKey;
   protected readonly AgeRating = AgeRating;
   protected readonly encodeURIComponent = encodeURIComponent;
   protected readonly Breakpoint = Breakpoint;

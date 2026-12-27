@@ -1,5 +1,4 @@
 import {inject, Injectable, PipeTransform} from '@angular/core';
-import {NavigationBehaviorOptions, Params, Router} from '@angular/router';
 import {MetadataService} from "../../_services/metadata.service";
 import {FilterV2} from "../../_models/metadata/v2/filter-v2";
 import {allSeriesFilterFields, SeriesFilterField} from "../../_models/metadata/v2/series-filter-field";
@@ -8,7 +7,7 @@ import {HttpClient} from "@angular/common/http";
 import {TextResonse} from "../../_types/text-response";
 import {environment} from "../../../environments/environment";
 import {map, tap} from "rxjs/operators";
-import {of, switchMap} from "rxjs";
+import {of} from "rxjs";
 import {allPersonFilterFields, PersonFilterField} from "../../_models/metadata/v2/person-filter-field";
 import {allPersonSortFields} from "../../_models/metadata/v2/person-sort-field";
 import {
@@ -42,7 +41,6 @@ export interface FieldOption<T extends number> {
 })
 export class FilterUtilitiesService {
 
-  private readonly router = inject(Router);
   private readonly metadataService = inject(MetadataService);
   private readonly http = inject(HttpClient);
   private readonly utilityService = inject(UtilityService);
@@ -89,39 +87,6 @@ export class FilterUtilitiesService {
   updateUrlFromFilter(filter: FilterV2 | undefined) {
     return this.encodeFilter(filter).pipe(tap(encodedFilter => {
       window.history.replaceState(window.location.href, '', window.location.href.split('?')[0]+ '?' + encodedFilter);
-    }));
-  }
-
-  /**
-   * Applies and redirects to the passed page with the filter encoded (Series only)
-   * @param page
-   * @param filter - One of the filter fieldsFix
-   * @param comparison
-   * @param value
-   * @param extras
-   */
-  applyFilter(page: Array<any>, filter: SeriesFilterField | ReadingListFilterField | PersonFilterField | AnnotationsFilterField, comparison: FilterComparison, value: string,
-              extras?: NavigationBehaviorOptions) {
-    const dto = this.metadataService.createDefaultFilterDto('series');
-    dto.statements.push(this.metadataService.createFilterStatement(filter, comparison, value + ''));
-
-    return this.encodeFilter(dto).pipe(switchMap(encodedFilter => {
-      return this.router.navigateByUrl(page.join('/') + '?' + encodedFilter, extras);
-    }));
-  }
-
-  /**
-   *  (Series only)
-   * @param page
-   * @param filter
-   * @param extraParams
-   */
-  applyFilterWithParams(page: Array<any>, filter: FilterV2<any>, extraParams: Params) {
-    return this.encodeFilter(filter).pipe(switchMap(encodedFilter => {
-      let url = page.join('/') + '?' + encodedFilter;
-      url += Object.keys(extraParams).map(k => `&${k}=${extraParams[k]}`).join('');
-
-      return this.router.navigateByUrl(url, extraParams);
     }));
   }
 

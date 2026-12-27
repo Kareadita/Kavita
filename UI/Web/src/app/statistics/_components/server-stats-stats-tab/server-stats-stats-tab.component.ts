@@ -11,20 +11,21 @@ import {StatListComponent, StatListItem} from "../stat-list/stat-list.component"
 import {TimeDurationPipe} from "../../../_pipes/time-duration.pipe";
 import {StatisticsService} from "../../../_services/statistics.service";
 import {ImageService} from "../../../_services/image.service";
-import {FilterUtilitiesService} from "../../../shared/_services/filter-utilities.service";
+import {FilterV3Service} from "../../../_services/filter-v3.service";
+import {createFilter, createRule} from "../../../_helpers/filter-tree";
+import {toFilterQuery} from "../../../_helpers/smart-filter-link";
 import {AccountService} from "../../../_services/account.service";
 import {StatsFilter} from "../../_models/stats-filter";
 import {StatBucket} from "../../_models/stats/stat-bucket";
 import {Series} from "../../../_models/series";
 import {Person, PersonRole} from "../../../_models/metadata/person";
-import {FilterComparison} from "../../../_models/metadata/v2/filter-comparison";
-import {SeriesFilterField} from "../../../_models/metadata/v2/series-filter-field";
-import {FilterCombination} from "../../../_models/metadata/v2/filter-combination";
+import {FilterRuleComparison} from "../../../_models/metadata/v3/filter-rule";
+import {SeriesFieldKey} from "../../../_models/metadata/v3/series-field-key";
 import {map} from "rxjs/operators";
 import {forkJoin, tap} from "rxjs";
 import {ReadingList} from "../../../_models/reading-list/reading-list";
 import {PersonRolePipe} from "../../../_pipes/person-role.pipe";
-import {FilterEntityType} from "../../../_models/metadata/v2/filter-entity-type";
+import {FilterEntity} from "../../../_models/metadata/v3/filter-entity";
 import {LoadingComponent} from "../../../shared/loading/loading.component";
 import {EmptyStateComponent} from "../../../shared/_components/empty-state/empty-state.component";
 
@@ -52,7 +53,7 @@ import {EmptyStateComponent} from "../../../shared/_components/empty-state/empty
 export class ServerStatsStatsTabComponent {
   private readonly statService = inject(StatisticsService);
   private readonly imageService = inject(ImageService);
-  private readonly filterUtilities = inject(FilterUtilitiesService);
+  private readonly filterService = inject(FilterV3Service);
   protected readonly accountService = inject(AccountService);
 
   // Encode() is fast but very predictable. We cache so we aren't calling the server over and over
@@ -212,14 +213,11 @@ export class ServerStatsStatsTabComponent {
 
       // Fetch only uncached decades
       const encodeRequests = toFetch.map(([key, decade]) =>
-        this.filterUtilities.encodeFilter({
-          entityType: FilterEntityType.Series,
-          statements: [
-            { comparison: FilterComparison.GreaterThanEqual, field: SeriesFilterField.ReleaseYear, value: decade.rangeStart + '' },
-            { comparison: FilterComparison.LessThanEqual, field: SeriesFilterField.ReleaseYear, value: decade.rangeEnd + '' },
-          ],
-          combination: FilterCombination.And,
-          limitTo: 0,
+        this.filterService.encode({
+          ...createFilter(FilterEntity.Series, [
+            createRule(SeriesFieldKey.ReleaseYear, FilterRuleComparison.GreaterThanEqual, `${decade.rangeStart}`),
+            createRule(SeriesFieldKey.ReleaseYear, FilterRuleComparison.LessThanEqual, `${decade.rangeEnd}`),
+          ]),
           name: `${decade.rangeStart}s`
         }).pipe(
           tap(encoded => localStorage.setItem(this.cachePrefix + decade.rangeStart, encoded)),
@@ -241,7 +239,7 @@ export class ServerStatsStatsTabComponent {
       const key = `${decade.rangeStart}-${decade.rangeEnd}`;
       return {
         ...item,
-        data: { ...decade, url: '/all-series?' + urlLookup.get(key) }
+        data: { ...decade, url: '/all-series?' + toFilterQuery(urlLookup.get(key) ?? '') }
       };
     });
   }

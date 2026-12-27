@@ -38,14 +38,14 @@ import {UserCollection} from "../../../_models/collection-tag";
 import {ReadingList} from "../../../_models/reading-list/reading-list";
 import {Genre} from "../../../_models/metadata/genre";
 import {Tag} from "../../../_models/tag";
-import {FilterStatement} from "../../../_models/metadata/v2/filter-statement";
-import {SeriesFilterField} from "../../../_models/metadata/v2/series-filter-field";
-import {FilterComparison} from "../../../_models/metadata/v2/filter-comparison";
+import {FilterEntity} from "../../../_models/metadata/v3/filter-entity";
+import {SeriesFieldKey} from "../../../_models/metadata/v3/series-field-key";
+import {FilterRuleComparison} from "../../../_models/metadata/v3/filter-rule";
 import {Person} from "../../../_models/metadata/person";
 import {Router} from "@angular/router";
 import {AnnotationService} from "../../../_services/annotation.service";
-import {MetadataService} from "../../../_services/metadata.service";
-import {FilterUtilitiesService} from "../../../shared/_services/filter-utilities.service";
+import {createFilter, createRule} from "../../../_helpers/filter-tree";
+import {FilterV3Service} from "../../../_services/filter-v3.service";
 import {ImageService} from "../../../_services/image.service";
 import {generateUniqueId} from "../../../_helpers/random";
 import {KEY_CODES} from "../../../shared/_services/utility.service";
@@ -98,8 +98,7 @@ export class SearchTypeaheadComponent {
   private readonly router = inject(Router);
   private readonly searchService = inject(SearchService);
   private readonly annotationService = inject(AnnotationService);
-  private readonly metadataService = inject(MetadataService);
-  private readonly filterUtilityService = inject(FilterUtilitiesService);
+  private readonly filterService = inject(FilterV3Service);
   protected readonly keyBindService = inject(KeyBindService);
   protected readonly imageService = inject(ImageService);
   private readonly hostElem = inject(ElementRef<HTMLElement>);
@@ -399,8 +398,8 @@ export class SearchTypeaheadComponent {
       case 'readingLists': this.clickReadingListSearchResult(row.item as ReadingList); break;
       case 'bookmarks': this.clickBookmarkSearchResult(row.item as BookmarkSearchResult); break;
       case 'libraries': this.clickLibraryResult(row.item as Library); break;
-      case 'genres': this.goToOther(SeriesFilterField.Genres, (row.item as Genre).id + ''); break;
-      case 'tags': this.goToOther(SeriesFilterField.Tags, (row.item as Tag).id + ''); break;
+      case 'genres': this.goToOther(SeriesFieldKey.Genres, (row.item as Genre).id); break;
+      case 'tags': this.goToOther(SeriesFieldKey.Tags, (row.item as Tag).id); break;
       case 'persons': this.goToPerson(row.item as Person); break;
       case 'chapters': this.clickChapterSearchResult(row.item as Chapter); break;
       case 'files': this.clickFileSearchResult(row.item as MangaFile); break;
@@ -466,24 +465,19 @@ export class SearchTypeaheadComponent {
     this.router.navigate(['lists', item.id]);
   }
 
-  goTo(statement: FilterStatement<number>) {
-    let params: any = {};
-    const filter = this.metadataService.createDefaultFilterDto('series');
-    filter.statements = [statement];
-    params['page'] = 1;
+  goToOther(field: SeriesFieldKey, value: number) {
     this.clearSearch();
-    this.filterUtilityService.applyFilterWithParams(['all-series'], filter, params).subscribe();
-  }
-
-  goToOther(field: SeriesFilterField, value: string) {
-    this.goTo({field, comparison: FilterComparison.Equal, value: value + ''});
+    this.filterService.openFieldValue(FilterEntity.Series, field, value).subscribe();
   }
 
   searchAll() {
     const term = this.searchTerm().trim();
     if (term.length === 0) return;
 
-    this.goTo({field: SeriesFilterField.SeriesName, comparison: FilterComparison.Matches, value: term});
+    this.clearSearch();
+    this.filterService.openFilter(createFilter(FilterEntity.Series, [
+      createRule(SeriesFieldKey.SeriesName, FilterRuleComparison.Matches, term),
+    ])).subscribe();
   }
 
   goToPerson(person: Person) {
@@ -504,5 +498,5 @@ export class SearchTypeaheadComponent {
     return series.localizedName.toLowerCase().trim().indexOf(normalizedSearchTerm) >= 0;
   }
 
-  protected readonly FilterField = SeriesFilterField;
+  protected readonly FilterField = SeriesFieldKey;
 }
