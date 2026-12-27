@@ -529,6 +529,8 @@ Kavita.Server/config/stats/app_stats.json
 Kavita.Server/config/pre-metadata/
 Kavita.Server/config/post-metadata/
 Kavita.Server/config/*.csv
+Kavita.Server/config/metrics/*
+Kavita.Server/config/debug-exports/*
 Kavita.Services.Tests/TestResults/
 UI/Web/.vscode/settings.json
 /Kavita.Services.Tests/Test Data/ArchiveService/CoverImages/output/*

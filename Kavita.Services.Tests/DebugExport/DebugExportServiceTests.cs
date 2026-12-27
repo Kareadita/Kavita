@@ -144,7 +144,7 @@ public class DebugExportServiceTests : IDisposable
         directoryService.DebugExportDirectory.Returns(_directory);
 
         return new DebugExportService(Substitute.For<ILogger<DebugExportService>>(), directoryService, _backupService,
-            _scrubService, _systemInfoService, _logService, _eventHub);
+            _scrubService, _systemInfoService, _logService, _eventHub, Substitute.For<IExportMetricService>());
     }
 
     private static async Task WriteLogAsync(ZipArchive zip, string line)

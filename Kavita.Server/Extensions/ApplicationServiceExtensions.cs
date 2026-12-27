@@ -6,6 +6,7 @@ using Kavita.Models.Constants;
 using Kavita.Server.Logging;
 using Kavita.Server.ManualMigrations;
 using Kavita.Server.Middleware;
+using Kavita.Server.OpenTelemetry;
 using Kavita.Server.Store;
 using Kavita.Services.Extensions;
 using Microsoft.AspNetCore.Authentication;
@@ -22,6 +23,7 @@ public static class ApplicationServiceExtensions
     public static void AddApplicationServices(this IServiceCollection services, IConfiguration config, IWebHostEnvironment env)
     {
         services.AddScoped<ILoggingService, LoggingService>();
+        services.AddScoped<IExportMetricService, ExportMetricService>();
         services.AddSingleton<IClientInfoAccessor, ClientInfoAccessor>();
         services.AddScoped<UserContext>();
         services.AddScoped<IUserContext>(sp => sp.GetRequiredService<UserContext>());

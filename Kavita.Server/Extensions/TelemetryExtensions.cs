@@ -7,6 +7,7 @@ using Kavita.Common.EnvironmentInfo;
 using Kavita.Server.OpenTelemetry;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -29,7 +30,6 @@ public static class TelemetryExtensions
     [
         "Microsoft.AspNetCore.Hosting",
         "Microsoft.AspNetCore.Server.Kestrel",
-        "Microsoft.AspNetCore.Routing",
         "Microsoft.AspNetCore.Diagnostics",
         "Microsoft.AspNetCore.RateLimiting",
         "Microsoft.AspNetCore.Http.Connections",
@@ -85,6 +85,11 @@ public static class TelemetryExtensions
 
         return applicationBuilder.MapWhen(ctx => ctx.Connection.LocalPort == port.Value, app =>
         {
+            app.Use((ctx, next) =>
+            {
+                ctx.Features.Get<IHttpMetricsTagsFeature>()?.MetricsDisabled = true;
+                return next(ctx);
+            });
             app.UseOpenTelemetryPrometheusScrapingEndpoint();
             app.Run(ctx =>
             {

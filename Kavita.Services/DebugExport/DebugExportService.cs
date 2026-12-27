@@ -22,7 +22,8 @@ public partial class DebugExportService(
     IExportDatabaseScrubService databaseScrubService,
     IExportSystemInfoService systemInfoService,
     IExportLogService logService,
-    IEventHub eventHub) : IDebugExportService
+    IEventHub eventHub,
+    IExportMetricService metricService) : IDebugExportService
 {
     public const string ZipName = "debug-export.zip";
     private const string PartialZipName = ZipName + ".partial";
@@ -100,6 +101,7 @@ public partial class DebugExportService(
             }
 
             await logService.WriteLogsAsync(zip, scrubber, ct);
+            await metricService.WriteMetricsAsync(zip, ct);
 
             await using (var entry = await zip.CreateEntry(SystemInfoName, CompressionLevel.Optimal).OpenAsync(ct))
             await using (var writer = new StreamWriter(entry))
