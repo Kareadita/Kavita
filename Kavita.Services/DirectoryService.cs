@@ -43,6 +43,7 @@ public class DirectoryService : IDirectoryService
     public string EpubFontDirectory { get; }
     public string BackupDirectory { get; }
     public string DebugExportDirectory { get; }
+    public string MetricDirectory { get; }
 
     private readonly ILogger<DirectoryService> _logger;
     private const RegexOptions MatchOptions = RegexOptions.Compiled | RegexOptions.IgnoreCase;
@@ -93,6 +94,8 @@ public class DirectoryService : IDirectoryService
         ExistOrCreate(DebugExportDirectory);
         MigrationDirectory = FileSystem.Path.Join(FileSystem.Directory.GetCurrentDirectory(), "config", "migrations");
         ExistOrCreate(MigrationDirectory);
+        MetricDirectory = FileSystem.Path.Join(FileSystem.Directory.GetCurrentDirectory(), "config", "metrics");
+        ExistOrCreate(MetricDirectory);
     }
 
     /// <summary>

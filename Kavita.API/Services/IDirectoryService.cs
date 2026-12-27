@@ -46,6 +46,7 @@ public interface IDirectoryService
     string EpubFontDirectory { get; }
     string BackupDirectory { get; }
     string DebugExportDirectory { get; }
+    string MetricDirectory { get; }
 
     /// <summary>
     /// Lists out top-level folders for a given directory. Filters out System and Hidden folders.

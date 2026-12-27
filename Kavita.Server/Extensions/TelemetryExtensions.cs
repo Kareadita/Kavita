@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using OpenTelemetry.Exporter;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 
@@ -21,6 +22,8 @@ public static class TelemetryExtensions
     public const string KavitaMeterName = "Kavita";
     public const string KavitaMetricsPrefix = "kavita.server.";
     private const string MetricsPortKey = "Metrics:Port";
+    private const string OtelMetricExporterHttpClientName = "OtlpMetricExporter";
+    private const int HourMs = 60 * 60 * 1000;
 
     private static readonly string[] BuiltInMeters =
     [
@@ -44,8 +47,14 @@ public static class TelemetryExtensions
             .AddSingleton<IKoboMetrics, KoboMetrics>()
             .AddSingleton<IImageMetrics, ImageMetrics>();
 
+        services.AddTransient<MetricFileHandler>();
+        services.AddHttpClient(OtelMetricExporterHttpClientName)
+            .ConfigurePrimaryHttpMessageHandler<MetricFileHandler>()
+            .RemoveAllLoggers();
+
         services.AddOpenTelemetry()
-            .ConfigureResource(rsc => rsc.AddService(BuildInfo.AppName, serviceVersion: BuildInfo.Version.ToString()))
+            .ConfigureResource(rsc => rsc.AddService(BuildInfo.AppName,
+                serviceVersion: BuildInfo.Version.ToString(), autoGenerateServiceInstanceId: false))
             .WithMetrics(metrics =>
             {
                 metrics.AddMeter(KavitaMeterName)
@@ -53,7 +62,12 @@ public static class TelemetryExtensions
                     // Do not include server address for connections as it's PII
                     .AddView(instrument => instrument.Meter.Name == "Microsoft.AspNetCore.Server.Kestrel"
                         ? new MetricStreamConfiguration { ExcludedTagKeys = ["server.address"] }
-                        : null);
+                        : null)
+                    .AddOtlpExporter((exporter, reader) =>
+                    {
+                        exporter.Protocol = OtlpExportProtocol.HttpProtobuf;
+                        reader.PeriodicExportingMetricReaderOptions.ExportIntervalMilliseconds = HourMs;
+                    });
 
                 if (configuration.MetricsPort() is not null)
                 {
