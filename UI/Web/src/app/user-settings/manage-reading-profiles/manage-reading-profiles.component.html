@@ -437,6 +437,18 @@
                             </ng-template>
                           </app-setting-switch>
                         </div>
+
+                        <div class="row g-0 mt-4 mb-4">
+                          <app-setting-switch [title]="t('invert-scroll-wheel-label')" [subtitle]="t('invert-scroll-wheel-tooltip')">
+                            <ng-template>
+                              <div class="form-check form-switch float-end">
+                                <input type="checkbox" role="switch"
+                                       [formField]="formGroup.bookReaderInvertScrollWheel" class="form-check-input"
+                                       aria-labelledby="invert-scroll-wheel-label">
+                              </div>
+                            </ng-template>
+                          </app-setting-switch>
+                        </div>
                       </div>
                     }
                   </ng-template>

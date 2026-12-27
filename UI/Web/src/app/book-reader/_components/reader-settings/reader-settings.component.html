@@ -126,6 +126,20 @@
                 </div>
               </div>
 
+              @if (layoutMode() === BookPageLayoutMode.Default && writingStyle() === WritingStyle.Vertical) {
+                <div class="controls d-flex justify-content-between align-items-center">
+                  <label for="invert-scroll-wheel" class="form-label">{{t('invert-scroll-wheel-label')}}<i class="fa fa-info-circle ms-1" aria-hidden="true" placement="top" [ngbTooltip]="invertScrollWheelToolTip" role="button" tabindex="0" aria-describedby="invert-scroll-wheel-help"></i></label>
+                  <ng-template #invertScrollWheelToolTip>{{t('invert-scroll-wheel-tooltip')}}</ng-template>
+                  <span class="visually-hidden" id="invert-scroll-wheel-help">
+                    <ng-container [ngTemplateOutlet]="invertScrollWheelToolTip" />
+                  </span>
+                  <div class="form-check form-switch">
+                    <input type="checkbox" id="invert-scroll-wheel" [formField]="settingsForm.bookReaderInvertScrollWheel" class="form-check-input" aria-labelledby="invert-scroll-wheel-help" switch>
+                    <label for="invert-scroll-wheel">{{settingsForm.bookReaderInvertScrollWheel().value() ? t('on') : t('off')}} </label>
+                  </div>
+                </div>
+              }
+
               <div class="controls d-flex justify-content-between align-items-center">
                 <label id="fullscreen" class="form-label">{{t('fullscreen-label')}}<i class="fa fa-info-circle ms-1" aria-hidden="true" placement="top"
                                                                                       [ngbTooltip]="fullscreenTooltip" role="button" tabindex="1" aria-describedby="fullscreen-help"></i></label>
