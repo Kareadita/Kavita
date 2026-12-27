@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.IO.Abstractions;
 using System.Security.Cryptography;
@@ -8,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Hangfire;
 using Kavita.API.Database;
+using Kavita.API.OpenTelemetry;
 using Kavita.API.Services;
 using Kavita.API.Services.Kobo;
 using Kavita.API.Services.SignalR;
@@ -27,7 +29,8 @@ namespace Kavita.Services.Kobo;
 public class KepubifyConverterService(
     ILogger<KepubifyConverterService> logger,
     IServiceScopeFactory serviceScopeFactory,
-    IHostApplicationLifetime applicationLifetime): IKepubifyConverterService
+    IHostApplicationLifetime applicationLifetime,
+    IKoboMetrics koboMetrics): IKepubifyConverterService
 {
     public const string KepubifyVersion = "v5.0.0";
     private const string VersionOutputPrefix = "kepubify ";
@@ -225,9 +228,12 @@ public class KepubifyConverterService(
 
             if (fileSystem.File.Exists(kepubPath)) return true;
 
+            var queuedAt = Stopwatch.GetTimestamp();
             await _conversionSlots.WaitAsync(stopping);
             try
             {
+                koboMetrics.BuildStarted(MangaFormat.Epub, Stopwatch.GetElapsedTime(queuedAt));
+
                 var command = new ProcessCommand.Builder(processRunner)
                     .WithTimeout(ConversionTimeout)
                     .WithExecutable(executable)
@@ -236,8 +242,7 @@ public class KepubifyConverterService(
                     .AppendArgument(kepubPath)
                     .Build();
 
-                var result = await command.ExecuteAsync(stopping);
-                result.ThrowIfFailed();
+                await koboMetrics.MeasureBuildAsync(MangaFormat.Epub, () => RunKepubify(command, stopping));
                 return true;
             }
             finally
@@ -249,7 +254,7 @@ public class KepubifyConverterService(
         {
             return false;
         }
-        catch (OperationCanceledException)
+        catch (TimeoutException)
         {
             await ReportFailure(epubPath, $"Timed out after {ConversionTimeout.TotalMinutes} minutes");
             return false;
@@ -262,6 +267,19 @@ public class KepubifyConverterService(
         finally
         {
             _conversions.TryRemove(kepubPath, out _);
+        }
+    }
+
+    private static async Task RunKepubify(ProcessCommand command, CancellationToken stopping)
+    {
+        try
+        {
+            var result = await command.ExecuteAsync(stopping);
+            result.ThrowIfFailed();
+        }
+        catch (OperationCanceledException) when (!stopping.IsCancellationRequested)
+        {
+            throw new TimeoutException("Kepubify ran past its timeout");
         }
     }
 

@@ -1,6 +1,7 @@
 using System.IO.Abstractions;
 using System.IO.Abstractions.TestingHelpers;
 using Kavita.API.Database;
+using Kavita.API.OpenTelemetry;
 using Kavita.API.Repositories;
 using Kavita.API.Services;
 using Kavita.API.Services.Kobo;
@@ -37,7 +38,7 @@ public class KoboOptimizationServiceTests
         var service = new KoboOptimizationService(Substitute.For<ILocalizationService>(),
             Substitute.For<IDirectoryService>(), kepubify, Substitute.For<IFileSystem>(), Substitute.For<IEntityNamingService>(),
             unitOfWork, Substitute.For<IKoboBuildService>(), Substitute.For<IReadingProfileService>(),
-            Substitute.For<ILogger<KoboOptimizationService>>());
+            Substitute.For<ILogger<KoboOptimizationService>>(), Substitute.For<IKoboMetrics>());
 
         Assert.Equal(epubPath, await service.GetKoboDownloadPathAsync(1, 1, true, null, CancellationToken.None));
     }
@@ -117,7 +118,7 @@ public class KoboOptimizationServiceTests
         var service = new KoboOptimizationService(Substitute.For<ILocalizationService>(),
             Substitute.For<IDirectoryService>(), Substitute.For<IKepubifyConverterService>(), new MockFileSystem(),
             Substitute.For<IEntityNamingService>(), unitOfWork, buildService, readingProfileService,
-            Substitute.For<ILogger<KoboOptimizationService>>());
+            Substitute.For<ILogger<KoboOptimizationService>>(), Substitute.For<IKoboMetrics>());
 
         await service.GetKoboDownloadPathAsync(1, 1, true, profile.KoboDeviceId, CancellationToken.None);
 

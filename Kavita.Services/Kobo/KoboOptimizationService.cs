@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Kavita.API.Database;
+using Kavita.API.OpenTelemetry;
 using Kavita.API.Services;
 using Kavita.API.Services.Kobo;
 using Kavita.API.Services.Reading;
@@ -34,7 +35,8 @@ public class KoboOptimizationService(ILocalizationService localizationService,
     IUnitOfWork unitOfWork,
     IKoboBuildService koboBuildService,
     IReadingProfileService readingProfileService,
-    ILogger<KoboOptimizationService> logger) : IKoboOptimizationService
+    ILogger<KoboOptimizationService> logger,
+    IKoboMetrics koboMetrics) : IKoboOptimizationService
 {
     // Device Profile, Direction, Steps, Kobo Cover and Cached kepub file all belong here
     // EpubBuilder responsible for turning into an Epub (agnostic to Kobo)
@@ -64,10 +66,20 @@ public class KoboOptimizationService(ILocalizationService localizationService,
         if (chapter.Files.Count > 1) throw new NotSupportedException("Kavita doesn't support multi-part epub files");
 
         var epubPath = chapter.Files.First().FilePath;
-        if (!convert) return epubPath;
+        if (!convert)
+        {
+            koboMetrics.FileDownloaded(chapter.Format, KoboDownloadResult.Original);
+            return epubPath;
+        }
 
         // KoboSyncService reads annotations and progress from this kepub, so it must stay on BuildKepubifyPath
-        return await ConvertToKepub(epubPath, kepubifyConverterService.BuildKepubifyPath(chapter.Id), ct);
+        var kepubPath = kepubifyConverterService.BuildKepubifyPath(chapter.Id);
+        var cached = fileSystem.File.Exists(kepubPath);
+        var path = await ConvertToKepub(epubPath, kepubPath, ct);
+
+        var kepubResult = cached ? KoboDownloadResult.Cached : KoboDownloadResult.Built;
+        koboMetrics.FileDownloaded(chapter.Format, path == epubPath ? KoboDownloadResult.Original : kepubResult);
+        return path;
     }
 
     /// <summary>
@@ -90,19 +102,22 @@ public class KoboOptimizationService(ILocalizationService localizationService,
         var profile = await unitOfWork.KoboDeviceProfileRepository.GetDeviceProfile(userId, koboDeviceId, ct);
         var readingDirection = await GetReadingDirectionFromProfileAsync(profile, libraryId, seriesId, ct);
 
-
-
         var renderSettings = GetRenderer(profile);
         var spreads = new KoboSpreadSettings(profile.ImageSteps.Spreads, profile.Width, profile.Height);
         var cacheKey = BuildCacheKey(chapter, title, readingDirection, namingCtx, renderSettings, spreads);
         var basePath = Path.Join(directoryService.TempDirectory, $"kavita_kobo_u{userId}_c{chapter.Id}_{cacheKey}");
         var kepubPath = $"{basePath}.kepub.epub";
 
-        if (fileSystem.File.Exists(kepubPath)) return kepubPath;
+        if (fileSystem.File.Exists(kepubPath))
+        {
+            koboMetrics.FileDownloaded(chapter.Format, KoboDownloadResult.Cached);
+            return kepubPath;
+        }
 
         var request = new KoboBuildRequest(kepubPath, basePath, title, renderSettings, readingDirection, chapter, spreads);
         await koboBuildService.BuildAsync(request, userId, ct);
 
+        koboMetrics.FileDownloaded(chapter.Format, KoboDownloadResult.Built);
         return kepubPath;
     }
 

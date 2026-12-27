@@ -3,6 +3,7 @@ using System.IO.Abstractions.TestingHelpers;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using Kavita.API.Database;
+using Kavita.API.OpenTelemetry;
 using Kavita.API.Repositories;
 using Kavita.API.Services;
 using Kavita.API.Services.SignalR;
@@ -60,10 +61,15 @@ public partial class KepubifyConverterServiceTests : AbstractFsTest
             .AddSingleton(_eventHub)
             .BuildServiceProvider();
 
+        var koboMetrics = Substitute.For<IKoboMetrics>();
+        koboMetrics.MeasureBuildAsync(Arg.Any<MangaFormat?>(), Arg.Any<Func<Task>>())
+            .Returns(c => c.Arg<Func<Task>>()());
+
         return new KepubifyConverterService(
             Substitute.For<ILogger<KepubifyConverterService>>(),
             provider.GetRequiredService<IServiceScopeFactory>(),
-            Substitute.For<IHostApplicationLifetime>())
+            Substitute.For<IHostApplicationLifetime>(),
+            koboMetrics)
         {
             ShippedHashes = new HashSet<string>([ShippedHash], StringComparer.OrdinalIgnoreCase),
             CustomPath = () => _customPath,

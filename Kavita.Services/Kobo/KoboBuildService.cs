@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.IO.Abstractions;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Kavita.API.OpenTelemetry;
 using Kavita.API.Services;
 using Kavita.API.Services.Kobo;
 using Kavita.Common;
@@ -14,7 +16,7 @@ using Microsoft.Extensions.Hosting;
 
 namespace Kavita.Services.Kobo;
 
-public class KoboBuildService(IServiceScopeFactory scopeFactory, IHostApplicationLifetime lifetime) : IKoboBuildService
+public class KoboBuildService(IServiceScopeFactory scopeFactory, IHostApplicationLifetime lifetime, IKoboMetrics koboMetrics) : IKoboBuildService
 {
     // Each build renders pages on up to 4 threads (EpubBuilderService.MaxParallelRenders), so 2 builds is 8 render threads
     private const int MaxConcurrentBuilds = 2;
@@ -36,11 +38,13 @@ public class KoboBuildService(IServiceScopeFactory scopeFactory, IHostApplicatio
         try
         {
             var ct = lifetime.ApplicationStopping;
+            var queuedAt = Stopwatch.GetTimestamp();
             await _slots.WaitAsync(ct);
 
             try
             {
-                await BuildKepub(request, userId, ct);
+                koboMetrics.BuildStarted(request.Chapter.Format, Stopwatch.GetElapsedTime(queuedAt));
+                await koboMetrics.MeasureBuildAsync(request.Chapter.Format, () => BuildKepub(request, userId, ct));
             }
             finally
             {
