@@ -33,6 +33,7 @@ export enum Tabs {
   ExternalMetadataIds = 'external-ids-tab',
   Aliases = 'aliases-tab',
   Chapters = 'chapters-tab',
+  Issues = 'issues-tab',
 
   Dashboard = 'dashboard-tab',
   SideNav = 'sidenav-tab',

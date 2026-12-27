@@ -4,7 +4,7 @@ import {translate, TranslocoDirective} from '@jsverse/transloco';
 import {ToastrService} from '@openng/ngx-toastr';
 import {EMPTY} from 'rxjs';
 import {catchError} from 'rxjs/operators';
-import {countRules} from '../../_helpers/filter-tree';
+import {countRules, getSort, getUsableSorts} from '../../_helpers/filter-tree';
 import {FilteredList} from '../../_helpers/filtered-list';
 import {FieldCatalogue} from '../../_models/metadata/v3/field-catalogue';
 import {FilterSort} from '../../_models/metadata/v3/filter';
@@ -38,6 +38,11 @@ export class FilterBarComponent {
 
   // The error interceptor has already shown the reason
   protected readonly catalogue = toSignal(this.filterService.getCatalogue().pipe(catchError(() => EMPTY)));
+  protected readonly sort = computed(() => getSort(this.list().filter()));
+  protected readonly sorts = computed(() => {
+    const catalogue = this.catalogue();
+    return catalogue ? getUsableSorts(this.list().filter(), catalogue) : [];
+  });
   /** A library page always has its own rule, and counting that would say it is filtered */
   protected readonly ruleCount = computed(() => this.list().hasDefaultRules() ? 0 : countRules(this.list().filter().root));
   protected readonly canSave = computed(() => !this.accountService.hasReadOnlyRole());
@@ -80,7 +85,7 @@ export class FilterBarComponent {
     this.drawer.setInput('filter', this.list().filter());
     this.drawer.setInput('catalogue', catalogue);
     this.drawer.setInput('canSwitchEntity', this.canSwitchEntity());
-    this.drawer.setInput('scope', this.list().scope);
+    this.drawer.setInput('scopes', this.list().scopes);
     this.drawer.setInput('savedFilter', this.list().savedFilter());
     this.drawer.setInput('startsSaving', startsSaving);
     this.drawer.closed.subscribe(({filter, savedFilter}: FilterDrawerResult) => this.list().apply(filter, savedFilter));

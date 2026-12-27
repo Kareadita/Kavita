@@ -17,6 +17,7 @@ export enum SeriesFieldKey {
   Libraries = 'series.libraries',
   Location = 'series.location',
   Penciller = 'series.penciller',
+  People = 'series.people',
   PublicationStatus = 'series.publicationStatus',
   Publisher = 'series.publisher',
   ReadProgress = 'series.readProgress',

@@ -57,7 +57,7 @@ export const routes: Routes = [
         runGuardsAndResolvers: 'always',
         canActivate: [authGuard],
         data: {reuseRoute: false, isDetail: true},
-        resolve: { person: personResolver },
+        resolve: { person: personResolver, filter: filterV3Resolver },
         loadComponent: () => import('./person-detail/person-detail.component').then(m => m.PersonDetailComponent)
       },
       {

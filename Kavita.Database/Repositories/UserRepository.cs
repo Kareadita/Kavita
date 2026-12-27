@@ -13,7 +13,6 @@ using Kavita.Models.DTOs;
 using Kavita.Models.DTOs.Account;
 using Kavita.Models.DTOs.Dashboard;
 using Kavita.Models.DTOs.Filtering.v2;
-using Kavita.Models.DTOs.Filtering.v2.Requests;
 using Kavita.Models.DTOs.Kobo;
 using Kavita.Models.DTOs.Reader;
 using Kavita.Models.DTOs.Scrobbling;
@@ -840,100 +839,19 @@ public class UserRepository(DataContext context, UserManager<AppUser> userManage
             .ToListAsync(ct);
     }
 
-    /// <summary>
-    /// Get all bookmarks for the user
-    /// </summary>
-    /// <param name="userId"></param>
-    /// <param name="seriesFilter">Only supports SeriesNameQuery</param>
-    /// <param name="ct"></param>
-    /// <returns></returns>
-    public async Task<IEnumerable<BookmarkDto>> GetAllBookmarkDtos(int userId, SeriesFilterV2Dto seriesFilter, CancellationToken ct = default)
+    public async Task<IList<BookmarkDto>> GetAllBookmarkDtosAsync(int userId, CancellationToken ct = default)
     {
         var libraryIds = context.Library.GetUserLibraries(userId);
         var ageRestriction = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
 
-        var query = context.AppUserBookmark
+        return await context.AppUserBookmark
             .Where(x => x.AppUserId == userId)
             .Where(x => libraryIds.Contains(x.Series.LibraryId))
             .RestrictAgainstAgeRestriction(ageRestriction)
             .OrderBy(x => x.Created)
-            .AsNoTracking();
-
-        var filterSeriesQuery = query.Join(context.Series, b => b.SeriesId, s => s.Id,
-            (bookmark, series) => new BookmarkSeriesPair
-            {
-                Bookmark = bookmark,
-                Series = series
-            });
-
-        var filterStatement = seriesFilter.Statements.FirstOrDefault(f => f.Field == SeriesFilterField.SeriesName);
-        if (filterStatement == null || string.IsNullOrWhiteSpace(filterStatement.Value))
-        {
-            return await ApplyLimit(filterSeriesQuery
-                    .Sort(seriesFilter.SortOptions)
-                    .AsSplitQuery(), seriesFilter.LimitTo)
-                .ProjectTo<BookmarkDto>(mapper.ConfigurationProvider)
-                .ToListAsync(ct);
-        }
-
-        var queryString = filterStatement.Value.ToNormalized();
-        switch (filterStatement.Comparison)
-        {
-            case FilterComparison.Equal:
-                filterSeriesQuery = filterSeriesQuery.Where(s => s.Series.Name.Equals(queryString)
-                                                               || s.Series.OriginalName.Equals(queryString)
-                                                               || s.Series.LocalizedName.Equals(queryString)
-                                                               || s.Series.SortName.Equals(queryString));
-                break;
-            case FilterComparison.BeginsWith:
-                filterSeriesQuery = filterSeriesQuery.Where(s => EF.Functions.Like(s.Series.Name, $"{queryString}%")
-                                                                 ||EF.Functions.Like(s.Series.OriginalName, $"{queryString}%")
-                                                                 || EF.Functions.Like(s.Series.LocalizedName, $"{queryString}%")
-                                                                 || EF.Functions.Like(s.Series.SortName, $"{queryString}%"));
-                break;
-            case FilterComparison.EndsWith:
-                filterSeriesQuery = filterSeriesQuery.Where(s => EF.Functions.Like(s.Series.Name, $"%{queryString}")
-                                                                 ||EF.Functions.Like(s.Series.OriginalName, $"%{queryString}")
-                                                                 || EF.Functions.Like(s.Series.LocalizedName, $"%{queryString}")
-                                                                 || EF.Functions.Like(s.Series.SortName, $"%{queryString}"));
-                break;
-            case FilterComparison.Matches:
-                filterSeriesQuery = filterSeriesQuery.Where(s => EF.Functions.Like(s.Series.Name, $"%{queryString}%")
-                                                                 ||EF.Functions.Like(s.Series.OriginalName, $"%{queryString}%")
-                                                                 || EF.Functions.Like(s.Series.LocalizedName, $"%{queryString}%")
-                                                                 || EF.Functions.Like(s.Series.SortName, $"%{queryString}%"));
-                break;
-            case FilterComparison.NotEqual:
-                filterSeriesQuery = filterSeriesQuery.Where(s => s.Series.Name != queryString
-                                                                 || s.Series.OriginalName != queryString
-                                                                 || s.Series.LocalizedName != queryString
-                                                                 || s.Series.SortName != queryString);
-                break;
-            case FilterComparison.MustContains:
-            case FilterComparison.NotContains:
-            case FilterComparison.GreaterThan:
-            case FilterComparison.GreaterThanEqual:
-            case FilterComparison.LessThan:
-            case FilterComparison.LessThanEqual:
-            case FilterComparison.Contains:
-            case FilterComparison.IsBefore:
-            case FilterComparison.IsAfter:
-            case FilterComparison.IsInLast:
-            case FilterComparison.IsNotInLast:
-            default:
-                break;
-        }
-
-        return await ApplyLimit(filterSeriesQuery
-                .Sort(seriesFilter.SortOptions)
-                .AsSplitQuery(), seriesFilter.LimitTo)
-            .ProjectTo<BookmarkDto>(mapper.ConfigurationProvider)
+            .AsNoTracking()
+            .ProjectToWithProgress<AppUserBookmark, BookmarkDto>(mapper, userId)
             .ToListAsync(ct);
-    }
-
-    private static IQueryable<BookmarkSeriesPair> ApplyLimit(IQueryable<BookmarkSeriesPair> query, int limit)
-    {
-        return limit <= 0 ? query : query.Take(limit);
     }
 
     public async Task<UserDto?> GetUserDtoByAuthKeyAsync(string authKey, CancellationToken ct = default)

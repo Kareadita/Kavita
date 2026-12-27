@@ -75,6 +75,7 @@ public static class SeriesFilterEngine
             SeriesFilterField.HasRecommendations => SeriesFilter.HasRecommendations((bool) value),
             SeriesFilterField.MatchFailed => SeriesFilter.HasMatchFailed((bool) value),
             SeriesFilterField.MetadataExpires => SeriesFilter.HasMetadataExpires(comparison, (DateTime) value),
+            SeriesFilterField.People => SeriesFilter.HasPeople(comparison, (IList<int>) value, null),
             _ when SeriesFieldTable.Rows.GetValueOrDefault(field)?.Role is { } role => SeriesFilter.HasPeople(comparison, (IList<int>) value, role),
             _ => throw new ArgumentOutOfRangeException(nameof(rule), $"Unexpected field: {rule.Field}"),
         };

@@ -185,20 +185,21 @@ public static class SeriesFilter
         };
     }
 
-    public static Expression<Func<Series, bool>>? HasPeople(FilterComparison comparison, IList<int> people, PersonRole role)
+    /// <param name="role">Null for a credit in any role</param>
+    public static Expression<Func<Series, bool>>? HasPeople(FilterComparison comparison, IList<int> people, PersonRole? role)
     {
         if (comparison != FilterComparison.IsEmpty && comparison != FilterComparison.IsNotEmpty && people.Count == 0) return null;
 
         return comparison switch
         {
             FilterComparison.Equal or FilterComparison.Contains => s =>
-                s.Metadata.People.Any(p => EF.Parameter(people).Contains(p.PersonId) && p.Role == role),
+                s.Metadata.People.Any(p => EF.Parameter(people).Contains(p.PersonId) && (role == null || p.Role == role)),
             FilterComparison.NotEqual or FilterComparison.NotContains => s =>
-                s.Metadata.People.All(p => !EF.Parameter(people).Contains(p.PersonId) || p.Role != role),
+                !s.Metadata.People.Any(p => EF.Parameter(people).Contains(p.PersonId) && (role == null || p.Role == role)),
             FilterComparison.MustContains => AllOf<Series, int>(people, id => s =>
-                s.Metadata.People.Any(p => p.PersonId == id && p.Role == role)),
-            FilterComparison.IsEmpty => s => s.Metadata.People.All(p => p.Role != role),
-            FilterComparison.IsNotEmpty => s => s.Metadata.People.Any(p => p.Role == role),
+                s.Metadata.People.Any(p => p.PersonId == id && (role == null || p.Role == role))),
+            FilterComparison.IsEmpty => s => !s.Metadata.People.Any(p => role == null || p.Role == role),
+            FilterComparison.IsNotEmpty => s => s.Metadata.People.Any(p => role == null || p.Role == role),
             _ => throw new ArgumentOutOfRangeException(nameof(comparison), comparison, null)
         };
     }

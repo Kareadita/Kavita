@@ -15,8 +15,6 @@ using Kavita.API.Services.SignalR;
 using Kavita.Common;
 using Kavita.Models.Constants;
 using Kavita.Models.DTOs;
-using Kavita.Models.DTOs.Filtering.v2;
-using Kavita.Models.DTOs.Filtering.v2.Requests;
 using Kavita.Models.DTOs.Progress;
 using Kavita.Models.DTOs.Reader;
 using Kavita.Models.DTOs.SignalR;
@@ -762,13 +760,12 @@ public class ReaderController(ICacheService cacheService,
     /// <summary>
     /// Returns a list of all bookmarked pages for a User
     /// </summary>
-    /// <param name="seriesFilterDto">Only supports SeriesNameQuery</param>
     /// <returns></returns>
     [HttpPost("all-bookmarks")]
-    public async Task<ActionResult<IEnumerable<BookmarkDto>>> GetAllBookmarks(SeriesFilterV2Dto seriesFilterDto)
+    public async Task<ActionResult<IEnumerable<BookmarkDto>>> GetAllBookmarks()
     {
         var ct = HttpContext.RequestAborted;
-        return Ok(await unitOfWork.UserRepository.GetAllBookmarkDtos(UserId, seriesFilterDto, ct));
+        return Ok(await unitOfWork.UserRepository.GetAllBookmarkDtosAsync(UserId, ct));
     }
 
     /// <summary>

@@ -62,7 +62,7 @@
     <div class="results d-flex flex-wrap gap-3 mt-3 pt-3">
       <div class="sort">
         <span class="form-label d-block" aria-hidden="true">{{t('sort-label')}}</span>
-        <app-filter-sort [filter]="draft()" [catalogue]="catalogue()" (changed)="changeSort($event)" />
+        <app-filter-sort [sort]="sort()" [options]="sorts()" (changed)="changeSort($event)" />
       </div>
       <div class="limit">
         <label class="form-label" for="filter-drawer-limit">{{t('limit-label')}}</label>

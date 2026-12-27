@@ -17,6 +17,7 @@ using Kavita.Models.Constants;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Metadata;
+using Kavita.Models.Entities.Person;
 using Kavita.Models.Entities.Progress;
 using Kavita.Models.Entities.User;
 using Kavita.Services.Builders;
@@ -401,6 +402,29 @@ public class SeriesRepositoryFilterTests(ITestOutputHelper outputHelper) : Abstr
     /// <summary>
     /// Most standalone books are stored as a special, so leaving specials out would count them as 0
     /// </summary>
+    [Fact]
+    public async Task V3_People_MatchesACreditInAnyRole()
+    {
+        var data = await Setup();
+        var ann = new PersonBuilder("Ann").Build();
+        data.UnitOfWork.DataContext.Person.Add(ann);
+        await data.UnitOfWork.CommitAsync();
+        foreach (var (name, role) in new[] { ("Horror Only", PersonRole.Writer), ("Horror Gore", PersonRole.Editor) })
+        {
+            var metadata = await data.UnitOfWork.DataContext.SeriesMetadata.SingleAsync(m => m.Series.Name == name);
+            data.UnitOfWork.DataContext.SeriesMetadataPeople.Add(new SeriesMetadataPeople { SeriesMetadataId = metadata.Id, PersonId = ann.Id, Role = role });
+        }
+        await data.UnitOfWork.CommitAsync();
+
+        var anyRole = await RunFilter(data, data.ReaderId, Request(FilterCombination.And,
+            Rule(SeriesFilterField.People, FilterComparison.Contains, ann.Id)));
+        var writer = await RunFilter(data, data.ReaderId, Request(FilterCombination.And,
+            Rule(SeriesFilterField.Writers, FilterComparison.Contains, ann.Id)));
+
+        Assert.Equal(["Horror Gore", "Horror Only"], anyRole);
+        Assert.Equal(["Horror Only"], writer);
+    }
+
     [Fact]
     public async Task V3_ChapterCount_CountsSpecials()
     {

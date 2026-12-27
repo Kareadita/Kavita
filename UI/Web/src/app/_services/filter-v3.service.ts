@@ -19,7 +19,7 @@ import {
 } from '../_helpers/filter-tree';
 import {FilterRowCard, toRowCards} from '../_helpers/filter-row';
 import {generateSeed} from '../_helpers/random';
-import {FilterLinkOptions, toFilterQuery} from '../_helpers/smart-filter-link';
+import {FilterLinkOptions, OpenFilterOptions, toFilterQuery} from '../_helpers/smart-filter-link';
 import {SKIP_ERROR_TOAST} from '../_interceptors/error.interceptor';
 import {JumpKey} from '../_models/jumpbar/jump-key';
 import {BrowsePerson} from '../_models/metadata/browse/browse-person';
@@ -176,9 +176,9 @@ export class FilterV3Service {
     return pageRoutes[entity];
   }
 
-  openFilter(filter: Filter, options: FilterLinkOptions = {}, extras?: NavigationBehaviorOptions): Observable<boolean> {
+  openFilter(filter: Filter, options: OpenFilterOptions = {}, extras?: NavigationBehaviorOptions): Observable<boolean> {
     return this.encode(filter).pipe(switchMap(encodedFilter =>
-      this.router.navigateByUrl(`/${this.filterRoute(filter.entity)}?${toFilterQuery(encodedFilter, options)}`, extras)));
+      this.router.navigateByUrl(`${options.path ?? `/${this.filterRoute(filter.entity)}`}?${toFilterQuery(encodedFilter, options)}`, extras)));
   }
 
   /** Opens everything that has this value in a list field, such as the series of one genre */
@@ -193,8 +193,11 @@ export class FilterV3Service {
   updateUrl(filter: Filter, defaultFilter: Filter, options: FilterLinkOptions = {}): Observable<void> {
     const needsNoLink = !options.savedFilterId && isSameFilter(filter, defaultFilter);
     const query$ = needsNoLink ? of('') : this.encode(filter).pipe(map(encoded => toFilterQuery(encoded, options)));
-    return query$.pipe(map(query =>
-      this.location.replaceState(this.location.path().split('?')[0], query, this.location.getState())));
+    return query$.pipe(map(query => {
+      const [address, tab] = this.location.path(true).split('#');
+      const path = address.split('?')[0];
+      this.location.replaceState(`${path}${query ? `?${query}` : ''}${tab ? `#${tab}` : ''}`, '', this.location.getState());
+    }));
   }
 
   /** What the server's v3 routes take */

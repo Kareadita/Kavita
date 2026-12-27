@@ -121,6 +121,12 @@ public enum SeriesFilterField
     /// <remarks>v3 only</remarks>
     [Description("Chapter Count")]
     ChapterCount = 45,
+    /// <summary>
+    /// A credit in any role
+    /// </summary>
+    /// <remarks>v3 only</remarks>
+    [Description("People")]
+    People = 46,
 }
 
 

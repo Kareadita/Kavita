@@ -163,6 +163,8 @@ public class FilterService(IUnitOfWork unitOfWork, ILocalizationService localiza
         {
             _ when row.Role is { } role => await unitOfWork.PersonRepository.GetFilterOptionsAsync(userId, FilterEntityType.Series, role,
                 request.Query, ids, page, ct),
+            SeriesFilterField.People => await unitOfWork.PersonRepository.GetFilterOptionsAsync(userId, FilterEntityType.Series, null,
+                request.Query, ids, page, ct),
             SeriesFilterField.Genres => await unitOfWork.GenreRepository.GetFilterOptionsAsync(userId, FilterEntityType.Series, request.Query, ids, page, ct),
             SeriesFilterField.Tags => await unitOfWork.TagRepository.GetFilterOptionsAsync(userId, FilterEntityType.Series, request.Query, ids, page, ct),
             SeriesFilterField.CollectionTags => await unitOfWork.CollectionTagRepository.GetFilterOptionsAsync(userId, request.Query, ids, page, ct),

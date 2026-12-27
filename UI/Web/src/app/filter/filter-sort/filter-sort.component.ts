@@ -1,8 +1,6 @@
-import {ChangeDetectionStrategy, Component, computed, input, output} from '@angular/core';
+import {ChangeDetectionStrategy, Component, input, output} from '@angular/core';
 import {TranslocoDirective} from '@jsverse/transloco';
-import {getSort, getUsableSorts} from '../../_helpers/filter-tree';
-import {FieldCatalogue} from '../../_models/metadata/v3/field-catalogue';
-import {Filter, FilterSort} from '../../_models/metadata/v3/filter';
+import {FilterSort} from '../../_models/metadata/v3/filter';
 
 @Component({
   selector: 'app-filter-sort',
@@ -12,13 +10,10 @@ import {Filter, FilterSort} from '../../_models/metadata/v3/filter';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FilterSortComponent {
-  filter = input.required<Filter>();
-  catalogue = input.required<FieldCatalogue>();
+  sort = input.required<FilterSort>();
+  options = input.required<{value: string, label: string}[]>();
 
   changed = output<FilterSort>();
-
-  protected readonly sort = computed(() => getSort(this.filter()));
-  protected readonly sorts = computed(() => getUsableSorts(this.filter(), this.catalogue()));
 
   protected changeField(event: Event) {
     this.changed.emit({...this.sort(), field: (event.target as HTMLSelectElement).value});

@@ -1,0 +1,41 @@
+<ng-container *transloco="let t; prefix: 'person-detail'">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2">
+    <h5 class="mb-0">
+      @if (list.source(); as source) {
+        {{source.total() | filterResultCount: FilterEntity.Series}}
+      }
+    </h5>
+    <app-filter-bar [list]="list" [canSwitchEntity]="true" />
+  </div>
+
+  <app-card-detail-layout [isLoading]="list.isLoading()"
+                          [source]="list.source()"
+                          [sortLabel]="list.sortLabel()"
+                          [trackByIdentity]="trackByIdentity"
+                          [filteringDisabled]="true"
+                          [hasFailed]="list.hasFailed()"
+                          (retry)="list.refresh()"
+  >
+    <ng-template #topBar>
+      <app-bulk-operations />
+    </ng-template>
+
+    <ng-template #cardItem let-item let-position="idx">
+      <app-series-card [series]="item" (reload)="list.refresh()" (dataChanged)="list.update([$event])"
+                       [index]="position" [maxIndex]="list.source()!.total()" [allowSelection]="true"
+                       [sortField]="list.filter().sort?.field" />
+    </ng-template>
+
+    <ng-template #noData>
+      @if (list.hasDefaultRules()) {
+        <app-empty-state titleKey="no-data" descriptionKey="no-series-description" i18nPrefix="person-detail">
+          <i icon class="fa-solid fa-user" aria-hidden="true"></i>
+        </app-empty-state>
+      } @else {
+        <app-empty-state titleKey="no-data-filtered" descriptionKey="no-data-filtered-description" i18nPrefix="person-detail">
+          <i icon class="fa-solid fa-filter" aria-hidden="true"></i>
+        </app-empty-state>
+      }
+    </ng-template>
+  </app-card-detail-layout>
+</ng-container>

@@ -9,7 +9,7 @@
         </button>
       } @else {
         <div ngbDropdown #topMenu="ngbDropdown" container="body" class="d-inline-block" (openChange)="onMenuOpenChange($event)">
-          <button [disabled]="disabled()" class="btn {{btnClass()}}" id="{{labelId}}" [attr.aria-label]="ariaLabel() || null" ngbDropdownToggle
+          <button [disabled]="disabled()" class="btn {{btnClass()}}" id="{{labelId}}" [class.compact]="isCompact()" [attr.aria-label]="ariaLabel() || null" ngbDropdownToggle
                   (click)="preventEvent($event)">
             <span [ngClass]="{'phone-hidden': hideLabelOnMobile()}">{{label()}}</span>
             <i class="fa {{iconClass()}}" aria-hidden="true"></i>

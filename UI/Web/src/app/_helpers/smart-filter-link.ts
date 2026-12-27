@@ -9,6 +9,11 @@ export interface FilterLinkOptions {
   savedFilterId?: number | null;
 }
 
+export interface OpenFilterOptions extends FilterLinkOptions {
+  /** The page to open it on. Leave out for the entity's own page */
+  path?: string;
+}
+
 export interface SmartFilterLink {
   entityType: FilterEntityType;
   smartFilterId: number;

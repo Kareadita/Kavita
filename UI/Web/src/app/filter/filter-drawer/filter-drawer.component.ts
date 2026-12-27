@@ -16,7 +16,8 @@ import {NgbActiveOffcanvas, NgbDropdown, NgbDropdownMenu, NgbDropdownToggle} fro
 import {ToastrService} from '@openng/ngx-toastr';
 import {connect, map, merge, Observable, of, switchMap, takeUntil, timer} from 'rxjs';
 import {catchError} from 'rxjs/operators';
-import {ConvertedFilter, convertEntity, dropUnusableRules, dropUnusableSort, isSameFilter, withScope} from '../../_helpers/filter-tree';
+import {ConvertedFilter, convertEntity, dropUnusableRules, dropUnusableSort, getSort, getUsableSorts, isSameFilter, withScope} from '../../_helpers/filter-tree';
+import {FilterScopes} from '../../_helpers/filtered-list';
 import {FieldCatalogue} from '../../_models/metadata/v3/field-catalogue';
 import {Filter, FilterSort} from '../../_models/metadata/v3/filter';
 import {FilterEntity} from '../../_models/metadata/v3/filter-entity';
@@ -68,7 +69,7 @@ export class FilterDrawerComponent {
   /** Offers to switch between series and issues */
   canSwitchEntity = input(false);
   /** Rules the page applies itself. They count and are saved with the filter, but are never shown */
-  scope = input<FilterRule[]>([]);
+  scopes = input<FilterScopes>({});
   /** The smart filter the page has open */
   savedFilter = input<OpenSavedFilter | null>(null);
   /** Opens on the save step */
@@ -83,6 +84,8 @@ export class FilterDrawerComponent {
   /** An opened smart filter can be for people, lists or annotations, which have no such switch */
   protected readonly showsEntitySwitch = computed(() =>
     this.canSwitchEntity() && [FilterEntity.Series, FilterEntity.Chapter].includes(this.draft().entity));
+  protected readonly sort = computed(() => getSort(this.draft()));
+  protected readonly sorts = computed(() => getUsableSorts(this.draft(), this.catalogue()));
   protected readonly hasRules = computed(() => this.draft().root.children.length > 0);
   protected readonly collapsesRelated = computed(() =>
     this.draft().collapseSeriesRelationships ?? this.accountService.currentUser()?.preferences.collapseSeriesRelationships ?? false);
@@ -248,9 +251,9 @@ export class FilterDrawerComponent {
     this.switched.set(null);
   }
 
-  /** A filter for another entity opens on that entity's page, which does not have this page's scope */
+  /** Empty for an entity this page has no list of. That filter opens on the entity's own page */
   private scopeFor(entity: FilterEntity): FilterRule[] {
-    return entity === this.filter().entity ? this.scope() : [];
+    return this.scopes()[entity] ?? [];
   }
 
   private loadCount(filter: Filter): Observable<number | undefined> {

@@ -22,4 +22,5 @@ export interface PageBookmark {
    * Chapter name (from ToC) or Title (from ComicInfo/PDF)
    */
   chapterTitle: string | null;
+  createdUtc: string;
 }

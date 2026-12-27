@@ -31,7 +31,7 @@
                   <span class="visually-hidden">{{t('mark-as-read')}}</span>
                 </button>
             }
-            <app-card-actionables [actions]="actions()" [disabled]="isLoading"labelBy="bulk-actions-header" iconClass="fa-ellipsis-h" (actionHandler)="performAction($event)"  />
+            <app-card-actionables [actions]="actions()" [disabled]="isLoading" labelBy="bulk-actions-header" iconClass="fa-ellipsis-h" [isCompact]="true" (actionHandler)="performAction($event)"  />
             </span>
 
           <span id="bulk-actions-header" class="visually-hidden">{{t('title')}}</span>

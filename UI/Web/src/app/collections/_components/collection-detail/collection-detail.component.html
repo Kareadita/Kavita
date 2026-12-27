@@ -6,7 +6,7 @@
           <app-promoted-icon [promoted]="collectionTag().promoted" />
           <span class="ms-2">{{collectionTag().title}}</span>
           <app-card-actionables [entity]="collectionTag()" [actions]="collectionTagActions()"
-                                [labelBy]="collectionTag().title" iconClass="fa-ellipsis-v" (actionHandler)="handleActionCallback($event)" />
+                                [labelBy]="collectionTag().title" iconClass="fa-ellipsis-v" [isCompact]="true" (actionHandler)="handleActionCallback($event)" />
         </h4>
         @if (list.source(); as source) {
           <h5 subtitle class="ms-2 subtitle-with-actionables">{{t('item-count', {num: source.total() | number})}}</h5>

@@ -1,6 +1,6 @@
 <div class="input-group flex-nowrap" *transloco="let t; prefix: 'filter-sort'">
   <select class="form-select" [attr.aria-label]="t('sort-by-alt')" (change)="changeField($event)">
-    @for (option of sorts(); track option.value) {
+    @for (option of options(); track option.value) {
       <option [value]="option.value" [selected]="option.value === sort().field">{{option.label}}</option>
     }
   </select>

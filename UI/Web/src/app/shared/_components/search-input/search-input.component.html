@@ -3,7 +3,7 @@
   @if (label()) {
     <label [for]="inputId()" class="visually-hidden">{{label()}}</label>
   }
-  <input [id]="inputId()" type="text" class="form-control form-control-sm search-control"
+  <input [id]="inputId()" type="text" class="form-control search-control" [class.form-control-sm]="isSmall()"
          [placeholder]="label()"
          [value]="value()"
          (input)="onInput($any($event.target).value)" />

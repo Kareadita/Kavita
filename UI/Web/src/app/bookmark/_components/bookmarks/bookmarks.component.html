@@ -1,37 +1,44 @@
 <div class="main-container container-fluid">
   <ng-container *transloco="let t; prefix: 'bookmarks'">
-    <app-side-nav-companion-bar [hasFilter]="true" (filterOpen)="filterOpen.emit($event)" [filterActive]="filterActive">
+    <app-side-nav-companion-bar>
       <h4 title>
         {{t('title')}}
       </h4>
-      <h5 subtitle>{{t('series-count', {num: series().length | number})}}</h5>
+      <h5 subtitle>{{t('series-count', {num: cards().length | number})}}</h5>
+      <div actions class="d-flex flex-wrap align-items-center justify-content-end gap-2">
+        <app-search-input [value]="text()" [label]="t('search-label')" [isSmall]="false" (search)="changeText($event)" />
+        <app-filter-sort [sort]="sort()" [options]="sortOptions" (changed)="changeSort($event)" />
+      </div>
     </app-side-nav-companion-bar>
-    @if (filter) {
-      <app-card-detail-layout
-        [isLoading]="isLoadingBookmarks()"
-        [items]="bookmarkEntities()"
-        [filterSettings]="filterSettings"
-        [trackByIdentity]="trackByIdentity"
-        [refresh]="refresh"
-        [jumpBarKeys]="jumpbarKeys()"
-        (applyFilter)="updateFilter($event)"
-      >
 
-        <ng-template #topBar>
-          <app-bulk-operations />
-        </ng-template>
+    <app-card-detail-layout
+      [isLoading]="isLoading()"
+      [items]="cards()"
+      [filteringDisabled]="true"
+      [trackByIdentity]="trackByIdentity"
+      [jumpBarKeys]="jumpKeys()"
+    >
 
-        <ng-template #cardItem let-item  let-position="idx">
-          <app-entity-card [entity]="item" [config]="bookmarkConfig()"
-                           [index]="position" [maxIndex]="bookmarkEntities().length"
-                           (reload)="clearBookmarks(item.data.series)"
-          />
-        </ng-template>
+      <ng-template #topBar>
+        <app-bulk-operations />
+      </ng-template>
 
-        <ng-template #noData>
+      <ng-template #cardItem let-item let-position="idx">
+        <app-entity-card [entity]="item" [config]="cardConfig()"
+                         [index]="position" [maxIndex]="cards().length"
+                         (reload)="removeSeries(item.data.seriesId)"
+        />
+      </ng-template>
+
+      <ng-template #noData>
+        @if (hasBookmarks()) {
+          <app-empty-state titleKey="no-data-filtered" descriptionKey="no-data-filtered-description" i18nPrefix="bookmarks">
+            <i icon class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          </app-empty-state>
+        } @else {
           {{t('no-data')}} <a [href]="WikiLink.Bookmarks" rel="noopener noreferrer" target="_blank">{{t('no-data-2')}}<i class="fa fa-external-link-alt ms-1" aria-hidden="true"></i></a>
-        </ng-template>
-      </app-card-detail-layout>
-    }
+        }
+      </ng-template>
+    </app-card-detail-layout>
   </ng-container>
 </div>

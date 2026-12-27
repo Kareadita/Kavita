@@ -6,7 +6,7 @@
         <ng-container title>
           <h2 class="title text-break">
             <app-card-actionables [entity]="person" [actions]="personActions" [labelBy]="person.name" iconClass="fa-ellipsis-v"
-                                  (actionHandler)="handleActionCallback($event)"/>
+                                  [isCompact]="true" (actionHandler)="handleActionCallback($event)"/>
             <span>{{person.name}}</span>
 
             @for (webLink of (person.webLinks ?? []); track webLink) {
@@ -75,49 +75,51 @@
       </div>
     </div>
 
-    @if (works().length > 0) {
-      <div class="row mt-2">
-        <!-- TODO: If the person is JUST a character, then switch this title to: 'A character in` -->
-        <app-carousel-reel [items]="works()" [title]="t('known-for-title')" (sectionClick)="loadFilterByPerson()">
-          <ng-template #carouselItem let-item>
-            <app-series-card [series]="item" />
+    <div class="carousel-tabs-container mb-2">
+      <ul ngbNav #nav="ngbNav" [animation]="false" [activeId]="activeTab()" class="nav nav-tabs" (navChange)="openTab($event.nextId)">
+        <li [ngbNavItem]="Tabs.Overview">
+          <a ngbNavLink>{{Tabs.Overview | tabTitle}}</a>
+          <ng-template ngbNavContent>
+            @if (works().length > 0) {
+              <div class="row mt-2">
+                <!-- TODO: If the person is JUST a character, then switch this title to: 'A character in` -->
+                <app-carousel-reel [items]="works()" [title]="t('known-for-title')" (sectionClick)="loadFilterByPerson()">
+                  <ng-template #carouselItem let-item>
+                    <app-series-card [series]="item" />
+                  </ng-template>
+                </app-carousel-reel>
+              </div>
+            }
+
+
+           <!-- Individual Works Carousel -->
+           @for(role of (person.roles || []); track role) {
+             <div class="row mt-2">
+               <app-carousel-reel [items]="(chaptersByRole()[role] | async) ?? []" [title]="t('individual-role-title', {role: (role | personRole)})" (sectionClick)="loadFilterByRole(role)">
+                 <ng-template #carouselItem let-item>
+                   <app-chapter-card [chapter]="item" [libraryId]="item.libraryId" [libraryType]="item.libraryType" [seriesId]="item.seriesId"
+                                    [seriesName]="item.seriesName" [showSeriesName]="true" [allowSelection]="false" />
+                 </ng-template>
+               </app-carousel-reel>
+             </div>
+           }
           </ng-template>
-        </app-carousel-reel>
-      </div>
-    }
-
-
-   <!-- Individual Works Carousel -->
-   @for(role of (person.roles || []); track role) {
-     <div class="row mt-2">
-       <app-carousel-reel [items]="(chaptersByRole()[role] | async) ?? []" [title]="t('individual-role-title', {role: (role | personRole)})" (sectionClick)="loadFilterByRole(role)">
-         <ng-template #carouselItem let-item>
-           <app-chapter-card [chapter]="item" [libraryId]="item.libraryId" [libraryType]="item.libraryType" [seriesId]="item.seriesId"
-                            [seriesName]="item.seriesName" [showSeriesName]="true" [allowSelection]="false" />
-         </ng-template>
-       </app-carousel-reel>
-     </div>
-   }
-
-
-
-    <!-- Collaborated In Carousel -->
-    <div class="row mt-2">
-
+        </li>
+        <li [ngbNavItem]="Tabs.Series">
+          <a ngbNavLink>{{Tabs.Series | tabTitle}}</a>
+          <ng-template ngbNavContent>
+            <app-person-series />
+          </ng-template>
+        </li>
+        <li [ngbNavItem]="Tabs.Issues">
+          <a ngbNavLink>{{Tabs.Issues | tabTitle}}</a>
+          <ng-template ngbNavContent>
+            <app-person-issues />
+          </ng-template>
+        </li>
+      </ul>
     </div>
-
-    <!-- Might be Interested In... -->
-    <div class="row pt-3">
-
-    </div>
-
-    <!-- External Series including Author -->
-    @if (licenseService.hasActiveLicense()) {
-      <div class="row mt-2">
-
-      </div>
-    }
-
+    <div [ngbNavOutlet]="nav"></div>
   }
   </ng-container>
 </div>

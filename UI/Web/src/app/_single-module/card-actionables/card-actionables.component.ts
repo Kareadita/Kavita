@@ -47,6 +47,10 @@ export class CardActionablesComponent implements OnDestroy {
    * Hide label when on mobile
    */
   hideLabelOnMobile = input<boolean>(false);
+  /**
+   * Icon-sized button for cards, titles and the side nav. Touch layouts keep the full size
+   */
+  readonly isCompact = input<boolean>(false);
 
   entity = input<ActionableEntity>(null);
   /**

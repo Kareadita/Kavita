@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System;
+using System.ComponentModel.DataAnnotations;
 
 namespace Kavita.Models.DTOs.Reader;
 #nullable enable
@@ -30,4 +31,8 @@ public sealed record BookmarkDto
     /// Not required, will be filled out at API before saving to the DB
     /// </summary>
     public string? ChapterTitle { get; set; }
+    /// <summary>
+    /// When the page was bookmarked. Ignored when saving a bookmark
+    /// </summary>
+    public DateTime CreatedUtc { get; set; }
 }

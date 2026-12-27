@@ -15,12 +15,10 @@ import screenfull from 'screenfull';
 import {TextResonse} from '../_types/text-response';
 import {AccountService} from './account.service';
 import {PersonalToC} from "../_models/readers/personal-toc";
-import {FilterV2} from "../_models/metadata/v2/filter-v2";
 import NoSleep from 'nosleep.js';
 import {Volume} from "../_models/volume";
 import {translate} from "@jsverse/transloco";
 import {ToastrService} from '@openng/ngx-toastr';
-import {SeriesFilterField} from "../_models/metadata/v2/series-filter-field";
 import {ModalService, TypedModalRef} from "./modal.service";
 import {catchError, EMPTY, finalize, map, merge, Observable, of, switchMap, tap} from "rxjs";
 import {ListSelectModalComponent} from "../shared/_components/list-select-modal/list-select-modal.component";
@@ -214,8 +212,8 @@ export class ReaderService {
     return this.httpClient.post(this.baseUrl + 'reader/unbookmark', {seriesId, volumeId, chapterId, page, imageNumber});
   }
 
-  getAllBookmarks(filter: FilterV2<SeriesFilterField> | undefined) {
-    return this.httpClient.post<PageBookmark[]>(this.baseUrl + 'reader/all-bookmarks', filter);
+  getAllBookmarks() {
+    return this.httpClient.post<PageBookmark[]>(this.baseUrl + 'reader/all-bookmarks', {});
   }
 
   getBookmarks(chapterId: number) {

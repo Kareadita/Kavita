@@ -3,7 +3,7 @@
     <app-side-nav-companion-bar>
       <h4 title>
         <span>{{library().name}}</span>
-        <app-card-actionables [actions]="actions()" [entity]="library()" (actionHandler)="handleActionCallback($event)"  />
+        <app-card-actionables [actions]="actions()" [entity]="library()" [isCompact]="true" (actionHandler)="handleActionCallback($event)" />
       </h4>
       @if (list.source(); as source) {
         <h5 subtitle class="subtitle-with-actionables">{{t('common.series-count', {num: source.total() | number})}}</h5>

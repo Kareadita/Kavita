@@ -20,12 +20,17 @@
   padding-left: 2.25rem;
   padding-right: 2.25rem;
   width: 100%;
+
+  // The line height of a select. The theme's smaller !important font on inputs would make this one shorter
+  &:not(.form-control-sm) {
+    line-height: 1.5rem;
+  }
 }
 
 .search-clear {
   position: absolute;
   right: 0.5rem;
-  bottom: 0.5rem;
+  margin: 0;
   opacity: 0.5;
 
   &:hover {

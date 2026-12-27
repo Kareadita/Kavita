@@ -1,7 +1,7 @@
 import {Location} from '@angular/common';
-import {computed, effect, inject, signal} from '@angular/core';
+import {computed, DestroyRef, effect, inject, signal} from '@angular/core';
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
-import {ActivatedRoute} from '@angular/router';
+import {ActivatedRoute, convertToParamMap} from '@angular/router';
 import {EMPTY, of, Subject, switchMap} from 'rxjs';
 import {catchError, debounceTime, filter} from 'rxjs/operators';
 import {BulkSelectionEntityDataSource, BulkSelectionService} from '../cards/bulk-selection.service';
@@ -19,12 +19,17 @@ import {PagedSource} from './paged-source';
 import {generateSeed} from './random';
 import {savedFilterIdParam} from './smart-filter-link';
 
+/** The rules a page adds itself, for each entity it has a list of */
+export type FilterScopes = Partial<Record<FilterEntity, FilterRule[]>>;
+
 export interface FilteredListOptions<E extends FilterEntity> {
   entity: E;
   /** What the page starts with when its link has no filter. The user can edit or remove them */
   defaultRules?: FilterNode[];
   /** Always applied and never shown, such as the collection being viewed. Saved with a smart filter made on the page */
   scope?: FilterRule[];
+  /** Lists in the page's other tabs. A filter for one of them opens on this page instead of on the entity's own page */
+  siblingScopes?: FilterScopes;
   /** Whether related series start as one card. Leave out to follow the user's preference */
   collapsesRelated?: boolean;
   /** What the cards are selected as. Leave out when the page has no bulk actions */
@@ -56,16 +61,20 @@ export class FilteredList<E extends FilterEntity> {
   private readonly options: FilteredListOptions<E>;
   private readonly defaultFilter: Filter<E>;
   private readonly open$ = new Subject<ResumePosition>();
+  // Switching tabs clears the address, but the route still holds the filter the page was opened with
+  private readonly hasLink = this.location.path().includes('?');
+  private readonly linkParams = this.hasLink ? this.route.snapshot.queryParamMap : convertToParamMap({});
 
   private currentFilter = signal<Filter<E>>(undefined!);
-  private currentLinkTitle = signal<string | null>(this.route.snapshot.queryParamMap.get('title'));
-  private savedFilterId = signal(Number(this.route.snapshot.queryParamMap.get(savedFilterIdParam)) || null);
+  private currentLinkTitle = signal<string | null>(this.linkParams.get('title'));
+  private savedFilterId = signal(Number(this.linkParams.get(savedFilterIdParam)) || null);
   private currentSavedFilter = signal<OpenSavedFilter | null>(null);
   private currentSource = signal<PagedSource<FilterResults[E]> | undefined>(undefined);
   private isOpening = signal(true);
   private hasOpenFailed = signal(false);
 
   readonly scope: FilterRule[];
+  readonly scopes: FilterScopes;
   readonly filter = this.currentFilter.asReadonly();
   /** From the link that opened the page. It describes that filter, so it goes away when the rules change */
   readonly linkTitle = this.currentLinkTitle.asReadonly();
@@ -94,9 +103,10 @@ export class FilteredList<E extends FilterEntity> {
   constructor(options: FilteredListOptions<E>) {
     this.options = options;
     this.scope = options.scope ?? [];
+    this.scopes = {...options.siblingScopes, [options.entity]: this.scope};
     this.defaultFilter = {...createFilter(options.entity, options.defaultRules), collapseSeriesRelationships: options.collapsesRelated};
     // Links from before v3 hold the page's scope as a rule
-    this.currentFilter.set(withoutScope(this.route.snapshot.data['filter'] ?? this.defaultFilter, this.scope));
+    this.currentFilter.set(withoutScope((this.hasLink ? this.route.snapshot.data['filter'] : null) ?? this.defaultFilter, this.scope));
 
     this.loadSavedFilter();
 
@@ -111,6 +121,7 @@ export class FilteredList<E extends FilterEntity> {
           this.refresh();
         }
       });
+      inject(DestroyRef).onDestroy(() => this.bulkSelectionService.deselectAll());
     }
 
     this.open$.pipe(
@@ -139,7 +150,7 @@ export class FilteredList<E extends FilterEntity> {
       takeUntilDestroyed(),
     ).subscribe(() => this.refresh());
 
-    this.open(this.jumpbarService.getResume(this.location.path()));
+    this.open(this.jumpbarService.getResume(this.location.path(true)));
   }
 
   /**
@@ -148,7 +159,8 @@ export class FilteredList<E extends FilterEntity> {
    */
   apply(filter: Filter, saved?: OpenSavedFilter | null) {
     if (filter.entity !== this.options.entity) {
-      this.filterService.openFilter(filter, {savedFilterId: saved?.saved.id ?? this.savedFilterId()}).subscribe();
+      const path = this.scopes[filter.entity] ? this.location.path().split('?')[0] : undefined;
+      this.filterService.openFilter(filter, {savedFilterId: saved?.saved.id ?? this.savedFilterId(), path}).subscribe();
       return;
     }
 
@@ -190,7 +202,7 @@ export class FilteredList<E extends FilterEntity> {
     if (source) {
       source.refresh();
     } else {
-      this.open(this.jumpbarService.getResume(this.location.path()));
+      this.open(this.jumpbarService.getResume(this.location.path(true)));
     }
   }
 

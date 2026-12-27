@@ -415,7 +415,7 @@ export class CardDetailLayoutComponent<TFilter extends number, TSort extends num
       offset: top + margin - first.getBoundingClientRect().top,
       seed: source.start.seed,
     };
-    this.placeUrl = this.location.path();
+    this.placeUrl = this.location.path(true);
   }
 
   private countColumns() {

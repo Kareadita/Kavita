@@ -2264,7 +2264,12 @@
         "browse-person-title": "All Works of {{name}}",
         "browse-person-by-role-title": "All Works of {{name}} as a {{role}}",
         "all-roles": "{{common.roles}}",
-        "no-info": "No information about this Person"
+        "no-info": "No information about this Person",
+        "no-data": "{{common.no-data}}",
+        "no-series-description": "This person isn't credited on a whole series. Check the Issues tab.",
+        "no-issues-description": "This person isn't credited on a single issue. Check the Series tab.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}"
     },
 
     "folder-check-warnings": {
@@ -2423,6 +2428,9 @@
         "bookmarks-label": "{{num}} bookmarks",
         "no-data": "There are no bookmarks. Try creating",
         "no-data-2": "one.",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "No series here has a name like that. Change or clear the text to see more.",
+        "search-label": "Find a series",
         "confirm-delete": "Are you sure you want to clear all bookmarks for multiple series? This cannot be undone.",
         "confirm-single-delete": "Are you sure you want to clear all bookmarks for {{seriesName}}? This cannot be undone.",
         "delete-success": "Bookmarks have been removed",
@@ -5019,6 +5027,12 @@
         "prompt": "Question"
     },
 
+    "bookmark-sort-pipe": {
+        "name": "Name",
+        "last-read": "Last Read",
+        "bookmarked": "Date Bookmarked"
+    },
+
     "browse-title-pipe": {
         "publication-status": "{{value}} works",
         "age-rating": "Rated {{value}}",
@@ -5622,6 +5636,7 @@
         "external-ids-tab": "External Ids",
         "aliases-tab": "Aliases",
         "chapters-tab": "Chapters",
+        "issues-tab": "Issues",
         "dashboard-tab": "Dashboard",
         "sidenav-tab": "Side Nav",
         "external-sources-tab": "External Sources",

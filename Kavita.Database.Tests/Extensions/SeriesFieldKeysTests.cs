@@ -42,6 +42,7 @@ public class SeriesFieldKeysTests
             "series.missing",
             "series.path",
             "series.penciller",
+            "series.people",
             "series.provider",
             "series.publicationStatus",
             "series.publisher",

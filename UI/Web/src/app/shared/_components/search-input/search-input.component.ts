@@ -33,6 +33,8 @@ export class SearchInputComponent {
   clearLabel = input<string>('');
   /** Debounce before the search output emits. 0 = immediate. */
   debounceMs = input<number>(300);
+  /** Turn off next to full-size controls, so the heights match. */
+  readonly isSmall = input<boolean>(true);
   /** Debounced, de-duplicated search value. */
   search = output<string>();
 

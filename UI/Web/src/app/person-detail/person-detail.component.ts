@@ -3,7 +3,8 @@ import {ActivatedRoute, Router} from "@angular/router";
 import {PersonService} from "../_services/person.service";
 import {Observable} from "rxjs";
 import {Person, PersonRole} from "../_models/metadata/person";
-import {AsyncPipe} from "@angular/common";
+import {AsyncPipe, Location} from "@angular/common";
+import {NgbNav, NgbNavContent, NgbNavItem, NgbNavLink, NgbNavOutlet} from "@ng-bootstrap/ng-bootstrap";
 import {ImageComponent} from "../shared/image/image.component";
 import {ImageService} from "../_services/image.service";
 import {
@@ -15,11 +16,11 @@ import {CarouselReelComponent} from "../carousel/_components/carousel-reel/carou
 import {FilterRuleComparison} from "../_models/metadata/v3/filter-rule";
 import {FilterV3Service} from "../_services/filter-v3.service";
 import {FilterEntity} from "../_models/metadata/v3/filter-entity";
-import {seriesFieldKeyForRole} from "../_models/metadata/v3/series-field-key";
+import {Filter} from "../_models/metadata/v3/filter";
+import {SeriesFieldKey, seriesFieldKeyForRole} from "../_models/metadata/v3/series-field-key";
 import {Series} from "../_models/series";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {FilterOperator} from "../_models/metadata/v3/filter-group";
-import {createFilter, createGroup, createRule} from "../_helpers/filter-tree";
+import {createFilter, createRule} from "../_helpers/filter-tree";
 import {AccountService} from "../_services/account.service";
 import {CardActionablesComponent} from "../_single-module/card-actionables/card-actionables.component";
 import {ActionFactoryService} from "../_services/action-factory.service";
@@ -35,6 +36,12 @@ import {SeriesCardComponent} from "../cards/series-card/series-card.component";
 import {ActionResult} from "../_models/actionables/action-result";
 import {getWritableResolvedData} from "../../libs/route-util";
 import {StandaloneChapter} from "../_models/standalone-chapter";
+import {Tabs} from "../_models/tabs";
+import {TabTitlePipe} from "../_pipes/tab-title.pipe";
+import {PersonIssuesComponent} from "./_components/person-issues/person-issues.component";
+import {PersonSeriesComponent} from "./_components/person-series/person-series.component";
+
+const personTabs = [Tabs.Overview, Tabs.Series, Tabs.Issues];
 
 interface PersonMergeEvent {
   srcId: number,
@@ -57,7 +64,15 @@ interface PersonMergeEvent {
     ChapterCardComponent,
     SafeUrlPipe,
     BadgeExpanderComponent,
-    SeriesCardComponent
+    SeriesCardComponent,
+    NgbNav,
+    NgbNavItem,
+    NgbNavLink,
+    NgbNavContent,
+    NgbNavOutlet,
+    TabTitlePipe,
+    PersonSeriesComponent,
+    PersonIssuesComponent
   ],
   templateUrl: './person-detail.component.html',
   styleUrl: './person-detail.component.scss',
@@ -66,6 +81,7 @@ interface PersonMergeEvent {
 export class PersonDetailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly location = inject(Location);
   private readonly filterService = inject(FilterV3Service);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly personService = inject(PersonService);
@@ -81,6 +97,7 @@ export class PersonDetailComponent {
   works = signal<Series[]>([]);
   hasCoverImage = computed(() => this.person().hasCoverImage);
   personActions = this.actionService.getPersonActions();
+  protected activeTab = signal(this.getOpeningTab());
 
   chaptersByRole = computed(() => {
     const p = this.person();
@@ -105,6 +122,24 @@ export class PersonDetailComponent {
     });
 
     this.setPerson(this.person());
+
+    // A link with a filter names no tab, and the address loses the filter when the user clears it
+    this.location.replaceState(`${this.location.path()}#${this.activeTab()}`, '', this.location.getState());
+  }
+
+  /** The tab a link's filter is for, or the one it names */
+  private getOpeningTab(): Tabs {
+    const filter: Filter | null = this.route.snapshot.data['filter'];
+    if (filter?.entity === FilterEntity.Series) return Tabs.Series;
+    if (filter?.entity === FilterEntity.Chapter) return Tabs.Issues;
+
+    return personTabs.find(tab => tab === this.route.snapshot.fragment) ?? Tabs.Overview;
+  }
+
+  protected openTab(tab: Tabs) {
+    // The new tab reads the address when it opens, and the filter in it belongs to the old tab
+    this.location.replaceState(`${this.location.path().split('?')[0]}#${tab}`, '', this.location.getState());
+    this.activeTab.set(tab);
   }
 
   private setPerson(person: Person) {
@@ -116,19 +151,17 @@ export class PersonDetailComponent {
   }
 
   loadFilterByPerson() {
-    const {name, roles} = this.person();
-    this.openSeriesByRoles(roles ?? [], translate('person-detail.browse-person-title', {name}));
+    this.openSeries(SeriesFieldKey.People, translate('person-detail.browse-person-title', {name: this.personName()}));
   }
 
   loadFilterByRole(role: PersonRole) {
     const roleName = new PersonRolePipe().transform(role);
-    this.openSeriesByRoles([role], translate('person-detail.browse-person-by-role-title', {name: this.person().name, role: roleName}));
+    this.openSeries(seriesFieldKeyForRole[role], translate('person-detail.browse-person-by-role-title', {name: this.person().name, role: roleName}));
   }
 
-  private openSeriesByRoles(roles: PersonRole[], title: string) {
-    const rules = roles.map(role => createRule(seriesFieldKeyForRole[role], FilterRuleComparison.Contains, `${this.person().id}`));
-    const root = createGroup(FilterOperator.Or, rules);
-    this.filterService.openFilter({...createFilter(FilterEntity.Series), root}, {title}).subscribe();
+  private openSeries(field: SeriesFieldKey, title: string) {
+    const filter = createFilter(FilterEntity.Series, [createRule(field, FilterRuleComparison.Contains, `${this.person().id}`)]);
+    this.filterService.openFilter(filter, {title}).subscribe();
   }
 
   handleActionCallback(event: ActionResult<Person>) {
@@ -145,8 +178,8 @@ export class PersonDetailComponent {
 
           // Update the url to reflect the new name change
           if (oldName !== person!.name) {
-            const baseUrl = window.location.href.split('/').slice(0, -1).join('/');
-            window.history.replaceState({}, '', `${baseUrl}/${encodeURIComponent(person!.name)}`);
+            const query = this.location.path(true).match(/[?#].*$/)?.[0] ?? '';
+            this.location.replaceState(`/person/${encodeURIComponent(person!.name)}${query}`, '', this.location.getState());
           }
         });
         break;
@@ -155,4 +188,6 @@ export class PersonDetailComponent {
         break;
     }
   }
+
+  protected readonly Tabs = Tabs;
 }

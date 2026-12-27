@@ -60,6 +60,7 @@ public static class SeriesFieldTable
 
         [SeriesFilterField.Missing] = V3Row(SeriesFilterField.Missing, Other, FilterValueType.FieldList, [Contains, MustContains], FilterOptionSource.Inline),
         [SeriesFilterField.Series] = V3Row(SeriesFilterField.Series, Details, FilterValueType.IdList, InList, FilterOptionSource.Search),
+        [SeriesFilterField.People] = V3Row(SeriesFilterField.People, People, FilterValueType.IdList, IdList, FilterOptionSource.Search),
         [SeriesFilterField.ChapterCount] = V3Row(SeriesFilterField.ChapterCount, Details, FilterValueType.Number, Number),
         [SeriesFilterField.ReadingLists] = V3Row(SeriesFilterField.ReadingLists, GenresAndTags, FilterValueType.IdList, IdList, FilterOptionSource.Search),
         [SeriesFilterField.CommunityRating] = V3Row(SeriesFilterField.CommunityRating, Ratings, FilterValueType.Number, [.. Number, .. Empty])
