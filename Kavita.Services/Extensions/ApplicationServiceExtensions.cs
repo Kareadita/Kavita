@@ -3,6 +3,7 @@ using System.IO.Abstractions;
 using System.Net;
 using System.Net.Http;
 using System;
+using Kavita.API.OpenTelemetry;
 using Kavita.API.Services;
 using Kavita.API.Services.Helpers;
 using Kavita.API.Services.Kobo;
@@ -100,7 +101,8 @@ public static class ApplicationServiceExtensions
         services.AddScoped<IEventHub, EventHub>();
         services.AddScoped<IPresenceTracker, PresenceTracker>();
 
-        services.AddSingleton<IImagePipeline, ImagePipeline>();
+        services.AddSingleton<ImagePipeline>();
+        services.AddSingleton<IImagePipeline, ImagePipelineMetricsWrapper>();
         services.AddScoped<ICoverDbService, CoverDbService>();
         services.AddScoped<IImageFileService, ImageFileService>();
         services.AddScoped<ICompositeCoverService, CompositeCoverService>();

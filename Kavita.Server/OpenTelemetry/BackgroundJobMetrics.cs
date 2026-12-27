@@ -36,15 +36,8 @@ public class BackgroundJobMetrics: IBackgroundJobMetrics
 
     public void JobFinished(string job, TimeSpan ran, Exception? error)
     {
-        var outcome = error switch
-        {
-            null => TelemetryExtensions.Outcomes.Success,
-            OperationCanceledException or { InnerException: OperationCanceledException } => TelemetryExtensions.Outcomes.Cancelled,
-            _ => TelemetryExtensions.Outcomes.Failed,
-        };
-
         _jobDuration.Record(ran.TotalSeconds, new KeyValuePair<string, object?>(JobKey, job),
-            new KeyValuePair<string, object?>(TelemetryExtensions.Outcomes.Key, outcome));
+            TelemetryExtensions.Outcomes.ForException(error));
         _runningJobs.Add(-1, new KeyValuePair<string, object?>(JobKey, job));
     }
 }

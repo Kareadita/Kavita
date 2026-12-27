@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Kavita.API.OpenTelemetry;
@@ -116,5 +117,18 @@ public static class TelemetryExtensions
         public const string Success = "success";
         public const string Failed = "failed";
         public const string Cancelled = "cancelled";
+
+        public static KeyValuePair<string, object?> ForException(Exception? exception)
+        {
+            var outcome = exception switch
+            {
+                null => Success,
+                OperationCanceledException or { InnerException: OperationCanceledException } => Cancelled,
+                _ => Failed,
+            };
+
+            return new KeyValuePair<string, object?>(Key, outcome);
+        }
+
     }
 }
