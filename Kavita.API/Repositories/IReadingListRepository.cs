@@ -44,6 +44,10 @@ public interface IReadingListRepository
     /// Tags on the reading lists the user can see: their own and promoted ones, within their age rating
     /// </summary>
     Task<PagedList<FilterOptionDto>> GetTagFilterOptionsAsync(int userId, string? query, IList<int>? ids, UserParams userParams, CancellationToken ct = default);
+    /// <summary>
+    /// The user, and the owners of the reading lists they can see: promoted ones within their age rating
+    /// </summary>
+    Task<PagedList<FilterOptionDto>> GetOwnerFilterOptionsAsync(int userId, string? query, IList<int>? ids, UserParams userParams, CancellationToken ct = default);
     Task<ReadingList?> GetReadingListByIdAsync(int readingListId, ReadingListIncludes includes = ReadingListIncludes.None, CancellationToken ct = default);
     Task<IList<ReadingListItemDto>> GetReadingListItemDtosByIdAsync(int readingListId, int userId, UserParams? userParams = null, CancellationToken ct = default);
     Task<ReadingListDto?> GetReadingListDtoByIdAsync(int readingListId, int userId, CancellationToken ct = default);

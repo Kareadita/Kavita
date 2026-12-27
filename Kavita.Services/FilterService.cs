@@ -147,6 +147,7 @@ public class FilterService(IUnitOfWork unitOfWork, ILocalizationService localiza
             _ when row.Role is { } role => await unitOfWork.PersonRepository.GetFilterOptionsAsync(userId, FilterEntityType.ReadingList, role,
                 request.Query, ids, page, ct),
             ReadingListFilterField.Tags => await unitOfWork.ReadingListRepository.GetTagFilterOptionsAsync(userId, request.Query, ids, page, ct),
+            ReadingListFilterField.Owner => await unitOfWork.ReadingListRepository.GetOwnerFilterOptionsAsync(userId, request.Query, ids, page, ct),
             _ => throw new ArgumentOutOfRangeException(nameof(field), field, null),
         };
     }

@@ -13,23 +13,23 @@ public static class AnnotationFilter
 {
     public static Expression<Func<AppUserAnnotation, bool>>? IsOwnedBy(FilterComparison comparison, IList<int> ownerIds)
     {
-        return HasId(a => a.AppUserId, comparison, ownerIds);
+        return HasId<AppUserAnnotation>(a => a.AppUserId, comparison, ownerIds);
     }
 
     public static Expression<Func<AppUserAnnotation, bool>>? IsInLibrary(FilterComparison comparison, IList<int> libraryIds)
     {
-        return HasId(a => a.LibraryId, comparison, libraryIds);
+        return HasId<AppUserAnnotation>(a => a.LibraryId, comparison, libraryIds);
     }
 
     public static Expression<Func<AppUserAnnotation, bool>>? HasSeries(FilterComparison comparison, IList<int> seriesIds)
     {
-        return HasId(a => a.SeriesId, comparison, seriesIds);
+        return HasId<AppUserAnnotation>(a => a.SeriesId, comparison, seriesIds);
     }
 
     /// <remarks>Slots are per user, so only <paramref name="userId"/>'s annotations match, whatever the comparison</remarks>
     public static Expression<Func<AppUserAnnotation, bool>>? IsUsingHighlights(FilterComparison comparison, IList<int> slots, int userId)
     {
-        var slotCondition = HasId(a => a.SelectedSlotIndex, comparison, slots);
+        var slotCondition = HasId<AppUserAnnotation>(a => a.SelectedSlotIndex, comparison, slots);
         if (slotCondition == null) return null;
 
         return AndAlso(a => a.AppUserId == userId, slotCondition);
@@ -68,20 +68,6 @@ public static class AnnotationFilter
             FilterComparison.Equal or FilterComparison.Contains => a => a.Likes.Any(l => EF.Parameter(userIds).Contains(l)),
             FilterComparison.NotEqual or FilterComparison.NotContains => a => !a.Likes.Any(l => EF.Parameter(userIds).Contains(l)),
             FilterComparison.MustContains => AllOf<AppUserAnnotation, int>(userIds, userId => a => a.Likes.Contains(userId)),
-            _ => throw new ArgumentOutOfRangeException(nameof(comparison), comparison, null),
-        };
-    }
-
-    private static Expression<Func<AppUserAnnotation, bool>>? HasId(Expression<Func<AppUserAnnotation, int>> column,
-        FilterComparison comparison, IList<int> ids)
-    {
-        if (ids.Count == 0) return null;
-
-        return comparison switch
-        {
-            FilterComparison.Equal or FilterComparison.Contains => Compose(column, id => EF.Parameter(ids).Contains(id)),
-            FilterComparison.NotEqual or FilterComparison.NotContains => Compose(column, id => !EF.Parameter(ids).Contains(id)),
-            FilterComparison.MustContains => AllOf(ids, wanted => Compose(column, id => id == wanted)),
             _ => throw new ArgumentOutOfRangeException(nameof(comparison), comparison, null),
         };
     }

@@ -21,6 +21,7 @@ public static class ReadingListFieldTable
         [ReadingListFilterField.ItemCount] = Row(ReadingListFilterField.ItemCount, Details, FilterValueType.Number, Number),
         [ReadingListFilterField.MissingItemCount] = Row(ReadingListFilterField.MissingItemCount, Details, FilterValueType.Number, Number),
         [ReadingListFilterField.Provider] = Row(ReadingListFilterField.Provider, Details, FilterValueType.EnumList, InList, FilterOptionSource.Inline),
+        [ReadingListFilterField.Owner] = Row(ReadingListFilterField.Owner, Details, FilterValueType.IdList, InList, FilterOptionSource.Search),
         [ReadingListFilterField.Writer] = Person(ReadingListFilterField.Writer, PersonRole.Writer),
         [ReadingListFilterField.Artist] = Person(ReadingListFilterField.Artist, PersonRole.CoverArtist),
         [ReadingListFilterField.Tags] = Row(ReadingListFilterField.Tags, GenresAndTags, FilterValueType.IdList, IdList, FilterOptionSource.Search),

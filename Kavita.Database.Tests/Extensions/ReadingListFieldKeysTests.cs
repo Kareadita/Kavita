@@ -18,6 +18,7 @@ public class ReadingListFieldKeysTests
             "readingList.artist",
             "readingList.itemCount",
             "readingList.missingItemCount",
+            "readingList.owner",
             "readingList.provider",
             "readingList.releaseYear",
             "readingList.tags",
@@ -33,6 +34,7 @@ public class ReadingListFieldKeysTests
     {
         string[] expected =
         [
+            "readingList.created",
             "readingList.itemCount",
             "readingList.releaseYearEnd",
             "readingList.releaseYearStart",

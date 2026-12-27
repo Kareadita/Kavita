@@ -204,6 +204,21 @@ public static class FilterQueryBuilder
         return Compose(column, predicate);
     }
 
+    /// <returns>Null when there are no ids, since the rule then filters nothing</returns>
+    public static Expression<Func<TEntity, bool>>? HasId<TEntity>(Expression<Func<TEntity, int>> column,
+        FilterComparison comparison, IList<int> ids)
+    {
+        if (ids.Count == 0) return null;
+
+        return comparison switch
+        {
+            FilterComparison.Equal or FilterComparison.Contains => Compose(column, id => ids.Contains(id)),
+            FilterComparison.NotEqual or FilterComparison.NotContains => Compose(column, id => !ids.Contains(id)),
+            FilterComparison.MustContains => AllOf(ids, wanted => Compose(column, id => id == wanted)),
+            _ => throw new ArgumentOutOfRangeException(nameof(comparison), comparison, null),
+        };
+    }
+
     /// <summary>
     /// Equal and NotEqual allow a difference of 0.001
     /// </summary>

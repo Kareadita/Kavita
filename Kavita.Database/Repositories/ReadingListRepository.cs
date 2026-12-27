@@ -308,6 +308,28 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
         return await PagedList<FilterOptionDto>.CreateAsync(tags, userParams, ct);
     }
 
+    public async Task<PagedList<FilterOptionDto>> GetOwnerFilterOptionsAsync(int userId, string? query, IList<int>? ids, UserParams userParams,
+        CancellationToken ct = default)
+    {
+        var ageRating = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
+        var lowered = query?.Trim().ToLowerInvariant() ?? string.Empty;
+
+        var visibleOwnerIds = context.ReadingList
+            .Where(l => l.Promoted)
+            .RestrictAgainstAgeRestriction(ageRating)
+            .Select(l => l.AppUserId);
+
+        var owners = context.AppUser
+            .Where(u => u.Id == userId || visibleOwnerIds.Contains(u.Id))
+            .WhereIf(ids != null, u => ids!.Contains(u.Id))
+            .WhereIf(ids == null && lowered.Length > 0, u => u.UserName!.ToLower().Contains(lowered))
+            .OrderBy(u => u.UserName)
+            .ThenBy(u => u.Id)
+            .Select(u => new FilterOptionDto(u.Id.ToString(), u.UserName!));
+
+        return await PagedList<FilterOptionDto>.CreateAsync(owners, userParams, ct);
+    }
+
     public async Task<IEnumerable<ReadingListDto>> GetReadingListDtosForSeriesAndUserAsync(int userId, int seriesId,
         bool includePromoted, CancellationToken ct = default)
     {

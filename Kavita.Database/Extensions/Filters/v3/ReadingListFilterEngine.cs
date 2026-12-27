@@ -39,6 +39,7 @@ public static class ReadingListFilterEngine
             ReadingListFilterField.ItemCount => ReadingListFilter.HasItemCount(comparison, (float) value),
             ReadingListFilterField.MissingItemCount => ReadingListFilter.HasMissingCount(comparison, (float) value),
             ReadingListFilterField.Provider => ReadingListFilter.HasProvider(comparison, (IList<int>) value),
+            ReadingListFilterField.Owner => ReadingListFilter.IsOwnedBy(comparison, (IList<int>) value),
             ReadingListFilterField.Tags => ReadingListFilter.HasTags(comparison, (IList<int>) value),
             _ when row.Role is { } role => ReadingListFilter.HasPeople(comparison, (IList<int>) value, role),
             _ => throw new ArgumentOutOfRangeException(nameof(rule), $"Unexpected field: {rule.Field}"),

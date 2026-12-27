@@ -65,6 +65,11 @@ public static class ReadingListFilter
         };
     }
 
+    public static Expression<Func<ReadingList, bool>>? IsOwnedBy(FilterComparison comparison, IList<int> ownerIds)
+    {
+        return HasId<ReadingList>(r => r.AppUserId, comparison, ownerIds);
+    }
+
     public static Expression<Func<ReadingList, bool>>? HasTags(FilterComparison comparison, IList<int> tags)
     {
         if (tags.Count == 0 && comparison is not (FilterComparison.IsEmpty or FilterComparison.IsNotEmpty)) return null;

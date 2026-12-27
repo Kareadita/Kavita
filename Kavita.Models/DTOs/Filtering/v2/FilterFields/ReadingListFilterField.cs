@@ -26,5 +26,7 @@ public enum ReadingListFilterField
     [Description("Provider")]
     Provider = 7,
     [Description("Missing Item Count")]
-    MissingItemCount = 8
+    MissingItemCount = 8,
+    [Description("Owner")]
+    Owner = 9
 }

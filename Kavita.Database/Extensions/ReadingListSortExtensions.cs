@@ -24,6 +24,7 @@ public static class ReadingListSortExtensions
             ReadingListSortField.ReleaseYearEnd => query.OrderByDirection(r => r.EndingYear, isAscending)
                 .ThenByDirection(r => r.EndingMonth, isAscending),
             ReadingListSortField.ItemCount => query.OrderByDirection(r => r.Items.Count, isAscending),
+            ReadingListSortField.Created => query.OrderByDirection(r => r.CreatedUtc, isAscending),
             _ => throw new ArgumentOutOfRangeException(nameof(field), field, null),
         };
 
@@ -43,6 +44,7 @@ public static class ReadingListSortExtensions
             ReadingListSortField.ReleaseYearEnd => await query.Select(r => r.EndingYear).ToJumpKeysAsync(isAscending, limit, ct),
             ReadingListSortField.ItemCount => await query.Select(r => (float?) r.Items.Count)
                 .ToJumpKeysAsync(JumpKeyExtensions.CountSteps, isAscending, limit, ct: ct),
+            ReadingListSortField.Created => await query.Select(r => (DateTime?) r.CreatedUtc).ToJumpKeysAsync(isAscending, limit, ct: ct),
             _ => throw new ArgumentOutOfRangeException(nameof(field), field, null),
         };
     }

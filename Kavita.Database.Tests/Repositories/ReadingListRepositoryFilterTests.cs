@@ -170,6 +170,25 @@ public class ReadingListRepositoryFilterTests(ITestOutputHelper outputHelper) : 
         Assert.Equal(["Promoted Teen Ann"], titles);
     }
 
+    [Fact]
+    public async Task OwnerOptions_OnlyNameOwnersOfListsTheUserCanSee()
+    {
+        var data = await Setup();
+        await data.UnitOfWork.DataContext.ReadingList
+            .Where(r => r.Title == "Promoted Teen Ann")
+            .ExecuteUpdateAsync(set => set.SetProperty(r => r.Promoted, false));
+
+        // The admin's one promoted list is now Mature, which the teen can't see
+        Assert.Equal(["admin", "reader"], await Owners(data.ReaderId));
+        Assert.Equal(["teen"], await Owners(data.TeenId));
+
+        async Task<List<string>> Owners(int userId)
+        {
+            var options = await data.UnitOfWork.ReadingListRepository.GetOwnerFilterOptionsAsync(userId, null, null, new UserParams());
+            return options.Select(o => o.Label).ToList();
+        }
+    }
+
     /// <summary>
     /// Each key is written as "title size name", with the title of the list at the key's position
     /// </summary>

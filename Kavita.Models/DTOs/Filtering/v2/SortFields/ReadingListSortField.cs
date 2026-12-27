@@ -12,5 +12,7 @@ public enum ReadingListSortField
     [Description("Release Year End")]
     ReleaseYearEnd = 3,
     [Description("Item Count")]
-    ItemCount = 4
+    ItemCount = 4,
+    [Description("Created")]
+    Created = 5
 }
