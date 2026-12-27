@@ -1,5 +1,6 @@
 using System.IO.Abstractions;
 using System.IO.Abstractions.TestingHelpers;
+using Kavita.API.OpenTelemetry;
 using Kavita.API.Services;
 using Kavita.Database.Tests;
 using Kavita.Models.Scanner;
@@ -148,7 +149,7 @@ public class FolderPollerServiceTests : AbstractFsTest
     {
         var fs = LibraryWithOneSeries();
         fs.AddDirectory(Root + "Comics");
-        var poller = new FolderPollerService(fs, Substitute.For<ILogger<FolderPollerService>>());
+        var poller = new FolderPollerService(fs, Substitute.For<ILogger<FolderPollerService>>(), Substitute.For<IFolderWatcherMetrics>());
         var mount = new MountInfo("/", "//nas/Media", "cifs");
 
         try

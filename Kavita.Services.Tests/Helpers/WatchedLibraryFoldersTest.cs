@@ -1,6 +1,7 @@
 using System.IO.Abstractions;
 using Hangfire;
 using Hangfire.InMemory;
+using Kavita.API.OpenTelemetry;
 using Kavita.Services.Scanner;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
@@ -43,7 +44,7 @@ public abstract class WatchedLibraryFoldersTest : IDisposable
         fileSystem.Directory.Returns(directory);
 
         var watcher = new NativeFileWatcherService(fileSystem, Substitute.For<ILogger<NativeFileWatcherService>>(),
-            timeProvider ?? TimeProvider.System);
+            timeProvider ?? TimeProvider.System, Substitute.For<IFolderWatcherMetrics>());
         _watchers.Add(watcher);
         return watcher;
     }

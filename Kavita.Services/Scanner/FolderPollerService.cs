@@ -6,6 +6,7 @@ using System.IO.Abstractions;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Kavita.API.OpenTelemetry;
 using Kavita.API.Services.Scanner;
 using Kavita.Models.Scanner;
 using Microsoft.Extensions.Logging;
@@ -19,7 +20,7 @@ namespace Kavita.Services.Scanner;
 /// so a moved time hands that folder to the scanner. A file rewritten in place does not move it.
 /// The wait between passes is 10x the pass time (at least 60 s), so a slow share is read less often
 /// </summary>
-public class FolderPollerService(IFileSystem fileSystem, ILogger<FolderPollerService> logger) : IFolderPollerService
+public class FolderPollerService(IFileSystem fileSystem, ILogger<FolderPollerService> logger, IFolderWatcherMetrics folderWatcherMetrics) : IFolderPollerService
 {
     private static readonly TimeSpan MinWait = TimeSpan.FromSeconds(60);
     private const int WaitPerPass = 10;
@@ -168,15 +169,19 @@ public class FolderPollerService(IFileSystem fileSystem, ILogger<FolderPollerSer
     private void RunPass(FolderList list, HashSet<string> unreachable, CancellationToken ct)
     {
         FolderList.PassResult result;
+        var sw = Stopwatch.StartNew();
         try
         {
             result = list.Pass(ct);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            folderWatcherMetrics.PollFinished(PollResult.Failed, sw.Elapsed);
             logger.LogWarning(ex, "[FolderPollerService] Could not read folder times under {Folder}, trying again next pass", list.Root);
             return;
         }
+
+        folderWatcherMetrics.PollFinished(result.Reachable ? PollResult.Success : PollResult.Unreachable, sw.Elapsed);
 
         if (!result.Reachable)
         {

@@ -92,9 +92,11 @@ public static class ApplicationServiceExtensions
         services.AddSingleton<IMountDetectorService, MountDetectorService>();
         // IFileSystem is scoped; a singleton must not hold a scoped instance, and FileSystem keeps no state
         services.AddSingleton<INativeFileWatcherService>(sp =>
-            new NativeFileWatcherService(new FileSystem(), sp.GetRequiredService<ILogger<NativeFileWatcherService>>(), TimeProvider.System));
+            new NativeFileWatcherService(new FileSystem(), sp.GetRequiredService<ILogger<NativeFileWatcherService>>(), TimeProvider.System,
+                sp.GetRequiredService<IFolderWatcherMetrics>()));
         services.AddSingleton<IFolderPollerService>(sp =>
-            new FolderPollerService(new FileSystem(), sp.GetRequiredService<ILogger<FolderPollerService>>()));
+            new FolderPollerService(new FileSystem(), sp.GetRequiredService<ILogger<FolderPollerService>>(),
+                sp.GetRequiredService<IFolderWatcherMetrics>()));
         services.AddScoped<ITachiyomiService, TachiyomiService>();
         services.AddScoped<ICollectionTagService, CollectionTagService>();
 

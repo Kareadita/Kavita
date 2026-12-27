@@ -7,6 +7,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Hangfire;
+using Kavita.API.OpenTelemetry;
 using Kavita.API.Services.Scanner;
 using Kavita.Common.Extensions;
 using Kavita.Models.Entities;
@@ -18,7 +19,7 @@ namespace Kavita.Services.Scanner;
 /// Watches library folders with <see cref="FileSystemWatcher"/> and hands each change to <see cref="FolderWatchService"/>.
 /// Records when each folder last raised an event, for the scan audit
 /// </summary>
-public class NativeFileWatcherService(IFileSystem fileSystem, ILogger<NativeFileWatcherService> logger, TimeProvider timeProvider)
+public class NativeFileWatcherService(IFileSystem fileSystem, ILogger<NativeFileWatcherService> logger, TimeProvider timeProvider, IFolderWatcherMetrics folderWatcherMetrics)
     : INativeFileWatcherService
 {
     private static readonly TimeSpan MinRetryDelay = TimeSpan.FromMinutes(5);
@@ -271,7 +272,10 @@ public class NativeFileWatcherService(IFileSystem fileSystem, ILogger<NativeFile
         {
             try
             {
-                ScheduleRecovery(await HandleErrorAsync(watcher, exception), folder);
+                var action = await HandleErrorAsync(watcher, exception);
+
+                folderWatcherMetrics.WatcherError(action.ToString());
+                ScheduleRecovery(action, folder);
             }
             catch (Exception ex)
             {
