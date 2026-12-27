@@ -55,7 +55,8 @@ public static class ApplicationServiceExtensions
         services.AddScoped<IGithubApiService, GithubApiService>();
         services.AddScoped<IDownloadService, DownloadService>();
         services.AddScoped<IReaderService, ReaderService>();
-        services.AddScoped<IReadingItemService, ReadingItemService>();
+        services.AddScoped<ReadingItemService>();
+        services.AddScoped<IReadingItemService, ReadingItemServiceMetricsWrapper>();
         services.AddScoped<IAccountService, AccountService>();
         services.AddScoped<IEmailService, EmailService>();
         services.AddScoped<IBookmarkService, BookmarkService>();
@@ -83,7 +84,8 @@ public static class ApplicationServiceExtensions
 
         services.AddScoped<IScannerService, ScannerService>();
         services.AddScoped<IFolderValidationService, FolderValidationService>();
-        services.AddScoped<IProcessSeries, ProcessSeries>();
+        services.AddScoped<ProcessSeries>();
+        services.AddScoped<IProcessSeries, ProcessSeriesMetricsWrapper>();
         services.AddScoped<IMetadataService, MetadataService>();
         services.AddScoped<IWordCountAnalyzerService, WordCountAnalyzerService>();
         services.AddScoped<IFolderWatchService, FolderWatchService>();

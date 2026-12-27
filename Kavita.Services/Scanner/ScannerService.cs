@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using AutoMapper;
 using Hangfire;
 using Kavita.API.Database;
+using Kavita.API.OpenTelemetry;
 using Kavita.API.Repositories;
 using Kavita.API.Services;
 using Kavita.API.Services.Metadata;
@@ -45,7 +46,8 @@ public class ScannerService(
     IDirectoryService directoryService,
     IReadingItemService readingItemService,
     IServiceScopeFactory scopeFactory,
-    IMapper mapper)
+    IMapper mapper,
+    IScannerMetrics scannerMetrics)
     : IScannerService
 {
     private const int Timeout = 60 * 60 * 60; // 2.5 days
@@ -1135,6 +1137,9 @@ public class ScannerService(
             ParseMs = parseMs
         };
 
+        scannerMetrics.StepFinished(ScanStep.List, TimeSpan.FromMilliseconds(listMs), isLibraryScan);
+        scannerMetrics.StepFinished(ScanStep.Walk, TimeSpan.FromMilliseconds(walkMs), isLibraryScan);
+        scannerMetrics.StepFinished(ScanStep.Parse, TimeSpan.FromMilliseconds(parseMs), isLibraryScan);
         return new ScanFilesResult(scanElapsedTime, parsedSeries, savedIssues, scanner.UnreadableFolders, scanRun, scanner.ReadFolders);
     }
 

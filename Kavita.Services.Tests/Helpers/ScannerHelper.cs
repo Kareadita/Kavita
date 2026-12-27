@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Xml;
 using System.Xml.Serialization;
 using Kavita.API.Database;
+using Kavita.API.OpenTelemetry;
 using Kavita.API.Services;
 using Kavita.API.Services.Metadata;
 using Kavita.API.Services.Plus;
@@ -164,7 +165,8 @@ public class ScannerHelper
         var scanner = new ScannerService(_unitOfWork, Substitute.For<ILogger<ScannerService>>(),
             Substitute.For<IMetadataService>(),
             Substitute.For<ICacheService>(), eventHub, ds,
-            wrapScanReader?.Invoke(readingItemService) ?? readingItemService, scopeFactory, CreateMapper());
+            wrapScanReader?.Invoke(readingItemService) ?? readingItemService, scopeFactory, CreateMapper(),
+            Substitute.For<IScannerMetrics>());
         return scanner;
     }
 
