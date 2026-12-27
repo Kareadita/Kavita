@@ -1,5 +1,6 @@
 import {ChangeDetectionStrategy, Component, computed, effect, inject, untracked} from '@angular/core';
 import {translate, TranslocoDirective} from '@jsverse/transloco';
+import {browseTitle} from '../../_helpers/browse-title';
 import {ChapterCardSource} from '../../_helpers/chapter-card-source';
 import {filteredList} from '../../_helpers/filtered-list';
 import {ChapterResultCard} from '../../_helpers/group-chapters';
@@ -42,7 +43,9 @@ export class BrowseIssuesComponent {
     // The volume groups change with a refresh, and only a new list may replace the source
     return results ? untracked(() => new ChapterCardSource(results)) : undefined;
   });
-  protected readonly title = computed(() => this.list.linkTitle() || this.list.filter().name || translate('browse-issues.title'));
+  private readonly browseTitle = browseTitle(this.list.filter);
+  protected readonly title = computed(() =>
+    this.list.linkTitle() || this.list.filter().name || this.browseTitle() || translate('browse-issues.title'));
 
   constructor() {
     effect(() => {
