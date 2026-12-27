@@ -27,6 +27,7 @@ public interface IKavitaPlusApiService
     [Obsolete]
     Task<int> GetRateLimitAsync(string license, string token, CancellationToken ct = default);
     Task<IList<MalStackDto>> GetMalStacksAsync(string malUsername, string license, CancellationToken ct = default);
+    Task<SeriesCollectionDto?> GetStackInfo(long stackId, CancellationToken ct = default);
     Task<IList<ExternalSeriesMatchDto>> MatchSeriesAsync(MatchSeriesRequestDto request, CancellationToken ct = default);
     Task<KPlusResult<SeriesDetailPlusApiDto?>> GetSeriesDetailV3Async(SeriesDetailRequestV3Dto request, CancellationToken ct = default);
     Task<KPlusResult<List<ExternalSeriesMatchDto>>> MatchSeriesV3Async(MatchRequestV3Dto request, CancellationToken ct = default);

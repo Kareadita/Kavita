@@ -49,6 +49,15 @@ public class KavitaPlusApiService(ILogger<KavitaPlusApiService> logger, IUnitOfW
             .GetJsonAsync<IList<MalStackDto>>(cancellationToken: ct);
     }
 
+    public async Task<SeriesCollectionDto?> GetStackInfo(long stackId, CancellationToken ct = default)
+    {
+        var license = (await unitOfWork.SettingsRepository.GetSettingAsync(ServerSettingKey.LicenseKey, ct)).Value;
+
+        return await ($"{Configuration.KavitaPlusApiUrl}/api/metadata/v2/stack?stackId=" + stackId)
+            .WithKavitaPlusHeaders(license)
+            .GetJsonAsync<SeriesCollectionDto?>(cancellationToken: ct);
+    }
+
     public async Task<IList<ExternalSeriesMatchDto>> MatchSeriesAsync(MatchSeriesRequestDto request,
         CancellationToken ct = default)
     {

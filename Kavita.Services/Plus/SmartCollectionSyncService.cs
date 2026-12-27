@@ -14,6 +14,7 @@ using Kavita.API.Services.SignalR;
 using Kavita.Common;
 using Kavita.Common.Extensions;
 using Kavita.Common.Helpers;
+using Kavita.Models.DTOs.Collection;
 using Kavita.Models.DTOs.KavitaPlus.Audit;
 using Kavita.Models.DTOs.KavitaPlus.ExternalMetadata;
 using Kavita.Models.DTOs.SignalR;
@@ -27,16 +28,6 @@ using Microsoft.Extensions.Logging;
 
 namespace Kavita.Services.Plus;
 
-internal sealed class SeriesCollection
-{
-    public required IList<ExternalMetadataIdsDto> Series { get; set; }
-    public required string Summary { get; set; }
-    public required string Title { get; set; }
-    /// <summary>
-    /// Total items in the source, not what was matched
-    /// </summary>
-    public int TotalItems { get; set; }
-}
 
 /// <summary>
 /// Outcome of linking an upstream stack's series to a collection
@@ -59,7 +50,8 @@ public class SmartCollectionSyncService(
     IEventHub eventHub,
     ILicenseService licenseService,
     IKavitaPlusAuditService auditService,
-    ICompositeCoverService compositeCoverService)
+    ICompositeCoverService compositeCoverService,
+    IKavitaPlusApiService kavitaPlusApiService)
     : ISmartCollectionSyncService
 {
     private const int SyncDelta = -2;
@@ -140,7 +132,7 @@ public class SmartCollectionSyncService(
             throw new RateLimitException();
         }
 
-        var info = await GetStackInfo(GetStackId(collection.SourceUrl!));
+        var info = await kavitaPlusApiService.GetStackInfo(GetStackId(collection.SourceUrl!), ct);
         if (info == null)
         {
             logger.LogInformation("Unable to find collection through Kavita+");
@@ -226,7 +218,7 @@ public class SmartCollectionSyncService(
     /// For each series in the upstream stack, find the matching Kavita series and link it to the collection if it
     /// isn't already present. Series that can't be found on the server are collected into the returned result.
     /// </summary>
-    internal async Task<CollectionLinkResult> LinkSeriesToCollection(AppUserCollection collection, SeriesCollection info, CancellationToken ct = default)
+    internal async Task<CollectionLinkResult> LinkSeriesToCollection(AppUserCollection collection, SeriesCollectionDto info, CancellationToken ct = default)
     {
         var result = new CollectionLinkResult();
         var missingSeries = new StringBuilder();
@@ -317,18 +309,5 @@ public class SmartCollectionSyncService(
     {
         var tokens = url.Split("/");
         return long.Parse(tokens[^1], CultureInfo.InvariantCulture);
-    }
-
-    private async Task<SeriesCollection?> GetStackInfo(long stackId)
-    {
-        logger.LogDebug("Fetching Kavita+ for MAL Stack");
-
-        var license = (await unitOfWork.SettingsRepository.GetSettingAsync(ServerSettingKey.LicenseKey)).Value;
-
-        var seriesForStack = await ($"{Configuration.KavitaPlusApiUrl}/api/metadata/v2/stack?stackId=" + stackId)
-            .WithKavitaPlusHeaders(license)
-            .GetJsonAsync<SeriesCollection>();
-
-        return seriesForStack;
     }
 }

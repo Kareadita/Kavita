@@ -1,12 +1,14 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Kavita.API.OpenTelemetry;
 using Kavita.API.Services;
 using Kavita.API.Services.Plus;
 using Kavita.Models.Entities.User;
 using Kavita.API.Services.SignalR;
 using Kavita.Database.Tests;
 using Kavita.Models.Builders;
+using Kavita.Models.DTOs.Collection;
 using Kavita.Models.DTOs.KavitaPlus.ExternalMetadata;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
@@ -44,15 +46,15 @@ public class SmartCollectionSyncSharedSeriesTests(ITestOutputHelper outputHelper
         unitOfWork.UserRepository.Add(user);
         await unitOfWork.CommitAsync();
 
-        var audit = new KavitaPlusAuditService(unitOfWork, Substitute.For<ILogger<KavitaPlusAuditService>>());
+        var audit = new KavitaPlusAuditService(unitOfWork, Substitute.For<ILogger<KavitaPlusAuditService>>(), Substitute.For<IKavitaPlusMetrics>());
         var service = new SmartCollectionSyncService(unitOfWork, Substitute.For<ILogger<SmartCollectionSyncService>>(),
-            Substitute.For<IEventHub>(), Substitute.For<ILicenseService>(), audit, Substitute.For<ICompositeCoverService>());
+            Substitute.For<IEventHub>(), Substitute.For<ILicenseService>(), audit, Substitute.For<ICompositeCoverService>(), Substitute.For<IKavitaPlusApiService>());
 
         // Same load as Sync(): all collections + Items tracked in one context
         var collections = (await unitOfWork.CollectionTagRepository.GetAllCollectionsForSyncing(DateTime.UtcNow.AddDays(1))).ToList();
         Assert.Equal(2, collections.Count);
 
-        var stack = new SeriesCollection
+        var stack = new SeriesCollectionDto
         {
             Title = "x", Summary = "", TotalItems = 1,
             Series = [new ExternalMetadataIdsDto { SeriesName = "Fuzoroi no Renri", PlusMediaFormat = PlusMediaFormat.Manga, MalId = 999 }]

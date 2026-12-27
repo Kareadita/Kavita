@@ -10,6 +10,7 @@ using Kavita.API.Services.SignalR;
 using Kavita.Database;
 using Kavita.Database.Tests;
 using Kavita.Models.Builders;
+using Kavita.Models.DTOs.Collection;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Enums.Audit;
@@ -81,7 +82,8 @@ public class SmartCollectionSyncServiceTests(ITestOutputHelper outputHelper) : A
             Substitute.For<IEventHub>(),
             Substitute.For<ILicenseService>(),
             _auditService,
-            Substitute.For<ICompositeCoverService>());
+            Substitute.For<ICompositeCoverService>(),
+            Substitute.For<IKavitaPlusApiService>());
     }
 
     private async Task<AppUserCollection> GetCollection(IUnitOfWork unitOfWork)
@@ -90,7 +92,7 @@ public class SmartCollectionSyncServiceTests(ITestOutputHelper outputHelper) : A
         return collections.First(c => c.Title == CollectionTitle);
     }
 
-    private static SeriesCollection BuildStack(params ExternalMetadataIdsDto[] entries) => new()
+    private static SeriesCollectionDto BuildStack(params ExternalMetadataIdsDto[] entries) => new()
     {
         Title = CollectionTitle,
         Summary = "A stack",
