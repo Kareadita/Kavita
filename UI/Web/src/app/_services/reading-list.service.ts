@@ -7,8 +7,7 @@ import {Person, PersonRole} from '../_models/metadata/person';
 import {PaginatedResult} from '../_models/pagination';
 import {ReadingList, ReadingListCast, ReadingListInfo, ReadingListItem} from '../_models/reading-list/reading-list';
 import {TextResonse} from '../_types/text-response';
-import {ActionItem} from "../_models/actionables/action-item";
-import {Action} from "../_models/actionables/action";
+import {AccountService} from './account.service';
 
 @Injectable({
   providedIn: 'root'
@@ -16,7 +15,7 @@ import {Action} from "../_models/actionables/action";
 export class ReadingListService {
   private httpClient = inject(HttpClient);
   private utilityService = inject(UtilityService);
-
+  private readonly accountService = inject(AccountService);
 
   baseUrl = environment.apiUrl;
 
@@ -98,12 +97,18 @@ export class ReadingListService {
     return this.httpClient.post<string>(this.baseUrl + 'readinglist/remove-read?readingListId=' + readingListId, {}, TextResonse);
   }
 
-  actionListFilter(action: ActionItem<ReadingList>, readingList: ReadingList, canPromote: boolean) {
+  /** An admin can change every list */
+  canEdit(readingList: ReadingList) {
+    return !this.accountService.hasReadOnlyRole() && (this.accountService.hasAdminRole() || this.isOwner(readingList));
+  }
 
-    const isPromotionAction = action.action == Action.Promote || action.action == Action.UnPromote;
+  /** Not even an admin can promote someone else's list */
+  canPromote(readingList: ReadingList) {
+    return !this.accountService.hasReadOnlyRole() && this.accountService.hasPromoteRole() && this.isOwner(readingList);
+  }
 
-    if (isPromotionAction) return canPromote;
-    return true;
+  private isOwner(readingList: ReadingList) {
+    return readingList.ownerUserName === this.accountService.currentUser()?.username;
   }
 
   nameExists(name: string) {

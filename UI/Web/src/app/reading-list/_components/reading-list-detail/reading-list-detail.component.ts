@@ -20,7 +20,7 @@ import {
   IndexUpdateEvent,
   ItemRemoveEvent
 } from '../draggable-ordered-list/draggable-ordered-list.component';
-import {startWith, tap} from 'rxjs';
+import {finalize, switchMap, tap} from 'rxjs';
 import {ReadingListItemComponent} from '../reading-list-item/reading-list-item.component';
 import {LoadingComponent} from '../../../shared/loading/loading.component';
 import {BadgeExpanderComponent} from '../../../shared/badge-expander/badge-expander.component';
@@ -46,10 +46,7 @@ import {PromotedIconComponent} from "../../../shared/_components/promoted-icon/p
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {DetailsTabComponent} from "../../../_single-module/details-tab/details-tab.component";
 import {IHasCast} from "../../../_models/common/i-has-cast";
-import {User} from "../../../_models/user/user";
 import {Breakpoint, BreakpointService} from "../../../_services/breakpoint.service";
-import {ActionItem} from "../../../_models/actionables/action-item";
-import {Action} from "../../../_models/actionables/action";
 import {ActionResult} from "../../../_models/actionables/action-result";
 import {getWritableResolvedData} from "../../../../libs/route-util";
 import {Tabs} from "../../../_models/tabs";
@@ -67,7 +64,6 @@ import {ActionService} from "../../../_services/action.service";
 import {ActionFactoryService} from "../../../_services/action-factory.service";
 import {UtilityService} from "../../../shared/_services/utility.service";
 import {ImageService} from "../../../_services/image.service";
-import {AccountService} from "../../../_services/account.service";
 import {MangaFormat} from "../../../_models/manga-format";
 import {LibraryType} from "../../../_models/library/library";
 import {LibraryService} from "../../../_services/library.service";
@@ -103,7 +99,6 @@ export class ReadingListDetailComponent implements OnInit {
   private readonly actionFactoryService = inject(ActionFactoryService);
   protected readonly utilityService = inject(UtilityService);
   protected readonly imageService = inject(ImageService);
-  private readonly accountService = inject(AccountService);
   private readonly toastr = inject(ToastrService);
   private readonly libraryService = inject(LibraryService);
   private readonly readerService = inject(ReaderService);
@@ -145,10 +140,7 @@ export class ReadingListDetailComponent implements OnInit {
   });
 
   items = signal<Array<ReadingListItem>>([]);
-  actions = computed(() => this.actionFactoryService
-    .getReadingListActions(this.shouldRenderReadingListAction.bind(this))
-    .filter(action => this.readingListService.actionListFilter(action, this.readingList(), this.isAdmin())));
-  isAdmin = this.accountService.hasAdminRole;
+  protected readonly actions = this.actionFactoryService.getReadingListActions();
   isLoading = signal(false);
   protected readonly list = new FilteredRows({
     scope: [createRule(ChapterFieldKey.ReadingLists, FilterRuleComparison.Contains, `${this.readingList().id}`)],
@@ -160,10 +152,10 @@ export class ReadingListDetailComponent implements OnInit {
     const matchesText = this.filterFn();
     return matchesText ? !this.shownItems().some(matchesText) : this.shownItems().length === 0;
   });
-  accessibilityMode = computed(() => this.isOwnedReadingList() && this.list.isDefault()
+  accessibilityMode = computed(() => this.canEdit() &&this.list.isDefault()
     && (this.formGroup.accessibilityMode().value() || this.breakpointService.isMobile()));
   /** Only when every item is on the page, and not for a list whose next sync puts its own order back */
-  protected readonly canSaveOrder = computed(() => this.isOwnedReadingList() && !this.readingList().canSync
+  protected readonly canSaveOrder = computed(() => this.canEdit() &&!this.readingList().canSync
     && !this.list.isDefault() && !this.list.isLoading() && !this.list.hasFailed()
     && countRules(this.list.filter().root) === 0 && this.list.filter().limit === 0 && this.filterFn() === null);
   missingItems = computed(() => {
@@ -175,9 +167,7 @@ export class ReadingListDetailComponent implements OnInit {
 
   libraryTypes = signal<{[key: number]: LibraryType}>({});
   activeTabId = Tabs.Storyline;
-  /** An admin can change every list, as on the server */
-  isOwnedReadingList = computed(() => !this.accountService.hasReadOnlyRole()
-    && (this.isAdmin() || this.readingList().ownedUserName === this.accountService.currentUser()?.username));
+  protected readonly canEdit = computed(() => this.readingListService.canEdit(this.readingList()));
   rlInfo = signal<ReadingListInfo | null>(null);
   castInfo = signal<IHasCast>({
     characterLocked: false,
@@ -271,13 +261,17 @@ export class ReadingListDetailComponent implements OnInit {
   }
 
   getListItems() {
+    this.loadListItems().subscribe();
+  }
+
+  private loadListItems() {
     this.isLoading.set(true);
 
-    this.readingListService.getListItems(this.readingListId()).subscribe(items => {
+    return this.readingListService.getListItems(this.readingListId()).pipe(
       // The stored orders keep a gap where a file was deleted. The server counts places without gaps when an item moves
-      this.items.set(items.map((item, order) => ({...item, order})));
-      this.isLoading.set(false);
-    });
+      tap(items => this.items.set(items.map((item, order) => ({...item, order})))),
+      finalize(() => this.isLoading.set(false)),
+    );
   }
 
 
@@ -298,31 +292,23 @@ export class ReadingListDetailComponent implements OnInit {
         this.router.navigateByUrl('/lists');
         break;
       case 'reload':
-        this.router.navigateByUrl(`/list/${this.readingListId()}`);
+        this.reloadReadingList();
+        this.getListItems();
+        this.list.refresh();
         break;
       case 'none':
         break;
     }
   }
 
-  shouldRenderReadingListAction(action: ActionItem<ReadingList>, entity: ReadingList, user: User) {
-    switch (action.action) {
-      case Action.Promote:
-        return !entity.promoted;
-      case Action.UnPromote:
-          return entity.promoted;
-      default:
-        return true;
-    }
-  }
-
   editReadingList(readingList: ReadingList) {
     if (!readingList) return;
-    this.actionService.editReadingList(readingList, (readingList: ReadingList) => {
-      // Reload information around list
-      this.readingListService.getReadingList(this.readingListId()).subscribe(rl => {
-        this.readingList.set(rl!);
-      });
+    this.actionService.editReadingList(readingList, () => this.reloadReadingList());
+  }
+
+  private reloadReadingList() {
+    this.readingListService.getReadingList(this.readingListId()).subscribe(rl => {
+      this.readingList.set(rl!);
     });
   }
 
@@ -365,14 +351,15 @@ export class ReadingListDetailComponent implements OnInit {
 
     if (!await this.confirmService.confirm(translate('toasts.confirm-delete-read-from-readinglist'))) return;
 
+    const count = this.items().length;
     this.isLoading.set(true);
-    this.readingListService.removeRead(this.readingList().id).subscribe((resp) => {
-      if (resp === 'Nothing to remove') {
+    this.readingListService.removeRead(this.readingList().id).pipe(
+      switchMap(() => this.loadListItems()),
+      finalize(() => this.isLoading.set(false)),
+    ).subscribe(() => {
+      if (this.items().length === count) {
         this.toastr.info(translate('toasts.nothing-to-remove'));
-        return;
       }
-
-      this.getListItems();
     });
   }
 

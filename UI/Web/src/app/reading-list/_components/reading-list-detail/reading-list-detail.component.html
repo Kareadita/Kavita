@@ -68,7 +68,7 @@
                 </div>
 
 
-                @if (isOwnedReadingList()) {
+                @if (canEdit()) {
                   <div class="col-auto ms-2">
                     <button class="btn btn-actions" (click)="editReadingList(rl)" [ngbTooltip]="t('edit-alt')">
                       <span><i class="fa fa-pen" aria-hidden="true"></i></span>
@@ -79,13 +79,13 @@
 
                 <div class="col-auto ms-2">
                   <div class="card-actions btn-actions" [ngbTooltip]="t('more-alt')">
-                    <app-card-actionables [entity]="rl" [actions]="actions()" [labelBy]="rl.title"
+                    <app-card-actionables [entity]="rl" [actions]="actions" [labelBy]="rl.title"
                                           iconClass="fa-ellipsis-h" btnClass="btn"
                                           (actionHandler)="handleReadingListActionCallback($event)" />
                   </div>
                 </div>
 
-                @if (isOwnedReadingList()) {
+                @if (canEdit()) {
                   <div class="col-auto ms-2 d-none d-md-block btn-actions">
                     <button [class]="formGroup.edit().value() ? 'btn btn-primary' : 'btn btn-icon'" (click)="toggleReorder()" [ngbTooltip]="t('reorder-alt')">
                       <i class="fa-solid fa-list-ol" aria-hidden="true"></i>
@@ -171,7 +171,7 @@
               <div class="row g-0">
 
                 @if (formGroup.edit().value()) {
-                  @if (!rl.promoted && this.isOwnedReadingList()) {
+                  @if (!rl.promoted && canEdit()) {
                     <div class="col-auto">
                       <button class="btn btn-sm btn-outline-danger" (click)="removeRead()">
                         <i class="fa fa-check me-1" aria-hidden="true"></i>

@@ -128,7 +128,7 @@ export class EntityTitleService {
 
   /** The years it covers, or its owner */
   readingListSubtitle(list: ReadingList): string {
-    if (!list.startingYear) return list.ownedUserName;
+    if (!list.startingYear) return list.ownerUserName;
     return list.endingYear > list.startingYear ? `${list.startingYear} - ${list.endingYear}` : `${list.startingYear}`;
   }
 

@@ -23,6 +23,7 @@ import {Action} from "../_models/actionables/action";
 import {ActionResultCallback} from "../_models/actionables/action-result";
 import {ChapterGroup, getGroupProgress} from "../_models/card/card-entity";
 import {SettingsService} from "../admin/settings.service";
+import {ReadingListService} from './reading-list.service';
 
 
 /**
@@ -38,6 +39,7 @@ export class ActionFactoryService {
   private deviceService = inject(DeviceService);
   private actionService = inject(ActionService);
   private settingsService = inject(SettingsService);
+  private readonly readingListService = inject(ReadingListService);
 
   private libraryActions: Array<ActionItem<Library>> = [];
   private seriesActions: Array<ActionItem<Series>> = [];
@@ -119,8 +121,26 @@ export class ActionFactoryService {
     return this.applyCallbackToList(
       this.readingListActions,
       (action, entity) => this.actionService.handleReadingListAction(action, entity),
-      shouldRenderFunc
+      (action, entity, user) => this.canRunOnReadingList(action, entity) && shouldRenderFunc(action, entity, user)
     );
+  }
+
+  /** The bulk menu has no entity */
+  private canRunOnReadingList(action: ActionItem<ReadingList>, readingList: ReadingList | null) {
+    if (!readingList) return true;
+
+    switch (action.action) {
+      case Action.Edit:
+      case Action.RefreshMetadata:
+      case Action.Delete:
+        return this.readingListService.canEdit(readingList);
+      case Action.Promote:
+        return !readingList.promoted && this.readingListService.canPromote(readingList);
+      case Action.UnPromote:
+        return readingList.promoted && this.readingListService.canPromote(readingList);
+      default:
+        return true;
+    }
   }
 
   getCollectionTagActions(shouldRenderFunc: ActionShouldRenderFunc<UserCollection> = this.basicReadRender) {
