@@ -56,6 +56,7 @@ public static class LogLevelOptions
             .Enrich.FromLogContext()
             .Enrich.WithThreadId()
             .Enrich.With(new ApiKeyEnricher())
+            .Enrich.With(new JobIdEnricher())
             .WriteTo.Console(new MessageTemplateTextFormatter(OutputTemplate))
             .WriteTo.File(LogFile,
                 shared: true,
