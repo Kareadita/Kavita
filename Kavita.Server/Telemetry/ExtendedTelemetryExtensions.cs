@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using HtmlAgilityPack;
+using Kavita.Database;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -25,6 +26,9 @@ public static class ExtendedTelemetryExtensions
         services.AddHttpClient(FaroForwarder.HttpClientName).RemoveAllLoggers();
         services.AddSingleton<FaroForwarder>();
         services.AddHostedService(sp => sp.GetRequiredService<FaroForwarder>());
+
+        services.ConfigureDbContext<DataContext>((sp, options) =>
+            options.AddInterceptors(ActivatorUtilities.CreateInstance<SlowQueryInterceptor>(sp)));
 
         return services;
     }

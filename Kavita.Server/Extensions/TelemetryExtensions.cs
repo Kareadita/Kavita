@@ -45,7 +45,8 @@ public static class TelemetryExtensions
             .AddSingleton<IKavitaPlusMetrics, KavitaPlusMetrics>()
             .AddSingleton<IFolderWatcherMetrics, FolderWatcherMetrics>()
             .AddSingleton<IKoboMetrics, KoboMetrics>()
-            .AddSingleton<IImageMetrics, ImageMetrics>();
+            .AddSingleton<IImageMetrics, ImageMetrics>()
+            .AddSingleton<IDatabaseMetrics, DatabaseMetrics>();
 
         services.AddTransient<MetricFileHandler>();
         services.AddHttpClient(OtelMetricExporterHttpClientName)

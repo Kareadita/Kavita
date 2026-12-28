@@ -28,7 +28,7 @@ public static class ApplicationServiceExtensions
     {
         services.AddSqliteCache("config/cache.db");
 
-        services.AddDbContextPool<DataContext>(options =>
+        services.AddDbContextPool<DataContext>((sp, options) =>
         {
             options.UseSqlite("Data source=config/kavita.db", builder =>
             {
@@ -38,7 +38,7 @@ public static class ApplicationServiceExtensions
                 // otherwise EF cancels the command before SQLite's writer-lock wait can finish.
                 builder.CommandTimeout(60);
             });
-            options.AddInterceptors(new SqlitePragmaInterceptor());
+            options.AddInterceptors(new SqlitePragmaInterceptor(), ActivatorUtilities.CreateInstance<QueryMetricsInterceptor>(sp));
             options.EnableDetailedErrors();
             options.EnableSensitiveDataLogging();
             options.ConfigureWarnings(warnings =>
