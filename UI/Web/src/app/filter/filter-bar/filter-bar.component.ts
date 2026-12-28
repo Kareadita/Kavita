@@ -4,8 +4,8 @@ import {translate, TranslocoDirective} from '@jsverse/transloco';
 import {ToastrService} from '@openng/ngx-toastr';
 import {EMPTY} from 'rxjs';
 import {catchError} from 'rxjs/operators';
-import {countRules, getSort, getUsableSorts} from '../../_helpers/filter-tree';
-import {FilteredList} from '../../_helpers/filtered-list';
+import {countRules, getUsableSorts} from '../../_helpers/filter-tree';
+import {PageFilter} from '../../_helpers/page-filter';
 import {FieldCatalogue} from '../../_models/metadata/v3/field-catalogue';
 import {FilterSort} from '../../_models/metadata/v3/filter';
 import {FilterEntity} from '../../_models/metadata/v3/filter-entity';
@@ -32,16 +32,15 @@ export class FilterBarComponent {
   private readonly toastr = inject(ToastrService);
   protected readonly breakpointService = inject(BreakpointService);
 
-  list = input.required<FilteredList<FilterEntity>>();
+  list = input.required<PageFilter<FilterEntity>>();
   /** Offers to switch between series and issues. The page then gets a filter for the other entity */
   canSwitchEntity = input(false);
 
   // The error interceptor has already shown the reason
   protected readonly catalogue = toSignal(this.filterService.getCatalogue().pipe(catchError(() => EMPTY)));
-  protected readonly sort = computed(() => getSort(this.list().filter()));
   protected readonly sorts = computed(() => {
     const catalogue = this.catalogue();
-    return catalogue ? getUsableSorts(this.list().filter(), catalogue) : [];
+    return catalogue ? getUsableSorts(this.list().filter(), catalogue, this.list().scope) : [];
   });
   /** A library page always has its own rule, and counting that would say it is filtered */
   protected readonly ruleCount = computed(() => this.list().hasDefaultRules() ? 0 : countRules(this.list().filter().root));

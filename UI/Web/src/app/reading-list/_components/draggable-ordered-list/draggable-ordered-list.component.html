@@ -43,8 +43,8 @@
             <div class="align-middle" [ngClass]="{'accessibility-padding': accessibilityMode(), 'bulk-padding': bulkMode()}">
               @if (accessibilityMode()) {
                 <label for="reorder-{{idx}}" class="form-label visually-hidden">{{t('reorder-label')}}</label>
-                <input id="reorder-{{idx}}" class="form-control manual-input" type="number" inputmode="numeric" min="0"
-                       [max]="localItems().length - 1" [value]="item.order"
+                <input id="reorder-{{idx}}" class="form-control manual-input" type="number" inputmode="numeric" min="1"
+                       [max]="localItems().length" [value]="item.order + 1"
                        (focusout)="updateIndex(idx, item)" (keydown.enter)="updateIndex(idx, item)" aria-describedby="instructions">
               }
 

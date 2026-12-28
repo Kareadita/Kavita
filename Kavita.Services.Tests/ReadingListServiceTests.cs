@@ -181,6 +181,38 @@ public class ReadingListServiceTests(ITestOutputHelper outputHelper): AbstractDb
     }
     #endregion
 
+    [Fact]
+    public async Task UpdateReadingListOrder_ItemsLeftOutKeepTheirOrderAtTheEnd()
+    {
+        var (unitOfWork, context, mapper) = await CreateDatabase();
+        var (readingListService, _) = Setup(unitOfWork, context, mapper);
+
+        var chapters = Enumerable.Range(1, 5).Select(n => new ChapterBuilder($"{n}").Build()).ToList();
+        var series = new SeriesBuilder("Batman")
+            .WithMetadata(new SeriesMetadataBuilder().Build())
+            .WithVolume(new VolumeBuilder(Parser.LooseLeafVolume).WithChapters(chapters).Build())
+            .Build();
+        var user = new AppUserBuilder("majora2007", "").WithLibrary(new LibraryBuilder("Test Lib", LibraryType.Comic).WithSeries(series).Build()).Build();
+        context.AppUser.Add(user);
+        await context.SaveChangesAsync();
+
+        var list = new ReadingListBuilder("test").WithAppUserId(user.Id).Build();
+        list.Items = chapters.Select((c, i) => new ReadingListItemBuilder(i, series.Id, c.VolumeId, c.Id).Build()).ToList();
+        context.ReadingList.Add(list);
+        await context.SaveChangesAsync();
+        var ids = list.Items.OrderBy(i => i.Order).Select(i => i.Id).ToList();
+
+        // 999 is not in the list, and items 2 and 4 are left out, as when the owner lost access to their library
+        await readingListService.UpdateReadingListOrder(new UpdateReadingListOrderDto
+        {
+            ReadingListId = list.Id, ReadingListItemIds = [ids[4], 999, ids[0], ids[4], ids[2]],
+        });
+
+        var stored = (await unitOfWork.ReadingListRepository.GetReadingListItemsByIdAsync(list.Id)).ToList();
+        Assert.Equal([ids[4], ids[0], ids[2], ids[1], ids[3]], stored.Select(i => i.Id));
+        Assert.Equal([0, 1, 2, 3, 4], stored.Select(i => i.Order));
+    }
+
     #region UpdateReadingListItemPosition
 
 

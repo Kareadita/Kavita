@@ -11,6 +11,7 @@ import {
   createRule,
   includesScope,
   isSameFilter,
+  needsScopeToSort,
   withNewIds,
   withOfferedComparisons,
   withoutIds,
@@ -102,6 +103,11 @@ export class FilterV3Service {
     });
   }
 
+  /** The issues of a reading list that match, in the filter's order. The scope has to name the list */
+  getReadingListChapterIds(request: FilterRequest): Observable<number[]> {
+    return this.httpClient.post<number[]>(`${this.baseUrl}/chapters/ids`, this.toRequestBody(request));
+  }
+
   getPage<E extends FilterEntity>(request: FilterRequest<E>, pageNum?: number, pageSize?: number,
                                   options: PageOptions = {}): Observable<PaginatedResult<FilterResults[E][]>> {
     let params = this.utilityService.addPaginationIfExists(new HttpParams().set('context', options.context ?? QueryContext.None), pageNum, pageSize);
@@ -128,6 +134,11 @@ export class FilterV3Service {
 
   encode(filter: Filter): Observable<string> {
     return this.httpClient.post<string>(`${this.baseUrl}/encode`, this.toFilterBody(filter), TextResonse);
+  }
+
+  /** For a link to the page that applies this scope itself */
+  encodeForPage(filter: Filter, scope: FilterRule[]): Observable<string> {
+    return this.encode(needsScopeToSort(filter) ? withScope(filter, scope) : filter);
   }
 
   /** Reads v2 strings too, and returns them as v3 */
@@ -158,7 +169,8 @@ export class FilterV3Service {
 
   /** Stores the changes to an open smart filter */
   updateSaved(open: OpenSavedFilter, changed: Filter, scope: FilterRule[]): Observable<OpenSavedFilter> {
-    const stored = {...changed, name: open.saved.name};
+    const dropsSort = !open.includesScope && needsScopeToSort(changed);
+    const stored = {...changed, name: open.saved.name, sort: dropsSort ? null : changed.sort};
     return this.save(open.includesScope ? withScope(stored, scope) : stored).pipe(map(saved => ({...open, saved, stored})));
   }
 
@@ -189,10 +201,11 @@ export class FilterV3Service {
   /**
    * Puts the filter in the address bar without loading the page again, so a reload or a shared link shows the same results
    * @param defaultFilter What the page shows without a filter in its link
+   * @param scope Rules the page applies itself
    */
-  updateUrl(filter: Filter, defaultFilter: Filter, options: FilterLinkOptions = {}): Observable<void> {
-    const needsNoLink = !options.savedFilterId && isSameFilter(filter, defaultFilter);
-    const query$ = needsNoLink ? of('') : this.encode(filter).pipe(map(encoded => toFilterQuery(encoded, options)));
+  updateUrl(filter: Filter, defaultFilter: Filter, scope: FilterRule[], options: FilterLinkOptions = {}): Observable<void> {
+    const needsNoLink = !options.savedFilterId && isSameFilter(filter, defaultFilter, scope);
+    const query$ = needsNoLink ? of('') : this.encodeForPage(filter, scope).pipe(map(encoded => toFilterQuery(encoded, options)));
     return query$.pipe(map(query => {
       const [address, tab] = this.location.path(true).split('#');
       const path = address.split('?')[0];

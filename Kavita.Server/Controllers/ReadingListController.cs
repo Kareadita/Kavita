@@ -172,6 +172,30 @@ public class ReadingListController(
     }
 
     /// <summary>
+    /// Stores a new order for the whole list
+    /// </summary>
+    /// <param name="dto"></param>
+    /// <returns></returns>
+    [HttpPost("update-order")]
+    [DisallowRole(PolicyConstants.ReadOnlyRole)]
+    public async Task<ActionResult> UpdateListOrder(UpdateReadingListOrderDto dto)
+    {
+        var ct = HttpContext.RequestAborted;
+        var user = await readingListService.UserHasReadingListAccess(dto.ReadingListId, Username!);
+        if (user == null)
+        {
+            return BadRequest(await localizationService.TranslateAsync(UserId, "reading-list-permission"));
+        }
+
+        await readingListService.UpdateReadingListOrder(dto);
+
+        await eventHub.SendMessageAsync(MessageFactory.ReadingListUpdated,
+            MessageFactory.ReadingListUpdatedEvent(dto.ReadingListId), false, ct);
+
+        return Ok();
+    }
+
+    /// <summary>
     /// Deletes a list item from the list. Item orders will update as a result.
     /// </summary>
     /// <param name="dto"></param>

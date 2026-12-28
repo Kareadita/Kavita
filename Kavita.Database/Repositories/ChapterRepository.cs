@@ -503,6 +503,18 @@ public class ChapterRepository(DataContext context, IMapper mapper) : IChapterRe
         return await filtered.ToJumpKeysAsync(userId, SortFieldOf(request), request.Filter.Sort?.IsAscending ?? true, request.Filter.Limit, ct);
     }
 
+    public async Task<List<int>> GetReadingListFilterIdsAsync(int userId, FilterV3RequestDto request, CancellationToken ct = default)
+    {
+        if (!FilterV3Validator.IsWithinReadingLists(request.Filter, request.Scope))
+        {
+            throw new KavitaException("smart-filter-invalid");
+        }
+
+        return await SortAndLimit(await FilteredChapters(userId, request, QueryContext.None, ct), userId, request)
+            .Select(c => c.Id)
+            .ToListAsync(ct);
+    }
+
     public async Task<List<VolumeGroupDto>> GetFilterVolumeGroupsAsync(int userId, FilterV3RequestDto request, QueryContext queryContext = QueryContext.None,
         CancellationToken ct = default)
     {

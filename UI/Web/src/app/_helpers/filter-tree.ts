@@ -95,28 +95,36 @@ export function countRules(node: FilterNode): number {
   return node.type === FilterNodeType.Rule ? 1 : node.children.reduce((total, child) => total + countRules(child), 0);
 }
 
-export function getSort(filter: Filter): FilterSort {
-  return filter.sort ?? {field: defaultSortFields[filter.entity], isAscending: true};
+/** @param scope Rules the page applies itself */
+export function getSort(filter: Filter, scope: FilterRule[] = []): FilterSort {
+  if (filter.sort) return filter.sort;
+
+  const isOneList = filter.entity === FilterEntity.Chapter && namesOneValue(filter.root, scope, ChapterFieldKey.ReadingLists);
+  return {field: isOneList ? FilterSortKey.ChapterReadingListOrder : defaultSortFields[filter.entity], isAscending: true};
 }
 
 /** The sorts this filter can use. Reading list order needs a rule that puts every result in one list */
-export function getUsableSorts(filter: Filter, catalogue: FieldCatalogue): FilterSortOption[] {
+export function getUsableSorts(filter: Filter, catalogue: FieldCatalogue, scope: FilterRule[]): FilterSortOption[] {
   const sorts = catalogue.entities.find(e => e.value === filter.entity)?.sorts ?? [];
-  return sorts.filter(sort => !sort.requiresField || namesOneValue(filter.root, sort.requiresField));
+  return sorts.filter(sort => !sort.requiresField || namesOneValue(filter.root, scope, sort.requiresField));
 }
 
 /** Goes back to the default sort when the rule the sort needs is gone */
-export function dropUnusableSort<E extends FilterEntity>(filter: Filter<E>, catalogue: FieldCatalogue): Filter<E> {
-  if (!filter.sort || getUsableSorts(filter, catalogue).some(sort => sort.value === filter.sort!.field)) return filter;
+export function dropUnusableSort<E extends FilterEntity>(filter: Filter<E>, catalogue: FieldCatalogue, scope: FilterRule[]): Filter<E> {
+  if (!filter.sort || getUsableSorts(filter, catalogue, scope).some(sort => sort.value === filter.sort!.field)) return filter;
   return {...filter, sort: null};
 }
 
-// Mirrors FilterV3Validator.OrderingReadingListId on the server
-function namesOneValue(root: FilterGroup, field: string): boolean {
-  if (root.op !== FilterOperator.And) return false;
+/** Whether the sort only works beside the page's scope. The server refuses to store or link such a filter without it */
+export function needsScopeToSort(filter: Filter): boolean {
+  return filter.sort?.field === FilterSortKey.ChapterReadingListOrder && !namesOneValue(filter.root, [], ChapterFieldKey.ReadingLists);
+}
 
-  const values = root.children
-    .filter(child => child.type === FilterNodeType.Rule)
+// Mirrors FilterV3Validator.OrderingReadingListId on the server
+function namesOneValue(root: FilterGroup, scope: FilterRule[], field: string): boolean {
+  const rootRules = root.op === FilterOperator.And ? root.children.filter(child => child.type === FilterNodeType.Rule) : [];
+
+  const values = [...scope, ...rootRules]
     .filter(rule => rule.field === field && (rule.comparison === FilterRuleComparison.Contains || rule.comparison === FilterRuleComparison.Equal))
     .flatMap(getListValues);
   return new Set(values).size === 1;
@@ -170,9 +178,12 @@ export function dropUnusableRules<E extends FilterEntity>(filter: Filter<E>, cat
   return {...filter, root: prune(filter.root)};
 }
 
-/** Whether both filters give the same results in the same order. Ignores the name */
-export function isSameFilter(a: Filter, b: Filter): boolean {
-  return JSON.stringify(toComparable(a)) === JSON.stringify(toComparable(b));
+/**
+ * Whether both filters give the same results in the same order. Ignores the name
+ * @param scope Rules the page applies itself, which can change the default sort
+ */
+export function isSameFilter(a: Filter, b: Filter, scope: FilterRule[] = []): boolean {
+  return JSON.stringify(toComparable(a, scope)) === JSON.stringify(toComparable(b, scope));
 }
 
 /** Whether the filter holds every rule of a page's scope, where they apply to all results */
@@ -294,7 +305,8 @@ function isSameRule(node: FilterNode, rule: FilterRule): boolean {
   return node.type === FilterNodeType.Rule && node.field === rule.field && node.comparison === rule.comparison && node.value === rule.value;
 }
 
-function toComparable(filter: Filter) {
+function toComparable(filter: Filter, scope: FilterRule[]) {
+  const sort = getSort(filter, scope);
   const node = (n: FilterNode): unknown => n.type === FilterNodeType.Group
     ? [n.children.length > 0 ? n.op : null, n.children.map(node)]
     : [n.field, n.comparison, n.value];
@@ -302,7 +314,7 @@ function toComparable(filter: Filter) {
   return [
     filter.entity,
     node(filter.root),
-    [getSort(filter).field, getSort(filter).isAscending],
+    [sort.field, sort.isAscending],
     filter.limit,
     filter.collapseSeriesRelationships ?? null,
   ];

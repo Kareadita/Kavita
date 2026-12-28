@@ -3561,7 +3561,8 @@
         "remove": "{{common.remove}}",
         "read": "{{common.read}}",
         "released-label": "Released: {{date}}",
-        "pages-count": "{{series-detail.pages-count}}"
+        "pages-count": "{{series-detail.pages-count}}",
+        "place-alt": "Place in the list: {{place}}"
     },
 
     "stream-list-item": {
@@ -3597,7 +3598,13 @@
         "reorder-alt": "Reorder Items",
         "loading-alt": "{{pdf-reader.loading-message}}",
         "tags-title": "{{metadata-fields.tags-title}}",
-        "filter-label": "{{common.filter}}"
+        "filter-label": "Search this list",
+        "save-order": "Save as list order",
+        "no-data-filtered": "{{common.no-data-filtered}}",
+        "no-data-filtered-description": "{{common.no-data-filtered-description}}",
+        "clear": "{{common.clear}}",
+        "open-failed": "{{card-detail-layout.open-failed}}",
+        "retry": "{{card-detail-layout.retry}}"
     },
 
     "events-widget": {
@@ -5241,6 +5248,8 @@
         "cbl-remap-rule-promoted": "Rule promoted to global",
         "cbl-remap-rule-demoted": "Rule demoted to user scope",
         "confirm-delete-read-from-readinglist": "Are you sure you want to remove all read issues from this reading list? This cannot be undone.",
+        "confirm-save-reading-list-order": "Are you sure you want to save this order to the reading list? It replaces the current order for everyone who can see the list. This cannot be undone.",
+        "reading-list-order-saved": "List order saved",
         "reading-list-sync-enqueued": "The Reading List has been enqueued for sync.",
         "confirm-rerun-backfill": "You've already generated scrobble events for {{provider}} at least once. Backfilling may delay scrobbling of recent read events. Are you sure you want to continue?",
         "change-email-success": "A confirmation link was sent to your new address. Click it to complete the change.",

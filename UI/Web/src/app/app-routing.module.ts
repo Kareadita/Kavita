@@ -83,7 +83,7 @@ export const routes: Routes = [
         runGuardsAndResolvers: 'always',
         canActivate: [authGuard],
         data: {titleField: 'readingList', titleProp: 'title', reuseRoute: false, isDetail: true},
-        resolve: { readingList: readingListResolver },
+        resolve: { readingList: readingListResolver, filter: filterV3Resolver },
         loadComponent: () => import('./reading-list/_components/reading-list-detail/reading-list-detail.component').then(c => c.ReadingListDetailComponent)
       },
       {

@@ -89,19 +89,32 @@ public static class FilterV3Validator
     /// </returns>
     public static int? OrderingReadingListId(FilterV3Dto filter, IEnumerable<FilterRuleDto>? scope = null)
     {
+        var ids = NamedReadingLists(filter, scope);
+
+        return ids.Count == 1 && int.TryParse(ids[0], out var id) ? id : null;
+    }
+
+    /// <summary>
+    /// Every result sits in a reading list the filter names, so there are never more results than those lists hold
+    /// </summary>
+    public static bool IsWithinReadingLists(FilterV3Dto filter, IEnumerable<FilterRuleDto>? scope = null)
+    {
+        return NamedReadingLists(filter, scope).Count > 0;
+    }
+
+    private static List<string> NamedReadingLists(FilterV3Dto filter, IEnumerable<FilterRuleDto>? scope)
+    {
         var listKey = ChapterFieldKeys.Fields[ChapterFilterField.ReadingLists];
         var rootRules = filter.Root?.Op == FilterCombination.And
             ? filter.Root.Children.OfType<FilterRuleDto>()
             : [];
 
-        var ids = (scope ?? [])
+        return (scope ?? [])
             .Concat(rootRules)
             .Where(rule => rule.Field == listKey && rule.Comparison is FilterComparison.Contains or FilterComparison.Equal)
             .SelectMany(rule => SplitList(rule.Value ?? string.Empty))
             .Distinct()
             .ToList();
-
-        return ids.Count == 1 && int.TryParse(ids[0], out var id) ? id : null;
     }
 
     private static bool IsSortKey(FilterEntityType entity, string key)

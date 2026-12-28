@@ -156,6 +156,7 @@ public class EndpointAccessTests
         ["ReadingListController.UpdateListByVolume(UpdateReadingListByVolumeDto):UpdateReadingListByVolumeDto.SeriesId"] = "Ignored, AddChaptersToReadingList reads it from each chapter",
         ["ReadingListController.UpdateListByVolume(UpdateReadingListByVolumeDto):UpdateReadingListByVolumeDto.VolumeId"] = "HasAccessToVolume in body",
         ["ReadingListController.UpdateListItemPosition(UpdateReadingListPosition):UpdateReadingListPosition.ReadingListId"] = "UserHasReadingListAccess in body",
+        ["ReadingListController.UpdateListOrder(UpdateReadingListOrderDto):UpdateReadingListOrderDto.ReadingListId"] = "UserHasReadingListAccess in body",
         ["ReadingProfileController.BulkAddReadingProfile(BulkSetSeriesProfiles):BulkSetSeriesProfiles.SeriesIds"] = "HasAccessToSeries (all ids) in body",
         ["ReadingProfileController.CreateReadingProfile(UserReadingProfileDto):UserReadingProfileDto.LibraryIds"] = "Not read, UpdateReaderProfileFields ignores id lists",
         ["ReadingProfileController.CreateReadingProfile(UserReadingProfileDto):UserReadingProfileDto.SeriesIds"] = "Not read, UpdateReaderProfileFields ignores id lists",

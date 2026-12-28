@@ -85,6 +85,11 @@ export class ReadingListService {
     return this.httpClient.post(this.baseUrl + 'readinglist/update-position', {readingListId, readingListItemId, fromPosition, toPosition}, TextResonse);
   }
 
+  /** Stores a new order for the whole list */
+  updateOrder(readingListId: number, readingListItemIds: number[]) {
+    return this.httpClient.post<void>(this.baseUrl + 'readinglist/update-order', {readingListId, readingListItemIds});
+  }
+
   deleteItem(readingListId: number, readingListItemId: number) {
     return this.httpClient.post(this.baseUrl + 'readinglist/delete-item', {readingListId, readingListItemId}, TextResonse);
   }

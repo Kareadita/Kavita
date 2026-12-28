@@ -1,8 +1,20 @@
+:host {
+  // Lets a long series name end in dots instead of pushing the row off a phone
+  min-width: 0;
+}
+
 .reading-list-item {
   display: flex;
   flex-direction: row;
   gap: 0.75rem;
   padding: 0.5rem 0;
+}
+
+.place {
+  // Room for four digits, so covers line up in long lists
+  min-width: 2.25rem;
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
 }
 
 .image-container {

@@ -457,6 +457,28 @@ public class ChapterRepositoryFilterTests(ITestOutputHelper outputHelper) : Abst
     }
 
     [Fact]
+    public async Task ReadingListFilterIds_EqualThePagedResults()
+    {
+        var data = await Setup();
+        var repository = data.UnitOfWork.ChapterRepository;
+        await Assert.ThrowsAsync<KavitaException>(() => repository.GetReadingListFilterIdsAsync(data.ReaderId, Request(FilterCombination.And)));
+
+        foreach (var userId in new[] { data.ReaderId, data.TeenId })
+        {
+            foreach (var isAscending in new[] { true, false })
+            {
+                var request = Request(FilterCombination.And, Rule(SeriesFilterField.Genres, FilterComparison.Contains, data.HorrorId));
+                request.Scope = [Rule(ChapterFilterField.ReadingLists, FilterComparison.Contains, data.ReadersListId)];
+                request.Filter.Sort = ChapterFieldKeys.Sort(ChapterSortField.Number, isAscending);
+
+                var paged = await repository.GetChapterDtoForFilterAsync(userId, new UserParams(), request);
+
+                Assert.Equal(paged.Select(c => c.Id), await repository.GetReadingListFilterIdsAsync(userId, request));
+            }
+        }
+    }
+
+    [Fact]
     public async Task V3_Chapter_ReadingListScope_NoSort_DefaultsToListOrder()
     {
         var data = await Setup();

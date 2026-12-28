@@ -17,7 +17,7 @@ import {ToastrService} from '@openng/ngx-toastr';
 import {connect, map, merge, Observable, of, switchMap, takeUntil, timer} from 'rxjs';
 import {catchError} from 'rxjs/operators';
 import {ConvertedFilter, convertEntity, dropUnusableRules, dropUnusableSort, getSort, getUsableSorts, isSameFilter, withScope} from '../../_helpers/filter-tree';
-import {FilterScopes} from '../../_helpers/filtered-list';
+import {FilterScopes} from '../../_helpers/page-filter';
 import {FieldCatalogue} from '../../_models/metadata/v3/field-catalogue';
 import {Filter, FilterSort} from '../../_models/metadata/v3/filter';
 import {FilterEntity} from '../../_models/metadata/v3/filter-entity';
@@ -84,8 +84,9 @@ export class FilterDrawerComponent {
   /** An opened smart filter can be for people, lists or annotations, which have no such switch */
   protected readonly showsEntitySwitch = computed(() =>
     this.canSwitchEntity() && [FilterEntity.Series, FilterEntity.Chapter].includes(this.draft().entity));
-  protected readonly sort = computed(() => getSort(this.draft()));
-  protected readonly sorts = computed(() => getUsableSorts(this.draft(), this.catalogue()));
+  private readonly draftScope = computed(() => this.scopeFor(this.draft().entity));
+  protected readonly sort = computed(() => getSort(this.draft(), this.draftScope()));
+  protected readonly sorts = computed(() => getUsableSorts(this.draft(), this.catalogue(), this.draftScope()));
   protected readonly hasRules = computed(() => this.draft().root.children.length > 0);
   protected readonly collapsesRelated = computed(() =>
     this.draft().collapseSeriesRelationships ?? this.accountService.currentUser()?.preferences.collapseSeriesRelationships ?? false);
@@ -98,7 +99,7 @@ export class FilterDrawerComponent {
   protected openFilter = linkedSignal(() => this.savedFilter());
   protected readonly isEdited = computed(() => {
     const open = this.openFilter();
-    return open !== null && !isSameFilter(open.stored, this.draft());
+    return open !== null && !isSameFilter(open.stored, this.draft(), this.draftScope());
   });
   protected readonly canSave = computed(() => !this.accountService.hasReadOnlyRole());
   protected readonly updatableFilter = computed(() => {
@@ -112,8 +113,8 @@ export class FilterDrawerComponent {
   });
   protected readonly savedFilters = toSignal(this.filterService.getSavedFilters().pipe(catchError(() => of([]))), {initialValue: []});
   protected readonly openableFilters = computed(() => this.savedFilters().filter(saved => saved.filter !== null));
-  protected readonly usableDraft = computed(() => dropUnusableSort(dropUnusableRules(this.draft(), this.catalogue()), this.catalogue()));
-  protected readonly filterToSave = computed(() => withScope(this.usableDraft(), this.scopeFor(this.draft().entity)));
+  protected readonly usableDraft = computed(() => dropUnusableSort(dropUnusableRules(this.draft(), this.catalogue()), this.catalogue(), this.draftScope()));
+  protected readonly filterToSave = computed(() => withScope(this.usableDraft(), this.draftScope()));
 
   /** Undefined when it is not known, so the button does not promise a number */
   protected count = signal<number | undefined>(undefined);
@@ -195,7 +196,7 @@ export class FilterDrawerComponent {
 
     // Encoding also validates, so a filter the server refuses keeps the drawer and its edits open
     this.isBusy.set(true);
-    this.filterService.encode(filter).subscribe({
+    this.filterService.encodeForPage(filter, this.draftScope()).subscribe({
       next: () => this.closeWith({filter, savedFilter: this.openFilter()}),
       error: () => this.isBusy.set(false),
     });
@@ -217,7 +218,7 @@ export class FilterDrawerComponent {
 
   protected saveChanges(open: OpenSavedFilter) {
     this.isBusy.set(true);
-    this.filterService.updateSaved(open, this.usableDraft(), this.scopeFor(this.draft().entity)).subscribe({
+    this.filterService.updateSaved(open, this.usableDraft(), this.draftScope()).subscribe({
       next: savedFilter => {
         this.toastr.success(translate('toasts.smart-filter-changes-saved', {name: savedFilter.saved.name}));
         this.closeWith({filter: savedFilter.stored, savedFilter});
@@ -243,7 +244,7 @@ export class FilterDrawerComponent {
   private changeRules(root: FilterGroup, undo: UndoStep | null) {
     this.undo.set(undo);
     this.switched.set(null);
-    this.draft.update(draft => dropUnusableSort({...draft, root}, this.catalogue()));
+    this.draft.update(draft => dropUnusableSort({...draft, root}, this.catalogue(), this.scopeFor(draft.entity)));
   }
 
   private restoreEntity(before: Filter) {

@@ -13,7 +13,7 @@ import {
   viewChild
 } from '@angular/core';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
-import {DecimalPipe, DOCUMENT, Location, NgClass, NgStyle} from '@angular/common';
+import {DecimalPipe, DOCUMENT, Location, NgStyle} from '@angular/common';
 import {ToastrService} from '@openng/ngx-toastr';
 import {
   DraggableOrderedListComponent,
@@ -73,6 +73,12 @@ import {LibraryType} from "../../../_models/library/library";
 import {LibraryService} from "../../../_services/library.service";
 import {ReaderService} from "../../../_services/reader.service";
 import {disabled, form, FormField} from "@angular/forms/signals";
+import {FilteredRows} from "../../../_helpers/filtered-rows";
+import {countRules, createRule} from "../../../_helpers/filter-tree";
+import {ChapterFieldKey} from "../../../_models/metadata/v3/chapter-field-key";
+import {FilterRuleComparison} from "../../../_models/metadata/v3/filter-rule";
+import {FilterBarComponent} from "../../../filter/filter-bar/filter-bar.component";
+import {EmptyStateComponent} from "../../../shared/_components/empty-state/empty-state.component";
 
 
 @Component({
@@ -83,10 +89,10 @@ import {disabled, form, FormField} from "@angular/forms/signals";
   imports: [CardActionablesComponent, ImageComponent, NgbDropdown,
     NgbDropdownToggle, NgbDropdownMenu, NgbDropdownItem, ReadMoreComponent, BadgeExpanderComponent,
     LoadingComponent, DraggableOrderedListComponent,
-    ReadingListItemComponent, NgClass, DecimalPipe, TranslocoDirective, ReactiveFormsModule,
+    ReadingListItemComponent, DecimalPipe, TranslocoDirective, ReactiveFormsModule,
     NgbNav, NgbNavContent, NgbNavLink, NgbTooltip,
     RouterLink, NgStyle, NgbNavOutlet, NgbNavItem,
-    PromotedIconComponent, DetailsTabComponent, TabTitlePipe, FormField]
+    PromotedIconComponent, DetailsTabComponent, TabTitlePipe, FormField, FilterBarComponent, EmptyStateComponent]
 })
 export class ReadingListDetailComponent implements OnInit {
   private readonly document = inject<Document>(DOCUMENT);
@@ -144,7 +150,22 @@ export class ReadingListDetailComponent implements OnInit {
     .filter(action => this.readingListService.actionListFilter(action, this.readingList(), this.isAdmin())));
   isAdmin = this.accountService.hasAdminRole;
   isLoading = signal(false);
-  accessibilityMode = computed(() => this.formGroup.accessibilityMode().value() || this.breakpointService.isMobile());
+  protected readonly list = new FilteredRows({
+    scope: [createRule(ChapterFieldKey.ReadingLists, FilterRuleComparison.Contains, `${this.readingList().id}`)],
+  });
+  /** The items the filter leaves. Reading, continuing and the item count always go by the whole list */
+  protected readonly shownItems = computed(() => this.list.pick(this.items()));
+  protected readonly hasNoMatches = computed(() => {
+    if (this.items().length === 0 || this.isLoading() || this.list.isLoading() || this.list.hasFailed()) return false;
+    const matchesText = this.filterFn();
+    return matchesText ? !this.shownItems().some(matchesText) : this.shownItems().length === 0;
+  });
+  accessibilityMode = computed(() => this.isOwnedReadingList() && this.list.isDefault()
+    && (this.formGroup.accessibilityMode().value() || this.breakpointService.isMobile()));
+  /** Only when every item is on the page, and not for a list whose next sync puts its own order back */
+  protected readonly canSaveOrder = computed(() => this.isOwnedReadingList() && !this.readingList().canSync
+    && !this.list.isDefault() && !this.list.isLoading() && !this.list.hasFailed()
+    && countRules(this.list.filter().root) === 0 && this.list.filter().limit === 0 && this.filterFn() === null);
   missingItems = computed(() => {
     const rl = this.readingList();
     if (rl.totalItemsAtImport === 0) return 0;
@@ -154,7 +175,9 @@ export class ReadingListDetailComponent implements OnInit {
 
   libraryTypes = signal<{[key: number]: LibraryType}>({});
   activeTabId = Tabs.Storyline;
-  isOwnedReadingList = computed(() => this.actions().filter(a => a.action === Action.Edit).length > 0);
+  /** An admin can change every list, as on the server */
+  isOwnedReadingList = computed(() => !this.accountService.hasReadOnlyRole()
+    && (this.isAdmin() || this.readingList().ownedUserName === this.accountService.currentUser()?.username));
   rlInfo = signal<ReadingListInfo | null>(null);
   castInfo = signal<IHasCast>({
     characterLocked: false,
@@ -187,7 +210,7 @@ export class ReadingListDetailComponent implements OnInit {
   });
 
   filterFn = computed<((item: ReadingListItem) => boolean) | null>(() => {
-    const text = this.formGroup.filter().value();
+    const text = this.formGroup.filter().value().trim().toLowerCase();
     if (!text) return null;
     return (item: ReadingListItem) => {
       return !!(item.title?.toLowerCase().includes(text)
@@ -206,7 +229,7 @@ export class ReadingListDetailComponent implements OnInit {
     filter: ''
   });
   formGroup = form(this.formModel, path => {
-    disabled(path.accessibilityMode, { when: () => this.breakpointService.isMobile()})
+    disabled(path.accessibilityMode, { when: () => this.breakpointService.isMobile() || !this.list.isDefault()})
   });
 
   trackByIdentity: TrackByFunction<ReadingListItem> = (index, item) => `${item.order}_${item.title}_${item.summary?.length}_${item.pagesRead}_${item.chapterId}`;
@@ -251,7 +274,8 @@ export class ReadingListDetailComponent implements OnInit {
     this.isLoading.set(true);
 
     this.readingListService.getListItems(this.readingListId()).subscribe(items => {
-      this.items.set([...items]);
+      // The stored orders keep a gap where a file was deleted. The server counts places without gaps when an item moves
+      this.items.set(items.map((item, order) => ({...item, order})));
       this.isLoading.set(false);
     });
   }
@@ -312,14 +336,28 @@ export class ReadingListDetailComponent implements OnInit {
   removeItem(removeEvent: ItemRemoveEvent<ReadingListItem>) {
     if (!this.readingList()) return;
     this.readingListService.deleteItem(this.readingList().id, removeEvent.item.id).subscribe(() => {
-      const currentItems = this.items();
-
-      // Delete by id as position isn't accurate (derives from order)
-      const updated = currentItems.filter(i => i.id !== removeEvent.item.id)
-
-      this.items.set(updated);
       this.toastr.success(translate('toasts.item-removed'));
+      // The items after it moved up a place
+      this.getListItems();
     });
+  }
+
+  protected async saveOrder() {
+    if (!await this.confirmService.confirm(translate('toasts.confirm-save-reading-list-order'))) return;
+
+    const items = this.shownItems();
+    this.readingListService.updateOrder(this.readingList().id, items.map(item => item.id)).subscribe(() => {
+      this.items.set(items.map((item, order) => ({...item, order})));
+      this.list.reset();
+      this.toastr.success(translate('toasts.reading-list-order-saved'));
+    });
+  }
+
+  protected clearFilters() {
+    this.formGroup.filter().value.set('');
+    if (!this.list.isDefault()) {
+      this.list.reset();
+    }
   }
 
   async removeRead() {

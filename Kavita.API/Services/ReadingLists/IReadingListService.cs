@@ -16,6 +16,7 @@ public interface IReadingListService
     Task UpdateReadingList(int userId, ReadingList readingList, UpdateReadingListDto dto);
     Task<bool> RemoveFullyReadItems(int readingListId, AppUser user);
     Task<bool> UpdateReadingListItemPosition(UpdateReadingListPosition dto);
+    Task UpdateReadingListOrder(UpdateReadingListOrderDto dto);
     Task<bool> DeleteReadingListItem(UpdateReadingListPosition dto);
     Task<AppUser?> UserHasReadingListAccess(int readingListId, string username);
     Task<bool> DeleteReadingList(int readingListId, AppUser user);

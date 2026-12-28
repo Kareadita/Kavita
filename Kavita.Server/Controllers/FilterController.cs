@@ -275,6 +275,19 @@ public class FilterController(
     }
 
     /// <summary>
+    /// Ids of every chapter in a reading list that matches a v3 filter, in the filter's order
+    /// </summary>
+    /// <remarks>The scope, or an And filter itself, has to name a reading list. Otherwise this is a 400</remarks>
+    /// <param name="request">The same body as <c>v3/chapters</c></param>
+    /// <returns></returns>
+    [HttpPost("v3/chapters/ids")]
+    [SmartFilterErrors]
+    public async Task<ActionResult<List<int>>> GetReadingListChapterIdsV3(FilterV3RequestDto request)
+    {
+        return Ok(await unitOfWork.ChapterRepository.GetReadingListFilterIdsAsync(UserId, request, HttpContext.RequestAborted));
+    }
+
+    /// <summary>
     /// Where the results of a Chapter filter have two or more neighbours of the same volume, for a client that shows them as one card
     /// </summary>
     /// <remarks>Loose chapters and specials are never grouped</remarks>

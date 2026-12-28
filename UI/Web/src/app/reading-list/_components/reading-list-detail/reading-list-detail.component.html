@@ -201,13 +201,18 @@
                 @defer (when activeTabId === Tabs.Storyline; prefetch on idle) {
 
 
-                  @if (items().length > 10 && !isLoading()) {
-                    <div class="row ms-0 mb-2 pe-2" >
-                      <label for="rl-filter" class="visually-hidden">{{t('filter-label')}}</label>
-                      <div class="input-group">
-                        <input type="text" class="form-control form-control-sm" [formField]="formGroup.filter" id="rl-filter" [placeholder]="t('filter-label')">
-                      </div>
-
+                  @if (items().length > 0) {
+                    <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 mb-2 pe-2">
+                      @if (items().length > 10) {
+                        <div class="search flex-fill">
+                          <label for="rl-filter" class="visually-hidden">{{t('filter-label')}}</label>
+                          <input type="text" class="form-control" [formField]="formGroup.filter" id="rl-filter" [placeholder]="t('filter-label')">
+                        </div>
+                      }
+                      @if (canSaveOrder()) {
+                        <button type="button" class="btn btn-secondary-text text-nowrap" (click)="saveOrder()">{{t('save-order')}}</button>
+                      }
+                      <app-filter-bar [list]="list" />
                     </div>
                   }
 
@@ -216,11 +221,21 @@
                       <div class="mx-auto" style="width: 12.5rem;">
                         {{t('no-data')}}
                       </div>
-                    } @else if(isLoading()) {
-                      <app-loading [loading]="isLoading()" />
+                    } @else if (isLoading() || list.isLoading()) {
+                      <app-loading [loading]="true" />
+                    } @else if (list.hasFailed()) {
+                      <app-empty-state [isError]="true" titleKey="open-failed" i18nPrefix="reading-list-detail">
+                        <i icon class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                        <button actions type="button" class="btn btn-primary mt-3" (click)="list.refresh()">{{t('retry')}}</button>
+                      </app-empty-state>
+                    } @else if (hasNoMatches()) {
+                      <app-empty-state titleKey="no-data-filtered" descriptionKey="no-data-filtered-description" i18nPrefix="reading-list-detail">
+                        <i icon class="fa-solid fa-filter" aria-hidden="true"></i>
+                        <button actions type="button" class="btn btn-primary mt-3" (click)="clearFilters()">{{t('clear')}}</button>
+                      </app-empty-state>
                     }
 
-                    <app-draggable-ordered-list [items]="items()" [accessibilityMode]="accessibilityMode()"
+                    <app-draggable-ordered-list [items]="shownItems()" [accessibilityMode]="accessibilityMode()"
                                                 [disabled]="true"
                                                 [filterFn]="filterFn()"
                                                 (orderUpdated)="orderUpdated($event)"
@@ -228,9 +243,9 @@
                                                 [showRemoveButton]="formGroup.edit().value()"
                                                 [trackByIdentity]="trackByIdentity">
 
-                      <ng-template #draggableItem let-item let-position="idx">
-                        <app-reading-list-item [ngClass]="{'content-container': items().length < 100, 'non-virtualized-container': items().length >= 100}" [item]="item"
-                                               [position]="position" [editMode]="formGroup.edit().value()"
+                      <ng-template #draggableItem let-item>
+                        <app-reading-list-item class="w-100" [item]="item"
+                                               [showPlace]="!accessibilityMode()" [editMode]="formGroup.edit().value()"
                                                (read)="readChapter($event)"
                                                (remove)="removeItem($event)" />
                       </ng-template>

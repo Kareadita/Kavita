@@ -27,7 +27,8 @@ export class ReadingListItemComponent {
   private readonly safeHtmlPipe = new SafeHtmlPipe();
 
   item = input.required<ReadingListItem>();
-  position = input(0);
+  /** Turn off beside a number box that already holds the place */
+  showPlace = input(true);
   editMode = input(false);
 
   read = output<ReadingListItem>();

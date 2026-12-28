@@ -204,6 +204,30 @@ public class ReadingListService(
     }
 
     /// <summary>
+    /// Stores a new order for the whole list. Items the dto leaves out move to the end, in the order they had. This commits
+    /// </summary>
+    /// <remarks>If called from API layer, expected for <see cref="UserHasReadingListAccess(int, string)"/> to be called beforehand</remarks>
+    public async Task UpdateReadingListOrder(UpdateReadingListOrderDto dto)
+    {
+        var positions = dto.ReadingListItemIds
+            .Distinct()
+            .Select((id, index) => (id, index))
+            .ToDictionary(p => p.id, p => p.index);
+
+        var items = (await unitOfWork.ReadingListRepository.GetReadingListItemsByIdAsync(dto.ReadingListId))
+            .OrderBy(item => positions.GetValueOrDefault(item.Id, int.MaxValue))
+            .ThenBy(item => item.Order)
+            .ToList();
+
+        for (var i = 0; i < items.Count; i++)
+        {
+            items[i].Order = i;
+        }
+
+        await unitOfWork.CommitAsync();
+    }
+
+    /// <summary>
     /// Removes a certain reading list item from a reading list
     /// </summary>
     /// <param name="dto">Only ReadingListId and ReadingListItemId are used</param>

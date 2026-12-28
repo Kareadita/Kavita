@@ -113,8 +113,15 @@ export class DraggableOrderedListComponent<T extends DraggableOrderedItem> {
   updateIndex(previousIndex: number, item: T) {
     const inputElem = document.querySelector<HTMLInputElement>('#reorder-' + previousIndex);
     if (!inputElem) return;
-    const newIndex = parseInt(inputElem.value, 10);
-    if (item.order === newIndex) return;
+
+    const place = parseInt(inputElem.value, 10);
+    const newIndex = Math.max(place, 1) - 1;
+
+    if (isNaN(place) || item.order === newIndex) {
+      inputElem.value = `${item.order + 1}`;
+      return;
+    }
+
     this.localItems.update(arr => {
       moveItemInArray(arr, item.order, newIndex);
       return [...arr];

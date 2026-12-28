@@ -1,5 +1,11 @@
 <ng-container *transloco="let t; prefix: 'reading-list-item'">
   <div class="reading-list-item">
+    @if (showPlace()) {
+      <div class="place flex-shrink-0 align-self-center text-center">
+        <span aria-hidden="true">{{item().order + 1}}</span>
+        <span class="visually-hidden">{{t('place-alt', {place: item().order + 1})}}</span>
+      </div>
+    }
 
     <!-- Desktop: Image with overlay -->
     <div class="image-container d-none d-md-block">

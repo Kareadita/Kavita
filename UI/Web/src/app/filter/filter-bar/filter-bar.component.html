@@ -13,7 +13,7 @@
       </div>
     }
     <div class="d-flex align-items-center gap-2">
-      <app-filter-sort [sort]="sort()" [options]="sorts()" (changed)="changeSort($event)" />
+      <app-filter-sort [sort]="list().sort()" [options]="sorts()" (changed)="changeSort($event)" />
       <button type="button" class="btn btn-outline-secondary text-nowrap" (click)="openDrawer(fields)">
         <i class="fa-solid fa-filter" aria-hidden="true"></i>
         <span class="label ms-1">{{t('filter')}}</span>

@@ -98,6 +98,11 @@ public interface IChapterRepository
     /// <exception cref="KavitaException">The filter is invalid or too large. The message is a localization key</exception>
     Task<List<JumpKeyDto>> GetFilterJumpKeysAsync(int userId, FilterV3RequestDto request, QueryContext queryContext = QueryContext.None, CancellationToken ct = default);
     /// <summary>
+    /// Ids of every match, in the filter's order. The filter has to name a reading list, which keeps the answer small
+    /// </summary>
+    /// <exception cref="KavitaException">The filter is invalid, too large or names no reading list. The message is a localization key</exception>
+    Task<List<int>> GetReadingListFilterIdsAsync(int userId, FilterV3RequestDto request, CancellationToken ct = default);
+    /// <summary>
     /// Where <see cref="GetChapterDtoForFilterAsync"/> has two or more neighbours of the same volume. Loose chapters and specials are never grouped
     /// </summary>
     /// <exception cref="KavitaException">The filter is invalid or too large. The message is a localization key</exception>
