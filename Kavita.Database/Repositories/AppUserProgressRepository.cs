@@ -8,6 +8,7 @@ using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using Kavita.API.Repositories;
 using Kavita.Common.Constants;
+using Kavita.Common.Extensions;
 using Kavita.Database.Extensions;
 using Kavita.Models.Constants;
 using Kavita.Models.DTOs.Progress;
@@ -161,11 +162,15 @@ public class AppUserProgressRepository(DataContext context, IMapper mapper) : IA
                 (appUserProgresses, chapter) => new {appUserProgresses, chapter})
             .Where(p => p.appUserProgresses.SeriesId == seriesId && p.appUserProgresses.AppUserId == userId &&
                         p.appUserProgresses.PagesRead >= p.chapter.Pages)
-            .Where(p => p.chapter.MaxNumber != ParserConstants.SpecialVolumeNumber)
             .Select(p => p.chapter.Volume.MaxNumber)
             .ToListAsync(ct);
 
-        return list.Count == 0 ? 0 : list.DefaultIfEmpty().Max();
+        if (list.Count == 0) return 0;
+
+        return list
+            .Where(volumeNumber => !volumeNumber.Is(ParserConstants.SpecialVolumeNumber))
+            .DefaultIfEmpty(ParserConstants.SpecialVolumeNumber)
+            .Max();
     }
 
     public async Task<DateTime?> GetLatestProgressForSeries(int seriesId, int userId, CancellationToken ct = default)

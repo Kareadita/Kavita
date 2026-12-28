@@ -1279,6 +1279,7 @@ public class ExternalMetadataService : IExternalMetadataService
     {
         if (!settings.EnableVolumeCoverImage && !settings.EnableChapterCoverImage) return;
         if (series.GetEffectiveMetadataProvider() == MetadataProvider.ComicBookRoundup) return;
+        if (series.ResolveMatchedProvider() == null) return;
 
         // Prefer the cover based on Series/Library locale
         var locale = series.Metadata.Language ?? series.Library?.DefaultLanguage;
@@ -1428,7 +1429,10 @@ public class ExternalMetadataService : IExternalMetadataService
     {
         var series = await _unitOfWork.SeriesRepository.GetSeriesByIdAsync(seriesId,
             SeriesIncludes.Metadata | SeriesIncludes.Chapters | SeriesIncludes.Library, ct: ct);
-        if (series == null) throw new KavitaException("Series not found");
+        if (series == null) throw new KavitaException("series-doesnt-exist");
+
+        // Without an id, Kavita+ can return covers for an unrelated series
+        if (series.ResolveMatchedProvider() == null) throw new KavitaException("series-not-matched-covers");
 
         var libraryType = await _unitOfWork.LibraryRepository.GetLibraryTypeAsync(series.LibraryId, ct);
 
@@ -1451,7 +1455,7 @@ public class ExternalMetadataService : IExternalMetadataService
         if (volumeId.HasValue)
         {
             var volume = await _unitOfWork.VolumeRepository.GetVolumeByIdAsync(volumeId.Value, ct: ct);
-            if (volume == null) throw new KavitaException("Volume not found");
+            if (volume == null) throw new KavitaException("volume-doesnt-exist");
             payload.VolumeNumber = volume.MinNumber;
             payload.VolumesOnly = true;
         }
@@ -1459,7 +1463,7 @@ public class ExternalMetadataService : IExternalMetadataService
         if (chapterId.HasValue)
         {
             var chapter = await _unitOfWork.ChapterRepository.GetChapterDtoAsync(chapterId.Value, 0, ct: ct);
-            if (chapter == null) throw new KavitaException("Chapter not found");
+            if (chapter == null) throw new KavitaException("chapter-doesnt-exist");
             payload.ChapterNumber = chapter.MinNumber;
             payload.ChaptersOnly = true;
             payload.VolumesOnly = false;

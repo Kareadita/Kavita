@@ -28,6 +28,12 @@ public static partial class KoreaderHelper
     private static partial Regex DocFragmentHashRegex();
 
     /// <summary>
+    /// Body with or without [digit] marker. See #5150
+    /// </summary>
+    [GeneratedRegex(@"/body(?:\[\d+\])?/", RegexOptions.IgnoreCase)]
+    private static partial Regex BodyStepRegex();
+
+    /// <summary>
     /// Hashes the document according to a custom Koreader hashing algorithm.
     /// Look at the util.partialMD5 method in the attached link.
     /// Note: Only applies to epub files
@@ -115,7 +121,7 @@ public static partial class KoreaderHelper
 
         progress.PageNum = GetPageNumber(path);
 
-        var lastPart = koreaderPosition.Split("/body/")[^1];
+        var lastPart = GetPathWithinBody(koreaderPosition);
         var lastTag = path[Math.Min(5, path.Length - 1)].ToUpper();
 
         // Remove trailing position indicators like .0, /text()[1].42
@@ -132,7 +138,7 @@ public static partial class KoreaderHelper
         }
 
         // Skip anchor tags and id() selectors - can't reliably scroll to these
-        if (lastTag == "A" || lastPart.Contains("id(", StringComparison.InvariantCultureIgnoreCase) || lastTag.StartsWith("id(", StringComparison.InvariantCultureIgnoreCase))
+        if (lastTag is "A" or "A[1]" || lastPart.Contains("id(", StringComparison.InvariantCultureIgnoreCase) || lastTag.StartsWith("id(", StringComparison.InvariantCultureIgnoreCase))
         {
             progress.BookScrollId = null;
         }
@@ -141,6 +147,11 @@ public static partial class KoreaderHelper
             // The format that Kavita accepts as a progress string. It tells Kavita where Koreader last left off.
             progress.BookScrollId = $"//body/{lastPart}";
         }
+    }
+
+    private static string GetPathWithinBody(string path)
+    {
+        return BodyStepRegex().Split(path)[^1];
     }
 
     private static int GetPageNumber(string[] path, int offset = 2)
@@ -176,8 +187,7 @@ public static partial class KoreaderHelper
         }
 
 
-        var targetPath = progressDto.BookScrollId
-                .Replace("//body/", string.Empty, StringComparison.InvariantCultureIgnoreCase);
+        var targetPath = GetPathWithinBody(progressDto.BookScrollId);
 
         // KOReader can't handle id() XPath selectors - just return the base path
         if (targetPath.StartsWith("id(", StringComparison.OrdinalIgnoreCase))

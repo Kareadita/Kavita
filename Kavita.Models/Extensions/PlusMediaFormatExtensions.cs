@@ -61,23 +61,23 @@ public static class PlusMediaFormatExtensions
     /// entity, or <c>null</c> when it has not been matched to any provider yet.
     /// </summary>
     public static MetadataProvider? ResolveMatchedProvider(this IHasMetadataIds entity)
-        => ResolveMatchedProvider(entity.MangaBakaId, entity.AniListId, entity.HardcoverId, entity.CbrId);
+        => ResolveMatchedProvider(entity.MangaBakaId, entity.AniListId, entity.MalId, entity.HardcoverId, entity.CbrId);
 
     /// <summary>
     /// Derives the matched <see cref="MetadataProvider"/> implied by whichever primary id is already present on the
     /// request, or <c>null</c> when no id is set yet.
     /// </summary>
     public static MetadataProvider? ResolveMatchedProvider(this PlusSeriesRequestDto data)
-        => ResolveMatchedProvider(data.MangabakaId, data.AniListId, data.HardcoverId, data.CbrId);
+        => ResolveMatchedProvider(data.MangabakaId, data.AniListId, data.MalId, data.HardcoverId, data.CbrId);
 
     /// <summary>
     /// Maps whichever primary id is present to its provider. AniList ids resolve to MangaBaka going forward.
     /// A matched id currently takes precedence over the format default (and the future Library.MetadataProvider override);
     /// callers that want the format fallback should coalesce with <see cref="GetMetadataProvider"/>.
     /// </summary>
-    private static MetadataProvider? ResolveMatchedProvider(long? mangabakaId, int? aniListId, int? hardcoverId, int? cbrId)
+    private static MetadataProvider? ResolveMatchedProvider(long? mangabakaId, int? aniListId, long? malId, int? hardcoverId, int? cbrId)
     {
-        if (mangabakaId is > 0 || aniListId is > 0) return MetadataProvider.Mangabaka;
+        if (mangabakaId is > 0 || aniListId is > 0 || malId is > 0) return MetadataProvider.Mangabaka;
         if (hardcoverId is > 0) return MetadataProvider.Hardcover;
         if (cbrId is > 0) return MetadataProvider.ComicBookRoundup;
 

@@ -579,7 +579,7 @@ export class PdfReaderComponent implements OnInit, OnDestroy {
     if (this.awaitingReaderInput) {
       // Horizontal mode also resets a new document to its first page after [page] was applied, and does not reapply it
       if (!this.pdfViewerService.getCurrentlyVisiblePageNumbers().includes(this.targetPage())) {
-        this.pdfViewerService.scrollPageIntoView(this.targetPage());
+        this.scrollPageIntoView(this.targetPage());
       }
       return;
     }
@@ -590,6 +590,11 @@ export class PdfReaderComponent implements OnInit, OnDestroy {
   protected goToPage(page: number) {
     this.targetPage.set(page);
     // [page] is only re-pushed when targetPage changes, and the viewer may have scrolled away from it
+    this.scrollPageIntoView(page);
+  }
+
+  private scrollPageIntoView(page: number) {
+    if (page < 1 || page > this.pdfViewerService.numberOfPages()) return;
     this.pdfViewerService.scrollPageIntoView(page);
   }
 
