@@ -32,6 +32,7 @@
 
   <ItemGroup Condition=" '$(KavitaTelemetry)' == 'true' ">
     <EmbeddedResource Include="Telemetry\Assets\**" />
+    <PackageReference Include="Serilog.Sinks.Grafana.Loki" Version="9.0.2" />
   </ItemGroup>
 
   <ItemGroup Condition=" '$(KavitaTelemetry)' != 'true' ">
