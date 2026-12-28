@@ -24,6 +24,9 @@ public interface IAppUserProgressRepository
     Task<ProgressDto?> GetUserProgressDtoAsync(int chapterId, int userId, CancellationToken ct = default);
     Task<bool> AnyUserProgressForSeriesAsync(int seriesId, int userId, CancellationToken ct = default);
     Task<int> GetHighestFullyReadChapterForSeries(int seriesId, int userId, CancellationToken ct = default);
+    /// <summary>
+    /// Returns highest fully read non-special volume, unless all are specials
+    /// </summary>
     Task<float> GetHighestFullyReadVolumeForSeries(int seriesId, int userId, CancellationToken ct = default);
     Task<DateTime?> GetLatestProgressForSeries(int seriesId, int userId, CancellationToken ct = default);
     Task<DateTime?> GetLatestProgressForVolume(int volumeId, int userId, CancellationToken ct = default);

@@ -80,7 +80,11 @@
         <li [ngbNavItem]="Tabs.KavitaPlus">
           <a ngbNavLink>{{ Tabs.KavitaPlus | tabTitle }}</a>
           <ng-template ngbNavContent>
-            <ng-container *ngTemplateOutlet="imageChooserTab; context: { images: kavitaplusImages(), tabId: Tabs.KavitaPlus, loading: !kavitaplusImagesLoaded() }" />
+            @if (kavitaplusError(); as error) {
+              <p class="mt-3" role="alert">{{ error }}</p>
+            } @else {
+              <ng-container *ngTemplateOutlet="imageChooserTab; context: { images: kavitaplusImages(), tabId: Tabs.KavitaPlus, loading: !kavitaplusImagesLoaded() }" />
+            }
           </ng-template>
         </li>
       }

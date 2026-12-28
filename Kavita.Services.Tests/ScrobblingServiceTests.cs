@@ -24,6 +24,7 @@ using Kavita.Services.Builders;
 using Kavita.Services.Plus;
 using Kavita.Services.Plus.ScrobbleService;
 using Kavita.Services.Reading;
+using Kavita.Services.Scanner;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -596,6 +597,29 @@ public class ScrobblingServiceTests(ITestOutputHelper outputHelper): AbstractDbT
         Assert.Equal(2, events.Count);
         Assert.Single(events.Where(e => e.IsProcessed).ToList());
         Assert.Single(events.Where(e => !e.IsProcessed).ToList());
+    }
+
+    [Fact]
+    public async Task ScrobbleReadingUpdate_CreatesEvent_WhenSpecialIsRead()
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var (service, licenseService, _, readerService, _, _) = await Setup(unitOfWork, context);
+        licenseService.HasActiveLicense().Returns(true);
+
+        var special = new ChapterBuilder(Parser.DefaultChapter).WithIsSpecial(true).Build();
+        context.Volume.Add(new VolumeBuilder(Parser.SpecialVolume).WithSeriesId(1).WithChapter(special).Build());
+        await unitOfWork.CommitAsync();
+
+        var user = await unitOfWork.UserRepository.GetUserByIdAsync(1);
+        var chapter = await unitOfWork.ChapterRepository.GetChapterAsync(1);
+        await readerService.MarkChaptersAsRead(user!, 1, [special, chapter!]);
+        await unitOfWork.CommitAsync();
+
+        await service.ScrobbleReadingUpdate(1, 1, chapter!.Id);
+
+        var evt = Assert.Single(await unitOfWork.ScrobbleRepository.GetAllEventsForSeries(1));
+        Assert.Equal(1, evt.ChapterNumber);
+        Assert.NotEqual(Parser.SpecialVolumeNumber, evt.VolumeNumber);
     }
 
     #endregion

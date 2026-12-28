@@ -9,7 +9,7 @@ export function mustMatchValidator(field: SchemaPathTree<string>, other: SchemaP
   validate(field, ({value, valueOf}) => {
     const current = value();
 
-    if (!current || current.trim().length === 0) {
+    if (!current) {
       return null;
     }
 
