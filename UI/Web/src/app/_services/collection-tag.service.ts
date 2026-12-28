@@ -5,10 +5,7 @@ import {UserCollection} from '../_models/collection-tag';
 import {CollectionRequest} from '../_models/collection/collection-request';
 import {TextResonse} from '../_types/text-response';
 import {MalStack} from "../_models/collection/mal-stack";
-import {User} from "../_models/user/user";
-import {AccountService, Role} from "./account.service";
-import {ActionItem} from "../_models/actionables/action-item";
-import {Action} from "../_models/actionables/action";
+import {AccountService} from "./account.service";
 
 @Injectable({
   providedIn: 'root'
@@ -64,12 +61,23 @@ export class CollectionTagService {
     return this.httpClient.get<Array<MalStack>>(this.baseUrl + 'collection/mal-stacks');
   }
 
-  actionListFilter(action: ActionItem<UserCollection>, user: User) {
-    const canPromote = this.accountService.hasRole(user, Role.Admin) || this.accountService.hasRole(user, Role.Promote);
-    const isPromotionAction = action.action == Action.Promote || action.action == Action.UnPromote;
+  canEdit(collection: UserCollection) {
+    return !this.accountService.hasReadOnlyRole() && (this.accountService.hasAdminRole() || this.isOwner(collection));
+  }
 
-    if (isPromotionAction) return canPromote;
-    return true;
+  /** Unlike a reading list, an admin can promote someone else's collection */
+  canPromote(collection: UserCollection) {
+    return !this.accountService.hasReadOnlyRole()
+      && (this.accountService.hasAdminRole() || (this.accountService.hasPromoteRole() && this.isOwner(collection)));
+  }
+
+  /** Not even an admin can delete someone else's collection */
+  canDelete(collection: UserCollection) {
+    return !this.accountService.hasReadOnlyRole() && this.isOwner(collection);
+  }
+
+  private isOwner(collection: UserCollection) {
+    return collection.owner === this.accountService.currentUser()?.username;
   }
 
   importStack(stack: MalStack) {

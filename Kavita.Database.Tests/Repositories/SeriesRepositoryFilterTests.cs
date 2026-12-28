@@ -147,7 +147,8 @@ public class SeriesRepositoryFilterTests(ITestOutputHelper outputHelper) : Abstr
     [InlineData(SeriesSortField.UserRating, "? 2 A, 3.5 1 C, 5 1 D", "5 1 D, 3.5 1 C, ? 2 A")]
     [InlineData(SeriesSortField.CommunityRating, "3.5 1 C, 5 1 D, ? 2 A", "5 1 D, 3.5 1 C, ? 2 A")]
     [InlineData(SeriesSortField.MetadataExpires, "2027-01 1 C, 2027-03 1 D, ? 2 A", "2027-03 1 D, 2027-01 1 C, ? 2 A")]
-    [InlineData(SeriesSortField.UnreadChapterCount, "0 1 D, 1 3 A", "1 3 A, 0 1 D")]
+    [InlineData(SeriesSortField.UnreadChapterCount, "0 1 D, 1 2 A, 5 1 C", "5 1 C, 1 2 A, 0 1 D")]
+    [InlineData(SeriesSortField.ChapterCount, "1 3 A, 5 1 C", "5 1 C, 1 3 A")]
     [InlineData(SeriesSortField.Pages, "0 2 A, 200 1 C, 5000 1 D", "5000 1 D, 200 1 C, 0 2 B")]
     [InlineData(SeriesSortField.WordCount, "? 2 A, 5000 1 C, 100000 1 D", "100000 1 D, 5000 1 C, ? 2 A")]
     [InlineData(SeriesSortField.Random, "", "")]
@@ -162,6 +163,13 @@ public class SeriesRepositoryFilterTests(ITestOutputHelper outputHelper) : Abstr
                 .WithVolume(new VolumeBuilder("1").WithChapter(new ChapterBuilder("1").WithPages(1).Build()).Build())
                 .Build());
         }
+        // Five issues in C only when the special counts
+        var moreOfC = new VolumeBuilder("2").WithChapter(new ChapterBuilder("Special").WithIsSpecial(true).WithPages(1).Build());
+        foreach (var number in new[] { "2", "3", "4" })
+        {
+            moreOfC.WithChapter(new ChapterBuilder(number).WithPages(1).Build());
+        }
+        library.Series.ElementAt(2).Volumes.Add(moreOfC.Build());
         context.Library.Add(library);
         var user = new AppUserBuilder("reader", "reader@example.com").WithLibrary(library).WithRole(PolicyConstants.AdminRole).Build();
         context.AppUser.Add(user);

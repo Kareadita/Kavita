@@ -66,6 +66,12 @@ public enum SeriesSortField
     /// <remarks>v3 only</remarks>
     [Description("Word Count")]
     WordCount = 15,
+    /// <summary>
+    /// Every issue, specials included
+    /// </summary>
+    /// <remarks>v3 only</remarks>
+    [Description("Chapter Count")]
+    ChapterCount = 16,
 }
 
 

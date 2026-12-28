@@ -491,6 +491,7 @@
     "filter-hint.chapter.userRating": "out of 5",
 
     "filter-sort.series.averageRating": "Average Rating",
+    "filter-sort.series.chapterCount": "Issue Count",
     "filter-sort.series.communityRating": "Community Rating",
     "filter-sort.series.metadataExpires": "Metadata Expires",
     "filter-sort.series.createdDate": "Created",

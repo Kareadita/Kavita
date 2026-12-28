@@ -243,7 +243,10 @@ export class BulkSelectionService {
     }
 
     if (this.hasDataSource('collection')) {
-      const actions = this.applyFilterToList(this.actionFactory.getCollectionTagActions(shouldRender), [Action.Promote, Action.UnPromote, Action.Delete, Action.Download]);
+      const selected = this.resolveEntities<UserCollection>('collection');
+      const allowed = [Action.Promote, Action.UnPromote, Action.Delete, Action.Download]
+        .filter(action => this.actionFactory.canBulkRunOnCollections(action, selected));
+      const actions = this.applyFilterToList(this.actionFactory.getCollectionTagActions(shouldRender), allowed);
       return this.wireBulkCallback(actions, (action) => {
         const collections = this.resolveEntities<UserCollection>('collection');
         return this.actionService.handleBulkCollectionAction(action, collections);

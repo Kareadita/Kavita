@@ -14,7 +14,7 @@ namespace Kavita.Database.Extensions;
 public static class SeriesSortExtensions
 {
     private static readonly float[] HourSteps = [0, 1, 2, 5, 10, 20, 50, 100];
-    private static readonly float[] UnreadSteps = [0, 1, 5, 10, 20, 50, 100];
+    private static readonly float[] IssueSteps =[0, 1, 5, 10, 20, 50, 100];
     private static readonly float[] PageSteps = [0, 100, 200, 500, 1_000, 2_000, 5_000, 10_000, 20_000, 50_000];
 
     /// <summary>
@@ -60,6 +60,7 @@ public static class SeriesSortExtensions
                     c => c.UserProgress.Where(p => p.AppUserId == userId)
                         .Select(p => p.PagesRead).FirstOrDefault() == 0
                 )), sortOptions),
+            SeriesSortField.ChapterCount => query.DoOrderBy(s => s.Volumes.SelectMany(v => v.Chapters).Count(), sortOptions),
             _ => query.DoOrderBy(s => s.SortName.ToLower(), sortOptions),
         };
 
@@ -105,7 +106,9 @@ public static class SeriesSortExtensions
                     .Where(p => p.AppUserId == userId)
                     .Select(p => p.PagesRead)
                     .FirstOrDefault() == 0)))
-                .ToJumpKeysAsync(UnreadSteps, isAscending, limit, ct: ct),
+                .ToJumpKeysAsync(IssueSteps, isAscending, limit, ct: ct),
+            SeriesSortField.ChapterCount => await query.Select(s => (float?) s.Volumes.SelectMany(v => v.Chapters).Count())
+                .ToJumpKeysAsync(IssueSteps, isAscending, limit, ct: ct),
             SeriesSortField.Pages => await query.Select(s => (float?) s.Pages).ToJumpKeysAsync(PageSteps, isAscending, limit, ct: ct),
             // Comics have no words
             SeriesSortField.WordCount => await query.Select(s => s.WordCount > 0 ? (float?) s.WordCount : null)

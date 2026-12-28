@@ -23,6 +23,7 @@ import {Action} from "../_models/actionables/action";
 import {ActionResultCallback} from "../_models/actionables/action-result";
 import {ChapterGroup, getGroupProgress} from "../_models/card/card-entity";
 import {SettingsService} from "../admin/settings.service";
+import {CollectionTagService} from './collection-tag.service';
 import {ReadingListService} from './reading-list.service';
 
 
@@ -40,6 +41,7 @@ export class ActionFactoryService {
   private actionService = inject(ActionService);
   private settingsService = inject(SettingsService);
   private readonly readingListService = inject(ReadingListService);
+  private readonly collectionTagService = inject(CollectionTagService);
 
   private libraryActions: Array<ActionItem<Library>> = [];
   private seriesActions: Array<ActionItem<Series>> = [];
@@ -160,8 +162,39 @@ export class ActionFactoryService {
     return this.applyCallbackToList(
       this.collectionTagActions,
       (action, entity) => this.actionService.handleCollectionAction(action, entity),
-      shouldRenderFunc
+      (action, entity, user) => this.canRunOnCollection(action, entity) && shouldRenderFunc(action, entity, user)
     );
+  }
+
+  /** The bulk menu has no entity, it asks canBulkRunOnCollections */
+  private canRunOnCollection(action: ActionItem<UserCollection>, collection: UserCollection | null) {
+    if (!collection) return true;
+
+    switch (action.action) {
+      case Action.Edit:
+        return this.collectionTagService.canEdit(collection);
+      case Action.Delete:
+        return this.collectionTagService.canDelete(collection);
+      case Action.Promote:
+        return !collection.promoted && this.collectionTagService.canPromote(collection);
+      case Action.UnPromote:
+        return collection.promoted && this.collectionTagService.canPromote(collection);
+      default:
+        return true;
+    }
+  }
+
+  /** For the bulk menu, where every selected collection has to allow the action */
+  canBulkRunOnCollections(action: Action, collections: UserCollection[]) {
+    switch (action) {
+      case Action.Promote:
+      case Action.UnPromote:
+        return collections.every(collection => this.collectionTagService.canPromote(collection));
+      case Action.Delete:
+        return collections.every(collection => this.collectionTagService.canDelete(collection));
+      default:
+        return true;
+    }
   }
 
   getAnnotationActions(shouldRenderFunc: ActionShouldRenderFunc<Annotation> = this.basicReadRender) {

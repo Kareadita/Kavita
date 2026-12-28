@@ -21,7 +21,6 @@ import {NgbTooltip} from "@ng-bootstrap/ng-bootstrap";
 import {ProviderImagePipe} from "../../../_pipes/provider-image.pipe";
 import {ScrobbleProviderNamePipe} from "../../../_pipes/scrobble-provider-name.pipe";
 import {ImageComponent} from "../../../shared/image/image.component";
-import {User} from "../../../_models/user/user";
 import {BulkOperationsComponent} from "../../../cards/bulk-operations/bulk-operations.component";
 import {BulkSelectionService} from "../../../cards/bulk-selection.service";
 import {ActionService} from "../../../_services/action.service";
@@ -29,8 +28,6 @@ import {WikiLink} from "../../../_models/wiki";
 import {EntityCardComponent} from "../../../cards/entity-card/entity-card.component";
 import {CardEntity, CardEntityFactory, CollectionCardEntity} from "../../../_models/card/card-entity";
 import {CardConfigFactory} from "../../../_services/card-config-factory.service";
-import {ActionItem} from "../../../_models/actionables/action-item";
-import {Action} from "../../../_models/actionables/action";
 import {PromotedIconComponent} from "../../../shared/_components/promoted-icon/promoted-icon.component";
 import {ActionResult} from "../../../_models/actionables/action-result";
 import {CollectionTagService} from "../../../_services/collection-tag.service";
@@ -93,7 +90,7 @@ export class AllCollectionsComponent {
   collectionEntities = computed(() => this.collections().map(c => CardEntityFactory.collection(c)));
 
   collectionConfig = computed(() => {
-    return this.cardConfigFactory.forCollection({shouldRenderAction: this.shouldRenderCollection.bind(this),
+    return this.cardConfigFactory.forCollection({
       titleRef: this.cardTitleTemplateRef(), subtitleRef: this.cardSubtitleTemplateRef()});
   });
 
@@ -150,20 +147,6 @@ export class AllCollectionsComponent {
   protected changeSmart(event: Event) {
     this.smart.set((event.target as HTMLSelectElement).value as SmartChoice);
     this.onListChanged();
-  }
-
-  shouldRenderCollection(action: ActionItem<UserCollection>, entity: UserCollection, _: User) {
-
-    const hasPromotionRights = this.accountService.canCurrentUserInvokeAction(action.action);
-
-    switch (action.action) {
-      case Action.Promote:
-        return !hasPromotionRights || !entity.promoted;
-      case Action.UnPromote:
-        return !hasPromotionRights || entity.promoted;
-      default:
-        return true;
-    }
   }
 
   updateCollection(updatedEntity: UserCollection) {

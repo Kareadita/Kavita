@@ -72,6 +72,7 @@ public class SeriesFieldKeysTests
         string[] expected =
         [
             "series.averageRating",
+            "series.chapterCount",
             "series.communityRating",
             "series.createdDate",
             "series.lastChapterAdded",

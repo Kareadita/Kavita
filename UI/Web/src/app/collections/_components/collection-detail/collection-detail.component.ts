@@ -5,8 +5,6 @@ import {TranslocoDirective} from '@jsverse/transloco';
 import {NgbTooltip} from '@ng-bootstrap/ng-bootstrap';
 import {createRule} from '../../../_helpers/filter-tree';
 import {filteredList} from '../../../_helpers/filtered-list';
-import {Action} from '../../../_models/actionables/action';
-import {ActionItem} from '../../../_models/actionables/action-item';
 import {ActionResult} from '../../../_models/actionables/action-result';
 import {UserCollection} from '../../../_models/collection-tag';
 import {SeriesAddedToCollectionEvent} from '../../../_models/events/series-added-to-collection-event';
@@ -19,7 +17,6 @@ import {DefaultDatePipe} from '../../../_pipes/default-date.pipe';
 import {ProviderImagePipe} from '../../../_pipes/provider-image.pipe';
 import {ScrobbleProviderNamePipe} from '../../../_pipes/scrobble-provider-name.pipe';
 import {UtcToLocalTimePipe} from '../../../_pipes/utc-to-local-time.pipe';
-import {AccountService} from '../../../_services/account.service';
 import {ActionFactoryService} from '../../../_services/action-factory.service';
 import {CollectionTagService} from '../../../_services/collection-tag.service';
 import {ColorscapeService} from '../../../_services/colorscape.service';
@@ -59,7 +56,6 @@ export class CollectionDetailComponent {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly actionFactoryService = inject(ActionFactoryService);
-  private readonly accountService = inject(AccountService);
   private readonly drawerService = inject(DrawerService);
   private readonly colorscapeService = inject(ColorscapeService);
 
@@ -80,12 +76,7 @@ export class CollectionDetailComponent {
     return collectionTag.totalSourceCount - missingSeries;
   });
 
-  protected readonly collectionTagActions = computed(() => {
-    const user = this.accountService.currentUser();
-    if (!user) return [];
-    return this.actionFactoryService.getCollectionTagActions(this.shouldRenderCollection.bind(this))
-      .filter(action => this.collectionService.actionListFilter(action, user));
-  });
+  protected readonly collectionTagActions = this.actionFactoryService.getCollectionTagActions();
 
   protected readonly list = filteredList({
     entity: FilterEntity.Series,
@@ -123,17 +114,6 @@ export class CollectionDetailComponent {
   protected openSyncDetailDrawer() {
     const ref = this.drawerService.open(SmartCollectionDrawerComponent, {position: 'end', panelClass: ''});
     ref.setInput('collection', this.collectionTag());
-  }
-
-  private shouldRenderCollection(action: ActionItem<UserCollection>, entity: UserCollection) {
-    switch (action.action) {
-      case Action.Promote:
-        return !entity.promoted;
-      case Action.UnPromote:
-        return entity.promoted;
-      default:
-        return true;
-    }
   }
 
   private changesCollection(message: Message<unknown>): boolean {
