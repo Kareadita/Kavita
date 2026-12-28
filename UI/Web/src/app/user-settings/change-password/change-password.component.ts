@@ -35,8 +35,8 @@ export class ChangePasswordComponent {
     logoutOtherDevices: true
   });
   formGroup = form(this.formModel, p => {
+    required(p.oldPassword);
     required(p.password);
-    required(p.confirmPassword);
     required(p.confirmPassword);
 
     // confirmPassword first so the error is for that path

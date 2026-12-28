@@ -516,6 +516,7 @@
         "reset": "{{common.reset}}",
         "save": "{{common.save}}",
         "passwords-must-match": "Passwords must match",
+        "password-validation": "{{validation.password-validation}}",
         "permission-error": "You do not have permission to change your password. Reach out to the admin of the server.",
         "logout-other-devices-label": "Log out other devices"
     },
