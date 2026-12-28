@@ -16,6 +16,9 @@ using Kavita.Models.Entities.User;
 using Kavita.Server.Extensions;
 using Kavita.Server.Logging;
 using Kavita.Server.ManualMigrations;
+#if TELEMETRY
+using Kavita.Server.Telemetry;
+#endif
 using Kavita.Services;
 using Kavita.Services.SignalR;
 using Microsoft.AspNetCore.Hosting;
@@ -71,6 +74,10 @@ public class Program
             var unitOfWork = services.GetRequiredService<IUnitOfWork>();
 
             InitNetVips();
+
+#if TELEMETRY
+            host.ReplaceFaroScripts();
+#endif
 
             var migrationService = services.GetRequiredService<IMigrationService>();
             try
@@ -176,6 +183,11 @@ public class Program
                 config.AddJsonFile("config/appsettings.json", optional: true, reloadOnChange: false)
                     .AddJsonFile($"config/appsettings.{env.EnvironmentName}.json",
                         optional: true, reloadOnChange: false);
+
+                if (env.IsDevelopment())
+                {
+                    config.AddJsonFile("config/appsettings.Local.json", optional: true, reloadOnChange: false);
+                }
             })
             .ConfigureWebHostDefaults(webBuilder =>
             {

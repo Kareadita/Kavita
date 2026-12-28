@@ -26,6 +26,18 @@
     <NoWarn>1701;1702;1591</NoWarn>
   </PropertyGroup>
 
+  <PropertyGroup Condition=" '$(KavitaTelemetry)' == 'true' ">
+    <DefineConstants>$(DefineConstants);TELEMETRY</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup Condition=" '$(KavitaTelemetry)' == 'true' ">
+    <EmbeddedResource Include="Telemetry\Assets\**" />
+  </ItemGroup>
+
+  <ItemGroup Condition=" '$(KavitaTelemetry)' != 'true' ">
+    <Compile Remove="Telemetry\**" />
+  </ItemGroup>
+
   <!-- Ignore XML comments -->
   <PropertyGroup>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>

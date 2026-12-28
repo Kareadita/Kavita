@@ -51,6 +51,15 @@
                 "ASPNETCORE_ENVIRONMENT": "Development",
                 "KAVITA_KOBO_PROXY_DEBUG": "true"
             }
+        },
+        "Server (Telemetry)": {
+            "commandName": "Executable",
+            "executablePath": "dotnet",
+            "commandLineArgs": "run --no-launch-profile -p:KavitaTelemetry=true",
+            "workingDirectory": "$(ProjectDir)",
+            "environmentVariables": {
+                "ASPNETCORE_ENVIRONMENT": "Development"
+            }
         }
     }
 }

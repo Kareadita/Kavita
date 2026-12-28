@@ -26,6 +26,9 @@ using Kavita.Server.Logging;
 using Kavita.Server.Middleware;
 using Kavita.Server.OpenTelemetry;
 using Kavita.Server.Swagger;
+#if TELEMETRY
+using Kavita.Server.Telemetry;
+#endif
 using Kavita.Services.SignalR;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.DataProtection;
@@ -69,6 +72,9 @@ public class Startup
         services.AddMappings();
         services.AddApplicationServices(_config, _env);
         services.AddKavitaTelemetry(_config);
+#if TELEMETRY
+        services.AddExtendedTelemetry(_config);
+#endif
 
         services.AddControllers(options =>
         {
@@ -263,8 +269,6 @@ public class Startup
 
         app.UseForwardedHeaders();
 
-        app.UseRateLimiter();
-
         var basePath = Configuration.BaseUrl;
         app.UsePathBase(basePath);
         if (!env.IsDevelopment())
@@ -284,6 +288,7 @@ public class Startup
         }
 
         app.UseRouting();
+        app.UseRateLimiter();
 
         // Ordering is important. Cors, authentication, authorization
         if (env.IsDevelopment())
