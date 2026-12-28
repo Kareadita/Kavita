@@ -16,7 +16,7 @@ public sealed record AppUserCollectionDto : IHasCoverImageDto
     public AgeRating AgeRating { get; init; }
 
     /// <summary>
-    /// Number of Series in the Collection
+    /// Number of Series in the Collection that the user has library access to
     /// </summary>
     public int ItemCount { get; init; }
 

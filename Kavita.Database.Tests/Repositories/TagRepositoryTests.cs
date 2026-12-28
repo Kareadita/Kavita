@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Kavita.Common.Helpers;
 using Kavita.Models.Builders;
 using Kavita.Models.DTOs.Metadata.Browse;
 using Kavita.Models.Entities;
@@ -10,6 +9,7 @@ using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Metadata;
 using Kavita.Models.Entities.User;
 using Kavita.Services.Builders;
+using Microsoft.EntityFrameworkCore;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -158,7 +158,7 @@ public class TagRepositoryTests(ITestOutputHelper outputHelper): AbstractDbTest(
         var (fullAccess, _, _) = await SeedDbWithTags(context, tags);
 
         // Act
-        var fullAccessTags = await unitOfWork.TagRepository.GetBrowseableTag(fullAccess.Id, new UserParams());
+        var fullAccessTags = await unitOfWork.TagRepository.GetBrowseableTag(fullAccess.Id, new BrowseMetadataRequestDto());
 
         // Assert
         Assert.Equal(tags.GetAllTags().Count, fullAccessTags.TotalCount);
@@ -182,7 +182,7 @@ public class TagRepositoryTests(ITestOutputHelper outputHelper): AbstractDbTest(
         var (_, restrictedAccess, _) = await SeedDbWithTags(context, tags);
 
         // Act
-        var restrictedAccessTags = await unitOfWork.TagRepository.GetBrowseableTag(restrictedAccess.Id, new UserParams());
+        var restrictedAccessTags = await unitOfWork.TagRepository.GetBrowseableTag(restrictedAccess.Id, new BrowseMetadataRequestDto());
 
         // Assert - Should see: 3 shared + 4 library 1 specific = 7 tags
         Assert.Equal(7, restrictedAccessTags.TotalCount);
@@ -216,7 +216,7 @@ public class TagRepositoryTests(ITestOutputHelper outputHelper): AbstractDbTest(
         var (_, _, restrictedAgeAccess) = await SeedDbWithTags(context, tags);
 
         // Act
-        var restrictedAgeAccessTags = await unitOfWork.TagRepository.GetBrowseableTag(restrictedAgeAccess.Id, new UserParams());
+        var restrictedAgeAccessTags = await unitOfWork.TagRepository.GetBrowseableTag(restrictedAgeAccess.Id, new BrowseMetadataRequestDto());
 
         // Assert - Should see: 3 shared + 3 lib1 specific = 6 tags (age-restricted tag filtered out)
         Assert.Equal(6, restrictedAgeAccessTags.TotalCount);
@@ -237,6 +237,64 @@ public class TagRepositoryTests(ITestOutputHelper outputHelper): AbstractDbTest(
         Assert.Equal(2, GetTagDto(restrictedAgeAccessTags, tags.SharedSeriesChaptersTag).ChapterCount);
         Assert.Equal(1, GetTagDto(restrictedAgeAccessTags, tags.Lib1SeriesTag).SeriesCount);
         Assert.Equal(2, GetTagDto(restrictedAgeAccessTags, tags.Lib1ChaptersTag).ChapterCount);
+    }
+
+    [Theory]
+    [InlineData(BrowseMetadataSort.Name, true, "Alpha,beta,Gamma,Unused")]
+    [InlineData(BrowseMetadataSort.Name, false, "Unused,Gamma,beta,Alpha")]
+    [InlineData(BrowseMetadataSort.SeriesCount, true, "Unused,Alpha,beta,Gamma")]
+    [InlineData(BrowseMetadataSort.SeriesCount, false, "Gamma,Alpha,beta,Unused")]
+    [InlineData(BrowseMetadataSort.ChapterCount, true, "Gamma,Unused,beta,Alpha")]
+    [InlineData(BrowseMetadataSort.ChapterCount, false, "Alpha,beta,Gamma,Unused")]
+    public async Task GetBrowseableTag_Sorts_WithTiesByName(BrowseMetadataSort sortBy, bool isAscending, string expected)
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var alpha = new TagBuilder("Alpha").Build();
+        var beta = new TagBuilder("beta").Build();
+        var gamma = new TagBuilder("Gamma").Build();
+        context.Tag.Add(new TagBuilder("Unused").Build());
+
+        var library = new LibraryBuilder("sorted")
+            .WithSeries(new SeriesBuilder("one")
+                .WithMetadata(new SeriesMetadataBuilder().WithTags([alpha, gamma]).Build())
+                .WithVolume(new VolumeBuilder("1")
+                    .WithChapter(new ChapterBuilder("1").WithTags([alpha, beta]).Build())
+                    .WithChapter(new ChapterBuilder("2").WithTags([alpha]).Build())
+                    .Build())
+                .Build())
+            .WithSeries(new SeriesBuilder("two")
+                .WithMetadata(new SeriesMetadataBuilder().WithTags([beta, gamma]).Build())
+                .Build())
+            .Build();
+        context.Library.Add(library);
+        var user = new AppUserBuilder("sorter", "sorter@example.com").WithLibrary(library).Build();
+        user.Libraries.Add(await context.Library.FirstAsync(l => l.Name == "Manga"));
+        context.AppUser.Add(user);
+        await context.SaveChangesAsync();
+
+        var result = await unitOfWork.TagRepository.GetBrowseableTag(user.Id, new BrowseMetadataRequestDto {SortBy = sortBy, IsAscending = isAscending});
+
+        Assert.Equal(expected, string.Join(",", result.Select(r => r.Title)));
+    }
+
+    [Theory]
+    [InlineData("SCI", "Sci-Fi")]
+    [InlineData("0%", "100% Wrong")]
+    [InlineData("a_b", "a_b")]
+    [InlineData(" ", "100% Wrong,axb,a_b,Sci-Fi")]
+    public async Task GetBrowseableTag_NameContains(string name, string expected)
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        context.Tag.AddRange(new[] {"Sci-Fi", "100% Wrong", "a_b", "axb"}.Select(title => new TagBuilder(title).Build()));
+        var user = new AppUserBuilder("finder", "finder@example.com").Build();
+        user.Libraries.Add(await context.Library.FirstAsync());
+        context.AppUser.Add(user);
+        await context.SaveChangesAsync();
+
+        var result = await unitOfWork.TagRepository.GetBrowseableTag(user.Id, new BrowseMetadataRequestDto {Name = name});
+
+        Assert.Equal(expected, string.Join(",", result.Select(r => r.Title)));
+        Assert.Equal(result.Count, result.TotalCount);
     }
 
     private class TestTagSet

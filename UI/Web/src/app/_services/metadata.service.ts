@@ -1,4 +1,4 @@
-import {HttpClient, HttpParams} from '@angular/common/http';
+import {HttpClient} from '@angular/common/http';
 import {computed, inject, Injectable} from '@angular/core';
 import {tap} from 'rxjs/operators';
 import {map, Observable, of} from 'rxjs';
@@ -28,6 +28,7 @@ import {CollectionTagService} from "./collection-tag.service";
 import {PaginatedResult} from "../_models/pagination";
 import {UtilityService} from "../shared/_services/utility.service";
 import {BrowseGenre} from "../_models/metadata/browse/browse-genre";
+import {BrowseMetadataRequest} from "../_models/metadata/browse/browse-metadata-request";
 import {BrowseTag} from "../_models/metadata/browse/browse-tag";
 import {ValidFilterEntity} from "../metadata-filter/filter-settings";
 import {PersonFilterField} from "../_models/metadata/v2/person-filter-field";
@@ -112,22 +113,16 @@ export class MetadataService {
     return this.httpClient.get<Array<Genre>>(this.baseUrl + method);
   }
 
-  getGenreWithCounts(pageNum?: number, itemsPerPage?: number) {
-    let params = new HttpParams();
-    params = this.utilityService.addPaginationIfExists(params, pageNum, itemsPerPage);
-
-    return this.httpClient.post<PaginatedResult<BrowseGenre[]>>(this.baseUrl + 'metadata/genres-with-counts', {}, {observe: 'response', params}).pipe(
+  getGenreWithCounts(request: BrowseMetadataRequest) {
+    return this.httpClient.post<PaginatedResult<BrowseGenre[]>>(this.baseUrl + 'metadata/genres-with-counts', request, {observe: 'response'}).pipe(
       map((response: any) => {
         return this.utilityService.createPaginatedResult(response) as PaginatedResult<BrowseGenre[]>;
       })
     );
   }
 
-  getTagWithCounts(pageNum?: number, itemsPerPage?: number) {
-    let params = new HttpParams();
-    params = this.utilityService.addPaginationIfExists(params, pageNum, itemsPerPage);
-
-    return this.httpClient.post<PaginatedResult<BrowseTag[]>>(this.baseUrl + 'metadata/tags-with-counts', {}, {observe: 'response', params}).pipe(
+  getTagWithCounts(request: BrowseMetadataRequest) {
+    return this.httpClient.post<PaginatedResult<BrowseTag[]>>(this.baseUrl + 'metadata/tags-with-counts', request, {observe: 'response'}).pipe(
       map((response: any) => {
         return this.utilityService.createPaginatedResult(response) as PaginatedResult<BrowseTag[]>;
       })
@@ -372,7 +367,7 @@ export class MetadataService {
           return {value: status.id, label: status.title}
         })));
       case SeriesFilterField.CollectionTags:
-        return this.collectionTagService.allCollections(false, false).pipe(map(statuses => statuses.map(status => {
+        return this.collectionTagService.allCollections().pipe(map(statuses => statuses.map(status => {
           return {value: status.id, label: status.title}
         })));
       case SeriesFilterField.Characters: return this.getPersonOptions(PersonRole.Character);

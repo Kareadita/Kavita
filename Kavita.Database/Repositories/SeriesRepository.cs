@@ -339,7 +339,7 @@ public class SeriesRepository(DataContext context, IMapper mapper) : ISeriesRepo
                 .Search(searchQuery, userId, userRating)
                 .Take(maxRecords)
                 .OrderBy(c => c.NormalizedTitle)
-                .ProjectTo<AppUserCollectionDto>(mapper.ConfigurationProvider)
+                .ProjectToWithProgress<AppUserCollection, AppUserCollectionDto>(mapper, userId)
                 .ToListAsync(ct);
 
         var bookmarksTask = dto.HasShortcode

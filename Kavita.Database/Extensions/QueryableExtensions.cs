@@ -132,6 +132,17 @@ public static class QueryableExtensions
     }
 
     /// <summary>
+    /// No age restriction, and access to every library. Lets a query skip <see cref="GetVisibleSeriesIds"/>
+    /// </summary>
+    public static async Task<bool> CanSeeEverySeries(this DataContext context, int userId, CancellationToken ct = default)
+    {
+        var ageRating = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
+
+        return ageRating.AgeRating == AgeRating.NotApplicable
+               && await context.Library.AllAsync(lib => lib.AppUsers.Any(user => user.Id == userId), ct);
+    }
+
+    /// <summary>
     /// Returns all library ids for a user
     /// </summary>
     /// <param name="userId"></param>

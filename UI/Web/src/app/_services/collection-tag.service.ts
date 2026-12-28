@@ -2,6 +2,7 @@ import {HttpClient} from '@angular/common/http';
 import {inject, Injectable} from '@angular/core';
 import {environment} from '../../environments/environment';
 import {UserCollection} from '../_models/collection-tag';
+import {CollectionRequest} from '../_models/collection/collection-request';
 import {TextResonse} from '../_types/text-response';
 import {MalStack} from "../_models/collection/mal-stack";
 import {User} from "../_models/user/user";
@@ -23,8 +24,8 @@ export class CollectionTagService {
     return this.httpClient.get<UserCollection>(this.baseUrl + 'collection/single?collectionId=' + collectionId);
   }
 
-  allCollections(ownedOnly = false, sortByLastModified = false) {
-    return this.httpClient.get<UserCollection[]>(this.baseUrl + `collection?ownedOnly=${ownedOnly}&sortByLastModified=${sortByLastModified}`);
+  allCollections(request: CollectionRequest = {}) {
+    return this.httpClient.get<UserCollection[]>(this.baseUrl + 'collection', {params: {...request}});
   }
 
   allCollectionsForSeries(seriesId: number, ownedOnly = false) {

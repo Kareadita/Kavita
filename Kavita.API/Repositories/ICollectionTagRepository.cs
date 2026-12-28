@@ -40,9 +40,9 @@ public interface ICollectionTagRepository
     Task<IEnumerable<AppUserCollection>> GetAllCollectionsAsync(CollectionIncludes includes = CollectionIncludes.None, CancellationToken ct = default);
 
     /// <summary>
-    /// Returns all the user's collections with the option of other user's promoted
+    /// Returns all the user's collections, and other users' promoted ones unless the request leaves them out
     /// </summary>
-    Task<IEnumerable<AppUserCollectionDto>> GetCollectionDtosAsync(int userId, bool includePromoted = false, bool sortByLastModified = false, CancellationToken ct = default);
+    Task<IEnumerable<AppUserCollectionDto>> GetCollectionDtosAsync(int userId, CollectionRequestDto request, CancellationToken ct = default);
     /// <summary>
     /// The user's own and promoted collections that hold a series the user can see
     /// </summary>

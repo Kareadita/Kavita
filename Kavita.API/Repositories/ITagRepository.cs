@@ -23,5 +23,5 @@ public interface ITagRepository
     Task<PagedList<FilterOptionDto>> GetFilterOptionsAsync(int userId, FilterEntityType entity, string? query, IList<int>? ids, UserParams userParams, CancellationToken ct = default);
     Task<IList<TagDto>> GetAllTagDtosForLibrariesAsync(int userId, IList<int>? libraryIds = null, CancellationToken ct = default);
     Task<List<string>> GetAllTagsNotInListAsync(ICollection<string> tags, CancellationToken ct = default);
-    Task<PagedList<BrowseTagDto>> GetBrowseableTag(int userId, UserParams userParams, CancellationToken ct = default);
+    Task<PagedList<BrowseTagDto>> GetBrowseableTag(int userId, BrowseMetadataRequestDto request,CancellationToken ct = default);
 }

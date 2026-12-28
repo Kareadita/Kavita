@@ -48,7 +48,7 @@ export class ImportMalCollectionComponent {
 
   setup() {
     forkJoin({
-      allCollections: this.collectionService.allCollections(true),
+      allCollections: this.collectionService.allCollections({ownedOnly: true}),
       malStacks: this.collectionService.getMalStacks()
     }).subscribe(res => {
 

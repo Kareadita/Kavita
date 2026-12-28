@@ -107,39 +107,31 @@ public class TagRepository(DataContext context, IMapper mapper) : ITagRepository
         return missingTags.Select(normalizedName => normalizedToOriginalMap[normalizedName]).ToList();
     }
 
-    public async Task<PagedList<BrowseTagDto>> GetBrowseableTag(int userId, UserParams userParams,
+    public async Task<PagedList<BrowseTagDto>> GetBrowseableTag(int userId, BrowseMetadataRequestDto request,
         CancellationToken ct = default)
     {
         var ageRating = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
+        var seesEverything = await context.CanSeeEverySeries(userId, ct);
+        var visibleSeriesIds = await context.GetVisibleSeriesIds(userId, ct);
 
-        var allLibrariesCount = await context.Library.CountAsync(ct);
-        var userLibs = await context.Library.GetUserLibraries(userId).ToListAsync(ct);
+        var seriesLinks = context.SeriesMetadata
+            .WhereIf(!seesEverything, sm => visibleSeriesIds.Contains(sm.SeriesId))
+            .SelectMany(sm => sm.Tags, (_, tag) => tag.Id);
+        var chapterLinks = context.Chapter
+            .WhereIf(!seesEverything, c => visibleSeriesIds.Contains(c.Volume.SeriesId))
+            .SelectMany(c => c.Tags, (_, tag) => tag.Id);
 
-        var seriesIds = context.Series.Where(s => userLibs.Contains(s.LibraryId)).Select(s => s.Id);
-
-        var query = context.Tag
+        var tags = context.Tag
             .RestrictAgainstAgeRestriction(ageRating)
-            .WhereIf(userLibs.Count != allLibrariesCount,
-                tag => tag.Chapters.Any(cp => seriesIds.Contains(cp.Volume.SeriesId)) ||
-                       tag.SeriesMetadatas.Any(sm => seriesIds.Contains(sm.SeriesId)))
-            .Select(g => new BrowseTagDto
+            .Select(t => new BrowseRow {Id = t.Id, Title = t.Title})
+            .WhereNameContains(request.Name)
+            .WithCounts(seriesLinks, chapterLinks, !seesEverything, request)
+            .Select(row => new BrowseTagDto
             {
-                Id = g.Id,
-                Title = g.Title,
-                SeriesCount = g.SeriesMetadatas
-                    .Where(sm => allLibrariesCount == userLibs.Count || seriesIds.Contains(sm.SeriesId))
-                    .RestrictAgainstAgeRestriction(ageRating)
-                    .Distinct()
-                    .Count(),
-                ChapterCount = g.Chapters
-                    .Where(ch => allLibrariesCount == userLibs.Count || seriesIds.Contains(ch.Volume.SeriesId))
-                    .RestrictAgainstAgeRestriction(ageRating)
-                    .Distinct()
-                    .Count()
-            })
-            .OrderBy(g => g.Title);
+                Id = row.Id, Title = row.Title, SeriesCount = row.SeriesCount, ChapterCount = row.ChapterCount,
+            });
 
-        return await PagedList<BrowseTagDto>.CreateAsync(query, userParams.PageNumber, userParams.PageSize, ct);
+        return await PagedList<BrowseTagDto>.CreateAsync(tags, request, ct);
     }
 
 

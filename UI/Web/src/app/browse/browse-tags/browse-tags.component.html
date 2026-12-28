@@ -4,18 +4,21 @@
       <h2 title>
         <span>{{t('title')}}</span>
       </h2>
-      <h6 subtitle>{{t('genre-count', {num: pagination.totalItems | number})}} </h6>
-
+      <h6 subtitle>{{t('genre-count', {num: list.items().length | number})}} </h6>
+      <div actions class="d-flex flex-wrap align-items-center justify-content-end gap-2">
+        <app-search-input [value]="list.text()" [label]="t('search-label')" [isSmall]="false" (search)="list.changeText($event)" />
+        <app-filter-sort [sort]="list.sort()" [options]="sortOptions" (changed)="list.changeSort($event)" />
+      </div>
     </app-side-nav-companion-bar>
 
     <app-card-detail-layout
-      [isLoading]="isLoading"
-      [items]="tags"
-      [pagination]="pagination"
+      [isLoading]="list.isLoading()"
+      [hasFailed]="list.hasFailed()"
+      [items]="list.items()"
       [trackByIdentity]="trackByIdentity"
-      [jumpBarKeys]="jumpKeys"
+      [jumpBarKeys]="list.jumpKeys()"
       [filteringDisabled]="true"
-      [refresh]="refresh"
+      (retry)="list.load()"
     >
       <ng-template #cardItem let-item let-position="idx">
 
@@ -30,9 +33,15 @@
       </ng-template>
 
       <ng-template #noData>
-        <app-empty-state titleKey="no-data" descriptionKey="no-data-description" i18nPrefix="browse-tags">
-          <i icon class="fa-solid fa-tags" aria-hidden="true"></i>
-        </app-empty-state>
+        @if (list.isFiltered()) {
+          <app-empty-state titleKey="no-data-filtered" descriptionKey="no-data-filtered-description" i18nPrefix="browse-tags">
+            <i icon class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          </app-empty-state>
+        } @else {
+          <app-empty-state titleKey="no-data" descriptionKey="no-data-description" i18nPrefix="browse-tags">
+            <i icon class="fa-solid fa-tags" aria-hidden="true"></i>
+          </app-empty-state>
+        }
       </ng-template>
     </app-card-detail-layout>
 

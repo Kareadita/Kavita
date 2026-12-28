@@ -312,7 +312,7 @@ export class ActionService {
         colRef.setInput('loading', true);
 
         forkJoin({
-          tags: this.collectionService.allCollections(true, true),
+          tags: this.collectionService.allCollections({ownedOnly: true, sortByLastModified: true}),
           sources: this.getSyncSourcesOrNone(),
         }).pipe(
           take(1),
@@ -1030,7 +1030,7 @@ export class ActionService {
         colRef.setInput('inputItems', []);
         colRef.setInput('loading', true);
 
-        this.collectionService.allCollections(true, true).pipe(
+        this.collectionService.allCollections({ownedOnly: true, sortByLastModified: true}).pipe(
           take(1),
           catchError(() => EMPTY),
           finalize(() => colRef.setInput('loading', false))

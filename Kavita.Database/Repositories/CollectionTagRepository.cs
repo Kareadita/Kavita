@@ -55,20 +55,34 @@ public class CollectionTagRepository(DataContext context, IMapper mapper) : ICol
     }
 
     public async Task<IEnumerable<AppUserCollectionDto>> GetCollectionDtosAsync(int userId,
-        bool includePromoted = false, bool sortByLastModified = false, CancellationToken ct = default)
+        CollectionRequestDto request, CancellationToken ct = default)
     {
         var ageRating = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
         var query = context.AppUserCollection
-            .Where(uc => uc.AppUserId == userId || (includePromoted && uc.Promoted))
+            .Where(uc => uc.AppUserId == userId || (!request.OwnedOnly && uc.Promoted))
+            .WhereIf(request.IsSmart == true, uc => uc.Source != ScrobbleProvider.Kavita)
+            .WhereIf(request.IsSmart == false, uc => uc.Source == ScrobbleProvider.Kavita)
             .RestrictAgainstAgeRestriction(ageRating);
 
-        query = sortByLastModified ? query.OrderByDescending(l => l.LastModified) : query.OrderBy(l => l.Title.ToUpper());
+        if (request.SortByLastModified)
+        {
+            query = query.OrderByDescending(uc => uc.LastModified);
+        }
+        else if (request.SortBy == CollectionSort.SeriesCount)
+        {
+            query = query
+                .OrderByDirection(uc => uc.Items.Count(s => s.Library.AppUsers.Any(u => u.Id == userId)), request.IsAscending)
+                .ThenBy(uc => uc.Title.ToUpper())
+                .ThenBy(uc => uc.Id);
+        }
+        else
+        {
+            query = query.OrderByDirection(uc => uc.Title.ToUpper(), request.IsAscending).ThenBy(uc => uc.Id);
+        }
 
-        var finalQuery = query
-            .ProjectTo<AppUserCollectionDto>(mapper.ConfigurationProvider)
+        return await query
+            .ProjectToWithProgress<AppUserCollection, AppUserCollectionDto>(mapper, userId)
             .ToListAsync(ct);
-
-        return await finalQuery;
     }
 
     public async Task<AppUserCollectionDto?> GetCollectionDtoAsync(int collectionId, int userId, CancellationToken ct = default)
@@ -78,7 +92,7 @@ public class CollectionTagRepository(DataContext context, IMapper mapper) : ICol
             .Where(uc => (uc.AppUserId == userId || uc.Promoted) && uc.Id == collectionId)
             .RestrictAgainstAgeRestriction(ageRating)
             .OrderBy(uc => uc.Title)
-            .ProjectTo<AppUserCollectionDto>(mapper.ConfigurationProvider)
+            .ProjectToWithProgress<AppUserCollection, AppUserCollectionDto>(mapper, userId)
             .FirstOrDefaultAsync(ct);
     }
 
@@ -108,7 +122,7 @@ public class CollectionTagRepository(DataContext context, IMapper mapper) : ICol
             .Where(uc => uc.AppUserId == userId || (includePromoted && uc.Promoted))
             .RestrictAgainstAgeRestriction(ageRating)
             .OrderBy(uc => uc.Title)
-            .ProjectTo<AppUserCollectionDto>(mapper.ConfigurationProvider);
+            .ProjectToWithProgress<AppUserCollection, AppUserCollectionDto>(mapper, userId);
 
         return await PagedList<AppUserCollectionDto>.CreateAsync(collections, userParams, ct);
     }
@@ -122,7 +136,7 @@ public class CollectionTagRepository(DataContext context, IMapper mapper) : ICol
             .Where(uc => uc.Items.Any(s => s.Id == seriesId))
             .RestrictAgainstAgeRestriction(ageRating)
             .OrderBy(uc => uc.Title)
-            .ProjectTo<AppUserCollectionDto>(mapper.ConfigurationProvider)
+            .ProjectToWithProgress<AppUserCollection, AppUserCollectionDto>(mapper, userId)
             .ToListAsync(ct);
     }
 
@@ -227,27 +241,5 @@ public class CollectionTagRepository(DataContext context, IMapper mapper) : ICol
             .Includes(includes)
             .AsSplitQuery()
             .SingleOrDefaultAsync(ct);
-    }
-
-    private async Task<AgeRestriction> GetUserAgeRestriction(int userId, CancellationToken ct = default)
-    {
-        return await context.AppUser
-            .AsNoTracking()
-            .Where(u => u.Id == userId)
-            .Select(u =>
-                new AgeRestriction(){
-                    AgeRating = u.AgeRestriction,
-                    IncludeUnknowns = u.AgeRestrictionIncludeUnknowns
-                })
-            .SingleAsync(ct);
-    }
-
-    public async Task<IEnumerable<AppUserCollectionDto>> SearchTagDtosAsync(string searchQuery, int userId, CancellationToken ct = default)
-    {
-        var userRating = await GetUserAgeRestriction(userId, ct);
-        return await context.AppUserCollection
-            .Search(searchQuery, userId, userRating)
-            .ProjectTo<AppUserCollectionDto>(mapper.ConfigurationProvider)
-            .ToListAsync(ct);
     }
 }

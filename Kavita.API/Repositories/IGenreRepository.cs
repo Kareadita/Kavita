@@ -23,5 +23,5 @@ public interface IGenreRepository
     Task<IList<GenreTagDto>> GetAllGenreDtosForLibrariesAsync(int userId, IList<int>? libraryIds = null, QueryContext context = QueryContext.None, CancellationToken ct = default);
     Task<GenreTagDto?> GetRandomGenre(CancellationToken ct = default);
     Task<List<string>> GetAllGenresNotInListAsync(ICollection<string> genreNames, CancellationToken ct = default);
-    Task<PagedList<BrowseGenreDto>> GetBrowseableGenre(int userId, UserParams userParams, CancellationToken ct = default);
+    Task<PagedList<BrowseGenreDto>> GetBrowseableGenre(int userId, BrowseMetadataRequestDto request,CancellationToken ct = default);
 }

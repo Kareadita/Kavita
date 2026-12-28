@@ -153,40 +153,30 @@ public class GenreRepository(DataContext context, IMapper mapper) : IGenreReposi
         return missingGenres.Select(normalizedName => normalizedToOriginalMap[normalizedName]).ToList();
     }
 
-    public async Task<PagedList<BrowseGenreDto>> GetBrowseableGenre(int userId, UserParams userParams,
+    public async Task<PagedList<BrowseGenreDto>> GetBrowseableGenre(int userId, BrowseMetadataRequestDto request,
         CancellationToken ct = default)
     {
         var ageRating = await context.AppUser.GetUserAgeRestriction(userId, ct: ct);
+        var seesEverything = await context.CanSeeEverySeries(userId, ct);
+        var visibleSeriesIds = await context.GetVisibleSeriesIds(userId, ct);
 
-        var allLibrariesCount = await context.Library.CountAsync(ct);
-        var userLibs = await context.Library.GetUserLibraries(userId).ToListAsync(ct);
+        var seriesLinks = context.SeriesMetadata
+            .WhereIf(!seesEverything, sm => visibleSeriesIds.Contains(sm.SeriesId))
+            .SelectMany(sm => sm.Genres, (_, genre) => genre.Id);
+        var chapterLinks = context.Chapter
+            .WhereIf(!seesEverything, c => visibleSeriesIds.Contains(c.Volume.SeriesId))
+            .SelectMany(c => c.Genres, (_, genre) => genre.Id);
 
-        var seriesIds = await context.Series
-            .Where(s => userLibs.Contains(s.LibraryId))
-            .Select(s => s.Id).ToListAsync(ct);
-
-        var query = context.Genre
+        var genres = context.Genre
             .RestrictAgainstAgeRestriction(ageRating)
-            .WhereIf(allLibrariesCount != userLibs.Count,
-                genre => genre.Chapters.Any(cp => seriesIds.Contains(cp.Volume.SeriesId)) ||
-                         genre.SeriesMetadatas.Any(sm => seriesIds.Contains(sm.SeriesId)))
-            .Select(g => new BrowseGenreDto
+            .Select(g => new BrowseRow {Id = g.Id, Title = g.Title})
+            .WhereNameContains(request.Name)
+            .WithCounts(seriesLinks, chapterLinks, !seesEverything, request)
+            .Select(row => new BrowseGenreDto
             {
-                Id = g.Id,
-                Title = g.Title,
-                SeriesCount = g.SeriesMetadatas
-                    .Where(sm => allLibrariesCount == userLibs.Count || seriesIds.Contains(sm.SeriesId))
-                    .RestrictAgainstAgeRestriction(ageRating)
-                    .Distinct()
-                    .Count(),
-                ChapterCount = g.Chapters
-                    .Where(cp => allLibrariesCount == userLibs.Count || seriesIds.Contains(cp.Volume.SeriesId))
-                    .RestrictAgainstAgeRestriction(ageRating)
-                    .Distinct()
-                    .Count(),
-            })
-            .OrderBy(g => g.Title);
+                Id = row.Id, Title = row.Title, SeriesCount = row.SeriesCount, ChapterCount = row.ChapterCount,
+            });
 
-        return await PagedList<BrowseGenreDto>.CreateAsync(query, userParams.PageNumber, userParams.PageSize, ct);
+        return await PagedList<BrowseGenreDto>.CreateAsync(genres, request, ct);
     }
 }

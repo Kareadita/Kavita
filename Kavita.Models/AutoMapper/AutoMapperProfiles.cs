@@ -53,6 +53,9 @@ public class AutoMapperProfiles : Profile
 {
     public AutoMapperProfiles()
     {
+        // ProjectTo replaces this with the value it is given
+        var userId = 0;
+
         CreateMap<LibraryDto, Library>();
         CreateMap<MangaFile, MangaFileDto>();
         CreateMap<IHasCoverImageFile, IHasCoverImageDto>()
@@ -62,7 +65,7 @@ public class AutoMapperProfiles : Profile
         CreateMap<AppUserCollection, AppUserCollectionDto>()
             .IncludeBase<IHasCoverImageFile, IHasCoverImageDto>()
             .ForMember(dest => dest.Owner, opt => opt.MapFrom(src => src.AppUser.UserName))
-            .ForMember(dest => dest.ItemCount, opt => opt.MapFrom(src => src.Items.Count));
+            .ForMember(dest => dest.ItemCount, opt => opt.MapFrom(src => src.Items.Count(s => s.Library.AppUsers.Any(u => u.Id == userId))));
         CreateMap<Person, PersonDto>()
             .IncludeBase<IHasCoverImageFile, IHasCoverImageDto>()
             .ForMember(dest => dest.Aliases, opt => opt.MapFrom(src => src.Aliases.Select(s => s.Alias)));

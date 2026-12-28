@@ -2,6 +2,7 @@ import {DecimalPipe, Location} from '@angular/common';
 import {ChangeDetectionStrategy, Component, computed, inject, signal} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
 import {translate, TranslocoDirective} from '@jsverse/transloco';
+import {readSort, writeListLink} from '../../../_helpers/list-link';
 import {BookmarkCardEntity, CardEntityFactory} from '../../../_models/card/card-entity';
 import {FilterSort} from '../../../_models/metadata/v3/filter';
 import {BookmarkSort} from '../../../_models/readers/bookmark-sort';
@@ -44,10 +45,7 @@ export class BookmarksComponent {
   private bookmarks = signal<PageBookmark[]>([]);
   protected isLoading = signal(true);
   protected text = signal(this.params.get('text') ?? '');
-  protected sort = signal<FilterSort>({
-    field: Object.values(BookmarkSort).find(sort => sort === this.params.get('sort')) ?? BookmarkSort.Name,
-    isAscending: this.params.get('desc') === null,
-  });
+  protected sort = signal(readSort(this.params, Object.values(BookmarkSort)));
   protected readonly sortOptions = Object.values(BookmarkSort).map(value => ({value, label: this.bookmarkSortPipe.transform(value)}));
 
   /** The bookmarks of each series, oldest first */
@@ -151,18 +149,7 @@ export class BookmarksComponent {
   /** Selected cards are known by their position, so they cannot stay selected */
   private onListChanged() {
     this.bulkSelectionService.deselectAll();
-
-    const params = new URLSearchParams();
-    if (this.text().trim() !== '') {
-      params.set('text', this.text().trim());
-    }
-    if (this.sort().field !== BookmarkSort.Name) {
-      params.set('sort', this.sort().field);
-    }
-    if (!this.sort().isAscending) {
-      params.set('desc', 'true');
-    }
-    this.location.replaceState(this.location.path().split('?')[0], params.toString(), this.location.getState());
+    writeListLink(this.location, this.sort(), BookmarkSort.Name, {text: this.text().trim()});
   }
 
   protected readonly WikiLink = WikiLink;

@@ -2,13 +2,13 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Kavita.Common.Helpers;
 using Kavita.Models.Builders;
 using Kavita.Models.DTOs.Metadata.Browse;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.User;
 using Kavita.Services.Builders;
+using Microsoft.EntityFrameworkCore;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -157,7 +157,7 @@ public class GenreRepositoryTests(ITestOutputHelper outputHelper): AbstractDbTes
         var (fullAccess, _, _) = await Setup(context, genres);
 
         // Act
-        var fullAccessGenres = await unitOfWork.GenreRepository.GetBrowseableGenre(fullAccess.Id, new UserParams());
+        var fullAccessGenres = await unitOfWork.GenreRepository.GetBrowseableGenre(fullAccess.Id, new BrowseMetadataRequestDto());
 
         // Assert
         Assert.Equal(genres.GetAllGenres().Count, fullAccessGenres.TotalCount);
@@ -181,7 +181,7 @@ public class GenreRepositoryTests(ITestOutputHelper outputHelper): AbstractDbTes
         var (_, restrictedAccess, _) = await Setup(context, genres);
 
         // Act
-        var restrictedAccessGenres = await unitOfWork.GenreRepository.GetBrowseableGenre(restrictedAccess.Id, new UserParams());
+        var restrictedAccessGenres = await unitOfWork.GenreRepository.GetBrowseableGenre(restrictedAccess.Id, new BrowseMetadataRequestDto());
 
         // Assert - Should see: 3 shared + 4 library 1 specific = 7 genres
         Assert.Equal(7, restrictedAccessGenres.TotalCount);
@@ -216,7 +216,7 @@ public class GenreRepositoryTests(ITestOutputHelper outputHelper): AbstractDbTes
         var (_, _, restrictedAgeAccess) = await Setup(context, genres);
 
         // Act
-        var restrictedAgeAccessGenres = await unitOfWork.GenreRepository.GetBrowseableGenre(restrictedAgeAccess.Id, new UserParams());
+        var restrictedAgeAccessGenres = await unitOfWork.GenreRepository.GetBrowseableGenre(restrictedAgeAccess.Id, new BrowseMetadataRequestDto());
 
         // Assert - Should see: 3 shared + 3 lib1 specific = 6 genres (age-restricted genre filtered out)
         Assert.Equal(6, restrictedAgeAccessGenres.TotalCount);
@@ -236,10 +236,8 @@ public class GenreRepositoryTests(ITestOutputHelper outputHelper): AbstractDbTes
         Assert.Equal(1, GetGenreDto(restrictedAgeAccessGenres, genres.SharedSeriesChaptersGenre).SeriesCount);
         Assert.Equal(1, GetGenreDto(restrictedAgeAccessGenres, genres.Lib1SeriesGenre).SeriesCount);
 
-        // These values represent a bug - chapters are not properly filtered when their series is age-restricted
-        // Should be 2, but currently returns 3 due to the filtering issue
-        Assert.Equal(3, GetGenreDto(restrictedAgeAccessGenres, genres.SharedSeriesChaptersGenre).ChapterCount);
-        Assert.Equal(3, GetGenreDto(restrictedAgeAccessGenres, genres.Lib1ChaptersGenre).ChapterCount);
+        Assert.Equal(2, GetGenreDto(restrictedAgeAccessGenres, genres.SharedSeriesChaptersGenre).ChapterCount);
+        Assert.Equal(2, GetGenreDto(restrictedAgeAccessGenres, genres.Lib1ChaptersGenre).ChapterCount);
     }
 
     [Fact]
@@ -282,6 +280,64 @@ public class GenreRepositoryTests(ITestOutputHelper outputHelper): AbstractDbTes
 
         Assert.DoesNotContain(options, g => g.Id == adult.Id);
         Assert.Contains(options, g => g.Id == safe.Id);
+    }
+
+    [Theory]
+    [InlineData(BrowseMetadataSort.Name, true, "Alpha,beta,Gamma,Unused")]
+    [InlineData(BrowseMetadataSort.Name, false, "Unused,Gamma,beta,Alpha")]
+    [InlineData(BrowseMetadataSort.SeriesCount, true, "Unused,Alpha,beta,Gamma")]
+    [InlineData(BrowseMetadataSort.SeriesCount, false, "Gamma,Alpha,beta,Unused")]
+    [InlineData(BrowseMetadataSort.ChapterCount, true, "Gamma,Unused,beta,Alpha")]
+    [InlineData(BrowseMetadataSort.ChapterCount, false, "Alpha,beta,Gamma,Unused")]
+    public async Task GetBrowseableGenre_Sorts_WithTiesByName(BrowseMetadataSort sortBy, bool isAscending, string expected)
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var alpha = new GenreBuilder("Alpha").Build();
+        var beta = new GenreBuilder("beta").Build();
+        var gamma = new GenreBuilder("Gamma").Build();
+        context.Genre.Add(new GenreBuilder("Unused").Build());
+
+        var library = new LibraryBuilder("sorted")
+            .WithSeries(new SeriesBuilder("one")
+                .WithMetadata(new SeriesMetadataBuilder().WithGenres([alpha, gamma]).Build())
+                .WithVolume(new VolumeBuilder("1")
+                    .WithChapter(new ChapterBuilder("1").WithGenres([alpha, beta]).Build())
+                    .WithChapter(new ChapterBuilder("2").WithGenres([alpha]).Build())
+                    .Build())
+                .Build())
+            .WithSeries(new SeriesBuilder("two")
+                .WithMetadata(new SeriesMetadataBuilder().WithGenres([beta, gamma]).Build())
+                .Build())
+            .Build();
+        context.Library.Add(library);
+        var user = new AppUserBuilder("sorter", "sorter@example.com").WithLibrary(library).Build();
+        user.Libraries.Add(await context.Library.FirstAsync(l => l.Name == "Manga"));
+        context.AppUser.Add(user);
+        await context.SaveChangesAsync();
+
+        var result = await unitOfWork.GenreRepository.GetBrowseableGenre(user.Id, new BrowseMetadataRequestDto {SortBy = sortBy, IsAscending = isAscending});
+
+        Assert.Equal(expected, string.Join(",", result.Select(r => r.Title)));
+    }
+
+    [Theory]
+    [InlineData("SCI", "Sci-Fi")]
+    [InlineData("0%", "100% Wrong")]
+    [InlineData("a_b", "a_b")]
+    [InlineData(" ", "100% Wrong,axb,a_b,Sci-Fi")]
+    public async Task GetBrowseableGenre_NameContains(string name, string expected)
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        context.Genre.AddRange(new[] {"Sci-Fi", "100% Wrong", "a_b", "axb"}.Select(title => new GenreBuilder(title).Build()));
+        var user = new AppUserBuilder("finder", "finder@example.com").Build();
+        user.Libraries.Add(await context.Library.FirstAsync());
+        context.AppUser.Add(user);
+        await context.SaveChangesAsync();
+
+        var result = await unitOfWork.GenreRepository.GetBrowseableGenre(user.Id, new BrowseMetadataRequestDto {Name = name});
+
+        Assert.Equal(expected, string.Join(",", result.Select(r => r.Title)));
+        Assert.Equal(result.Count, result.TotalCount);
     }
 
     private class TestGenreSet

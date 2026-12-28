@@ -1,26 +1,25 @@
-import {ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, inject, OnInit} from '@angular/core';
+import {ChangeDetectionStrategy, Component, inject} from '@angular/core';
+import {DecimalPipe, NgClass} from '@angular/common';
+import {TranslocoDirective} from '@jsverse/transloco';
+import {TruncatedTooltipDirective} from '../../_directives/truncated-tooltip.directive';
+import {browseMetadataList} from '../../_helpers/browse-metadata-list';
 import {openAsDetail} from '../../_helpers/detail-page';
-import {CardDetailLayoutComponent} from "../../cards/card-detail-layout/card-detail-layout.component";
-import {DecimalPipe, NgClass} from "@angular/common";
+import {BrowseTag} from '../../_models/metadata/browse/browse-tag';
+import {allBrowseMetadataSorts} from '../../_models/metadata/browse/browse-metadata-request';
+import {ChapterFieldKey} from '../../_models/metadata/v3/chapter-field-key';
+import {FilterEntity} from '../../_models/metadata/v3/filter-entity';
+import {SeriesFieldKey} from '../../_models/metadata/v3/series-field-key';
+import {BrowseMetadataSortPipe} from '../../_pipes/browse-metadata-sort.pipe';
+import {CompactNumberPipe} from '../../_pipes/compact-number.pipe';
+import {FilterV3Service} from '../../_services/filter-v3.service';
+import {MetadataService} from '../../_services/metadata.service';
+import {CardDetailLayoutComponent} from '../../cards/card-detail-layout/card-detail-layout.component';
+import {FilterSortComponent} from '../../filter/filter-sort/filter-sort.component';
+import {EmptyStateComponent} from '../../shared/_components/empty-state/empty-state.component';
+import {SearchInputComponent} from '../../shared/_components/search-input/search-input.component';
 import {
   SideNavCompanionBarComponent
-} from "../../sidenav/_components/side-nav-companion-bar/side-nav-companion-bar.component";
-import {TranslocoDirective} from "@jsverse/transloco";
-import {EmptyStateComponent} from "../../shared/_components/empty-state/empty-state.component";
-import {MetadataService} from "../../_services/metadata.service";
-import {JumpbarService} from "../../_services/jumpbar.service";
-import {FilterV3Service} from "../../_services/filter-v3.service";
-import {BrowseGenre} from "../../_models/metadata/browse/browse-genre";
-import {Pagination} from "../../_models/pagination";
-import {JumpKey} from "../../_models/jumpbar/jump-key";
-import {BrowsePerson} from "../../_models/metadata/browse/browse-person";
-import {ChapterFieldKey} from "../../_models/metadata/v3/chapter-field-key";
-import {SeriesFieldKey} from "../../_models/metadata/v3/series-field-key";
-import {FilterEntity} from "../../_models/metadata/v3/filter-entity";
-import {BrowseTag} from "../../_models/metadata/browse/browse-tag";
-import {CompactNumberPipe} from "../../_pipes/compact-number.pipe";
-
-import {TruncatedTooltipDirective} from "../../_directives/truncated-tooltip.directive";
+} from '../../sidenav/_components/side-nav-companion-bar/side-nav-companion-bar.component';
 
 @Component({
   selector: 'app-browse-tags',
@@ -32,39 +31,26 @@ import {TruncatedTooltipDirective} from "../../_directives/truncated-tooltip.dir
     TranslocoDirective,
     CompactNumberPipe,
     NgClass,
-    TruncatedTooltipDirective
+    TruncatedTooltipDirective,
+    SearchInputComponent,
+    FilterSortComponent,
   ],
+  providers: [BrowseMetadataSortPipe],
   templateUrl: './browse-tags.component.html',
   styleUrl: './browse-tags.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class BrowseTagsComponent implements OnInit {
-  private readonly cdRef = inject(ChangeDetectorRef);
+export class BrowseTagsComponent {
+
   private readonly metadataService = inject(MetadataService);
-  private readonly jumpbarService = inject(JumpbarService);
   private readonly filterService = inject(FilterV3Service);
+  private readonly sortPipe = inject(BrowseMetadataSortPipe);
 
-  isLoading = false;
-  tags: Array<BrowseTag> = [];
-  pagination: Pagination = {currentPage: 0, totalPages: 0, totalItems: 0, itemsPerPage: 0};
-  refresh: EventEmitter<void> = new EventEmitter();
-  jumpKeys: Array<JumpKey> = [];
-  trackByIdentity = (index: number, item: BrowsePerson) => `${item.id}`;
+  protected readonly list = browseMetadataList(request => this.metadataService.getTagWithCounts(request));
+  protected readonly sortOptions = allBrowseMetadataSorts.map(sort => ({value: String(sort), label: this.sortPipe.transform(sort)}));
+  protected readonly trackByIdentity = (_: number, item: BrowseTag) => `${item.id}`;
 
-  ngOnInit() {
-    this.isLoading = true;
-    this.cdRef.markForCheck();
-
-    this.metadataService.getTagWithCounts(undefined, undefined).subscribe(d => {
-      this.tags = d.result;
-      this.pagination = d.pagination;
-      this.jumpKeys = this.jumpbarService.getJumpKeys(this.tags, (d: BrowseGenre) => d.title);
-      this.isLoading = false;
-      this.cdRef.markForCheck();
-    });
-  }
-
-  openFilter(tag: BrowseTag) {
+  protected openFilter(tag: BrowseTag) {
     if (tag.seriesCount > 0) {
       this.filterService.openFieldValue(FilterEntity.Series, SeriesFieldKey.Tags, tag.id, openAsDetail).subscribe();
     } else if (tag.chapterCount > 0) {

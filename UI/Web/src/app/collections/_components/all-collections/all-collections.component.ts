@@ -2,14 +2,15 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  EventEmitter,
   inject,
-  OnInit,
   signal,
   TemplateRef,
   viewChild
 } from '@angular/core';
-import {DecimalPipe} from '@angular/common';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {DecimalPipe, Location} from '@angular/common';
+import {ActivatedRoute} from '@angular/router';
+import {catchError, EMPTY, startWith, Subject, switchMap} from 'rxjs';
 import {CardDetailLayoutComponent} from '../../../cards/card-detail-layout/card-detail-layout.component';
 import {
   SideNavCompanionBarComponent
@@ -37,7 +38,18 @@ import {JumpbarService} from "../../../_services/jumpbar.service";
 import {ImageService} from "../../../_services/image.service";
 import {AccountService} from "../../../_services/account.service";
 import {UserCollection} from "../../../_models/collection-tag";
-import {Tag} from "../../../_models/tag";
+import {TranslocoInjectComponent} from '../../../shared/_components/transloco-inject/transloco-inject.component';
+import {TranslocoSlotDirective} from '../../../_directives/transloco-slot.directive';
+import {readSort, writeListLink} from '../../../_helpers/list-link';
+import {allCollectionSorts, CollectionSort} from '../../../_models/collection/collection-request';
+import {FilterSort} from '../../../_models/metadata/v3/filter';
+import {CollectionSortPipe} from '../../../_pipes/collection-sort.pipe';
+import {FilterSortComponent} from '../../../filter/filter-sort/filter-sort.component';
+import {EmptyStateComponent} from '../../../shared/_components/empty-state/empty-state.component';
+
+const sortFields = allCollectionSorts.map(String);
+/** As the link has it. Empty for every collection */
+type SmartChoice = '' | 'true' | 'false';
 
 
 @Component({
@@ -45,12 +57,13 @@ import {Tag} from "../../../_models/tag";
   templateUrl: './all-collections.component.html',
   styleUrls: ['./all-collections.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
+  providers: [CollectionSortPipe],
   imports: [SideNavCompanionBarComponent, CardDetailLayoutComponent, DecimalPipe,
     TranslocoDirective, BulkOperationsComponent, EntityCardComponent, PromotedIconComponent, ImageComponent, NgbTooltip,
-    ProviderImagePipe, ScrobbleProviderNamePipe]
+    ProviderImagePipe, ScrobbleProviderNamePipe, FilterSortComponent, EmptyStateComponent,
+    TranslocoInjectComponent, TranslocoSlotDirective]
 })
-export class AllCollectionsComponent implements OnInit {
+export class AllCollectionsComponent {
 
   private readonly collectionService = inject(CollectionTagService);
   private readonly jumpbarService = inject(JumpbarService);
@@ -59,6 +72,10 @@ export class AllCollectionsComponent implements OnInit {
   public readonly bulkSelectionService = inject(BulkSelectionService);
   public readonly actionService = inject(ActionService);
   private readonly cardConfigFactory = inject(CardConfigFactory);
+  private readonly location = inject(Location);
+  private readonly collectionSortPipe = inject(CollectionSortPipe);
+  private readonly params = inject(ActivatedRoute).snapshot.queryParamMap;
+  private readonly load$ = new Subject<void>();
 
   protected readonly ScrobbleProvider = ScrobbleProvider;
   protected readonly WikiLink = WikiLink;
@@ -68,6 +85,10 @@ export class AllCollectionsComponent implements OnInit {
 
 
   isLoading = signal<boolean>(true);
+  protected hasFailed = signal(false);
+  protected sort = signal(readSort(this.params, sortFields));
+  protected smart = signal<SmartChoice>((['true', 'false'] as const).find(choice => choice === this.params.get('smart')) ?? '');
+  protected readonly sortOptions = allCollectionSorts.map(sort => ({value: String(sort), label: this.collectionSortPipe.transform(sort)}));
   collections = signal<UserCollection[]>([]);
   collectionEntities = computed(() => this.collections().map(c => CardEntityFactory.collection(c)));
 
@@ -76,8 +97,14 @@ export class AllCollectionsComponent implements OnInit {
       titleRef: this.cardTitleTemplateRef(), subtitleRef: this.cardSubtitleTemplateRef()});
   });
 
-  jumpbarKeys = computed(() => this.jumpbarService.getJumpKeys(this.collections(), (t: Tag) => t.title));
-  filterOpen: EventEmitter<boolean> = new EventEmitter();
+  /** Letters only lead somewhere while the list is in name order */
+  protected readonly jumpbarKeys = computed(() => {
+    const {field, isAscending} = this.sort();
+    if (Number(field) !== CollectionSort.Name) return [];
+
+    const keys = this.jumpbarService.getJumpKeys(this.collections(), (collection: UserCollection) => collection.title);
+    return isAscending ? keys : keys.reverse();
+  });
   trackByIdentity = (index: number, item: CollectionCardEntity) => `${item.data.id}_${item.data.title}_${item.data.owner}_${item.data.promoted}`;
 
 
@@ -95,10 +122,34 @@ export class AllCollectionsComponent implements OnInit {
       }
       this.loadPage();
     });
+
+    this.load$.pipe(
+      startWith(undefined),
+      switchMap(() => this.collectionService.allCollections({
+        sortBy: Number(this.sort().field),
+        isAscending: this.sort().isAscending,
+        ...(this.smart() !== '' && {isSmart: this.smart() === 'true'}),
+      }).pipe(catchError(() => {
+        this.collections.set([]);
+        this.hasFailed.set(true);
+        this.isLoading.set(false);
+        return EMPTY;
+      }))),
+      takeUntilDestroyed(),
+    ).subscribe(collections => {
+      this.collections.set(collections);
+      this.isLoading.set(false);
+    });
   }
 
-  ngOnInit() {
-    this.loadPage();
+  protected changeSort(sort: FilterSort) {
+    this.sort.set(sort);
+    this.onListChanged();
+  }
+
+  protected changeSmart(event: Event) {
+    this.smart.set((event.target as HTMLSelectElement).value as SmartChoice);
+    this.onListChanged();
   }
 
   shouldRenderCollection(action: ActionItem<UserCollection>, entity: UserCollection, _: User) {
@@ -116,7 +167,6 @@ export class AllCollectionsComponent implements OnInit {
   }
 
   updateCollection(updatedEntity: UserCollection) {
-    console.log('updating collection: ', updatedEntity);
     const originalEntity = this.collections().find(s => s.id == updatedEntity.id);
     if (originalEntity) {
       Object.assign(originalEntity, updatedEntity);
@@ -126,9 +176,14 @@ export class AllCollectionsComponent implements OnInit {
 
   loadPage() {
     this.isLoading.set(true);
-    this.collectionService.allCollections().subscribe(tags => {
-      this.collections.set([...tags]);
-      this.isLoading.set(false);
-    });
+    this.hasFailed.set(false);
+    this.load$.next();
+  }
+
+  /** Selected cards are known by their position, so they cannot stay selected */
+  private onListChanged() {
+    this.bulkSelectionService.deselectAll();
+    writeListLink(this.location, this.sort(), sortFields[0], {smart: this.smart()});
+    this.loadPage();
   }
 }

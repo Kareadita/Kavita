@@ -53,14 +53,15 @@ public class MetadataController(IUnitOfWork unitOfWork, IExternalMetadataService
     /// <summary>
     /// Returns a list of Genres with counts for counts when Genre is on Series/Chapter
     /// </summary>
+    /// <param name="request">Without a body, the first 20 by name</param>
     /// <returns></returns>
     [HttpPost("genres-with-counts")]
-    public async Task<ActionResult<PagedList<BrowseGenreDto>>> GetBrowseGenres(UserParams? userParams = null)
+    public async Task<ActionResult<PagedList<BrowseGenreDto>>> GetBrowseGenres(BrowseMetadataRequestDto? request = null)
     {
         var ct = HttpContext.RequestAborted;
-        userParams ??= UserParams.Default;
+        request ??= new BrowseMetadataRequestDto {PageSize = UserParams.Default.PageSize};
 
-        var list = await unitOfWork.GenreRepository.GetBrowseableGenre(UserId, userParams, ct);
+        var list = await unitOfWork.GenreRepository.GetBrowseableGenre(UserId, request, ct);
         Response.AddPaginationHeader(list.CurrentPage, list.PageSize, list.TotalCount, list.TotalPages);
 
         return Ok(list);
@@ -133,14 +134,15 @@ public class MetadataController(IUnitOfWork unitOfWork, IExternalMetadataService
     /// <summary>
     /// Returns a list of Tags with counts for counts when Tag is on Series/Chapter
     /// </summary>
+    /// <param name="request">Without a body, the first 20 by name</param>
     /// <returns></returns>
     [HttpPost("tags-with-counts")]
-    public async Task<ActionResult<PagedList<BrowseTagDto>>> GetBrowseTags(UserParams? userParams = null)
+    public async Task<ActionResult<PagedList<BrowseTagDto>>> GetBrowseTags(BrowseMetadataRequestDto? request = null)
     {
         var ct = HttpContext.RequestAborted;
-        userParams ??= UserParams.Default;
+        request ??= new BrowseMetadataRequestDto {PageSize = UserParams.Default.PageSize};
 
-        var list = await unitOfWork.TagRepository.GetBrowseableTag(UserId, userParams, ct);
+        var list = await unitOfWork.TagRepository.GetBrowseableTag(UserId, request, ct);
         Response.AddPaginationHeader(list.CurrentPage, list.PageSize, list.TotalCount, list.TotalPages);
 
         return Ok(list);

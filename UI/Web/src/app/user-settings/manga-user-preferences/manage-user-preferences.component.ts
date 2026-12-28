@@ -161,7 +161,7 @@ export class ManageUserPreferencesComponent implements OnInit {
       pref: this.accountService.getPreferences(),
       libraries: this.libraryService.getLibraries(),
       ageRatings: this.metadataService.getAllAgeRatings(),
-      collections: this.collectionTagService.allCollections(true)
+      collections: this.collectionTagService.allCollections({ownedOnly: true})
     }).subscribe(({pref, libraries, ageRatings, collections}) => {
       const socialLibs = this.accountService.userPreferences()?.socialPreferences.socialLibraries ?? [];
 
