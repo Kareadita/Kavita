@@ -39,6 +39,7 @@ public class ReadingListFieldKeysTests
             "readingList.releaseYearEnd",
             "readingList.releaseYearStart",
             "readingList.title",
+            "readingList.unreadItems",
         ];
 
         Assert.Equal(expected, ReadingListFieldKeys.Sorts.Values.Order(StringComparer.Ordinal));

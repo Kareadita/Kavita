@@ -230,12 +230,15 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
     /// </summary>
     private async Task<IQueryable<ReadingListItem>> GetVisibleItemsAsync(int readingListId, int userId, CancellationToken ct)
     {
-        var userLibraries = context.Library.GetUserLibraries(userId);
+        return (await GetVisibleItemsAsync(userId, ct)).Where(rli => rli.ReadingListId == readingListId);
+    }
+
+    private async Task<IQueryable<ReadingListItem>> GetVisibleItemsAsync(int userId, CancellationToken ct)
+    {
         var ageRating = await context.AppUser.GetUserAgeRestriction(userId, ct);
 
         return context.ReadingListItem
-            .Where(rli => rli.ReadingListId == readingListId)
-            .Where(rli => userLibraries.Contains(rli.Series.LibraryId))
+            .RestrictByLibrary(context.Library.GetUserLibraries(userId))
             .RestrictAgainstAgeRestriction(ageRating);
     }
 
@@ -623,9 +626,10 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
         UserParams userParams, CancellationToken ct = default)
     {
         var sort = request.Filter.Sort;
+        var unreadItems = (await GetVisibleItemsAsync(userId, ct)).WhereUnread(userId);
 
         var query = (await FilteredReadingLists(userId, request, ct))
-            .Sort(sort == null ? null : ReadingListFieldKeys.SortsByKey[sort.Field], sort?.IsAscending ?? true)
+            .Sort(sort == null ? null : ReadingListFieldKeys.SortsByKey[sort.Field], unreadItems, sort?.IsAscending ?? true)
             .ApplyLimit(request.Filter.Limit)
             .AsNoTracking()
             .ProjectTo<ReadingListDto>(mapper.ConfigurationProvider);
@@ -641,9 +645,11 @@ public class ReadingListRepository(DataContext context, IMapper mapper) : IReadi
     public async Task<List<JumpKeyDto>> GetFilterJumpKeysAsync(int userId, FilterV3RequestDto request, CancellationToken ct = default)
     {
         var sort = request.Filter.Sort;
+        var unreadItems = (await GetVisibleItemsAsync(userId, ct)).WhereUnread(userId);
 
         return await (await FilteredReadingLists(userId, request, ct))
-            .ToJumpKeysAsync(sort == null ? null : ReadingListFieldKeys.SortsByKey[sort.Field], sort?.IsAscending ?? true, request.Filter.Limit, ct);
+            .ToJumpKeysAsync(sort == null ? null : ReadingListFieldKeys.SortsByKey[sort.Field], unreadItems, sort?.IsAscending ?? true,
+                request.Filter.Limit, ct);
     }
 
     /// <summary>

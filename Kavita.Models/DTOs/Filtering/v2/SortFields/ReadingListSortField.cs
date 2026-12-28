@@ -14,5 +14,7 @@ public enum ReadingListSortField
     [Description("Item Count")]
     ItemCount = 4,
     [Description("Created")]
-    Created = 5
+    Created = 5,
+    [Description("Unread Items")]
+    UnreadItems = 6
 }

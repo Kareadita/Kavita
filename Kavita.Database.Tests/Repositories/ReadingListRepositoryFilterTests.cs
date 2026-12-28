@@ -14,6 +14,7 @@ using Kavita.Models.DTOs.Filtering.v2.SortFields;
 using Kavita.Models.DTOs.Filtering.v3;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
+using Kavita.Models.Entities.Progress;
 using Kavita.Services.Builders;
 using Kavita.Services.Helpers.SmartFilter;
 using Microsoft.EntityFrameworkCore;
@@ -227,13 +228,72 @@ public class ReadingListRepositoryFilterTests(ITestOutputHelper outputHelper) : 
     }
 
     [Fact]
+    public async Task UnreadItemsSort_CountsNeverOpenedItemsTheUserCanSee()
+    {
+        var data = await Setup();
+        var context = data.UnitOfWork.DataContext;
+        var shown = await context.Series.Include(s => s.Volumes).ThenInclude(v => v.Chapters).SingleAsync();
+        var chapters = shown.Volumes[0].Chapters.OrderBy(c => c.SortOrder).ToList();
+
+        var hidden = new SeriesBuilder("Hidden")
+            .WithVolume(new VolumeBuilder("1")
+                .WithChapter(new ChapterBuilder("1").Build())
+                .WithChapter(new ChapterBuilder("2").Build())
+                .Build())
+            .Build();
+        context.Library.Add(new LibraryBuilder("No access").WithSeries(hidden).Build());
+
+        // Issue 1 is started, issue 2 was marked as unread again, issue 3 was never opened
+        context.AppUserProgresses.AddRange(Progress(data.ReaderId, chapters[0], 1), Progress(data.ReaderId, chapters[1], 0),
+            Progress(data.TeenId, chapters[2], 1));
+        await context.SaveChangesAsync();
+
+        var annSolo = await context.ReadingList.Include(r => r.Items).SingleAsync(r => r.Title == "Ann Solo");
+        foreach (var chapter in hidden.Volumes[0].Chapters)
+        {
+            annSolo.Items.Add(new ReadingListItemBuilder(annSolo.Items.Count, hidden.Id, chapter.VolumeId, chapter.Id).Build());
+        }
+        await context.SaveChangesAsync();
+
+        Assert.Equal("1 3 Tom Event, 2 1 Promoted Mature", await Keys(true));
+        Assert.Equal("2 1 Promoted Mature, 1 3 Tom Event", await Keys(false));
+
+        AppUserProgress Progress(int userId, Chapter chapter, int pagesRead) => new()
+        {
+            AppUserId = userId,
+            LibraryId = shown.LibraryId,
+            SeriesId = shown.Id,
+            VolumeId = chapter.VolumeId,
+            ChapterId = chapter.Id,
+            PagesRead = pagesRead,
+        };
+
+        async Task<string> Keys(bool isAscending)
+        {
+            var request = new FilterV3RequestDto
+            {
+                Filter = new FilterV3Dto
+                {
+                    Entity = FilterEntityType.ReadingList,
+                    Sort = ReadingListFieldKeys.Sort(ReadingListSortField.UnreadItems, isAscending),
+                },
+            };
+            var keys = await data.UnitOfWork.ReadingListRepository.GetFilterJumpKeysAsync(data.ReaderId, request);
+            var rows = await data.UnitOfWork.ReadingListRepository.GetBrowseReadingListDtos(data.ReaderId, request, new UserParams());
+
+            return string.Join(", ", keys.Select(k => $"{k.Title} {k.Size} {rows[k.StartIndex].Title}"));
+        }
+    }
+
+    [Fact]
     public async Task JumpKeys_KnowEverySort()
     {
         var data = await Setup();
+        var context = data.UnitOfWork.DataContext;
 
         foreach (var field in Enum.GetValues<ReadingListSortField>())
         {
-            await data.UnitOfWork.DataContext.ReadingList.ToJumpKeysAsync(field, true, 0);
+            await context.ReadingList.ToJumpKeysAsync(field, context.ReadingListItem, true, 0);
         }
     }
 

@@ -522,6 +522,7 @@
     "filter-sort.readingList.releaseYearEnd": "Release Year (End)",
     "filter-sort.readingList.itemCount": "Item Count",
     "filter-sort.readingList.created": "Date Added",
+    "filter-sort.readingList.unreadItems": "Unread Items",
     "filter-sort.person.name": "Name",
     "filter-sort.person.seriesCount": "Series Count",
     "filter-sort.person.chapterCount": "Chapter Count",

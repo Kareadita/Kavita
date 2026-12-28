@@ -1,6 +1,7 @@
 using System.Linq;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Person;
+using Kavita.Models.Entities.ReadingLists;
 
 namespace Kavita.Database.Extensions;
 
@@ -31,5 +32,10 @@ public static class RestrictByLibraryExtensions
     public static IQueryable<ChapterPeople> RestrictByLibrary(this IQueryable<ChapterPeople> query, IQueryable<int> userLibs)
     {
         return query.Where(cp => userLibs.Contains(cp.Chapter.Volume.Series.LibraryId));
+    }
+
+    public static IQueryable<ReadingListItem> RestrictByLibrary(this IQueryable<ReadingListItem> query, IQueryable<int> userLibs)
+    {
+        return query.Where(i => userLibs.Contains(i.Series.LibraryId));
     }
 }
