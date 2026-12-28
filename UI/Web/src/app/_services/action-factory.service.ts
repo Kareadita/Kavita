@@ -125,7 +125,20 @@ export class ActionFactoryService {
     );
   }
 
-  /** The bulk menu has no entity */
+  /** For the bulk menu, where every selected list has to allow the action */
+  canBulkRunOnReadingLists(action: Action, readingLists: ReadingList[]) {
+    switch (action) {
+      case Action.Promote:
+      case Action.UnPromote:
+        return readingLists.every(list => this.readingListService.canPromote(list));
+      case Action.Delete:
+        return readingLists.every(list => this.readingListService.canBulkDelete(list));
+      default:
+        return true;
+    }
+  }
+
+  /** The bulk menu has no entity, it asks canBulkRunOnReadingLists */
   private canRunOnReadingList(action: ActionItem<ReadingList>, readingList: ReadingList | null) {
     if (!readingList) return true;
 

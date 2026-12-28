@@ -1,9 +1,10 @@
-namespace Kavita.Database.Extensions;
+namespace Kavita.Models.Metadata;
+#nullable enable
 
 /// <summary>
 /// A genre or tag with its counts, before it becomes a DTO
 /// </summary>
-internal sealed class BrowseRow
+public sealed record BrowseRow
 {
     public int Id { get; init; }
     public string Title { get; init; } = string.Empty;

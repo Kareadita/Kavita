@@ -16,6 +16,7 @@ using Kavita.Models.DTOs.Metadata;
 using Kavita.Models.DTOs.Metadata.Browse;
 using Kavita.Models.Entities;
 using Kavita.Models.Extensions;
+using Kavita.Models.Metadata;
 using Microsoft.EntityFrameworkCore;
 
 namespace Kavita.Database.Repositories;

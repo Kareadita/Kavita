@@ -107,6 +107,11 @@ export class ReadingListService {
     return !this.accountService.hasReadOnlyRole() && this.accountService.hasPromoteRole() && this.isOwner(readingList);
   }
 
+  /** Unlike the delete on a single list, delete-multiple only removes the user's own lists, also for an admin */
+  canBulkDelete(readingList: ReadingList) {
+    return !this.accountService.hasReadOnlyRole() && this.isOwner(readingList);
+  }
+
   private isOwner(readingList: ReadingList) {
     return readingList.ownerUserName === this.accountService.currentUser()?.username;
   }

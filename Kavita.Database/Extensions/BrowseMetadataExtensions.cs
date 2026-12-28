@@ -1,5 +1,6 @@
 using System.Linq;
 using Kavita.Models.DTOs.Metadata.Browse;
+using Kavita.Models.Metadata;
 using Microsoft.EntityFrameworkCore;
 
 namespace Kavita.Database.Extensions;

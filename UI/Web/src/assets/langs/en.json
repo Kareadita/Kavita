@@ -2452,7 +2452,8 @@
         "deselect-all": "{{common.deselect-all}}",
         "loading-items": "Loading {{num}} items",
         "load-failed": "Could not load everything you selected, so nothing was changed. Try again.",
-        "list-changed": "The list changed while items were selected, so nothing was changed. Select them again."
+        "list-changed": "The list changed while items were selected, so nothing was changed. Select them again.",
+        "not-own-lists": "Some of the selected lists belong to someone else, so nothing was changed. Select only your own."
     },
 
     "card-detail-layout": {

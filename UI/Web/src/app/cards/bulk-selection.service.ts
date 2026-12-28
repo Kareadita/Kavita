@@ -251,9 +251,19 @@ export class BulkSelectionService {
     }
 
     if (this.hasDataSource('readingList')) {
-      const actions = this.applyFilterToList(this.actionFactory.getReadingListActions(shouldRender), [Action.Promote, Action.UnPromote, Action.Delete, Action.Download]);
+      const loadedLists = this.getLoadedSelection<ReadingList>('readingList');
+      const allowed = [Action.Promote, Action.UnPromote, Action.Delete, Action.Download]
+        .filter(action => this.actionFactory.canBulkRunOnReadingLists(action, loadedLists));
+      const actions = this.applyFilterToList(this.actionFactory.getReadingListActions(shouldRender), allowed);
       return this.wireBulkCallback(actions, (action) => this.loadSelected<ReadingList>('readingList').pipe(
-        switchMap(readingLists => this.actionService.handleBulkReadingListAction(action, readingLists)),
+        switchMap(readingLists => {
+          // A shift-click can select lists that were not loaded when the menu was made
+          if (!this.actionFactory.canBulkRunOnReadingLists(action.action, readingLists)) {
+            this.toastr.warning(translate('bulk-operations.not-own-lists'));
+            return EMPTY;
+          }
+          return this.actionService.handleBulkReadingListAction(action, readingLists);
+        }),
       ));
     }
 
@@ -330,6 +340,16 @@ export class BulkSelectionService {
     if (!getter) return [];
     const allItems: T[] = getter();
     return allItems.filter((_, i) => this.isCardSelected(dataSource, i));
+  }
+
+  /** The selected entities of a paged source, without those on pages that are not loaded */
+  private getLoadedSelection<T>(dataSource: BulkSelectionEntityDataSource): T[] {
+    const source: PagedSource<T> | undefined = this.pagedSources.get(dataSource)?.();
+    if (!source) return this.resolveEntities<T>(dataSource);
+
+    return this.getSelectedCardsForSource(dataSource)
+      .map(slot => source.itemAt(Number(slot)))
+      .filter(item => item !== undefined);
   }
 
   /** Emits the selected entities once all of them are loaded. Completes without them when that fails or the selection ends */
