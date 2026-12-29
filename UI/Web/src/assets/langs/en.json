@@ -4434,7 +4434,7 @@
 
     "page-spread": {
         "title": "Chapters by Page Count",
-        "sub-title": "{{username}}'s reads chapters between {{highestBucket}} pages",
+        "sub-title": "{{username}} reads chapters between {{highestBucket}} pages",
         "data-type": "{{data}} chapters",
         "data-of": "{{percentage}}% of your chapters",
         "range": "Page range: {{range}}",
@@ -4443,7 +4443,7 @@
 
     "word-spread": {
         "title": "Chapters by Word Count",
-        "sub-title": "{{username}}'s reads chapters between {{highestBucket}} words",
+        "sub-title": "{{username}} reads chapters between {{highestBucket}} words",
         "data-type": "{{data}} chapters",
         "data-of": "{{percentage}}% of your chapters",
         "range": "Word range: {{range}}",
