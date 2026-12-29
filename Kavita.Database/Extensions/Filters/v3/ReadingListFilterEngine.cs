@@ -30,7 +30,7 @@ public static class ReadingListFilterEngine
         var field = ReadingListFieldKeys.FieldsByKey[rule.Field];
         var row = ReadingListFieldTable.Rows[field];
         var comparison = rule.Comparison;
-        var value = FilterQueryBuilder.ConvertValue(row, rule.Value);
+        var value = FilterQueryBuilder.ConvertValue(row, rule);
 
         return field switch
         {

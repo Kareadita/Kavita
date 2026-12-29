@@ -23,7 +23,7 @@ public static class ChapterFieldTable
         [ChapterFilterField.Pages] = Row(ChapterFilterField.Pages, Details, FilterValueType.Number, Number),
         [ChapterFilterField.IsSpecial] = Row(ChapterFilterField.IsSpecial, Details, FilterValueType.Boolean, [Equal], FilterOptionSource.Inline),
         [ChapterFilterField.Isbn] = Row(ChapterFilterField.Isbn, Details, FilterValueType.Text, [.. Text, .. Empty]),
-        [ChapterFilterField.DateAdded] = Row(ChapterFilterField.DateAdded, Details, FilterValueType.Date, Date),
+        [ChapterFilterField.DateAdded] = Row(ChapterFilterField.DateAdded, Details, FilterValueType.Date, RelativeDate),
         [ChapterFilterField.People] = Row(ChapterFilterField.People, People, FilterValueType.IdList, IdList, FilterOptionSource.Search),
         [ChapterFilterField.Writers] = Person(ChapterFilterField.Writers, People, PersonRole.Writer),
         [ChapterFilterField.Penciller] = Person(ChapterFilterField.Penciller, People, PersonRole.Penciller),

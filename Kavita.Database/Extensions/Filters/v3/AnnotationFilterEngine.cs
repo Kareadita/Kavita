@@ -30,7 +30,7 @@ public static class AnnotationFilterEngine
         var field = AnnotationFieldKeys.FieldsByKey[rule.Field];
         var row = AnnotationFieldTable.Rows[field];
         var comparison = rule.Comparison;
-        var value = FilterQueryBuilder.ConvertValue(row, rule.Value);
+        var value = FilterQueryBuilder.ConvertValue(row, rule);
 
         return field switch
         {

@@ -36,7 +36,7 @@ public static class SeriesFilterEngine
         }
 
         var comparison = rule.Comparison;
-        var value = ConvertValue(field, rule.Value);
+        var value = ConvertValue(field, rule);
 
         return field switch
         {
@@ -54,6 +54,9 @@ public static class SeriesFilterEngine
             SeriesFilterField.Libraries => SeriesFilter.HasLibrary(comparison, (IList<int>) value),
             SeriesFilterField.Series => SeriesFilter.HasSeries(comparison, (IList<int>) value),
             SeriesFilterField.ChapterCount => SeriesFilter.HasChapterCount(comparison, (float) value),
+            SeriesFilterField.Pages => FilterQueryBuilder.CompareNumber<Series>(s => s.Pages, comparison, (float) value),
+            SeriesFilterField.DateAdded => FilterQueryBuilder.CompareDay<Series>(s => s.Created, comparison, (DateTime) value),
+            SeriesFilterField.LastChapterAdded => FilterQueryBuilder.CompareDay<Series>(s => s.LastChapterAdded, comparison, (DateTime) value),
             SeriesFilterField.WantToRead => SeriesFilter.HasWantToRead((bool) value, context.AppUser
                 .Where(u => u.Id == userId)
                 .SelectMany(u => u.WantToRead)
@@ -91,11 +94,16 @@ public static class SeriesFilterEngine
         };
     }
 
-    private static object ConvertValue(SeriesFilterField field, string value)
+    private static object ConvertValue(SeriesFilterField field, FilterRuleDto rule)
     {
+        if (SeriesFieldTable.Rows.TryGetValue(field, out var row) && row.ValueType == FilterValueType.Date)
+        {
+            return FilterQueryBuilder.ConvertValue(row, rule);
+        }
+
         try
         {
-            return SeriesFilterFieldValueConverter.ConvertValue(field, value);
+            return SeriesFilterFieldValueConverter.ConvertValue(field, rule.Value);
         }
         catch (Exception ex) when (ex is FormatException or OverflowException or ArgumentException)
         {

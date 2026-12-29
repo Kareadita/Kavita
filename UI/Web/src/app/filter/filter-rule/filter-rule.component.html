@@ -72,7 +72,7 @@
                      (input)="changeValue(typedInput.value)" />
             }
             @case (RuleControl.Number) {
-              @let unit = isRelativeYear() ? t('years-unit') : definition.hint;
+              @let unit = !isRelative() ? definition.hint : definition.valueType === FilterValueType.Year ? t('years-unit') : t('days-unit');
               <div class="input-group flex-nowrap value">
                 <input #typedInput type="number" min="0" [step]="definition.valueType === FilterValueType.Number ? 'any' : 1" class="form-control"
                        [attr.aria-label]="t('value-alt', {field: name})" [attr.aria-describedby]="unit ? unitId : null" (input)="typeNumber($event)" />

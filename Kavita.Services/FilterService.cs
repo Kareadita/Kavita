@@ -278,7 +278,7 @@ public class FilterService(IUnitOfWork unitOfWork, ILocalizationService localiza
             FilterValueType.Number or FilterValueType.FileSize or FilterValueType.Days => new ComparisonWording("number",
                 [LessThan, LessThanEqual, GreaterThan, GreaterThanEqual, Equal, NotEqual, IsEmpty, IsNotEmpty]),
             FilterValueType.Date => new ComparisonWording("date",
-                [IsAfter, IsBefore, GreaterThanEqual, LessThanEqual, Equal, NotEqual, IsEmpty, IsNotEmpty]),
+                [IsAfter, IsBefore, GreaterThanEqual, LessThanEqual, Equal, NotEqual, IsInLast, IsNotInLast, IsEmpty, IsNotEmpty]),
             FilterValueType.Year => new ComparisonWording("year",
                 [Equal, NotEqual, IsAfter, IsBefore, GreaterThanEqual, LessThanEqual, IsInLast, IsNotInLast, IsEmpty, IsNotEmpty]),
             FilterValueType.Boolean => new ComparisonWording("boolean", [Equal]),

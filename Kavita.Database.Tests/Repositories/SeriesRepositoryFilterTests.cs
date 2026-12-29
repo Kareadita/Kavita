@@ -456,6 +456,60 @@ public class SeriesRepositoryFilterTests(ITestOutputHelper outputHelper) : Abstr
         Assert.Equal("Standalone", Assert.Single(result).Name);
     }
 
+    [Theory]
+    [InlineData(SeriesFilterField.DateAdded, FilterComparison.IsInLast, "30", "Edge, Today")]
+    [InlineData(SeriesFilterField.DateAdded, FilterComparison.IsNotInLast, "30", "Never, Old")]
+    [InlineData(SeriesFilterField.LastChapterAdded, FilterComparison.IsInLast, "30", "Edge, Today")]
+    [InlineData(SeriesFilterField.LastChapterAdded, FilterComparison.IsNotInLast, "30", "Old")]
+    [InlineData(SeriesFilterField.LastChapterAdded, FilterComparison.IsEmpty, "", "Never")]
+    [InlineData(SeriesFilterField.LastChapterAdded, FilterComparison.IsNotEmpty, "", "Edge, Old, Today")]
+    [InlineData(SeriesFilterField.Missing, FilterComparison.Contains, "series.lastChapterAdded", "Never")]
+    [InlineData(SeriesFilterField.Pages, FilterComparison.Equal, "0", "Never")]
+    [InlineData(SeriesFilterField.Pages, FilterComparison.GreaterThanEqual, "300", "Edge, Today")]
+    public async Task V3_DatesAndPages(SeriesFilterField field, FilterComparison comparison, string value, string expected)
+    {
+        var (unitOfWork, context, _) = await CreateDatabase();
+        var today = DateTime.Today;
+        var rows = new (string Name, DateTime Created, DateTime LastChapterAdded, int Pages)[]
+        {
+            ("Today", today.AddMinutes(1), today.AddMinutes(1), 900),
+            ("Edge", today.AddDays(-30), today.AddDays(-30), 300),
+            ("Old", today.AddDays(-30).AddMinutes(-1), today.AddDays(-30).AddMinutes(-1), 299),
+            ("Never", today.AddDays(-100), DateTime.MinValue, 0),
+        };
+        var library = new LibraryBuilder("L").Build();
+        library.Series = [.. rows.Select(row => new SeriesBuilder(row.Name).Build())];
+        context.Library.Add(library);
+        context.AppUser.Add(new AppUserBuilder("reader", "reader@example.com").WithLibrary(library).Build());
+        await context.SaveChangesAsync();
+        // Saving stamps the dates with today
+        foreach (var row in rows)
+        {
+            await context.Series.Where(s => s.Name == row.Name).ExecuteUpdateAsync(set => set
+                .SetProperty(s => s.Created, row.Created)
+                .SetProperty(s => s.LastChapterAdded, row.LastChapterAdded)
+                .SetProperty(s => s.Pages, row.Pages));
+        }
+
+        var result = await unitOfWork.SeriesRepository.GetSeriesDtoForFilterAsync(context.AppUser.Single().Id, new UserParams(),
+            Request(FilterCombination.And, Rule(field, comparison, value)));
+
+        Assert.Equal(expected, string.Join(", ", result.Select(s => s.Name).Order()));
+    }
+
+    [Theory]
+    [InlineData("2024-01-01")]
+    [InlineData("9999999")]
+    public async Task V3_InLast_BadDays_IsRejected(string days)
+    {
+        var data = await Setup();
+
+        var ex = await Assert.ThrowsAsync<KavitaException>(() => RunFilter(data, data.ReaderId,
+            Request(FilterCombination.And, Rule(SeriesFilterField.DateAdded, FilterComparison.IsInLast, days))));
+
+        Assert.Equal("smart-filter-invalid", ex.Message);
+    }
+
     [Fact]
     public void FieldTable_EverySeriesFilterField_HasRow()
     {
@@ -475,7 +529,7 @@ public class SeriesRepositoryFilterTests(ITestOutputHelper outputHelper) : Abstr
         {
             foreach (var comparison in row.Comparisons)
             {
-                var rule = new FilterRuleDto { Field = row.Key, Comparison = comparison, Value = SampleValue(row.ValueType) };
+                var rule = new FilterRuleDto { Field = row.Key, Comparison = comparison, Value = SampleValue(row.ValueType, comparison) };
                 try
                 {
                     await RunFilter(data, data.AdminId, Request(FilterCombination.And, rule));
@@ -499,7 +553,7 @@ public class SeriesRepositoryFilterTests(ITestOutputHelper outputHelper) : Abstr
         {
             foreach (var comparison in Enum.GetValues<FilterComparison>().Except(row.Comparisons))
             {
-                var rule = new FilterRuleDto { Field = row.Key, Comparison = comparison, Value = SampleValue(row.ValueType) };
+                var rule = new FilterRuleDto { Field = row.Key, Comparison = comparison, Value = SampleValue(row.ValueType, comparison) };
                 var ex = Record.Exception(() => FilterV3Validator.Validate(Request(FilterCombination.And, rule)));
                 if (ex is not KavitaException { Message: "smart-filter-invalid" })
                 {
@@ -663,13 +717,13 @@ public class SeriesRepositoryFilterTests(ITestOutputHelper outputHelper) : Abstr
         return new TitleTestData(unitOfWork, user.Id);
     }
 
-    private static string SampleValue(FilterValueType valueType)
+    private static string SampleValue(FilterValueType valueType, FilterComparison comparison)
     {
         return valueType switch
         {
             FilterValueType.Text => "a",
             FilterValueType.Number or FilterValueType.Year or FilterValueType.Days => "5",
-            FilterValueType.Date => "2020-01-01",
+            FilterValueType.Date => comparison is FilterComparison.IsInLast or FilterComparison.IsNotInLast ? "30" : "2020-01-01",
             FilterValueType.Boolean => "true",
             FilterValueType.FileSize => "1 MB",
             FilterValueType.IdList or FilterValueType.EnumList => "1,2",

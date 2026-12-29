@@ -136,11 +136,13 @@ public static class FilterQueryBuilder
     }
 
     /// <summary>
-    /// Parses a rule's value by the row's value type: an id list becomes <c>List&lt;int&gt;</c>, a year an <c>int</c>
+    /// Parses a rule's value by the row's value type: an id list becomes <c>List&lt;int&gt;</c>, a year an <c>int</c>.
+    /// "In the last 30" on a date becomes the date 30 days ago
     /// </summary>
     /// <exception cref="KavitaException">smart-filter-invalid when the value does not parse</exception>
-    public static object ConvertValue(FilterFieldDefinition row, string value)
+    public static object ConvertValue(FilterFieldDefinition row, FilterRuleDto rule)
     {
+        var value = rule.Value;
         try
         {
             return row.ValueType switch
@@ -151,6 +153,9 @@ public static class FilterQueryBuilder
                 FilterValueType.Number => string.IsNullOrEmpty(value) ? 0f : value.AsFloat(),
                 FilterValueType.Year => string.IsNullOrEmpty(value) ? 0 : int.Parse(value),
                 FilterValueType.Days => int.Parse(value),
+                FilterValueType.Date when rule.Comparison is FilterComparison.IsEmpty or FilterComparison.IsNotEmpty => DateTime.MinValue,
+                FilterValueType.Date when rule.Comparison is FilterComparison.IsInLast or FilterComparison.IsNotInLast =>
+                    DateTime.Today.AddDays(-int.Parse(value)),
                 FilterValueType.Date => DateTime.Parse(value, CultureInfo.InvariantCulture),
                 FilterValueType.Boolean => bool.Parse(value),
                 _ => throw new ArgumentOutOfRangeException(nameof(row), row.ValueType, null),
@@ -183,7 +188,7 @@ public static class FilterQueryBuilder
     /// <summary>
     /// Compares by day: "equal 2024-01-05" matches any time that day, "after" starts the next day
     /// </summary>
-    /// <param name="column">Null, or <see cref="DateTime.MinValue"/> (an unset date), never matches</param>
+    /// <param name="column">Null, or <see cref="DateTime.MinValue"/> (an unset date), only matches "is empty"</param>
     public static Expression<Func<TEntity, bool>> CompareDay<TEntity>(Expression<Func<TEntity, DateTime?>> column,
         FilterComparison comparison, DateTime value)
     {
@@ -195,9 +200,11 @@ public static class FilterQueryBuilder
             FilterComparison.Equal => d => d != unset && d >= day && d < nextDay,
             FilterComparison.NotEqual => d => d != unset && (d < day || d >= nextDay),
             FilterComparison.GreaterThan or FilterComparison.IsAfter => d => d != unset && d >= nextDay,
-            FilterComparison.GreaterThanEqual => d => d != unset && d >= day,
-            FilterComparison.LessThan or FilterComparison.IsBefore => d => d != unset && d < day,
+            FilterComparison.GreaterThanEqual or FilterComparison.IsInLast => d => d != unset && d >= day,
+            FilterComparison.LessThan or FilterComparison.IsBefore or FilterComparison.IsNotInLast => d => d != unset && d < day,
             FilterComparison.LessThanEqual => d => d != unset && d < nextDay,
+            FilterComparison.IsEmpty => d => d == null || d == unset,
+            FilterComparison.IsNotEmpty => d => d != null && d != unset,
             _ => throw new ArgumentOutOfRangeException(nameof(comparison), comparison, null),
         };
 

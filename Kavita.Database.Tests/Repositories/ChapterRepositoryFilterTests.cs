@@ -570,7 +570,7 @@ public class ChapterRepositoryFilterTests(ITestOutputHelper outputHelper) : Abst
         {
             foreach (var comparison in row.Comparisons)
             {
-                var rule = new FilterRuleDto { Field = row.Key, Comparison = comparison, Value = SampleValue(row.ValueType) };
+                var rule = new FilterRuleDto { Field = row.Key, Comparison = comparison, Value = SampleValue(row.ValueType, comparison) };
                 try
                 {
                     await RunFilter(data, data.AdminId, Request(FilterCombination.And, rule));
@@ -610,7 +610,7 @@ public class ChapterRepositoryFilterTests(ITestOutputHelper outputHelper) : Abst
         {
             foreach (var comparison in Enum.GetValues<FilterComparison>().Except(row.Comparisons))
             {
-                var rule = new FilterRuleDto { Field = row.Key, Comparison = comparison, Value = SampleValue(row.ValueType) };
+                var rule = new FilterRuleDto { Field = row.Key, Comparison = comparison, Value = SampleValue(row.ValueType, comparison) };
                 var ex = Record.Exception(() => FilterV3Validator.Validate(Request(FilterCombination.And, rule)));
                 if (ex is not KavitaException { Message: "smart-filter-invalid" })
                 {
@@ -622,13 +622,13 @@ public class ChapterRepositoryFilterTests(ITestOutputHelper outputHelper) : Abst
         Assert.Empty(accepted);
     }
 
-    private static string SampleValue(FilterValueType valueType)
+    private static string SampleValue(FilterValueType valueType, FilterComparison comparison)
     {
         return valueType switch
         {
             FilterValueType.Text => "a",
             FilterValueType.Number or FilterValueType.Year or FilterValueType.Days => "5",
-            FilterValueType.Date => "2020-01-01",
+            FilterValueType.Date => comparison is FilterComparison.IsInLast or FilterComparison.IsNotInLast ? "30" : "2020-01-01",
             FilterValueType.Boolean => "true",
             FilterValueType.FileSize => "1 MB",
             FilterValueType.IdList or FilterValueType.EnumList => "1,2",

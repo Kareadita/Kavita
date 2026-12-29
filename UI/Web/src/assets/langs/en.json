@@ -1058,6 +1058,7 @@
         "group": "Put in a group",
         "remove": "{{common.remove}}",
         "years-unit": "years",
+        "days-unit": "days",
         "needs-value": "Needs a value. Ignored until then.",
         "series-field-label": "{{field}} (series)",
         "issue-only-field":"This field only works on issues. The rule is left out when you apply.",

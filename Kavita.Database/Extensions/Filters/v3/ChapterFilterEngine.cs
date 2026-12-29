@@ -34,7 +34,7 @@ public static class ChapterFilterEngine
 
         var row = ChapterFieldTable.Rows[field];
         var comparison = rule.Comparison;
-        var value = comparison is FilterComparison.IsEmpty or FilterComparison.IsNotEmpty ? null : FilterQueryBuilder.ConvertValue(row, rule.Value);
+        var value = comparison is FilterComparison.IsEmpty or FilterComparison.IsNotEmpty ? null : FilterQueryBuilder.ConvertValue(row, rule);
 
         return field switch
         {
@@ -43,8 +43,8 @@ public static class ChapterFilterEngine
             ChapterFilterField.Isbn => FilterQueryBuilder.CompareText<Chapter>(c => c.ISBN, comparison, (string) value!),
             ChapterFilterField.StoryArc => FilterQueryBuilder.CompareText<Chapter>(c => c.StoryArc, comparison, (string) value!),
             ChapterFilterField.SeriesGroup => FilterQueryBuilder.CompareText<Chapter>(c => c.SeriesGroup, comparison, (string) value!),
-            ChapterFilterField.ReleaseDate => ChapterFilter.HasDate(c => c.ReleaseDate, comparison, (DateTime?) value),
-            ChapterFilterField.DateAdded => ChapterFilter.HasDate(c => c.Created, comparison, (DateTime?) value),
+            ChapterFilterField.ReleaseDate => FilterQueryBuilder.CompareDay<Chapter>(c => c.ReleaseDate, comparison, (DateTime?) value ?? default),
+            ChapterFilterField.DateAdded => FilterQueryBuilder.CompareDay<Chapter>(c => c.Created, comparison, (DateTime) value!),
             ChapterFilterField.Language => ChapterFilter.HasLanguage(comparison, (IList<string>?) value ?? []),
             ChapterFilterField.Pages => FilterQueryBuilder.CompareNumber<Chapter>(c => c.Pages, comparison, (float) value!),
             ChapterFilterField.IsSpecial => c => c.IsSpecial == (bool) value!,

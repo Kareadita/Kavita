@@ -17,7 +17,7 @@ public static class ReadingListFieldTable
     {
         [ReadingListFilterField.Title] = Row(ReadingListFilterField.Title, Details, FilterValueType.Text, Text),
         [ReadingListFilterField.ReleaseYear] = Row(ReadingListFilterField.ReleaseYear, Details, FilterValueType.Year,
-            [.. Year, .. Empty]),
+            [.. RelativeDate, .. Empty]),
         [ReadingListFilterField.ItemCount] = Row(ReadingListFilterField.ItemCount, Details, FilterValueType.Number, Number),
         [ReadingListFilterField.MissingItemCount] = Row(ReadingListFilterField.MissingItemCount, Details, FilterValueType.Number, Number),
         [ReadingListFilterField.Provider] = Row(ReadingListFilterField.Provider, Details, FilterValueType.EnumList, InList, FilterOptionSource.Inline),

@@ -183,7 +183,7 @@ public class FilterEngineTests(ITestOutputHelper outputHelper) : AbstractDbTest(
             FilterValueType.Number => "3",
             FilterValueType.Year => "2015",
             FilterValueType.Days => "30",
-            FilterValueType.Date => "2020-01-01",
+            FilterValueType.Date => comparison is FilterComparison.IsInLast or FilterComparison.IsNotInLast ? "30" : "2020-01-01",
             FilterValueType.Boolean => "true",
             FilterValueType.FileSize => "1 MB",
             FilterValueType.FieldList => $"{SeriesFieldKeys.Fields[SeriesFilterField.Summary]},{SeriesFieldKeys.Fields[SeriesFilterField.Genres]}",

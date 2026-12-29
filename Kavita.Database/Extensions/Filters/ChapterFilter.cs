@@ -22,25 +22,6 @@ namespace Kavita.Database.Extensions.Filters;
 /// </remarks>
 public static class ChapterFilter
 {
-    /// <summary>
-    /// Compares by day, see <see cref="FilterQueryBuilder.CompareDay{TEntity}"/>
-    /// </summary>
-    public static Expression<Func<Chapter, bool>>? HasDate(Expression<Func<Chapter, DateTime?>> column, FilterComparison comparison, DateTime? value)
-    {
-        if (comparison is FilterComparison.IsEmpty or FilterComparison.IsNotEmpty)
-        {
-            var unset = DateTime.MinValue;
-            Expression<Func<DateTime?, bool>> empty = comparison == FilterComparison.IsEmpty
-                ? d => d == null || d == unset
-                : d => d != null && d != unset;
-            return Compose(column, empty);
-        }
-
-        if (value == null) return null;
-
-        return CompareDay(column, comparison, value.Value);
-    }
-
     public static Expression<Func<Chapter, bool>>? HasLanguage(FilterComparison comparison, IList<string> languages)
     {
         if (languages.Count == 0 && comparison is not (FilterComparison.IsEmpty or FilterComparison.IsNotEmpty)) return null;
@@ -215,7 +196,7 @@ public static class ChapterFilter
 
     public static Expression<Func<Chapter, bool>>? HasReadingDate(FilterComparison comparison, DateTime date, int userId)
     {
-        return HasDate(c => c.UserProgress.Where(p => p.AppUserId == userId).Max(p => (DateTime?) p.LastModified), comparison, date);
+        return CompareDay<Chapter>(c => c.UserProgress.Where(p => p.AppUserId == userId).Max(p => (DateTime?) p.LastModified), comparison, date);
     }
 
     /// <summary>

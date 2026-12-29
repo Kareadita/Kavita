@@ -127,6 +127,18 @@ public enum SeriesFilterField
     /// <remarks>v3 only</remarks>
     [Description("People")]
     People = 46,
+    /// <remarks>v3 only</remarks>
+    [Description("Date Added")]
+    DateAdded = 47,
+    /// <summary>
+    /// When the series last had a chapter added to it
+    /// </summary>
+    /// <remarks>v3 only</remarks>
+    [Description("Last Chapter Added")]
+    LastChapterAdded = 48,
+    /// <remarks>v3 only</remarks>
+    [Description("Pages")]
+    Pages = 49,
 }
 
 

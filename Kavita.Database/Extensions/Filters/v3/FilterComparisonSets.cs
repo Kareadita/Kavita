@@ -15,7 +15,7 @@ public static class FilterComparisonSets
     public static readonly FilterComparison[] Empty = [IsEmpty, IsNotEmpty];
     public static readonly FilterComparison[] IdList = [.. InList, MustContains, .. Empty];
     public static readonly FilterComparison[] Date = [.. Number, IsBefore, IsAfter];
-    public static readonly FilterComparison[] Year = [.. Date, IsInLast, IsNotInLast];
+    public static readonly FilterComparison[] RelativeDate = [.. Date, IsInLast, IsNotInLast];
 
     /// <summary>
     /// The comparison the catalogue offers in place of one that matches the same rows, or the comparison itself.

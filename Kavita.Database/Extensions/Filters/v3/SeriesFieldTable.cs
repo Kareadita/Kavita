@@ -26,7 +26,7 @@ public static class SeriesFieldTable
         [SeriesFilterField.Formats] = Row(SeriesFilterField.Formats, Details, FilterValueType.EnumList, InList, FilterOptionSource.Inline),
         [SeriesFilterField.Libraries] = Row(SeriesFilterField.Libraries, Details, FilterValueType.IdList, InList, FilterOptionSource.Search),
         [SeriesFilterField.ReleaseYear] = Row(SeriesFilterField.ReleaseYear, Details, FilterValueType.Year,
-            [.. Year, .. Empty]),
+            [.. RelativeDate, .. Empty]),
         [SeriesFilterField.Writers] = Person(SeriesFilterField.Writers, People, PersonRole.Writer),
         [SeriesFilterField.Penciller] = Person(SeriesFilterField.Penciller, People, PersonRole.Penciller),
         [SeriesFilterField.Inker] = Person(SeriesFilterField.Inker, People, PersonRole.Inker),
@@ -62,6 +62,9 @@ public static class SeriesFieldTable
         [SeriesFilterField.Series] = V3Row(SeriesFilterField.Series, Details, FilterValueType.IdList, InList, FilterOptionSource.Search),
         [SeriesFilterField.People] = V3Row(SeriesFilterField.People, People, FilterValueType.IdList, IdList, FilterOptionSource.Search),
         [SeriesFilterField.ChapterCount] = V3Row(SeriesFilterField.ChapterCount, Details, FilterValueType.Number, Number),
+        [SeriesFilterField.Pages] = V3Row(SeriesFilterField.Pages, Details, FilterValueType.Number, Number),
+        [SeriesFilterField.DateAdded] = V3Row(SeriesFilterField.DateAdded, Details, FilterValueType.Date, RelativeDate),
+        [SeriesFilterField.LastChapterAdded] = V3Row(SeriesFilterField.LastChapterAdded, Details, FilterValueType.Date, [.. RelativeDate, .. Empty]),
         [SeriesFilterField.ReadingLists] = V3Row(SeriesFilterField.ReadingLists, GenresAndTags, FilterValueType.IdList, IdList, FilterOptionSource.Search),
         [SeriesFilterField.CommunityRating] = V3Row(SeriesFilterField.CommunityRating, Ratings, FilterValueType.Number, [.. Number, .. Empty])
             with { HasHint = true },

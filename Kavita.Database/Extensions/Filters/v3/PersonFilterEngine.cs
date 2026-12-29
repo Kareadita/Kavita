@@ -32,7 +32,7 @@ public static class PersonFilterEngine
         var field = PersonFieldKeys.FieldsByKey[rule.Field];
         var row = PersonFieldTable.Rows[field];
         var comparison = rule.Comparison;
-        var value = FilterQueryBuilder.ConvertValue(row, rule.Value);
+        var value = FilterQueryBuilder.ConvertValue(row, rule);
 
         return field switch
         {

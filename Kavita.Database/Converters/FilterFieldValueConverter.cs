@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using System.Linq;
 using Kavita.Common.Extensions;
 using Kavita.Models.DTOs.Filtering.v2;
@@ -100,7 +99,6 @@ public static class SeriesFilterFieldValueConverter
                 .ToList(),
             SeriesFilterField.WantToRead => bool.Parse(value),
             SeriesFilterField.ReadProgress => string.IsNullOrEmpty(value) ? 0f : value.AsFloat(),
-            SeriesFilterField.ReadingDate => DateTime.Parse(value, CultureInfo.InvariantCulture),
             SeriesFilterField.ReadLast => int.Parse(value),
             SeriesFilterField.Formats => value.Split(',')
                 .Where(s => !string.IsNullOrEmpty(s))
@@ -109,7 +107,7 @@ public static class SeriesFilterFieldValueConverter
             SeriesFilterField.ReadTime => value.AsFloat(),
             SeriesFilterField.AverageRating => string.IsNullOrEmpty(value) ? 0f : value.AsFloat(),
             SeriesFilterField.FileSize => value.ParseHumanReadableBytes(),
-            SeriesFilterField.ChapterCount => value.AsFloat(),
+            SeriesFilterField.ChapterCount or SeriesFilterField.Pages => value.AsFloat(),
             SeriesFilterField.CommunityRating => string.IsNullOrEmpty(value) ? 0f : value.AsFloat(),
             SeriesFilterField.IsMatched or SeriesFilterField.HasExternalReviews or SeriesFilterField.HasRecommendations
                 or SeriesFilterField.MatchFailed => bool.Parse(value),
@@ -117,7 +115,6 @@ public static class SeriesFilterFieldValueConverter
                 .Where(s => !string.IsNullOrEmpty(s))
                 .Select(Enum.Parse<MetadataProvider>)
                 .ToList(),
-            SeriesFilterField.MetadataExpires => DateTime.Parse(value, CultureInfo.InvariantCulture),
             SeriesFilterField.CollapseSeriesRelationships => bool.Parse(value),
             _ => throw new ArgumentException("Invalid field type")
         };

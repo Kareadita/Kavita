@@ -53,7 +53,7 @@ const controls: Record<FilterValueType, RuleControl> = {
   [FilterValueType.FieldList]: RuleControl.List,
 };
 
-const relativeYearComparisons: FilterRuleComparison[] = [FilterRuleComparison.IsInLast, FilterRuleComparison.IsNotInLast];
+const relativeComparisons: FilterRuleComparison[] = [FilterRuleComparison.IsInLast, FilterRuleComparison.IsNotInLast];
 const defaultSizeUnit = 'MB';
 const maxShownNames = 5;
 
@@ -100,14 +100,15 @@ export class FilterRuleComponent {
   });
   protected readonly control = computed(() => {
     const field = this.field();
+    if (field?.valueType === FilterValueType.Date && this.isRelative()) return RuleControl.Number;
     return field && controls[field.valueType];
   });
   protected readonly needsValue = computed(() => needsValue(this.rule().comparison));
   protected readonly isComplete = computed(() => isComplete(this.rule()));
   protected readonly takesManyValues = computed(() => takesManyValues(this.rule().comparison));
 
-  protected readonly isRelativeYear = computed(() =>
-    this.field()?.valueType === FilterValueType.Year && relativeYearComparisons.includes(this.rule().comparison));
+  /** The value is a number of years or days, not a year or a date */
+  protected readonly isRelative = computed(() => relativeComparisons.includes(this.rule().comparison));
 
   protected readonly listValues = computed(() => this.control() === RuleControl.List ? getListValues(this.rule()) : []);
   /** Names of values seen so far. Null for a value the server gave no name for: it is gone, or hidden from this user */
@@ -159,14 +160,16 @@ export class FilterRuleComponent {
 
     const rule = this.rule();
     const previous = this.field();
-    const keepsValue = previous?.key === field.key
-      || (previous?.valueType === field.valueType && field.options.source === FilterOptionSource.None);
     const isOffered = field.comparisons.some(c => c.value === rule.comparison);
+    const comparison = isOffered ? rule.comparison : field.comparisons[0].value;
+    const keepsValue = previous?.key === field.key
+      || (previous?.valueType === field.valueType && field.options.source === FilterOptionSource.None
+        && relativeComparisons.includes(comparison) === this.isRelative());
 
     this.changed.emit({
       ...rule,
       field: field.key,
-      comparison: isOffered ? rule.comparison : field.comparisons[0].value,
+      comparison,
       value: keepsValue ? rule.value : getInitialValue(field),
     });
     afterNextRender(() => this.focusValue(), {injector: this.injector});
@@ -181,7 +184,7 @@ export class FilterRuleComponent {
       value = this.listValues()[0] ?? '';
     }
     // 2004 is a year, but "in the last 2004 years" is not what anyone meant
-    if (this.field()?.valueType === FilterValueType.Year && relativeYearComparisons.includes(comparison) !== this.isRelativeYear()) {
+    if (relativeComparisons.includes(comparison) !== this.isRelative()) {
       value = '';
     }
 
