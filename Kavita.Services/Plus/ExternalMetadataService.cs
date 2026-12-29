@@ -1282,7 +1282,7 @@ public class ExternalMetadataService : IExternalMetadataService
         if (series.ResolveMatchedProvider() == null) return;
 
         // Prefer the cover based on Series/Library locale
-        var locale = series.Metadata.Language ?? series.Library?.DefaultLanguage;
+        var locale = string.IsNullOrEmpty(series.Metadata.Language) ? series.Library?.DefaultLanguage : series.Metadata.Language;
         var nativeLocale = externalMetadata.LocalizedTitles
             .Where(kv => kv.Value.Any(t => t.Title.Equals(externalMetadata.Titles.NativeTitle, StringComparison.OrdinalIgnoreCase)))
             .Select(kv => kv.Key)
@@ -2155,6 +2155,9 @@ public class ExternalMetadataService : IExternalMetadataService
                     dto => dto.IssueNumber.Replace(',', '.'), // Ensure comma's are dots
                     (chapter, dto) => (chapter, dto)
                 )
+                // MangaBaka works are volumes
+                // TODO: Update Kavita+ to send a Type over so we can match correctly on true Volume/Chapter
+                .Where(m => string.IsNullOrEmpty(m.dto.MangaBakaWorkId) || Parser.IsLooseLeafVolume(m.chapter.Range))
                 .ToList();
         }
 

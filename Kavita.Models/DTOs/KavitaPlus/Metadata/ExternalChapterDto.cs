@@ -12,6 +12,9 @@ public sealed record ExternalChapterDto
 {
     public string Title { get; set; }
 
+    /// <remarks>Volume number for Mangabaka</remarks>
+    /// <remarks>Position in series for Hardcover</remarks>
+    /// <remarks>Issue for ComicBookRoundup</remarks>
     public string IssueNumber { get; set; }
 
     public decimal? CriticRating { get; set; }
