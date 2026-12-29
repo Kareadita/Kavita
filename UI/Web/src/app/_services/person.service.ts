@@ -27,6 +27,10 @@ export class PersonService {
     return this.httpClient.post<Person>(this.baseUrl + "person/update", person);
   }
 
+  /**
+   * Expects the name to not yet be encoded
+   * @param name
+   */
   get(name: string) {
     return this.httpClient.get<Person | null>(this.baseUrl + `person?name=${encodeURIComponent(name)}`);
   }

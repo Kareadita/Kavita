@@ -1,6 +1,6 @@
 @let personValue = person();
 @if (personValue) {
-  <a class="btn btn-icon p-0" routerLink="/person/{{encodeURIComponent(personValue.name)}}">
+  <a class="btn btn-icon p-0" [routerLink]="['/person', personValue.name]">
     <div class="tagbadge cursor clickable">
       <div class="d-flex flex-column align-items-center justify-content-center">
         <div class="image-container d-flex align-items-center justify-content-center">

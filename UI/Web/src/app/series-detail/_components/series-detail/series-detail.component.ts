@@ -1004,7 +1004,6 @@ class SeriesDetailComponent implements OnInit, AfterViewInit {
   protected readonly SettingsTabId = SettingsTabId;
   protected readonly FilterField = SeriesFilterField;
   protected readonly AgeRating = AgeRating;
-  protected readonly encodeURIComponent = encodeURIComponent;
   protected readonly Breakpoint = Breakpoint;
   protected readonly READING_HISTORY_PAGE_SIZE = READING_HISTORY_PAGE_SIZE;
   protected readonly PublicationStatus = PublicationStatus;

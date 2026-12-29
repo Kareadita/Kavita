@@ -108,7 +108,7 @@
                 <div>
                   <app-badge-expander [items]="chapterValue.writers" [allowToggle]="false" (toggled)="switchTabsToDetail()">
                     <ng-template #badgeExpanderItem let-item let-position="idx" let-last="last">
-                      <a routerLink="/person/{{encodeURIComponent(item.name)}}/" class="dark-exempt btn-icon">{{item.name}}</a>
+                      <a [routerLink]="['/person', item.name]" class="dark-exempt btn-icon">{{item.name}}</a>
                     </ng-template>
                   </app-badge-expander>
                 </div>
@@ -124,7 +124,7 @@
                   <div>
                     <app-badge-expander [items]="chapterValue.coverArtists" [allowToggle]="false" (toggled)="switchTabsToDetail()">
                       <ng-template #badgeExpanderItem let-item let-position="idx" let-last="last">
-                        <a routerLink="/person/{{encodeURIComponent(item.name)}}/" class="dark-exempt btn-icon">{{item.name}}</a>
+                        <a [routerLink]="['/person', item.name]" class="dark-exempt btn-icon">{{item.name}}</a>
                       </ng-template>
                     </app-badge-expander>
                   </div>

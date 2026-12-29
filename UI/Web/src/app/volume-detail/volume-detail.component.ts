@@ -559,5 +559,4 @@ export class VolumeDetailComponent implements OnInit {
   protected readonly AgeRating = AgeRating;
   protected readonly Tabs = Tabs;
   protected readonly FilterField = SeriesFilterField;
-  protected readonly encodeURIComponent = encodeURIComponent;
 }

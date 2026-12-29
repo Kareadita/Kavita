@@ -364,6 +364,5 @@ export class ChapterDetailComponent implements OnInit {
   protected readonly Tabs = Tabs;
   protected readonly FilterField = SeriesFilterField;
   protected readonly LibraryType = LibraryType;
-  protected readonly encodeURIComponent = encodeURIComponent;
   protected readonly NULL_DATE = NULL_DATE;
 }

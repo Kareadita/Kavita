@@ -22,7 +22,7 @@
             }
 
             @for(writer of item.writers; track writer.name; let last = $last) {
-              <a href="/person/{{writer.name}}" aria-label="View {{writer.name}}">{{writer.name}}</a>@if (!last) {, }
+              <a [routerLink]="['/person', writer.name]" aria-label="View {{writer.name}}">{{writer.name}}</a>@if (!last) {, }
             }
           </div>
         </div>

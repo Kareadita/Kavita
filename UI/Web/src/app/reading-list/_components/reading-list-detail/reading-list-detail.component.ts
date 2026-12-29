@@ -396,5 +396,4 @@ export class ReadingListDetailComponent implements OnInit {
   protected readonly ReadingListFilterField = ReadingListFilterField;
   protected readonly MangaFormat = MangaFormat;
   protected readonly Tabs = Tabs;
-  protected readonly encodeURIComponent = encodeURIComponent;
 }
