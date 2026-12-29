@@ -80,7 +80,7 @@ export class LibraryDetailComponent implements OnInit {
   libraryName = computed(() => this.library().name);
 
   series = signal<Series[]>([]);
-  loadingSeries = false;
+  loadingSeries = signal(true);
   pagination: Pagination = {currentPage: 0, totalPages: 0, totalItems: 0, itemsPerPage: 0};
   actions = computed(() => this.actionFactoryService.getLibraryActions());
   filter: FilterV2<SeriesFilterField> | undefined = undefined;
@@ -188,7 +188,7 @@ export class LibraryDetailComponent implements OnInit {
   }
 
   loadPage() {
-    this.loadingSeries = true;
+    this.loadingSeries.set(true);
     this.filterActive = this.filterUtilityService.isFilterActive(this.filter, this.filterActiveCheck);
     this.cdRef.markForCheck();
 
@@ -196,7 +196,7 @@ export class LibraryDetailComponent implements OnInit {
       .subscribe(series => {
         this.series.set([...series.result]);
         this.pagination = series.pagination;
-        this.loadingSeries = false;
+        this.loadingSeries.set(false);
         this.jumpKeys.set(this.jumpbarService.getJumpKeys(series.result, s => s.sortName));
         this.cdRef.markForCheck();
       });

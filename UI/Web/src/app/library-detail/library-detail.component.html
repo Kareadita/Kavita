@@ -13,7 +13,7 @@
     <app-loading [absolute]="true" [loading]="bulkLoader" />
     @if (filter) {
       <app-card-detail-layout
-        [isLoading]="loadingSeries"
+        [isLoading]="loadingSeries()"
         [items]="series()"
         [pagination]="pagination"
         [filterSettings]="filterSettings"
