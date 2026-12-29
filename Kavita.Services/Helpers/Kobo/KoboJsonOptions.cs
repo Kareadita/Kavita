@@ -52,7 +52,12 @@ public static class KoboJsonOptions
 
         public override void Write(Utf8JsonWriter writer, DateTime value, JsonSerializerOptions options)
         {
-            value = value.Kind != DateTimeKind.Utc ? value.ToUniversalTime() : value;
+            value = value.Kind switch
+            {
+                DateTimeKind.Unspecified => DateTime.SpecifyKind(value, DateTimeKind.Utc),
+                DateTimeKind.Local => value.ToUniversalTime(),
+                _ => value,
+            };
             writer.WriteStringValue(value.ToString(KoboDateTimeFormat));
         }
     }

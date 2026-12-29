@@ -114,7 +114,7 @@ public class AutoMapperKoboProfile: Profile
             .ForMemberSimple(d => d.Id, r => r.Id.ToString())
             .ForMemberSimple(d => d.AuthorDisplayName, r => r.AppUser.UserName)
             .ForMemberSimple(d => d.Body, r => r.Review)
-            .ForMemberSimple(d => d.CreationDate, r => r.Created)
+            .ForMemberSimple(d => d.CreationDate, r => r.CreatedUtc)
             .ForMemberSimple(d => d.CrossRevisionId, r => r.ChapterId.ToString())
             .ForMemberSimple(d => d.KoboId, r => r.Id.ToString())
             .ForMemberSimple(d => d.ProductId, r => r.ChapterId.ToString())

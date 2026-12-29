@@ -1104,6 +1104,56 @@ public class KoboSyncServiceTests(ITestOutputHelper testOutputHelper) : Abstract
         Assert.NotEmpty(JsonSerializer.Serialize(changes, KoboJsonOptions.JsonSerializerOptions));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task GetChangesSinceAsync_ReadingState_UsesUtcDates(bool hasProgress)
+    {
+        var (unitOfWork, ctx, mapper) = await CreateDatabase();
+        var koboSyncService = SetupSyncService(unitOfWork, mapper);
+
+        var library = await ctx.Library.FirstAsync();
+        var series = new SeriesBuilder("Spice and Wolf")
+            .WithLibraryId(1)
+            .WithFormat(MangaFormat.Epub)
+            .WithVolume(new VolumeBuilder("1").WithChapter(new ChapterBuilder("1").WithPages(10).Build()).Build())
+            .Build();
+        var user = new AppUserBuilder("Amelia", "amelia@localhost")
+            .WithLibrary(library)
+            .WithRole(PolicyConstants.AdminRole)
+            .Build();
+
+        ctx.Series.Add(series);
+        ctx.AppUser.Add(user);
+        await ctx.SaveChangesAsync();
+
+        if (hasProgress)
+        {
+            AddProgress(ctx, user, series, series.Volumes.First(), 5);
+            await ctx.SaveChangesAsync();
+        }
+
+        // local is not UTC!
+        var local = new DateTime(2025, 1, 1, 9, 0, 0);
+        var utc = new DateTime(2025, 1, 1, 0, 0, 0);
+        await ctx.Chapter.ExecuteUpdateAsync(s => s.SetProperty(c => c.Created, local).SetProperty(c => c.CreatedUtc, utc));
+        await ctx.AppUserProgresses.ExecuteUpdateAsync(s => s
+            .SetProperty(p => p.Created, local).SetProperty(p => p.CreatedUtc, utc)
+            .SetProperty(p => p.LastModified, local).SetProperty(p => p.LastModifiedUtc, utc));
+        ctx.ChangeTracker.Clear();
+
+        var syncPreferences = new AppUserKoboSyncPreferences { LibrarySyncEnabled = true };
+        var (changes, _) = await koboSyncService.GetChangesSinceAsync(user.Id, syncPreferences, new KoboSyncPoint(), CancellationToken.None);
+
+        var state = Assert.Single(changes, c => c.NewEntitlement != null).NewEntitlement!.ReadingState!;
+        Assert.Equal(utc, state.Created);
+        Assert.Equal(utc, state.LastModified);
+        Assert.Equal(utc, state.PriorityTimestamp);
+        Assert.Equal(utc, state.CurrentBookmark.LastModified);
+        Assert.Equal(utc, state.Statistics.LastModified);
+        Assert.Equal(utc, state.StatusInfo.LastModified);
+    }
+
     [Fact]
     public async Task GetChangesSinceAsync_ReadingListTag_LeavesOutItemsFromOtherLibraries()
     {

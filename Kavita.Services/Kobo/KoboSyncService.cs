@@ -1487,7 +1487,7 @@ public class KoboSyncService(
 
         if (progress is null)
         {
-            var created = chapter.Created;
+            var created = chapter.CreatedUtc;
             return new KoboReadingStateDto
             {
                 EntitlementId = chapter.Id.ToString(),
@@ -1527,20 +1527,20 @@ public class KoboSyncService(
         var state = new KoboReadingStateDto
         {
             EntitlementId = chapter.Id.ToString(),
-            Created = progress.Created,
-            LastModified = progress.LastModified,
-            PriorityTimestamp = progress.LastModified,
+            Created = progress.CreatedUtc,
+            LastModified = progress.LastModifiedUtc,
+            PriorityTimestamp = progress.LastModifiedUtc,
             CurrentBookmark = new KoboBookmarkDto
             {
-                LastModified = progress.LastModified,
+                LastModified = progress.LastModifiedUtc,
                 ProgressPercent = currentProgress,
                 ContentSourceProgressPercent = 0, // We cannot track this
                 Location = await GetKoboPosition(progress, chapter)
             },
-            Statistics = new KoboStatisticsDto { LastModified =  progress.LastModified, },
+            Statistics = new KoboStatisticsDto { LastModified = progress.LastModifiedUtc, },
             StatusInfo = new KoboStatusInfoDto
             {
-                LastModified =  progress.LastModified,
+                LastModified = progress.LastModifiedUtc,
                 Status = readStatus,
             }
         };
