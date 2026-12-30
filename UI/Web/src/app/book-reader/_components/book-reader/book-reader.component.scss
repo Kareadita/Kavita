@@ -455,6 +455,19 @@ $pagination-opacity: 0;
   margin: 0;
 }
 
-::ng-deep .book-content .tooltip-inner {
-  border: none !important;
+::ng-deep .tooltip.book-content {
+  --footnote-border-color: color-mix(in srgb, currentColor 35%, var(--drawer-bg-color));
+
+  .tooltip-inner {
+    background-color: var(--drawer-bg-color);
+    border: 0.0625rem solid var(--footnote-border-color);
+  }
+
+  .tooltip-inner *, .tooltip-arrow {
+    background-color: transparent;
+  }
+
+  .tooltip-arrow {
+    --bs-tooltip-bg: var(--footnote-border-color);
+  }
 }

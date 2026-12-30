@@ -259,6 +259,7 @@ export class BookReaderComponent implements OnInit, AfterViewInit, OnDestroy, Af
   clickToPaginateVisualOverlayTimeout: any = undefined; // For animation
   clickToPaginateVisualOverlayTimeout2: any = undefined; // For kicking off animation, giving enough time to render html
   updateImageSizeTimeout: any = undefined;
+  private noteRefTooltips: Tooltip[] = [];
   /**
    * This is the html we get from the server
    */
@@ -823,6 +824,11 @@ export class BookReaderComponent implements OnInit, AfterViewInit, OnDestroy, Af
     );
   }
 
+  private disposeNoteRefTooltips() {
+    this.noteRefTooltips.forEach(tooltip => tooltip.dispose());
+    this.noteRefTooltips = [];
+  }
+
   private setupNoteRefs() {
     const anchors = this.bookContainerElemRef().nativeElement
       .querySelectorAll<HTMLAnchorElement>('a[epub\\:type="noteref"]');
@@ -850,14 +856,14 @@ export class BookReaderComponent implements OnInit, AfterViewInit, OnDestroy, Af
       const safeHtml = this.domSanitizer.sanitize(SecurityContext.HTML, clone.outerHTML);
       if (!safeHtml) return;
 
-      new Tooltip(a, {
+      this.noteRefTooltips.push(new Tooltip(a, {
         title: safeHtml,
         html: true,
         sanitize: false,
         placement: 'top',
         trigger: 'hover focus',
         customClass: 'book-content'
-      });
+      }));
     });
   }
 
@@ -925,6 +931,7 @@ export class BookReaderComponent implements OnInit, AfterViewInit, OnDestroy, Af
   }
 
   ngOnDestroy(): void {
+    this.disposeNoteRefTooltips();
     this.clearTimeout(this.clickToPaginateVisualOverlayTimeout);
     this.clearTimeout(this.clickToPaginateVisualOverlayTimeout2);
     this.clearTimeout(this.delayedScrollEventTimeout);
@@ -1421,6 +1428,7 @@ export class BookReaderComponent implements OnInit, AfterViewInit, OnDestroy, Af
       this.isSingleImagePage = this.checkSingleImagePage(content); // This needs be performed before we set this.page to avoid image jumping
       this.updateSingleImagePageStyles();
 
+      this.disposeNoteRefTooltips();
       this.page.set(this.domSanitizer.bypassSecurityTrustHtml(content));
 
       this.scrollService.unlock();
