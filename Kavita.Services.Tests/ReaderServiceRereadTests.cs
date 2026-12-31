@@ -3,7 +3,6 @@ using Kavita.API.Database;
 using Kavita.API.Repositories;
 using Kavita.API.Services;
 using Kavita.API.Services.Plus;
-using Kavita.API.Services.Reading;
 using Kavita.API.Services.SignalR;
 using Kavita.Models.DTOs;
 using Kavita.Models.Entities.Enums;
@@ -54,7 +53,6 @@ public class ReaderServiceRereadTests
             Substitute.For<IImagePipeline>(),
             new DirectoryService(Substitute.For<ILogger<DirectoryService>>(), new MockFileSystem()),
             Substitute.For<IScrobblingService>(),
-            Substitute.For<IReadingSessionService>(),
             Substitute.For<IClientInfoAccessor>(),
             Substitute.For<IEntityNamingService>(),
             Substitute.For<ILocalizationService>(),

@@ -5,7 +5,6 @@ using Kavita.API.Database;
 using Kavita.API.Repositories;
 using Kavita.API.Services;
 using Kavita.API.Services.Plus;
-using Kavita.API.Services.Reading;
 using Kavita.API.Services.SignalR;
 using Kavita.Common.Extensions;
 using Kavita.Database;
@@ -38,7 +37,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
         return new ReaderService(unitOfWork, Substitute.For<ILogger<ReaderService>>(),
          Substitute.For<IEventHub>(), Substitute.For<IImagePipeline>(),
              new DirectoryService(Substitute.For<ILogger<DirectoryService>>(), new MockFileSystem()),
-         Substitute.For<IScrobblingService>(), Substitute.For<IReadingSessionService>(),
+         Substitute.For<IScrobblingService>(),
          Substitute.For<IClientInfoAccessor>(), Substitute.For<IEntityNamingService>(),
          Substitute.For<ILocalizationService>(), Substitute.For<IBookService>());
     }
@@ -3130,7 +3129,7 @@ public class ReaderServiceTests(ITestOutputHelper testOutputHelper) : AbstractDb
             var pipeline = new ImagePipeline(Substitute.For<ILogger<ImagePipeline>>());
             var readerService = new ReaderService(unitOfWork, Substitute.For<ILogger<ReaderService>>(),
                 Substitute.For<IEventHub>(), pipeline, ds,
-                Substitute.For<IScrobblingService>(), Substitute.For<IReadingSessionService>(),
+                Substitute.For<IScrobblingService>(),
                 Substitute.For<IClientInfoAccessor>(), Substitute.For<IEntityNamingService>(),
                 Substitute.For<ILocalizationService>(), Substitute.For<IBookService>());
 
