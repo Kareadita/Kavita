@@ -16,7 +16,6 @@ public static class ApplicationServiceExtensions
         services.AddSqLite();
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
-        services.AddScoped<IDataContext, DataContext>();
 
         // Store keys inside database, such that cookies can be decrypted between container restarts
         services.AddDataProtection()
@@ -28,7 +27,7 @@ public static class ApplicationServiceExtensions
     {
         services.AddSqliteCache("config/cache.db");
 
-        services.AddDbContextPool<DataContext>(options =>
+        services.AddDbContextPool<IDataContext, DataContext>(options =>
         {
             options.UseSqlite("Data source=config/kavita.db", builder =>
             {
