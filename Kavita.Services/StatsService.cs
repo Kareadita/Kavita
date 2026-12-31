@@ -357,14 +357,14 @@ public class StatsService : IStatsService
 
     private async Task<List<MatchProviderStatV3>> GetMatchProviderStats()
     {
-        var ids = _context.ExternalSeriesMetadata;
+        var series = _context.Series;
         return
         [
-            new() { Provider = ScrobbleProvider.AniList, Count = await ids.CountAsync(e => e.AniListId > 0) },
-            new() { Provider = ScrobbleProvider.Mal, Count = await ids.CountAsync(e => e.MalId > 0) },
-            new() { Provider = ScrobbleProvider.MangaBaka, Count = await ids.CountAsync(e => e.MangabakaId > 0) },
-            new() { Provider = ScrobbleProvider.Hardcover, Count = await ids.CountAsync(e => e.HardcoverId > 0) },
-            new() { Provider = ScrobbleProvider.Cbr, Count = await ids.CountAsync(e => e.CbrId > 0) },
+            new() { Provider = ScrobbleProvider.AniList, Count = await series.CountAsync(s => s.AniListId > 0) },
+            new() { Provider = ScrobbleProvider.Mal, Count = await series.CountAsync(s => s.MalId > 0) },
+            new() { Provider = ScrobbleProvider.MangaBaka, Count = await series.CountAsync(s => s.MangaBakaId > 0) },
+            new() { Provider = ScrobbleProvider.Hardcover, Count = await series.CountAsync(s => s.HardcoverId > 0) },
+            new() { Provider = ScrobbleProvider.Cbr, Count = await series.CountAsync(s => s.CbrId > 0) },
         ];
     }
 
