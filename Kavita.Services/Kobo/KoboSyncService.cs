@@ -1708,7 +1708,8 @@ public class KoboSyncService(
             {
                 ChapterCoverImage = c.CoverImageFile!.FileName,
                 VolumeCoverImage = c.Volume.CoverImageFile!.FileName,
-                c.MinNumber
+                c.MinNumber,
+                c.IsSpecial
             })
             .FirstOrDefaultAsync(ct);
 
@@ -1717,7 +1718,7 @@ public class KoboSyncService(
             return null;
         }
 
-        var coverPath = coverInfo.MinNumber.Is(Parser.DefaultChapterNumber)
+        var coverPath = !coverInfo.IsSpecial && coverInfo.MinNumber.Is(Parser.DefaultChapterNumber)
             ? coverInfo.VolumeCoverImage
             : coverInfo.ChapterCoverImage;
 

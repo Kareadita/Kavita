@@ -1126,7 +1126,7 @@ public class OpdsService(
 
     private static List<FeedLink> CreateChapterFeedLinks(IOpdsRequest request, ChapterDto chapter)
     {
-        if (!chapter.MinNumber.Is(Parser.DefaultChapterNumber))
+        if (chapter.IsSpecial || !chapter.MinNumber.Is(Parser.DefaultChapterNumber))
         {
             return
             [
