@@ -1112,6 +1112,11 @@ internal class PdfMetadataExtractor : IPdfMetadataExtractor
             throw new PdfMetadataExtractorException("Expected xref stream after dictionary");
         }
 
+        if (length < 0 || length > int.MaxValue || length > _stream.Length - _lexer.Position)
+        {
+            throw new PdfMetadataExtractorException("Invalid /Length for xref stream");
+        }
+
         var stream = _lexer.StreamObject((int)length, deflate);
 
         if (sections.Count == 0)
@@ -1513,7 +1518,12 @@ internal class PdfMetadataExtractor : IPdfMetadataExtractor
 
         if (token.Type != PdfLexer.TokenType.StreamStart)
         {
-            throw new PdfMetadataExtractorException("Expected xref stream after dictionary");
+            throw new PdfMetadataExtractorException("Expected stream after metadata dictionary");
+        }
+
+        if (length < 0 || length > int.MaxValue || length > _stream.Length - _lexer.Position)
+        {
+            throw new PdfMetadataExtractorException("Invalid /Length for metadata stream");
         }
 
         var xmlStream = _lexer.StreamObject((int)length, deflate);
@@ -1565,6 +1575,10 @@ internal class PdfMetadataExtractor : IPdfMetadataExtractor
         SetMetadata("Volume", GetTextFromXmlNode(metaDoc, ns, "//calibreSI:series_index"));
     }
 
+    // Only uncompressed indirect lengths are supported: _objectOffsets holds
+    // plain (xref type 1) objects, so a length object inside a compressed
+    // object stream (xref type 2) is not found here and throws, leaving the
+    // caller with the same fall-back as before this support was added.
     private long ResolveIndirectLength(long objNum)
     {
         if (!HasObject(objNum))
@@ -1581,7 +1595,7 @@ internal class PdfMetadataExtractor : IPdfMetadataExtractor
 
             var token = _lexer.NextToken();
 
-            if (token.Type != PdfLexer.TokenType.ObjectStart)
+            if (token.Type != PdfLexer.TokenType.ObjectStart || (long)token.Value != objNum)
             {
                 throw new PdfMetadataExtractorException("Expected object header for indirect /Length");
             }
@@ -1593,7 +1607,21 @@ internal class PdfMetadataExtractor : IPdfMetadataExtractor
                 throw new PdfMetadataExtractorException("Expected integer in indirect /Length object");
             }
 
-            return (long)token.Value;
+            var length = (long)token.Value;
+
+            token = _lexer.NextToken();
+
+            if (token.Type != PdfLexer.TokenType.ObjectEnd)
+            {
+                throw new PdfMetadataExtractorException("Expected endobj after indirect /Length");
+            }
+
+            if (length < 0 || length > int.MaxValue)
+            {
+                throw new PdfMetadataExtractorException("Invalid indirect /Length");
+            }
+
+            return length;
         }
         finally
         {

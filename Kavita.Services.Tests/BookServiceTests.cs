@@ -252,6 +252,50 @@ public class BookServiceTests
         Assert.Equal("Indirect Length Sample", comicInfo.Title);
     }
 
+    [Theory]
+    [InlineData(3, "-1")]
+    [InlineData(3, "2147483648")]
+    [InlineData(3, "999999")]
+    [InlineData(3, "1\njunk")]
+    [InlineData(9, "1")]
+    public void IndirectPdfMetadataLength_Malformed_Throws(int lengthObjectNumber, string lengthObjectBody)
+    {
+        var objects = new[]
+        {
+            "<< /Type /Catalog /Metadata 2 0 R >>",
+            "<< /Type /Metadata /Subtype /XML /Length 3 0 R >>\nstream\nx\nendstream",
+            lengthObjectBody,
+        };
+        var pdf = "%PDF-1.4\n";
+        var offsets = new List<int>();
+        for (var i = 0; i < objects.Length; i++)
+        {
+            offsets.Add(pdf.Length);
+            var number = i == 2 ? lengthObjectNumber : i + 1;
+            pdf += $"{number} 0 obj\n{objects[i]}\nendobj\n";
+        }
+
+        var xref = pdf.Length;
+        pdf += "xref\n0 4\n0000000000 65535 f \n";
+        foreach (var offset in offsets)
+        {
+            pdf += $"{offset:D10} 00000 n \n";
+        }
+
+        pdf += $"trailer\n<< /Size 4 /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n";
+
+        var document = Path.Join(Path.GetTempPath(), $"IndirectLength_{Guid.NewGuid():N}.pdf");
+        File.WriteAllText(document, pdf);
+        try
+        {
+            Assert.ThrowsAny<Exception>(() => _bookService.GetComicInfo(document, out _));
+        }
+        finally
+        {
+            File.Delete(document);
+        }
+    }
+
     [Fact]
     public void EncryptedPdf_ThrowsForTheScannerToRecord()
     {
