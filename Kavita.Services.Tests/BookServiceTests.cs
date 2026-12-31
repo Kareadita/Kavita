@@ -253,12 +253,13 @@ public class BookServiceTests
     }
 
     [Theory]
-    [InlineData(3, "-1")]
-    [InlineData(3, "2147483648")]
-    [InlineData(3, "999999")]
-    [InlineData(3, "1\njunk")]
-    [InlineData(9, "1")]
-    public void IndirectPdfMetadataLength_Malformed_Throws(int lengthObjectNumber, string lengthObjectBody)
+    [InlineData(3, "-1", "Invalid indirect /Length")]
+    [InlineData(3, "2147483648", "Invalid indirect /Length")]
+    [InlineData(3, "999999", "Invalid /Length for metadata stream")]
+    [InlineData(3, "1\njunk", "Expected endobj after indirect /Length")]
+    [InlineData(9, "1", "Expected object header for indirect /Length")]
+    public void IndirectPdfMetadataLength_Malformed_Throws(int lengthObjectNumber, string lengthObjectBody,
+        string expectedMessage)
     {
         var objects = new[]
         {
@@ -288,7 +289,8 @@ public class BookServiceTests
         File.WriteAllText(document, pdf);
         try
         {
-            Assert.ThrowsAny<Exception>(() => _bookService.GetComicInfo(document, out _));
+            var ex = Assert.ThrowsAny<Exception>(() => _bookService.GetComicInfo(document, out _));
+            Assert.Equal(expectedMessage, ex.Message);
         }
         finally
         {
