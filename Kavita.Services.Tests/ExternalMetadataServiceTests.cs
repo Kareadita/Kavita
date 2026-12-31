@@ -20,6 +20,7 @@ using Kavita.Models.DTOs.Scrobbling;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Enums.KavitaPlus;
+using Kavita.Models.Entities.Interfaces;
 using Kavita.Models.Entities.Metadata;
 using Kavita.Models.Entities.MetadataMatching;
 using Kavita.Models.Entities.Person;
@@ -4568,6 +4569,100 @@ public class ExternalMetadataServiceTests: AbstractDbTest
         context.ChangeTracker.Clear();
 
         Assert.Single(await externalMetadataService.GetExternalCovers(series.Id));
+    }
+
+    /// <summary>
+    /// https://github.com/Kareadita/Kavita/issues/5147
+    /// </summary>
+    [Fact]
+    public async Task KPlusVolumeWork_LooseChapterWithSameNumber_CoverNotApplied()
+    {
+        var (unitOfWork, context, mapper) = await CreateDatabase();
+        await Setup(unitOfWork, context, mapper);
+
+        const string seriesName = "Test - Volume Work Cover";
+        var series = new SeriesBuilder(seriesName)
+            .WithLibraryId(1)
+            .WithMetadata(new SeriesMetadataBuilder().Build())
+            .WithVolume(new VolumeBuilder(Parser.LooseLeafVolume)
+                .WithChapter(new ChapterBuilder("1").Build())
+                .Build())
+            .WithVolume(new VolumeBuilder("1")
+                .WithChapter(new ChapterBuilder(Parser.LooseLeafVolume).Build())
+                .Build())
+            .Build();
+        series.MangaBakaId = 7173;
+        context.Series.Attach(series);
+
+        var metadataSettings = await unitOfWork.SettingsRepository.GetMetadataSettings();
+        metadataSettings.Enabled = true;
+        metadataSettings.EnableChapterCoverImage = true;
+        context.MetadataSettings.Update(metadataSettings);
+        await context.SaveChangesAsync();
+
+        var looseChapterId = series.Volumes[0].Chapters[0].Id;
+        var volumeChapterId = series.Volumes[1].Chapters[0].Id;
+        context.ChangeTracker.Clear();
+
+        var coveredChapterIds = new List<int>();
+        var coverDbService = Substitute.For<ICoverDbService>();
+        await coverDbService.SetCoverByUrlAsync(Arg.Do<IHasCoverImageFile>(e => coveredChapterIds.Add(((Chapter) e).Id)),
+            Arg.Any<string>(), Arg.Any<CoverWrite>(), Arg.Any<CancellationToken>());
+
+        var externalMetadataService = CreateCoverService(unitOfWork, mapper, coverDbService,
+            Substitute.For<IImageFileService>(), []);
+
+        await externalMetadataService.WriteExternalMetadataToSeries(new ExternalSeriesDetailDto
+        {
+            Name = seriesName,
+            ChapterDtos = [new ExternalChapterDto
+            {
+                Title = string.Empty,
+                IssueNumber = "1",
+                CoverImageUrl = "https://example.com/volume-1-en.png",
+                MangaBakaWorkId = "019f27d3-91da-7804-a04d-1169dc456565",
+                CriticReviews = [],
+                UserReviews = [],
+            }],
+        }, series.Id);
+
+        Assert.Contains(volumeChapterId, coveredChapterIds);
+        Assert.DoesNotContain(looseChapterId, coveredChapterIds);
+    }
+
+    [Theory]
+    [InlineData("", "ja", "https://example.com/v1-ja.png")]
+    [InlineData("en", "ja", "https://example.com/v1-en.png")]
+    public async Task KPlusVolume_UsesLibraryLanguage_WhenSeriesHasNone(string seriesLanguage, string libraryLanguage, string expectedUrl)
+    {
+        var (unitOfWork, context, mapper) = await CreateDatabase();
+        await Setup(unitOfWork, context, mapper);
+
+        var library = await context.Library.FirstAsync(l => l.Id == 1);
+        library.DefaultLanguage = libraryLanguage;
+
+        var series = new SeriesBuilder("Test - Cover Language")
+            .WithLibraryId(1)
+            .WithMetadata(new SeriesMetadataBuilder().WithLanguage(seriesLanguage).Build())
+            .WithVolume(new VolumeBuilder("1")
+                .WithChapter(new ChapterBuilder("1").Build())
+                .WithChapter(new ChapterBuilder("2").Build())
+                .Build())
+            .Build();
+        series.MangaBakaId = 7173;
+        context.Series.Attach(series);
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        var coverDbService = Substitute.For<ICoverDbService>();
+        var externalMetadataService = CreateCoverService(unitOfWork, mapper, coverDbService, Substitute.For<IImageFileService>(),
+            [CreateCoverFromSpec("Volume|1|en|https://example.com/v1-en.png"), CreateCoverFromSpec("Volume|1|ja|https://example.com/v1-ja.png")]);
+
+        var loaded = (await unitOfWork.SeriesRepository.GetSeriesByIdAsync(series.Id, SeriesIncludes.Metadata | SeriesIncludes.Library))!;
+        await externalMetadataService.ApplyExternalCovers(loaded, await CoverSettings(unitOfWork), new ExternalSeriesDetailDto());
+
+        await coverDbService.Received(1).SetCoverByUrlAsync(Arg.Any<IHasCoverImageFile>(), expectedUrl,
+            Arg.Any<CoverWrite>(), Arg.Any<CancellationToken>());
     }
 
     private static ExternalMetadataService CreateCoverService(IUnitOfWork unitOfWork, IMapper mapper,

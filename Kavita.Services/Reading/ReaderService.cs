@@ -33,7 +33,7 @@ using Kavita.Services.Helpers;
 namespace Kavita.Services.Reading;
 
 public class ReaderService(IUnitOfWork unitOfWork, ILogger<ReaderService> logger, IEventHub eventHub, IImagePipeline imagePipeline,
-    IDirectoryService directoryService, IScrobblingService scrobblingService, IReadingSessionService readingSessionService,
+    IDirectoryService directoryService, IScrobblingService scrobblingService,
     IClientInfoAccessor clientInfoAccessor, IEntityNamingService namingService,
     ILocalizationService localizationService, IBookService bookService)
     : IReaderService
@@ -275,7 +275,7 @@ public class ReaderService(IUnitOfWork unitOfWork, ILogger<ReaderService> logger
             {
                 if (saveToReadingSession)
                 {
-                    BackgroundJob.Enqueue(() => readingSessionService.UpdateProgress(userId, progressDto,
+                    BackgroundJob.Enqueue<IReadingSessionService>(s => s.UpdateProgress(userId, progressDto,
                         clientInfoAccessor.Current, clientInfoAccessor.CurrentDeviceId));
                 }
 

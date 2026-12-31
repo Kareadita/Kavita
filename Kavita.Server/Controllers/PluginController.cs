@@ -103,7 +103,8 @@ public class PluginController(IUnitOfWork unitOfWork, ITokenService tokenService
 
         var exp = await unitOfWork.UserRepository.GetAuthKeyExpiration(authKey, UserId, ct);
 
-        return Ok(new AuthKeyExpiresAtDto { ExpiresAt = exp?.ToUniversalTime() });
+        // GetAuthKeyExpiration returns UTC
+        return Ok(new AuthKeyExpiresAtDto { ExpiresAt = exp.HasValue ? DateTime.SpecifyKind(exp.Value, DateTimeKind.Utc) : null });
     }
 
 

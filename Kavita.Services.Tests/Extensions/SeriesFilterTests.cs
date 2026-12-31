@@ -1,7 +1,6 @@
 ﻿using Kavita.API.Database;
 using Kavita.API.Services;
 using Kavita.API.Services.Plus;
-using Kavita.API.Services.Reading;
 using Kavita.API.Services.SignalR;
 using Kavita.Common;
 using Kavita.Database;
@@ -57,8 +56,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         // Create read progress on Partial and Full
         var readerService = new ReaderService(unitOfWork, Substitute.For<ILogger<ReaderService>>(),
             Substitute.For<IEventHub>(), Substitute.For<IImagePipeline>(),
-            Substitute.For<IDirectoryService>(), Substitute.For<IScrobblingService>(),
-            Substitute.For<IReadingSessionService>(), Substitute.For<IClientInfoAccessor>(), Substitute.For<IEntityNamingService>(),
+            Substitute.For<IDirectoryService>(), Substitute.For<IScrobblingService>(), Substitute.For<IClientInfoAccessor>(), Substitute.For<IEntityNamingService>(),
             Substitute.For<ILocalizationService>(), Substitute.For<IBookService>());
 
         // Select Partial and set pages read to 5 on first chapter
@@ -199,8 +197,7 @@ public class SeriesFilterTests(ITestOutputHelper outputHelper): AbstractDbTest(o
         var readerService = new ReaderService(unitOfWork, Substitute.For<ILogger<ReaderService>>(),
             Substitute.For<IEventHub>(), Substitute.For<IImagePipeline>(),
             Substitute.For<IDirectoryService>(),
-            Substitute.For<IScrobblingService>(),
-            Substitute.For<IReadingSessionService>(), Substitute.For<IClientInfoAccessor>(), Substitute.For<IEntityNamingService>(),
+            Substitute.For<IScrobblingService>(), Substitute.For<IClientInfoAccessor>(), Substitute.For<IEntityNamingService>(),
             Substitute.For<ILocalizationService>(), Substitute.For<IBookService>());
 
         // Set progress to 99.99% (99/100 pages read)

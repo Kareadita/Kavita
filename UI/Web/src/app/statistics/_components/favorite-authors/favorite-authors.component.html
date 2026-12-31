@@ -15,9 +15,9 @@
     @for (fAuthor of favAuthors; track fAuthor.authorName + fAuthor.authorId) {
       <div class="row mb-4 align-items-start">
 
-        <div class="col-12 col-md-4 d-flex flex-row align-items-center text-center">
+        <div class="col-12 col-md-4 d-flex flex-row flex-md-column flex-xxl-row align-items-center text-center">
           <app-image
-            routerLink="/person/{{fAuthor.authorName}}"
+            [routerLink]="['/person', fAuthor.authorName]"
             objectFit="cover"
             [styles]="{ 'object-position': 'top', 'border-radius': '50%' }"
             height="150px"
@@ -27,9 +27,9 @@
             [classes]="'rounded shadow-sm mb-2 clickable'"
           ></app-image>
 
-          <div class="ms-4">
+          <div class="ms-4 ms-md-0 ms-xxl-4">
             <h5 class="fw-semibold mb-2">
-              <a routerLink="/person/{{ fAuthor.authorName }}">{{ fAuthor.authorName }}</a>
+              <a [routerLink]="['/person', fAuthor.authorName]">{{ fAuthor.authorName }}</a>
             </h5>
 
             <div class="d-flex flex-wrap gap-2 justify-content-center">

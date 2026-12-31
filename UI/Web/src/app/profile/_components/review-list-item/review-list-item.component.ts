@@ -9,6 +9,7 @@ import {NgxStarsModule} from "ngx-stars";
 import {ThemeService} from "../../../_services/theme.service";
 import {NULL_DATE} from "../../../_pipes/date-year-range.pipe";
 import {UtcToLocalTimePipe} from "../../../_pipes/utc-to-local-time.pipe";
+import {RouterLink} from "@angular/router";
 
 @Component({
   selector: 'app-review-list-item',
@@ -18,7 +19,8 @@ import {UtcToLocalTimePipe} from "../../../_pipes/utc-to-local-time.pipe";
     ReadMoreComponent,
     NgbTooltip,
     NgxStarsModule,
-    UtcToLocalTimePipe
+    UtcToLocalTimePipe,
+    RouterLink
   ],
   templateUrl: './review-list-item.component.html',
   styleUrl: './review-list-item.component.scss',

@@ -42,6 +42,4 @@ export class PersonBadgeComponent {
     }
     return this.imageService.getPersonImage((this.person() as Person).id);
   });
-
-  protected readonly encodeURIComponent = encodeURIComponent;
 }

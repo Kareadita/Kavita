@@ -167,7 +167,7 @@ export class ServerStatsStatsTabComponent {
 
   readonly getPersonUrl = (item: StatListItem) => {
     const person = item.data as Person;
-    return `/person/${person.name}`;
+    return `/person/${encodeURIComponent(person.name)}`;
   };
 
   constructor() {
