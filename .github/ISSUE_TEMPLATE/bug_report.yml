@@ -1,5 +1,5 @@
 name: Bug Report
-description: Help us make Kavita better for everyone by submitting issues you run into while using the program.
+description: Help us make Kavita better for everyone by submitting issues you run into while using the program. Please do not use AI to write your issue!
 title: "Put a short summary of what went wrong here"
 labels: ["needs-triage"]
 body:
