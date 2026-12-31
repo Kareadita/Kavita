@@ -282,6 +282,15 @@ internal class PdfLexer(Stream stream)
         _valid = 0;
     }
 
+    // Logical read position, accounting for bytes buffered ahead of the lexer
+    public long Position => stream.Position - (_valid - _pos);
+
+    public void Seek(long position)
+    {
+        stream.Seek(position, SeekOrigin.Begin);
+        ResetBuffer();
+    }
+
     public bool TestByte(byte expected)
     {
         var result = NextByte() == expected;
@@ -827,10 +836,21 @@ internal class PdfMetadataExtractor : IPdfMetadataExtractor
     {
         _logger = logger;
         _stream = File.OpenRead(filename);
-        _lexer = new PdfLexer(_stream);
+        try
+        {
+            _lexer = new PdfLexer(_stream);
 
-        ReadObjectOffsets();
-        ReadMetadata(filename);
+            ReadObjectOffsets();
+            ReadMetadata(filename);
+        }
+        catch
+        {
+            // The caller never receives this object, so its using cannot
+            // dispose the stream; a failed parse would otherwise keep the
+            // file locked on Windows until garbage collection
+            _stream.Dispose();
+            throw;
+        }
     }
 
     public Dictionary<string, string> GetMetadata()
@@ -1101,6 +1121,11 @@ internal class PdfMetadataExtractor : IPdfMetadataExtractor
         if (token.Type != PdfLexer.TokenType.StreamStart)
         {
             throw new PdfMetadataExtractorException("Expected xref stream after dictionary");
+        }
+
+        if (length < 0 || length > int.MaxValue || length > _stream.Length - _lexer.Position)
+        {
+            throw new PdfMetadataExtractorException("Invalid /Length for xref stream");
         }
 
         var stream = _lexer.StreamObject((int)length, deflate);
@@ -1433,6 +1458,7 @@ internal class PdfMetadataExtractor : IPdfMetadataExtractor
         }
 
         long length = -1;
+        long lengthRef = -1;
         var deflate = false;
 
         // Metadata stream dictionary (PDF Spec 14.3.2)
@@ -1457,12 +1483,20 @@ internal class PdfMetadataExtractor : IPdfMetadataExtractor
                     return true;
 
                 case "Length":
-                    if (value.Type != PdfLexer.TokenType.Int)
+                    // The length may be an indirect reference to an integer
+                    // object (PDF Spec 7.3.10), resolved after the dictionary
+                    if (value.Type == PdfLexer.TokenType.ObjectRef)
+                    {
+                        lengthRef = (long)value.Value;
+                    }
+                    else if (value.Type != PdfLexer.TokenType.Int)
                     {
                         throw new PdfMetadataExtractorException("Expected integer after /Length");
                     }
-
-                    length = (long)value.Value;
+                    else
+                    {
+                        length = (long)value.Value;
+                    }
 
                     return true;
 
@@ -1486,11 +1520,26 @@ internal class PdfMetadataExtractor : IPdfMetadataExtractor
             }
         });
 
+        if (lengthRef != -1)
+        {
+            // A length object inside a compressed object stream is not in
+            // _objectOffsets; skip only the XMP stream then, so metadata
+            // already read from the Info dictionary is kept
+            if (!HasObject(lengthRef)) return;
+
+            length = ResolveIndirectLength(lengthRef);
+        }
+
         token = _lexer.NextToken();
 
         if (token.Type != PdfLexer.TokenType.StreamStart)
         {
-            throw new PdfMetadataExtractorException("Expected xref stream after dictionary");
+            throw new PdfMetadataExtractorException("Expected stream after metadata dictionary");
+        }
+
+        if (length < 0 || length > int.MaxValue || length > _stream.Length - _lexer.Position)
+        {
+            throw new PdfMetadataExtractorException("Invalid /Length for metadata stream");
         }
 
         var xmlStream = _lexer.StreamObject((int)length, deflate);
@@ -1540,6 +1589,55 @@ internal class PdfMetadataExtractor : IPdfMetadataExtractor
         SetMetadata("TitleSort", GetTextFromXmlNode(metaDoc, ns, "//calibre:title_sort"));
         SetMetadata("Series", GetTextFromXmlNode(metaDoc, ns, "//calibre:series/rdf:value"));
         SetMetadata("Volume", GetTextFromXmlNode(metaDoc, ns, "//calibreSI:series_index"));
+    }
+
+    // Only uncompressed indirect lengths are resolved here: _objectOffsets
+    // holds plain (xref type 1) objects. The caller checks HasObject first
+    // and skips the XMP stream for a length object it cannot locate, such
+    // as one inside a compressed object stream (xref type 2).
+    private long ResolveIndirectLength(long objNum)
+    {
+        var savedPosition = _lexer.Position;
+
+        try
+        {
+            _stream.Seek(_objectOffsets[objNum], SeekOrigin.Begin);
+            _lexer.ResetBuffer();
+
+            var token = _lexer.NextToken();
+
+            if (token.Type != PdfLexer.TokenType.ObjectStart || (long)token.Value != objNum)
+            {
+                throw new PdfMetadataExtractorException("Expected object header for indirect /Length");
+            }
+
+            token = _lexer.NextToken();
+
+            if (token.Type != PdfLexer.TokenType.Int)
+            {
+                throw new PdfMetadataExtractorException("Expected integer in indirect /Length object");
+            }
+
+            var length = (long)token.Value;
+
+            token = _lexer.NextToken();
+
+            if (token.Type != PdfLexer.TokenType.ObjectEnd)
+            {
+                throw new PdfMetadataExtractorException("Expected endobj after indirect /Length");
+            }
+
+            if (length < 0 || length > int.MaxValue)
+            {
+                throw new PdfMetadataExtractorException("Invalid indirect /Length");
+            }
+
+            return length;
+        }
+        finally
+        {
+            _lexer.Seek(savedPosition);
+        }
     }
 
     private delegate bool DictionaryHandler(string key, PdfLexer.Token value);

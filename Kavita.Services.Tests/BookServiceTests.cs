@@ -243,6 +243,62 @@ public class BookServiceTests
     }
 
     [Fact]
+    public void ShouldHandleIndirectPdfMetadataLength()
+    {
+        var testDirectory = Path.Join(Directory.GetCurrentDirectory(), "../../../Test Data/BookService");
+        var document = Path.Join(testDirectory, "indirect-length.pdf");
+        var comicInfo = _bookService.GetComicInfo(document, out _);
+        Assert.NotNull(comicInfo);
+        Assert.Equal("Indirect Length Sample", comicInfo.Title);
+    }
+
+    [Theory]
+    [InlineData(3, "-1", "Invalid indirect /Length")]
+    [InlineData(3, "2147483648", "Invalid indirect /Length")]
+    [InlineData(3, "999999", "Invalid /Length for metadata stream")]
+    [InlineData(3, "1\njunk", "Expected endobj after indirect /Length")]
+    [InlineData(9, "1", "Expected object header for indirect /Length")]
+    public void IndirectPdfMetadataLength_Malformed_Throws(int lengthObjectNumber, string lengthObjectBody,
+        string expectedMessage)
+    {
+        var objects = new[]
+        {
+            "<< /Type /Catalog /Metadata 2 0 R >>",
+            "<< /Type /Metadata /Subtype /XML /Length 3 0 R >>\nstream\nx\nendstream",
+            lengthObjectBody,
+        };
+        var pdf = "%PDF-1.4\n";
+        var offsets = new List<int>();
+        for (var i = 0; i < objects.Length; i++)
+        {
+            offsets.Add(pdf.Length);
+            var number = i == 2 ? lengthObjectNumber : i + 1;
+            pdf += $"{number} 0 obj\n{objects[i]}\nendobj\n";
+        }
+
+        var xref = pdf.Length;
+        pdf += "xref\n0 4\n0000000000 65535 f \n";
+        foreach (var offset in offsets)
+        {
+            pdf += $"{offset:D10} 00000 n \n";
+        }
+
+        pdf += $"trailer\n<< /Size 4 /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n";
+
+        var document = Path.Join(Path.GetTempPath(), $"IndirectLength_{Guid.NewGuid():N}.pdf");
+        File.WriteAllText(document, pdf);
+        try
+        {
+            var ex = Assert.ThrowsAny<Exception>(() => _bookService.GetComicInfo(document, out _));
+            Assert.Equal(expectedMessage, ex.Message);
+        }
+        finally
+        {
+            File.Delete(document);
+        }
+    }
+
+    [Fact]
     public void EncryptedPdf_ThrowsForTheScannerToRecord()
     {
         var testDirectory = Path.Join(Directory.GetCurrentDirectory(), "../../../Test Data/BookService");
