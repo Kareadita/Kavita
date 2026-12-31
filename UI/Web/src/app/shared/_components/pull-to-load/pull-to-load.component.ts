@@ -15,6 +15,13 @@ import {
 import {DOCUMENT} from '@angular/common';
 import {BreakpointService} from '../../../_services/breakpoint.service';
 import {isSafari} from "../../../_helpers/browser";
+import {
+  canScrollInDirection,
+  hasOverflow,
+  keyDeltaPixels,
+  pullDirectionMatches,
+  wheelDeltaPixels
+} from "./pull-to-load.helpers";
 
 /** How long (ms) the user must be idle at the scroll boundary before scroll-driven progress arms. */
 const SCROLL_ARM_DELAY_MS = 100;
@@ -95,8 +102,11 @@ export class PullToLoadComponent {
 
   private armTimeoutId: ReturnType<typeof setTimeout> | null = null;
   private fireTimeoutId: ReturnType<typeof setTimeout> | null = null;
-  private scrollListener: (() => void) | null = null;
+  private inputTeardown: (() => void) | null = null;
   private isCompensatingScroll = false;
+  /** Accumulated pull distance used when the chapter cannot scroll (content fits in the viewport). */
+  private boundaryPullPx = 0;
+  private lastTouchY: number | null = null;
 
   constructor() {
     effect(() => {
@@ -105,7 +115,7 @@ export class PullToLoadComponent {
       this.scrollContainer();
       untracked(() => {
         this.disarm();
-        this.setupScrollListener();
+        this.setupInputListeners();
       });
     });
 
@@ -115,19 +125,44 @@ export class PullToLoadComponent {
   }
 
   /**
-   * Attaches a single scroll listener that drives the entire state machine:
+   * Attaches scroll, wheel, touch, and key listeners that drive the state machine:
    * Idle: checks if the resting-height container is fully visible -> arms after delay
    * Armed: tracks scroll-through progress -> fires when sentinel is visible
+   *
+   * Wheel/touch/key are required when content height <= viewport height: the browser
+   * never emits scroll events, so a short webtoon could not reach the next/previous chapter.
    */
-  private setupScrollListener() {
-    this.teardownScrollListener();
+  private setupInputListeners() {
+    this.teardownInputListeners();
 
     const scrollEl = this.resolveScrollElement();
     const scrollTarget = scrollEl instanceof Window ? this.document.body : scrollEl;
+    const keyTarget = this.document;
 
     const onScroll = () => this.onScroll();
+    const onWheel = (event: WheelEvent) => this.onWheel(event);
+    const onTouchStart = (event: TouchEvent) => this.onTouchStart(event);
+    const onTouchMove = (event: TouchEvent) => this.onTouchMove(event);
+    const onTouchEnd = () => this.onTouchEnd();
+    const onKeyDown = (event: KeyboardEvent) => this.onKeyDown(event);
+
     scrollTarget.addEventListener('scroll', onScroll, {passive: true});
-    this.scrollListener = () => scrollTarget.removeEventListener('scroll', onScroll);
+    scrollTarget.addEventListener('wheel', onWheel, {passive: false});
+    scrollTarget.addEventListener('touchstart', onTouchStart, {passive: true});
+    scrollTarget.addEventListener('touchmove', onTouchMove, {passive: false});
+    scrollTarget.addEventListener('touchend', onTouchEnd, {passive: true});
+    scrollTarget.addEventListener('touchcancel', onTouchEnd, {passive: true});
+    keyTarget.addEventListener('keydown', onKeyDown);
+
+    this.inputTeardown = () => {
+      scrollTarget.removeEventListener('scroll', onScroll);
+      scrollTarget.removeEventListener('wheel', onWheel);
+      scrollTarget.removeEventListener('touchstart', onTouchStart);
+      scrollTarget.removeEventListener('touchmove', onTouchMove);
+      scrollTarget.removeEventListener('touchend', onTouchEnd);
+      scrollTarget.removeEventListener('touchcancel', onTouchEnd);
+      keyTarget.removeEventListener('keydown', onKeyDown);
+    };
   }
 
   private onScroll() {
@@ -144,6 +179,103 @@ export class PullToLoadComponent {
       this.checkTrigger();
       this.checkDisarm();
     }
+  }
+
+  private onWheel(event: WheelEvent) {
+    const pageHeight = this.getScrollMetrics().clientHeight || 1;
+    const deltaY = wheelDeltaPixels(event.deltaY, event.deltaMode, pageHeight);
+    if (this.handleBoundaryInput(deltaY)) {
+      event.preventDefault();
+    }
+  }
+
+  private onTouchStart(event: TouchEvent) {
+    this.lastTouchY = event.touches[0]?.clientY ?? null;
+  }
+
+  private onTouchMove(event: TouchEvent) {
+    const currentY = event.touches[0]?.clientY;
+    if (currentY === undefined || this.lastTouchY === null) return;
+
+    // Finger moving up is a downward scroll (positive delta), matching wheel deltaY.
+    const deltaY = this.lastTouchY - currentY;
+    this.lastTouchY = currentY;
+
+    if (this.handleBoundaryInput(deltaY)) {
+      event.preventDefault();
+    }
+  }
+
+  private onTouchEnd() {
+    this.lastTouchY = null;
+  }
+
+  private onKeyDown(event: KeyboardEvent) {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (this.isEditableTarget(event.target)) return;
+
+    const pageHeight = this.getScrollMetrics().clientHeight || 1;
+    const deltaY = keyDeltaPixels(event.key, pageHeight);
+    if (deltaY === 0) return;
+
+    if (this.handleBoundaryInput(deltaY)) {
+      event.preventDefault();
+    }
+  }
+
+  /**
+   * When the user tries to move past a scroll boundary (or the chapter cannot scroll at all),
+   * drive arming and pull progress from the input delta. Returns true when the event was consumed.
+   */
+  private handleBoundaryInput(deltaY: number): boolean {
+    if (this.disabled() || this.isCompensatingScroll || deltaY === 0) return false;
+    if (this.state() === PullState.Triggered) return false;
+    if (!pullDirectionMatches(this.direction(), deltaY) && this.state() !== PullState.Armed) return false;
+    if (!this.isInArmRange()) return false;
+
+    const metrics = this.getScrollMetrics();
+    const pullingFurther = pullDirectionMatches(this.direction(), deltaY);
+
+    // Native scrolling still has room; let scroll events drive the existing path.
+    if (pullingFurther && canScrollInDirection(metrics, deltaY)) {
+      return false;
+    }
+
+    if (!pullingFurther) {
+      // Reverse input while armed at a boundary unwinds pull progress instead of jumping chapters.
+      if (this.state() === PullState.Armed && !canScrollInDirection(metrics, deltaY)) {
+        this.boundaryPullPx = Math.max(0, this.boundaryPullPx - Math.abs(deltaY));
+        this.progress.set(this.armedHeightPx() > 0 ? Math.min(this.boundaryPullPx / this.armedHeightPx(), 1) : 0);
+        if (this.boundaryPullPx === 0) {
+          this.disarm();
+        }
+        return true;
+      }
+      return false;
+    }
+
+    if (this.state() === PullState.Idle) {
+      this.checkVisibilityForArming();
+      return true;
+    }
+
+    if (this.state() === PullState.Armed) {
+      // If arming expanded the strip enough to create overflow, fall back to native scroll.
+      if (hasOverflow(this.getScrollMetrics()) && canScrollInDirection(this.getScrollMetrics(), deltaY)) {
+        return false;
+      }
+
+      this.boundaryPullPx += Math.abs(deltaY);
+      const armedHeight = this.armedHeightPx();
+      const progress = armedHeight > 0 ? Math.min(this.boundaryPullPx / armedHeight, 1) : 1;
+      this.progress.set(progress);
+      if (progress >= 1) {
+        this.fire();
+      }
+      return true;
+    }
+
+    return false;
   }
 
   /**
@@ -177,6 +309,7 @@ export class PullToLoadComponent {
 
       this.state.set(PullState.Armed);
       this.progress.set(0);
+      this.boundaryPullPx = 0;
 
       // When direction is 'down' (top spacer), the expansion pushes content downward.
       // Wait for Angular to update the DOM height, then compensate scroll position
@@ -210,8 +343,13 @@ export class PullToLoadComponent {
   /**
    * In Armed state: check if the trigger sentinel at the far end of the
    * expanded container is fully visible. If so, the user has scrolled through.
+   * When the chapter cannot scroll, visibility alone is not enough: the expanded
+   * strip may already fit on screen, so progress comes from boundary input instead.
    */
   private checkTrigger() {
+    if (!hasOverflow(this.getScrollMetrics()) && this.boundaryPullPx < this.armedHeightPx()) {
+      return;
+    }
     if (this.isFullyVisible(this.triggerSentinel().nativeElement)) {
       this.fire();
     }
@@ -252,6 +390,7 @@ export class PullToLoadComponent {
 
     this.state.set(PullState.Triggered);
     this.progress.set(1);
+    this.boundaryPullPx = 0;
     this.triggered.emit();
 
     // Reset after a brief flash so the component is ready for next use
@@ -263,6 +402,7 @@ export class PullToLoadComponent {
 
   private disarm() {
     this.clearArmTimeout();
+    this.boundaryPullPx = 0;
 
     if (this.state() !== PullState.Triggered) {
       const wasArmed = this.state() === PullState.Armed;
@@ -278,6 +418,11 @@ export class PullToLoadComponent {
   private getExpansionDeltaPx() {
     const rootFontSize = parseFloat(getComputedStyle(this.document.documentElement).fontSize) || 16;
     return (this.armedHeightRem() - RESTING_HEIGHT_REM) * rootFontSize;
+  }
+
+  private armedHeightPx() {
+    const rootFontSize = parseFloat(getComputedStyle(this.document.documentElement).fontSize) || 16;
+    return this.armedHeightRem() * rootFontSize;
   }
 
   /**
@@ -356,6 +501,25 @@ export class PullToLoadComponent {
     return [b[0], b[2]];
   }
 
+  private getScrollMetrics(): {scrollTop: number, clientHeight: number, scrollHeight: number} {
+    const scrollEl = this.resolveScrollElement();
+    if (scrollEl instanceof Window) {
+      const doc = this.document.documentElement;
+      const body = this.document.body;
+      return {
+        scrollTop: doc.scrollTop || body.scrollTop,
+        clientHeight: doc.clientHeight || body.clientHeight,
+        scrollHeight: Math.max(doc.scrollHeight, body.scrollHeight),
+      };
+    }
+
+    return {
+      scrollTop: scrollEl.scrollTop,
+      clientHeight: scrollEl.clientHeight,
+      scrollHeight: scrollEl.scrollHeight,
+    };
+  }
+
   /**
    * Resolves the actual scroll element. Normalizes `undefined` and `document.body`
    * to `window` so that scroll listeners attach to `document` (where page-level
@@ -366,6 +530,13 @@ export class PullToLoadComponent {
     if (!ref) return window;
     const el = ref instanceof ElementRef ? ref.nativeElement : ref;
     return el === this.document.body ? window : el;
+  }
+
+  private isEditableTarget(target: EventTarget | null): boolean {
+    if (!(target instanceof HTMLElement)) return false;
+    if (target instanceof HTMLInputElement) return true;
+    if (target instanceof HTMLTextAreaElement) return true;
+    return target.isContentEditable;
   }
 
   private clearArmTimeout() {
@@ -382,15 +553,15 @@ export class PullToLoadComponent {
     }
   }
 
-  private teardownScrollListener() {
-    if (this.scrollListener) {
-      this.scrollListener();
-      this.scrollListener = null;
+  private teardownInputListeners() {
+    if (this.inputTeardown) {
+      this.inputTeardown();
+      this.inputTeardown = null;
     }
   }
 
   private teardown() {
-    this.teardownScrollListener();
+    this.teardownInputListeners();
     this.clearArmTimeout();
     this.clearFireTimeout();
   }

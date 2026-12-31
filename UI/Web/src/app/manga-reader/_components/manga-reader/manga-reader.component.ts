@@ -1559,6 +1559,14 @@ export class MangaReaderComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.pagingDirectionSubject.next(PAGING_DIRECTION.FORWARD);
 
+    // Webtoon mode does not mount the paged renderers. Returning here prevents
+    // TypeError: Cannot read properties of undefined (reading 'getPageAmount')
+    // when a short last page is advanced from the keyboard.
+    if (this.isReaderModeWebtoon()) {
+      this.isLoading.set(false);
+      return;
+    }
+
     const pageAmount = Math.max(this.canvasRenderer()!.getPageAmount(PAGING_DIRECTION.FORWARD), this.singleRenderer()!.getPageAmount(PAGING_DIRECTION.FORWARD),
                                 this.doubleRenderer()!.getPageAmount(PAGING_DIRECTION.FORWARD),
                                 this.doubleReverseRenderer()!.getPageAmount(PAGING_DIRECTION.FORWARD),
