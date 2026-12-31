@@ -582,6 +582,7 @@ public class StatsService : IStatsService
             libDto.CreateReadingListsFromMetadata = library.ManageReadingLists;
             libDto.EnabledMetadata = library.EnableMetadata;
             libDto.LibraryType = library.Type;
+            libDto.MetadataProvider = library.MetadataProvider;
             libDto.LastScanDurationMs = library.ScanInfo.Normal?.DurationMs;
             libDto.LastScanFolderCount = library.ScanInfo.Normal?.WalkedFolderCount;
             libDto.LastScanListMs = library.ScanInfo.Normal?.ListMs;

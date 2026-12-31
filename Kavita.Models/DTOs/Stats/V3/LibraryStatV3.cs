@@ -40,6 +40,11 @@ public sealed record LibraryStatV3
     /// </summary>
     [EnumDataType(typeof(LibraryType))]
     public LibraryType LibraryType { get; set; }
+    /// <summary>
+    /// The Kavita+ metadata provider set on the library
+    /// </summary>
+    [EnumDataType(typeof(MetadataProvider))]
+    public MetadataProvider MetadataProvider { get; set; }
     [EnumCollection(typeof(FileTypeGroup))]
     public ICollection<FileTypeGroup> FileTypes { get; set; }
     /// <summary>
