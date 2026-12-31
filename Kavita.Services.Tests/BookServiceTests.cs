@@ -243,6 +243,16 @@ public class BookServiceTests
     }
 
     [Fact]
+    public void ShouldHandleIndirectPdfMetadataLength()
+    {
+        var testDirectory = Path.Join(Directory.GetCurrentDirectory(), "../../../Test Data/BookService");
+        var document = Path.Join(testDirectory, "indirect-length.pdf");
+        var comicInfo = _bookService.GetComicInfo(document, out _);
+        Assert.NotNull(comicInfo);
+        Assert.Equal("Indirect Length Sample", comicInfo.Title);
+    }
+
+    [Fact]
     public void EncryptedPdf_ThrowsForTheScannerToRecord()
     {
         var testDirectory = Path.Join(Directory.GetCurrentDirectory(), "../../../Test Data/BookService");

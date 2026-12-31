@@ -282,6 +282,15 @@ internal class PdfLexer(Stream stream)
         _valid = 0;
     }
 
+    // Logical read position, accounting for bytes buffered ahead of the lexer
+    public long Position => stream.Position - (_valid - _pos);
+
+    public void Seek(long position)
+    {
+        stream.Seek(position, SeekOrigin.Begin);
+        ResetBuffer();
+    }
+
     public bool TestByte(byte expected)
     {
         var result = NextByte() == expected;
@@ -1433,6 +1442,7 @@ internal class PdfMetadataExtractor : IPdfMetadataExtractor
         }
 
         long length = -1;
+        long lengthRef = -1;
         var deflate = false;
 
         // Metadata stream dictionary (PDF Spec 14.3.2)
@@ -1457,12 +1467,20 @@ internal class PdfMetadataExtractor : IPdfMetadataExtractor
                     return true;
 
                 case "Length":
-                    if (value.Type != PdfLexer.TokenType.Int)
+                    // The length may be an indirect reference to an integer
+                    // object (PDF Spec 7.3.10), resolved after the dictionary
+                    if (value.Type == PdfLexer.TokenType.ObjectRef)
+                    {
+                        lengthRef = (long)value.Value;
+                    }
+                    else if (value.Type != PdfLexer.TokenType.Int)
                     {
                         throw new PdfMetadataExtractorException("Expected integer after /Length");
                     }
-
-                    length = (long)value.Value;
+                    else
+                    {
+                        length = (long)value.Value;
+                    }
 
                     return true;
 
@@ -1485,6 +1503,11 @@ internal class PdfMetadataExtractor : IPdfMetadataExtractor
                     return false;
             }
         });
+
+        if (lengthRef != -1)
+        {
+            length = ResolveIndirectLength(lengthRef);
+        }
 
         token = _lexer.NextToken();
 
@@ -1540,6 +1563,42 @@ internal class PdfMetadataExtractor : IPdfMetadataExtractor
         SetMetadata("TitleSort", GetTextFromXmlNode(metaDoc, ns, "//calibre:title_sort"));
         SetMetadata("Series", GetTextFromXmlNode(metaDoc, ns, "//calibre:series/rdf:value"));
         SetMetadata("Volume", GetTextFromXmlNode(metaDoc, ns, "//calibreSI:series_index"));
+    }
+
+    private long ResolveIndirectLength(long objNum)
+    {
+        if (!HasObject(objNum))
+        {
+            throw new PdfMetadataExtractorException("Indirect /Length object not found");
+        }
+
+        var savedPosition = _lexer.Position;
+
+        try
+        {
+            _stream.Seek(_objectOffsets[objNum], SeekOrigin.Begin);
+            _lexer.ResetBuffer();
+
+            var token = _lexer.NextToken();
+
+            if (token.Type != PdfLexer.TokenType.ObjectStart)
+            {
+                throw new PdfMetadataExtractorException("Expected object header for indirect /Length");
+            }
+
+            token = _lexer.NextToken();
+
+            if (token.Type != PdfLexer.TokenType.Int)
+            {
+                throw new PdfMetadataExtractorException("Expected integer in indirect /Length object");
+            }
+
+            return (long)token.Value;
+        }
+        finally
+        {
+            _lexer.Seek(savedPosition);
+        }
     }
 
     private delegate bool DictionaryHandler(string key, PdfLexer.Token value);
