@@ -836,10 +836,21 @@ internal class PdfMetadataExtractor : IPdfMetadataExtractor
     {
         _logger = logger;
         _stream = File.OpenRead(filename);
-        _lexer = new PdfLexer(_stream);
+        try
+        {
+            _lexer = new PdfLexer(_stream);
 
-        ReadObjectOffsets();
-        ReadMetadata(filename);
+            ReadObjectOffsets();
+            ReadMetadata(filename);
+        }
+        catch
+        {
+            // The caller never receives this object, so its using cannot
+            // dispose the stream; a failed parse would otherwise keep the
+            // file locked on Windows until garbage collection
+            _stream.Dispose();
+            throw;
+        }
     }
 
     public Dictionary<string, string> GetMetadata()
@@ -1511,6 +1522,11 @@ internal class PdfMetadataExtractor : IPdfMetadataExtractor
 
         if (lengthRef != -1)
         {
+            // A length object inside a compressed object stream is not in
+            // _objectOffsets; skip only the XMP stream then, so metadata
+            // already read from the Info dictionary is kept
+            if (!HasObject(lengthRef)) return;
+
             length = ResolveIndirectLength(lengthRef);
         }
 
@@ -1575,17 +1591,12 @@ internal class PdfMetadataExtractor : IPdfMetadataExtractor
         SetMetadata("Volume", GetTextFromXmlNode(metaDoc, ns, "//calibreSI:series_index"));
     }
 
-    // Only uncompressed indirect lengths are supported: _objectOffsets holds
-    // plain (xref type 1) objects, so a length object inside a compressed
-    // object stream (xref type 2) is not found here and throws, leaving the
-    // caller with the same fall-back as before this support was added.
+    // Only uncompressed indirect lengths are resolved here: _objectOffsets
+    // holds plain (xref type 1) objects. The caller checks HasObject first
+    // and skips the XMP stream for a length object it cannot locate, such
+    // as one inside a compressed object stream (xref type 2).
     private long ResolveIndirectLength(long objNum)
     {
-        if (!HasObject(objNum))
-        {
-            throw new PdfMetadataExtractorException("Indirect /Length object not found");
-        }
-
         var savedPosition = _lexer.Position;
 
         try
