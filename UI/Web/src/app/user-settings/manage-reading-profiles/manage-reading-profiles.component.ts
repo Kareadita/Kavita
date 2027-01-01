@@ -150,6 +150,7 @@ export class ManageReadingProfilesComponent implements OnInit {
     bookReaderFontFamily: "",
     bookReaderFontSize: 0,
     bookReaderImmersiveMode: false,
+    bookReaderInvertScrollWheel: false,
     bookReaderLayoutMode: BookPageLayoutMode.Default,
     bookReaderLineSpacing: 0,
     bookReaderMargin: 0,

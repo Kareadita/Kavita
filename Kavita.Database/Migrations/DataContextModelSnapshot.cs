@@ -3632,6 +3632,9 @@ namespace Kavita.Database.Migrations
                     b.Property<bool>("BookReaderImmersiveMode")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("BookReaderInvertScrollWheel")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("BookReaderLayoutMode")
                         .HasColumnType("INTEGER");
 

@@ -34,6 +34,7 @@ export interface BookReadingProfileFormModel {
   bookReaderLayoutMode: BookPageLayoutMode;
   bookReaderImmersiveMode: boolean;
   bookReaderDisableBookmarkIcon: boolean;
+  bookReaderInvertScrollWheel: boolean;
 }
 
 @Injectable()
@@ -59,6 +60,7 @@ export class EpubReaderSettingsService {
     bookReaderFontFamily: "",
     bookReaderFontSize: 0,
     bookReaderImmersiveMode: false,
+    bookReaderInvertScrollWheel: false,
     bookReaderLayoutMode: BookPageLayoutMode.Default,
     bookReaderLineSpacing: 0,
     bookReaderMargin: 0,
@@ -313,6 +315,7 @@ export class EpubReaderSettingsService {
       bookReaderFontFamily: profile.bookReaderFontFamily,
       bookReaderFontSize: profile.bookReaderFontSize,
       bookReaderImmersiveMode: profile.bookReaderImmersiveMode,
+      bookReaderInvertScrollWheel: profile.bookReaderInvertScrollWheel,
       bookReaderLayoutMode: profile.bookReaderLayoutMode,
       bookReaderLineSpacing: profile.bookReaderLineSpacing,
       bookReaderMargin: profile.bookReaderMargin,
@@ -362,6 +365,7 @@ export class EpubReaderSettingsService {
     data.bookReaderLineSpacing = modelSettings.bookReaderLineSpacing;
     data.bookReaderMargin = modelSettings.bookReaderMargin;
     data.bookReaderDisableBookmarkIcon = modelSettings.bookReaderDisableBookmarkIcon;
+    data.bookReaderInvertScrollWheel = modelSettings.bookReaderInvertScrollWheel;
 
     // Update from signals
     data.bookReaderTapToPaginate = this.clickToPaginate();

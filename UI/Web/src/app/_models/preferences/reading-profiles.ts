@@ -52,6 +52,7 @@ export interface ReadingProfile {
   bookReaderLayoutMode: BookPageLayoutMode;
   bookReaderImmersiveMode: boolean;
   bookReaderDisableBookmarkIcon: boolean;
+  bookReaderInvertScrollWheel: boolean;
 
   // PDF Reader
   pdfTheme: PdfTheme;

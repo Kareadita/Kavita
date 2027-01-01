@@ -143,6 +143,11 @@ public class AppUserReadingProfile
     /// Disables the bookmark icons in the Epub Reader
     /// </summary>
     public bool BookReaderDisableBookmarkIcon { get; set; } = false;
+    /// <summary>
+    /// Book Reader Option: Reverses the mouse wheel direction in Scroll layout with Vertical writing style
+    /// </summary>
+    /// <remarks>Defaults to false</remarks>
+    public bool BookReaderInvertScrollWheel { get; set; } = false;
     #endregion
 
     #region PdfReader

@@ -1195,7 +1195,8 @@ export class BookReaderComponent implements OnInit, AfterViewInit, OnDestroy, Af
     }
     if (event.deltaY !== 0) {
       event.preventDefault();
-      this.scrollService.scrollToX(event.deltaY + this.reader().nativeElement.scrollLeft, this.reader().nativeElement);
+      const delta = this.readerSettingsService.getSettingsForm().bookReaderInvertScrollWheel().value() ? -event.deltaY : event.deltaY;
+      this.scrollService.scrollToX(delta + this.reader().nativeElement.scrollLeft, this.reader().nativeElement);
     }
 }
 
