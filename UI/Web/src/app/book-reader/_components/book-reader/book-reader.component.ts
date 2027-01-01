@@ -1190,7 +1190,7 @@ export class BookReaderComponent implements OnInit, AfterViewInit, OnDestroy, Af
 
   onWheel(event: WheelEvent) {
     // This allows the user to scroll the page horizontally without holding shift
-    if (this.layoutMode() !== BookPageLayoutMode.Default || this.writingStyle() !== WritingStyle.Vertical) {
+    if (event.ctrlKey || this.layoutMode() !== BookPageLayoutMode.Default || this.writingStyle() !== WritingStyle.Vertical) {
       return;
     }
     if (event.deltaY !== 0) {
