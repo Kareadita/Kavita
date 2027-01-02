@@ -3180,8 +3180,7 @@
         "checkout-ready-label": "Il checkout è pronto",
         "checkout-ready-help": "Apri il checkout sicuro di Stripe per completare il rinnovo. Puoi chiuderlo dopo il pagamento e verificare di nuovo.",
         "pay-now-label": "Paga ora",
-        "done-label": "{{common.done}}",
-        "link-sent-error": "Impossibile avviare il rinnovo. Riprova o contatta l'assistenza."
+        "done-label": "{{common.done}}"
     },
     "cancel-license": {
         "title": "Annulla abbonamento",

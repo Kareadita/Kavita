@@ -4174,7 +4174,8 @@
         "registration-failed": "Aktivace licence se nezdařila. Zkontrolujte, zda je licenční klíč a e-mailová adresa správná.",
         "already-registered": "Tato licence je registrována na jiném serveru. Nejprve proveďte „Obnovit licenci“.",
         "subscription-inactive": "Vaše předplatné není aktivní. Obnovte si ho na kavitareader.com.",
-        "internal-error": "Došlo k interní chybě. Obraťte se prosím na podporu Kavita+."
+        "internal-error": "Došlo k interní chybě. Obraťte se prosím na podporu Kavita+.",
+        "blocked": "Tento účet nemůže využívat službu Kavita+. Obraťte se na podporu na adrese kavitareader@gmail.com."
     },
     "kavita-plus-subscription-status-pipe": {
         "active": "Aktivní",
@@ -4513,8 +4514,7 @@
         "checkout-ready-label": "Vaše objednávka je připravena",
         "checkout-ready-help": "Otevřete zabezpečenou platební bránu Stripe a dokončete obnovení předplatného. Jakmile bude platba provedena, můžete okno zavřít a zkontrolovat stav znovu.",
         "pay-now-label": "Zaplatit nyní",
-        "done-label": "{{common.done}}",
-        "link-sent-error": "Obnovení se nepodařilo spustit. Zkuste to prosím znovu nebo se obraťte na technickou podporu."
+        "done-label": "{{common.done}}"
     },
     "cancel-license": {
         "title": "Zrušit předplatné",
