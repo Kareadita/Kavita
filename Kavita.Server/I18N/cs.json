@@ -307,5 +307,6 @@
     "theme-already-exists": "Toto téma je již nainstalováno",
     "theme-download-failed": "Téma se nepodařilo stáhnout, zkuste to prosím později",
     "toc-page": "Strana {0}",
-    "kobo-sync-on-deck-tag": "Na programu"
+    "kobo-sync-on-deck-tag": "Na programu",
+    "kavita-plus-blocked": "Tento účet nemůže využívat službu Kavita+. Obraťte se na podporu na adrese kavitareader@gmail.com."
 }

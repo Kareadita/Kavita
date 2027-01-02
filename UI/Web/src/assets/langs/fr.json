@@ -3791,8 +3791,7 @@
         "checkout-ready-label": "Votre commande est prête à être finalisée",
         "checkout-ready-help": "Ouvrez l'interface de paiement sécurisée Stripe pour finaliser votre renouvellement. Vous pourrez la fermer une fois le paiement effectué et vérifier à nouveau.",
         "pay-now-label": "Payer maintenant",
-        "done-label": "{{common.done}}",
-        "link-sent-error": "Impossible de lancer le renouvellement. Veuillez réessayer ou contacter le support."
+        "done-label": "{{common.done}}"
     },
     "cancel-license": {
         "title": "Annuler l'abonnement",

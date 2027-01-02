@@ -4110,8 +4110,7 @@
         "checkout-ready-label": "Płatność w Stripe jest gotowa",
         "checkout-ready-help": "Przejdź do bezpiecznej płatności w Stripe, aby dokończyć odnowienie. Po zapłacie możesz zamknąć to okno i ponownie sprawdzić status.",
         "pay-now-label": "Zapłać teraz",
-        "done-label": "{{common.done}}",
-        "link-sent-error": "Nie udało się rozpocząć odnowienia. Spróbuj ponownie lub skontaktuj się z pomocą techniczną."
+        "done-label": "{{common.done}}"
     },
     "cancel-license": {
         "title": "Anuluj subskrypcję",
